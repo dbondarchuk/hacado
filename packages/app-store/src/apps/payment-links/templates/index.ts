@@ -1,4 +1,8 @@
-import { TemplateTemplatesList } from "@hacado/types/templates";
+import { Language, resolveLanguageFromMap } from "@hacado/i18n";
+import {
+  TemplatesTemplate,
+  TemplateTemplatesList,
+} from "@hacado/types/templates";
 import { paymentLinksEmailTemplate as paymentLinksEmailTemplateEn } from "./en/payment-links-email";
 import { paymentLinksSmsTemplate as paymentLinksSmsTemplateEn } from "./en/payment-links-sms";
 import { paymentLinksEmailTemplate as paymentLinksEmailTemplateEs } from "./es/payment-links-email";
@@ -22,3 +26,15 @@ export const PaymentLinksTemplates: TemplateTemplatesList = {
     uk: paymentLinksSmsTemplateUk,
   },
 } as const;
+
+export type BuiltInEmailTemplate = Extract<
+  TemplatesTemplate,
+  { type: "email" }
+>;
+
+export function getPaymentLinksEmail(language: Language): BuiltInEmailTemplate {
+  const byLang = PaymentLinksTemplates["payment-links-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}

@@ -17,7 +17,6 @@ import {
   MY_CABINET_APP_NAME,
   WAITLIST_APP_NAME,
 } from "@hacado/app-store";
-import { AppointmentRemindersTemplates } from "@hacado/app-store/exports";
 import { languages } from "@hacado/i18n";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
@@ -28,9 +27,7 @@ import { BillingPlanTier } from "@hacado/types/billing";
 import type { PaymentsConfiguration } from "@hacado/types/configuration/booking";
 import { bookingConfigurationSchema } from "@hacado/types/configuration/booking";
 import { systemEventSource } from "@hacado/types/events";
-import type { TemplateUpdateModel } from "@hacado/types/templates";
 import type { SessionUser } from "@hacado/types/users";
-import { BuiltInTemplateTemplates } from "../../admin/templates/templates";
 import {
   getDefaultBookingConfiguration,
   getInstallEnabledCancellationsAndReschedules,
@@ -211,92 +208,24 @@ async function ensureInstalledApp(
   return services.connectedAppsService.getApp(appId);
 }
 
-async function ensureTemplateByName(
-  services: ReturnType<typeof ServicesContainer>,
-  template: TemplateUpdateModel,
-): Promise<string> {
-  const logger = getLoggerFactory("InstallActions")("ensureTemplateByName");
-  logger.debug(
-    { name: template.name, type: template.type },
-    "Ensuring template by name",
-  );
-
-  const existing = await services.templatesService.getTemplates({
-    search: template.name,
-    type: [template.type],
-    limit: 50,
-    offset: 0,
-  });
-
-  const exact = existing.items.find(
-    (item) => item.name === template.name && item.type === template.type,
-  );
-
-  if (exact) {
-    logger.debug(
-      { templateId: exact._id, name: template.name },
-      "Template already exists",
-    );
-
-    return exact._id;
-  }
-
-  const created = await services.templatesService.createTemplate(
-    template,
-    systemEventSource,
-  );
-
-  logger.debug(
-    { templateId: created._id, name: template.name },
-    "Template created",
-  );
-
-  return created._id;
-}
-
 async function ensureInstallCustomerOtpTemplates(
   services: ReturnType<typeof ServicesContainer>,
-  language: (typeof languages)[number],
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureInstallCustomerOtpTemplates",
   );
-
-  const templateSourceLang =
-    language in (BuiltInTemplateTemplates["customer-otp-email"] ?? {})
-      ? language
-      : "en";
-
-  const emailSource =
-    BuiltInTemplateTemplates["customer-otp-email"]?.[templateSourceLang] ??
-    BuiltInTemplateTemplates["customer-otp-email"]?.en;
-
-  const textSource =
-    BuiltInTemplateTemplates["customer-otp-text"]?.[templateSourceLang] ??
-    BuiltInTemplateTemplates["customer-otp-text"]?.en;
-
-  if (!emailSource || !textSource) {
-    logger.warn("Customer OTP built-in templates not found");
-    return;
-  }
-
-  const otpEmailTemplateId = await ensureTemplateByName(services, emailSource);
-  const otpTextTemplateId = await ensureTemplateByName(services, textSource);
 
   await services.configurationService.setConfiguration(
     "customerAuth",
     {
       emailEnabled: true,
       phoneEnabled: false,
-      otpEmailTemplateId,
-      otpTextTemplateId,
     },
     systemEventSource,
   );
 
   logger.info(
-    { otpEmailTemplateId, otpTextTemplateId },
-    "Configured customer auth OTP templates",
+    "Configured customer auth OTP (built-in email and text; custom templates optional)",
   );
 }
 
@@ -308,24 +237,6 @@ const installAppointmentUpdateEventKeys = [
   "noShow",
   "rescheduled",
 ] as const;
-
-const installEmailTemplateByEventKey = {
-  pending: "appointment-created-email",
-  confirmed: "appointment-confirmed-email",
-  declined: "appointment-declined-email",
-  canceled: "appointment-canceled-email",
-  noShow: "appointment-no-show-email",
-  rescheduled: "appointment-rescheduled-email",
-} as const;
-
-const installSmsTemplateByEventKey = {
-  pending: "appointment-created-text-message",
-  confirmed: "appointment-confirmed-text-message",
-  declined: "appointment-declined-text-message",
-  canceled: "appointment-canceled-text-message",
-  noShow: "appointment-no-show-text-message",
-  rescheduled: "appointment-rescheduled-text-message",
-} as const;
 
 async function ensureInstallCustomerNotificationTemplates(
   services: ReturnType<typeof ServicesContainer>,
@@ -346,7 +257,7 @@ async function ensureInstallCustomerNotificationTemplates(
       optCustomerEmailNotifications: emailOpt,
       optCustomerTextMessageNotifications: smsOpt,
     },
-    "Ensuring customer notification templates",
+    "Ensuring customer notification channel defaults",
   );
 
   if (!emailOpt && !smsOpt) return;
@@ -362,65 +273,12 @@ async function ensureInstallCustomerNotificationTemplates(
     return;
   }
 
-  const templateSourceLang =
-    language in (BuiltInTemplateTemplates["appointment-created-email"] ?? {})
-      ? language
-      : "en";
-
-  const emailMap: Record<string, string> = {};
-  const smsMap: Record<string, string> = {};
-
-  if (emailOpt) {
-    for (const templateId of Object.values(installEmailTemplateByEventKey)) {
-      const source =
-        BuiltInTemplateTemplates[templateId]?.[templateSourceLang] ??
-        BuiltInTemplateTemplates[templateId]?.en;
-
-      if (!source) continue;
-
-      emailMap[templateId] = await ensureTemplateByName(services, source);
-    }
-  }
-
-  const emailReady =
-    emailOpt &&
-    Boolean(
-      emailMap["appointment-created-email"] &&
-        emailMap["appointment-confirmed-email"] &&
-        emailMap["appointment-declined-email"] &&
-        emailMap["appointment-canceled-email"] &&
-        emailMap["appointment-rescheduled-email"],
-    );
-
-  if (emailOpt && !emailReady) {
-    logger.warn(
-      { appId: app._id },
-      "Missing required email templates for customer appointment updates",
-    );
-  }
-
-  if (smsOpt) {
-    for (const templateId of Object.values(installSmsTemplateByEventKey)) {
-      const source =
-        BuiltInTemplateTemplates[templateId]?.[templateSourceLang] ??
-        BuiltInTemplateTemplates[templateId]?.en;
-
-      if (!source) continue;
-
-      smsMap[templateId] = await ensureTemplateByName(services, source);
-    }
-  }
-
-  if (!emailReady && !smsOpt) return;
-
   const events: Record<
     (typeof installAppointmentUpdateEventKeys)[number],
     {
       enabled: true;
       emailEnabled: boolean;
       textEnabled: boolean;
-      emailTemplateId?: string;
-      textTemplateId?: string;
     }
   > = {} as Record<
     (typeof installAppointmentUpdateEventKeys)[number],
@@ -428,38 +286,14 @@ async function ensureInstallCustomerNotificationTemplates(
       enabled: true;
       emailEnabled: boolean;
       textEnabled: boolean;
-      emailTemplateId?: string;
-      textTemplateId?: string;
     }
   >;
 
   for (const eventKey of installAppointmentUpdateEventKeys) {
-    const emailTemplateId = emailReady
-      ? emailMap[installEmailTemplateByEventKey[eventKey]]
-      : undefined;
-
-    const textTemplateId = smsOpt
-      ? smsMap[installSmsTemplateByEventKey[eventKey]]
-      : undefined;
-
     events[eventKey] = {
       enabled: true,
-      emailEnabled: emailReady,
+      emailEnabled: !!emailOpt,
       textEnabled: !!smsOpt,
-      ...(emailReady && emailTemplateId ? { emailTemplateId } : {}),
-      ...(smsOpt && textTemplateId ? { textTemplateId } : {}),
-    };
-  }
-
-  const request: {
-    events: typeof events;
-    event?: { enabled: true; templateId: string };
-  } = { events };
-
-  if (emailReady && emailMap["appointment-confirmed-email"]) {
-    request.event = {
-      enabled: true,
-      templateId: emailMap["appointment-confirmed-email"],
     };
   }
 
@@ -467,7 +301,7 @@ async function ensureInstallCustomerNotificationTemplates(
 
   await services.connectedAppsService.processRequest(
     app._id,
-    request,
+    { events },
     null as unknown as ApiRequest,
     user,
   );
@@ -509,13 +343,6 @@ async function ensureInstallAppointmentReminderDefaults(
     return;
   }
 
-  const templateSource =
-    AppointmentRemindersTemplates["appointment-reminder-email"]?.[language] ??
-    AppointmentRemindersTemplates["appointment-reminder-email"]?.en;
-
-  if (!templateSource) return;
-
-  const templateId = await ensureTemplateByName(services, templateSource);
   const t = await getI18nAsync({ locale: language, namespace: "install" });
   const defaultName = (t as unknown as (key: string) => string)(
     "wizard.finish.pageDefaults.appointmentNotifications.defaultReminderName",
@@ -548,7 +375,6 @@ async function ensureInstallAppointmentReminderDefaults(
         appointmentCount: { type: "none" },
         emailEnabled: true,
         textEnabled: false,
-        emailTemplateId: templateId,
       },
     },
     null as unknown as ApiRequest,
@@ -556,7 +382,7 @@ async function ensureInstallAppointmentReminderDefaults(
   );
 
   logger.debug(
-    { appId: app._id, templateId, defaultName },
+    { appId: app._id, defaultName },
     "Created appointment reminder default",
   );
 }
@@ -944,7 +770,7 @@ export async function runCompleteInstallSetupSteps(args: {
     return bookingPaymentResult;
   }
 
-  await ensureInstallCustomerOtpTemplates(services, language);
+  await ensureInstallCustomerOtpTemplates(services);
 
   await ensureInstallCustomerNotificationTemplates(
     services,

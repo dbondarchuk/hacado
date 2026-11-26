@@ -42,10 +42,10 @@ export function buildCustomerEmailTemplate({
       type: "EmailLayout",
       id: generateBlockId(`${id}-layout`),
       data: {
-        backdropColor: "#F5F5F5",
+        backdropColor: "{{colors.background}}",
         borderRadius: 0,
-        canvasColor: "#FFFFFF",
-        textColor: "#262626",
+        canvasColor: "{{colors.card}}",
+        textColor: "{{colors.foreground}}",
         fontFamily: "BOOK_SANS",
         previewText,
         maxWidth: 600,
@@ -61,7 +61,7 @@ export function buildCustomerEmailTemplate({
             id: generateBlockId(`${id}-logo-if`),
             data: {
               props: {
-                condition: "config.logo",
+                condition: "logoUrl",
                 then: {
                   children: [
                     {
@@ -80,7 +80,7 @@ export function buildCustomerEmailTemplate({
                         props: {
                           size: 80,
                           shape: "circle",
-                          imageUrl: "{{websiteUrl}}{{config.logo}}",
+                          imageUrl: "{{logoUrl}}",
                         },
                       },
                     },
@@ -125,7 +125,7 @@ export function buildCustomerEmailTemplate({
                       {
                         text: `© ${new Date().getFullYear()}`,
                         fontSize: "11px",
-                        color: "#999999",
+                        color: "{{colors.mutedForeground}}",
                       },
                       {
                         text: " ",
@@ -138,7 +138,7 @@ export function buildCustomerEmailTemplate({
                           {
                             text: "{{config.name}}",
                             fontSize: "11px",
-                            color: "#999999",
+                            color: "{{colors.mutedForeground}}",
                           },
                         ],
                       },
@@ -154,7 +154,7 @@ export function buildCustomerEmailTemplate({
                       {
                         text: "Sent via ",
                         fontSize: "11px",
-                        color: "#999999",
+                        color: "{{colors.mutedForeground}}",
                       },
                       {
                         type: "a",
@@ -164,7 +164,7 @@ export function buildCustomerEmailTemplate({
                           {
                             text: "Hacado",
                             fontSize: "11px",
-                            color: "#999999",
+                            color: "{{colors.mutedForeground}}",
                           },
                         ],
                       },
@@ -193,5 +193,14 @@ export function buildCustomerEmailTemplate({
   };
 }
 
-export { addonsSelectedBlock, businessFooterBlock } from "./content-blocks";
-export type { EmailContentBlock };
+export {
+  addonsSelectedBlock,
+  businessFooterBlock,
+  manageAppointmentButtonBlock,
+  onlineMeetingBlock,
+} from "./content-blocks";
+
+export type {
+  EmailContentBlock,
+  OnlineMeetingBlockLabels,
+} from "./content-blocks";

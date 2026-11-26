@@ -21,6 +21,8 @@ const nextConfig = {
     "pdfkit",
   ],
   experimental: {
+    // Cap static-generation workers; default (one per CPU) OOMs on large apps.
+    cpus: 4,
     webpackMemoryOptimizations: true,
     serverActions: {
       bodySizeLimit: "150mb",

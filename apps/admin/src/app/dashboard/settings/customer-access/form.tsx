@@ -7,6 +7,10 @@ import {
   CustomerAuthConfiguration,
   customerAuthConfigurationSchema,
 } from "@hacado/types/configuration/customer-auth";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { SaveButton } from "@hacado/ui-admin/save-button";
 import {
   renderBuiltInSms,
@@ -113,33 +117,23 @@ export const CustomerAccessSettingsForm: React.FC<{
                 onCheckedChange={field.onChange}
               >
                 {field.value === true ? (
-                  <FormField
-                    control={form.control}
-                    name="otpEmailTemplateId"
-                    render={({ field: templateField }) => (
-                      <FormItem>
-                        <FormLabel>
-                          {t(
-                            "settings.customerAccess.form.email.templateLabel",
-                          )}
-                        </FormLabel>
-                        <FormDescription>
-                          {t(
-                            "settings.customerAccess.form.email.templateDescription",
-                          )}
-                        </FormDescription>
-                        <FormControl>
-                          <TemplateSelector
-                            type="email"
-                            disabled={loading}
-                            value={templateField.value}
-                            onItemSelect={templateField.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="flex flex-col gap-2">
+                    <FormField
+                      control={form.control}
+                      name="otpEmailTemplateId"
+                      render={({ field: templateField }) => (
+                        <CustomEmailTemplateSelect
+                          disabled={loading}
+                          value={templateField.value}
+                          onChange={templateField.onChange}
+                        />
+                      )}
+                    />
+                    <EmailMessagePreview
+                      templateId={form.watch("otpEmailTemplateId")}
+                      builtinId="customer-otp-email"
+                    />
+                  </div>
                 ) : null}
               </SwitchCardFormItem>
             )}

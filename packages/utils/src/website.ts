@@ -19,6 +19,19 @@ export const getWebsiteUrl = ({
   return `${schema}://${getWebsiteDomain({ domain, slug })}`;
 };
 
+/** Join a website origin with a path, or return pathOrUrl unchanged when already absolute. */
+export function toAbsoluteWebsiteUrl(
+  websiteUrl: string,
+  pathOrUrl: string,
+): string {
+  const trimmed = pathOrUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+  const base = websiteUrl.replace(/\/$/, "");
+  const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return `${base}${path}`;
+}
+
 export const publishedPageUrl = (
   websiteUrl: string,
   page?: { published?: boolean; slug?: string | null } | null,

@@ -10,7 +10,7 @@ An email template is a name, a subject, and a layout of blocks. Open one from **
 
 ## Name and subject
 
-**Template name** is required and must be unique. Customers do not see this name. You use it when an app asks which template to send.
+**Template name** is required and must be unique. Customers do not see this name. You use it when an app's **custom email template** field should override the built-in message.
 
 **Email subject** is required. It is the subject line of the email. It can include placeholders such as `{{customer.name}}`. The same expressions work in the subject and inside text blocks. See [Using template expressions](/docs/how-to-guides/templates/template-expressions). The help under the field says this subject is what gets sent.
 

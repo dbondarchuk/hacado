@@ -1,6 +1,8 @@
 import {
   buildCustomerEmailTemplate,
   businessFooterBlock,
+  manageAppointmentButtonBlock,
+  onlineMeetingBlock,
 } from "@hacado/email-builder/static";
 import { TemplatesTemplate } from "@hacado/types/templates";
 
@@ -26,6 +28,15 @@ Cordialement,
 
 {{config.name}}`,
       },
+      onlineMeetingBlock({
+        whenText: "Quand :",
+        codeText: "Code :",
+        passwordText: "Mot de passe :",
+        buttonText: "Rejoindre la réunion",
+        linkText:
+          "Problème pour rejoindre ? Copiez-collez ce lien dans votre navigateur :",
+      }),
+      manageAppointmentButtonBlock("Gérer mon rendez-vous"),
       businessFooterBlock,
     ],
   });

@@ -500,6 +500,7 @@ export class CalendarWriterConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       logger.debug(

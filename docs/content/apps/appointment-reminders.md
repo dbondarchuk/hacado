@@ -4,14 +4,14 @@ description: Timed reminders before visits and follow-ups after, by email or SMS
 
 # Appointment Reminders
 
-This App sends **scheduled** messages around each appointment. Examples: remind the client two days before, send a thank-you one day after, or prompt a review a few days later. You choose the timing and the channel. Email rules use an email template. SMS rules use an on/off switch (and a custom template when allowed). This does **not** send the message that goes out the moment a booking is created or changed - that is **[Customer Appointment Updates](/docs/apps/customer-appointment-updates)**.
+This App sends **scheduled** messages around each appointment. Examples: remind the client two days before, send a thank-you one day after, or prompt a review a few days later. You choose the timing and the channel. Email and SMS both use built-in copy by default; pick a custom template only when you want to override it (custom text needs your workspace to allow it). This does **not** send the message that goes out the moment a booking is created or changed - that is **[Customer Appointment Updates](/docs/apps/customer-appointment-updates)**.
 
 ## Adding the App
 
 1. Finish email basics first (**[SMTP](/docs/apps/smtp)** if you mail from your own domain).
 2. If you send SMS reminders, add **[Textbelt SMS](/docs/apps/text-belt)** and confirm you have texting credits.
 3. Open **Apps**, then **Store**, and install **Appointment Reminders**.
-4. Create a rule with a clear internal name (for example, "Reminder 24 hours prior"). Pick the timing and channel. Email rules need a template. SMS rules need the switch on. Then save.
+4. Create a rule with a clear internal name (for example, "Reminder 24 hours prior"). Pick the timing and channel. Leave custom template fields empty for the built-in messages, or select your own. Then save.
 5. Book a practice appointment and verify the message arrives **and** respects quiet hours.
 
 For delivery problems, see **[Apps troubleshooting](/docs/apps/troubleshooting)**.

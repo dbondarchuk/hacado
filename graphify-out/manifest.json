@@ -105,8 +105,8 @@
     "semantic_hash": ""
   },
   "apps/admin/next.config.mjs": {
-    "mtime": 1793490074.9316819,
-    "ast_hash": "a24422ea03b57c160f2388f7e9947006",
+    "mtime": 1795723116.0707428,
+    "ast_hash": "91f9319d2f6c4ace20853b14731b0546",
     "semantic_hash": ""
   },
   "apps/admin/package.json": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/communications/route.ts": {
-    "mtime": 1794852918.6201794,
-    "ast_hash": "971f624851cc2a077115c321c6a58eb0",
+    "mtime": 1795718885.4901829,
+    "ast_hash": "d315bf8b5c06ed9fd30fc7b79f7813b5",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/configuration/[configuration]/route.ts": {
@@ -515,13 +515,13 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/templates/arguments/demo/route.ts": {
-    "mtime": 1794953918.576751,
-    "ast_hash": "0636e6babe364566863bd92a1970013e",
+    "mtime": 1795719257.7759326,
+    "ast_hash": "7dcba73ecd7786b3b7e8f2a53813fd56",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/templates/arguments/route.ts": {
-    "mtime": 1794852920.3815143,
-    "ast_hash": "995c095734de639bbdcdefca356ede8a",
+    "mtime": 1795718904.8320968,
+    "ast_hash": "d42b75e78e7b1292be33605db108d37f",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/templates/check/route.ts": {
@@ -905,8 +905,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/customer-access/form.tsx": {
-    "mtime": 1794852921.7212937,
-    "ast_hash": "e73f15b4e349011937689704c7a80c7f",
+    "mtime": 1795719303.1806078,
+    "ast_hash": "b060063b66b1c7355da079d2588b7aa7",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/customer-access/page.tsx": {
@@ -940,8 +940,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/templates/form-page.tsx": {
-    "mtime": 1794953918.57975,
-    "ast_hash": "32b6304cd556fad529934d1827e26e8d",
+    "mtime": 1795718548.1143992,
+    "ast_hash": "a8b008650d9ff0897f3d258595047c33",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/templates/new/[type]/page.tsx": {
@@ -1479,54 +1479,9 @@
     "ast_hash": "7e1ce3d274260f9cb5ce628398c220ad",
     "semantic_hash": ""
   },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-confirmed.ts": {
-    "mtime": 1794852926.3468516,
-    "ast_hash": "e2e3ee7eea749e7fbafb88cd24114311",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-created.ts": {
-    "mtime": 1794852926.3588483,
-    "ast_hash": "83bdc7c87dc90ecbbdc5a3f68d2f1dc2",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-declined.ts": {
-    "mtime": 1794852926.3708527,
-    "ast_hash": "5de53e2f14237b8970a1616d85ea13bf",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-rescheduled.ts": {
-    "mtime": 1794852926.391854,
-    "ast_hash": "3b90107fc62daa48a0ffdc73b1c5acc1",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/email/customer-otp.ts": {
-    "mtime": 1794852926.4028537,
-    "ast_hash": "0a24f6db89e901f132ca25f2ddd7b283",
-    "semantic_hash": ""
-  },
   "apps/admin/src/components/admin/templates/templates/en/index.ts": {
-    "mtime": 1794852926.5104723,
-    "ast_hash": "b0cb82f00d98553ec738d63103aa276a",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-confirmed.ts": {
-    "mtime": 1794852926.4228542,
-    "ast_hash": "fcb9d9e53782aa539a99905734a73539",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-created.ts": {
-    "mtime": 1794852926.435842,
-    "ast_hash": "32dfdbc7f366788a72232b1cb501cc3d",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-declined.ts": {
-    "mtime": 1794852926.4488425,
-    "ast_hash": "3dd7237ab986d0140775abde33fbaf41",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-rescheduled.ts": {
-    "mtime": 1794852926.4718418,
-    "ast_hash": "58ce53c3602b2da5b35371ba46e5ed8d",
+    "mtime": 1795717604.5503283,
+    "ast_hash": "ed2522d09276218e462cd3e4c5e1b663",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/templates/templates/en/text-message/auto-reply.ts": {
@@ -1544,54 +1499,9 @@
     "ast_hash": "7641c4df7e2e79fbfd49a21a6ce63418",
     "semantic_hash": ""
   },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-confirmed.ts": {
-    "mtime": 1794852926.9173734,
-    "ast_hash": "d99020b872aeece4a451de6acf91db78",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-created.ts": {
-    "mtime": 1794852926.9293742,
-    "ast_hash": "65b5f22daec8b8703eea2900d4e9205b",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-declined.ts": {
-    "mtime": 1794852926.9423745,
-    "ast_hash": "0e7e440372e58cb7c19bbebdba96beb8",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-rescheduled.ts": {
-    "mtime": 1794852926.9699588,
-    "ast_hash": "b23ff30e5c1574fc405d8b84079daabb",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/customer-otp.ts": {
-    "mtime": 1794852926.981958,
-    "ast_hash": "8ececc0bc7577dea9d8de64f0379a4f6",
-    "semantic_hash": ""
-  },
   "apps/admin/src/components/admin/templates/templates/uk/index.ts": {
-    "mtime": 1794852927.0907495,
-    "ast_hash": "87a7bc046917f8bc0565cc944099d8a5",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-confirmed.ts": {
-    "mtime": 1794852927.007959,
-    "ast_hash": "0cc1b32b4e7f20fbdef0532e7cf0a1d6",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-created.ts": {
-    "mtime": 1794852927.0189579,
-    "ast_hash": "6836c5231ad869446258ef2155ac9f42",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-declined.ts": {
-    "mtime": 1794852927.029526,
-    "ast_hash": "635ce1c0c5924240eb1a8c459bc3c525",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-rescheduled.ts": {
-    "mtime": 1794852927.0561378,
-    "ast_hash": "ea951c8d956198fa0d16f800566124bf",
+    "mtime": 1795717607.9818661,
+    "ast_hash": "56b7642c4448f9a0d13641fc6bafced7",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/templates/templates/uk/text-message/auto-reply.ts": {
@@ -1620,8 +1530,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/actions/complete-setup.ts": {
-    "mtime": 1794852927.287675,
-    "ast_hash": "a05d1713f43cdb31522601055b2455dc",
+    "mtime": 1795717751.2858596,
+    "ast_hash": "f4d93ccbdcd8b788100310ee699f50ad",
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/actions/create-default-pages.ts": {
@@ -2095,8 +2005,8 @@
     "semantic_hash": ""
   },
   "apps/web/next.config.mjs": {
-    "mtime": 1789920407.0248458,
-    "ast_hash": "95a79d0eee85ba89df7b43b8fe4705e2",
+    "mtime": 1795723116.9992933,
+    "ast_hash": "6681d61ceff459e1e4b1402733fc755b",
     "semantic_hash": ""
   },
   "apps/web/package.json": {
@@ -2965,8 +2875,8 @@
     "semantic_hash": ""
   },
   "packages/api-sdk/src/admin/api/templates.ts": {
-    "mtime": 1793559185.469862,
-    "ast_hash": "1d490d50994dfe899db2a72304915d1b",
+    "mtime": 1795719264.975842,
+    "ast_hash": "5c0c7816314500aed8a8388efd4b4d46",
     "semantic_hash": ""
   },
   "packages/api-sdk/src/admin/api/users.ts": {
@@ -4180,8 +4090,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/calendar-writer/service.ts": {
-    "mtime": 1793930539.9721553,
-    "ast_hash": "ed93308e0af0d90eabf94f78c94d0dc3",
+    "mtime": 1795718920.1867287,
+    "ast_hash": "fc7d4df2707f9804b7b69d1c66d9dae5",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/calendar-writer/setup.tsx": {
@@ -4585,8 +4495,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/service/service.ts": {
-    "mtime": 1793739799.0467465,
-    "ast_hash": "a45c2e21f9e0903dff619406f5bf9778",
+    "mtime": 1795718958.3534625,
+    "ast_hash": "da05b23bf5b55865ab9bf2ae667c3ff3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/index.ts": {
@@ -4865,8 +4775,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/models/settings.ts": {
-    "mtime": 1793490075.8275473,
-    "ast_hash": "3e5954250a9f100e8ed6b2e15fdb8bc7",
+    "mtime": 1795716861.9229915,
+    "ast_hash": "7fd5ca3fa8a857c0c2d9eeedee5ede01",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/components/design-selector.tsx": {
@@ -4930,8 +4840,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/job-processor.ts": {
-    "mtime": 1793559254.7700913,
-    "ast_hash": "d08204ec0fd88c043f4d879df2db3816",
+    "mtime": 1795718328.5820315,
+    "ast_hash": "d466e56030c268608ff873b2a8c86476",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/repository-service.ts": {
@@ -4940,8 +4850,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/service.ts": {
-    "mtime": 1795040461.314088,
-    "ast_hash": "f5cc46354c11351de7d3741f4e4c0d29",
+    "mtime": 1795717361.6355865,
+    "ast_hash": "4dd1356947b16ff54e7d6c2213287f5a",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/utils.ts": {
@@ -4950,8 +4860,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/settings/page.tsx": {
-    "mtime": 1793559254.7710907,
-    "ast_hash": "8aaa8c1ca54e9bf0b0108149deecb651",
+    "mtime": 1795719308.2829344,
+    "ast_hash": "c2394296f3603ea831af68883dad397c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/templates/en/gift-card-to-customer.ts": {
@@ -4965,8 +4875,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/templates/index.ts": {
-    "mtime": 1793490075.8435483,
-    "ast_hash": "227c68b85de68cc77cc63564d0a6774c",
+    "mtime": 1795720320.239879,
+    "ast_hash": "2a604f5528aaf3e49ef26bd7c62d1d87",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/templates/uk/gift-card-to-customer.ts": {
@@ -6625,8 +6535,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/inspector-drawer/configuration-panel/input-panels/helpers/inputs/color-input.tsx": {
-    "mtime": 1793559203.263121,
-    "ast_hash": "d0476e5c18b540f5091b97670adf66fe",
+    "mtime": 1795722168.4511483,
+    "ast_hash": "ca45c2cf0b8c74b903ab694a67ed78f5",
     "semantic_hash": ""
   },
   "packages/builder/src/builder/inspector-drawer/configuration-panel/input-panels/helpers/inputs/file-input.tsx": {
@@ -6830,8 +6740,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/viewport-emulator.tsx": {
-    "mtime": 1795143380.1352262,
-    "ast_hash": "2be95593d330f89945ed5f2f3a63a2c6",
+    "mtime": 1795143805.953669,
+    "ast_hash": "f3fa8555acb5543a374a42d9d6e82eee",
     "semantic_hash": ""
   },
   "packages/builder/src/builder/toolbars/color.tsx": {
@@ -6880,8 +6790,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/documents/blocks/helpers/zod.ts": {
-    "mtime": 1794685273.560287,
-    "ast_hash": "67121fbaba2ab02d51075ffd746249fe",
+    "mtime": 1795718342.327504,
+    "ast_hash": "83b231f9dfe2e4e450aa9bad007b0bae",
     "semantic_hash": ""
   },
   "packages/builder/src/documents/editor/block.tsx": {
@@ -6900,8 +6810,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/documents/editor/core.block.tsx": {
-    "mtime": 1793559203.2636597,
-    "ast_hash": "7d214998df43aa1be76188a52575a7b9",
+    "mtime": 1795721559.5326931,
+    "ast_hash": "2a416db9171fe95a5dd5a1c0cbf57a56",
     "semantic_hash": ""
   },
   "packages/builder/src/documents/editor/core.tsx": {
@@ -6945,8 +6855,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/documents/helpers/evaluate.ts": {
-    "mtime": 1793559203.2636597,
-    "ast_hash": "e30837739e18a92d2b3a519dc9b936b0",
+    "mtime": 1795720283.0680234,
+    "ast_hash": "c90de1b39fe874407a20b44ddea4a2f2",
     "semantic_hash": ""
   },
   "packages/builder/src/documents/helpers/is-undo-redo.ts": {
@@ -6965,7 +6875,7 @@
     "semantic_hash": ""
   },
   "packages/builder/src/documents/reader/block.tsx": {
-    "mtime": 1795143454.8100173,
+    "mtime": 1795143752.4435773,
     "ast_hash": "e01db92dd25d7a1a8fb56ed5e44b476a",
     "semantic_hash": ""
   },
@@ -7420,8 +7330,8 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/online-meeting/editor.tsx": {
-    "mtime": 1793490076.044923,
-    "ast_hash": "a7c011d279b9a84b66c92376bb86625a",
+    "mtime": 1795722519.7784653,
+    "ast_hash": "870e2fee6636de4eb93eb60630e0b8ea",
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/online-meeting/index.ts": {
@@ -7430,8 +7340,8 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/online-meeting/reader.tsx": {
-    "mtime": 1793490076.044923,
-    "ast_hash": "f9f55fb68fe0663ea3aa17fe3d97221d",
+    "mtime": 1795722654.1500847,
+    "ast_hash": "7763bb21cd09a94e3c4062e173e3ff14",
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/online-meeting/schema.ts": {
@@ -7440,8 +7350,8 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/online-meeting/styles.ts": {
-    "mtime": 1793739763.3161972,
-    "ast_hash": "ab42b5736cf83e94eb6f278b5341b86a",
+    "mtime": 1795722616.4425921,
+    "ast_hash": "f50c7240f9cfd6c874b43e4b74973429",
     "semantic_hash": ""
   },
   "packages/email-builder/src/blocks/reader.tsx": {
@@ -7530,7 +7440,7 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/static/static.tsx": {
-    "mtime": 1795136232.4341838,
+    "mtime": 1795719974.2017307,
     "ast_hash": "201e25a5a86a3834399c8a7748bfa12c",
     "semantic_hash": ""
   },
@@ -7560,8 +7470,8 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/style-inputs/helpers/zod.ts": {
-    "mtime": 1773675371.274496,
-    "ast_hash": "684cfb5f0a2e487abafc5d6af5382779",
+    "mtime": 1795720288.1422348,
+    "ast_hash": "e31716a1786c64149cfb8e1f98129797",
     "semantic_hash": ""
   },
   "packages/email-builder/src/style-inputs/multi-style-property-panel.tsx": {
@@ -11675,8 +11585,8 @@
     "semantic_hash": ""
   },
   "packages/services/package.json": {
-    "mtime": 1795014618.773986,
-    "ast_hash": "b1f848587e2ef8a70509d394aa739758",
+    "mtime": 1795716773.4086378,
+    "ast_hash": "8fb594557b4143e9b3e1819f8de66f1c",
     "semantic_hash": ""
   },
   "packages/services/src/activity.service.ts": {
@@ -11865,8 +11775,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/customer-auth.service.ts": {
-    "mtime": 1793559267.0835726,
-    "ast_hash": "6a25fdf02f8f139e318fca6cbd53e24b",
+    "mtime": 1795719019.9355402,
+    "ast_hash": "ac40b6763ec3da2cfaeb11948f09e3b6",
     "semantic_hash": ""
   },
   "packages/services/src/customers.service.ts": {
@@ -12140,7 +12050,7 @@
     "semantic_hash": ""
   },
   "packages/services/src/templates.service.ts": {
-    "mtime": 1793559267.0845737,
+    "mtime": 1795719978.3685098,
     "ast_hash": "f68a2e38b79233808954d0ab459753b0",
     "semantic_hash": ""
   },
@@ -12575,8 +12485,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/configuration/customer-auth/index.ts": {
-    "mtime": 1793490076.3939314,
-    "ast_hash": "7a0cd6e0f01ee66c60a3fe32b767cf59",
+    "mtime": 1795720262.9023433,
+    "ast_hash": "744c49830547ac655dbc0dbd53e2550a",
     "semantic_hash": ""
   },
   "packages/types/src/configuration/general/index.ts": {
@@ -13235,8 +13145,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/package.json": {
-    "mtime": 1794953918.8986022,
-    "ast_hash": "3d437eb482818e08cd4c261d7fb4faf8",
+    "mtime": 1795717088.0835366,
+    "ast_hash": "ba819b7ee79ac5cf56b393183b38955b",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/addon-selector.tsx": {
@@ -13375,8 +13285,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/index.ts": {
-    "mtime": 1794953918.8995442,
-    "ast_hash": "e68f0b1f73fede112874ee1bae01f5dd",
+    "mtime": 1795720275.982003,
+    "ast_hash": "d54091e2cfea99da8c5bff6ef7754aec",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/non-sortable.tsx": {
@@ -14170,8 +14080,8 @@
     "semantic_hash": ""
   },
   "packages/utils/package.json": {
-    "mtime": 1794971423.2236705,
-    "ast_hash": "e57074eed5a0345e24cced1569aaca4c",
+    "mtime": 1795718693.261155,
+    "ast_hash": "5bbf3a8bdb4d2c7d7e073bfe33f4df1e",
     "semantic_hash": ""
   },
   "packages/utils/src/appointment-event-dispatch.ts": {
@@ -14240,8 +14150,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/get-arguments.ts": {
-    "mtime": 1793559181.1128273,
-    "ast_hash": "7ea458904a2a32c04c063df887ce2e39",
+    "mtime": 1795719984.8905067,
+    "ast_hash": "d135f301aa7890f680d6ea016ea667c7",
     "semantic_hash": ""
   },
   "packages/utils/src/ics-uid.ts": {
@@ -14255,8 +14165,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/index.ts": {
-    "mtime": 1794953918.9050584,
-    "ast_hash": "73d700bc3adad0dba24eee1ae45e3911",
+    "mtime": 1795718279.291147,
+    "ast_hash": "ebde15a0efb9e749b4884d8f4f8588c7",
     "semantic_hash": ""
   },
   "packages/utils/src/markdown.ts": {
@@ -14320,8 +14230,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/website.ts": {
-    "mtime": 1793559181.1128273,
-    "ast_hash": "e00cdc9145e242de17607a44043b6e43",
+    "mtime": 1795719743.7954152,
+    "ast_hash": "a9444abbe4ded464a94b6583359f201e",
     "semantic_hash": ""
   },
   "packages/utils/tsconfig.json": {
@@ -14915,8 +14825,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/admin.yaml": {
-    "mtime": 1795019366.024446,
-    "ast_hash": "512ed8db6b794acee9309ebb9a03159e",
+    "mtime": 1795718794.1020432,
+    "ast_hash": "75a02ecdef735137f753c8d20ccb7213",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/apps.yaml": {
@@ -14925,8 +14835,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/builder.yaml": {
-    "mtime": 1795016848.9970396,
-    "ast_hash": "6bbe1fbdd3110d3fc39c5e852ff8ce89",
+    "mtime": 1795718766.2715645,
+    "ast_hash": "82ad8f594f6626576ddddd6e11c0b889",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/install.yaml": {
@@ -14950,8 +14860,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/admin.yaml": {
-    "mtime": 1795019376.0255902,
-    "ast_hash": "e0206956ceae6fe7617dd4defb33c313",
+    "mtime": 1795718812.4113483,
+    "ast_hash": "d861a5cbdf917720dd9436170fcf2d75",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/apps.yaml": {
@@ -14960,8 +14870,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/builder.yaml": {
-    "mtime": 1795016851.9488208,
-    "ast_hash": "6b9b6d2896e85b7892f6d57f13037cc4",
+    "mtime": 1795718821.471696,
+    "ast_hash": "b6e0a07b89b4969bf0c850f414b23e1c",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/install.yaml": {
@@ -25540,7 +25450,7 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/static/index.tsx": {
-    "mtime": 1787364795.2382479,
+    "mtime": 1795719974.88921,
     "ast_hash": "49159fdcfc32dff2ed5394e6966afe45",
     "semantic_hash": ""
   },
@@ -26174,46 +26084,6 @@
     "ast_hash": "f4e931eb78e9a266d1a5bacddc40c33e",
     "semantic_hash": ""
   },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-canceled.ts": {
-    "mtime": 1794852926.335259,
-    "ast_hash": "9e87a7817373cc99917f8c17f86fff9c",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/email/appointment-no-show.ts": {
-    "mtime": 1794852926.380849,
-    "ast_hash": "1de51af965a081859decb2cc2a6f8012",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-canceled.ts": {
-    "mtime": 1794852926.4128542,
-    "ast_hash": "db623d24fca020d66b5c55596cc966c6",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/en/text-message/appointment-no-show.ts": {
-    "mtime": 1794852926.459845,
-    "ast_hash": "17f2cf058b3e3c9baec6474f57310364",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-canceled.ts": {
-    "mtime": 1794852926.9073744,
-    "ast_hash": "ca2f73c5ec2d33628fb89e36e935be53",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/email/appointment-no-show.ts": {
-    "mtime": 1794852926.9559605,
-    "ast_hash": "c0e818648ddd0089583e0bb15f22775a",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-canceled.ts": {
-    "mtime": 1794852926.9949586,
-    "ast_hash": "d73b8c7c89039ae8760b65ef60fbf863",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/uk/text-message/appointment-no-show.ts": {
-    "mtime": 1794852927.0425198,
-    "ast_hash": "2e08b0b83d4706e72d35a94175ac745f",
-    "semantic_hash": ""
-  },
   "migrations/20260818120000-appointment_canceled_and_notification_templates.js": {
     "mtime": 1787065793.2086308,
     "ast_hash": "e1b8c30b8f17e7443df2f37ec7712f50",
@@ -26510,18 +26380,18 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/models.ts": {
-    "mtime": 1793559254.7450895,
-    "ast_hash": "ac581db93e0a0b0a65f3badb35b2d248",
+    "mtime": 1795716869.904617,
+    "ast_hash": "54647c309eb9ddf03f568d99ae1c0db3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/service.ts": {
-    "mtime": 1793813586.3842134,
-    "ast_hash": "d47c9693d9f312ec9335c237eb653289",
+    "mtime": 1795718327.958336,
+    "ast_hash": "59b7adf9aa6752ba488db2744f0b9946",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/setup.tsx": {
-    "mtime": 1793490075.750389,
-    "ast_hash": "7fd7ea3b747dcfc915b9c52f945c797e",
+    "mtime": 1795719311.9362202,
+    "ast_hash": "34ec4bfeaf155bbf418f2a575748efec",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/templates/en/cancelled.ts": {
@@ -26545,8 +26415,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/templates/index.ts": {
-    "mtime": 1793490075.7553892,
-    "ast_hash": "de1cb82e9b1342860d860bd55ffca508",
+    "mtime": 1795720320.239879,
+    "ast_hash": "15165959e922d4726facaa6f05ce00d6",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/templates/uk/cancelled.ts": {
@@ -26610,13 +26480,13 @@
     "semantic_hash": ""
   },
   "packages/email-builder/src/static/content-blocks.ts": {
-    "mtime": 1793490076.0509236,
-    "ast_hash": "2323c2095222859d9c9eab4823835183",
+    "mtime": 1795722287.2185009,
+    "ast_hash": "584d354691bcf7127181844ec50f22f8",
     "semantic_hash": ""
   },
   "packages/email-builder/src/static/customer-email-template.ts": {
-    "mtime": 1793490076.0519233,
-    "ast_hash": "8c6332ec1cfe2b2c5c772b900d022ddf",
+    "mtime": 1795722616.4425921,
+    "ast_hash": "9d41e63badac6966bf454c952720d51e",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/packages/adjust-package-credits-dialog.tsx": {
@@ -26935,18 +26805,18 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/models.ts": {
-    "mtime": 1793559254.7450895,
-    "ast_hash": "0c895d44df7b23df116e450e4ddc01ef",
+    "mtime": 1795716866.4220927,
+    "ast_hash": "4f5b625dbc6ace1c01f07666197f96c1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/service.ts": {
-    "mtime": 1793813586.437694,
-    "ast_hash": "fdfdb046e82aeabb8e11aed15f9e7cf5",
+    "mtime": 1795720320.239879,
+    "ast_hash": "5b8172ee119d4ae4769175518c5143be",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/setup.tsx": {
-    "mtime": 1793490075.7659616,
-    "ast_hash": "dca5ef626103e04b6580136e5841e752",
+    "mtime": 1795719318.8208916,
+    "ast_hash": "d100330bf9c1da2259100f1e64837e70",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/translations/index.ts": {
@@ -26980,8 +26850,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/job-processor.ts": {
-    "mtime": 1793764969.0681267,
-    "ast_hash": "0bdfaf8e66a491ff0b1cc35b9d87f69a",
+    "mtime": 1795720320.239879,
+    "ast_hash": "2c004728efbeaa1a1bdba26342ccc232",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/slot-match.test.ts": {
@@ -27010,8 +26880,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/templates/index.ts": {
-    "mtime": 1793490075.7689612,
-    "ast_hash": "597b506cecb9a005d5f1e993f6235ad2",
+    "mtime": 1795720320.239879,
+    "ast_hash": "edcc83815877336ceefcd9493828dc7e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/templates/uk/waitlist-leave-confirm-text-message.ts": {
@@ -29910,13 +29780,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/service.ts": {
-    "mtime": 1793813586.2245603,
-    "ast_hash": "05968503f95f0eeb3fcea94c2db85aab",
+    "mtime": 1795718327.303024,
+    "ast_hash": "1d4b399f42e7c8d4470a2980da046f4d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/setup.tsx": {
-    "mtime": 1793931088.4671743,
-    "ast_hash": "2efa204a096cd267e1920f0f9c3572e3",
+    "mtime": 1795719302.5403917,
+    "ast_hash": "cf68dccf0b7e931952062b5d96066eaa",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/templates/en/payment-links-email.ts": {
@@ -29930,8 +29800,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/templates/index.ts": {
-    "mtime": 1793490075.8823743,
-    "ast_hash": "48b46e52936882823654d610dbc60e58",
+    "mtime": 1795720320.239879,
+    "ast_hash": "0da375ded2d5b15d660eb04450015566",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/templates/uk/payment-links-email.ts": {
@@ -32925,8 +32795,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/admin.yaml": {
-    "mtime": 1795019371.373521,
-    "ast_hash": "b5b36160158032958d0b5a09e4e03944",
+    "mtime": 1795718809.7838995,
+    "ast_hash": "5217809db0472d394c5c6fa411686481",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/apps.yaml": {
@@ -32935,8 +32805,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/builder.yaml": {
-    "mtime": 1795016850.9678335,
-    "ast_hash": "6ac87d81f15fc74d9ff209b368f7d1af",
+    "mtime": 1795718819.3492026,
+    "ast_hash": "2e1b4c01f1789f621a1c28c186eebe7d",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/install.yaml": {
@@ -32965,8 +32835,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/admin.yaml": {
-    "mtime": 1795019373.4808595,
-    "ast_hash": "1706ecd9b8b7c7efe8064200d4d71c7b",
+    "mtime": 1795718804.7810853,
+    "ast_hash": "3b4f6036f8acb785bc980ea13a21c53e",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/apps.yaml": {
@@ -32975,8 +32845,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/builder.yaml": {
-    "mtime": 1795016850.0570357,
-    "ast_hash": "36031169c0f68c10b818959369bbd9f5",
+    "mtime": 1795718814.628664,
+    "ast_hash": "1041fe0ef7aed65a9e08383c92a2fcb0",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/install.yaml": {
@@ -32999,74 +32869,9 @@
     "ast_hash": "c062b52ea099e6643f14f38d631bf3da",
     "semantic_hash": ""
   },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-canceled.ts": {
-    "mtime": 1794852926.5224726,
-    "ast_hash": "f559d7d9cd66034319c4472b103cda12",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-confirmed.ts": {
-    "mtime": 1794852926.5344737,
-    "ast_hash": "fcb5d5a0f4fd6ee232a143df09006f91",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-created.ts": {
-    "mtime": 1794852926.545061,
-    "ast_hash": "e159a0ac5c69158a893b437ddf17f7d3",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-declined.ts": {
-    "mtime": 1794852926.5570586,
-    "ast_hash": "5f04f5d87667296a8f675ea5f30c97ea",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-no-show.ts": {
-    "mtime": 1794852926.572059,
-    "ast_hash": "7c57f2fea760518c3672c451f7ed95f0",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/appointment-rescheduled.ts": {
-    "mtime": 1794852926.5840628,
-    "ast_hash": "33b4888779d1a7704d12aa2d2d0b691b",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/email/customer-otp.ts": {
-    "mtime": 1794852926.5980606,
-    "ast_hash": "80c95729d956c8396fabd5ff77539451",
-    "semantic_hash": ""
-  },
   "apps/admin/src/components/admin/templates/templates/es/index.ts": {
-    "mtime": 1794852926.7025073,
-    "ast_hash": "08d61aedabe6c58af143277a9b3bab8a",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-canceled.ts": {
-    "mtime": 1794852926.610061,
-    "ast_hash": "3980c94e535b69c9625ad78a1534a423",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-confirmed.ts": {
-    "mtime": 1794852926.6210604,
-    "ast_hash": "3a697e98b1bbebf0f4f65e194d9a93c7",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-created.ts": {
-    "mtime": 1794852926.632845,
-    "ast_hash": "22e7f06e16a775cf1a45bcf39abf5b13",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-declined.ts": {
-    "mtime": 1794852926.643838,
-    "ast_hash": "2bef7f3e1deb213d4cf9ff5d1d574aec",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-no-show.ts": {
-    "mtime": 1794852926.6558387,
-    "ast_hash": "214cbc51d6ef795ebc612a8e2f273e19",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/es/text-message/appointment-rescheduled.ts": {
-    "mtime": 1794852926.667838,
-    "ast_hash": "c250637acc929b17fcae4677ed9fc8dd",
+    "mtime": 1795717605.6807773,
+    "ast_hash": "754a5636b8f023e1eb2c923378f029dc",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/templates/templates/es/text-message/auto-reply.ts": {
@@ -33079,74 +32884,9 @@
     "ast_hash": "ca652b3087a676c6f806682b55d60f60",
     "semantic_hash": ""
   },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-canceled.ts": {
-    "mtime": 1794852926.7154994,
-    "ast_hash": "3cedce12b10fa37d1f5d81be9ee3f9d7",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-confirmed.ts": {
-    "mtime": 1794852926.7255077,
-    "ast_hash": "c994fb2823498a2563f4b281a64cd6dd",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-created.ts": {
-    "mtime": 1794852926.7354999,
-    "ast_hash": "d13ab9d3e3c5bf4fdaa68c790cb6c6fe",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-declined.ts": {
-    "mtime": 1794852926.748016,
-    "ast_hash": "161269e801b10095b650608bf8b2b6f7",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-no-show.ts": {
-    "mtime": 1794852926.7586088,
-    "ast_hash": "a5bae7b69fb0813106f71997b0a60828",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/appointment-rescheduled.ts": {
-    "mtime": 1794852926.770606,
-    "ast_hash": "231cd93569d76096836aba767cfa9d71",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/email/customer-otp.ts": {
-    "mtime": 1794852926.785606,
-    "ast_hash": "73ad8ae61c1d80c40c76644c25bf680c",
-    "semantic_hash": ""
-  },
   "apps/admin/src/components/admin/templates/templates/fr/index.ts": {
-    "mtime": 1794852926.8943732,
-    "ast_hash": "e2ec330d87048dd9ec959e893d488293",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-canceled.ts": {
-    "mtime": 1794852926.7972045,
-    "ast_hash": "33f4a299a8e7760f942336b4026e3c88",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-confirmed.ts": {
-    "mtime": 1794852926.8112042,
-    "ast_hash": "e60f54390823b625d3f32c8f88570d72",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-created.ts": {
-    "mtime": 1794852926.8232043,
-    "ast_hash": "b8765c7c243eecab6930aa11689aeef1",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-declined.ts": {
-    "mtime": 1794852926.833777,
-    "ast_hash": "19f188c4649709a82ff406446de017fe",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-no-show.ts": {
-    "mtime": 1794852926.8447773,
-    "ast_hash": "5e9b92d6754fb6d25d373e583a9add3f",
-    "semantic_hash": ""
-  },
-  "apps/admin/src/components/admin/templates/templates/fr/text-message/appointment-rescheduled.ts": {
-    "mtime": 1794852926.8577783,
-    "ast_hash": "23806d54d6d5e4e4600b75fc15c08085",
+    "mtime": 1795717606.8565881,
+    "ast_hash": "1b7e023a93cdc586c5046a8511c80653",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/templates/templates/fr/text-message/auto-reply.ts": {
@@ -35150,8 +34890,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/customer-waitlist-notifications.md": {
-    "mtime": 1794953918.5879498,
-    "ast_hash": "1a421032632700231e0f30858d2a846b",
+    "mtime": 1795717799.6198103,
+    "ast_hash": "182bedf8f36e3cc33b0c6d5c156ef93d",
     "semantic_hash": ""
   },
   "docs/content/apps/forms.md": {
@@ -35195,8 +34935,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/payment-links.md": {
-    "mtime": 1793931089.167458,
-    "ast_hash": "4ea02643ef0fc8d1c40de01318597e7e",
+    "mtime": 1795717802.2302077,
+    "ast_hash": "098bd4b473cb21099aace4f4d9737e0c",
     "semantic_hash": ""
   },
   "docs/content/apps/paypal.md": {
@@ -37100,13 +36840,13 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/creating-a-template.md": {
-    "mtime": 1793981269.7237756,
-    "ast_hash": "b10d80840743d2a42807ad024139dbbe",
+    "mtime": 1795717784.46046,
+    "ast_hash": "3b3d2e1152ac4249a8404f3afe0fc916",
     "semantic_hash": ""
   },
   "docs/content/communications/templates/index.md": {
-    "mtime": 1793981187.1493468,
-    "ast_hash": "1bf2f98fc5552ece4092701a9f9bb81e",
+    "mtime": 1795717785.5588887,
+    "ast_hash": "dd210c4cc882f432618d615e4bdf5796",
     "semantic_hash": ""
   },
   "docs/content/communications/templates/text-messages.mdx": {
@@ -37500,8 +37240,8 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/emails/blocks/conditional.md": {
-    "mtime": 1793931089.4644723,
-    "ast_hash": "5f602c20d709b9b34fbdfda3e425c56f",
+    "mtime": 1795719883.8775783,
+    "ast_hash": "945145961a2cfbc7997fca17519e5a22",
     "semantic_hash": ""
   },
   "docs/content/communications/templates/emails/blocks/container.md": {
@@ -37560,8 +37300,8 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/emails/index.md": {
-    "mtime": 1794953918.5899508,
-    "ast_hash": "4c0955f461d9980eb279df6daaeb7e56",
+    "mtime": 1795717324.8977056,
+    "ast_hash": "18e532d0be75f8265f393499081e6df1",
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/templates/emails.md": {
@@ -37795,8 +37535,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/app.tsx": {
-    "mtime": 1793930539.978148,
-    "ast_hash": "4f50ec499f7ee2c50aeb28cad7cdb5a0",
+    "mtime": 1795716832.1321464,
+    "ast_hash": "86ed0b3bdd0480772df0e160aaba556e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/const.ts": {
@@ -37840,18 +37580,18 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/models.ts": {
-    "mtime": 1793930539.9791472,
-    "ast_hash": "21d19257dbe01f111bdfee05c3bbf787",
+    "mtime": 1795716858.0804703,
+    "ast_hash": "5d436a72c312f07aeb6cc4f52643391e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/service.ts": {
-    "mtime": 1793982182.376542,
-    "ast_hash": "4a3343c60c05fa5252581e49e2cb74d4",
+    "mtime": 1795718929.198321,
+    "ast_hash": "fe90b8d401dd6b257848605c55b1d6bc",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/setup.tsx": {
-    "mtime": 1793930539.9811456,
-    "ast_hash": "fa56cc92635826edddb1eb542e49f94f",
+    "mtime": 1795719286.3682678,
+    "ast_hash": "e5fac3a1f51a659c1621345abaf75cb6",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/translations/index.ts": {
@@ -38100,8 +37840,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/customer-appointment-updates.md": {
-    "mtime": 1793981187.1423461,
-    "ast_hash": "263c04750008de6b2d9de8f85546e558",
+    "mtime": 1795717805.115653,
+    "ast_hash": "1dfc5771fcb068dbbeb9b7368c177b8f",
     "semantic_hash": ""
   },
   "docs/content/apps/my-appointment-notifications.md": {
@@ -38135,13 +37875,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/form.tsx": {
-    "mtime": 1794613299.7192488,
-    "ast_hash": "884685a690853f26598443c145bda6ff",
+    "mtime": 1795720320.239879,
+    "ast_hash": "9012705d6d5ec6aadc4e28dac0698e13",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/job-processor.ts": {
-    "mtime": 1794702493.9946837,
-    "ast_hash": "e5fe251bdf79624fb18d56f678c705bb",
+    "mtime": 1795720320.239879,
+    "ast_hash": "7554cd153b756df388b3672b1516a47f",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/menu-items.tsx": {
@@ -38175,8 +37915,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/models.ts": {
-    "mtime": 1793982182.376542,
-    "ast_hash": "99b1e43c02862b4640f7c57f60efecf9",
+    "mtime": 1795716860.0232835,
+    "ast_hash": "83f38eefb1938321e9bfbfbf8d8b362c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/new-page.tsx": {
@@ -38235,8 +37975,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/en/emailReminder.ts": {
-    "mtime": 1793490075.6717875,
-    "ast_hash": "c6de73fae34bc273d223a22db5bbf1be",
+    "mtime": 1795722305.619661,
+    "ast_hash": "1698e6140c5530d7053612aa4831f594",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/en/textMessageReminder.ts": {
@@ -38245,8 +37985,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/es/emailReminder.ts": {
-    "mtime": 1793490075.6727884,
-    "ast_hash": "5322d11f6cf3f349d7c923bba0370d11",
+    "mtime": 1795722334.7105007,
+    "ast_hash": "2d066bbc2133c9f18b236de6768cb561",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/es/textMessageReminder.ts": {
@@ -38255,8 +37995,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/fr/emailReminder.ts": {
-    "mtime": 1793490075.6737885,
-    "ast_hash": "392995d16aece04c83b8e3fe14a1bb0d",
+    "mtime": 1795722324.532415,
+    "ast_hash": "5ddd45d84212d1ac279829d70b63ebaf",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/fr/textMessageReminder.ts": {
@@ -38265,13 +38005,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/index.ts": {
-    "mtime": 1793980816.87884,
-    "ast_hash": "087d328ff3a8fba6404c685f22d29565",
+    "mtime": 1795720320.239879,
+    "ast_hash": "2001dfc27efbc6c0cea2c201ec8c0d93",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/uk/emailReminder.ts": {
-    "mtime": 1793490075.6737885,
-    "ast_hash": "2b08750d5624f680301aa3673b96e4af",
+    "mtime": 1795722344.4648001,
+    "ast_hash": "d8f4b9b11179cc946c87194103852c08",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/templates/uk/textMessageReminder.ts": {
@@ -38295,8 +38035,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/appointment-reminders.md": {
-    "mtime": 1793981221.3963082,
-    "ast_hash": "93d6406877efe1654e05c5e0d73bf9a2",
+    "mtime": 1795717808.00504,
+    "ast_hash": "6da8a24b6d803dca9cc3902d9e930757",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/translations/en/admin.yaml": {
@@ -38975,8 +38715,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/context/args-summary.ts": {
-    "mtime": 1794953918.6768477,
-    "ast_hash": "ca6d5c49d1d202e00e1ac37dcd3bad98",
+    "mtime": 1795719887.2499852,
+    "ast_hash": "6e9152970e90a8dc615ea7dcba16cb07",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/context/assembler.ts": {
@@ -39832,6 +39572,306 @@
   "docs/app/health/route.ts": {
     "mtime": 1795140772.8694506,
     "ast_hash": "65110cb4655dae31e3a59cfaf9a65165",
+    "semantic_hash": ""
+  },
+  "apps/admin/src/app/api/templates/render-email/route.ts": {
+    "mtime": 1795720904.9775748,
+    "ast_hash": "468868d87304f8615091129671b5c10f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-canceled.ts": {
+    "mtime": 1794852926.335259,
+    "ast_hash": "9e87a7817373cc99917f8c17f86fff9c",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-confirmed.ts": {
+    "mtime": 1795722302.3745651,
+    "ast_hash": "5aba41a35892362d08a0d8f4882a75f7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-created.ts": {
+    "mtime": 1795722300.7559547,
+    "ast_hash": "2dd4a02aeb455f100908c8b36e4428ee",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-declined.ts": {
+    "mtime": 1794852926.3708527,
+    "ast_hash": "5de53e2f14237b8970a1616d85ea13bf",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-no-show.ts": {
+    "mtime": 1794852926.380849,
+    "ast_hash": "1de51af965a081859decb2cc2a6f8012",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/email/appointment-rescheduled.ts": {
+    "mtime": 1795722304.0136003,
+    "ast_hash": "793ef8efb2e2f7774654823839fdbf75",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-canceled.ts": {
+    "mtime": 1794852926.5224726,
+    "ast_hash": "f559d7d9cd66034319c4472b103cda12",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-confirmed.ts": {
+    "mtime": 1795722330.098196,
+    "ast_hash": "f1ba9331ff15f1c5f083994119dad4dd",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-created.ts": {
+    "mtime": 1795722327.811553,
+    "ast_hash": "221764195cfce7d26a7a0a8173d14360",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-declined.ts": {
+    "mtime": 1794852926.5570586,
+    "ast_hash": "5f04f5d87667296a8f675ea5f30c97ea",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-no-show.ts": {
+    "mtime": 1794852926.572059,
+    "ast_hash": "7c57f2fea760518c3672c451f7ed95f0",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/email/appointment-rescheduled.ts": {
+    "mtime": 1795722332.5089376,
+    "ast_hash": "3cf0614ac700020bb39c74abba7bed9f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-canceled.ts": {
+    "mtime": 1794852926.7154994,
+    "ast_hash": "3cedce12b10fa37d1f5d81be9ee3f9d7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-confirmed.ts": {
+    "mtime": 1795722319.7812066,
+    "ast_hash": "755f3fa39a1bc30e0ab0554b3a1ff9ae",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-created.ts": {
+    "mtime": 1795722317.4435327,
+    "ast_hash": "f98ff01fbc18cad3e0b972184569ee4f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-declined.ts": {
+    "mtime": 1794852926.748016,
+    "ast_hash": "161269e801b10095b650608bf8b2b6f7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-no-show.ts": {
+    "mtime": 1794852926.7586088,
+    "ast_hash": "a5bae7b69fb0813106f71997b0a60828",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/email/appointment-rescheduled.ts": {
+    "mtime": 1795722322.1942954,
+    "ast_hash": "5a4d5a7d16964b91b9e252aa1bde23f6",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/index.ts": {
+    "mtime": 1795720898.4716244,
+    "ast_hash": "eba2960f79b303de683e9f3d2ab0a873",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-canceled.ts": {
+    "mtime": 1794852926.9073744,
+    "ast_hash": "ca2f73c5ec2d33628fb89e36e935be53",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-confirmed.ts": {
+    "mtime": 1795722339.5988147,
+    "ast_hash": "85e4bc1c00a47b5f64e8b7b12d1f2c60",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-created.ts": {
+    "mtime": 1795722337.1767793,
+    "ast_hash": "647f5166d2e435ded46b074f7842a6e9",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-declined.ts": {
+    "mtime": 1794852926.9423745,
+    "ast_hash": "0e7e440372e58cb7c19bbebdba96beb8",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-no-show.ts": {
+    "mtime": 1794852926.9559605,
+    "ast_hash": "c0e818648ddd0089583e0bb15f22775a",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/email/appointment-rescheduled.ts": {
+    "mtime": 1795722342.244655,
+    "ast_hash": "c29832c3ea0a3ebeed95a41fd4572a2c",
+    "semantic_hash": ""
+  },
+  "packages/services/src/customer-auth/emails/en/customer-otp.ts": {
+    "mtime": 1794852926.4028537,
+    "ast_hash": "0a24f6db89e901f132ca25f2ddd7b283",
+    "semantic_hash": ""
+  },
+  "packages/services/src/customer-auth/emails/es/customer-otp.ts": {
+    "mtime": 1794852926.5980606,
+    "ast_hash": "80c95729d956c8396fabd5ff77539451",
+    "semantic_hash": ""
+  },
+  "packages/services/src/customer-auth/emails/fr/customer-otp.ts": {
+    "mtime": 1794852926.785606,
+    "ast_hash": "73ad8ae61c1d80c40c76644c25bf680c",
+    "semantic_hash": ""
+  },
+  "packages/services/src/customer-auth/emails/index.ts": {
+    "mtime": 1795720329.3583572,
+    "ast_hash": "043c4efb7648b22d1a72c4eaba544c17",
+    "semantic_hash": ""
+  },
+  "packages/services/src/customer-auth/emails/uk/customer-otp.ts": {
+    "mtime": 1794852926.981958,
+    "ast_hash": "8ececc0bc7577dea9d8de64f0379a4f6",
+    "semantic_hash": ""
+  },
+  "packages/services/src/templates/resolve-email-template.ts": {
+    "mtime": 1795718288.5383227,
+    "ast_hash": "d0b28066fd62bf1176a1937e0ba7b8c1",
+    "semantic_hash": ""
+  },
+  "packages/ui-admin/src/components/email-example.tsx": {
+    "mtime": 1795720275.982003,
+    "ast_hash": "10aaa8746d3a4ab92ede37ed9bf309ad",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-canceled.ts": {
+    "mtime": 1794852926.4128542,
+    "ast_hash": "db623d24fca020d66b5c55596cc966c6",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-confirmed.ts": {
+    "mtime": 1794852926.4228542,
+    "ast_hash": "fcb9d9e53782aa539a99905734a73539",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-created.ts": {
+    "mtime": 1794852926.435842,
+    "ast_hash": "32dfdbc7f366788a72232b1cb501cc3d",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-declined.ts": {
+    "mtime": 1794852926.4488425,
+    "ast_hash": "3dd7237ab986d0140775abde33fbaf41",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-no-show.ts": {
+    "mtime": 1794852926.459845,
+    "ast_hash": "17f2cf058b3e3c9baec6474f57310364",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/en/text-message/appointment-rescheduled.ts": {
+    "mtime": 1794852926.4718418,
+    "ast_hash": "58ce53c3602b2da5b35371ba46e5ed8d",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-canceled.ts": {
+    "mtime": 1794852926.610061,
+    "ast_hash": "3980c94e535b69c9625ad78a1534a423",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-confirmed.ts": {
+    "mtime": 1794852926.6210604,
+    "ast_hash": "3a697e98b1bbebf0f4f65e194d9a93c7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-created.ts": {
+    "mtime": 1794852926.632845,
+    "ast_hash": "22e7f06e16a775cf1a45bcf39abf5b13",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-declined.ts": {
+    "mtime": 1794852926.643838,
+    "ast_hash": "2bef7f3e1deb213d4cf9ff5d1d574aec",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-no-show.ts": {
+    "mtime": 1794852926.6558387,
+    "ast_hash": "214cbc51d6ef795ebc612a8e2f273e19",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/es/text-message/appointment-rescheduled.ts": {
+    "mtime": 1794852926.667838,
+    "ast_hash": "c250637acc929b17fcae4677ed9fc8dd",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-canceled.ts": {
+    "mtime": 1794852926.7972045,
+    "ast_hash": "33f4a299a8e7760f942336b4026e3c88",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-confirmed.ts": {
+    "mtime": 1794852926.8112042,
+    "ast_hash": "e60f54390823b625d3f32c8f88570d72",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-created.ts": {
+    "mtime": 1794852926.8232043,
+    "ast_hash": "b8765c7c243eecab6930aa11689aeef1",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-declined.ts": {
+    "mtime": 1794852926.833777,
+    "ast_hash": "19f188c4649709a82ff406446de017fe",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-no-show.ts": {
+    "mtime": 1794852926.8447773,
+    "ast_hash": "5e9b92d6754fb6d25d373e583a9add3f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/fr/text-message/appointment-rescheduled.ts": {
+    "mtime": 1794852926.8577783,
+    "ast_hash": "23806d54d6d5e4e4600b75fc15c08085",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-canceled.ts": {
+    "mtime": 1794852926.9949586,
+    "ast_hash": "d73b8c7c89039ae8760b65ef60fbf863",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-confirmed.ts": {
+    "mtime": 1794852927.007959,
+    "ast_hash": "0cc1b32b4e7f20fbdef0532e7cf0a1d6",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-created.ts": {
+    "mtime": 1794852927.0189579,
+    "ast_hash": "6836c5231ad869446258ef2155ac9f42",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-declined.ts": {
+    "mtime": 1794852927.029526,
+    "ast_hash": "635ce1c0c5924240eb1a8c459bc3c525",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-no-show.ts": {
+    "mtime": 1794852927.0425198,
+    "ast_hash": "2e08b0b83d4706e72d35a94175ac745f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/customer-appointment-updates/templates/uk/text-message/appointment-rescheduled.ts": {
+    "mtime": 1794852927.0561378,
+    "ast_hash": "ea951c8d956198fa0d16f800566124bf",
+    "semantic_hash": ""
+  },
+  "packages/utils/src/email-brand-colors.test.ts": {
+    "mtime": 1795718278.978846,
+    "ast_hash": "270baea8eb72ef0ad0be2b67dc926f34",
+    "semantic_hash": ""
+  },
+  "packages/utils/src/email-brand-colors.ts": {
+    "mtime": 1795722614.800816,
+    "ast_hash": "b2c676c0f86d09e4d6e04ec636cac8ba",
+    "semantic_hash": ""
+  },
+  "apps/admin/src/app/api/templates/demo-arguments.ts": {
+    "mtime": 1795720388.0087056,
+    "ast_hash": "3e5f77ad27cedbf28003e768343d2685",
     "semantic_hash": ""
   }
 }

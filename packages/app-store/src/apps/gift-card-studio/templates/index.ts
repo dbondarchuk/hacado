@@ -1,4 +1,8 @@
-import { TemplateTemplatesList } from "@hacado/types/templates";
+import { Language, resolveLanguageFromMap } from "@hacado/i18n";
+import {
+  TemplatesTemplate,
+  TemplateTemplatesList,
+} from "@hacado/types/templates";
 import { giftCardToCustomerEmailTemplate as giftCardToCustomerEmailTemplateEn } from "./en/gift-card-to-customer";
 import { giftCardToRecipientEmailTemplate as giftCardToRecipientEmailTemplateEn } from "./en/gift-card-to-recipient";
 import { giftCardToCustomerEmailTemplate as giftCardToCustomerEmailTemplateEs } from "./es/gift-card-to-customer";
@@ -22,3 +26,26 @@ export const GiftCardStudioTemplates: TemplateTemplatesList = {
     uk: giftCardToRecipientEmailTemplateUk,
   },
 } as const;
+
+export type BuiltInEmailTemplate = Extract<
+  TemplatesTemplate,
+  { type: "email" }
+>;
+
+export function getGiftCardPurchaserEmail(
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang = GiftCardStudioTemplates["gift-card-studio-customer-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}
+
+export function getGiftCardRecipientEmail(
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang = GiftCardStudioTemplates["gift-card-studio-recipient-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}

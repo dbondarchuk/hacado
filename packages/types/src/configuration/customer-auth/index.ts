@@ -34,14 +34,6 @@ export const customerAuthConfigurationSchema = z
         message: "configuration.customerAuth.channel.required",
       });
     }
-
-    if (value.emailEnabled && !value.otpEmailTemplateId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["otpEmailTemplateId"],
-        message: "configuration.customerAuth.otpEmailTemplateId.required",
-      });
-    }
   });
 
 export type CustomerAuthConfiguration = z.infer<

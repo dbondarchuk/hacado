@@ -1436,6 +1436,7 @@ export class FormsConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       const organization =

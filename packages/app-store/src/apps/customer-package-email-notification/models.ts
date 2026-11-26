@@ -33,13 +33,8 @@ export const customerPackageEmailChannelKeys = [
   "expired",
 ] as const;
 
-export function isPackageEmailEnabled(
-  enabled: boolean | undefined,
-  templateId?: string,
-) {
-  if (enabled === false) return false;
-
-  return Boolean(templateId);
+export function isPackageEmailEnabled(enabled: boolean | undefined) {
+  return enabled === true;
 }
 
 export const customerPackageEmailNotificationConfigurationSchema = z
@@ -64,28 +59,8 @@ export const customerPackageEmailNotificationConfigurationSchema = z
     }),
   })
   .superRefine((data, ctx) => {
-    for (const key of customerPackageEmailChannelKeys) {
-      const channel = data.templates[key];
-      if (channel.enabled === true && !channel.templateId) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["templates", key, "templateId"],
-          message: templateRequiredMessage,
-        });
-      }
-    }
-
     if (!data.expiringSoon.enabled) {
       return;
-    }
-
-    if (!data.expiringSoon.templateId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["expiringSoon", "templateId"],
-        message:
-          "app_customer-package-email-notification_admin.validation.emailTemplate.templateId.required" satisfies CustomerPackageEmailNotificationAdminAllKeys,
-      });
     }
 
     if (!data.expiringSoon.thresholdMinutes) {

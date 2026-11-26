@@ -12,7 +12,7 @@ Pending and cancelled payment links appear in the same payment lists as other pa
 
 1. Open **Apps** » **Store** and install **Payment Links** (Solo plan or higher) with one click.
 2. Connect a payment processor and set it as the **default payment app**.
-3. Install seeds email/SMS templates and picks the site’s preferred header/footer (same approach as Blog). The settings form stays open so you can adjust verification, templates, tips, chrome, and expiry:
+3. Install picks the site’s preferred header/footer (same approach as Blog). Built-in email and SMS copy is used until you pick a custom template. The settings form stays open so you can adjust verification, templates, tips, chrome, and expiry:
    - **None** - anyone with the link can pay
    - **Contact match** - customer must enter a matching email or phone
    - **OTP** - customer must complete email/SMS one-time password verification

@@ -13,24 +13,44 @@ export const getStyles = ({
   padding: getPadding(style?.padding),
 });
 
-export const getLogoUrl = (props: OnlineMeetingProps["props"]): string => {
+function meetingLogoPath(type?: string | null): string {
+  if (type === "teams") return "/logos/microsoft_teams.svg";
+  if (type === "zoom") return "/logos/zoom.svg";
+  if (type === "google_meet") return "/logos/google_meet.svg";
+
+  return "/logos/video-call.svg";
+}
+
+function resolveAdminBase(adminUrl?: string | null): string {
+  const candidates = [
+    adminUrl,
+    typeof window === "undefined" ? getAdminUrl() : "",
+  ];
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (!trimmed) continue;
+    if (trimmed.includes("undefined")) continue;
+
+    return trimmed.replace(/\/$/, "");
+  }
+
+  return "";
+}
+
+export const getLogoUrl = (
+  props: OnlineMeetingProps["props"],
+  options?: {
+    adminUrl?: string | null;
+    meetingType?: string | null;
+  },
+): string => {
   if (props?.logoUrl) {
     return props.logoUrl;
   }
 
-  const adminUrl = getAdminUrl();
+  const path = meetingLogoPath(options?.meetingType ?? props?.type);
+  const base = resolveAdminBase(options?.adminUrl);
 
-  if (props?.type === "teams") {
-    return `${adminUrl}/logos/microsoft_teams.svg`;
-  }
-
-  if (props?.type === "zoom") {
-    return `${adminUrl}/logos/zoom.svg`;
-  }
-
-  if (props?.type === "google_meet") {
-    return `${adminUrl}/logos/google_meet.svg`;
-  }
-
-  return `${adminUrl}/logos/video_call.svg`;
+  return base ? `${base}${path}` : path;
 };

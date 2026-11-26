@@ -1,11 +1,16 @@
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import { appointmentSkipsSmsConsent } from "@hacado/services/sms-compliance";
 import {
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppStatusWithText,
   CustomerAppointmentTextOffer,
+  ICommunicationTemplatesProvider,
   IConnectedApp,
   IConnectedAppProps,
   ICustomerAppointmentTextMessage,
@@ -17,6 +22,7 @@ import {
   isAppointmentCoveredByPackage,
 } from "@hacado/types/booking";
 import { EventEnvelope } from "@hacado/types/events";
+import { TemplateTemplatesList } from "@hacado/types/templates";
 import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event-dispatch";
 import {
   AppointmentStatusToICalMethodMap,
@@ -39,7 +45,12 @@ import {
   CustomerAppointmentUpdatesConfiguration,
   customerAppointmentUpdatesConfigurationSchema,
   isCustomerEmailEnabled,
+  isCustomerEmailTemplateChannelEnabled,
 } from "./models";
+import {
+  CustomerAppointmentUpdatesTemplates,
+  getCustomerAppointmentEmailTemplate,
+} from "./templates";
 import {
   CustomerAppointmentUpdatesAdminAllKeys,
   CustomerAppointmentUpdatesAdminKeys,
@@ -58,8 +69,18 @@ type SendContext = {
 };
 
 export default class CustomerAppointmentUpdatesConnectedApp
-  implements IConnectedApp, IEventSubscriber, ICustomerAppointmentTextMessage
+  implements
+    IConnectedApp,
+    IEventSubscriber,
+    ICustomerAppointmentTextMessage,
+    ICommunicationTemplatesProvider
 {
+  public async getCommunicationTemplates(
+    _appData: ConnectedAppData,
+  ): Promise<TemplateTemplatesList> {
+    return CustomerAppointmentUpdatesTemplates;
+  }
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -430,10 +451,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
       data,
     };
 
-    const emailEnabled = isCustomerEmailEnabled(
-      event.emailEnabled,
-      event.emailTemplateId,
-    );
+    const emailEnabled = isCustomerEmailEnabled(event.emailEnabled);
 
     const textEnabled = isSmsEnabled(event.textEnabled);
 
@@ -490,23 +508,12 @@ export default class CustomerAppointmentUpdatesConnectedApp
       const packageTemplateId =
         packageKey &&
         isAppointmentCoveredByPackage(appointment) &&
-        isCustomerEmailEnabled(
+        isCustomerEmailTemplateChannelEnabled(
           packageChannel?.enabled,
           packageChannel?.templateId,
         )
           ? packageChannel?.templateId
           : undefined;
-
-      const templateId = packageTemplateId ?? event.emailTemplateId;
-
-      if (!templateId) {
-        logger.warn(
-          { appId: appData._id, appointmentId: appointment._id, status },
-          "No email template ID configured for status, skipping email",
-        );
-
-        return;
-      }
 
       const config =
         await this.props.services.configurationService.getConfigurations(
@@ -514,6 +521,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       const organization =
@@ -528,21 +536,31 @@ export default class CustomerAppointmentUpdatesConnectedApp
         return;
       }
 
+      const websiteUrl = getWebsiteUrl(organization);
+      const manageLink =
+        await this.props.services.pagesService.findManageAppointmentUrl(
+          websiteUrl,
+        );
+
       const args = getArguments({
         appointment,
         config,
         adminUrl: getAdminUrl(),
-        websiteUrl: getWebsiteUrl(organization),
+        websiteUrl,
         customer: appointment.customer,
         useAppointmentTimezone: true,
         locale: config.brand.language,
-        additionalProperties,
+        additionalProperties: {
+          ...additionalProperties,
+          manageLink,
+        },
       });
 
       const eventTemplateId = data.event?.templateId;
-      const includeEvent =
-        isCustomerEmailEnabled(data.event?.enabled, eventTemplateId) &&
-        Boolean(eventTemplateId);
+      const includeEvent = isCustomerEmailTemplateChannelEnabled(
+        data.event?.enabled,
+        eventTemplateId,
+      );
 
       let eventContent: ReturnType<typeof getEventCalendarContent> | undefined;
 
@@ -592,36 +610,46 @@ export default class CustomerAppointmentUpdatesConnectedApp
         );
       }
 
-      const template =
-        await this.props.services.templatesService.getTemplate(templateId);
+      let resolved;
 
-      if (!template) {
-        logger.error(
-          { appId: appData._id, appointmentId: appointment._id, templateId },
-          "Email template not found",
+      if (packageTemplateId) {
+        const packageTemplate =
+          await this.props.services.templatesService.getTemplate(
+            packageTemplateId,
+          );
+
+        if (!packageTemplate || packageTemplate.type !== "email") {
+          logger.warn(
+            {
+              appId: appData._id,
+              appointmentId: appointment._id,
+              packageTemplateId,
+            },
+            "Package email template missing or invalid, skipping email",
+          );
+
+          return;
+        }
+
+        resolved = {
+          subject: packageTemplate.subject,
+          value: packageTemplate.value,
+        };
+      } else {
+        resolved = await resolveEmailTemplate(
+          this.props.services.templatesService,
+          event.emailTemplateId,
+          getCustomerAppointmentEmailTemplate(status, config.brand.language),
         );
-
-        return;
       }
 
-      if (template.type !== "email") {
-        logger.warn(
-          { appId: appData._id, appointmentId: appointment._id, templateId },
-          "Email template is not an email template, skipping email",
-        );
-
-        return;
-      }
-
-      const renderedTemplate = await renderToStaticMarkup({
-        args: args,
-        document: template.value,
-      });
+      const { subject, body: renderedTemplate } =
+        await renderResolvedEmailTemplate(resolved, args);
 
       await this.props.services.notificationService.sendEmail({
         email: {
           to: appointment.fields.email,
-          subject: templateSafeWithError(template.subject, args),
+          subject,
           body: renderedTemplate,
           ...(eventContent
             ? {
@@ -680,6 +708,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       const phoneFields = (

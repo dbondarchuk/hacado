@@ -1,6 +1,9 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { AllKeys } from "@hacado/i18n";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import { ConnectedAppData, IConnectedAppProps } from "@hacado/types/apps";
 import type { Appointment } from "@hacado/types/booking";
 import { isClosedAppointmentStatus } from "@hacado/types/booking";
@@ -44,6 +47,7 @@ import {
   waitlistEntryMatchesSlot,
   windowFitsDuration,
 } from "./slot-match";
+import { getWaitlistSlotOpenedEmail } from "./templates";
 import {
   CustomerWaitlistNotificationsAdminKeys,
   CustomerWaitlistNotificationsAdminNamespace,
@@ -665,57 +669,39 @@ export class CustomerWaitlistNotificationsJobProcessor {
       return;
     }
 
-    const slotOpenedEmailTemplateId = config.slotOpenedEmailTemplateId;
-    if (
-      isWaitlistEmailEnabled(
-        config.slotOpenedEmailEnabled,
-        slotOpenedEmailTemplateId,
-      ) &&
-      slotOpenedEmailTemplateId &&
-      entry.email
-    ) {
-      const template = await this.props.services.templatesService.getTemplate(
-        slotOpenedEmailTemplateId,
+    if (isWaitlistEmailEnabled(config.slotOpenedEmailEnabled) && entry.email) {
+      const resolved = await resolveEmailTemplate(
+        this.props.services.templatesService,
+        config.slotOpenedEmailTemplateId,
+        getWaitlistSlotOpenedEmail(args.locale ?? "en"),
+      );
+
+      const { subject, body } = await renderResolvedEmailTemplate(
+        resolved,
+        args,
       );
 
       logger.debug(
-        {
-          appId: appData._id,
-          entryId: entry._id,
-          templateId: slotOpenedEmailTemplateId,
-        },
-        "Found email template",
+        { appId: appData._id, entryId: entry._id, subject },
+        "Rendered email template",
       );
 
-      if (template?.type === "email") {
-        const subject = templateSafeWithError(template.subject, args);
-        const body = await renderToStaticMarkup({
-          args,
-          document: template.value,
-        });
+      await this.props.services.notificationService.sendEmail({
+        email: { to: entry.email, subject, body },
+        participantType: "customer",
+        memberId: entry.memberId,
+        handledBy:
+          "app_customer-waitlist-notifications_admin.handlers.slotOpened" satisfies AllKeys<
+            CustomerWaitlistNotificationsAdminNamespace,
+            CustomerWaitlistNotificationsAdminKeys
+          >,
+        customerId: entry.customer._id,
+      });
 
-        logger.debug(
-          { appId: appData._id, entryId: entry._id, subject, body },
-          "Rendered email template",
-        );
-
-        await this.props.services.notificationService.sendEmail({
-          email: { to: entry.email, subject, body },
-          participantType: "customer",
-          memberId: entry.memberId,
-          handledBy:
-            "app_customer-waitlist-notifications_admin.handlers.slotOpened" satisfies AllKeys<
-              CustomerWaitlistNotificationsAdminNamespace,
-              CustomerWaitlistNotificationsAdminKeys
-            >,
-          customerId: entry.customer._id,
-        });
-
-        logger.debug(
-          { appId: appData._id, entryId: entry._id },
-          "Sent email notification",
-        );
-      }
+      logger.debug(
+        { appId: appData._id, entryId: entry._id },
+        "Sent email notification",
+      );
     }
 
     if (isSmsEnabled(config.slotOpenedSmsEnabled) && entry.phone) {
@@ -923,6 +909,7 @@ export class CustomerWaitlistNotificationsJobProcessor {
         "general",
         "brand",
         "social",
+        "styling",
       );
 
     const websiteUrl = getWebsiteUrl(organization);

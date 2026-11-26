@@ -24,28 +24,13 @@ On the account used for these screenshots, **Add new template** stayed off while
 
 ## Starters that always ship with Hacado
 
-These are the core starters. The names follow your workspace language. In English, email starters are:
+These are the core starters. The names follow your workspace language. In English:
 
 - Customer OTP Email
-- New appointment email
-- Declined appointment email
-- Canceled appointment email
-- No-show appointment email
-- Confirmed appointment email
-- Rescheduled appointment email
-
-Text starters, when the **Text message** type is available:
-
-- Customer OTP Text
-- New appointment request text message
-- Declined appointment text message
-- Canceled appointment text message
-- No-show appointment text message
-- Confirmed appointment text message
-- Rescheduled appointment text message
+- Customer OTP Text (when the **Text message** type is available)
 - Text message auto reply
 
-A starter is a starting point. Saving it creates your own template. Editing it later does not change the starter Hacado offers the next time.
+A starter is a starting point. Saving it creates your own template. Editing it later does not change the starter Hacado offers the next time. Setup and app install do not copy starters into your list — create a custom template only when you want to override the built-in message.
 
 ## Starters from apps
 
@@ -53,6 +38,7 @@ Installed apps can add more rows to the same list. They are not in the core set 
 
 | App | Extra starters |
 | --- | --- |
+| Customer Appointment Updates | New, confirmed, declined, canceled, no-show, and rescheduled appointment emails and texts |
 | Appointment Reminders | Reminder or follow-up email and text |
 | Waitlist | New waitlist entry email |
 | Customer waitlist notifications | Slot opened email, slot opened text, leave-confirmation text |
@@ -66,7 +52,7 @@ If a starter you expected is missing, install the app first, then open **Add new
 
 1. Click **Save**.
 2. Open the app that should send this message.
-3. Select this template in that app's template field.
+3. Choose this template in that app's **custom** template field (leave the field empty to keep the built-in message).
 
 Until an app points at it, the template is only a draft in the list.
 

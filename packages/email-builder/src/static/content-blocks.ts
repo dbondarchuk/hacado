@@ -1,7 +1,6 @@
 import { generateId as generateBlockId } from "@hacado/builder/helpers";
 import { TReaderBlock } from "@hacado/builder/reader";
 import { deserializeMarkdown } from "@hacado/rte";
-import { EMAIL_BRAND } from "../brand";
 
 export type EmailTemplateButton = {
   text: string;
@@ -48,11 +47,29 @@ export type EmailContentBlock =
       otherwise?: EmailContentBlock[];
     }
   | {
+      type: "onlineMeeting";
+      title?: string;
+      whenText?: string;
+      codeText?: string;
+      passwordText?: string;
+      buttonText?: string;
+      linkText?: string;
+    }
+  | {
       /** Centered muted business name / address / phone footer. */
       type: "businessFooter";
     };
 
 export type EmailContentBlockType = EmailContentBlock["type"];
+
+export type OnlineMeetingBlockLabels = {
+  title?: string;
+  whenText?: string;
+  codeText?: string;
+  passwordText?: string;
+  buttonText?: string;
+  linkText?: string;
+};
 
 export type BuildEmailContentBlockOptions = {
   /**
@@ -60,6 +77,8 @@ export type BuildEmailContentBlockOptions = {
    * For stored customer templates, leave unset so placeholders stay literal.
    */
   transformText?: (text: string, allowHtml?: boolean) => string;
+  /** Counts buttons so the first uses primary and later ones use secondary. */
+  buttonIndex?: { current: number };
 };
 
 const identity = (text: string) => text;
@@ -68,7 +87,7 @@ function buildBusinessFooterBlock(): TReaderBlock {
   const muted = (text: string) => ({
     text,
     fontSize: "11px",
-    color: EMAIL_BRAND.muted,
+    color: "{{colors.mutedForeground}}",
   });
 
   return {
@@ -121,6 +140,66 @@ export function addonsSelectedBlock(
 export const businessFooterBlock: EmailContentBlock = {
   type: "businessFooter",
 };
+
+/** Primary CTA when `manageLink` is available at send/preview time. */
+export function manageAppointmentButtonBlock(
+  text = "Manage my appointment",
+): EmailContentBlock {
+  return {
+    type: "conditional",
+    condition: "manageLink",
+    then: [
+      {
+        type: "button",
+        button: {
+          text,
+          url: "{{manageLink}}",
+        },
+      },
+    ],
+  };
+}
+
+/** Online meeting card when `meetingInformation` is present on the appointment. */
+export function onlineMeetingBlock(
+  labels: OnlineMeetingBlockLabels = {},
+): EmailContentBlock {
+  return {
+    type: "conditional",
+    condition: "meetingInformation",
+    then: [
+      {
+        type: "onlineMeeting",
+        title: labels.title,
+        whenText: labels.whenText,
+        codeText: labels.codeText,
+        passwordText: labels.passwordText,
+        buttonText: labels.buttonText,
+        linkText: labels.linkText,
+      },
+    ],
+  };
+}
+
+function nextButtonPalette(options: BuildEmailContentBlockOptions) {
+  const index = options.buttonIndex?.current ?? 0;
+
+  if (options.buttonIndex) {
+    options.buttonIndex.current += 1;
+  }
+
+  if (index === 0) {
+    return {
+      textColor: "{{colors.primaryForeground}}",
+      backgroundColor: "{{colors.primary}}",
+    };
+  }
+
+  return {
+    textColor: "{{colors.secondaryForeground}}",
+    backgroundColor: "{{colors.secondary}}",
+  };
+}
 
 export function buildEmailContentBlock(
   block: EmailContentBlock,
@@ -196,6 +275,8 @@ export function buildEmailContentBlock(
       };
     case "button": {
       const { button } = block;
+      const palette = nextButtonPalette(options);
+
       return {
         type: "Button",
         id: generateBlockId(),
@@ -206,9 +287,9 @@ export function buildEmailContentBlock(
             width: "full",
             size: "large",
             buttonStyle: "rounded",
-            buttonTextColor: button.textColor ?? EMAIL_BRAND.onPrimary,
+            buttonTextColor: button.textColor ?? palette.textColor,
             buttonBackgroundColor:
-              button.backgroundColor ?? EMAIL_BRAND.primary,
+              button.backgroundColor ?? palette.backgroundColor,
           },
           style: {
             padding: {
@@ -240,6 +321,31 @@ export function buildEmailContentBlock(
           },
         },
       };
+    case "onlineMeeting":
+      return {
+        type: "OnlineMeeting",
+        id: generateBlockId(),
+        data: {
+          props: {
+            title: transformText(block.title ?? "{{service.name}}"),
+            whenText: transformText(block.whenText ?? "When:"),
+            codeText: transformText(block.codeText ?? "Code:"),
+            passwordText: transformText(block.passwordText ?? "Password:"),
+            buttonText: transformText(block.buttonText ?? "Join Meeting"),
+            linkText: transformText(
+              block.linkText ??
+                "Trouble joining? Copy & paste this link into your browser:",
+            ),
+            buttonTextColor: "{{colors.primaryForeground}}",
+            buttonBackgroundColor: "{{colors.primary}}",
+            type: "{{meetingInformation.type}}",
+            logoUrl: "",
+          },
+          style: {
+            padding: { top: 16, bottom: 16, left: 24, right: 24 },
+          },
+        },
+      };
     case "businessFooter":
       return buildBusinessFooterBlock();
     default: {
@@ -253,7 +359,17 @@ export function buildEmailContentBlocks(
   content: EmailContentBlock[],
   options: BuildEmailContentBlockOptions = {},
 ): TReaderBlock[] {
+  const buildOptions: BuildEmailContentBlockOptions = {
+    ...options,
+    buttonIndex: options.buttonIndex ?? { current: 0 },
+  };
+
   return content.map((block, index, array) =>
-    buildEmailContentBlock(block, options, array[index + 1], array[index - 1]),
+    buildEmailContentBlock(
+      block,
+      buildOptions,
+      array[index + 1],
+      array[index - 1],
+    ),
   );
 }

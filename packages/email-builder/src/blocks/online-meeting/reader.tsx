@@ -37,7 +37,10 @@ export const OnlineMeetingReader = ({
         props?.buttonBackgroundColor ??
         OnlineMeetingPropsDefaults.props.buttonBackgroundColor,
       type: props?.type ?? OnlineMeetingPropsDefaults.props.type,
-      logoUrl: getLogoUrl(props),
+      logoUrl: getLogoUrl(props, {
+        adminUrl: typeof args.adminUrl === "string" ? args.adminUrl : undefined,
+        meetingType: meetingInformation.type,
+      }),
     },
     args,
   );

@@ -1,5 +1,4 @@
 import { checkRateLimit } from "@hacado/ai-core";
-import { resolveLanguageFromMap } from "@hacado/i18n";
 import { getLocale } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
@@ -34,7 +33,6 @@ import {
   GIFT_CARD_STATUS_CHANGED_EVENT_TYPE,
   GiftCardStatusChangedPayload,
   memberEventSource,
-  systemEventSource,
 } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
@@ -522,128 +520,25 @@ export class GiftCardStudioConnectedApp
 
     const repo = this.getRepositoryService(appData._id, appData.organizationId);
     await repo.install();
-    logger.debug(
+
+    const currentSettings = (appData.data as GiftCardStudioSettings) ?? {};
+    const nextSettings: GiftCardStudioSettings = {
+      notifyOwnerOnPurchase: currentSettings.notifyOwnerOnPurchase ?? false,
+      emailTemplateIdToPurchaser: currentSettings.emailTemplateIdToPurchaser,
+      emailTemplateIdToRecipient: currentSettings.emailTemplateIdToRecipient,
+      expirationMonths: currentSettings.expirationMonths ?? 12,
+      minAmount: currentSettings.minAmount ?? DEFAULT_MIN_AMOUNT,
+      maxAmount: currentSettings.maxAmount ?? DEFAULT_MAX_AMOUNT,
+    };
+
+    await this.props.update({
+      data: nextSettings,
+    });
+
+    logger.info(
       { appId: appData._id },
-      "Creating Gift Card Studio communication templates",
+      "Gift Card Studio installed with built-in email defaults",
     );
-
-    try {
-      const { configurationService, templatesService } = this.props.services;
-
-      const { language } = await configurationService.getConfiguration("brand");
-
-      let purchaserTemplateId: string | undefined;
-      let recipientTemplateId: string | undefined;
-
-      const getUniqueName = async (
-        baseName: string,
-      ): Promise<string | null> => {
-        for (let i = 0; i < 10; i++) {
-          const candidate = i === 0 ? baseName : `${baseName} (${i + 1})`;
-          const isUnique = await templatesService.checkUniqueName(candidate);
-          if (isUnique) {
-            return candidate;
-          }
-        }
-
-        logger.warn(
-          { appId: appData._id, baseName },
-          "Could not generate unique template name after 10 attempts",
-        );
-
-        return null;
-      };
-
-      for (const [id, templatesByLang] of Object.entries(
-        GiftCardStudioTemplates,
-      )) {
-        const source = resolveLanguageFromMap(templatesByLang, language);
-        if (!source) {
-          logger.warn(
-            { appId: appData._id, id, language },
-            "No source template found for language",
-          );
-
-          continue;
-        }
-
-        logger.debug(
-          { appId: appData._id, id, language, name: source.name },
-          "Creating Gift Card Studio template",
-        );
-
-        const uniqueName = await getUniqueName(source.name);
-        if (!uniqueName) {
-          continue;
-        }
-
-        logger.debug(
-          { appId: appData._id, id, language, name: uniqueName },
-          "Unique name generated for Gift Card Studio template",
-        );
-
-        const created = await templatesService.createTemplate(
-          {
-            ...source,
-            name: uniqueName,
-          },
-          systemEventSource,
-        );
-
-        logger.debug(
-          {
-            appId: appData._id,
-            templateId: created._id,
-            templateName: created.name,
-          },
-          "Created Gift Card Studio template",
-        );
-
-        if (id === "gift-card-studio-customer-email") {
-          purchaserTemplateId = created._id;
-        } else if (id === "gift-card-studio-recipient-email") {
-          recipientTemplateId = created._id;
-        }
-      }
-
-      const currentSettings = (appData.data as GiftCardStudioSettings) ?? {};
-
-      logger.debug(
-        { appId: appData._id, purchaserTemplateId, recipientTemplateId },
-        "Updating Gift Card Studio settings",
-      );
-
-      const nextSettings: GiftCardStudioSettings = {
-        notifyOwnerOnPurchase: currentSettings.notifyOwnerOnPurchase ?? false,
-        emailTemplateIdToPurchaser:
-          purchaserTemplateId ?? currentSettings.emailTemplateIdToPurchaser,
-        emailTemplateIdToRecipient:
-          recipientTemplateId ?? currentSettings.emailTemplateIdToRecipient,
-        expirationMonths: currentSettings.expirationMonths ?? 12,
-        minAmount: currentSettings.minAmount ?? DEFAULT_MIN_AMOUNT,
-        maxAmount: currentSettings.maxAmount ?? DEFAULT_MAX_AMOUNT,
-      };
-
-      await this.props.update({
-        data: nextSettings,
-      });
-
-      logger.info(
-        {
-          appId: appData._id,
-          purchaserTemplateId,
-          recipientTemplateId,
-        },
-        "Gift Card Studio settings updated with default templates",
-      );
-    } catch (error) {
-      logger.error(
-        { appId: appData._id, error },
-        "Failed to create Gift Card Studio communication templates on install",
-      );
-    }
-
-    logger.info({ appId: appData._id }, "Gift Card Studio installed");
   }
 
   public async unInstall(

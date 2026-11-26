@@ -11,13 +11,16 @@ import {
   ConnectedAppStatusMessage,
 } from "@hacado/ui-admin/connected-app-properties";
 import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
+import {
   CustomTextTemplateSelect,
   renderBuiltInSms,
   SmsMessagePreview,
   smsPreviewLanguage,
   useSmsPreviewArgs,
 } from "@hacado/ui-admin/sms-example";
-import { TemplateSelector } from "@hacado/ui-admin/template-selector";
 import { Button } from "@hacado/ui/button";
 import { IComboboxItem } from "@hacado/ui/combobox";
 import { ComboboxAsync } from "@hacado/ui/combobox-async";
@@ -150,7 +153,7 @@ export const PaymentLinksAppSetup: React.FC<AppSetupProps> = ({
 
     try {
       setIsLoading(true);
-      // Install only - `install()` seeds templates + header/footer. Do not call
+      // Install only - `install()` seeds header/footer. Do not call
       // processRequest here or empty form values would overwrite seeded ids.
       const appId = await toastPromise(
         appsApi.addNewApp(PaymentLinksApp.name),
@@ -229,8 +232,8 @@ export const PaymentLinksAppSetup: React.FC<AppSetupProps> = ({
     [form],
   );
 
-  // First-time install: one click. Templates and header/footer are seeded in
-  // `install()`; settings form appears in the same dialog after.
+  // First-time install: one click. Header/footer are seeded in `install()`;
+  // settings form appears in the same dialog after.
   if (!connectedAppId) {
     const canConnect = hasPaymentApp === true;
 
@@ -314,26 +317,18 @@ export const PaymentLinksAppSetup: React.FC<AppSetupProps> = ({
               control={form.control}
               name="emailTemplateId"
               render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>{t("form.emailTemplateId.label")}</FormLabel>
-                  <FormControl>
-                    {isDataLoading ? (
-                      <Skeleton className="w-full h-10" />
-                    ) : (
-                      <TemplateSelector
-                        type="email"
-                        disabled={isLoading}
-                        value={field.value}
-                        onItemSelect={(value) => field.onChange(value)}
-                        allowClear
-                      />
-                    )}
-                  </FormControl>
-                  <FormDescription>
-                    {t("form.emailTemplateId.description")}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
+                <div className="flex w-full flex-col gap-2">
+                  <CustomEmailTemplateSelect
+                    loading={isDataLoading}
+                    disabled={isLoading}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                  <EmailMessagePreview
+                    templateId={field.value}
+                    builtinId="payment-links-email"
+                  />
+                </div>
               )}
             />
             <FormField

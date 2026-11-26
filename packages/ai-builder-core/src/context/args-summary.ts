@@ -63,6 +63,7 @@ const SAMPLE_ROOT_PRIORITY = [
   "endAt",
   "otp",
   "websiteUrl",
+  "logoUrl",
   "adminUrl",
   "manageLink",
   "waitlistEntry",
@@ -305,6 +306,7 @@ function buildFormatting(paths: string[]): TemplateArgsFormatting {
         "Customer-facing URLs come from getTemplateArgs paths. Prefer those Mustache vars over inventing or askUser for links. Use optional sections when a link may be absent at send time (e.g. manageLink).",
       examples: [
         "{{websiteUrl}}",
+        "{{logoUrl}}",
         "{{#manageLink}}Manage: {{manageLink}}{{/manageLink}}",
         "{{bookingUrl}}",
         "{{leaveWaitlistUrl}}",

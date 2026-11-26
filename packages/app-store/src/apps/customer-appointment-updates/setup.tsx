@@ -2,6 +2,10 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import { ConnectedAppStatusMessage } from "@hacado/ui-admin/connected-app-properties";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { SaveButton } from "@hacado/ui-admin/save-button";
 import {
   CustomTextTemplateSelect,
@@ -36,6 +40,7 @@ import {
   PackageEmailKey,
   packageEmailKeys,
 } from "./models";
+import { customerAppointmentEmailBuiltinIdByEventKey } from "./templates";
 import {
   CustomerAppointmentUpdatesAdminKeys,
   CustomerAppointmentUpdatesAdminNamespace,
@@ -67,6 +72,7 @@ const EventCard: React.FC<{
   >(customerAppointmentUpdatesAdminNamespace);
 
   const textTemplateId = form.watch(`events.${eventKey}.textTemplateId`);
+  const emailTemplateId = form.watch(`events.${eventKey}.emailTemplateId`);
 
   return (
     <FormField
@@ -99,35 +105,28 @@ const EventCard: React.FC<{
                     onCheckedChange={emailField.onChange}
                   >
                     {emailField.value === true ? (
-                      <FormField
-                        control={form.control}
-                        name={`events.${eventKey}.emailTemplateId`}
-                        render={({ field: templateField }) => (
-                          <FormItem>
-                            <FormLabelWithRequiredIndicator required>
-                              {t("form.emailTemplate.label")}
-                            </FormLabelWithRequiredIndicator>
-                            <FormControl>
-                              {isDataLoading ? (
-                                <Skeleton className="w-full h-10" />
-                              ) : (
-                                <TemplateSelector
-                                  type="email"
-                                  disabled={disabled}
-                                  value={templateField.value}
-                                  onItemSelect={(value) =>
-                                    templateField.onChange(value)
-                                  }
-                                />
-                              )}
-                            </FormControl>
-                            <FormDescription>
-                              {t("form.emailTemplate.description")}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="flex flex-col gap-2">
+                        <FormField
+                          control={form.control}
+                          name={`events.${eventKey}.emailTemplateId`}
+                          render={({ field: templateField }) => (
+                            <CustomEmailTemplateSelect
+                              loading={isDataLoading}
+                              disabled={disabled}
+                              value={templateField.value}
+                              onChange={templateField.onChange}
+                            />
+                          )}
+                        />
+                        <EmailMessagePreview
+                          templateId={emailTemplateId}
+                          builtinId={
+                            customerAppointmentEmailBuiltinIdByEventKey[
+                              eventKey
+                            ]
+                          }
+                        />
+                      </div>
                     ) : null}
                   </SwitchCardFormItem>
                 )}

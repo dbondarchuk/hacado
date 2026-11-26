@@ -1,8 +1,10 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
-import { resolveLanguageFromMap } from "@hacado/i18n";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import {
   ApiRequest,
   ApiResponse,
@@ -69,7 +71,7 @@ import {
   PAYMENT_LINKS_PAYMENT_PAID_EVENT_TYPE,
   type PaymentLinksPaymentPaidPayload,
 } from "./models/events";
-import { PaymentLinksTemplates } from "./templates";
+import { getPaymentLinksEmail, PaymentLinksTemplates } from "./templates";
 import {
   PaymentLinksAdminAllKeys,
   PaymentLinksAdminKeys,
@@ -230,65 +232,7 @@ export class PaymentLinksConnectedApp
     logger.debug({ appId: appData._id }, "Installing Payment Links");
 
     try {
-      const { configurationService, templatesService, pagesService } =
-        this.props.services;
-
-      const { language } = await configurationService.getConfiguration("brand");
-
-      let emailTemplateId: string | undefined;
-      let smsTemplateId: string | undefined;
-
-      const getUniqueName = async (
-        baseName: string,
-      ): Promise<string | null> => {
-        for (let i = 0; i < 10; i++) {
-          const candidate = i === 0 ? baseName : `${baseName} (${i + 1})`;
-          const isUnique = await templatesService.checkUniqueName(candidate);
-          if (isUnique) {
-            return candidate;
-          }
-        }
-
-        logger.warn(
-          { appId: appData._id, baseName },
-          "Could not generate unique template name after 10 attempts",
-        );
-
-        return null;
-      };
-
-      for (const [id, templatesByLang] of Object.entries(
-        PaymentLinksTemplates,
-      )) {
-        const source = resolveLanguageFromMap(templatesByLang, language);
-        if (!source) {
-          logger.warn(
-            { appId: appData._id, id, language },
-            "No source template found for language",
-          );
-
-          continue;
-        }
-
-        const uniqueName = await getUniqueName(source.name);
-        if (!uniqueName) {
-          continue;
-        }
-
-        const created = await templatesService.createTemplate(
-          {
-            ...source,
-            name: uniqueName,
-          },
-          systemEventSource,
-        );
-
-        if (id === "payment-links-email") {
-          emailTemplateId = created._id;
-        } else if (id === "payment-links-sms") {
-          smsTemplateId = created._id;
-        }
-      }
+      const { pagesService } = this.props.services;
 
       const headers = await pagesService.getPageHeaders({ limit: 50 });
       const preferredHeader =
@@ -308,8 +252,8 @@ export class PaymentLinksConnectedApp
       const currentSettings = (appData.data as PaymentLinksSettings) ?? {};
       const nextSettings: PaymentLinksSettings = {
         verification: currentSettings.verification ?? "none",
-        emailTemplateId: emailTemplateId ?? currentSettings.emailTemplateId,
-        smsTemplateId: smsTemplateId ?? currentSettings.smsTemplateId,
+        emailTemplateId: currentSettings.emailTemplateId,
+        smsTemplateId: currentSettings.smsTemplateId,
         headerId: currentSettings.headerId ?? headerId,
         footerId: currentSettings.footerId ?? footerId,
         linkExpiryDays: currentSettings.linkExpiryDays,
@@ -330,12 +274,10 @@ export class PaymentLinksConnectedApp
       logger.info(
         {
           appId: appData._id,
-          emailTemplateId,
-          smsTemplateId,
           headerId: nextSettings.headerId,
           footerId: nextSettings.footerId,
         },
-        "Payment Links templates and chrome seeded",
+        "Payment Links chrome seeded",
       );
     } catch (error) {
       logger.error(
@@ -488,12 +430,13 @@ export class PaymentLinksConnectedApp
     const websiteUrl = getWebsiteUrl(organization);
     const paymentLinkUrl = `${websiteUrl}/payment?id=${payment.publicId}`;
 
-    const { brand, general, booking, social } =
+    const { brand, general, booking, social, styling } =
       await this.props.services.configurationService.getConfigurations(
         "brand",
         "general",
         "booking",
         "social",
+        "styling",
       );
 
     logger.debug(
@@ -517,7 +460,7 @@ export class PaymentLinksConnectedApp
     const args = getArguments({
       appointment: null,
       customer,
-      config: { brand, general, booking, social },
+      config: { brand, general, booking, social, styling },
       adminUrl: getAdminUrl(),
       websiteUrl,
       additionalProperties: {
@@ -546,41 +489,21 @@ export class PaymentLinksConnectedApp
         "Sending email",
       );
 
-      const templateId = settings.emailTemplateId;
-      if (!templateId) {
-        logger.error(
-          { paymentId: payment._id, appId: appData._id },
-          "Email template missing",
+      const brand =
+        await this.props.services.configurationService.getConfiguration(
+          "brand",
         );
 
-        throw new ConnectedAppRequestError(
-          "email_template_missing",
-          { appId: appData._id },
-          400,
-        );
-      }
+      const resolved = await resolveEmailTemplate(
+        this.props.services.templatesService,
+        settings.emailTemplateId,
+        getPaymentLinksEmail(brand.language),
+      );
 
-      const emailTemplate =
-        await this.props.services.templatesService.getTemplate(templateId);
-
-      if (!emailTemplate || emailTemplate.type !== "email") {
-        logger.error(
-          { paymentId: payment._id, appId: appData._id, templateId },
-          "Email template invalid",
-        );
-
-        throw new ConnectedAppRequestError(
-          "email_template_invalid",
-          { templateId },
-          400,
-        );
-      }
-
-      const subject = templateSafeWithError(emailTemplate.subject, args);
-      const body = await renderToStaticMarkup({
+      const { subject, body } = await renderResolvedEmailTemplate(
+        resolved,
         args,
-        document: emailTemplate.value,
-      });
+      );
 
       logger.debug(
         { paymentId: payment._id, appId: appData._id, subject },

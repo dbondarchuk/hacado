@@ -17,12 +17,18 @@ import {
   SocialLinkType,
   socialType,
 } from "@hacado/types/configuration/social";
+import { StylingConfiguration } from "@hacado/types/configuration/styling";
 import { Customer } from "@hacado/types/customers";
 import { OrganizationMember } from "@hacado/types/users";
 import { Country, Currency } from "@hacado/types/utils";
+import {
+  EmailBrandColors,
+  resolveEmailBrandColors,
+} from "./email-brand-colors";
 import { formatArguments, FormattedArguments } from "./format-arguments";
 import { capitalize } from "./string";
 import { durationToTime } from "./time";
+import { toAbsoluteWebsiteUrl } from "./website";
 
 const AppointmentStatusTexts: Record<
   AppointmentStatus,
@@ -72,6 +78,7 @@ type Props<
     general: GeneralConfiguration;
     brand: BrandConfiguration;
     social: SocialConfiguration;
+    styling?: StylingConfiguration | null;
   };
   adminUrl: string;
   websiteUrl: string;
@@ -121,6 +128,9 @@ type ArgsProps = {
     minutes: number;
   };
   config: GeneralConfiguration & BrandConfiguration;
+  colors: EmailBrandColors;
+  /** Absolute http(s) logo URL when brand.logo is set. */
+  logoUrl?: string;
   socials: {
     type: SocialLinkType;
     url: string;
@@ -285,6 +295,10 @@ export const getArguments = <
       ...config.general,
       ...config.brand,
     },
+    logoUrl: config.brand.logo
+      ? toAbsoluteWebsiteUrl(websiteUrl, config.brand.logo)
+      : undefined,
+    colors: resolveEmailBrandColors(config.styling),
     adminUrl,
     websiteUrl,
     socials:

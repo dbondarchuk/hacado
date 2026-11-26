@@ -40,6 +40,7 @@ export const TemplateFormPage: React.FC<
     "general",
     "brand",
     "social",
+    "styling",
   );
 
   const demoEmailArgumentsArray =

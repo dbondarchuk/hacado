@@ -73,6 +73,7 @@
     "./service-selector": "./src/components/service-selector.tsx",
     "./page-header": "./src/components/page-header.tsx",
     "./sms-example": "./src/components/sms-example.tsx",
+    "./email-example": "./src/components/email-example.tsx",
     "./sortable": "./src/components/sortable.tsx",
     "./supports-markdown-tooltip": "./src/components/supports-markdown-tooltip.tsx",
     "./switch-card": "./src/components/switch-card.tsx",

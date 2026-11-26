@@ -2,6 +2,8 @@ import {
   addonsSelectedBlock,
   buildCustomerEmailTemplate,
   businessFooterBlock,
+  manageAppointmentButtonBlock,
+  onlineMeetingBlock,
 } from "@hacado/email-builder/static";
 import { TemplatesTemplate } from "@hacado/types/templates";
 
@@ -42,6 +44,15 @@ export const appointmentCreatedEmailTemplate: TemplatesTemplate =
 
 {{config.name}}`,
       },
+      onlineMeetingBlock({
+        whenText: "Коли:",
+        codeText: "Код:",
+        passwordText: "Пароль:",
+        buttonText: "Приєднатися до зустрічі",
+        linkText:
+          "Не вдається приєднатися? Скопіюйте та вставте це посилання в браузер:",
+      }),
+      manageAppointmentButtonBlock("Керувати записом"),
       businessFooterBlock,
     ],
   });

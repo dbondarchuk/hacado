@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
     "general",
     "brand",
     "social",
+    "styling",
   );
 
   const locale = config.brand.language;

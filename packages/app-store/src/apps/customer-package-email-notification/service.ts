@@ -1,6 +1,8 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
-import { resolveLanguageFromMap } from "@hacado/i18n";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import {
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -36,7 +38,6 @@ import {
 import { AppJobRequest, JobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { getArguments } from "@hacado/utils/get-arguments";
-import { templateSafeWithError } from "@hacado/utils/string";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { demoPackageEmailArguments } from "./demo-arguments";
@@ -47,7 +48,10 @@ import {
   CustomerPackageEmailTemplateKeys,
   isPackageEmailEnabled,
 } from "./models";
-import { CustomerPackageEmailNotificationTemplates } from "./templates";
+import {
+  CustomerPackageEmailNotificationTemplates,
+  getCustomerPackageEmailTemplate,
+} from "./templates";
 import {
   CustomerPackageEmailNotificationAdminAllKeys,
   CustomerPackageEmailNotificationAdminKeys,
@@ -95,45 +99,6 @@ export default class CustomerPackageEmailNotificationConnectedApp
     const logger = this.loggerFactory("install");
     logger.debug({ appId: appData._id }, "Installing customer package emails");
 
-    const { configurationService, templatesService } = this.props.services;
-    const { language } = await configurationService.getConfiguration("brand");
-
-    const getUniqueName = async (baseName: string): Promise<string | null> => {
-      for (let i = 0; i < 10; i++) {
-        const candidate = i === 0 ? baseName : `${baseName} (${i + 1})`;
-        if (await templatesService.checkUniqueName(candidate)) {
-          return candidate;
-        }
-      }
-
-      return null;
-    };
-
-    const templateIds: Partial<
-      Record<CustomerPackageEmailTemplateKeys, string>
-    > = {};
-
-    for (const [key, builtinId] of Object.entries(TEMPLATE_BUILTIN_IDS) as [
-      CustomerPackageEmailTemplateKeys,
-      keyof typeof CustomerPackageEmailNotificationTemplates,
-    ][]) {
-      const templatesByLang =
-        CustomerPackageEmailNotificationTemplates[builtinId];
-
-      const source = resolveLanguageFromMap(templatesByLang, language);
-      if (!source) continue;
-
-      const uniqueName = await getUniqueName(source.name);
-      if (!uniqueName) continue;
-
-      const created = await templatesService.createTemplate(
-        { ...source, name: uniqueName },
-        systemEventSource,
-      );
-
-      templateIds[key] = created._id;
-    }
-
     const current =
       (appData.data as CustomerPackageEmailNotificationConfiguration) ??
       undefined;
@@ -150,26 +115,19 @@ export default class CustomerPackageEmailNotificationConnectedApp
         templates: {
           purchased: {
             enabled: channelEnabled("purchased"),
-            templateId:
-              templateIds.purchased ??
-              current?.templates?.purchased?.templateId,
+            templateId: current?.templates?.purchased?.templateId,
           },
           exhausted: {
             enabled: channelEnabled("exhausted"),
-            templateId:
-              templateIds.exhausted ??
-              current?.templates?.exhausted?.templateId,
+            templateId: current?.templates?.exhausted?.templateId,
           },
           cancelled: {
             enabled: channelEnabled("cancelled"),
-            templateId:
-              templateIds.cancelled ??
-              current?.templates?.cancelled?.templateId,
+            templateId: current?.templates?.cancelled?.templateId,
           },
           expired: {
             enabled: channelEnabled("expired"),
-            templateId:
-              templateIds.expired ?? current?.templates?.expired?.templateId,
+            templateId: current?.templates?.expired?.templateId,
           },
         },
         expiringSoon: {
@@ -177,8 +135,7 @@ export default class CustomerPackageEmailNotificationConnectedApp
           thresholdMinutes:
             current?.expiringSoon?.thresholdMinutes ??
             DEFAULT_EXPIRING_SOON_THRESHOLD_MINUTES,
-          templateId:
-            templateIds.expiringSoon ?? current?.expiringSoon?.templateId,
+          templateId: current?.expiringSoon?.templateId,
         },
       } satisfies CustomerPackageEmailNotificationConfiguration,
       status: "connected",
@@ -576,6 +533,7 @@ export default class CustomerPackageEmailNotificationConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       const organization =
@@ -606,17 +564,12 @@ export default class CustomerPackageEmailNotificationConnectedApp
       const enabled =
         kind === "expiringSoon"
           ? channel?.enabled === true
-          : isPackageEmailEnabled(channel?.enabled, templateId);
+          : isPackageEmailEnabled(channel?.enabled);
 
-      if (!enabled || !templateId) {
-        logger.warn({ kind }, "No template configured for package email");
+      if (!enabled) {
+        logger.warn({ kind }, "Package email channel disabled");
         return;
       }
-
-      const template =
-        await this.props.services.templatesService.getTemplate(templateId);
-
-      if (!template || template.type !== "email") return;
 
       const args = getArguments({
         config,
@@ -637,15 +590,22 @@ export default class CustomerPackageEmailNotificationConnectedApp
         },
       });
 
-      const renderedTemplate = await renderToStaticMarkup({
-        args,
-        document: template.value,
-      });
+      const resolved = await resolveEmailTemplate(
+        this.props.services.templatesService,
+        templateId,
+        getCustomerPackageEmailTemplate(
+          TEMPLATE_BUILTIN_IDS[kind],
+          config.brand.language,
+        ),
+      );
+
+      const { subject, body: renderedTemplate } =
+        await renderResolvedEmailTemplate(resolved, args);
 
       await this.props.services.notificationService.sendEmail({
         email: {
           to: customer.email,
-          subject: templateSafeWithError(template.subject, args),
+          subject,
           body: renderedTemplate,
         },
         handledBy:

@@ -199,3 +199,25 @@ export const getTemplateTemplates = async (type: CommunicationChannel) => {
 
   return data;
 };
+
+export const renderEmailTemplatePreview = async (input: {
+  templateId?: string;
+  builtinId?: string;
+}) => {
+  console.debug("Rendering email template preview", input);
+
+  const result = await fetchAdminApi("/templates/render-email", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+  const data = await result.json<{
+    subject: string;
+    html: string;
+    args: Record<string, unknown>;
+  }>();
+
+  console.debug("Email template preview rendered successfully");
+
+  return data;
+};

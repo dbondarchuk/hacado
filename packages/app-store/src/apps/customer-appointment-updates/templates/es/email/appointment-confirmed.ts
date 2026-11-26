@@ -2,18 +2,20 @@ import {
   addonsSelectedBlock,
   buildCustomerEmailTemplate,
   businessFooterBlock,
+  manageAppointmentButtonBlock,
+  onlineMeetingBlock,
 } from "@hacado/email-builder/static";
 import { TemplatesTemplate } from "@hacado/types/templates";
 
-export const appointmentCreatedEmailTemplate: TemplatesTemplate =
+export const appointmentConfirmedEmailTemplate: TemplatesTemplate =
   buildCustomerEmailTemplate({
-    id: "appointment-created-email",
-    name: "Correo electrónico de nueva cita",
-    subject: "Su solicitud de cita ha sido recibida",
+    id: "appointment-confirmed-email",
+    name: "Correo electrónico de cita confirmada",
+    subject: "Cita confirmada",
     content: [
       {
         type: "title",
-        text: "Nueva solicitud de cita para {{service.name}}",
+        text: "Se confirmó la cita para {{service.name}}",
       },
       {
         type: "text",
@@ -21,7 +23,7 @@ export const appointmentCreatedEmailTemplate: TemplatesTemplate =
 
 ¡Gracias por seleccionar {{config.name}}!
 
-Confirmaremos su cita para {{dateTime.full}} en breve
+Hemos confirmado su cita el {{dateTime.full}}
 
 Servicio solicitado: {{service.name}}
 
@@ -44,6 +46,15 @@ Saludos cordiales,
 
 {{config.name}}`,
       },
+      onlineMeetingBlock({
+        whenText: "Cuándo:",
+        codeText: "Código:",
+        passwordText: "Contraseña:",
+        buttonText: "Unirse a la reunión",
+        linkText:
+          "¿Problemas para unirte? Copia y pega este enlace en tu navegador:",
+      }),
+      manageAppointmentButtonBlock("Gestionar mi cita"),
       businessFooterBlock,
     ],
   });

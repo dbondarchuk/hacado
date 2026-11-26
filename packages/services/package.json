@@ -27,6 +27,8 @@
     "./container": "./src/container.ts",
     "./customer-auth": "./src/customer-auth.service.ts",
     "./customer-auth-messages": "./src/customer-auth/messages/index.ts",
+    "./customer-auth-emails": "./src/customer-auth/emails/index.ts",
+    "./resolve-email-template": "./src/templates/resolve-email-template.ts",
     "./customers": "./src/customers.service.ts",
     "./database": "./src/database/index.ts",
     "./email": "./src/email/index.ts",

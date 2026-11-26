@@ -3352,8 +3352,8 @@ settings:
       email:
         label: E-mail
         description: Envoyez un code à usage unique à l'adresse e-mail du client.
-        templateLabel: Modèle d'e-mail
-        templateDescription: Obligatoire. C'est l'e-mail que le client reçoit avec son code.
+        templateLabel: Modèle d'e-mail personnalisé
+        templateDescription: Facultatif. Lorsqu'un modèle est sélectionné, l'e-mail OTP l'utilise à la place du message intégré.
       phone:
         label: Message texte
         description: Envoyez un code à usage unique au numéro de téléphone du client. Les messages texte doivent être activés.
@@ -3372,6 +3372,18 @@ settings:
       toasts:
         changesSaved: Vos modifications ont été enregistrées.
         requestError: Il y a eu un problème avec votre demande.
+  emailMessaging:
+    customTemplate:
+      label: Modèle d'e-mail personnalisé
+      tooltip: Facultatif. Lorsqu'un modèle est sélectionné, les e-mails l'utilisent à la place du message intégré.
+      renderFailed: Le rendu de ce modèle a échoué. Veuillez vérifier <link>votre modèle</link>.
+      previewButton: Aperçu de l'e-mail
+      previewTitle: Aperçu de l'e-mail
+      previewFrom: De
+      previewTo: À
+      previewSubject: Objet
+      previewLoading: Génération de l'aperçu…
+      previewFailed: Le rendu de cet e-mail a échoué.
 form:
   dateTimeRequired: La date et l'heure sont obligatoires
   durationRequired: La durée est requise

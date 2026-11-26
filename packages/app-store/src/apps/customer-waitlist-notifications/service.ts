@@ -1,6 +1,9 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
-import { AllKeys, resolveLanguageFromMap } from "@hacado/i18n";
+import { AllKeys } from "@hacado/i18n";
 import { LoggerFactory, getLoggerFactory } from "@hacado/logger";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import {
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -21,6 +24,7 @@ import { BookingConfiguration } from "@hacado/types/configuration/booking";
 import { BrandConfiguration } from "@hacado/types/configuration/brand";
 import { GeneralConfiguration } from "@hacado/types/configuration/general";
 import { SocialConfiguration } from "@hacado/types/configuration/social";
+import { StylingConfiguration } from "@hacado/types/configuration/styling";
 import type {
   AppointmentRescheduledPayload,
   AppointmentSlotRescheduledPayload,
@@ -35,13 +39,11 @@ import {
   EventEnvelope,
   MEMBER_PROFILE_UPDATED_EVENT_TYPE,
   SCHEDULE_CHANGED_EVENT_TYPE,
-  systemEventSource,
 } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { getArguments } from "@hacado/utils/get-arguments";
 import { isSmsEnabled } from "@hacado/utils/sms";
-import { templateSafeWithError } from "@hacado/utils/string";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { ObjectId } from "mongodb";
@@ -64,7 +66,10 @@ import {
   isWaitlistEmailEnabled,
 } from "./models";
 import { matchesSmsRemoveKeyword } from "./slot-match";
-import { CustomerWaitlistNotificationsTemplates } from "./templates";
+import {
+  CustomerWaitlistNotificationsTemplates,
+  getWaitlistEntryCreatedEmail,
+} from "./templates";
 import {
   CustomerWaitlistNotificationsAdminKeys,
   CustomerWaitlistNotificationsAdminNamespace,
@@ -74,16 +79,6 @@ import { getWaitlistEntryArgs, loadSlotTimeOfDayArgs } from "./waitlist-args";
 const DEFAULT_COOLDOWN_MINUTES = 180;
 const DEFAULT_EXCLUSIVE_ACCESS_MINUTES = 15;
 const DEFAULT_SMS_REMOVE_KEYWORD = "REMOVE";
-
-const INSTALL_ASSIGN_TEMPLATE_FIELDS = {
-  customerNewEntryTemplateId: "waitlist-entry-created-email",
-  slotOpenedEmailTemplateId: "waitlist-slot-opened-email",
-} as const;
-
-const INSTALL_CREATE_ONLY_TEMPLATES = [
-  "waitlist-slot-opened-text-message",
-  "waitlist-leave-confirm-text-message",
-] as const;
 
 export class CustomerWaitlistNotificationsConnectedApp
   implements
@@ -635,63 +630,7 @@ export class CustomerWaitlistNotificationsConnectedApp
       return;
     }
 
-    const { configurationService, pagesService } = this.props.services;
-    const { language } = await configurationService.getConfiguration("brand");
-
-    const createdTemplateIds: Partial<
-      Record<keyof typeof INSTALL_ASSIGN_TEMPLATE_FIELDS, string>
-    > = {};
-
-    for (const [field, builtinId] of Object.entries(
-      INSTALL_ASSIGN_TEMPLATE_FIELDS,
-    ) as [
-      keyof typeof INSTALL_ASSIGN_TEMPLATE_FIELDS,
-      (typeof INSTALL_ASSIGN_TEMPLATE_FIELDS)[keyof typeof INSTALL_ASSIGN_TEMPLATE_FIELDS],
-    ][]) {
-      logger.debug(
-        { appId: appData._id, options, field, builtinId },
-        "Creating template from builtin",
-      );
-
-      if (current[field]) {
-        logger.debug(
-          { appId: appData._id, options, field, builtinId },
-          "Template already exists, skipping",
-        );
-
-        continue;
-      }
-
-      const createdId = await this.createTemplateFromBuiltin(
-        builtinId,
-        language,
-      );
-
-      logger.debug(
-        { appId: appData._id, options, field, builtinId, createdId },
-        "Template created",
-      );
-
-      if (createdId) {
-        createdTemplateIds[field] = createdId;
-      }
-    }
-
-    for (const builtinId of INSTALL_CREATE_ONLY_TEMPLATES) {
-      logger.debug(
-        { appId: appData._id, options, builtinId },
-        "Creating template from builtin",
-      );
-
-      await this.createTemplateFromBuiltin(builtinId, language, {
-        skipIfNameExists: true,
-      });
-
-      logger.debug(
-        { appId: appData._id, options, builtinId },
-        "Template created",
-      );
-    }
+    const { pagesService } = this.props.services;
 
     let bookingPageId = current.bookingPageId;
     if (!bookingPageId) {
@@ -711,23 +650,15 @@ export class CustomerWaitlistNotificationsConnectedApp
 
     const next: CustomerWaitlistNotificationsConfiguration = {
       ...current,
-      ...createdTemplateIds,
       notifyOnSlotOpened: current.notifyOnSlotOpened ?? true,
       customerNewEntryEmailEnabled:
         typeof current.customerNewEntryEmailEnabled === "boolean"
           ? current.customerNewEntryEmailEnabled
-          : Boolean(
-              createdTemplateIds.customerNewEntryTemplateId ??
-                current.customerNewEntryTemplateId,
-            ),
+          : false,
       slotOpenedEmailEnabled:
         typeof current.slotOpenedEmailEnabled === "boolean"
           ? current.slotOpenedEmailEnabled
-          : Boolean(
-              (current.notifyOnSlotOpened ?? true) &&
-                (createdTemplateIds.slotOpenedEmailTemplateId ??
-                  current.slotOpenedEmailTemplateId),
-            ),
+          : (current.notifyOnSlotOpened ?? true),
       bookingPageId,
       cooldownMinutes: current.cooldownMinutes ?? DEFAULT_COOLDOWN_MINUTES,
       exclusiveAccessMinutes:
@@ -752,72 +683,6 @@ export class CustomerWaitlistNotificationsConnectedApp
     logger.debug({ appId: appData._id, options, next }, "Updated app data");
   }
 
-  private async createTemplateFromBuiltin(
-    builtinId: keyof typeof CustomerWaitlistNotificationsTemplates,
-    language: string,
-    options?: { skipIfNameExists?: boolean },
-  ): Promise<string | undefined> {
-    const logger = this.loggerFactory("createTemplateFromBuiltin");
-    logger.debug(
-      { builtinId, language, options },
-      "Creating template from builtin",
-    );
-
-    const templatesByLang = CustomerWaitlistNotificationsTemplates[builtinId];
-    const source = resolveLanguageFromMap(templatesByLang, language);
-    if (!source) {
-      logger.debug(
-        { builtinId, language, options },
-        "No source template found, returning undefined",
-      );
-
-      return undefined;
-    }
-
-    const { templatesService } = this.props.services;
-    if (
-      options?.skipIfNameExists &&
-      !(await templatesService.checkUniqueName(source.name))
-    ) {
-      logger.debug(
-        { builtinId, language, options },
-        "Template name already exists, skipping",
-      );
-
-      return undefined;
-    }
-
-    let uniqueName: string | null = null;
-    for (let i = 0; i < 10; i++) {
-      const candidate = i === 0 ? source.name : `${source.name} (${i + 1})`;
-      if (await templatesService.checkUniqueName(candidate)) {
-        uniqueName = candidate;
-        break;
-      }
-    }
-
-    if (!uniqueName) {
-      logger.debug(
-        { builtinId, language, options },
-        "No unique name found, returning undefined",
-      );
-
-      return undefined;
-    }
-
-    const created = await templatesService.createTemplate(
-      { ...source, name: uniqueName },
-      systemEventSource,
-    );
-
-    logger.debug(
-      { builtinId, language, options, uniqueName, createdId: created._id },
-      "Template created",
-    );
-
-    return created._id;
-  }
-
   private async handleWaitlistEntryCreated(
     appData: ConnectedAppData,
     entry: WaitlistEntry,
@@ -834,18 +699,13 @@ export class CustomerWaitlistNotificationsConnectedApp
 
     const data = appData.data as CustomerWaitlistNotificationsConfiguration;
 
-    if (
-      !isWaitlistEmailEnabled(
-        data?.customerNewEntryEmailEnabled,
-        data?.customerNewEntryTemplateId,
-      )
-    ) {
+    if (!isWaitlistEmailEnabled(data?.customerNewEntryEmailEnabled)) {
       logger.debug(
         {
           appId: appData._id,
           entryId: entry._id,
         },
-        "No customer new entry template configured, skipping",
+        "Customer new entry email disabled, skipping",
       );
 
       return;
@@ -858,6 +718,7 @@ export class CustomerWaitlistNotificationsConnectedApp
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       await this.sendCustomerNotification(appData, entry, config);
@@ -882,6 +743,7 @@ export class CustomerWaitlistNotificationsConnectedApp
       general: GeneralConfiguration;
       brand: BrandConfiguration;
       social: SocialConfiguration;
+      styling?: StylingConfiguration | null;
     },
   ) {
     const logger = this.loggerFactory("sendCustomerNotification");
@@ -919,51 +781,24 @@ export class CustomerWaitlistNotificationsConnectedApp
       });
 
       const data = appData.data as CustomerWaitlistNotificationsConfiguration;
-      const customerNewEntryTemplateId = data.customerNewEntryTemplateId;
 
-      if (
-        !isWaitlistEmailEnabled(
-          data.customerNewEntryEmailEnabled,
-          customerNewEntryTemplateId,
-        ) ||
-        !customerNewEntryTemplateId
-      ) {
+      if (!isWaitlistEmailEnabled(data.customerNewEntryEmailEnabled)) {
         logger.warn(
           { appId: appData._id, entryId: entry._id },
-          "No customer new entry template ID configured, skipping email notification",
+          "Customer new entry email disabled, skipping email notification",
         );
 
         return;
       }
 
-      const template = await this.props.services.templatesService.getTemplate(
-        customerNewEntryTemplateId,
+      const resolved = await resolveEmailTemplate(
+        this.props.services.templatesService,
+        data.customerNewEntryTemplateId,
+        getWaitlistEntryCreatedEmail(config.brand.language),
       );
 
-      if (!template) {
-        logger.warn(
-          { appId: appData._id, entryId: entry._id },
-          "No customer new entry template found, skipping email notification",
-        );
-
-        return;
-      }
-
-      if (template.type !== "email") {
-        logger.warn(
-          { appId: appData._id, entryId: entry._id },
-          "Template is not an email template, skipping email notification",
-        );
-
-        return;
-      }
-
-      const subject = templateSafeWithError(template.subject, args);
-
-      const renderedTemplate = await renderToStaticMarkup({
-        args: args,
-        document: template.value,
-      });
+      const { subject, body: renderedTemplate } =
+        await renderResolvedEmailTemplate(resolved, args);
 
       const recipientEmail = entry.email;
 

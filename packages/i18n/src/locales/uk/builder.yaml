@@ -5652,6 +5652,7 @@ emailBuilder:
       backgroundColor: Колір фону
       borderColor: Колір рамки
       borderRadius: Радіус рамки
+      brandColors: Кольори бренду
       color: Колір тексту
       fontFamily: Шрифт
       fontSize: Розмір шрифту

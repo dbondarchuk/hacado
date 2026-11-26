@@ -1,5 +1,8 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import { ConnectedAppData } from "@hacado/types/apps";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { IServicesContainer } from "@hacado/types/services";
@@ -13,6 +16,10 @@ import { Readable } from "stream";
 import { png2pdf, renderGiftCard } from "../designer/lib/render/render";
 import { GiftCardStudioSettings, PurchasedGiftCardListModel } from "../models";
 import { GiftCardStudioJobPayload } from "../models/app";
+import {
+  getGiftCardPurchaserEmail,
+  getGiftCardRecipientEmail,
+} from "../templates";
 import { getGiftCardStudioInvoiceTranslations } from "../translations/invoice";
 import { GiftCardStudioAdminAllKeys } from "../translations/types";
 import { GiftCardStudioRepositoryService } from "./repository-service";
@@ -747,37 +754,6 @@ export class GiftCardStudioJobProcessor {
 
     const settings = appData.data as GiftCardStudioSettings;
 
-    const emailTemplate = await this.services.templatesService.getTemplate(
-      settings.emailTemplateIdToRecipient,
-    );
-
-    if (!emailTemplate) {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template not found, skipping",
-      );
-
-      return;
-    }
-
-    if (emailTemplate.type !== "email") {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template is not an email template, skipping",
-      );
-
-      return;
-    }
-
-    if (!settings.emailTemplateIdToRecipient) {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template ID for recipient not set, skipping",
-      );
-
-      return;
-    }
-
     const updatedPurchasedGiftCard =
       await this.repository.getPurchasedGiftCardReadyToSendEmails(
         purchasedGiftCardId,
@@ -798,11 +774,14 @@ export class GiftCardStudioJobProcessor {
       purchasedGiftCard,
     );
 
-    const subject = templateSafeWithError(emailTemplate.subject, args);
-    const renderedTemplate = await renderToStaticMarkup({
-      args,
-      document: emailTemplate.value,
-    });
+    const resolved = await resolveEmailTemplate(
+      this.services.templatesService,
+      settings.emailTemplateIdToRecipient,
+      getGiftCardRecipientEmail(args.locale ?? "en"),
+    );
+
+    const { subject, body: renderedTemplate } =
+      await renderResolvedEmailTemplate(resolved, args);
 
     const giftCardPdfFileName = getFileName(
       appData._id,
@@ -853,56 +832,20 @@ export class GiftCardStudioJobProcessor {
     );
 
     const settings = appData.data as GiftCardStudioSettings;
-    if (!settings.emailTemplateIdToPurchaser) {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template ID for customer not set, skipping",
-      );
-
-      return;
-    }
-
-    const emailTemplate = await this.services.templatesService.getTemplate(
-      settings.emailTemplateIdToPurchaser,
-    );
-
-    if (!emailTemplate) {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template not found, skipping",
-      );
-
-      return;
-    }
-
-    if (emailTemplate.type !== "email") {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template is not an email template, skipping",
-      );
-
-      return;
-    }
-
-    if (emailTemplate.type !== "email") {
-      logger.debug(
-        { appId: appData._id, purchasedGiftCardId },
-        "Email template is not an email template, skipping",
-      );
-
-      return;
-    }
 
     const args = await this.getEmailTemplateArguments(
       appData,
       purchasedGiftCard,
     );
 
-    const subject = templateSafeWithError(emailTemplate.subject, args);
-    const renderedTemplate = await renderToStaticMarkup({
-      args,
-      document: emailTemplate.value,
-    });
+    const resolved = await resolveEmailTemplate(
+      this.services.templatesService,
+      settings.emailTemplateIdToPurchaser,
+      getGiftCardPurchaserEmail(args.locale ?? "en"),
+    );
+
+    const { subject, body: renderedTemplate } =
+      await renderResolvedEmailTemplate(resolved, args);
 
     const updatedPurchasedGiftCard =
       await this.repository.getPurchasedGiftCardReadyToSendEmails(
@@ -977,6 +920,7 @@ export class GiftCardStudioJobProcessor {
       "general",
       "brand",
       "social",
+      "styling",
     );
 
     const organization =

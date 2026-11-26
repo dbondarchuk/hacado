@@ -5649,6 +5649,7 @@ emailBuilder:
       backgroundColor: Couleur de fond
       borderColor: Couleur de la bordure
       borderRadius: Rayon de la frontière
+      brandColors: Couleurs de la marque
       color: Couleur du texte
       fontFamily: Famille de polices
       fontSize: Taille de la police

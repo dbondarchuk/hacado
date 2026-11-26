@@ -4,7 +4,7 @@ description: Find, update, clone, and delete the email and text templates your a
 
 # Templates
 
-A **template** is the wording of one customer email or one customer text. Hacado does not send it until an app is set to use that template.
+A **template** is custom wording for one customer email or one customer text. Apps send a built-in message by default. Create a template and select it in the app only when you want to override that wording.
 
 Open **Communications → Templates**.
 
@@ -32,9 +32,9 @@ Open the **⋯** menu on a row.
 
 ## How a template gets used
 
-Saving a template only stores the wording. The app that sends the message has its own setting for which template to use. Typical places:
+Apps already send a built-in email or text. Saving a template only stores custom wording. In the app, leave the custom template field empty to keep the built-in message, or select your template to override it. Typical places:
 
-| Who sends it                                                                                | Where you pick the template              |
+| Who sends it                                                                                | Where you pick the custom template       |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Appointment emails and texts (request, confirmed, declined, canceled, no-show, rescheduled) | Customer Appointment Updates             |
 | Appointment reminders                                                                       | Appointment Reminders                   |
@@ -44,7 +44,7 @@ Saving a template only stores the wording. The app that sends the message has it
 | Payment link email or text                                                                  | Payment links                            |
 | Sign-in code                                                                                | Customer access, once that channel is on |
 
-Core starters cover the appointment and sign-in messages that ship with Hacado. Extra starters show up in **Add new template** only after the matching app is installed. See [Create a template](./templates/creating-a-template).
+OTP and auto-reply starters always ship with Hacado. Appointment email and text starters (and other app starters) show up in **Add new template** after the matching app is installed. See [Create a template](./templates/creating-a-template).
 
 ## Which kind to write
 

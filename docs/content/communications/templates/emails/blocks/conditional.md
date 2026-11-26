@@ -6,7 +6,7 @@ description: Conditional block - a JavaScript expression that chooses one group 
 
 **Conditional container** sends one group of blocks when a JavaScript expression is yes, and the other group when it is no. Drag it from **Containers**. Put the yes blocks in the first area and the fallback blocks in the second. The canvas reads “If condition … is correct, then” and “Otherwise”.
 
-The sample sign-in email uses it for the logo, with the condition `config.logo`.
+The sample sign-in email uses it for the logo, with the condition `logoUrl`.
 
 ![Conditional container selected in the email layout](/img/communications/email-block-conditional-selected.png)
 
@@ -24,7 +24,7 @@ The names are the same data as placeholders. Open **View context**, or the brace
 
 Preview fills the variables with the sample booking. The email that is sent uses the customer and appointment on that send. A sign-in message does not have `addons` or `dateTime`. Use only names that appear for that message.
 
-Nested fields use a dot: `customer.name`, `service.price`, `config.logo`, `dateTime.isTomorrow`.
+Nested fields use a dot: `customer.name`, `service.price`, `logoUrl`, `dateTime.isTomorrow`.
 
 ## Yes or no
 
@@ -44,8 +44,8 @@ These are the usual yes/no checks:
 
 | Expression                                          | Yes when                                                                               |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `config.logo`                                       | A logo is set                                                                          |
-| `!config.logo`                                      | No logo                                                                                |
+| `logoUrl`                                           | A logo is set                                                                          |
+| `!logoUrl`                                          | No logo                                                                                |
 | `customer.email`                                    | The customer has an email                                                              |
 | `member && member.jobTitle`                         | The staff member has a job title                                                       |
 | `member?.jobTitle`                                  | Same check. `?.` stays no when `member` is missing, instead of breaking the expression |

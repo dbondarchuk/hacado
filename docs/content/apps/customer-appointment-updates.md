@@ -4,14 +4,14 @@ description: Email and text customers as soon as their booking is created, confi
 
 # Customer Appointment Updates
 
-This App tells **customers** as soon as their booking changes. For each event (pending, confirmed, declined, canceled, no-show, rescheduled) you turn the update on and choose email, text, or both. Email uses your templates. Text uses built-in copy, or a custom template when your workspace allows it. You can also attach a calendar file to emails and use different emails for package appointments.
+This App tells **customers** as soon as their booking changes. For each event (pending, confirmed, declined, canceled, no-show, rescheduled) you turn the update on and choose email, text, or both. Both channels use built-in copy by default; pick a custom template only when you want to override it (custom text needs your workspace to allow it). You can also attach a calendar file to emails and use different emails for package appointments.
 
 ## Adding the App
 
 1. Confirm outbound email (often **[SMTP](/docs/apps/smtp)**).
 2. For texts, enable text messaging and add **[Textbelt SMS](/docs/apps/text-belt)** or your SMS option.
 3. Open **Apps**, then **Store**, and install **Customer Appointment Updates**.
-4. For each event, turn the update on. Pick an email template when email is on. Turn on text when you want SMS. Save.
+4. For each event, turn the update on. Turn on email and/or text. Leave the custom template fields empty to keep the built-in messages, or select your own. Save.
 5. Book a practice appointment and confirm the customer receives the right message.
 
 Problems sending? **[Apps troubleshooting](/docs/apps/troubleshooting)**

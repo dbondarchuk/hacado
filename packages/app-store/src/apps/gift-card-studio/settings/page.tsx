@@ -1,8 +1,11 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { SaveButton } from "@hacado/ui-admin/save-button";
-import { TemplateSelector } from "@hacado/ui-admin/template-selector";
 import { AutoSkeleton } from "@hacado/ui/auto-skeleton";
 import { useCurrencySymbol } from "@hacado/ui/context";
 import {
@@ -55,8 +58,8 @@ export const GiftCardStudioSettingsPage: React.FC<{ appId: string }> = ({
     resolver: zodResolver(giftCardStudioSettingsSchema) as any,
     defaultValues: {
       notifyOwnerOnPurchase: false,
-      emailTemplateIdToPurchaser: "",
-      emailTemplateIdToRecipient: "",
+      emailTemplateIdToPurchaser: undefined,
+      emailTemplateIdToRecipient: undefined,
       minAmount: 5,
       maxAmount: 100,
       expirationMonths: 12,
@@ -68,8 +71,8 @@ export const GiftCardStudioSettingsPage: React.FC<{ appId: string }> = ({
       .then((s: GiftCardStudioSettings) => {
         form.reset({
           notifyOwnerOnPurchase: s.notifyOwnerOnPurchase ?? false,
-          emailTemplateIdToPurchaser: s.emailTemplateIdToPurchaser ?? "",
-          emailTemplateIdToRecipient: s.emailTemplateIdToRecipient ?? "",
+          emailTemplateIdToPurchaser: s.emailTemplateIdToPurchaser,
+          emailTemplateIdToRecipient: s.emailTemplateIdToRecipient,
           minAmount: s.minAmount ?? 5,
           maxAmount: s.maxAmount ?? 100,
           expirationMonths: s.expirationMonths ?? 12,
@@ -128,38 +131,34 @@ export const GiftCardStudioSettingsPage: React.FC<{ appId: string }> = ({
               control={form.control}
               name="emailTemplateIdToPurchaser"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabelWithRequiredIndicator required>
-                    {t("settings.emailTemplateToPurchaser")}
-                  </FormLabelWithRequiredIndicator>
-                  <FormControl>
-                    <TemplateSelector
-                      type="email"
-                      value={field.value ?? undefined}
-                      onItemSelect={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+                <div className="flex flex-col gap-2">
+                  <CustomEmailTemplateSelect
+                    disabled={loading || initialLoading}
+                    value={field.value || undefined}
+                    onChange={field.onChange}
+                  />
+                  <EmailMessagePreview
+                    templateId={field.value || undefined}
+                    builtinId="gift-card-studio-customer-email"
+                  />
+                </div>
               )}
             />
             <FormField
               control={form.control}
               name="emailTemplateIdToRecipient"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabelWithRequiredIndicator required>
-                    {t("settings.emailTemplateToRecipient")}
-                  </FormLabelWithRequiredIndicator>
-                  <FormControl>
-                    <TemplateSelector
-                      type="email"
-                      value={field.value ?? undefined}
-                      onItemSelect={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+                <div className="flex flex-col gap-2">
+                  <CustomEmailTemplateSelect
+                    disabled={loading || initialLoading}
+                    value={field.value || undefined}
+                    onChange={field.onChange}
+                  />
+                  <EmailMessagePreview
+                    templateId={field.value || undefined}
+                    builtinId="gift-card-studio-recipient-email"
+                  />
+                </div>
               )}
             />
             <FormField

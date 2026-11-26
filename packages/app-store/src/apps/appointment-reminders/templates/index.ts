@@ -1,4 +1,8 @@
-import { TemplateTemplatesList } from "@hacado/types/templates";
+import { Language, resolveLanguageFromMap } from "@hacado/i18n";
+import {
+  TemplatesTemplate,
+  TemplateTemplatesList,
+} from "@hacado/types/templates";
 import { appointmentReminderEmailTemplate as appointmentReminderEmailTemplateEn } from "./en/emailReminder";
 import { appointmentReminderTextMessageTemplate as appointmentReminderTextMessageTemplateEn } from "./en/textMessageReminder";
 import { appointmentReminderEmailTemplate as appointmentReminderEmailTemplateEs } from "./es/emailReminder";
@@ -22,3 +26,17 @@ export const AppointmentRemindersTemplates: TemplateTemplatesList = {
     uk: appointmentReminderEmailTemplateUk,
   },
 } as const;
+
+export type BuiltInEmailTemplate = Extract<
+  TemplatesTemplate,
+  { type: "email" }
+>;
+
+export function getAppointmentReminderEmail(
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang = AppointmentRemindersTemplates["appointment-reminder-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}

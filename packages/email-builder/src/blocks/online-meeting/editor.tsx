@@ -52,7 +52,15 @@ export function OnlineMeetingEditor({ props, style }: OnlineMeetingProps) {
     url: "https://meet.google.com/1234567890",
   };
 
-  const { logoUrl } = templateProps({ logoUrl: getLogoUrl(props) }, args);
+  const { logoUrl } = templateProps(
+    {
+      logoUrl: getLogoUrl(props, {
+        adminUrl: typeof args.adminUrl === "string" ? args.adminUrl : undefined,
+        meetingType: meetingInformation.type,
+      }),
+    },
+    args,
+  );
 
   return (
     <table

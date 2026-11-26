@@ -1,6 +1,8 @@
 import {
   buildCustomerEmailTemplate,
   businessFooterBlock,
+  manageAppointmentButtonBlock,
+  onlineMeetingBlock,
 } from "@hacado/email-builder/static";
 import { TemplatesTemplate } from "@hacado/types/templates";
 
@@ -30,6 +32,8 @@ Best regards,
 
 {{config.name}}`,
       },
+      onlineMeetingBlock(),
+      manageAppointmentButtonBlock("Manage my appointment"),
       businessFooterBlock,
     ],
   });

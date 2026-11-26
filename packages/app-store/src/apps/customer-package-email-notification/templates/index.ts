@@ -1,4 +1,8 @@
-import { TemplateTemplatesList } from "@hacado/types/templates";
+import { Language, resolveLanguageFromMap } from "@hacado/i18n";
+import {
+  TemplatesTemplate,
+  TemplateTemplatesList,
+} from "@hacado/types/templates";
 import { packageCancelledEmailTemplate as packageCancelledEmailTemplateEn } from "./en/cancelled";
 import { packageExhaustedEmailTemplate as packageExhaustedEmailTemplateEn } from "./en/exhausted";
 import { packageExpiredEmailTemplate as packageExpiredEmailTemplateEn } from "./en/expired";
@@ -53,3 +57,18 @@ export const CustomerPackageEmailNotificationTemplates: TemplateTemplatesList =
       uk: packageExpiringSoonEmailTemplateUk,
     },
   } as const;
+
+export type BuiltInEmailTemplate = Extract<
+  TemplatesTemplate,
+  { type: "email" }
+>;
+
+export function getCustomerPackageEmailTemplate(
+  builtinId: keyof typeof CustomerPackageEmailNotificationTemplates,
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang = CustomerPackageEmailNotificationTemplates[builtinId];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}

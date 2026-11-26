@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
     "general",
     "brand",
     "social",
+    "styling",
   );
 
   let appointment: Appointment | null = null;

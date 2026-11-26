@@ -319,14 +319,6 @@ export const appointmentReminderSchema = z
       });
     }
 
-    if (arg.emailEnabled === true && !arg.emailTemplateId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["emailTemplateId"],
-        message: appointmentReminderTemplateRequired,
-      });
-    }
-
     if (arg.appointmentCount.type !== "none" && !arg.appointmentCount.count) {
       ctx.addIssue({
         code: "custom",

@@ -1,4 +1,8 @@
-import { TemplateTemplatesList } from "@hacado/types/templates";
+import { Language, resolveLanguageFromMap } from "@hacado/i18n";
+import {
+  TemplatesTemplate,
+  TemplateTemplatesList,
+} from "@hacado/types/templates";
 import { waitlistEntryCreatedEmailTemplate as waitlistEntryCreatedEmailTemplateEn } from "../../waitlist/templates/en/waitlist-entry-created";
 import { waitlistEntryCreatedEmailTemplate as waitlistEntryCreatedEmailTemplateEs } from "../../waitlist/templates/es/waitlist-entry-created";
 import { waitlistEntryCreatedEmailTemplate as waitlistEntryCreatedEmailTemplateFr } from "../../waitlist/templates/fr/waitlist-entry-created";
@@ -42,3 +46,28 @@ export const CustomerWaitlistNotificationsTemplates: TemplateTemplatesList = {
     uk: waitlistLeaveConfirmTextMessageTemplateUk,
   },
 } as const;
+
+export type BuiltInEmailTemplate = Extract<
+  TemplatesTemplate,
+  { type: "email" }
+>;
+
+export function getWaitlistSlotOpenedEmail(
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang =
+    CustomerWaitlistNotificationsTemplates["waitlist-slot-opened-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}
+
+export function getWaitlistEntryCreatedEmail(
+  language: Language,
+): BuiltInEmailTemplate {
+  const byLang =
+    CustomerWaitlistNotificationsTemplates["waitlist-entry-created-email"];
+
+  return (resolveLanguageFromMap(byLang, language) ??
+    byLang.en!) as BuiltInEmailTemplate;
+}

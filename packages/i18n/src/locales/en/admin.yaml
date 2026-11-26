@@ -3601,8 +3601,8 @@ settings:
       email:
         label: Email
         description: Send a one-time code to the customer's email address.
-        templateLabel: Email template
-        templateDescription: Required. This is the email the customer receives with their code.
+        templateLabel: Custom email template
+        templateDescription: Optional. When a template is selected, the OTP email uses it instead of the built-in message.
       phone:
         label: Text message
         description: Send a one-time code to the customer's phone number. Text messaging must be turned on.
@@ -3621,6 +3621,18 @@ settings:
       toasts:
         changesSaved: Your changes were saved.
         requestError: There was a problem with your request.
+  emailMessaging:
+    customTemplate:
+      label: Custom email template
+      tooltip: Optional. When a template is selected, emails use it instead of the built-in message.
+      renderFailed: Rendering this template failed. Please check <link>your template</link>.
+      previewButton: Preview email
+      previewTitle: Email preview
+      previewFrom: From
+      previewTo: To
+      previewSubject: Subject
+      previewLoading: Rendering preview…
+      previewFailed: Rendering this email failed.
 form:
   dateTimeRequired: Date and time are required
   durationRequired: Duration is required

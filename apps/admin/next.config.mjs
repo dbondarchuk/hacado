@@ -23,6 +23,8 @@ const nextConfig = {
     "@visulima/disposable-email-domains",
   ],
   experimental: {
+    // Cap static-generation workers; default (one per CPU) OOMs on large apps.
+    cpus: 4,
     authInterrupts: true,
     webpackMemoryOptimizations: true,
     serverActions: {

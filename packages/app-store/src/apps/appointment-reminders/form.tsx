@@ -3,6 +3,10 @@
 import { configurationApi } from "@hacado/api-sdk/admin/configuration";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { DatabaseId } from "@hacado/types/database";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { NameIdentityBar } from "@hacado/ui-admin/name-identity-bar";
 import { PageHeader } from "@hacado/ui-admin/page-header";
 import { SaveButton } from "@hacado/ui-admin/save-button";
@@ -14,7 +18,6 @@ import {
   useSmsPreviewArgs,
 } from "@hacado/ui-admin/sms-example";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
-import { TemplateSelector } from "@hacado/ui-admin/template-selector";
 import { Alert, AlertDescription } from "@hacado/ui/alert";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { Combobox } from "@hacado/ui/combobox";
@@ -626,29 +629,23 @@ export const AppointmentReminderForm: React.FC<{
                     onCheckedChange={field.onChange}
                   >
                     {field.value === true ? (
-                      <FormField
-                        control={form.control}
-                        name="emailTemplateId"
-                        render={({ field: templateField }) => (
-                          <FormItem>
-                            <FormLabelWithRequiredIndicator required>
-                              {t("form.email.templateLabel")}
-                            </FormLabelWithRequiredIndicator>
-                            <FormControl>
-                              <TemplateSelector
-                                type="email"
-                                disabled={loading}
-                                value={templateField.value}
-                                onItemSelect={templateField.onChange}
-                              />
-                            </FormControl>
-                            <FormDescription>
-                              {t("form.email.templateDescription")}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="flex flex-col gap-2">
+                        <FormField
+                          control={form.control}
+                          name="emailTemplateId"
+                          render={({ field: templateField }) => (
+                            <CustomEmailTemplateSelect
+                              disabled={loading}
+                              value={templateField.value}
+                              onChange={templateField.onChange}
+                            />
+                          )}
+                        />
+                        <EmailMessagePreview
+                          templateId={form.watch("emailTemplateId")}
+                          builtinId="appointment-reminder-email"
+                        />
+                      </div>
                     ) : null}
                   </SwitchCardFormItem>
                 )}

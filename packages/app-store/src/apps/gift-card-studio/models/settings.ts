@@ -7,10 +7,10 @@ export const giftCardStudioSettingsSchema = z
     notifyOwnerOnPurchase: z.coerce.boolean<boolean>().optional(),
     emailTemplateIdToPurchaser: zObjectId(
       "app_gift-card-studio_admin.validation.settings.emailTemplateIdToPurchaser.required" satisfies GiftCardStudioAdminAllKeys,
-    ),
+    ).optional(),
     emailTemplateIdToRecipient: zObjectId(
       "app_gift-card-studio_admin.validation.settings.emailTemplateIdToRecipient.required" satisfies GiftCardStudioAdminAllKeys,
-    ),
+    ).optional(),
     expirationMonths: asOptinalNumberField(
       z.coerce
         .number<number>(

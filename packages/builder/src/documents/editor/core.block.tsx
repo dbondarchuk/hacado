@@ -23,15 +23,23 @@ export const CoreEditorBlock: React.FC<{
     const blocks = useBlocks();
     const rootBlockType = useRootBlockType();
     const block = useBlock(blockId)!;
+    const args = useEditorArgs();
 
     const Component = useMemo(
       () => blocks[block.type]?.Editor,
       [blocks, block.type],
     );
 
-    if (rootBlockType === block.type) return <Component {...block.data} />;
+    // Resolve Mustache (e.g. {{colors.primary}}) for canvas display. Editable
+    // copy still reads raw values from currentBlock.data in block editors.
+    const data = useMemo(
+      () => templateProps(block.data, args),
+      [block.data, args],
+    );
+
+    if (rootBlockType === block.type) return <Component {...data} />;
     if (!Component) return null;
 
-    return <Component {...block.data} base={block.base} {...additionalProps} />;
+    return <Component {...data} base={block.base} {...additionalProps} />;
   },
 );

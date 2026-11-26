@@ -3352,8 +3352,8 @@ settings:
       email:
         label: Correo electrónico
         description: Envía un código de un solo uso a la dirección de correo del cliente.
-        templateLabel: Plantilla de correo
-        templateDescription: Obligatoria. Este es el correo que recibe el cliente con su código.
+        templateLabel: Plantilla de correo personalizada
+        templateDescription: Opcional. Si selecciona una plantilla, el correo OTP la usa en lugar del mensaje integrado.
       phone:
         label: Mensaje de texto
         description: Envía un código de un solo uso al teléfono del cliente. Los mensajes de texto deben estar activados.
@@ -3372,6 +3372,18 @@ settings:
       toasts:
         changesSaved: Tus cambios fueron guardados.
         requestError: Hubo un problema con tu solicitud.
+  emailMessaging:
+    customTemplate:
+      label: Plantilla de correo personalizada
+      tooltip: Opcional. Si selecciona una plantilla, los correos la usan en lugar del mensaje integrado.
+      renderFailed: No se pudo representar esta plantilla. Revise <link>su plantilla</link>.
+      previewButton: Vista previa del correo
+      previewTitle: Vista previa del correo
+      previewFrom: De
+      previewTo: Para
+      previewSubject: Asunto
+      previewLoading: Generando vista previa…
+      previewFailed: No se pudo representar este correo.
 form:
   dateTimeRequired: Se requiere fecha y hora
   durationRequired: Se requiere duración

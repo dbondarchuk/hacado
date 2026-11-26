@@ -2,9 +2,12 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import { ConnectedAppStatusMessage } from "@hacado/ui-admin/connected-app-properties";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { SaveButton } from "@hacado/ui-admin/save-button";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
-import { TemplateSelector } from "@hacado/ui-admin/template-selector";
 import { DurationInput } from "@hacado/ui/duration-input";
 import {
   Form,
@@ -33,6 +36,14 @@ import {
 const DEFAULT_EXPIRING_SOON = {
   enabled: false,
   thresholdMinutes: 7 * 24 * 60,
+} as const;
+
+const CHANNEL_BUILTIN_IDS = {
+  purchased: "customer-package-purchased-email",
+  exhausted: "customer-package-exhausted-email",
+  cancelled: "customer-package-cancelled-email",
+  expired: "customer-package-expired-email",
+  expiringSoon: "customer-package-expiring-soon-email",
 } as const;
 
 export const CustomerPackageEmailNotificationAppSetup: React.FC<{
@@ -79,7 +90,7 @@ export const CustomerPackageEmailNotificationAppSetup: React.FC<{
     for (const key of customerPackageEmailChannelKeys) {
       const channel = values.templates?.[key];
       if (channel && typeof channel.enabled !== "boolean") {
-        form.setValue(`templates.${key}.enabled`, Boolean(channel.templateId), {
+        form.setValue(`templates.${key}.enabled`, true, {
           shouldDirty: false,
           shouldValidate: false,
         });
@@ -108,35 +119,24 @@ export const CustomerPackageEmailNotificationAppSetup: React.FC<{
                     onCheckedChange={field.onChange}
                   >
                     {field.value === true ? (
-                      <FormField
-                        control={form.control}
-                        name={`templates.${key}.templateId`}
-                        render={({ field: templateField }) => (
-                          <FormItem>
-                            <FormLabelWithRequiredIndicator required>
-                              {t(`form.${key}.templateId.label`)}
-                            </FormLabelWithRequiredIndicator>
-                            <FormControl>
-                              {isDataLoading ? (
-                                <Skeleton className="w-full h-10" />
-                              ) : (
-                                <TemplateSelector
-                                  type="email"
-                                  disabled={isLoading}
-                                  value={templateField.value}
-                                  onItemSelect={(value) =>
-                                    templateField.onChange(value)
-                                  }
-                                />
-                              )}
-                            </FormControl>
-                            <FormDescription>
-                              {t(`form.${key}.templateId.description`)}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="flex flex-col gap-2">
+                        <FormField
+                          control={form.control}
+                          name={`templates.${key}.templateId`}
+                          render={({ field: templateField }) => (
+                            <CustomEmailTemplateSelect
+                              loading={isDataLoading}
+                              disabled={isLoading}
+                              value={templateField.value}
+                              onChange={templateField.onChange}
+                            />
+                          )}
+                        />
+                        <EmailMessagePreview
+                          templateId={form.watch(`templates.${key}.templateId`)}
+                          builtinId={CHANNEL_BUILTIN_IDS[key]}
+                        />
+                      </div>
                     ) : null}
                   </SwitchCardFormItem>
                 )}
@@ -190,35 +190,24 @@ export const CustomerPackageEmailNotificationAppSetup: React.FC<{
                           </FormItem>
                         )}
                       />
-                      <FormField
-                        control={form.control}
-                        name="expiringSoon.templateId"
-                        render={({ field: templateField }) => (
-                          <FormItem>
-                            <FormLabelWithRequiredIndicator required>
-                              {t("form.expiringSoon.templateId.label")}
-                            </FormLabelWithRequiredIndicator>
-                            <FormControl>
-                              {isDataLoading ? (
-                                <Skeleton className="w-full h-10" />
-                              ) : (
-                                <TemplateSelector
-                                  type="email"
-                                  disabled={isLoading}
-                                  value={templateField.value}
-                                  onItemSelect={(value) =>
-                                    templateField.onChange(value)
-                                  }
-                                />
-                              )}
-                            </FormControl>
-                            <FormDescription>
-                              {t("form.expiringSoon.templateId.description")}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="flex flex-col gap-2">
+                        <FormField
+                          control={form.control}
+                          name="expiringSoon.templateId"
+                          render={({ field: templateField }) => (
+                            <CustomEmailTemplateSelect
+                              loading={isDataLoading}
+                              disabled={isLoading}
+                              value={templateField.value}
+                              onChange={templateField.onChange}
+                            />
+                          )}
+                        />
+                        <EmailMessagePreview
+                          templateId={form.watch("expiringSoon.templateId")}
+                          builtinId={CHANNEL_BUILTIN_IDS.expiringSoon}
+                        />
+                      </div>
                     </>
                   ) : null}
                 </SwitchCardFormItem>

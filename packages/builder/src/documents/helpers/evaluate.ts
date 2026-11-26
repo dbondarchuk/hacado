@@ -1,16 +1,30 @@
+/**
+ * Evaluate a template condition expression against args.
+ *
+ * Uses `with` inside a non-strict `Function` body so reserved arg keys
+ * (e.g. `package` from package emails) are usable as bare identifiers.
+ * A proxy keeps unknown names from leaking to globals.
+ */
 export const evaluate = (
   code: string,
   context: Record<string, any> = {},
 ): any => {
-  return function evaluateEval(): any {
-    const argsStr = Object.keys(context)
-      .map((key) => `${key} = this.${key}`)
-      .join(",");
+  const sandbox = new Proxy(context, {
+    has: () => true,
+    get(target, prop) {
+      if (prop === Symbol.unscopables) {
+        return undefined;
+      }
 
-    const argsDef = argsStr ? `let ${argsStr};` : "";
-    const evalStr = `(() => {${argsDef} return ${code}})`;
+      if (typeof prop === "symbol") {
+        return undefined;
+      }
 
-    const result = eval(evalStr);
-    return result();
-  }.call(context);
+      return target[prop];
+    },
+  });
+
+  const fn = new Function("__ctx", `with (__ctx) { return (${code}); }`);
+
+  return fn(sandbox);
 };

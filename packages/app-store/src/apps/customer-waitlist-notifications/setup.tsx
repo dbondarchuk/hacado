@@ -2,6 +2,10 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import { ConnectedAppStatusMessage } from "@hacado/ui-admin/connected-app-properties";
+import {
+  CustomEmailTemplateSelect,
+  EmailMessagePreview,
+} from "@hacado/ui-admin/email-example";
 import { PageSelector } from "@hacado/ui-admin/page-selector";
 import { SaveButton } from "@hacado/ui-admin/save-button";
 import {
@@ -12,7 +16,6 @@ import {
   useSmsPreviewArgs,
 } from "@hacado/ui-admin/sms-example";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
-import { TemplateSelector } from "@hacado/ui-admin/template-selector";
 import { DurationInput } from "@hacado/ui/duration-input";
 import {
   Form,
@@ -78,10 +81,7 @@ export const CustomerWaitlistNotificationsAppSetup: React.FC<{
     if (typeof values.slotOpenedEmailEnabled !== "boolean") {
       form.setValue(
         "slotOpenedEmailEnabled",
-        Boolean(
-          values.notifyOnSlotOpened !== false &&
-            values.slotOpenedEmailTemplateId,
-        ),
+        values.notifyOnSlotOpened !== false,
         { shouldDirty: false, shouldValidate: false },
       );
     }
@@ -124,35 +124,24 @@ export const CustomerWaitlistNotificationsAppSetup: React.FC<{
                   onCheckedChange={field.onChange}
                 >
                   {newEntryEmailOn ? (
-                    <FormField
-                      control={form.control}
-                      name="customerNewEntryTemplateId"
-                      render={({ field: templateField }) => (
-                        <FormItem>
-                          <FormLabelWithRequiredIndicator required>
-                            {t("setup.form.customerNewEntryTemplateId.label")}
-                          </FormLabelWithRequiredIndicator>
-                          <FormControl>
-                            {isDataLoading ? (
-                              <Skeleton className="w-full h-10" />
-                            ) : (
-                              <TemplateSelector
-                                type="email"
-                                disabled={isLoading}
-                                value={templateField.value}
-                                onItemSelect={(value) =>
-                                  templateField.onChange(value)
-                                }
-                              />
-                            )}
-                          </FormControl>
-                          <FormDescription>
-                            {t("setup.form.customerNewEntryTemplateId.tooltip")}
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    <div className="flex flex-col gap-2">
+                      <FormField
+                        control={form.control}
+                        name="customerNewEntryTemplateId"
+                        render={({ field: templateField }) => (
+                          <CustomEmailTemplateSelect
+                            loading={isDataLoading}
+                            disabled={isLoading}
+                            value={templateField.value}
+                            onChange={templateField.onChange}
+                          />
+                        )}
+                      />
+                      <EmailMessagePreview
+                        templateId={form.watch("customerNewEntryTemplateId")}
+                        builtinId="waitlist-entry-created-email"
+                      />
+                    </div>
                   ) : null}
                 </SwitchCardFormItem>
               )}
@@ -192,39 +181,26 @@ export const CustomerWaitlistNotificationsAppSetup: React.FC<{
                             onCheckedChange={field.onChange}
                           >
                             {slotOpenedEmailOn ? (
-                              <FormField
-                                control={form.control}
-                                name="slotOpenedEmailTemplateId"
-                                render={({ field: templateField }) => (
-                                  <FormItem>
-                                    <FormLabelWithRequiredIndicator required>
-                                      {t(
-                                        "setup.form.slotOpenedEmailTemplateId.label",
-                                      )}
-                                    </FormLabelWithRequiredIndicator>
-                                    <FormControl>
-                                      {isDataLoading ? (
-                                        <Skeleton className="w-full h-10" />
-                                      ) : (
-                                        <TemplateSelector
-                                          type="email"
-                                          disabled={isLoading}
-                                          value={templateField.value}
-                                          onItemSelect={(value) =>
-                                            templateField.onChange(value)
-                                          }
-                                        />
-                                      )}
-                                    </FormControl>
-                                    <FormDescription>
-                                      {t(
-                                        "setup.form.slotOpenedEmailTemplateId.tooltip",
-                                      )}
-                                    </FormDescription>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                              <div className="flex flex-col gap-2">
+                                <FormField
+                                  control={form.control}
+                                  name="slotOpenedEmailTemplateId"
+                                  render={({ field: templateField }) => (
+                                    <CustomEmailTemplateSelect
+                                      loading={isDataLoading}
+                                      disabled={isLoading}
+                                      value={templateField.value}
+                                      onChange={templateField.onChange}
+                                    />
+                                  )}
+                                />
+                                <EmailMessagePreview
+                                  templateId={form.watch(
+                                    "slotOpenedEmailTemplateId",
+                                  )}
+                                  builtinId="waitlist-slot-opened-email"
+                                />
+                              </div>
                             ) : null}
                           </SwitchCardFormItem>
                         )}

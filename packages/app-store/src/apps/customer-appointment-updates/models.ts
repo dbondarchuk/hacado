@@ -77,13 +77,16 @@ export const packageEmailsSchema = z.object({
 
 export type PackageEmails = z.infer<typeof packageEmailsSchema>;
 
-export function isCustomerEmailEnabled(
+export function isCustomerEmailEnabled(enabled: boolean | undefined) {
+  return enabled === true;
+}
+
+/** Channels that still require a stored template (package / calendar event). */
+export function isCustomerEmailTemplateChannelEnabled(
   enabled: boolean | undefined,
   templateId?: string,
 ) {
-  if (enabled === false) return false;
-
-  return Boolean(templateId);
+  return enabled === true && Boolean(templateId);
 }
 
 export const customerAppointmentUpdatesConfigurationSchema = z
@@ -102,14 +105,6 @@ export const customerAppointmentUpdatesConfigurationSchema = z
           code: "custom",
           path: ["events", key, "enabled"],
           message: channelRequired,
-        });
-      }
-
-      if (event.emailEnabled === true && !event.emailTemplateId) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["events", key, "emailTemplateId"],
-          message: emailTemplateRequired,
         });
       }
     }

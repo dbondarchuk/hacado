@@ -23,6 +23,7 @@
     "./demo-template-links": "./src/demo-template-links.ts",
     "./deep-equal": "./src/deep-equal.ts",
     "./email": "./src/email.ts",
+    "./email-brand-colors": "./src/email-brand-colors.ts",
     "./favicon": "./src/favicon.ts",
     "./fetch-with-json": "./src/fetch-with-json.ts",
     "./file": "./src/file.ts",

@@ -1,6 +1,9 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "@hacado/services/resolve-email-template";
 import { appointmentSkipsSmsConsent } from "@hacado/services/sms-compliance";
 import { ConnectedAppData, IConnectedAppProps } from "@hacado/types/apps";
 import { Appointment } from "@hacado/types/booking";
@@ -23,6 +26,7 @@ import {
   readAppointmentReminderChannels,
 } from "./models";
 import { AppointmentRemindersRepository } from "./repository";
+import { getAppointmentReminderEmail } from "./templates";
 import {
   calculateAppointmentReminderTime,
   compareAppointmentCount,
@@ -146,6 +150,7 @@ export class AppointmentRemindersJobProcessor {
           "general",
           "brand",
           "social",
+          "styling",
         );
 
       const organization =
@@ -162,6 +167,10 @@ export class AppointmentRemindersJobProcessor {
 
       const adminUrl = getAdminUrl();
       const websiteUrl = getWebsiteUrl(organization);
+      const manageLink =
+        await this.props.services.pagesService.findManageAppointmentUrl(
+          websiteUrl,
+        );
 
       const args = getArguments({
         appointment,
@@ -171,6 +180,9 @@ export class AppointmentRemindersJobProcessor {
         locale: config.brand.language,
         adminUrl,
         websiteUrl,
+        additionalProperties: {
+          manageLink,
+        },
       });
 
       const channels = readAppointmentReminderChannels(appointmentReminder);
@@ -238,56 +250,47 @@ export class AppointmentRemindersJobProcessor {
       );
 
       if (channels.emailEnabled) {
-        const emailTemplate = channels.emailTemplateId
-          ? await this.props.services.templatesService.getTemplate(
-              channels.emailTemplateId,
-            )
-          : null;
-
-        if (!emailTemplate || emailTemplate.type !== "email") {
-          logger.warn(
-            {
-              appId: appData._id,
-              appointmentReminderId: appointmentReminder._id,
-              templateId: channels.emailTemplateId,
-            },
-            "Template is not an email template, skipping email appointment reminder",
-          );
-        } else {
-          logger.debug(
-            {
-              appId: appData._id,
-              appointmentReminderId: appointmentReminder._id,
-              appointmentId: appointment._id,
-              email: appointment.fields.email,
-            },
-            "Sending email appointment reminder",
-          );
-
-          await this.props.services.notificationService.sendEmail({
-            email: {
-              body: await renderToStaticMarkup({
-                args: args,
-                document: emailTemplate.value,
-              }),
-              subject: templateSafeWithError(emailTemplate.subject, args),
-              to: appointment.fields.email,
-            },
-            participantType: "customer",
-            handledBy: getAppointmentReminderHandledBy(appointmentReminder),
+        logger.debug(
+          {
+            appId: appData._id,
+            appointmentReminderId: appointmentReminder._id,
             appointmentId: appointment._id,
-            memberId: appointment.memberId,
-          });
+            email: appointment.fields.email,
+          },
+          "Sending email appointment reminder",
+        );
 
-          logger.info(
-            {
-              appId: appData._id,
-              appointmentReminderId: appointmentReminder._id,
-              appointmentId: appointment._id,
-            },
-            "Successfully sent email appointment reminder",
-          );
-        }
+        const resolved = await resolveEmailTemplate(
+          this.props.services.templatesService,
+          channels.emailTemplateId,
+          getAppointmentReminderEmail(config.brand.language),
+        );
+
+        const { subject, body } = await renderResolvedEmailTemplate(
+          resolved,
+          args,
+        );
+
+        await this.props.services.notificationService.sendEmail({
+          email: {
+            body,
+            subject,
+            to: appointment.fields.email,
+          },
+          participantType: "customer",
+          handledBy: getAppointmentReminderHandledBy(appointmentReminder),
+          appointmentId: appointment._id,
+          memberId: appointment.memberId,
+        });
+
+        logger.info(
+          {
+            appId: appData._id,
+            appointmentReminderId: appointmentReminder._id,
+            appointmentId: appointment._id,
+          },
+          "Successfully sent email appointment reminder",
+        );
       }
 
       if (!channels.textEnabled) return;
@@ -330,15 +333,9 @@ export class AppointmentRemindersJobProcessor {
         "Sending text message appointment reminder",
       );
 
-      const manageLink = isPlatformSmsCountry(phone)
-        ? await this.props.services.pagesService.findManageAppointmentUrl(
-            websiteUrl,
-          )
-        : undefined;
-
       const smsArgs = {
         ...args,
-        manageLink,
+        manageLink: isPlatformSmsCountry(phone) ? manageLink : undefined,
         customerName: smsCustomerName(appointment.fields?.name),
       };
 

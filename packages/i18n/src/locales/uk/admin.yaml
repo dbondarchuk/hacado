@@ -3350,8 +3350,8 @@ settings:
       email:
         label: Електронна пошта
         description: Надіслати одноразовий код на електронну пошту клієнта.
-        templateLabel: Шаблон листа
-        templateDescription: Обов'язковий. Це лист, який клієнт отримує зі своїм кодом.
+        templateLabel: Власний шаблон листа
+        templateDescription: Необов'язково. Якщо шаблон вибрано, OTP-лист використовує його замість стандартного.
       phone:
         label: Текстове повідомлення
         description: Надіслати одноразовий код на номер телефону клієнта. Текстові повідомлення мають бути увімкнені.
@@ -3370,6 +3370,18 @@ settings:
       toasts:
         changesSaved: Ваші зміни були збережені.
         requestError: Виникла проблема з вашим запитом.
+  emailMessaging:
+    customTemplate:
+      label: Власний шаблон листа
+      tooltip: Необов'язково. Якщо шаблон вибрано, листи використовують його замість стандартного.
+      renderFailed: Не вдалося відобразити цей шаблон. Перевірте <link>ваш шаблон</link>.
+      previewButton: Переглянути лист
+      previewTitle: Перегляд листа
+      previewFrom: Від
+      previewTo: Кому
+      previewSubject: Тема
+      previewLoading: Створення перегляду…
+      previewFailed: Не вдалося відобразити цей лист.
 form:
   dateTimeRequired: Дата та час обов'язкові
   durationRequired: Тривалість обов'язкова

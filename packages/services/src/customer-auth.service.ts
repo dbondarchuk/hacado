@@ -1,4 +1,3 @@
-import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 
 import type {
@@ -35,8 +34,13 @@ import { getArguments } from "@hacado/utils/get-arguments";
 import { template, templateSafeWithError } from "@hacado/utils/string";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { createHmac, randomInt, randomUUID } from "node:crypto";
+import { getCustomerOtpEmail } from "./customer-auth/emails";
 import { getCustomerOtpSms } from "./customer-auth/messages";
 import { BaseService } from "./services/base.service";
+import {
+  renderResolvedEmailTemplate,
+  resolveEmailTemplate,
+} from "./templates/resolve-email-template";
 
 // Re-export for consumers
 export {
@@ -205,22 +209,17 @@ export class CustomerAuthService
       throw new CustomerAuthError("organization_not_found", 404);
     }
 
-    const [bookingConfig, generalConfig, brandConfig, socialConfig] =
-      await Promise.all([
-        this.services.configurationService.getConfiguration("booking"),
-        this.services.configurationService.getConfiguration("general"),
-        this.services.configurationService.getConfiguration("brand"),
-        this.services.configurationService.getConfiguration("social"),
-      ]);
+    const configs = await this.services.configurationService.getConfigurations(
+      "booking",
+      "general",
+      "brand",
+      "social",
+      "styling",
+    );
 
     const args = getArguments({
       customer,
-      config: {
-        booking: bookingConfig,
-        general: generalConfig,
-        brand: brandConfig,
-        social: socialConfig,
-      },
+      config: configs,
       adminUrl: getAdminUrl(),
       websiteUrl: getWebsiteUrl(organization),
       additionalProperties: { otp: code },
@@ -461,30 +460,15 @@ export class CustomerAuthService
     const logger = this.loggerFactory("sendOtpEmail");
     const templateId = config.otpEmailTemplateId;
 
-    if (!templateId) {
-      logger.warn({ customerId }, "OTP email template not configured");
-      return;
-    }
-
-    const template =
-      await this.services.templatesService.getTemplate(templateId);
-
-    if (!template || template.type !== "email") {
-      logger.warn(
-        { customerId, templateId, templateType: template?.type },
-        "OTP email template missing or wrong type",
-      );
-
-      return;
-    }
-
     logger.debug({ customerId, templateId }, "Rendering OTP email");
 
-    const subject = templateSafeWithError(template.subject, args, true);
-    const body = await renderToStaticMarkup({
-      document: template.value,
-      args,
-    });
+    const resolved = await resolveEmailTemplate(
+      this.services.templatesService,
+      templateId,
+      getCustomerOtpEmail(args.locale ?? "en"),
+    );
+
+    const { subject, body } = await renderResolvedEmailTemplate(resolved, args);
 
     await this.services.notificationService.sendEmail({
       email: { to, subject, body },

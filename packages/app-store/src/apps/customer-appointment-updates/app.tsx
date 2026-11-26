@@ -14,7 +14,11 @@ export const CustomerAppointmentUpdatesApp: App<
   displayName: "app_customer-appointment-updates_admin.app.displayName",
   category: ["apps.categories.notifications"],
   subscribeTo: ["appointment.*"],
-  scope: ["event-subscriber", "customer-appointment-text-message"],
+  scope: [
+    "event-subscriber",
+    "customer-appointment-text-message",
+    "communication-templates-provider",
+  ],
   type: "complex",
   target: "company",
   Logo: ({ className }) => <Mails className={className} />,

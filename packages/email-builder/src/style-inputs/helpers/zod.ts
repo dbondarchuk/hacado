@@ -2,7 +2,9 @@ import * as z from "zod";
 
 import { FONT_FAMILY_NAMES } from "./font-family";
 
-export const zColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+/** Hex colors, or Mustache theme vars such as `{{colors.primary}}`. */
+export const zColor = z.string().regex(/^(?:#[0-9a-fA-F]{6}|\{\{[^{}]+\}\})$/);
+
 export const zColorNullable = zColor.optional().nullable();
 
 export const zFontFamily = z.enum(FONT_FAMILY_NAMES).optional().nullable();

@@ -8,6 +8,7 @@ export * from "./currency";
 export * from "./deep-equal";
 export * from "./demo-template-links";
 export * from "./email";
+export * from "./email-brand-colors";
 export * from "./favicon";
 export * from "./fetch-with-json";
 export * from "./file";
