@@ -43,6 +43,7 @@
     "./context": "./src/context/index.tsx",
     "./notifications": "./src/notifications/index.ts",
     "./addon-selector": "./src/components/addon-selector.tsx",
+    "./ai-ask-user-fields": "./src/components/ai-ask-user-fields.tsx",
     "./address-autocomplete": "./src/components/address-autocomplete.tsx",
     "./app-selector": "./src/components/app-selector.tsx",
     "./appointment-selector": "./src/components/appointment-selector.tsx",

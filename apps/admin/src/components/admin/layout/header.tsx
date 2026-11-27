@@ -1,4 +1,5 @@
 import { getSession, getWebsiteUrl } from "@/app/utils";
+import { AvoHeaderButton } from "@/components/admin/avo";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { Link } from "@hacado/ui/link";
 import { Separator } from "@hacado/ui/separator";
@@ -33,6 +34,7 @@ export default async function Header({}: {}) {
 
         <div className="flex items-center gap-1.5">
           <CommandPaletteTrigger />
+          <AvoHeaderButton />
           {showActivity ? <ActivityFeedHeaderButton /> : null}
           <ThemeToggle />
           <Link

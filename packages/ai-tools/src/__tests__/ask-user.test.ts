@@ -40,4 +40,58 @@ describe("askUser", () => {
     assert.equal(result.askUser?.question, "Confirm publish?");
     assert.equal(result.error, undefined);
   });
+
+  it("parses giftCardDesign input kind", () => {
+    const parsed = parseAskUserArgs({
+      question: "Which design?",
+      reason: "Studio sale needs a design",
+      required: true,
+      kind: "clarification",
+      input: {
+        kind: "giftCardDesign",
+        name: "designId",
+        label: "Design",
+        required: true,
+      },
+    });
+
+    assert.equal(parsed?.input?.kind, "giftCardDesign");
+    assert.equal(parsed?.input?.name, "designId");
+  });
+
+  it("parses emailTemplate input kind", () => {
+    const parsed = parseAskUserArgs({
+      question: "Which email template?",
+      reason: "Need a template for the email",
+      required: true,
+      kind: "clarification",
+      input: {
+        kind: "emailTemplate",
+        name: "templateId",
+        label: "Template",
+        required: true,
+      },
+    });
+
+    assert.equal(parsed?.input?.kind, "emailTemplate");
+    assert.equal(parsed?.input?.name, "templateId");
+  });
+
+  it("parses promoCode input kind", () => {
+    const parsed = parseAskUserArgs({
+      question: "Which promo code?",
+      reason: "Need the promotion for the email",
+      required: true,
+      kind: "clarification",
+      input: {
+        kind: "promoCode",
+        name: "promoCode",
+        label: "Promo code",
+        required: true,
+      },
+    });
+
+    assert.equal(parsed?.input?.kind, "promoCode");
+    assert.equal(parsed?.input?.name, "promoCode");
+  });
 });

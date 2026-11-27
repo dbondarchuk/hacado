@@ -94,6 +94,11 @@ export type AIToolDefinition = {
   inputSchema: Record<string, unknown>;
   /** Progress / step label for host UIs (stripped before provider calls). */
   ui?: AIToolUiMeta;
+  /** When set, @hacado/ai-tools may omit the tool for users without access. */
+  auth?: {
+    requiredPermission?: { resource: string; action: string };
+    subscriptionFeature?: string;
+  };
 };
 
 export type AIToolCall = {

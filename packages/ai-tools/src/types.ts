@@ -10,6 +10,10 @@ export type AIToolsJobTool = {
 export type CreateAIToolsSessionOptions = {
   consumer: string;
   services: IServicesContainer;
+  /**
+   * When provided, tools with `auth.requiredPermission` / `auth.subscriptionFeature`
+   * are excluded from the session and blocked on execute if access is missing.
+   */
   user?: SessionUser;
   signal?: AbortSignal;
   jobTools?: AIToolsJobTool[];

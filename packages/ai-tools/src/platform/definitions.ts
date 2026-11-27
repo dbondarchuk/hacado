@@ -91,6 +91,30 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     },
   },
   {
+    name: "platform_searchDiscounts",
+    description: [
+      "Search promotion / discount codes by name or code (e.g. CHRISTMAS20, christmas).",
+      "Pass code for a specific promo code when known; otherwise use query.",
+      "Returns id, name, codes, type (percentage|amount), value, enabled, dates.",
+      "percentage value is percent off (20 = 20%); amount value is a fixed currency amount as stored.",
+      "Call this before asking the user what a promo code is or what discount it gives - do not invent values.",
+    ].join(" "),
+    ui: {
+      label: "Searching discounts…",
+      labelKey: "builder.ai.tools.searchingDiscounts",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        code: { type: "string" },
+        limit: { type: "number" },
+        enabledOnly: { type: "boolean" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "platform_getTeamMembers",
     description: "List active team members (id, name, job title). Read-only.",
     ui: {
@@ -142,8 +166,11 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_searchTemplates",
-    description:
+    description: [
       "Search communication templates (email/SMS). Returns id, name, type.",
+      'Call before offering a template for an email. Filter type:["email"] for Avo sends.',
+      "If the list is empty or nothing matches the purpose, do not ask the user to pick a template - draft a custom email instead.",
+    ].join(" "),
     ui: {
       label: "Searching templates…",
       labelKey: "builder.ai.tools.searchingTemplates",
@@ -158,6 +185,26 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
           items: { type: "string", enum: ["email", "text-message"] },
         },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getTemplate",
+    description: [
+      "Load one communication template by id (subject + value/content).",
+      "Use after the user picks an email template (askUser emailTemplate) before avo_proposeSendCommunication.",
+      "Copy subject and value into the email propose payload as subject and content.",
+    ].join(" "),
+    ui: {
+      label: "Loading template…",
+      labelKey: "builder.ai.tools.loadingTemplate",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+      },
+      required: ["id"],
       additionalProperties: false,
     },
   },
@@ -236,9 +283,148 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     },
   },
   {
+    name: "platform_getAppointment",
+    description:
+      "Load a single appointment by id (read-only). Returns status, dateTime, customer, service, member, and notes when permitted.",
+    ui: {
+      label: "Loading appointment…",
+      labelKey: "avo.tools.loadingAppointment",
+    },
+    auth: {
+      requiredPermission: { resource: "appointment", action: "read" },
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        appointmentId: { type: "string" },
+      },
+      required: ["appointmentId"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getAvailability",
+    description:
+      "List open appointment start times for a team member between start and end (ISO datetimes). Optional serviceId uses catalog duration; durationMinutes overrides when set. Slot suggestions may include soft overflow slightly outside strict schedule windows when the booking engine allows it (never more than ~30 minutes).",
+    ui: {
+      label: "Checking availability…",
+      labelKey: "avo.tools.checkingAvailability",
+    },
+    auth: {
+      requiredPermission: { resource: "schedule", action: "read" },
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        memberId: { type: "string" },
+        start: { type: "string" },
+        end: { type: "string" },
+        serviceId: { type: "string" },
+        durationMinutes: { type: "number" },
+      },
+      required: ["memberId", "start", "end"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getDashboardOverview",
+    description:
+      "Lightweight operations snapshot: pending appointment counts (optional new count) and the next handful of upcoming appointments.",
+    ui: {
+      label: "Loading overview…",
+      labelKey: "avo.tools.loadingDashboard",
+    },
+    auth: {
+      requiredPermission: { resource: "appointment", action: "read" },
+    },
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getFinancialOverview",
+    description: [
+      "Load organization revenue and payment metrics from Hacado Financials.",
+      "Call for questions about revenue, sales, earnings, net payments, estimated revenue, or how money/business is doing financially.",
+      "Default period is thisMonth (with prior-period comparison in the result). Honor an explicit period or custom start/end from the user.",
+      "Result includes currency from business details - always state money amounts in that currency (code or symbol). Never say currency was unspecified.",
+      "Summarize totals, change vs prior when present, and top services. Include the href so the user can open Financials Overview.",
+      "Do not claim you cannot see revenue when this tool is available. If the tool is absent from the session (plan or permission), say Financials is unavailable for this plan/role.",
+    ].join(" "),
+    ui: {
+      label: "Loading financials…",
+      labelKey: "avo.tools.loadingFinancials",
+    },
+    auth: {
+      requiredPermission: { resource: "appointment", action: "readAll" },
+      subscriptionFeature: "financials",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        period: {
+          type: "string",
+          enum: [
+            "thisWeek",
+            "lastWeek",
+            "thisMonth",
+            "lastMonth",
+            "thisYear",
+            "lastYear",
+            "allTime",
+          ],
+        },
+        start: {
+          type: "string",
+          description:
+            "Optional ISO start datetime; overrides period when set with end.",
+        },
+        end: {
+          type: "string",
+          description:
+            "Optional ISO end datetime; overrides period when set with start.",
+        },
+        includeSeries: {
+          type: "boolean",
+          description:
+            "Include revenueOverTime series. Defaults to true except for allTime.",
+        },
+        timeGrouping: {
+          type: "string",
+          enum: ["day", "week", "month"],
+        },
+        topServicesLimit: {
+          type: "number",
+          description: "Max top services to return (1-20, default 5).",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_searchDocs",
+    description:
+      "Search Hacado product documentation (settings, appointments, catalog, customers, apps). Returns title, docs path, public URL, and excerpt.",
+    ui: {
+      label: "Searching docs…",
+      labelKey: "avo.tools.searchingDocs",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        limit: { type: "number" },
+      },
+      required: ["query"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "platform_askUser",
     description:
-      "Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking.",
+      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. For gift card sales: if gift-card-studio is installed, ask whether to sell with a studio design (options) or use input kind giftCardDesign to pick a design - never ask the user to type a design id. If they skip or choose plain, record via catalog giftCard create/issue with no designId. For customer emails: after platform_searchTemplates finds matches, ask template vs custom (allowCustomAnswer:false); if they choose template, use input kind emailTemplate. If search is empty or nothing fits, skip the template option and compose custom via avo_runAgent platform:email with persist:false (full designed email), then propose. SMS is not available.',
     ui: {
       label: "Asking you a question…",
       labelKey: "builder.ai.tools.askingUser",
@@ -266,6 +452,91 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
           },
         },
         allowCustomAnswer: { type: "boolean" },
+        input: {
+          type: "object",
+          properties: {
+            kind: {
+              type: "string",
+              enum: [
+                "text",
+                "options",
+                "datetime",
+                "date",
+                "customer",
+                "member",
+                "page",
+                "asset",
+                "service",
+                "addon",
+                "giftCardDesign",
+                "emailTemplate",
+                "promoCode",
+              ],
+            },
+            name: { type: "string" },
+            label: { type: "string" },
+            required: { type: "boolean" },
+            placeholder: { type: "string" },
+            options: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  label: { type: "string" },
+                  value: { type: "string" },
+                },
+                required: ["label", "value"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["kind", "name", "label"],
+          additionalProperties: false,
+        },
+        inputs: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              kind: {
+                type: "string",
+                enum: [
+                  "text",
+                  "options",
+                  "datetime",
+                  "date",
+                  "customer",
+                  "member",
+                  "page",
+                  "asset",
+                  "service",
+                  "addon",
+                  "giftCardDesign",
+                  "emailTemplate",
+                  "promoCode",
+                ],
+              },
+              name: { type: "string" },
+              label: { type: "string" },
+              required: { type: "boolean" },
+              placeholder: { type: "string" },
+              options: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    label: { type: "string" },
+                    value: { type: "string" },
+                  },
+                  required: ["label", "value"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["kind", "name", "label"],
+            additionalProperties: false,
+          },
+        },
       },
       required: ["question", "reason", "required", "kind"],
       additionalProperties: false,

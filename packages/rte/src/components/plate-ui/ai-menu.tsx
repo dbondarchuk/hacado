@@ -144,7 +144,7 @@ export function AIMenu() {
                 }
               }}
               onValueChange={setInput}
-              placeholder="Ask AI anything..."
+              placeholder="Ask Avo anything..."
               data-plate-focus
               autoFocus
             />

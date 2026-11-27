@@ -1,6 +1,11 @@
 "use client";
 
 import { authClient } from "@/app/auth-client";
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { bookingApi } from "@hacado/api-sdk/admin/booking";
 import { servicesApi } from "@hacado/api-sdk/admin/services";
 import { useI18n } from "@hacado/i18n/client";
@@ -93,6 +98,51 @@ export const ServiceForm: React.FC<{
       staff: [],
     },
   });
+
+  const serviceId = initialData?._id;
+  const [serviceName, serviceDescription, duration, price, durationType] =
+    form.watch(["name", "description", "duration", "price", "durationType"]);
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "service",
+      entityId: serviceId ?? null,
+      mode: serviceId ? "edit" : "create",
+      getSummary: () => ({
+        name: serviceName || undefined,
+        title: serviceName || undefined,
+        description: serviceDescription || undefined,
+        duration: duration ?? undefined,
+        durationMinutes: duration ?? undefined,
+        price: price ?? undefined,
+        durationType: durationType || undefined,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "service") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["name", "description", "duration", "price", "durationType"],
+        );
+      },
+    },
+    [serviceId, serviceName, serviceDescription, duration, price, durationType],
+  );
 
   React.useEffect(() => {
     if (initialData?._id || initialData?.staff?.length) return;

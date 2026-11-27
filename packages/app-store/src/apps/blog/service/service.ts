@@ -1,6 +1,9 @@
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AIAgentDescriptor,
+  AIAgentRunContext,
+  AIAgentRunResult,
   ApiRequest,
   ApiResponse,
   AppAIToolDefinition,
@@ -11,6 +14,7 @@ import {
   ConnectedAppUninstallResult,
   createAppProcessStream,
   DashboardNotification,
+  IAIAgentProvider,
   IAIToolsProvider,
   ICommandSearchProvider,
   IConnectedApp,
@@ -98,7 +102,8 @@ export class BlogConnectedApp
     IDashboardNotifierApp,
     IPageSeoArgumentsProvider,
     ICommandSearchProvider,
-    IAIToolsProvider
+    IAIToolsProvider,
+    IAIAgentProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -1126,6 +1131,138 @@ export class BlogConnectedApp
       appData,
       repositoryService,
     });
+  }
+
+  public async listAgents(
+    _appData: ConnectedAppData,
+  ): Promise<AIAgentDescriptor[]> {
+    return [
+      {
+        id: "create-post",
+        label: "Create blog post",
+        description:
+          "Draft and save a full blog post (title, slug, tags, body), then return an edit link.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            brief: { type: "string" },
+            title: { type: "string" },
+            slug: { type: "string" },
+          },
+          required: ["brief"],
+        },
+      },
+    ];
+  }
+
+  public async runAgent(
+    appData: ConnectedAppData,
+    agentId: string,
+    input: Record<string, unknown>,
+    ctx?: AIAgentRunContext,
+  ): Promise<AIAgentRunResult> {
+    if (agentId !== "create-post") {
+      return { status: "error", message: `Unknown blog agent: ${agentId}` };
+    }
+
+    const brief = typeof input.brief === "string" ? input.brief.trim() : "";
+
+    if (!brief) {
+      return { status: "error", message: "brief is required" };
+    }
+
+    const titleHint = typeof input.title === "string" ? input.title.trim() : "";
+
+    const slugHint = typeof input.slug === "string" ? input.slug.trim() : "";
+
+    const signal = ctx?.signal ?? new AbortController().signal;
+    const emit =
+      ctx?.onEvent ??
+      ((_event: string, _data: unknown) => {
+        /* no-op */
+      });
+
+    try {
+      const generate = await runBlogAiGenerate({
+        appData,
+        services: this.props.services,
+        actionId: "generate_post",
+        instruction: brief,
+        draft: {
+          ...(titleHint ? { title: titleHint } : {}),
+          ...(slugHint ? { slug: slugHint } : {}),
+          isPublished: true,
+          publicationDate: new Date(),
+        },
+        signal,
+        emit,
+      });
+
+      if (generate.status === "waiting_for_user") {
+        return {
+          status: "waiting_for_user",
+          askUser: generate.askUser,
+          text: generate.text,
+        };
+      }
+
+      const proposal = generate.proposal;
+      const { normalizePlateBodyValue } = await import(
+        "@hacado/rte/plate-value"
+      );
+
+      const title = proposal.title?.trim() || titleHint || "Untitled post";
+      const slug =
+        proposal.slug?.trim() ||
+        slugHint ||
+        title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 80) ||
+        `post-${Date.now()}`;
+
+      const memberId = ctx?.memberId?.trim() || "";
+      const repositoryService = this.getRepositoryService(
+        appData._id,
+        appData.organizationId,
+      );
+
+      const unique = await repositoryService.checkBlogPostSlugUnique(slug);
+      const finalSlug = unique ? slug : `${slug}-${Date.now().toString(36)}`;
+      const content = proposal.contentMarkdown
+        ? normalizePlateBodyValue(proposal.contentMarkdown)
+        : [];
+
+      const created = await repositoryService.createBlogPost({
+        title,
+        slug: finalSlug,
+        content,
+        isPublished: proposal.isPublished ?? true,
+        publicationDate: proposal.publicationDate
+          ? new Date(proposal.publicationDate)
+          : new Date(),
+        tags: proposal.tags,
+        author: memberId
+          ? { type: "member", memberId }
+          : { type: "custom", name: "Author" },
+      });
+
+      return {
+        status: "completed",
+        id: created._id,
+        title: created.title,
+        editHref: `/dashboard/blog/edit?id=${created._id}`,
+        summary: proposal.summary,
+        data: { slug: created.slug },
+      };
+    } catch (error) {
+      return {
+        status: "error",
+        message:
+          error instanceof Error ? error.message : "Failed to create blog post",
+      };
+    }
   }
 
   private async processSetConfigurationRequest(

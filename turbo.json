@@ -169,6 +169,9 @@
       "dependsOn": ["^generate-locales"],
       "cache": false
     },
+    "generate-docs-corpus": {
+      "cache": false
+    },
     "translate": {
       "dependsOn": ["^translate"],
       "cache": false

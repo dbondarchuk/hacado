@@ -3,11 +3,13 @@ import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
   ApiRequest,
   ApiResponse,
+  AppAIToolDefinition,
   CommandSearchInput,
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppUninstallResult,
   DashboardNotification,
+  IAIToolsProvider,
   ICommandSearchProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -23,6 +25,7 @@ import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { v4 as uuidv4 } from "uuid";
+import { executeFormsAiTool, FORMS_AI_TOOL_DEFINITIONS } from "../ai/tools";
 import { getEmailTemplate } from "../emails/utils";
 import { FORM_RESPONSE_CREATED_EVENT_TYPE } from "../events";
 import {
@@ -75,7 +78,11 @@ import {
 } from "./unread-responses-badge";
 
 export class FormsConnectedApp
-  implements IConnectedApp, IDashboardNotifierApp, ICommandSearchProvider
+  implements
+    IConnectedApp,
+    IDashboardNotifierApp,
+    ICommandSearchProvider,
+    IAIToolsProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -1595,5 +1602,27 @@ export class FormsConnectedApp
       );
       // Don't fail the response creation if hook fails
     }
+  }
+
+  public async listAITools(
+    _appData: ConnectedAppData,
+  ): Promise<AppAIToolDefinition[]> {
+    return FORMS_AI_TOOL_DEFINITIONS;
+  }
+
+  public async executeAITool(
+    appData: ConnectedAppData,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<unknown> {
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
+    return executeFormsAiTool(name, args, {
+      appData,
+      repositoryService,
+    });
   }
 }

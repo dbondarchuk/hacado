@@ -85,6 +85,7 @@ scopes:
   mail-send: E-mail
   text-message-send: SMS
   text-message-respond: Répondeur aux SMS
+  customer-appointment-text-message: SMS de rendez-vous client
   event-subscriber: Abonné à l'événement
   scheduled: Programmé
   schedule: Fournisseur d'horaires
@@ -110,6 +111,7 @@ scopes:
   public-page-provider: Fournisseur de pages publiques
   command-search-provider: Fournisseur de recherche de commandes
   ai-tools-provider: Fournisseur d'outils IA
+  ai-agent-provider: Fournisseur d'agents IA
 target:
   company: Entreprise
   member: Membre

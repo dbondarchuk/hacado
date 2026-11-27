@@ -66,14 +66,14 @@ form:
     changesSaved: Publicación de blog guardada exitosamente
     requestError: Error al guardar la publicación del blog
 ai:
-  open: Preguntar a la IA…
-  close: Cerrar IA
-  title: Hacado AI
+  open: Preguntar a Avo…
+  close: Cerrar Avo
+  title: Avo
   tabs:
     settings: Ajustes
-    ai: IA
+    ai: Avo
   panelHint: Pide redactar, reescribir o mejorar esta publicación. Se pueden actualizar título, slug, etiquetas, cuerpo, publicación e imagen destacada.
-  placeholder: Escribe a Hacado AI…
+  placeholder: Mensaje Avo…
   instructionLabel: Instrucción
   instructionPlaceholder: Describe la publicación o cómo mejorar este borrador…
   run: Generar

@@ -33,6 +33,7 @@
     "./database": "./src/database/index.ts",
     "./email": "./src/email/index.ts",
     "./events": "./src/events/index.ts",
+    "./financials": "./src/financials/index.ts",
     "./gift-cards": "./src/gift-cards.service.ts",
     "./organization": "./src/organization.service.ts",
     "./organization-hostname-cache": "./src/organization-hostname-cache.ts",

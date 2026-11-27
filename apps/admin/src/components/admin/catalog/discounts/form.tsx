@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { discountsApi } from "@hacado/api-sdk/admin/discounts";
 import { useI18n } from "@hacado/i18n/client";
 import {
@@ -355,6 +360,67 @@ export const DiscountForm: React.FC<{
     },
   });
 
+  const discountId = initialData?._id;
+  const [discountName, discountType, discountValue, discountEnabled, codes] =
+    form.watch(["name", "type", "value", "enabled", "codes"]);
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "discount",
+      entityId: discountId ?? null,
+      mode: discountId ? "edit" : "create",
+      getSummary: () => ({
+        name: discountName || undefined,
+        title: discountName || undefined,
+        type: discountType || undefined,
+        value: discountValue ?? undefined,
+        codes: codes?.filter(Boolean),
+        enabled: discountEnabled,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "discount") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["name", "type", "value", "enabled"],
+        );
+
+        if (Array.isArray(record.codes)) {
+          form.setValue(
+            "codes",
+            record.codes.filter(
+              (code): code is string => typeof code === "string",
+            ),
+            { shouldDirty: true, shouldValidate: true },
+          );
+        }
+      },
+    },
+    [
+      discountId,
+      discountName,
+      discountType,
+      discountValue,
+      discountEnabled,
+      codes,
+    ],
+  );
+
   const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
@@ -385,8 +451,6 @@ export const DiscountForm: React.FC<{
     control: form.control,
     name: "limitTo",
   });
-
-  const [discountType, codes] = form.watch(["type", "codes"]);
 
   const onAddCode = () => {
     if (codes && codes.length >= 10) return;

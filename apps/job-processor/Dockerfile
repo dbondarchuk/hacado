@@ -27,6 +27,7 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copy everything except other apps
 COPY --parents apps/job-processor ./
 COPY --parents packages ./
+COPY --parents docs/content ./
 COPY --parents *.* ./
 
 # Build the notification sender app

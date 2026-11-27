@@ -34,6 +34,7 @@
     "./customers": "./src/customers/index.ts",
     "./database": "./src/database/index.ts",
     "./events": "./src/events/index.ts",
+    "./financials": "./src/financials/index.ts",
     "./fonts": "./src/configuration/styling/fonts.json",
     "./general": "./src/general/index.ts",
     "./jobs": "./src/jobs/index.ts",

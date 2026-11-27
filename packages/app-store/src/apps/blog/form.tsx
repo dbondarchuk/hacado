@@ -267,7 +267,7 @@ export const BlogPostForm: React.FC<{
           setContentMarkdown={setContentMarkdown}
           disabled={loading}
         >
-          {({ toolbar: aiToolbar, sidebar: aiSidebar }) => (
+          {({ toolbar: aiToolbar }) => (
             <form
               onSubmit={form.handleSubmit(onSubmit)}
               className="w-full h-full space-y-8"
@@ -283,20 +283,22 @@ export const BlogPostForm: React.FC<{
                           {t("form.content")}
                         </FormLabelWithRequiredIndicator>
                         <FormControl>
-                          <div className="min-h-[400px] border rounded-md min-w-0 overflow-hidden">
-                            <div className="border-b bg-muted/20 px-2 py-1.5">
+                          <div className="flex max-h-[calc(100vh-12rem)] min-h-[400px] min-w-0 flex-col overflow-hidden rounded-md border">
+                            <div className="bg-muted/20 shrink-0 border-b px-2 py-1.5">
                               {aiToolbar}
                             </div>
-                            <PlateEditor
-                              editorRef={contentEditorRef}
-                              className="bg-background px-4 sm:px-4 pb-24 min-h-[400px]"
-                              disabled={loading}
-                              value={field.value || []}
-                              onChange={(v) => {
-                                field.onChange(v);
-                                field.onBlur();
-                              }}
-                            />
+                            <div className="min-h-0 flex-1 overflow-y-auto">
+                              <PlateEditor
+                                editorRef={contentEditorRef}
+                                className="bg-background min-h-[400px] px-4 pb-24 sm:px-4"
+                                disabled={loading}
+                                value={field.value || []}
+                                onChange={(v) => {
+                                  field.onChange(v);
+                                  field.onBlur();
+                                }}
+                              />
+                            </div>
                           </div>
                         </FormControl>
                         <FormDescription>
@@ -307,257 +309,251 @@ export const BlogPostForm: React.FC<{
                     )}
                   />
                 </div>
-                <div className="flex min-h-[420px] min-w-0 flex-col lg:sticky lg:top-4 lg:h-[max(720px,calc(100vh-10rem))] lg:self-start">
-                  {aiSidebar(
-                    <>
-                      <FormField
-                        control={form.control}
-                        name="publicationDate"
-                        render={({ field }) => {
-                          const uses12HourFormat = use12HourFormat();
-                          return (
-                            <FormItem>
-                              <FormLabelWithRequiredIndicator required>
-                                {t("form.publicationDate")}
-                              </FormLabelWithRequiredIndicator>
-                              <FormControl>
-                                <DateTimePicker
-                                  use12HourFormat={uses12HourFormat}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    field.onBlur();
-                                  }}
-                                  value={field.value}
-                                  className="w-full"
-                                  classNames={{}}
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                {t("form.publicationDateTooltip")}
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          );
-                        }}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="isPublished"
-                        render={({ field }) => (
-                          <FormItem className="w-full">
-                            <FormLabel>{t("form.isPublished.label")}</FormLabel>
+                <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
+                  <FormField
+                    control={form.control}
+                    name="publicationDate"
+                    render={({ field }) => {
+                      const uses12HourFormat = use12HourFormat();
+                      return (
+                        <FormItem>
+                          <FormLabelWithRequiredIndicator required>
+                            {t("form.publicationDate")}
+                          </FormLabelWithRequiredIndicator>
+                          <FormControl>
+                            <DateTimePicker
+                              use12HourFormat={uses12HourFormat}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                field.onBlur();
+                              }}
+                              value={field.value}
+                              className="w-full"
+                              classNames={{}}
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            {t("form.publicationDateTooltip")}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="isPublished"
+                    render={({ field }) => (
+                      <FormItem className="w-full">
+                        <FormLabel>{t("form.isPublished.label")}</FormLabel>
+                        <FormControl>
+                          <BooleanSelect
+                            disabled={loading}
+                            trueLabel={t("form.isPublished.published")}
+                            falseLabel={t("form.isPublished.draft")}
+                            onValueChange={(value) => {
+                              field.onChange(value);
+                              field.onBlur();
+                            }}
+                            value={field.value}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t("form.isPublished.tooltip")}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="author"
+                    render={({ field }) => {
+                      const authorValue = field.value as
+                        | BlogPostAuthor
+                        | undefined;
+
+                      const authorSource = authorValue?.type ?? "member";
+
+                      return (
+                        <FormItem className="w-full">
+                          <FormLabelWithRequiredIndicator required>
+                            {t("form.author.label")}
+                          </FormLabelWithRequiredIndicator>
+                          <Select
+                            disabled={loading}
+                            value={authorSource}
+                            onValueChange={(value: "member" | "custom") => {
+                              if (value === "member") {
+                                field.onChange({
+                                  type: "member",
+                                  memberId:
+                                    authorValue?.type === "member"
+                                      ? authorValue.memberId
+                                      : "",
+                                });
+                              } else {
+                                field.onChange({
+                                  type: "custom",
+                                  name:
+                                    authorValue?.type === "custom"
+                                      ? authorValue.name
+                                      : "",
+                                });
+                              }
+
+                              void form.trigger("author");
+                            }}
+                          >
                             <FormControl>
-                              <BooleanSelect
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="member">
+                                {t("form.author.source.user")}
+                              </SelectItem>
+                              <SelectItem value="custom">
+                                {t("form.author.source.custom")}
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {authorSource === "member" ? (
+                            <Combobox
+                              disabled={loading}
+                              value={
+                                authorValue?.type === "member"
+                                  ? authorValue.memberId
+                                  : ""
+                              }
+                              onItemSelect={(value) => {
+                                field.onChange({
+                                  type: "member",
+                                  memberId: value,
+                                });
+
+                                field.onBlur();
+                                form.trigger("author");
+                              }}
+                              values={authorMembers.map((member) => ({
+                                value: member.id,
+                                label: member.name,
+                              }))}
+                              placeholder={t("form.author.userPlaceholder")}
+                            />
+                          ) : (
+                            <FormControl>
+                              <Input
                                 disabled={loading}
-                                trueLabel={t("form.isPublished.published")}
-                                falseLabel={t("form.isPublished.draft")}
-                                onValueChange={(value) => {
+                                placeholder={t(
+                                  "form.author.customNamePlaceholder",
+                                )}
+                                value={
+                                  authorValue?.type === "custom"
+                                    ? authorValue.name
+                                    : ""
+                                }
+                                onChange={(e) => {
+                                  field.onChange({
+                                    type: "custom",
+                                    name: e.target.value,
+                                  });
+                                }}
+                                onBlur={() => {
+                                  field.onBlur();
+                                  void form.trigger("author");
+                                }}
+                              />
+                            </FormControl>
+                          )}
+                          <FormDescription>
+                            {t("form.author.tooltip")}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="featuredImage"
+                    render={({ field }) => {
+                      const value = field.value?.trim() ?? "";
+                      const fromName = value
+                        ? fileNameToMimeType(value)
+                        : undefined;
+
+                      // Asset filenames resolve via extension; remote URLs
+                      // (e.g. Unsplash) often have none — still preview as image.
+                      const mimeType = fromName?.startsWith("image/")
+                        ? fromName
+                        : /^https?:\/\//i.test(value)
+                          ? "image/jpeg"
+                          : undefined;
+
+                      return (
+                        <FormItem>
+                          <FormLabel>{t("form.featuredImage.label")}</FormLabel>
+                          <FormControl>
+                            <div className="flex flex-col gap-4">
+                              <AssetSelectorInput
+                                value={field.value ?? ""}
+                                onChange={(value) => {
                                   field.onChange(value);
                                   field.onBlur();
                                 }}
-                                value={field.value}
-                              />
-                            </FormControl>
-                            <FormDescription>
-                              {t("form.isPublished.tooltip")}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="author"
-                        render={({ field }) => {
-                          const authorValue = field.value as
-                            | BlogPostAuthor
-                            | undefined;
-
-                          const authorSource = authorValue?.type ?? "member";
-
-                          return (
-                            <FormItem className="w-full">
-                              <FormLabelWithRequiredIndicator required>
-                                {t("form.author.label")}
-                              </FormLabelWithRequiredIndicator>
-                              <Select
                                 disabled={loading}
-                                value={authorSource}
-                                onValueChange={(value: "member" | "custom") => {
-                                  if (value === "member") {
-                                    field.onChange({
-                                      type: "member",
-                                      memberId:
-                                        authorValue?.type === "member"
-                                          ? authorValue.memberId
-                                          : "",
-                                    });
-                                  } else {
-                                    field.onChange({
-                                      type: "custom",
-                                      name:
-                                        authorValue?.type === "custom"
-                                          ? authorValue.name
-                                          : "",
-                                    });
-                                  }
-
-                                  void form.trigger("author");
-                                }}
-                              >
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  <SelectItem value="member">
-                                    {t("form.author.source.user")}
-                                  </SelectItem>
-                                  <SelectItem value="custom">
-                                    {t("form.author.source.custom")}
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                              {authorSource === "member" ? (
-                                <Combobox
-                                  disabled={loading}
-                                  value={
-                                    authorValue?.type === "member"
-                                      ? authorValue.memberId
-                                      : ""
-                                  }
-                                  onItemSelect={(value) => {
-                                    field.onChange({
-                                      type: "member",
-                                      memberId: value,
-                                    });
-
-                                    field.onBlur();
-                                    form.trigger("author");
-                                  }}
-                                  values={authorMembers.map((member) => ({
-                                    value: member.id,
-                                    label: member.name,
-                                  }))}
-                                  placeholder={t("form.author.userPlaceholder")}
-                                />
-                              ) : (
-                                <FormControl>
-                                  <Input
-                                    disabled={loading}
-                                    placeholder={t(
-                                      "form.author.customNamePlaceholder",
-                                    )}
-                                    value={
-                                      authorValue?.type === "custom"
-                                        ? authorValue.name
-                                        : ""
-                                    }
-                                    onChange={(e) => {
-                                      field.onChange({
-                                        type: "custom",
-                                        name: e.target.value,
-                                      });
-                                    }}
-                                    onBlur={() => {
-                                      field.onBlur();
-                                      void form.trigger("author");
-                                    }}
-                                  />
-                                </FormControl>
-                              )}
-                              <FormDescription>
-                                {t("form.author.tooltip")}
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          );
-                        }}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="featuredImage"
-                        render={({ field }) => {
-                          const value = field.value?.trim() ?? "";
-                          const fromName = value
-                            ? fileNameToMimeType(value)
-                            : undefined;
-
-                          // Asset filenames resolve via extension; remote URLs
-                          // (e.g. Unsplash) often have none — still preview as image.
-                          const mimeType = fromName?.startsWith("image/")
-                            ? fromName
-                            : /^https?:\/\//i.test(value)
-                              ? "image/jpeg"
-                              : undefined;
-
-                          return (
-                            <FormItem>
-                              <FormLabel>
-                                {t("form.featuredImage.label")}
-                              </FormLabel>
-                              <FormControl>
-                                <div className="flex flex-col gap-4">
-                                  <AssetSelectorInput
-                                    value={field.value ?? ""}
-                                    onChange={(value) => {
-                                      field.onChange(value);
-                                      field.onBlur();
-                                    }}
-                                    disabled={loading}
-                                    accept="image/*"
-                                    placeholder={t(
-                                      "form.featuredImage.placeholder",
-                                    )}
-                                  />
-                                  {value && mimeType ? (
-                                    <AssetPreview
-                                      size="md"
-                                      src={value}
-                                      mimeType={mimeType}
-                                    />
-                                  ) : null}
-                                </div>
-                              </FormControl>
-                              <FormDescription>
-                                {t("form.featuredImage.tooltip")}
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          );
-                        }}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="tags"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t("form.tags")}</FormLabel>
-                            <FormControl>
-                              <TagInput
-                                {...field}
-                                value={field.value || []}
-                                onChange={(e) => {
-                                  field.onChange(e);
-                                  field.onBlur();
-                                }}
-                                h="sm"
-                                tagValidator={blogPostTagSchema}
+                                accept="image/*"
+                                placeholder={t(
+                                  "form.featuredImage.placeholder",
+                                )}
                               />
-                            </FormControl>
-                            <FormDescription>
-                              {t("form.tagsTooltip")}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </>,
-                  )}
+                              {value && mimeType ? (
+                                <AssetPreview
+                                  size="md"
+                                  src={value}
+                                  mimeType={mimeType}
+                                />
+                              ) : null}
+                            </div>
+                          </FormControl>
+                          <FormDescription>
+                            {t("form.featuredImage.tooltip")}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="tags"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("form.tags")}</FormLabel>
+                        <FormControl>
+                          <TagInput
+                            {...field}
+                            value={field.value || []}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              field.onBlur();
+                            }}
+                            h="sm"
+                            tagValidator={blogPostTagSchema}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t("form.tagsTooltip")}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </div>
               <SaveButton form={form} />

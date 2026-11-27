@@ -16,7 +16,7 @@ import { PageSelectorDialog } from "./page-selector-dialog";
 
 export type PageSelectorInputProps = {
   value?: string | null;
-  onChange?: (value: string) => void;
+  onChange?: (value: string, label?: string) => void;
   onBlur?: () => void;
   fullUrl?: boolean;
   disabled?: boolean;
@@ -38,7 +38,7 @@ export const PageSelectorInput: React.FC<PageSelectorInputProps> = ({
   const [open, setIsOpen] = React.useState(false);
 
   const select = (page: PageListModelWithUrl) => {
-    onChange?.(fullUrl ? page.url : `/${page.slug}`);
+    onChange?.(fullUrl ? page.url : `/${page.slug}`, page.title);
     onBlur?.();
   };
 

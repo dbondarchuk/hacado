@@ -26,6 +26,7 @@ type BaseTemplateSelectorProps = {
   value?: string;
   disabled?: boolean;
   className?: string;
+  onValueChange?: (template?: TemplateListModel) => void;
 };
 
 type ClearableTemplateSelectorProps = {
@@ -46,7 +47,16 @@ export const TemplateSelector = React.forwardRef<
   TemplateSelectorProps
 >(
   (
-    { type, disabled, className, value, onItemSelect, allowClear, ...rest },
+    {
+      type,
+      disabled,
+      className,
+      value,
+      onItemSelect,
+      onValueChange,
+      allowClear,
+      ...rest
+    },
     ref,
   ) => {
     const t = useI18n("ui");
@@ -70,6 +80,14 @@ export const TemplateSelector = React.forwardRef<
 
       fn();
     }, [type]);
+
+    React.useEffect(() => {
+      onValueChange?.(
+        value
+          ? templates.find((template) => template._id === value)
+          : undefined,
+      );
+    }, [value, templates, onValueChange]);
 
     const templateValues = (templates: TemplateListModel[]): IComboboxItem[] =>
       (templates || []).map((template) => {

@@ -272,7 +272,7 @@ export async function POST(request: NextRequest) {
           if (error instanceof BuilderAIError) {
             send("error", { message: error.message, code: error.code });
           } else {
-            send("error", { message: "Hacado AI request failed" });
+            send("error", { message: "Avo request failed" });
           }
         } finally {
           controller.close();
@@ -300,9 +300,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json(
-      { error: "Hacado AI request failed" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Avo request failed" }, { status: 500 });
   }
 }

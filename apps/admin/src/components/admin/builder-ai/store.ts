@@ -1,6 +1,10 @@
 "use client";
 
 import type {
+  AvoSurfaceTurnInput,
+  AvoSurfaceTurnResult,
+} from "@/components/admin/avo/types";
+import type {
   BuilderDocumentSettings,
   BuilderKind,
   DocumentProposal,
@@ -8,6 +12,10 @@ import type {
 import { create } from "zustand";
 import type { BuilderAIApplyError } from "./apply-error";
 import type { AttachedBlock, BuilderAIChatMessage } from "./types";
+
+export type BuilderSurfaceRunTurn = (
+  input: AvoSurfaceTurnInput,
+) => Promise<AvoSurfaceTurnResult>;
 
 export type BuilderAIConfig = {
   builder: BuilderKind;
@@ -45,7 +53,10 @@ type BuilderAIStore = {
   selectedBlockId: string | null;
   selectedBlockType: string | null;
   focusBlockFn: FocusBlockFn | null;
+  /** Avo surface-local turn (builder AI + apply). */
+  surfaceRunTurn: BuilderSurfaceRunTurn | null;
   setConfig: (config: BuilderAIConfig) => void;
+  registerSurfaceRunTurn: (fn: BuilderSurfaceRunTurn) => () => void;
   setLoading: (loading: boolean) => void;
   setProgressSteps: (steps: string[]) => void;
   setMessages: (
@@ -94,6 +105,7 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
   selectedBlockId: null,
   selectedBlockType: null,
   focusBlockFn: null,
+  surfaceRunTurn: null,
   setConfig: (config) => {
     const prev = get().config;
     const documentChanged =
@@ -144,6 +156,15 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
   },
   focusBlock: (blockId) => {
     get().focusBlockFn?.(blockId);
+  },
+  registerSurfaceRunTurn: (fn) => {
+    set({ surfaceRunTurn: fn });
+
+    return () => {
+      if (get().surfaceRunTurn === fn) {
+        set({ surfaceRunTurn: null });
+      }
+    };
   },
   registerOpenPanel: (fn) => {
     set({ openPanelFn: fn });

@@ -38,7 +38,7 @@ block:
     loadError: No se pudo cargar el formulario
   ai:
     improveFormCopy: Mejorar la copia del formulario
-    askAi: Pregúntale a la IA
+    askAi: Preguntar a Avo
 forms:
   table:
     filters:

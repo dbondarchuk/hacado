@@ -28,7 +28,7 @@ export type AssetImageConstraints = {
 
 export type AssetSelectorInputProps = {
   value?: string | null;
-  onChange?: (value: string) => void;
+  onChange?: (value: string, label?: string) => void;
   onBlur?: () => void;
   accept?: string;
   fullUrl?: boolean;
@@ -142,7 +142,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
       return;
     }
 
-    onChange?.(nextValue);
+    onChange?.(nextValue, asset.filename);
     onBlur?.();
   };
 

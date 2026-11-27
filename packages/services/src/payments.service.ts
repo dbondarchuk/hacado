@@ -30,6 +30,11 @@ import {
   PAYMENT_REFUNDED_EVENT_TYPE,
   PAYMENT_UPDATED_EVENT_TYPE,
 } from "@hacado/types/events";
+import type {
+  FinancialOverviewPeriod,
+  FinancialOverviewResult,
+  TimeGrouping,
+} from "@hacado/types/financials";
 import type { DateRange } from "@hacado/types/general";
 import {
   IConnectedAppsService,
@@ -45,6 +50,11 @@ import {
   PAYMENTS_COLLECTION_NAME,
 } from "./collections";
 import { getDbConnection } from "./database";
+import {
+  createFinancialOverviewQueries,
+  defaultTimeGroupingForPeriod,
+  resolveFinancialOverviewPeriodRanges,
+} from "./financials";
 import { BaseService } from "./services/base.service";
 
 export class PaymentsExportLimitExceededError extends Error {
@@ -1138,5 +1148,82 @@ export class PaymentsService extends BaseService implements IPaymentsService {
         status: 405,
       };
     }
+  }
+
+  public async getFinancialOverview(input?: {
+    period?: FinancialOverviewPeriod;
+    range?: DateRange;
+    compareRange?: DateRange;
+    includeSeries?: boolean;
+    timeGrouping?: TimeGrouping;
+    topServicesLimit?: number;
+  }): Promise<FinancialOverviewResult> {
+    const logger = this.loggerFactory("getFinancialOverview");
+    const queries = createFinancialOverviewQueries(this.organizationId);
+    const { timeZone, currency } = await queries.getOrgGeneral();
+    const period = input?.period ?? "thisMonth";
+    const hasCustomRange = Boolean(input?.range?.start || input?.range?.end);
+
+    const resolved = hasCustomRange
+      ? {
+          range: input?.range,
+          compareRange: input?.compareRange,
+        }
+      : resolveFinancialOverviewPeriodRanges(period, timeZone);
+
+    const range = resolved.range;
+    const compareRange = resolved.compareRange;
+    const resolvedPeriod: FinancialOverviewPeriod | "custom" = hasCustomRange
+      ? "custom"
+      : period;
+
+    const includeSeries = input?.includeSeries ?? resolvedPeriod !== "allTime";
+    const timeGrouping =
+      input?.timeGrouping ?? defaultTimeGroupingForPeriod(resolvedPeriod);
+
+    const topServicesLimit = Math.min(
+      20,
+      Math.max(1, Math.floor(input?.topServicesLimit ?? 5)),
+    );
+
+    logger.debug(
+      {
+        period: resolvedPeriod,
+        timeZone,
+        includeSeries,
+        timeGrouping,
+        topServicesLimit,
+      },
+      "Loading financial overview",
+    );
+
+    const [metrics, priorMetrics, revenueOverTime, topServices] =
+      await Promise.all([
+        queries.getFinancialMetrics(range),
+        compareRange
+          ? queries.getFinancialMetrics(compareRange)
+          : Promise.resolve(undefined),
+        includeSeries
+          ? queries.getRevenueOverTime(range, timeGrouping)
+          : Promise.resolve(undefined),
+        queries
+          .getServiceDistribution(range)
+          .then((items) => items.slice(0, topServicesLimit)),
+      ]);
+
+    return {
+      period: resolvedPeriod,
+      timeZone,
+      currency,
+      range: queries.toIsoRange(range),
+      ...(compareRange
+        ? { compareRange: queries.toIsoRange(compareRange) }
+        : {}),
+      metrics,
+      ...(priorMetrics ? { priorMetrics } : {}),
+      ...(revenueOverTime ? { revenueOverTime } : {}),
+      topServices,
+      href: "/dashboard/financials/overview",
+    };
   }
 }

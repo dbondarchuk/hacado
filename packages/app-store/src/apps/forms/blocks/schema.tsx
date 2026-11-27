@@ -50,7 +50,7 @@ export const FormsEditors: EditorDocumentBlocksDictionary<
       },
       {
         id: "custom_instruction",
-        label: "Ask AI",
+        label: "Ask Avo",
         labelKey: "app_forms_admin.block.ai.askAi" satisfies AllKeys<
           FormsAdminNamespace,
           FormsAdminKeys

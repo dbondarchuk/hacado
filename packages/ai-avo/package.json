@@ -1,0 +1,32 @@
+{
+  "name": "@hacado/ai-avo",
+  "version": "0.0.1",
+  "private": true,
+  "sideEffects": false,
+  "scripts": {
+    "type-check": "tsc --pretty --noEmit",
+    "type-check:ci": "tsc-absolute --pretty --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hacado/ai-core": "*",
+    "@hacado/ai-tools": "*",
+    "@hacado/logger": "*",
+    "@hacado/types": "*",
+    "@hacado/utils": "*",
+    "luxon": "^3.5.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@hacado/eslint-config": "*",
+    "@hacado/typescript-config": "*",
+    "@types/node": "^20",
+    "tsx": "4.19.0",
+    "typescript": "6.0.2"
+  }
+}

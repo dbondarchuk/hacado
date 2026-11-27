@@ -24,14 +24,12 @@ import {
 import { useDebounceCacheFn } from "@hacado/ui/hooks";
 import { toastPromise } from "@hacado/ui/sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Sparkles } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import {
-  BUILDER_AI_TAB,
-  BuilderAIAssistantPanel,
+  BuilderAvoSurface,
   useBuilderAIHostLifecycle,
   useBuilderAIStore,
   useBuilderAIToolbarButtons,
@@ -186,18 +184,6 @@ export const PageFooterForm: React.FC<{
     documentSettings,
   });
 
-  const extraTabs = useMemo(
-    () => [
-      {
-        value: BUILDER_AI_TAB,
-        label: "AI",
-        icon: <Sparkles size={16} />,
-        content: <BuilderAIAssistantPanel />,
-      },
-    ],
-    [],
-  );
-
   const { isFormDirty, onFormSubmit } = useIsDirty(form);
   const onSubmit = async (data: PageFormValues) => {
     try {
@@ -235,6 +221,11 @@ export const PageFooterForm: React.FC<{
 
   return (
     <Form {...form}>
+      <BuilderAvoSurface
+        builder="footer"
+        documentId={documentId}
+        documentSettings={documentSettings}
+      />
       <NavigationGuardDialog isDirty={isFormDirty} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="shrink-0">
@@ -275,7 +266,6 @@ export const PageFooterForm: React.FC<{
                       onChange={field.onChange}
                       blockRegistry={blockRegistry}
                       toolbarButtons={builderAIToolbarButtons}
-                      extraTabs={extraTabs}
                     />
                   </div>
                 </FormControl>

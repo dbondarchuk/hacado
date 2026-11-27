@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { customersApi } from "@hacado/api-sdk/admin/customers";
 import { giftCardsApi } from "@hacado/api-sdk/admin/gift-cards";
 import { paymentsApi } from "@hacado/api-sdk/admin/payments";
@@ -180,8 +185,69 @@ export const GiftCardForm: React.FC<{
   const channel = form.watch("channel");
   const customerId = form.watch("customerId");
   const smsTo = form.watch("to");
+  const [giftCardCode, giftCardAmount] = form.watch(["code", "amount"]);
+  const giftCardId = initialData?._id;
   const sendingSms =
     !initialData?._id && paymentMethod === "payment-link" && channel === "sms";
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "giftCard",
+      entityId: giftCardId ?? null,
+      mode: giftCardId ? "edit" : "create",
+      getSummary: () => ({
+        code: giftCardCode || undefined,
+        amount: giftCardAmount ?? undefined,
+        customerId: customerId || undefined,
+        paymentMethod: paymentMethod || undefined,
+        channel: channel || undefined,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "giftCard") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["code", "amount", "customerId", "paymentMethod", "channel", "to"],
+        );
+
+        const expiresAt = record.expiresAt;
+        if (typeof expiresAt === "string" || expiresAt instanceof Date) {
+          const parsed =
+            expiresAt instanceof Date ? expiresAt : new Date(expiresAt);
+
+          if (!Number.isNaN(parsed.getTime())) {
+            form.setValue("expiresAt", parsed, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }
+        }
+      },
+    },
+    [
+      giftCardId,
+      giftCardCode,
+      giftCardAmount,
+      customerId,
+      paymentMethod,
+      channel,
+    ],
+  );
 
   const smsConsentStatus = useCustomerPhoneSmsConsent(
     sendingSms ? customerId : undefined,

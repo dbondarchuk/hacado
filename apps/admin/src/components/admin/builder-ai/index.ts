@@ -1,4 +1,5 @@
 export { BuilderAIAssistantPanel } from "./assistant-panel";
+export { BuilderAvoSurface } from "./avo-surface";
 export { BuilderAIRuntime, useBuilderAI } from "./context";
 export { useBuilderAIHostLifecycle } from "./host-lifecycle";
 export { SendCommunicationBuilderAIProvider } from "./send-communication-ai";

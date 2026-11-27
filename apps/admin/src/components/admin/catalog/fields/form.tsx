@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { fieldsApi } from "@hacado/api-sdk/admin/fields";
 import { useI18n } from "@hacado/i18n/client";
 import { PlateMarkdownEditor } from "@hacado/rte";
@@ -134,6 +139,51 @@ export const ServiceFieldForm: React.FC<{
     },
   });
 
+  const fieldId = initialData?._id;
+  const [fieldName, fieldType, fieldRequired] = form.watch([
+    "name",
+    "type",
+    "required",
+  ]);
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "field",
+      entityId: fieldId ?? null,
+      mode: fieldId ? "edit" : "create",
+      getSummary: () => ({
+        name: fieldName || undefined,
+        title: fieldName || undefined,
+        type: fieldType || undefined,
+        required: fieldRequired,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "field") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["name", "type", "required"],
+        );
+      },
+    },
+    [fieldId, fieldName, fieldType, fieldRequired],
+  );
+
   const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
@@ -200,7 +250,6 @@ export const ServiceFieldForm: React.FC<{
 
   const selectOptionsIds = selectOptionsFields.map((x) => x.id);
 
-  const fieldType = form.watch("type");
   const isNew = !initialData?._id;
   const pageTitle = isNew
     ? t("catalog.fields.newTitle")

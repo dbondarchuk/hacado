@@ -12,7 +12,7 @@ export const BusyEventsApp: App<BusyEventsAdminNamespace, BusyEventsAdminKeys> =
     name: BUSY_EVENTS_APP_NAME,
     displayName:
       "app_busy-events_admin.app.displayName" satisfies BusyEventsAdminAllKeys,
-    scope: ["calendar-read"],
+    scope: ["calendar-read", "ai-tools-provider"],
     type: "complex",
     target: "member",
     category: ["apps.categories.schedule"],

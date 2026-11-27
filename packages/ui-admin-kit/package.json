@@ -38,6 +38,7 @@
   "dependencies": {
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
+    "@hacado/ai-avo": "*",
     "@hacado/api-sdk": "*",
     "@hacado/builder": "*",
     "@hacado/email-builder": "*",

@@ -1,6 +1,7 @@
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AppAIToolDefinition,
   CalendarBusyTime,
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -22,6 +23,10 @@ import {
   parseTime,
 } from "@hacado/utils/time";
 import { ObjectId } from "mongodb";
+import {
+  BUSY_EVENTS_AI_TOOL_DEFINITIONS,
+  executeBusyEventsAiTool,
+} from "./ai/tools";
 import { RequestAction, requestActionSchema } from "./models";
 import {
   BusyEventsAdminAllKeys,
@@ -405,5 +410,22 @@ export default class BusyEventsConnectedApp
       logger.error({ appId, error }, "Error getting busy times");
       throw error;
     }
+  }
+
+  public async listAITools(
+    _appData: ConnectedAppData,
+  ): Promise<AppAIToolDefinition[]> {
+    return BUSY_EVENTS_AI_TOOL_DEFINITIONS;
+  }
+
+  public async executeAITool(
+    appData: ConnectedAppData,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<unknown> {
+    return executeBusyEventsAiTool(name, args, {
+      appData,
+      processRequest: (data, request) => this.processRequest(data, request),
+    });
   }
 }

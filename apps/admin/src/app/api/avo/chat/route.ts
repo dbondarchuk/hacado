@@ -1,0 +1,223 @@
+import {
+  getActor,
+  getOrganizationIdAndSlug,
+  getServicesContainer,
+  getSession,
+} from "@/app/utils";
+import {
+  getActiveConversation,
+  saveActiveConversation,
+  type StoredAvoMessage,
+} from "@/lib/avo/conversation-store";
+import { createAvoAgentToolDeps } from "@/lib/avo/specialist-agents";
+import {
+  AVO_SSE_ASK_USER,
+  AVO_SSE_DELTA,
+  AVO_SSE_PROGRESS,
+  AVO_SSE_PROPOSAL,
+  runAvoOrchestrator,
+  type AvoChatRequest,
+  type AvoContext,
+} from "@hacado/ai-avo";
+import { checkRateLimit } from "@hacado/ai-core";
+import { getLoggerFactory } from "@hacado/logger";
+import { NextRequest, NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const RATE_LIMIT = Number(process.env.AI_RATE_LIMIT ?? 30);
+const RATE_WINDOW_MS = Number(process.env.AI_RATE_WINDOW_MS ?? 60_000);
+
+function encodeSse(event: string, data: unknown): Uint8Array {
+  const encoder = new TextEncoder();
+  return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (error instanceof Error && error.name === "AbortError")
+  );
+}
+
+function createConversationId() {
+  return globalThis.crypto?.randomUUID?.() ?? `avo-conversation-${Date.now()}`;
+}
+
+export async function POST(request: NextRequest) {
+  const logger = getLoggerFactory("AdminAPI/avo/chat")("POST");
+
+  try {
+    const session = await getSession();
+    const user = session?.user;
+
+    if (!user?.id || !user.organizationId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { organizationId } = await getOrganizationIdAndSlug();
+    const rate = checkRateLimit({
+      key: `avo:${organizationId}:${user.id}`,
+      limit: RATE_LIMIT,
+      windowMs: RATE_WINDOW_MS,
+    });
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded", resetAt: rate.resetAt },
+        { status: 429 },
+      );
+    }
+
+    const body = (await request.json()) as {
+      message?: string;
+      context?: AvoContext;
+      history?: AvoChatRequest["history"];
+      conversationId?: string;
+      actionId?: string;
+      replyToQuestion?: string | null;
+    };
+
+    if (!body.message?.trim() || !body.context) {
+      return NextResponse.json(
+        { error: "message and context are required" },
+        { status: 400 },
+      );
+    }
+
+    const services = await getServicesContainer();
+    const actor = await getActor();
+    const language = body.context.language ?? user.language ?? "en";
+    const { timeZone } =
+      await services.configurationService.getConfiguration("general");
+
+    const agentDeps = createAvoAgentToolDeps({
+      services,
+      user,
+      actor,
+      organizationId,
+    });
+
+    const existing = await getActiveConversation(organizationId, user.id);
+    const conversationId =
+      body.conversationId?.trim() || existing?.id || createConversationId();
+
+    const userMessage = body.message.trim();
+    const requestContext: AvoContext = {
+      ...body.context,
+      // Always use the business timezone from org settings, not the browser.
+      timeZone: timeZone || "UTC",
+      nowIso: new Date().toISOString(),
+      language,
+    };
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (event: string, data: unknown) => {
+          if (request.signal.aborted) return;
+
+          controller.enqueue(encodeSse(event, data));
+        };
+
+        try {
+          const message =
+            body.replyToQuestion?.trim() && !userMessage.includes("?")
+              ? `${userMessage}\n\n(Replying to: ${body.replyToQuestion.trim()})`
+              : userMessage;
+
+          const result = await runAvoOrchestrator({
+            services,
+            user,
+            request: {
+              organizationId,
+              message,
+              context: requestContext,
+              history: body.history,
+              actionId: body.actionId ?? requestContext.actionId,
+              language,
+            },
+            agentDeps,
+            signal: request.signal,
+            onEvent: (event: string, data: unknown) => {
+              if (
+                event === AVO_SSE_PROGRESS ||
+                event === AVO_SSE_DELTA ||
+                event === AVO_SSE_ASK_USER ||
+                event === AVO_SSE_PROPOSAL
+              ) {
+                send(event, data);
+              }
+            },
+          });
+
+          const assistantText =
+            result.status === "completed" || result.status === "off_topic"
+              ? result.text
+              : result.status === "waiting_for_user"
+                ? (result.text ?? result.askUser.question)
+                : "";
+
+          const priorStored = existing?.messages ?? [];
+          const nextStored: StoredAvoMessage[] = [
+            ...priorStored,
+            {
+              id: createConversationId(),
+              role: "user",
+              content: message,
+              createdAt: Date.now(),
+            },
+            {
+              id: createConversationId(),
+              role: "assistant",
+              content: assistantText,
+              askUser:
+                result.status === "waiting_for_user" ? result.askUser : null,
+              proposals:
+                result.status === "completed" ||
+                result.status === "waiting_for_user"
+                  ? result.proposals
+                  : undefined,
+              createdAt: Date.now(),
+            },
+          ];
+
+          await saveActiveConversation(organizationId, user.id, {
+            id: conversationId,
+            messages: nextStored,
+            updatedAt: new Date().toISOString(),
+          });
+
+          if (!request.signal.aborted) {
+            send("result", { ...result, conversationId });
+          }
+        } catch (error) {
+          if (isAbortError(error) || request.signal.aborted) {
+            return;
+          }
+
+          logger.error(
+            { err: error, organizationId, userId: user.id },
+            "Avo chat failed",
+          );
+
+          send("error", { message: "Avo request failed" });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  } catch (error) {
+    logger.error({ err: error }, "Avo chat failed");
+
+    return NextResponse.json({ error: "Avo request failed" }, { status: 500 });
+  }
+}

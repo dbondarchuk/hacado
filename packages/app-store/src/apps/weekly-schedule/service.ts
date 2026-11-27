@@ -1,5 +1,6 @@
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AppAIToolDefinition,
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppStatusWithText,
@@ -38,6 +39,10 @@ import {
 } from "@hacado/utils/time";
 import { DateTime } from "luxon";
 import { ObjectId } from "mongodb";
+import {
+  executeWeeklyScheduleAiTool,
+  WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS,
+} from "./ai/tools";
 import { RequestAction, requestActionSchema } from "./models";
 import {
   WeeklyScheduleAdminAllKeys,
@@ -1381,5 +1386,23 @@ export default class WeeklyScheduleConnectedApp
       ownWeekException,
       winningRecurrence,
     };
+  }
+
+  public async listAITools(
+    _appData: ConnectedAppData,
+  ): Promise<AppAIToolDefinition[]> {
+    return WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS;
+  }
+
+  public async executeAITool(
+    appData: ConnectedAppData,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<unknown> {
+    return executeWeeklyScheduleAiTool(name, args, {
+      appData,
+      configurationService: this.props.services.configurationService,
+      processRequest: (data, request) => this.processRequest(data, request),
+    });
   }
 }

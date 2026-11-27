@@ -111,7 +111,7 @@ export function BlockContextMenu({ children }: { children: React.ReactNode }) {
               setValue("askAI");
             }}
           >
-            Ask AI
+            Ask Avo
           </ContextMenuItem> */}
           <ContextMenuItem
             onClick={() => {

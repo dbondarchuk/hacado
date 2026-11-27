@@ -5973,9 +5973,9 @@ rte:
       border: Frontière
 
 ai:
-  title: Hackado IA
+  title: Avo
   emptyHint: Demandez des réécritures, des modifications de mise en page ou de nouvelles sections. Attachez éventuellement un bloc sélectionné pour concentrer le message suivant.
-  placeholder: Message Hacado IA…
+  placeholder: Message Avo…
   send: Envoyer
   stop: Arrêt
   copy: Copie
@@ -5998,8 +5998,8 @@ ai:
   askUserSubmit: Envoyer la réponse
   settingsApplied: Paramètres appliqués
   operationsApplied: "{count, plural, one {# operation applied} other {# operations applied}}"
-  blockAi: Hackado IA
-  documentAi: Hackado IA
+  blockAi: Avo
+  documentAi: Avo
   blockSection: Bloc
   documentSection: Document
   noBlockSelected: Aucun bloc sélectionné
@@ -6011,7 +6011,7 @@ ai:
   staleDocument: Le document a changé pendant que l'IA fonctionnait. Réexécutez l'action ou appliquez-la à nouveau.
   documentNotReady: Le document n'est pas prêt
   noValidOperations: Aucune opération d'éditeur valide à appliquer
-  requestFailed: Une erreur s'est produite lors du contact avec Hacado AI.
+  requestFailed: Une erreur s'est produite lors du contact avec Avo.
   actions:
     improveDocument: Améliorer ce document
     generateMissing: Générer du contenu manquant
@@ -6022,7 +6022,7 @@ ai:
     ensureVariables: Utiliser les variables du modèle
   textMessage:
     emptyHint: Demandez une réécriture, un raccourcissement ou une rédaction de ce SMS. Les variables comme '{{fields.name}}' restent intactes.
-    openChat: Demander à l’IA…
+    openChat: Demander à Avo…
     quickActions: Actions rapides
   blockActions:
     rewrite: Récrire
@@ -6039,9 +6039,9 @@ ai:
     rotateNeg90: 90° dans le sens inverse des aiguilles d'une montre
     improveLayout: Améliorer la mise en page
     adjustSpacing: Ajuster l'espacement
-    askAi: Demandez à l'IA
+    askAi: Demander à Avo
     noDocumentActions: Aucune action sur le document
-    openChat: Ouvrez le chat IA…
+    openChat: Demander à Avo…
     tones:
       professional: Professionnel
       friendly: Amical
@@ -6087,10 +6087,12 @@ ai:
     searchingVideos: Recherche de vidéos d’archives…
     searchingPages: Recherche de pages…
     searchingCustomers: Recherche de clients…
+    searchingDiscounts: Recherche de remises…
     loadingTeam: Chargement de l’équipe…
     loadingSchedule: Chargement du planning…
     searchingAppointments: Recherche de rendez-vous…
     searchingTemplates: Recherche de modèles…
+    loadingTemplate: Chargement du modèle…
     loadingApps: Chargement des applications connectées…
     loadingPageChrome: Chargement des en-têtes et pieds de page…
     loadingCapabilities: Chargement des actions de bloc…

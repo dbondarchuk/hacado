@@ -35,7 +35,9 @@ export type AppScope = Extandable<
   | "public-page-provider"
   | "payment-link"
   | "command-search-provider"
+  | "customer-appointment-text-message"
   | "ai-tools-provider"
+  | "ai-agent-provider"
 >;
 
 export type AppSetupProps = {

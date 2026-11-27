@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { subscribeAvoFormFill } from "@hacado/ui-admin-kit/ai";
 import { cn } from "@hacado/ui/cn";
 import {
   ResizableHandle,
@@ -9,7 +10,7 @@ import {
 } from "@hacado/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@hacado/ui/sheet";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { GiftCardAiPanel } from "../../ai/panel";
+import { useGiftCardAvoFormFill } from "../../ai/avo-launcher";
 import {
   GiftCardStudioAdminKeys,
   GiftCardStudioAdminNamespace,
@@ -59,7 +60,15 @@ export function EditorLayout({
   const [isLgUp, setIsLgUp] = useState(false);
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
+  const applyGiftCardAvo = useGiftCardAvoFormFill();
+
+  useEffect(() => {
+    return subscribeAvoFormFill((detail) => {
+      if (detail.surface !== "gift-card-design") return;
+
+      applyGiftCardAvo(detail.proposal);
+    });
+  }, [applyGiftCardAvo]);
 
   useLayoutEffect(() => {
     const mq = window.matchMedia(LG_MEDIA);
@@ -178,7 +187,6 @@ export function EditorLayout({
       const next = !prev;
       if (next && !isLgUp) {
         setRightOpen(false);
-        setAiOpen(false);
       }
 
       return next;
@@ -190,19 +198,6 @@ export function EditorLayout({
       const next = !prev;
       if (next && !isLgUp) {
         setLeftOpen(false);
-        setAiOpen(false);
-      }
-
-      return next;
-    });
-  };
-
-  const toggleAi = () => {
-    setAiOpen((prev) => {
-      const next = !prev;
-      if (next && !isLgUp) {
-        setLeftOpen(false);
-        setRightOpen(false);
       }
 
       return next;
@@ -235,10 +230,11 @@ export function EditorLayout({
       <Toolbar
         leftPanelOpen={leftOpen}
         rightPanelOpen={rightOpen}
-        aiPanelOpen={aiOpen}
         onToggleLeft={toggleLeft}
         onToggleRight={toggleRight}
-        onToggleAi={toggleAi}
+        appId={appId}
+        designId={designId}
+        disabled={disabled}
       />
       <div className="flex-1 flex overflow-hidden min-h-0">
         {/* Desktop: docked left sidebar */}
@@ -285,22 +281,6 @@ export function EditorLayout({
           </div>
         </div>
 
-        {/* Desktop: dedicated AI column */}
-        <div
-          className={cn(
-            "hidden lg:flex shrink-0 border-l border-border bg-background overflow-hidden transition-[width] duration-200 ease-out",
-            aiOpen ? "w-96" : "w-0 border-transparent",
-          )}
-        >
-          <div className="w-96 h-full min-h-0 shrink-0 flex flex-col overflow-hidden px-1">
-            <GiftCardAiPanel
-              appId={appId}
-              designId={designId}
-              disabled={disabled}
-            />
-          </div>
-        </div>
-
         {!isLgUp && (
           <Sheet open={rightOpen} onOpenChange={setRightOpen}>
             <SheetContent
@@ -314,28 +294,6 @@ export function EditorLayout({
               </SheetHeader>
               <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
                 {rightPanelInner}
-              </div>
-            </SheetContent>
-          </Sheet>
-        )}
-
-        {!isLgUp && (
-          <Sheet open={aiOpen} onOpenChange={setAiOpen}>
-            <SheetContent
-              side="right"
-              className="flex flex-col p-0 gap-0 w-[min(24rem,100vw)] sm:max-w-md [&>button]:right-2 [&>button]:top-3"
-            >
-              <SheetHeader className="px-4 pt-4 pb-3 border-b shrink-0 space-y-0 text-left">
-                <SheetTitle className="text-base pr-8">
-                  {t("designer.layout.aiSheetTitle")}
-                </SheetTitle>
-              </SheetHeader>
-              <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-                <GiftCardAiPanel
-                  appId={appId}
-                  designId={designId}
-                  disabled={disabled}
-                />
               </div>
             </SheetContent>
           </Sheet>

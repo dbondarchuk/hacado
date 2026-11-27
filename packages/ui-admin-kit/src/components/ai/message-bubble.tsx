@@ -1,12 +1,35 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import type { AskUserInput } from "@hacado/types/ai";
 import { cn } from "@hacado/ui/cn";
-import { Check, Copy } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useTimeZone } from "@hacado/ui/context";
+import { Markdown } from "@hacado/ui/markdown";
+import { Check, Copy, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AiAskUserCard } from "./ask-user-card";
+import {
+  formatUserFacingAiAnswer,
+  parseUserFacingAiAnswer,
+} from "./format-ask-user-answer";
 import { AiThinkingSteps } from "./thinking-steps";
 import type { AiChatMessage } from "./types";
+
+function AssistantMarkdown(props: { text: string; className?: string }) {
+  return (
+    <Markdown
+      markdown={props.text}
+      prose="simple"
+      className={cn(
+        "text-[13px] leading-relaxed [&_p]:my-1.5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
+        "[&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_li]:pl-0",
+        "[&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-muted/60 [&_pre]:p-2 [&_pre]:text-[12px]",
+        "[&_code]:rounded [&_code]:bg-muted/50 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[12px]",
+        props.className,
+      )}
+    />
+  );
+}
 
 function CopyMessageButton(props: { text: string }) {
   const t = useI18n("admin");
@@ -35,6 +58,42 @@ function CopyMessageButton(props: { text: string }) {
   );
 }
 
+function UserMessageBody(props: { text: string }) {
+  const timeZone = useTimeZone();
+  const parts = useMemo(
+    () => parseUserFacingAiAnswer(props.text, timeZone),
+    [props.text, timeZone],
+  );
+
+  return (
+    <div className="whitespace-pre-wrap">
+      {parts.map((part, index) => {
+        if (part.type === "text") {
+          return (
+            <span key={`text-${index}`}>
+              {index > 0 ? ", " : null}
+              {part.text}
+            </span>
+          );
+        }
+
+        return (
+          <span
+            key={`labeled-${index}`}
+            className="inline-flex items-baseline gap-1.5"
+          >
+            {index > 0 ? <span>, </span> : null}
+            <span>{part.label}</span>
+            <span className="text-primary-foreground/60 text-[11px]">
+              {part.value}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AiMessageBubble(props: {
   message: AiChatMessage;
   thinkingActive?: boolean;
@@ -43,6 +102,12 @@ export function AiMessageBubble(props: {
   onAnswerAskUser?: (messageId: string, answer: string) => void;
   onSkipAskUser?: (messageId: string) => void;
   askUserDisabled?: boolean;
+  renderAskUserInput?: (
+    input: AskUserInput,
+    value: string,
+    onChange: (value: string, label?: string) => void,
+    disabled?: boolean,
+  ) => ReactNode;
   /** Content above the bubble (e.g. attached block chip). */
   before?: ReactNode;
   /** Extra sections inside the bubble after main text (proposals, errors). */
@@ -50,9 +115,22 @@ export function AiMessageBubble(props: {
   /** Action row under the bubble content. */
   actions?: ReactNode;
   showCopy?: boolean;
+  /** User-message retry (e.g. after stop). Shown next to copy. */
+  onRetry?: (messageId: string) => void;
+  retryDisabled?: boolean;
+  retryLabel?: string;
 }) {
   const { message } = props;
+  const timeZone = useTimeZone();
   const isUser = message.role === "user";
+  const userDisplayText = useMemo(
+    () =>
+      isUser && message.content
+        ? formatUserFacingAiAnswer(message.content, timeZone)
+        : message.content,
+    [isUser, message.content, timeZone],
+  );
+
   const segments = message.segments;
   const hasSegments = Boolean(segments?.length);
   const thinkingSteps = !hasSegments
@@ -124,17 +202,15 @@ export function AiMessageBubble(props: {
                 textSegments[textSegments.length - 1] === segment;
 
               return (
-                <div
+                <AssistantMarkdown
                   key={`text-${index}`}
-                  className={cn(
-                    "whitespace-pre-wrap",
+                  text={segment.text}
+                  className={
                     isLatestText
                       ? "text-foreground"
-                      : "text-muted-foreground/80",
-                  )}
-                >
-                  {segment.text}
-                </div>
+                      : "text-muted-foreground/80"
+                  }
+                />
               );
             })}
           </div>
@@ -146,28 +222,56 @@ export function AiMessageBubble(props: {
               </div>
             ) : null}
             {message.content ? (
-              <div className="whitespace-pre-wrap">{message.content}</div>
+              isUser ? (
+                <UserMessageBody text={message.content} />
+              ) : (
+                <AssistantMarkdown text={message.content} />
+              )
             ) : null}
           </div>
         ) : props.thinkingActive ? null : message.content ? (
-          <div className="whitespace-pre-wrap">{message.content}</div>
+          isUser ? (
+            <UserMessageBody text={message.content} />
+          ) : (
+            <AssistantMarkdown text={message.content} />
+          )
         ) : null}
 
-        {isUser && props.showCopy !== false && message.content ? (
-          <div className="mt-1.5 flex justify-end">
-            <CopyMessageButton text={message.content} />
+        {isUser && message.content ? (
+          <div className="mt-1.5 flex items-center justify-end gap-2">
+            {props.onRetry ? (
+              <button
+                type="button"
+                className="text-primary-foreground/80 hover:text-primary-foreground inline-flex items-center gap-1 text-[11px] disabled:pointer-events-none disabled:opacity-50"
+                disabled={props.retryDisabled}
+                aria-label={props.retryLabel ?? "Retry"}
+                onClick={() => props.onRetry?.(message.id)}
+              >
+                <RotateCcw className="size-3" />
+                {props.retryLabel ?? "Retry"}
+              </button>
+            ) : null}
+            {props.showCopy !== false ? (
+              <CopyMessageButton text={userDisplayText || message.content} />
+            ) : null}
           </div>
         ) : null}
 
         {props.children}
 
-        {hasPendingAskUser && message.askUser && props.onAnswerAskUser ? (
+        {message.askUser ? (
           <AiAskUserCard
             askUser={message.askUser}
+            hideActions={!hasPendingAskUser}
             disabled={props.askUserDisabled || props.thinkingActive}
-            onAnswer={(answer) => props.onAnswerAskUser?.(message.id, answer)}
+            renderInput={props.renderAskUserInput}
+            onAnswer={
+              hasPendingAskUser && props.onAnswerAskUser
+                ? (answer) => props.onAnswerAskUser?.(message.id, answer)
+                : undefined
+            }
             onSkip={
-              props.onSkipAskUser
+              hasPendingAskUser && props.onSkipAskUser
                 ? () => props.onSkipAskUser?.(message.id)
                 : undefined
             }

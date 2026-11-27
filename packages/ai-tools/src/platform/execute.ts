@@ -5,11 +5,14 @@ import {
   type BusinessContextSlice,
 } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
+import type { AppointmentOption } from "@hacado/types/booking";
 import type { CommunicationChannel } from "@hacado/types/communication";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { StockMediaProviderFilter } from "@hacado/types/stock-media";
+import type { SessionUser } from "@hacado/types/users";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
+import { searchDocs } from "./docs-index";
 
 function isAbsoluteHttpUrl(value: string): boolean {
   try {
@@ -80,6 +83,23 @@ function buildCatalogSummary(business: BusinessContextSlice | undefined) {
     addonNames: names(business.addons),
     packageNames: names(business.packages),
   };
+}
+
+function catalogDurationMinutes(option: AppointmentOption | null): number {
+  if (!option) return 0;
+
+  if (option.durationType === "fixed" && typeof option.duration === "number") {
+    return Math.floor(option.duration);
+  }
+
+  if (
+    option.durationType === "flexible" &&
+    typeof option.durationMin === "number"
+  ) {
+    return Math.floor(option.durationMin);
+  }
+
+  return 0;
 }
 
 function asStringArray(value: unknown): string[] {
@@ -209,6 +229,95 @@ async function executePlatformToolInner(
       };
     }
 
+    case "platform_searchDiscounts": {
+      const limit = Math.min(
+        40,
+        Math.max(1, Math.floor(Number(args.limit) || 20)),
+      );
+
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      const code = typeof args.code === "string" ? args.code.trim() : "";
+      const enabledOnly = args.enabledOnly === true;
+
+      const mapDiscount = (discount: {
+        _id: string;
+        name: string;
+        codes: string[];
+        type: string;
+        value: number;
+        enabled: boolean;
+        startDate?: Date;
+        endDate?: Date;
+      }) => ({
+        id: String(discount._id),
+        name: discount.name,
+        codes: discount.codes,
+        type: discount.type,
+        value: discount.value,
+        enabled: discount.enabled,
+        startDate: discount.startDate
+          ? new Date(discount.startDate).toISOString()
+          : undefined,
+        endDate: discount.endDate
+          ? new Date(discount.endDate).toISOString()
+          : undefined,
+      });
+
+      if (code) {
+        const variants = Array.from(
+          new Set([code, code.toUpperCase(), code.toLowerCase()]),
+        );
+
+        for (const variant of variants) {
+          const byCode =
+            await services.catalogService.getDiscountByCode(variant);
+
+          if (byCode) {
+            if (enabledOnly && !byCode.enabled) {
+              break;
+            }
+
+            return {
+              available: true,
+              items: [mapDiscount(byCode)],
+              total: 1,
+            };
+          }
+        }
+      }
+
+      const search = query || code || undefined;
+      const result = await services.catalogService.getDiscounts({
+        search,
+        limit,
+        offset: 0,
+        ...(enabledOnly ? { enabled: [true] } : {}),
+      });
+
+      const items = result.items.map(mapDiscount);
+      const codeLower = code.toLowerCase();
+
+      if (codeLower) {
+        items.sort((a, b) => {
+          const aExact = a.codes.some((c) => c.toLowerCase() === codeLower)
+            ? 0
+            : 1;
+
+          const bExact = b.codes.some((c) => c.toLowerCase() === codeLower)
+            ? 0
+            : 1;
+
+          return aExact - bExact;
+        });
+      }
+
+      return {
+        available: true,
+        items,
+        total: result.total,
+      };
+    }
+
     case "platform_getTeamMembers": {
       const members = await services.teamService.getActiveMembers();
       return {
@@ -319,6 +428,29 @@ async function executePlatformToolInner(
       };
     }
 
+    case "platform_getTemplate": {
+      const id = typeof args.id === "string" ? args.id.trim() : "";
+
+      if (!id) {
+        return { available: false, error: "id is required" };
+      }
+
+      const template = await services.templatesService.getTemplate(id);
+
+      if (!template) {
+        return { available: false, error: "Template not found" };
+      }
+
+      return {
+        available: true,
+        id: String(template._id),
+        name: template.name,
+        type: template.type,
+        subject: template.type === "email" ? template.subject : undefined,
+        value: template.value,
+      };
+    }
+
     case "platform_listConnectedApps": {
       const scope =
         typeof args.scope === "string" && args.scope.trim()
@@ -400,6 +532,206 @@ async function executePlatformToolInner(
       });
     }
 
+    case "platform_getAppointment": {
+      const appointmentId =
+        typeof args.appointmentId === "string" ? args.appointmentId.trim() : "";
+
+      if (!appointmentId) {
+        return { available: false, error: "appointmentId is required" };
+      }
+
+      const appointment =
+        await services.bookingService.getAppointment(appointmentId);
+
+      if (!appointment) {
+        return { available: false, error: "Appointment not found" };
+      }
+
+      return {
+        available: true,
+        appointment: {
+          id: String(appointment._id),
+          status: appointment.status,
+          dateTime: appointment.dateTime,
+          durationMinutes: appointment.totalDuration,
+          note: appointment.note,
+          customerId: String(appointment.customer?._id ?? ""),
+          customerName: appointment.customer?.name,
+          serviceId: String(appointment.service?._id ?? ""),
+          serviceName: appointment.service?.name,
+          memberId: String(appointment.member?._id ?? ""),
+          memberName: appointment.member?.name,
+        },
+      };
+    }
+
+    case "platform_getAvailability": {
+      const memberId =
+        typeof args.memberId === "string" ? args.memberId.trim() : "";
+
+      const startRaw = typeof args.start === "string" ? args.start : "";
+      const endRaw = typeof args.end === "string" ? args.end : "";
+      const start = new Date(startRaw);
+      const end = new Date(endRaw);
+
+      if (
+        !memberId ||
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(end.getTime())
+      ) {
+        return {
+          available: false,
+          error: "memberId, start, and end (ISO datetimes) are required",
+        };
+      }
+
+      let durationMinutes = Math.floor(Number(args.durationMinutes) || 0);
+
+      if (!durationMinutes) {
+        const serviceId =
+          typeof args.serviceId === "string" ? args.serviceId.trim() : "";
+
+        if (serviceId) {
+          const service = await services.catalogService.getService(serviceId);
+          durationMinutes = catalogDurationMinutes(service);
+        }
+      }
+
+      if (!durationMinutes || durationMinutes < 1) {
+        durationMinutes = 60;
+      }
+
+      const slots = await services.bookingService.getAvailability(
+        durationMinutes,
+        memberId,
+        { from: start, to: end },
+      );
+
+      return {
+        available: true,
+        memberId,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        durationMinutes,
+        slots: slots.map((slot) => new Date(slot).toISOString()),
+        softOverflowNote:
+          "Slots may include soft overflow slightly outside strict windows (typically up to 30 minutes). Never treat far-outside times as valid.",
+      };
+    }
+
+    case "platform_getDashboardOverview": {
+      const now = new Date();
+      const [pending, upcoming] = await Promise.all([
+        services.bookingService.getPendingAppointmentsCount(now),
+        services.bookingService.getNextAppointments(now, 8),
+      ]);
+
+      return {
+        available: true,
+        pendingAppointments: pending,
+        upcomingAppointments: upcoming.map((appointment) => ({
+          id: String(appointment._id),
+          status: appointment.status,
+          dateTime: appointment.dateTime,
+          customerName: appointment.customer?.name,
+          serviceName: appointment.service?.name,
+          memberId: String(appointment.member?._id ?? ""),
+        })),
+      };
+    }
+
+    case "platform_getFinancialOverview": {
+      const periodArg =
+        typeof args.period === "string" ? args.period.trim() : "";
+
+      const periods = [
+        "thisWeek",
+        "lastWeek",
+        "thisMonth",
+        "lastMonth",
+        "thisYear",
+        "lastYear",
+        "allTime",
+      ] as const;
+
+      const period = periods.includes(periodArg as (typeof periods)[number])
+        ? (periodArg as (typeof periods)[number])
+        : "thisMonth";
+
+      const startIso = typeof args.start === "string" ? args.start.trim() : "";
+      const endIso = typeof args.end === "string" ? args.end.trim() : "";
+      const startDate = startIso ? new Date(startIso) : undefined;
+      const endDate = endIso ? new Date(endIso) : undefined;
+      const hasCustomRange =
+        Boolean(startDate && !Number.isNaN(startDate.getTime())) ||
+        Boolean(endDate && !Number.isNaN(endDate.getTime()));
+
+      const timeGroupingArg =
+        typeof args.timeGrouping === "string" ? args.timeGrouping.trim() : "";
+
+      const timeGrouping =
+        timeGroupingArg === "day" ||
+        timeGroupingArg === "week" ||
+        timeGroupingArg === "month"
+          ? timeGroupingArg
+          : undefined;
+
+      const includeSeries =
+        typeof args.includeSeries === "boolean"
+          ? args.includeSeries
+          : undefined;
+
+      const topServicesLimit =
+        typeof args.topServicesLimit === "number"
+          ? args.topServicesLimit
+          : undefined;
+
+      const overview = await services.paymentsService.getFinancialOverview({
+        period: hasCustomRange ? undefined : period,
+        range: hasCustomRange
+          ? {
+              ...(startDate && !Number.isNaN(startDate.getTime())
+                ? { start: startDate }
+                : {}),
+              ...(endDate && !Number.isNaN(endDate.getTime())
+                ? { end: endDate }
+                : {}),
+            }
+          : undefined,
+        includeSeries,
+        timeGrouping,
+        topServicesLimit,
+      });
+
+      return {
+        available: true,
+        ...overview,
+      };
+    }
+
+    case "platform_searchDocs": {
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+
+      if (!query) {
+        return { available: false, error: "query is required" };
+      }
+
+      const limit = Math.min(
+        20,
+        Math.max(1, Math.floor(Number(args.limit) || 8)),
+      );
+
+      const items = searchDocs(query, limit);
+
+      return {
+        available: true,
+        items,
+        hint: items.length
+          ? "Prefer linking users to item.url for deeper reading."
+          : "No matching docs. Try shorter keywords (e.g. cancel, waitlist, gift card).",
+      };
+    }
+
     case "platform_askUser":
       return executeAskUser(args);
 
@@ -412,6 +744,7 @@ export async function executePlatformTool(
   name: string,
   args: Record<string, unknown>,
   services: IServicesContainer,
+  _user?: SessionUser,
 ): Promise<unknown> {
   const logger = getLoggerFactory("ai-tools")("executePlatformTool");
   const started = Date.now();
