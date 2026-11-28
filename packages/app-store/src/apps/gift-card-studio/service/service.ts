@@ -2289,13 +2289,22 @@ export class GiftCardStudioConnectedApp
     return [
       {
         id: "create-design",
-        label: "Create gift card design",
-        description:
-          "Design and save a gift card layout, then return an edit link.",
+        label: "Create or update gift card design",
+        description: [
+          "Design and save a gift card layout.",
+          "Omit id to create. Pass id (from gift-card list/get tools) to redesign an existing card.",
+          "For small field patches prefer propose_update_gift_card_design.",
+          "Returns an edit link after save.",
+        ].join(" "),
         inputSchema: {
           type: "object",
           properties: {
             brief: { type: "string" },
+            id: {
+              type: "string",
+              description:
+                "Existing gift card design id to update. Omit to create.",
+            },
             name: { type: "string" },
           },
           required: ["brief"],
@@ -2323,6 +2332,7 @@ export class GiftCardStudioConnectedApp
       return { status: "error", message: "brief is required" };
     }
 
+    const existingId = typeof input.id === "string" ? input.id.trim() : "";
     const nameHint = typeof input.name === "string" ? input.name.trim() : "";
 
     const signal = ctx?.signal ?? new AbortController().signal;
@@ -2332,20 +2342,39 @@ export class GiftCardStudioConnectedApp
         /* no-op */
       });
 
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
     const { getDefaultDesign } = await import("../designer/lib/store");
-    const blankDesign = getDefaultDesign();
 
     try {
+      const existing = existingId
+        ? await repositoryService.getDesignById(existingId)
+        : null;
+
+      if (existingId && !existing) {
+        return {
+          status: "error",
+          message: `Gift card design not found: ${existingId}`,
+        };
+      }
+
+      const currentName = nameHint || existing?.name || "";
+      const design = existing?.design ?? getDefaultDesign();
+
       const generate = await runGiftCardAiGenerate({
         appData,
         services: this.props.services,
-        actionId: "generate_design",
+        actionId: existing ? "custom_instruction" : "generate_design",
         instruction: brief,
         context: {
-          design: blankDesign,
-          currentName: nameHint,
-          needsDesignName: !nameHint,
+          design,
+          currentName,
+          needsDesignName: !currentName,
         },
+        designId: existing?._id,
         signal,
         emit,
       });
@@ -2359,23 +2388,46 @@ export class GiftCardStudioConnectedApp
       }
 
       const proposal = generate.proposal;
-      const name = proposal.name?.trim() || nameHint || "Gift card design";
+      const name = proposal.name?.trim() || currentName || "Gift card design";
 
-      const repositoryService = this.getRepositoryService(
-        appData._id,
-        appData.organizationId,
+      const unique = await repositoryService.checkDesignNameUnique(
+        name,
+        existing?._id,
       );
 
-      const unique = await repositoryService.checkDesignNameUnique(name);
       const finalName = unique
         ? name
         : `${name.slice(0, 48)}-${Date.now().toString(36)}`;
 
-      const created = await repositoryService.createDesign({
+      const designPayload = {
         name: finalName,
-        design: proposal.design,
-        isArchived: false,
-      });
+        design: proposal.design ?? design,
+        isArchived: existing?.isArchived ?? false,
+      };
+
+      if (existing) {
+        const updated = await repositoryService.updateDesign(
+          existing._id,
+          designPayload,
+        );
+
+        if (!updated) {
+          return {
+            status: "error",
+            message: `Failed to update gift card design: ${existing._id}`,
+          };
+        }
+
+        return {
+          status: "completed",
+          id: updated._id,
+          title: updated.name,
+          editHref: `/dashboard/gift-card-studio/edit?id=${updated._id}`,
+          summary: proposal.summary,
+        };
+      }
+
+      const created = await repositoryService.createDesign(designPayload);
 
       return {
         status: "completed",
@@ -2390,7 +2442,7 @@ export class GiftCardStudioConnectedApp
         message:
           error instanceof Error
             ? error.message
-            : "Failed to create gift card design",
+            : "Failed to save gift card design",
       };
     }
   }

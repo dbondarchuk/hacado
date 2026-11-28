@@ -100,3 +100,12 @@ if (!g.matchMedia) {
     dispatchEvent: () => false,
   });
 }
+
+if (!(g as { ResizeObserver?: unknown }).ResizeObserver) {
+  (g as { ResizeObserver: new () => object }).ResizeObserver =
+    class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+}

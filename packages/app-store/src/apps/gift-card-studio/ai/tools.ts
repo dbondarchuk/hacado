@@ -116,6 +116,13 @@ export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
       "Requires amountPurchased, customerId, paymentType; designId when selling with a design.",
       "For payment-link also paymentLinkAppId; channel/to when email or sms.",
     ].join(" "),
+    priority: 10,
+    topics: ["giftCard.sale"],
+    routingHint: [
+      "When the user wants to sell or issue a gift card, ask via platform_askUser whether to use a studio design or a plain catalog card.",
+      "Design path: this tool + giftCardDesign picker.",
+      "Plain path: catalog giftCard create/issue (no designId).",
+    ].join(" "),
     ui: {
       label: "Preparing gift card sale…",
       labelKey: "app_gift-card-studio_admin.ai.tools.proposingRecordSale",

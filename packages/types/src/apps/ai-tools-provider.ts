@@ -14,6 +14,15 @@ export type AppAIToolDefinition = {
   description: string;
   inputSchema: Record<string, unknown>;
   ui?: AppAIToolUiMeta;
+  /**
+   * Higher preferred when this tool overlaps a platform/catalog flow.
+   * Default 0. Host injects routingHint into turn context sorted by priority.
+   */
+  priority?: number;
+  /** Short routing instruction when this tool should win over overlapping platform actions. */
+  routingHint?: string;
+  /** Optional tags for scope-gate / listing, e.g. ["giftCard.sale"]. */
+  topics?: string[];
 };
 
 /**

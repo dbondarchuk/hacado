@@ -79,6 +79,46 @@ function toProviderToolDefinition(
   return rest;
 }
 
+/** Routing preferences from tools that declare priority / routingHint. */
+export type AIToolRoutingPreference = {
+  tool: string;
+  priority: number;
+  routingHint: string;
+  topics?: string[];
+};
+
+export function collectToolRoutingPreferences(
+  definitions: AIToolDefinition[],
+): AIToolRoutingPreference[] {
+  return definitions
+    .filter(
+      (definition) =>
+        Boolean(definition.routingHint?.trim()) ||
+        (typeof definition.priority === "number" && definition.priority !== 0),
+    )
+    .map((definition) => ({
+      tool: definition.name,
+      priority: definition.priority ?? 0,
+      routingHint: definition.routingHint?.trim() || "",
+      ...(definition.topics?.length ? { topics: definition.topics } : {}),
+    }))
+    .filter((entry) => entry.routingHint)
+    .sort((a, b) => b.priority - a.priority || a.tool.localeCompare(b.tool));
+}
+
+export function collectToolTopics(definitions: AIToolDefinition[]): string[] {
+  const topics = new Set<string>();
+
+  for (const definition of definitions) {
+    for (const topic of definition.topics ?? []) {
+      const trimmed = topic.trim();
+      if (trimmed) topics.add(trimmed);
+    }
+  }
+
+  return [...topics].sort();
+}
+
 export async function createAIToolsSession(
   options: CreateAIToolsSessionOptions,
 ): Promise<AIToolsSession> {
@@ -146,6 +186,13 @@ export async function createAIToolsSession(
           description: tool.description,
           inputSchema: tool.inputSchema,
           ui: tool.ui,
+          ...(typeof tool.priority === "number"
+            ? { priority: tool.priority }
+            : {}),
+          ...(tool.routingHint?.trim()
+            ? { routingHint: tool.routingHint.trim() }
+            : {}),
+          ...(tool.topics?.length ? { topics: tool.topics } : {}),
         });
 
         appExecutors.set(fullName, {

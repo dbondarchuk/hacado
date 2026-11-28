@@ -10,6 +10,7 @@ import {
 export const PLATFORM_AGENT_IDS = [
   "platform:page",
   "platform:footer",
+  "platform:header",
   "platform:email",
   "platform:text-message",
 ] as const;

@@ -1,6 +1,10 @@
 "use client";
 
-import type { AvoContextAttachment, AvoProposal } from "@hacado/ai-avo";
+import type {
+  AvoContext,
+  AvoContextAttachment,
+  AvoProposal,
+} from "@hacado/ai-avo";
 import { createAppAskUserInputRenderer } from "@hacado/app-store/ask-user-inputs";
 import { useI18n } from "@hacado/i18n/client";
 import { AdminKeys } from "@hacado/i18n/keys";
@@ -81,6 +85,24 @@ function AvoAttachmentChip(props: {
       ) : null}
     </span>
   );
+}
+
+function formContextLabel(context: AvoContext): string | null {
+  if (context.mode !== "create" && context.mode !== "edit") return null;
+
+  const summary = context.summary;
+  const named =
+    (typeof summary?.title === "string" && summary.title.trim()) ||
+    (typeof summary?.name === "string" && summary.name.trim()) ||
+    "";
+
+  if (named) return named;
+
+  if (typeof context.entityType === "string" && context.entityType.trim()) {
+    return context.entityType.trim();
+  }
+
+  return context.surface || null;
 }
 
 function createMessageId() {
@@ -225,6 +247,8 @@ export function AvoSidebar() {
   const activeAdapter = surfaceAdapters.get(context.surface);
   const attachable = activeAdapter?.getAttachable?.() ?? null;
   const supportsAttach = typeof activeAdapter?.getAttachable === "function";
+  const focusContext = activeAdapter?.getContext?.() ?? context;
+  const contextLabel = supportsAttach ? null : formContextLabel(focusContext);
 
   const clearIdleProgressTimer = useCallback(() => {
     if (progressIdleTimerRef.current) {
@@ -950,6 +974,16 @@ export function AvoSidebar() {
                         : t("avo.selectToAttach")}
                     </button>
                   )
+                ) : contextLabel ? (
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="text-muted-foreground shrink-0 text-[11px]">
+                      {t("avo.inContext")}
+                    </span>
+                    <AvoAttachmentChip
+                      label={contextLabel}
+                      removeLabel={t("avo.removeAttachment")}
+                    />
+                  </div>
                 ) : null
               }
               onSubmit={() => {

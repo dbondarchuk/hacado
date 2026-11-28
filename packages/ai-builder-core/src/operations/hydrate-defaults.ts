@@ -66,8 +66,9 @@ function withBlockId<T extends { id?: string }>(block: T): T & { id: string } {
 
 /**
  * Fill missing keys from catalog defaults; AI-provided values win.
- * Empty objects (`{}`) are treated as missing so blank `style: {}` does not
- * wipe defaults. Arrays from the override win (e.g. props.children).
+ * Empty objects (`{}`) and empty arrays (`[]`) are treated as missing so blank
+ * `style: {}` / slot `children: []` do not wipe defaults. Non-empty arrays from
+ * the override still win.
  */
 export function mergeBlockDataDefaults(
   defaults: unknown,
@@ -81,6 +82,15 @@ export function mergeBlockDataDefaults(
   if (defaults === undefined || defaults === null) return override;
 
   if (Array.isArray(override) || Array.isArray(defaults)) {
+    if (
+      Array.isArray(override) &&
+      override.length === 0 &&
+      Array.isArray(defaults) &&
+      defaults.length > 0
+    ) {
+      return defaults;
+    }
+
     return override;
   }
 

@@ -11,7 +11,7 @@ import { AppsBlocksEditors } from "@hacado/app-store/blocks/editors";
 import { PAGE_BLOCK_AI_CATALOG_META } from "@hacado/page-builder/blocks/ai-catalog-meta";
 import { EditorBlockDefaults } from "@hacado/page-builder/blocks/defaults";
 import { EditorBlocksSchema as PageSchemas } from "@hacado/page-builder/blocks/schema";
-import { connectedAppMetadata, type ConnectedAppRef } from "./connected-apps";
+import type { ConnectedAppRef } from "./connected-apps";
 import {
   designTokensFromPageBuilder,
   styleCatalogFromPageBuilder,
@@ -61,9 +61,7 @@ function appBlockCatalog(
           providerName: app.appName,
           schema: entry.schema,
           defaultValue: resolveCatalogDefaultValue(editor?.defaultValue),
-          defaultMetadata:
-            entry.defaultMetadata?.(app.appName, app.appId) ??
-            connectedAppMetadata(app.appName, app.appId),
+          defaultMetadata: entry.defaultMetadata?.(app.appName, app.appId),
         } satisfies BlockCatalogEntry;
       });
   });

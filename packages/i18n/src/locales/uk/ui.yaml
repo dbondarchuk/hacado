@@ -77,6 +77,7 @@ promoCodeSelector:
   placeholder: Вибрати промо-код
   notActive: Не активний
   requestFailed: Запит на отримання промо-кодів не вдався
+  amountOff: "знижка {amount}"
 alertModal:
   defaultTitle: Ви впевнені?
   defaultDescription: Цю дію неможливо скасувати.

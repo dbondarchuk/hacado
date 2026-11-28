@@ -77,6 +77,7 @@ promoCodeSelector:
   placeholder: Select promo code
   notActive: Not active
   requestFailed: Request to fetch promo codes has failed
+  amountOff: "{amount} off"
 alertModal:
   defaultTitle: Are you sure?
   defaultDescription: This action cannot be undone.

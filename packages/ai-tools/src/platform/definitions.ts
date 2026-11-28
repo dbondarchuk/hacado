@@ -211,7 +211,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_listConnectedApps",
     description:
-      "List installed connected apps (appId, appName, scopes). Optional scope filters to apps that declare that scope (e.g. ui-components). For app-powered blocks, use schema defaultMetadata with the matching appId.",
+      "List installed connected apps (appId, appName, scopes, AI capability flags). Optional scope filters to apps that declare that scope (e.g. ui-components). For app-powered blocks, use schema defaultMetadata with the matching appId.",
     ui: {
       label: "Loading connected apps…",
       labelKey: "builder.ai.tools.loadingApps",
@@ -226,8 +226,12 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_listPageChrome",
-    description:
-      "List available page headers and footers (id, name, usedCount). Call before proposeDocumentSettings when choosing headerId/footerId on pages.",
+    description: [
+      "List available page headers and footers (id, name, usedCount).",
+      "Call before proposeDocumentSettings when choosing headerId/footerId on pages,",
+      "and before platform_getPageHeader / avo_proposePageHeaderChange when editing a header.",
+      "To create a new header from chat, use avo_listAgents → platform:header → avo_runAgent.",
+    ].join(" "),
     ui: {
       label: "Loading page headers and footers…",
       labelKey: "builder.ai.tools.loadingPageChrome",
@@ -235,6 +239,28 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     inputSchema: {
       type: "object",
       properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getPageHeader",
+    description: [
+      "Read one page header by id (name, menu, position, colors, logo options).",
+      "Required before editing a header when you are not on the header form, or when context.summary.menu is missing.",
+      "On surface page-header with entityId, prefer context.summary.menu (live draft); otherwise call this with headerId=entityId.",
+      "Call after platform_listPageChrome when you only have a name list. Then avo_proposePageHeaderChange (prefer merge:true; menu arrays replace wholesale so return the full menu).",
+      "Returns data plus editHref. Do not ask the user to paste menu settings when this tool (or form summary) can provide them.",
+    ].join(" "),
+    ui: {
+      label: "Loading page header…",
+      labelKey: "avo.tools.loadingPageHeader",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        headerId: { type: "string" },
+      },
+      required: ["headerId"],
       additionalProperties: false,
     },
   },
@@ -404,6 +430,64 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     },
   },
   {
+    name: "platform_getSettings",
+    description: [
+      "Read organization settings for one area (booking, brand, schedule, textMessaging, general, social, styling, customerAuth, defaultApps).",
+      "Returns data plus editHref (admin URL). Always use editHref when linking the user - config keys are not URL paths (booking → /dashboard/settings/appointments).",
+      "Call before answering what a policy/setting is today, and before avo_proposeSettingsChange so patches match current data.",
+      "For partial updates, read first, then propose with merge:true. Object fields deep-merge; arrays (e.g. cancellationsAndReschedules policies) are replaced wholesale - return the full array with the edited row, not a single window alone.",
+      "Cancellation / reschedule policies live under booking (cancellationsAndReschedules).",
+    ].join(" "),
+    ui: {
+      label: "Loading settings…",
+      labelKey: "avo.tools.loadingSettings",
+    },
+    auth: {
+      requiredPermission: { resource: "settings", action: "read" },
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        settingsArea: {
+          type: "string",
+          enum: [
+            "general",
+            "brand",
+            "social",
+            "booking",
+            "customerAuth",
+            "defaultApps",
+            "styling",
+            "schedule",
+            "textMessaging",
+          ],
+        },
+      },
+      required: ["settingsArea"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getSubscription",
+    description: [
+      "Read the organization's subscription and usage benefits: plan name/tier, status, price, billing period / next renewal, SMS credits (included, top-up, refresh), and team seat pools (included, additional, available).",
+      "Call for questions about plan, renewal, cost, what the plan includes, SMS credits remaining, or how many team seats are left.",
+      "Do not invent plan limits or credit balances - use this tool. If unavailable for the role, say billing details are not visible.",
+    ].join(" "),
+    ui: {
+      label: "Loading subscription…",
+      labelKey: "avo.tools.loadingSubscription",
+    },
+    auth: {
+      requiredPermission: { resource: "billing", action: "read" },
+    },
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
     name: "platform_searchDocs",
     description:
       "Search Hacado product documentation (settings, appointments, catalog, customers, apps). Returns title, docs path, public URL, and excerpt.",
@@ -424,7 +508,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_askUser",
     description:
-      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. For gift card sales: if gift-card-studio is installed, ask whether to sell with a studio design (options) or use input kind giftCardDesign to pick a design - never ask the user to type a design id. If they skip or choose plain, record via catalog giftCard create/issue with no designId. For customer emails: after platform_searchTemplates finds matches, ask template vs custom (allowCustomAnswer:false); if they choose template, use input kind emailTemplate. If search is empty or nothing fits, skip the template option and compose custom via avo_runAgent platform:email with persist:false (full designed email), then propose. SMS is not available.',
+      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. Follow Installed tool preferences and avo_proposeSendCommunication guidance for gift-card and customer-email flows (picker kinds include giftCardDesign and emailTemplate when those tools say so).',
     ui: {
       label: "Asking you a question…",
       labelKey: "builder.ai.tools.askingUser",

@@ -580,10 +580,10 @@ export function createAvoJobTools(
         name: "avo_proposeSendCommunication",
         description: [
           "Propose sending a customer email (does not send). SMS/text-message is not available - tell the user and do not call this for SMS.",
-          'Call avo_getProposalSchemas({ kind:"generic", actions:["sendCommunication"] }) first.',
+          'Call avo_getProposalSchemas({ kind:"generic", actions:["sendCommunication"] }) first and follow those notes.',
           'When the user did not name a template: platform_searchTemplates({ type:["email"], query }). If none fit the purpose, do not ask to pick a template - go custom.',
           "If templates exist: platform_askUser template vs custom; for template use input kind emailTemplate then platform_getTemplate and put subject+value into payload as subject+content.",
-          "Custom emails: avo_runAgent platform:email with persist:false and a design brief; copy data.subject + data.content into the payload. Never invent a bare text body or subject-only email.",
+          "Custom emails: avo_listAgents, pick the email design agent, avo_runAgent with persist:false per that agent's inputSchema; copy data.subject + data.content into the payload. Never invent a bare text body or subject-only email.",
           "Email requires channel:email, subject, and content (full email-builder document). Exactly one of customerId or appointmentId.",
         ].join(" "),
         ui: {
@@ -639,7 +639,7 @@ export function createAvoJobTools(
         if (!parsed.success) {
           return {
             error:
-              "Invalid email communication payload. Require channel:email, subject, content (email-builder document from a template or platform:email with persist:false), and a valid 24-char customerId or appointmentId (not a labeled name). Do not use plainBody.",
+              "Invalid email communication payload. Require channel:email, subject, content (email-builder document from a template or email agent with persist:false), and a valid 24-char customerId or appointmentId (not a labeled name). Do not use plainBody.",
           };
         }
 
@@ -655,7 +655,7 @@ export function createAvoJobTools(
       {
         name: "avo_proposeCatalogChange",
         description:
-          'Propose a catalog change (service, field, addon, discount, package, gift card, bulk price). Does not save. Call avo_getProposalSchemas({ kind:"catalog", entityTypes:[...] }) first and match that schema. payload: entityType, action, and schema fields only. For giftCard create/issue (plain sale, no design): omit code to auto-generate; use paymentMethod (cash|in-person-card|payment-link), never paymentId. If gift-card-studio is installed, ask whether to use a studio design first; design sales use the studio tool + giftCardDesign picker, not this catalog action.',
+          'Propose a catalog change (service, field, addon, discount, package, gift card, bulk price). Does not save. Call avo_getProposalSchemas({ kind:"catalog", entityTypes:[...] }) first and match that schema. payload: entityType, action, and schema fields only. For giftCard create/issue (plain sale, no design): omit code to auto-generate; use paymentMethod (cash|in-person-card|payment-link), never paymentId. When installed app tools publish a higher-priority routing hint for this domain, follow that hint before this catalog action.',
         ui: {
           label: "Preparing catalog change…",
           labelKey: "avo.tools.proposingCatalogChange",
@@ -686,8 +686,13 @@ export function createAvoJobTools(
     jobTool(
       {
         name: "avo_proposeSettingsChange",
-        description:
-          'Propose a settings change (schedule, brand, booking, text messaging, …). Does not save. Call avo_getProposalSchemas({ kind:"generic", actions:["settingsChange"], settingsAreas:[...] }) first and match that schema.',
+        description: [
+          "Propose a settings change (schedule, brand, booking, text messaging, …). Does not save.",
+          "Call platform_getSettings({ settingsArea }) first so the patch matches current config.",
+          'Call avo_getProposalSchemas({ kind:"generic", actions:["settingsChange"], settingsAreas:[...] }) and match that schema.',
+          "For partial edits set merge:true. Objects deep-merge; arrays (e.g. cancellation policies) are replaced wholesale - after platform_getSettings, return the full policies array with the edited row.",
+          "Cancellation / reschedule policies: settingsArea booking, under cancellationsAndReschedules.",
+        ].join(" "),
         ui: {
           label: "Preparing settings change…",
           labelKey: "avo.tools.proposingSettingsChange",
@@ -822,6 +827,69 @@ export function createAvoJobTools(
     ),
     jobTool(
       {
+        name: "avo_proposePageHeaderChange",
+        description: [
+          "Propose creating or updating a website page header (nav menu, logo, position, colors). Does not save.",
+          "New headers or generative redesign from chat: avo_listAgents → platform:header → avo_runAgent (pass id to update).",
+          "Structured field patches: platform_listPageChrome, platform_getPageHeader({ headerId }), then this tool with pageHeaderAction:update, headerId, data, merge:true.",
+          'Call avo_getProposalSchemas({ kind:"generic", actions:["pageHeaderChange"] }) first.',
+          "On the header form, apply fills the form; elsewhere apply persists create/update.",
+        ].join(" "),
+        ui: {
+          label: "Preparing page header…",
+          labelKey: "avo.tools.proposingPageHeaderChange",
+        },
+        inputSchema: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            summary: { type: "string" },
+            payload: { type: "object" },
+          },
+          required: ["title", "payload"],
+          additionalProperties: false,
+        },
+      },
+      async (args) => {
+        const payload = recordArg(args, "payload");
+        if (!payload) return { error: "payload object is required" };
+
+        const pageHeaderAction =
+          stringArg(payload, "pageHeaderAction") ||
+          stringArg(payload, "headerAction");
+
+        if (pageHeaderAction !== "create" && pageHeaderAction !== "update") {
+          return {
+            error: 'payload.pageHeaderAction must be "create" or "update"',
+          };
+        }
+
+        if (pageHeaderAction === "update" && !stringArg(payload, "headerId")) {
+          return {
+            error: "payload.headerId is required for update",
+          };
+        }
+
+        if (!payload.data || typeof payload.data !== "object") {
+          return { error: "payload.data object is required" };
+        }
+
+        return makeProposal(
+          "generic",
+          stringArg(args, "title") || "Page header change",
+          stringArg(args, "summary") || undefined,
+          {
+            action: "pageHeaderChange",
+            pageHeaderAction,
+            headerId: stringArg(payload, "headerId") || undefined,
+            data: payload.data,
+            ...(payload.merge === true ? { merge: true } : {}),
+          },
+        );
+      },
+    ),
+    jobTool(
+      {
         name: "avo_findAppointmentSlots",
         description:
           "Read helper: find open appointment slots for a member between start and end (ISO). For 'next week' / 'ASAP next week', set start to nextWeekStart (Monday) and end to nextWeekEnd from the turn clock - never start at localDate+7. Uses booking availability with soft overflow (max 30 minutes outside window edges; never more than 2 hours outside).",
@@ -901,7 +969,7 @@ export function createAvoJobTools(
         {
           name: "avo_listAgents",
           description:
-            "List on-demand specialist agents available this turn (platform page/footer/email/SMS plus installed app agents). Call before avo_runAgent. Prefer an agent whose description matches the user request.",
+            "List on-demand specialist agents available this turn (platform builders plus installed app agents). Call before avo_runAgent. Prefer an agent whose description matches the user request.",
           ui: {
             label: "Listing agents…",
             labelKey: "avo.tools.listingAgents",
@@ -921,8 +989,16 @@ export function createAvoJobTools(
       jobTool(
         {
           name: "avo_runAgent",
-          description:
-            "Run a specialist agent from avo_listAgents (design/create work). Call after confirming the brief with the user when creating a saved artifact. Pass agentId from the list. Optional brief plus input fields from the agent inputSchema. For custom customer emails use agentId platform:email with input.persist:false (returns data.subject + data.content, no template save). Otherwise persists and returns editHref. May return askUser.",
+          description: [
+            "Run a specialist agent from avo_listAgents (create or generative edit).",
+            "Call after confirming the brief with the user.",
+            "Pass agentId exactly as listed (e.g. platform:page, platform:header, app:…:create-post).",
+            "brief is required - put the approved design brief at the top level, not only inside input.",
+            "To edit an existing artifact: resolve id via search/list/get tools, then pass id (top-level or input.id).",
+            "Omit id to create. Optional input fields from the agent inputSchema (e.g. name, persist:false for one-off emails).",
+            "Returns editHref when persisted, or data for compose flows. May return askUser.",
+            "Prefer propose_update_* for small structured app field patches; use this agent+id for redesign/content work.",
+          ].join(" "),
           ui: {
             label: "Running specialist…",
             labelKey: "avo.tools.runningAgent",
@@ -931,13 +1007,22 @@ export function createAvoJobTools(
             type: "object",
             properties: {
               agentId: { type: "string" },
-              brief: { type: "string" },
+              brief: {
+                type: "string",
+                description:
+                  "Approved design brief for the specialist. Required for platform and app create/edit agents.",
+              },
+              id: {
+                type: "string",
+                description:
+                  "Existing artifact id to update. Omit to create. Also accepted inside input.",
+              },
               input: { type: "object" },
               title: { type: "string" },
               slug: { type: "string" },
               name: { type: "string" },
             },
-            required: ["agentId"],
+            required: ["agentId", "brief"],
             additionalProperties: false,
           },
         },
@@ -952,14 +1037,31 @@ export function createAvoJobTools(
           const title = stringArg(args, "title");
           const slug = stringArg(args, "slug");
           const name = stringArg(args, "name");
+          const id = stringArg(args, "id") || stringArg(extra, "id");
 
           if (title) extra.title = title;
           if (slug) extra.slug = slug;
           if (name) extra.name = name;
+          if (id) extra.id = id;
+
+          const brief =
+            stringArg(args, "brief") ||
+            stringArg(extra, "brief") ||
+            stringArg(extra, "description") ||
+            stringArg(extra, "prompt") ||
+            stringArg(extra, "request");
+
+          if (!brief) {
+            return {
+              status: "error",
+              message:
+                'brief is required. Call again with { agentId, brief: "<approved brief>", id?: "<existing id>", input?: {...} }.',
+            };
+          }
 
           return agentDeps.runAgent({
             agentId,
-            brief: stringArg(args, "brief") || undefined,
+            brief,
             input: extra,
           });
         },

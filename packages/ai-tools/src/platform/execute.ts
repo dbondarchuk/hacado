@@ -7,12 +7,73 @@ import {
 import { getLoggerFactory } from "@hacado/logger";
 import type { AppointmentOption } from "@hacado/types/booking";
 import type { CommunicationChannel } from "@hacado/types/communication";
+import {
+  configurationSchemaMap,
+  getConfigurationSettingsHref,
+  type ConfigurationKey,
+} from "@hacado/types/configuration";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { StockMediaProviderFilter } from "@hacado/types/stock-media";
 import type { SessionUser } from "@hacado/types/users";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
 import { searchDocs } from "./docs-index";
+
+const SETTINGS_AREA_ALIASES: Record<string, ConfigurationKey> = {
+  brand: "brand",
+  booking: "booking",
+  schedule: "schedule",
+  general: "general",
+  social: "social",
+  styling: "styling",
+  customerAuth: "customerAuth",
+  "customer-auth": "customerAuth",
+  defaultApps: "defaultApps",
+  "default-apps": "defaultApps",
+  "text-messaging": "textMessaging",
+  textMessaging: "textMessaging",
+};
+
+function normalizeSettingsArea(raw: string): ConfigurationKey | "" {
+  if (!raw) return "";
+
+  const key = SETTINGS_AREA_ALIASES[raw] ?? raw;
+  return key in configurationSchemaMap ? (key as ConfigurationKey) : "";
+}
+
+function toIsoDate(value: unknown): string | null {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString();
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+
+    return value.trim();
+  }
+
+  return null;
+}
+
+function serializeJsonSafe(value: unknown): unknown {
+  if (value instanceof Date) return toIsoDate(value);
+
+  if (Array.isArray(value)) {
+    return value.map((item) => serializeJsonSafe(item));
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, child]) => [
+        key,
+        serializeJsonSafe(child),
+      ]),
+    );
+  }
+
+  return value;
+}
 
 function isAbsoluteHttpUrl(value: string): boolean {
   try {
@@ -457,14 +518,43 @@ async function executePlatformToolInner(
           ? args.scope.trim()
           : undefined;
 
-      const apps = (
-        scope
-          ? await services.connectedAppsService.getAppsByScope(scope as any)
-          : await services.connectedAppsService.getApps()
-      ).map((app) => ({
-        appId: String(app._id),
-        appName: app.name,
-      }));
+      const [filtered, aiToolsApps, aiAgentApps, uiComponentApps] =
+        await Promise.all([
+          scope
+            ? services.connectedAppsService.getAppsByScope(scope as any)
+            : services.connectedAppsService.getApps(),
+          services.connectedAppsService.getAppsByScope("ai-tools-provider"),
+          services.connectedAppsService.getAppsByScope("ai-agent-provider"),
+          services.connectedAppsService.getAppsByScope("ui-components"),
+        ]);
+
+      const aiToolsIds = new Set(aiToolsApps.map((app) => String(app._id)));
+
+      const aiAgentIds = new Set(aiAgentApps.map((app) => String(app._id)));
+
+      const uiComponentIds = new Set(
+        uiComponentApps.map((app) => String(app._id)),
+      );
+
+      const apps = filtered.map((app) => {
+        const appId = String(app._id);
+        const scopes: string[] = [];
+
+        if (aiToolsIds.has(appId)) scopes.push("ai-tools-provider");
+        if (aiAgentIds.has(appId)) scopes.push("ai-agent-provider");
+        if (uiComponentIds.has(appId)) scopes.push("ui-components");
+
+        return {
+          appId,
+          appName: app.name,
+          scopes,
+          capabilities: {
+            aiTools: aiToolsIds.has(appId),
+            aiAgents: aiAgentIds.has(appId),
+            uiComponents: uiComponentIds.has(appId),
+          },
+        };
+      });
 
       return {
         apps,
@@ -472,7 +562,7 @@ async function executePlatformToolInner(
         hint: apps.length
           ? scope
             ? `Connected apps declaring scope "${scope}". For UI blocks, use schema defaultMetadata with the matching appId.`
-            : "All connected apps. Optional scope filters (e.g. ui-components). For UI blocks, use schema defaultMetadata with the matching appId."
+            : "All connected apps with AI-relevant scopes flagged. Optional scope filters (e.g. ui-components). For UI blocks, use schema defaultMetadata with the matching appId."
           : scope
             ? `No connected apps for scope "${scope}".`
             : "No connected apps.",
@@ -496,7 +586,54 @@ async function executePlatformToolInner(
           name: item.name,
           usedCount: item.usedCount,
         })),
-        hint: "Pick headerId/footerId from these lists in proposeDocumentSettings when choosing page chrome.",
+        hint: [
+          "Pick headerId/footerId from these lists in proposeDocumentSettings when choosing page chrome.",
+          "For header details/edits: platform_getPageHeader({ headerId }) then avo_proposePageHeaderChange.",
+          "Create a new header via avo_listAgents → platform:header → avo_runAgent.",
+        ].join(" "),
+      };
+    }
+
+    case "platform_getPageHeader": {
+      const headerId =
+        typeof args.headerId === "string" ? args.headerId.trim() : "";
+
+      if (!headerId) {
+        return {
+          available: false,
+          error: "headerId is required",
+        };
+      }
+
+      const header = await services.pagesService.getPageHeader(headerId);
+
+      if (!header) {
+        return {
+          available: false,
+          error: "Page header not found",
+          headerId,
+        };
+      }
+
+      const {
+        _id,
+        organizationId: _ignoredOrgId,
+        updatedAt: _ignoredUpdatedAt,
+        ...data
+      } = header;
+
+      void _ignoredOrgId;
+      void _ignoredUpdatedAt;
+
+      return {
+        available: true,
+        headerId: String(_id),
+        editHref: `/dashboard/pages/headers/${_id}`,
+        data: serializeJsonSafe(data),
+        hint: [
+          'For edits: avo_getProposalSchemas({ kind:"generic", actions:["pageHeaderChange"] }), then avo_proposePageHeaderChange with pageHeaderAction:"update", headerId, data, merge:true.',
+          "Arrays (menu) replace wholesale on merge.",
+        ].join(" "),
       };
     }
 
@@ -706,6 +843,56 @@ async function executePlatformToolInner(
       return {
         available: true,
         ...overview,
+      };
+    }
+
+    case "platform_getSettings": {
+      const settingsArea = normalizeSettingsArea(
+        typeof args.settingsArea === "string" ? args.settingsArea.trim() : "",
+      );
+
+      if (!settingsArea) {
+        return {
+          available: false,
+          error:
+            "settingsArea is required. Use one of: general, brand, social, booking, customerAuth, defaultApps, styling, schedule, textMessaging.",
+          settingsAreas: Object.keys(configurationSchemaMap),
+        };
+      }
+
+      const data =
+        await services.configurationService.getConfiguration(settingsArea);
+
+      const editHref = getConfigurationSettingsHref(settingsArea);
+
+      return {
+        available: true,
+        settingsArea,
+        editHref,
+        data: serializeJsonSafe(data),
+        hint: [
+          `When linking the user to this settings page, use editHref exactly (${editHref}). Do not invent paths like /settings/booking.`,
+          'Answer from data. For edits: avo_getProposalSchemas({ kind:"generic", actions:["settingsChange"], settingsAreas:[settingsArea] }), then avo_proposeSettingsChange.',
+          "Prefer merge:true. Objects deep-merge; arrays are replaced wholesale - for cancellation/reschedule policies return the full policies array with the edited row.",
+          "Full replace without merge only when intentionally rewriting the whole area.",
+        ].join(" "),
+      };
+    }
+
+    case "platform_getSubscription": {
+      const [details, smsCredits] = await Promise.all([
+        services.billingService.getSubscriptionDetails(),
+        services.billingService.getSmsCreditBalance(),
+      ]);
+
+      return {
+        available: true,
+        subscription: serializeJsonSafe(details),
+        smsCredits: serializeJsonSafe(smsCredits),
+        hint: [
+          "Summarize plan name/tier, status, price (amountCents + currency + interval), currentPeriodStart/nextCycleDate, SMS included/topup and nextRefreshDate, and seats included/additional/available.",
+          "Price amountCents is minor units (e.g. cents). Do not invent limits missing from this payload.",
+        ].join(" "),
       };
     }
 

@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { pageHeadersApi } from "@hacado/api-sdk/admin/page-headers";
 import { useI18n } from "@hacado/i18n/client";
 import { I18nRichText } from "@hacado/i18n/components";
@@ -68,6 +73,30 @@ import {
 } from "react-hook-form";
 import { MenuItemCard } from "../../menu-item/menu-item-card";
 import { useCollapsedSortableItems } from "../../menu-item/use-collapsed-sortable-items";
+
+const PAGE_HEADER_SCALAR_KEYS = [
+  "name",
+  "position",
+  "backgroundColor",
+  "textColor",
+  "hideName",
+  "showLogo",
+  "logo",
+  "logoSize",
+  "logoNameFontSize",
+  "logoNameFontWeight",
+  "sticky",
+  "backdropBlur",
+  "shadow",
+  "fullWidth",
+] as const;
+
+const PAGE_HEADER_OBJECT_KEYS = [
+  "menu",
+  "customLogoText",
+  "scrolled",
+  "mobile",
+] as const;
 
 type PageFormValues = PageHeaderUpdateModel;
 
@@ -205,6 +234,77 @@ export const PageHeaderForm: React.FC<{
         Boolean(initialData?.sticky),
     },
   });
+
+  const headerId = initialData?._id;
+
+  useAvoFormSurface(
+    {
+      surface: "page-header",
+      entityType: "page-header",
+      entityId: headerId ?? null,
+      mode: headerId ? "edit" : "create",
+      getSummary: () => {
+        // Read at call time via ref in useAvoFormSurface - do not watch() into deps
+        // (new object identity each render causes an update loop).
+        const values = form.getValues();
+
+        return {
+          headerId: headerId || undefined,
+          title: values.name || undefined,
+          ...values,
+          menu: Array.isArray(values.menu) ? values.menu : [],
+          menuItemCount: Array.isArray(values.menu) ? values.menu.length : 0,
+        };
+      },
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "generic") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const action =
+          typeof record.action === "string" ? record.action : undefined;
+
+        if (action && action !== "pageHeaderChange") return;
+
+        const data =
+          record.data &&
+          typeof record.data === "object" &&
+          !Array.isArray(record.data)
+            ? (record.data as Record<string, unknown>)
+            : record;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          data,
+          [...PAGE_HEADER_SCALAR_KEYS],
+        );
+
+        for (const key of PAGE_HEADER_OBJECT_KEYS) {
+          const value = data[key];
+          if (value === undefined) continue;
+
+          form.setValue(key as FieldPath<PageFormValues>, value as never, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+        }
+
+        if (typeof data.position === "string") {
+          form.setValue("sticky", data.position === "sticky", {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+        }
+      },
+    },
+    [headerId],
+  );
 
   const breadcrumbItems = useMemo(
     () => [

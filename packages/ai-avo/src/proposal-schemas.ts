@@ -17,6 +17,7 @@ import {
   type ConfigurationKey,
 } from "@hacado/types/configuration";
 import { customerSchema } from "@hacado/types/customers";
+import { pageHeaderSchema } from "@hacado/types/pages";
 import * as z from "zod";
 
 import { PLATFORM_AGENT_IDS } from "./agents";
@@ -210,8 +211,7 @@ const catalogEntityDefs: CatalogEntityDef[] = [
     },
     notes: [
       "create/issue records a plain gift card sale (no design): omit code to auto-generate; never send paymentId.",
-      "Default path when Gift Card Studio is not installed, or the user wants a plain card.",
-      "If gift-card-studio is installed, first ask via platform_askUser whether to sell with a studio design; if yes, pick design with input kind giftCardDesign then use the studio propose_record_gift_card_sale tool instead of this catalog action.",
+      "When installed app tools publish a higher-priority routing hint for gift card sales, follow that hint before this catalog action.",
       "Ask how payment was made via paymentMethod (cash|in-person-card|payment-link), not for a payment id or existing payment.",
       "payment-link also needs paymentLinkAppId; when channel is email/sms also need to.",
       "setStatus uses additionalSchemas.setStatus: { ids, status }.",
@@ -336,6 +336,26 @@ const appRequestEnvelope = z.object({
     .describe("processRequest type / action name for the app"),
 });
 
+const pageHeaderChangeEnvelope = z.object({
+  action: z.literal("pageHeaderChange"),
+  pageHeaderAction: z.enum(["create", "update"]),
+  headerId: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Required for update when applying outside the header form"),
+  data: pageHeaderSchema.partial().extend({
+    name: pageHeaderSchema.shape.name.optional(),
+    menu: pageHeaderSchema.shape.menu.optional(),
+  }),
+  merge: z
+    .boolean()
+    .optional()
+    .describe(
+      "When true on update, deep-merge data into the existing header (arrays replace wholesale)",
+    ),
+});
+
 export const PROPOSAL_KIND_INDEX = {
   appointment: {
     actions: [
@@ -371,6 +391,7 @@ export const PROPOSAL_KIND_INDEX = {
       "payment",
       "teamChange",
       "appRequest",
+      "pageHeaderChange",
     ],
     proposeTools: [
       "avo_proposeSendCommunication",
@@ -378,6 +399,7 @@ export const PROPOSAL_KIND_INDEX = {
       "avo_proposePaymentAction",
       "avo_proposeTeamChange",
       "avo_proposeAppRequest",
+      "avo_proposePageHeaderChange",
     ],
     settingsAreas: Object.keys(configurationSchemaMap),
   },
@@ -388,10 +410,12 @@ export const SPECIALIST_AGENTS_INDEX = {
   tools: ["avo_listAgents", "avo_runAgent"] as const,
   platformAgentIds: PLATFORM_AGENT_IDS,
   notes: [
-    "Use avo_listAgents then avo_runAgent for create/design specialists (pages, footers, email/SMS templates, and installed app agents).",
-    "Platform ids: platform:page, platform:footer, platform:email, platform:text-message.",
-    "App agents use opaque ids app:{connectedAppId}:{localAgentId}; never invent app-name enums.",
-    "Confirm brief with platform_askUser before avo_runAgent when creating. Share editHref after success.",
+    "Use avo_listAgents then avo_runAgent for create/design and generative-edit specialists (platform builders and installed app agents).",
+    "Use only agent ids returned by avo_listAgents; app agents use opaque ids app:{connectedAppId}:{localAgentId}.",
+    "Omit id to create. Pass id (from search/list/get) to load and update an existing artifact via update*.",
+    "platform:header is form-based (menu/logo/colors), not a block document. Generative redesign: avo_runAgent with id. Structured form-fill on the header editor: avo_proposePageHeaderChange.",
+    "Blog/gift-card: agent+id for rewrite/redesign; prefer propose_update_* for small field patches.",
+    "Confirm brief with platform_askUser before avo_runAgent. Prefer surface runTurn when already in a builder/app editor. Share editHref after success.",
   ],
 } as const;
 
@@ -622,7 +646,8 @@ function settingsBundles(settingsAreas?: string[]): {
           "proposal.generic.settingsChange.envelope",
         ),
         notes: [
-          "payload.action=settingsChange, settingsArea, data. Optional merge=true.",
+          "payload.action=settingsChange, settingsArea, data. Prefer merge=true after platform_getSettings.",
+          "merge deep-merges objects; arrays are replaced wholesale (rewrite full policies[] when editing one cancellation window).",
           `Available settingsAreas: ${Object.keys(configurationSchemaMap).join(", ")}. Pass settingsAreas to load the configuration JSON schema.`,
         ],
       },
@@ -637,7 +662,9 @@ function settingsBundles(settingsAreas?: string[]): {
           `proposal.settings.${settingsArea}`,
         ),
         notes: [
+          `Read current values with platform_getSettings({ settingsArea: "${settingsArea}" }) first.`,
           `Put configuration under payload.data matching configurationSchemaMap.${settingsArea}.`,
+          "Prefer merge:true. Objects deep-merge; arrays replace wholesale. Full data without merge replaces the whole area.",
         ],
       })),
     ],
@@ -661,7 +688,7 @@ function otherGenericBundles(): ProposalSchemaBundle[] {
         "Exactly one of customerId or appointmentId.",
         'Before offering a template: platform_searchTemplates({ type:["email"], query }). If none match the purpose, skip template ask and go custom.',
         "If templates exist and user did not pick one: askUser template vs custom; for template use input kind emailTemplate then platform_getTemplate (subject+value → subject+content).",
-        "Custom: avo_runAgent agentId platform:email with persist:false and a design brief; copy data.subject and data.content into the propose payload. Do not hand-author minimal Text-only documents.",
+        "Custom: avo_listAgents, pick the email design agent, avo_runAgent with persist:false per that agent's inputSchema; copy data.subject and data.content into the propose payload. Do not hand-author minimal Text-only documents.",
       ],
     },
     {
@@ -694,6 +721,33 @@ function otherGenericBundles(): ProposalSchemaBundle[] {
       notes: [
         "Prefer installed app propose_* tools (inputSchema is the contract).",
         "Fallback: app or appId + action (= processRequest type) + action fields. Pass app/appId to this tool for AI tool schemas.",
+      ],
+    },
+    {
+      id: "generic.pageHeaderChange",
+      kind: "generic",
+      action: "pageHeaderChange",
+      proposeTool: "avo_proposePageHeaderChange",
+      schema: zodSchemaToJson(
+        pageHeaderChangeEnvelope,
+        "proposal.generic.pageHeaderChange",
+      ),
+      additionalSchemas: {
+        pageHeader: {
+          description: "Full page header body fields (pageHeaderSchema).",
+          schema: zodSchemaToJson(
+            pageHeaderSchema,
+            "proposal.generic.pageHeaderChange.body",
+          ),
+        },
+      },
+      notes: [
+        "Create or generative redesign: avo_listAgents → platform:header → avo_runAgent (pass id to update).",
+        "Use this propose tool for structured field patches and form fill on /dashboard/pages/headers.",
+        "On surface page-header: use context.summary.menu as the current menu; put the full updated menu in data.menu. Set headerId from context.entityId.",
+        "Off the form: platform_listPageChrome then platform_getPageHeader({ headerId }) before update. Never ask the user to paste menu JSON when those are available.",
+        "pageHeaderAction create|update. For update set headerId + prefer merge:true. Arrays (menu) replace wholesale - return the full menu with the edited item.",
+        "Create requires name + menu under data. Colors use themeColorPresets / HSL / transparent / currentColor.",
       ],
     },
   ];
@@ -744,7 +798,7 @@ export function getProposalSchemas(input: GetProposalSchemasInput = {}): {
       index: PROPOSAL_KIND_INDEX,
       agents: SPECIALIST_AGENTS_INDEX,
       usage:
-        "Call again with kind and action/entityTypes/settingsAreas (and optionally app/appId) before proposing. Use only returned schema fields - never invent aliases. For create/design specialists see agents (avo_listAgents / avo_runAgent).",
+        "Call again with kind and action/entityTypes/settingsAreas (and optionally app/appId) before proposing. Use only returned schema fields - never invent aliases. For create/design and generative-edit specialists see agents (avo_listAgents / avo_runAgent with optional id).",
       schemas: [],
       unknown: { actions: [], entityTypes: [], settingsAreas: [] },
       appsHint:
@@ -910,7 +964,7 @@ export function getProposalSchemas(input: GetProposalSchemasInput = {}): {
     index: PROPOSAL_KIND_INDEX,
     agents: SPECIALIST_AGENTS_INDEX,
     usage:
-      "Build propose payloads from these schemas only. Prefer matching proposeTool. For apps, prefer app propose_* tools / apps[] schemas. For create/design specialists use agents.tools (avo_listAgents / avo_runAgent), not propose_* schemas.",
+      "Build propose payloads from these schemas only. Prefer matching proposeTool. For apps, prefer app propose_* tools / apps[] schemas. For create/design and generative-edit specialists use agents.tools (avo_listAgents / avo_runAgent with optional id), not propose_* schemas.",
     schemas,
     unknown,
     appsHint:

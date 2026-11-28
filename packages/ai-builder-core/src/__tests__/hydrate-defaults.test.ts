@@ -30,6 +30,35 @@ describe("hydrate-defaults", () => {
     assert.equal(merged.props.children.length, 1);
   });
 
+  it("does not let empty slot children [] wipe non-empty defaults", () => {
+    const defaults = {
+      props: {
+        title: {
+          children: [{ id: "title", type: "InlineContainer", data: {} }],
+        },
+        content: { children: [{ id: "body", type: "Container", data: {} }] },
+      },
+    };
+
+    const merged = mergeBlockDataDefaults(defaults, {
+      props: {
+        title: { children: [] },
+        content: { children: [] },
+        show: "one-time",
+      },
+    }) as {
+      props: {
+        show?: string;
+        title: { children: unknown[] };
+        content: { children: unknown[] };
+      };
+    };
+
+    assert.equal(merged.props.show, "one-time");
+    assert.equal(merged.props.title.children.length, 1);
+    assert.equal(merged.props.content.children.length, 1);
+  });
+
   it("lifts misplaced props.style and coerces Text props.text", () => {
     const normalized = normalizeAiBlockData("Text", {
       props: {

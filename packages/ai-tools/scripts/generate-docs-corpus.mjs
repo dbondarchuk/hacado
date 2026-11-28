@@ -12,6 +12,7 @@ if (!fs.existsSync(docsRoot)) {
   console.warn(
     `[generate-docs-corpus] ${docsRoot} not found; writing empty corpus to ${outPath}`,
   );
+
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, "[]\n");
   process.exit(0);

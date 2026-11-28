@@ -208,6 +208,38 @@ export function deriveContextFromPathname(pathname: string): AvoContext {
     };
   }
 
+  if (pathname.includes("/dashboard/pages/headers")) {
+    const idMatch = pathname.match(/\/dashboard\/pages\/headers\/([^/]+)/);
+
+    if (idMatch && idMatch[1] !== "new") {
+      return {
+        route,
+        surface: "page-header",
+        entityType: "page-header",
+        entityId: idMatch[1],
+        mode: "edit",
+      };
+    }
+
+    if (pathname.includes("/new")) {
+      return {
+        route,
+        surface: "page-header",
+        entityType: "page-header",
+        entityId: null,
+        mode: "create",
+      };
+    }
+
+    return {
+      route,
+      surface: "page-header",
+      entityType: "page-header",
+      entityId: null,
+      mode: "list",
+    };
+  }
+
   return {
     route,
     surface: "dashboard",

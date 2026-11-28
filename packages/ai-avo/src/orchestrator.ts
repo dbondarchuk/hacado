@@ -8,7 +8,11 @@ import {
   type GenerateResult,
   type TokenUsage,
 } from "@hacado/ai-core";
-import { createAIToolsSession, resolveToolUi } from "@hacado/ai-tools";
+import {
+  collectToolRoutingPreferences,
+  createAIToolsSession,
+  resolveToolUi,
+} from "@hacado/ai-tools";
 import { getLoggerFactory } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import { forwardSpecialistAgentEvent } from "./agents";
@@ -211,9 +215,17 @@ export async function runAvoOrchestrator(
     stepPhase: "start",
   });
 
+  const connectedApps = await services.connectedAppsService.getApps();
+  const installed = {
+    appNames: [
+      ...new Set(connectedApps.map((app) => app.name).filter(Boolean)),
+    ],
+  };
+
   const quickGate = heuristicScopeGate({
     message: request.message,
     actionId: request.actionId ?? request.context.actionId,
+    installed,
   });
 
   const scope =
@@ -222,6 +234,7 @@ export async function runAvoOrchestrator(
       message: request.message,
       actionId: request.actionId ?? request.context.actionId,
       providerId: input.providerId,
+      installed,
     }));
 
   if (scope.usage) usage = mergeUsage(usage, scope.usage);
@@ -281,6 +294,8 @@ export async function runAvoOrchestrator(
     jobTools,
   });
 
+  const routingPreferences = collectToolRoutingPreferences(session.definitions);
+
   // Keep recent turns only. No LLM summarization yet; long chats are windowed.
   const MAX_AVO_HISTORY_MESSAGES = 24;
   const historySource = (request.history ?? []).slice(
@@ -298,7 +313,7 @@ export async function runAvoOrchestrator(
     {
       role: "user",
       content: [
-        buildAvoContextMessage(request.context, language),
+        buildAvoContextMessage(request.context, language, routingPreferences),
         "",
         `User message:\n${request.message.trim()}`,
       ].join("\n"),

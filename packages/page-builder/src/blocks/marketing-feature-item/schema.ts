@@ -8,11 +8,11 @@ import {
   migrateSlotValue,
 } from "@hacado/page-builder-base/slots";
 import * as z from "zod";
-import { GridContainerPropsDefaults } from "../grid-container/schema";
-import { HeadingPropsDefaults } from "../heading/schema";
-import { IconPropsDefaults } from "../icon/schema";
-import { InlineContainerPropsDefaults } from "../inline-container/schema";
-import { TextPropsDefaults } from "../text/schema";
+import { GridContainerPropsDefaults } from "../grid-container/defaults";
+import { HeadingPropsDefaults } from "../heading/defaults";
+import { IconPropsDefaults } from "../icon/defaults";
+import { InlineContainerPropsDefaults } from "../inline-container/defaults";
+import { TextPropsDefaults } from "../text/defaults";
 import { zStyles } from "./styles";
 
 const SLOT_KEYS = [

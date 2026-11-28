@@ -34,33 +34,309 @@ import {
   TEXT_MESSAGE_QUALITY_NUDGE,
   textMessageNeedsQualityFix,
 } from "@hacado/ai-builder-text-message";
+import { getAIProvider, resolveModelForTask } from "@hacado/ai-core";
 import { editorHistoryReducer } from "@hacado/builder/editor-reducer";
 import { EmailLayoutDefaultProps } from "@hacado/email-builder/blocks/defaults";
 import { getLoggerFactory } from "@hacado/logger";
 import { PageLayoutDefaultProps } from "@hacado/page-builder/blocks/defaults";
 import type { IAIAgentProvider } from "@hacado/types/apps";
+import { colors, themeColorPresets } from "@hacado/types/configuration/styling";
 import type { EventSource } from "@hacado/types/events";
 import type {
   PageFooterUpdateModel,
+  PageHeaderUpdateModel,
   PageUpdateModel,
+} from "@hacado/types/pages";
+import {
+  pageHeaderSchema,
+  zPageHeaderBackgroundColor,
 } from "@hacado/types/pages";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { TemplateUpdateModel } from "@hacado/types/templates";
 import type { SessionUser } from "@hacado/types/users";
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseJsonObject(text: string): unknown {
+  const trimmed = text.trim();
+  const fenced = /^```(?:json)?\s*([\s\S]*?)```$/m.exec(trimmed);
+  const raw = (fenced?.[1] ?? trimmed).trim();
+
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+
+    if (start < 0 || end <= start) {
+      throw new Error("invalid_json");
+    }
+
+    return JSON.parse(raw.slice(start, end + 1));
+  }
+}
+
+function themeColorPresetFor(
+  name: (typeof colors)[number],
+): (typeof themeColorPresets)[number] {
+  return `var(--value-${name}-color)`;
+}
+
+function normalizeHeaderColor(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (typeof value !== "string") return undefined;
+
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+
+  const direct = zPageHeaderBackgroundColor.safeParse(trimmed);
+  if (direct.success) return direct.data;
+
+  if ((colors as readonly string[]).includes(trimmed)) {
+    return themeColorPresetFor(trimmed as (typeof colors)[number]);
+  }
+
+  // Hex / named CSS colors are not valid in pageHeaderSchema — drop them.
+  return undefined;
+}
+
+function normalizeHeaderMenuItem(
+  item: unknown,
+): Record<string, unknown> | null {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+
+  const raw = item as Record<string, unknown>;
+  const typeRaw = asString(raw.type).toLowerCase();
+  const type =
+    typeRaw === "button" || typeRaw === "cta" || typeRaw === "primary"
+      ? "button"
+      : typeRaw === "spacer"
+        ? "spacer"
+        : typeRaw === "submenu"
+          ? "submenu"
+          : typeRaw === "icon"
+            ? "icon"
+            : "link";
+
+  if (type === "spacer") {
+    return { type: "spacer" };
+  }
+
+  const label =
+    typeof raw.label === "string" || Array.isArray(raw.label)
+      ? raw.label
+      : asString(raw.text) || asString(raw.title) || "Link";
+
+  if (type === "submenu") {
+    const childrenSource = Array.isArray(raw.children) ? raw.children : [];
+    const children = childrenSource
+      .map(normalizeHeaderMenuItem)
+      .filter((item): item is Record<string, unknown> => Boolean(item))
+      .map((item) =>
+        item.type === "spacer" || item.type === "submenu"
+          ? { type: "link", url: "/", label: "Link" }
+          : { ...item, type: item.type === "button" ? "link" : item.type },
+      );
+
+    if (!children.length) {
+      return {
+        type: "link",
+        url: asString(raw.url) || asString(raw.href) || "/",
+        label,
+      };
+    }
+
+    const next: Record<string, unknown> = {
+      type: "submenu",
+      label,
+      children,
+    };
+
+    if (typeof raw.twoColumns === "boolean") next.twoColumns = raw.twoColumns;
+    if (typeof raw.hideChevron === "boolean") {
+      next.hideChevron = raw.hideChevron;
+    }
+
+    if (raw.scrolled && typeof raw.scrolled === "object") {
+      next.scrolled = raw.scrolled;
+    }
+
+    if (raw.mobile && typeof raw.mobile === "object") {
+      next.mobile = raw.mobile;
+    }
+
+    return next;
+  }
+
+  const safeType = type === "button" ? "button" : "link";
+  const url =
+    asString(raw.url) || asString(raw.href) || asString(raw.to) || "/";
+
+  const next: Record<string, unknown> = { type: safeType, url, label };
+
+  if (safeType === "button") {
+    const variant = asString(raw.variant);
+    next.variant =
+      variant &&
+      [
+        "default",
+        "primary",
+        "secondary",
+        "destructive",
+        "outline",
+        "ghost",
+        "link",
+        "link-underline",
+        "link-dashed",
+      ].includes(variant)
+        ? variant
+        : "primary";
+  }
+
+  if (safeType === "link") {
+    const variant = asString(raw.variant);
+    if (
+      variant &&
+      ["none", "default", "underline", "standalone", "dashed"].includes(variant)
+    ) {
+      next.variant = variant;
+    }
+  }
+
+  if (typeof raw.showOnMobileHeader === "boolean") {
+    next.showOnMobileHeader = raw.showOnMobileHeader;
+  }
+
+  if (raw.scrolled && typeof raw.scrolled === "object") {
+    next.scrolled = raw.scrolled;
+  }
+
+  if (raw.mobile && typeof raw.mobile === "object") {
+    next.mobile = raw.mobile;
+  }
+
+  return next;
+}
+
+function normalizeHeaderPayload(value: unknown): Record<string, unknown> {
+  const root =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+
+  const menuSource = Array.isArray(root.menu) ? root.menu : [];
+  const menu = menuSource
+    .map(normalizeHeaderMenuItem)
+    .filter((item): item is Record<string, unknown> => Boolean(item));
+
+  const positionRaw = asString(root.position).toLowerCase();
+  const position = ["static", "sticky", "fixed"].includes(positionRaw)
+    ? positionRaw
+    : root.sticky === true
+      ? "sticky"
+      : "static";
+
+  const logoSizeRaw = asString(root.logoSize).toLowerCase();
+  const logoSize = ["small", "medium", "large", "x-large"].includes(logoSizeRaw)
+    ? logoSizeRaw
+    : undefined;
+
+  const normalized: Record<string, unknown> = {
+    name: asString(root.name) || "Main header",
+    menu:
+      menu.length > 0
+        ? menu
+        : [
+            { type: "link", url: "/", label: "Home" },
+            { type: "link", url: "/services", label: "Services" },
+            {
+              type: "button",
+              url: "/book",
+              label: "Book Now",
+              variant: "primary",
+            },
+          ],
+    position,
+    sticky: position === "sticky",
+  };
+
+  const backgroundColor = normalizeHeaderColor(root.backgroundColor);
+  if (backgroundColor !== undefined) {
+    normalized.backgroundColor = backgroundColor;
+  }
+
+  const textColor = normalizeHeaderColor(root.textColor);
+  if (textColor !== undefined) normalized.textColor = textColor;
+
+  if (typeof root.hideName === "boolean") normalized.hideName = root.hideName;
+  if (typeof root.showLogo === "boolean") normalized.showLogo = root.showLogo;
+  if (typeof root.backdropBlur === "boolean") {
+    normalized.backdropBlur = root.backdropBlur;
+  }
+
+  if (typeof root.shadow === "boolean" || root.shadow === null) {
+    normalized.shadow = root.shadow;
+  }
+
+  if (typeof root.fullWidth === "boolean") {
+    normalized.fullWidth = root.fullWidth;
+  }
+
+  if (logoSize) normalized.logoSize = logoSize;
+
+  // Only keep logo when it looks like an existing asset id (do not invent).
+  if (root.logo === null) {
+    normalized.logo = null;
+  }
+
+  return normalized;
+}
+
+function formatZodIssues(issues: { path: PropertyKey[]; message: string }[]) {
+  return issues
+    .slice(0, 8)
+    .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+    .join("; ");
+}
+
+function normalizePlatformAgentId(agentId: string): string {
+  const trimmed = agentId.trim();
+
+  if (isPlatformAgentId(trimmed)) return trimmed;
+
+  if (trimmed.startsWith("platform/")) {
+    const alt = `platform:${trimmed.slice("platform/".length)}`;
+    if (isPlatformAgentId(alt)) return alt;
+  }
+
+  const bare = `platform:${trimmed}`;
+  if (isPlatformAgentId(bare)) return bare;
+
+  return trimmed;
+}
 
 const loggerFactory = getLoggerFactory("AdminAPI/avo/specialist-agents");
 
 const PLATFORM_AGENTS: AvoAgentListItem[] = [
   {
     id: "platform:page",
-    label: "Create website page",
-    description:
-      "Design and save a full website page (landing, promo, service, etc.), then return an edit link.",
+    label: "Create or update website page",
+    description: [
+      "Design a full website page (landing, promo, service, etc.) and save it.",
+      "Omit id to create. Pass id (from platform_searchPages) to edit an existing page in place.",
+      "Returns an edit link after save.",
+    ].join(" "),
     source: "platform",
     inputSchema: {
       type: "object",
       properties: {
         brief: { type: "string" },
+        id: {
+          type: "string",
+          description: "Existing page id to update. Omit to create.",
+        },
         title: { type: "string" },
         slug: { type: "string" },
       },
@@ -69,13 +345,45 @@ const PLATFORM_AGENTS: AvoAgentListItem[] = [
   },
   {
     id: "platform:footer",
-    label: "Create page footer",
-    description: "Design and save a website footer, then return an edit link.",
+    label: "Create or update page footer",
+    description: [
+      "Design a website footer and save it.",
+      "Omit id to create. Pass id (from platform_listPageChrome) to edit an existing footer.",
+      "Returns an edit link after save.",
+    ].join(" "),
     source: "platform",
     inputSchema: {
       type: "object",
       properties: {
         brief: { type: "string" },
+        id: {
+          type: "string",
+          description: "Existing footer id to update. Omit to create.",
+        },
+        name: { type: "string" },
+      },
+      required: ["brief"],
+    },
+  },
+  {
+    id: "platform:header",
+    label: "Create or update page header",
+    description: [
+      "Create or update a website page header (nav menu, logo, position, colors).",
+      "Headers are form-based chrome, not block documents.",
+      "Omit id to create. Pass id (from platform_listPageChrome / platform_getPageHeader) to update.",
+      "On the header form, prefer avo_proposePageHeaderChange for form fill.",
+      "Returns an edit link after save.",
+    ].join(" "),
+    source: "platform",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brief: { type: "string" },
+        id: {
+          type: "string",
+          description: "Existing header id to update. Omit to create.",
+        },
         name: { type: "string" },
       },
       required: ["brief"],
@@ -83,10 +391,10 @@ const PLATFORM_AGENTS: AvoAgentListItem[] = [
   },
   {
     id: "platform:email",
-    label: "Create email template",
+    label: "Create or update email template",
     description: [
       "Design a full branded email (email-builder document with layout, typography, and design tokens).",
-      "Default: save as a template and return editHref.",
+      "Omit id to create a template (default persist:true). Pass id to update an existing email template.",
       "For one-off customer sends (custom path of avo_proposeSendCommunication): set persist:false;",
       "returns data.subject + data.content without saving, then put those into the propose payload.",
     ].join(" "),
@@ -95,6 +403,10 @@ const PLATFORM_AGENTS: AvoAgentListItem[] = [
       type: "object",
       properties: {
         brief: { type: "string" },
+        id: {
+          type: "string",
+          description: "Existing email template id to update. Omit to create.",
+        },
         name: { type: "string" },
         persist: {
           type: "boolean",
@@ -107,14 +419,22 @@ const PLATFORM_AGENTS: AvoAgentListItem[] = [
   },
   {
     id: "platform:text-message",
-    label: "Create text message template",
-    description:
-      "Write and save an SMS / text-message template (Mustache), then return an edit link.",
+    label: "Create or update text message template",
+    description: [
+      "Write and save an SMS / text-message template (Mustache).",
+      "Omit id to create. Pass id to update an existing text-message template.",
+      "Returns an edit link after save.",
+    ].join(" "),
     source: "platform",
     inputSchema: {
       type: "object",
       properties: {
         brief: { type: "string" },
+        id: {
+          type: "string",
+          description:
+            "Existing text-message template id to update. Omit to create.",
+        },
         name: { type: "string" },
       },
       required: ["brief"],
@@ -180,8 +500,239 @@ function materializeDocument(
   return current;
 }
 
-function asString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
+async function runPlatformHeaderAgent(input: {
+  brief: string;
+  hints: Record<string, unknown>;
+  services: IServicesContainer;
+  actor: EventSource;
+  signal?: AbortSignal;
+  onEvent?: (event: string, data: unknown) => void;
+}): Promise<AvoAgentRunResult> {
+  const logger = loggerFactory("runPlatformHeaderAgent");
+  const { brief, hints, services, actor, signal, onEvent } = input;
+  const hintedName = asString(hints.name);
+  const existingId = asString(hints.id);
+
+  onEvent?.(AVO_SSE_PROGRESS, {
+    phase: "agent",
+    stepPhase: "start",
+    label: existingId ? "Editing header…" : "Designing header…",
+  });
+
+  try {
+    let existingFields: Record<string, unknown> | null = null;
+
+    if (existingId) {
+      const existing = await services.pagesService.getPageHeader(existingId);
+
+      if (!existing) {
+        return {
+          status: "error",
+          message: `Page header not found: ${existingId}`,
+        };
+      }
+
+      existingFields = {
+        name: existing.name,
+        menu: existing.menu,
+        position: existing.position,
+        backgroundColor: existing.backgroundColor,
+        textColor: existing.textColor,
+        hideName: existing.hideName,
+        showLogo: existing.showLogo,
+        logo: existing.logo,
+        logoSize: existing.logoSize,
+        logoNameFontSize: existing.logoNameFontSize,
+        logoNameFontWeight: existing.logoNameFontWeight,
+        customLogoText: existing.customLogoText,
+        sticky: existing.sticky,
+        backdropBlur: existing.backdropBlur,
+        shadow: existing.shadow,
+        fullWidth: existing.fullWidth,
+        scrolled: existing.scrolled,
+        mobile: existing.mobile,
+      };
+    }
+
+    const brand = await services.configurationService.getConfiguration("brand");
+    const brandName =
+      typeof brand?.title === "string" ? brand.title.trim() : "";
+
+    const resolved = resolveModelForTask("copywriting");
+    const provider = getAIProvider(resolved.provider);
+
+    const system = [
+      existingId
+        ? "You update website page header configuration for a booking business CMS."
+        : "You create website page header configuration for a booking business CMS.",
+      "Return ONLY a JSON object (no markdown fences, no commentary).",
+      "Required fields: name (string 2-256), menu (array).",
+      'Menu item shape: { "type":"link"|"button"|"submenu", "url":"/path", "label":"Label" }.',
+      'For CTAs use type "button" with variant "primary". Submenus need children[].',
+      "Use site-relative urls like /, /services, /about, /contact, /book.",
+      "Optional: position static|sticky|fixed, showLogo, hideName, sticky,",
+      "backdropBlur, shadow, fullWidth, logoSize small|medium|large|x-large,",
+      "scrolled and mobile style objects, per-item scrolled/mobile overrides.",
+      "Colors MUST use themeColorPresets / HSL / transparent / currentColor:",
+      themeColorPresets.join(", "),
+      'Also allowed: HSL like "220 20% 96%", "transparent", "currentColor".',
+      `Short token names (${colors.join(", ")}) are accepted only as aliases and will be mapped to presets.`,
+      "Never use hex (#fff) or rgb().",
+      "Do not set logo unless you have a real asset id.",
+      existingId
+        ? "Preserve fields the brief does not ask to change. Return a complete header object."
+        : "Keep menus to 3-6 items.",
+      "Example:",
+      JSON.stringify({
+        name: "Main header",
+        position: "sticky",
+        backgroundColor: themeColorPresetFor("background"),
+        textColor: themeColorPresetFor("foreground"),
+        showLogo: true,
+        menu: [
+          { type: "link", url: "/", label: "Home" },
+          { type: "link", url: "/services", label: "Services" },
+          {
+            type: "button",
+            url: "/book",
+            label: "Book Now",
+            variant: "primary",
+          },
+        ],
+      }),
+      brandName ? `Business brand name: ${brandName}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const buildUserPrompt = (repair?: string) =>
+      [
+        `Brief: ${brief}`,
+        hintedName ? `Preferred header name: ${hintedName}` : "",
+        existingFields
+          ? `Current header JSON:\n${JSON.stringify(existingFields)}`
+          : "",
+        repair
+          ? `Previous JSON failed validation: ${repair}. Return corrected JSON only.`
+          : existingId
+            ? "Return the full updated header JSON object now."
+            : "Produce a complete header JSON object now.",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+    let headerData: PageHeaderUpdateModel | null = null;
+    let lastIssues = "";
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const result = await provider.generate({
+        task: "copywriting",
+        model: resolved.model,
+        temperature: resolved.temperature,
+        maxOutputTokens: resolved.maxOutputTokens ?? 2048,
+        abortSignal: signal,
+        messages: [
+          { role: "system", content: system },
+          {
+            role: "user",
+            content: buildUserPrompt(attempt === 0 ? undefined : lastIssues),
+          },
+        ],
+      });
+
+      const parsed = parseJsonObject(result.text || "");
+      const normalized = normalizeHeaderPayload(
+        existingFields
+          ? { ...existingFields, ...(parsed as Record<string, unknown>) }
+          : parsed,
+      );
+
+      const validated = pageHeaderSchema.safeParse(normalized);
+
+      if (validated.success) {
+        headerData = validated.data;
+        break;
+      }
+
+      lastIssues = formatZodIssues(validated.error.issues);
+      logger.warn(
+        { attempt, issues: validated.error.issues },
+        "Header agent produced invalid schema",
+      );
+    }
+
+    if (!headerData) {
+      return {
+        status: "error",
+        message: `Header agent did not produce a valid page header (${lastIssues || "schema mismatch"})`,
+      };
+    }
+
+    const header: PageHeaderUpdateModel = {
+      ...headerData,
+      name:
+        hintedName ||
+        headerData.name ||
+        (brandName ? `${brandName} header` : "Main header"),
+    };
+
+    onEvent?.(AVO_SSE_PROGRESS, {
+      phase: "agent",
+      stepPhase: "start",
+      label: "Saving…",
+    });
+
+    const unique = await services.pagesService.checkUniquePageHeaderName(
+      header.name,
+      existingId || undefined,
+    );
+
+    if (!unique) {
+      header.name = `${header.name}-${randomUUID().slice(0, 6)}`;
+    }
+
+    if (existingId) {
+      await services.pagesService.updatePageHeader(existingId, header, actor);
+
+      onEvent?.(AVO_SSE_PROGRESS, {
+        phase: "agent",
+        stepPhase: "done",
+        label: "Header updated",
+      });
+
+      return {
+        status: "completed",
+        id: existingId,
+        title: header.name,
+        editHref: `/dashboard/pages/headers/${existingId}`,
+        summary: `Updated page header “${header.name}”.`,
+      };
+    }
+
+    const created = await services.pagesService.createPageHeader(header, actor);
+
+    onEvent?.(AVO_SSE_PROGRESS, {
+      phase: "agent",
+      stepPhase: "done",
+      label: "Header created",
+    });
+
+    return {
+      status: "completed",
+      id: created._id,
+      title: created.name,
+      editHref: `/dashboard/pages/headers/${created._id}`,
+      summary: `Created page header “${created.name}”.`,
+    };
+  } catch (error) {
+    logger.error({ err: error }, "Failed to run header agent");
+
+    return {
+      status: "error",
+      message:
+        error instanceof Error ? error.message : "Failed to save page header",
+    };
+  }
 }
 
 async function runPlatformBuilderAgent(input: {
@@ -228,19 +779,19 @@ async function runPlatformBuilderAgent(input: {
             apps: connectedApps,
           });
 
-  const document =
+  const existingId = asString(hints.id);
+  const hintedTitle = asString(hints.title);
+  const hintedName = asString(hints.name);
+  const hintedSlug = asString(hints.slug);
+
+  let document =
     kind === "text-message"
       ? structuredClone(TEXT_MESSAGE_AI_SENTINEL_DOCUMENT)
       : kind === "email"
         ? emptyEmailDocument()
         : emptyPageDocument();
 
-  const documentRevision = computeDocumentRevision(document);
-  const hintedTitle = asString(hints.title);
-  const hintedName = asString(hints.name);
-  const hintedSlug = asString(hints.slug);
-
-  const initialSettings: BuilderDocumentSettings | undefined =
+  let initialSettings: BuilderDocumentSettings | undefined =
     kind === "page"
       ? {
           ...(hintedTitle ? { title: hintedTitle } : {}),
@@ -254,17 +805,112 @@ async function runPlatformBuilderAgent(input: {
           }
         : undefined;
 
+  if (existingId) {
+    if (kind === "page") {
+      const existing = await services.pagesService.getPage(existingId);
+
+      if (!existing) {
+        return { status: "error", message: `Page not found: ${existingId}` };
+      }
+
+      document =
+        existing.content && typeof existing.content === "object"
+          ? (structuredClone(existing.content) as typeof document)
+          : emptyPageDocument();
+
+      initialSettings = {
+        title: existing.title,
+        slug: existing.slug,
+        description: existing.description,
+        keywords: existing.keywords,
+        published: existing.published,
+        ...(existing.headerId ? { headerId: existing.headerId } : {}),
+        ...(existing.footerId ? { footerId: existing.footerId } : {}),
+        ...(typeof existing.fullWidth === "boolean"
+          ? { fullWidth: existing.fullWidth }
+          : {}),
+        ...(existing.language ? { language: existing.language } : {}),
+        ...(existing.tags ? { tags: existing.tags } : {}),
+        ...(hintedTitle ? { title: hintedTitle } : {}),
+        ...(hintedSlug ? { slug: hintedSlug } : {}),
+      };
+    } else if (kind === "footer") {
+      const existing = await services.pagesService.getPageFooter(existingId);
+
+      if (!existing) {
+        return { status: "error", message: `Footer not found: ${existingId}` };
+      }
+
+      document =
+        existing.content && typeof existing.content === "object"
+          ? (structuredClone(existing.content) as typeof document)
+          : emptyPageDocument();
+
+      initialSettings = {
+        name: hintedName || hintedTitle || existing.name,
+      };
+    } else {
+      const existing = await services.templatesService.getTemplate(existingId);
+
+      if (!existing) {
+        return {
+          status: "error",
+          message: `Template not found: ${existingId}`,
+        };
+      }
+
+      const expectedType = kind === "email" ? "email" : "text-message";
+
+      if (existing.type !== expectedType) {
+        return {
+          status: "error",
+          message: `Template ${existingId} is type ${existing.type}, expected ${expectedType}`,
+        };
+      }
+
+      if (existing.type === "email") {
+        document =
+          existing.value && typeof existing.value === "object"
+            ? (structuredClone(existing.value) as typeof document)
+            : emptyEmailDocument();
+
+        initialSettings = {
+          name: hintedName || hintedTitle || existing.name,
+          subject: existing.subject,
+        };
+      } else {
+        document = structuredClone(TEXT_MESSAGE_AI_SENTINEL_DOCUMENT);
+        initialSettings = {
+          name: hintedName || hintedTitle || existing.name,
+          value:
+            typeof existing.value === "string" ? existing.value : undefined,
+        };
+      }
+    }
+  }
+
+  const documentRevision = computeDocumentRevision(document);
+  const actionId = existingId ? "edit" : "create";
+
   onEvent?.(AVO_SSE_PROGRESS, {
     phase: "agent",
     stepPhase: "start",
     label:
       kind === "page"
-        ? "Designing page…"
+        ? existingId
+          ? "Editing page…"
+          : "Designing page…"
         : kind === "footer"
-          ? "Designing footer…"
+          ? existingId
+            ? "Editing footer…"
+            : "Designing footer…"
           : kind === "email"
-            ? "Designing email…"
-            : "Writing text template…",
+            ? existingId
+              ? "Editing email…"
+              : "Designing email…"
+            : existingId
+              ? "Editing text template…"
+              : "Writing text template…",
   });
 
   const systemPrompt =
@@ -282,6 +928,7 @@ async function runPlatformBuilderAgent(input: {
       builder: kind,
       document: document as never,
       documentRevision,
+      documentId: existingId || undefined,
       selection: {
         builder: kind,
         documentRevision,
@@ -290,7 +937,7 @@ async function runPlatformBuilderAgent(input: {
         selectedBlockTypes: [],
       },
       message: brief,
-      actionId: "create",
+      actionId,
       documentSettings: initialSettings,
     },
     {
@@ -394,6 +1041,22 @@ async function runPlatformBuilderAgent(input: {
         value,
       };
 
+      if (existingId) {
+        await services.templatesService.updateTemplate(
+          existingId,
+          template,
+          actor,
+        );
+
+        return {
+          status: "completed",
+          id: existingId,
+          title: name,
+          editHref: `/dashboard/templates/${existingId}`,
+          summary: response.settingsProposal?.summary || response.text,
+        };
+      }
+
       const created = await services.templatesService.createTemplate(
         template,
         actor,
@@ -449,6 +1112,27 @@ async function runPlatformBuilderAgent(input: {
         value: content,
       };
 
+      if (existingId) {
+        await services.templatesService.updateTemplate(
+          existingId,
+          template,
+          actor,
+        );
+
+        return {
+          status: "completed",
+          id: existingId,
+          title: name,
+          editHref: `/dashboard/templates/${existingId}`,
+          summary,
+          data: {
+            subject,
+            content,
+            persist: true,
+          },
+        };
+      }
+
       const created = await services.templatesService.createTemplate(
         template,
         actor,
@@ -477,6 +1161,19 @@ async function runPlatformBuilderAgent(input: {
         : document;
 
       const footer: PageFooterUpdateModel = { name, content };
+
+      if (existingId) {
+        await services.pagesService.updatePageFooter(existingId, footer, actor);
+
+        return {
+          status: "completed",
+          id: existingId,
+          title: name,
+          editHref: `/dashboard/pages/footers/${existingId}`,
+          summary: response.proposal?.summary || response.text,
+        };
+      }
+
       const created = await services.pagesService.createPageFooter(
         footer,
         actor,
@@ -529,10 +1226,26 @@ async function runPlatformBuilderAgent(input: {
       ...(settings.doNotCombine ? { doNotCombine: settings.doNotCombine } : {}),
     };
 
-    const unique = await services.pagesService.checkUniqueSlug(page.slug);
+    const unique = await services.pagesService.checkUniqueSlug(
+      page.slug,
+      existingId || undefined,
+    );
 
     if (!unique) {
       page.slug = `${page.slug}-${randomUUID().slice(0, 6)}`;
+    }
+
+    if (existingId) {
+      await services.pagesService.updatePage(existingId, page, actor);
+
+      return {
+        status: "completed",
+        id: existingId,
+        title: page.title,
+        editHref: `/dashboard/pages/${existingId}`,
+        summary: response.proposal?.summary || response.text,
+        data: { slug: page.slug },
+      };
     }
 
     const created = await services.pagesService.createPage(page, actor);
@@ -666,21 +1379,39 @@ export function createAvoAgentToolDeps(input: {
     },
 
     async runAgent(runInput: AvoAgentRunInput): Promise<AvoAgentRunResult> {
+      const extra = { ...(runInput.input ?? {}) };
       const brief =
-        runInput.brief?.trim() || asString(runInput.input?.brief) || "";
+        runInput.brief?.trim() ||
+        asString(extra.brief) ||
+        asString(extra.description) ||
+        asString(extra.prompt) ||
+        asString(extra.request) ||
+        "";
 
       const language = runInput.language ?? "en";
-      const extra = { ...(runInput.input ?? {}) };
+      const agentId = normalizePlatformAgentId(runInput.agentId);
 
-      if (isPlatformAgentId(runInput.agentId)) {
+      if (isPlatformAgentId(agentId)) {
         if (!brief) {
           return {
             status: "error",
-            message: "brief is required for platform create agents",
+            message:
+              "brief is required for platform create agents. Pass brief at the top level of avo_runAgent.",
           };
         }
 
-        const kind = runInput.agentId.replace(/^platform:/, "") as
+        if (agentId === "platform:header") {
+          return runPlatformHeaderAgent({
+            brief,
+            hints: extra,
+            services,
+            actor,
+            signal: runInput.signal,
+            onEvent: runInput.onEvent,
+          });
+        }
+
+        const kind = agentId.replace(/^platform:/, "") as
           | "page"
           | "footer"
           | "email"
@@ -701,7 +1432,7 @@ export function createAvoAgentToolDeps(input: {
 
       return runAppAgent({
         services,
-        agentId: runInput.agentId,
+        agentId,
         brief: brief || undefined,
         extra,
         signal: runInput.signal,

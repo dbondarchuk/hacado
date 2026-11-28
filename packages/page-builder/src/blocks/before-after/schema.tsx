@@ -3,8 +3,8 @@ import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import { COLORS } from "@hacado/page-builder-base/style";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { ImagePropsDefaults } from "../image/schema";
-import { InlineContainerPropsDefaults } from "../inline-container/schema";
+import { ImagePropsDefaults } from "../image/defaults";
+import { InlineContainerPropsDefaults } from "../inline-container/defaults";
 import { zStyles } from "./styles";
 
 export const BeforeAfterPropsSchema = z.object({

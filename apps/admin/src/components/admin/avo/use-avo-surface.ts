@@ -26,9 +26,22 @@ export function useAvoSurface(
         };
       },
       fillForm: (proposal) => adapterRef.current.fillForm?.(proposal),
-      getAttachable: () => adapterRef.current.getAttachable?.() ?? null,
-      focusAttachment: (attachment) =>
-        adapterRef.current.focusAttachment?.(attachment),
+      // Only expose attach APIs when the host surface supports them (builders).
+      // Form surfaces use context.summary instead - do not fake getAttachable.
+      ...(typeof adapter.getAttachable === "function"
+        ? {
+            getAttachable: () => adapterRef.current.getAttachable?.() ?? null,
+          }
+        : {}),
+      ...(typeof adapter.focusAttachment === "function"
+        ? {
+            focusAttachment: (
+              attachment: Parameters<
+                NonNullable<AvoSurfaceAdapter["focusAttachment"]>
+              >[0],
+            ) => adapterRef.current.focusAttachment?.(attachment),
+          }
+        : {}),
       // Always wrap when the adapter declares runTurn so late runtime
       // registration (e.g. builder store) is visible via adapterRef.
       ...(adapter.runTurn

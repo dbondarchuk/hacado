@@ -2,8 +2,8 @@ import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import { COLORS } from "@hacado/page-builder-base/style";
 import * as z from "zod";
-import { ButtonPropsDefaults } from "../button";
-import { InlineContainerPropsDefaults } from "../inline-container/schema";
+import { ButtonPropsDefaults } from "../button/defaults";
+import { InlineContainerPropsDefaults } from "../inline-container/defaults";
 import { zStyles } from "./styles";
 
 export const PageHeroPropsSchema = z.object({

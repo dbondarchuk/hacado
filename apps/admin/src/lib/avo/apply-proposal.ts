@@ -18,9 +18,13 @@ import {
   sendCommunicationRequestSchema,
 } from "@hacado/types/communication";
 import type { ConfigurationKey } from "@hacado/types/configuration";
-import { configurationSchemaMap } from "@hacado/types/configuration";
+import {
+  configurationSchemaMap,
+  getConfigurationSettingsHref,
+} from "@hacado/types/configuration";
 import { customerSchema } from "@hacado/types/customers";
 import type { EventSource } from "@hacado/types/events";
+import { pageHeaderSchema } from "@hacado/types/pages";
 import type { IServicesContainer } from "@hacado/types/services";
 import type {
   MemberInactiveReason,
@@ -984,6 +988,108 @@ function mergeSettingsData(
   return result;
 }
 
+async function applyPageHeaderChange(
+  services: IServicesContainer,
+  actor: EventSource,
+  payload: Record<string, unknown>,
+): Promise<AvoApplyResult> {
+  const pageHeaderAction =
+    asString(payload.pageHeaderAction) || asString(payload.headerAction);
+
+  const headerId = asString(payload.headerId);
+  let data = asRecord(payload.data);
+
+  if (!data) {
+    return errorResult("data is required");
+  }
+
+  if (
+    pageHeaderAction === "update" ||
+    (headerId && pageHeaderAction !== "create")
+  ) {
+    if (!headerId) {
+      return errorResult("headerId is required for update");
+    }
+
+    const existing = await services.pagesService.getPageHeader(headerId);
+
+    if (!existing) {
+      return errorResult("Page header not found");
+    }
+
+    const existingFields: Record<string, unknown> = {
+      name: existing.name,
+      menu: existing.menu,
+      position: existing.position,
+      backgroundColor: existing.backgroundColor,
+      textColor: existing.textColor,
+      hideName: existing.hideName,
+      showLogo: existing.showLogo,
+      logo: existing.logo,
+      logoSize: existing.logoSize,
+      logoNameFontSize: existing.logoNameFontSize,
+      logoNameFontWeight: existing.logoNameFontWeight,
+      customLogoText: existing.customLogoText,
+      sticky: existing.sticky,
+      backdropBlur: existing.backdropBlur,
+      shadow: existing.shadow,
+      fullWidth: existing.fullWidth,
+      scrolled: existing.scrolled,
+      mobile: existing.mobile,
+    };
+
+    if (payload.merge === true) {
+      data = mergeSettingsData(existingFields, data);
+    }
+
+    const parsed = pageHeaderSchema.safeParse(data);
+
+    if (!parsed.success) {
+      return errorResult("Invalid page header payload");
+    }
+
+    const unique = await services.pagesService.checkUniquePageHeaderName(
+      parsed.data.name,
+      headerId,
+    );
+
+    if (!unique) {
+      return errorResult("Page header name must be unique");
+    }
+
+    await services.pagesService.updatePageHeader(headerId, parsed.data, actor);
+
+    return {
+      status: "applied",
+      editHref: `/dashboard/pages/headers/${headerId}`,
+    };
+  }
+
+  const parsed = pageHeaderSchema.safeParse(data);
+
+  if (!parsed.success) {
+    return errorResult("Invalid page header payload");
+  }
+
+  const unique = await services.pagesService.checkUniquePageHeaderName(
+    parsed.data.name,
+  );
+
+  if (!unique) {
+    return errorResult("Page header name must be unique");
+  }
+
+  const created = await services.pagesService.createPageHeader(
+    parsed.data,
+    actor,
+  );
+
+  return {
+    status: "applied",
+    editHref: `/dashboard/pages/headers/${created._id}`,
+  };
+}
+
 async function applySettingsChange(
   services: IServicesContainer,
   actor: EventSource,
@@ -1022,12 +1128,9 @@ async function applySettingsChange(
     actor,
   );
 
-  const settingsPath =
-    settingsArea === "textMessaging" ? "text-messaging" : settingsArea;
-
   return {
     status: "applied",
-    editHref: `/dashboard/settings/${settingsPath}`,
+    editHref: getConfigurationSettingsHref(settingsArea),
   };
 }
 
@@ -1239,6 +1342,10 @@ export async function applyGenericProposal(
     }
 
     return applyTeamChange(services, user, actor, apiRequest, payload);
+  }
+
+  if (action === "pageHeaderChange") {
+    return applyPageHeaderChange(services, actor, payload);
   }
 
   if (payload.app || payload.appId) {

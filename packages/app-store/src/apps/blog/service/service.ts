@@ -1139,13 +1139,21 @@ export class BlogConnectedApp
     return [
       {
         id: "create-post",
-        label: "Create blog post",
-        description:
-          "Draft and save a full blog post (title, slug, tags, body), then return an edit link.",
+        label: "Create or update blog post",
+        description: [
+          "Draft and save a full blog post (title, slug, tags, body).",
+          "Omit id to create. Pass id (from blog search/get tools) to rewrite an existing post.",
+          "For small field patches prefer propose_update_blog_post.",
+          "Returns an edit link after save.",
+        ].join(" "),
         inputSchema: {
           type: "object",
           properties: {
             brief: { type: "string" },
+            id: {
+              type: "string",
+              description: "Existing blog post id to update. Omit to create.",
+            },
             title: { type: "string" },
             slug: { type: "string" },
           },
@@ -1171,8 +1179,8 @@ export class BlogConnectedApp
       return { status: "error", message: "brief is required" };
     }
 
+    const existingId = typeof input.id === "string" ? input.id.trim() : "";
     const titleHint = typeof input.title === "string" ? input.title.trim() : "";
-
     const slugHint = typeof input.slug === "string" ? input.slug.trim() : "";
 
     const signal = ctx?.signal ?? new AbortController().signal;
@@ -1182,18 +1190,49 @@ export class BlogConnectedApp
         /* no-op */
       });
 
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
     try {
+      const { plateValueToPlainText } = await import("../ai/corpus");
+
+      const existing = existingId
+        ? await repositoryService.getBlogPost(existingId)
+        : null;
+
+      if (existingId && !existing) {
+        return {
+          status: "error",
+          message: `Blog post not found: ${existingId}`,
+        };
+      }
+
+      const draft = existing
+        ? {
+            title: titleHint || existing.title,
+            slug: slugHint || existing.slug,
+            tags: existing.tags,
+            contentText: plateValueToPlainText(existing.content),
+            publicationDate: existing.publicationDate,
+            isPublished: existing.isPublished,
+            featuredImage: existing.featuredImage,
+          }
+        : {
+            ...(titleHint ? { title: titleHint } : {}),
+            ...(slugHint ? { slug: slugHint } : {}),
+            isPublished: true,
+            publicationDate: new Date(),
+          };
+
       const generate = await runBlogAiGenerate({
         appData,
         services: this.props.services,
-        actionId: "generate_post",
+        actionId: existing ? "custom_instruction" : "generate_post",
         instruction: brief,
-        draft: {
-          ...(titleHint ? { title: titleHint } : {}),
-          ...(slugHint ? { slug: slugHint } : {}),
-          isPublished: true,
-          publicationDate: new Date(),
-        },
+        draft,
+        postId: existing?._id,
         signal,
         emit,
       });
@@ -1211,9 +1250,12 @@ export class BlogConnectedApp
         "@hacado/rte/plate-value"
       );
 
-      const title = proposal.title?.trim() || titleHint || "Untitled post";
+      const title =
+        proposal.title?.trim() || draft.title || titleHint || "Untitled post";
+
       const slug =
         proposal.slug?.trim() ||
+        draft.slug ||
         slugHint ||
         title
           .toLowerCase()
@@ -1223,30 +1265,61 @@ export class BlogConnectedApp
         `post-${Date.now()}`;
 
       const memberId = ctx?.memberId?.trim() || "";
-      const repositoryService = this.getRepositoryService(
-        appData._id,
-        appData.organizationId,
+
+      const unique = await repositoryService.checkBlogPostSlugUnique(
+        slug,
+        existing?._id,
       );
 
-      const unique = await repositoryService.checkBlogPostSlugUnique(slug);
       const finalSlug = unique ? slug : `${slug}-${Date.now().toString(36)}`;
+
       const content = proposal.contentMarkdown
         ? normalizePlateBodyValue(proposal.contentMarkdown)
-        : [];
+        : (existing?.content ?? []);
 
-      const created = await repositoryService.createBlogPost({
+      const postPayload = {
         title,
         slug: finalSlug,
         content,
-        isPublished: proposal.isPublished ?? true,
+        isPublished: proposal.isPublished ?? draft.isPublished ?? true,
         publicationDate: proposal.publicationDate
           ? new Date(proposal.publicationDate)
-          : new Date(),
-        tags: proposal.tags,
-        author: memberId
-          ? { type: "member", memberId }
-          : { type: "custom", name: "Author" },
-      });
+          : draft.publicationDate instanceof Date
+            ? draft.publicationDate
+            : new Date(),
+        tags: proposal.tags ?? draft.tags,
+        featuredImage: draft.featuredImage,
+        author: existing?.author
+          ? existing.author
+          : memberId
+            ? { type: "member" as const, memberId }
+            : { type: "custom" as const, name: "Author" },
+      };
+
+      if (existing) {
+        const updated = await repositoryService.updateBlogPost(
+          existing._id,
+          postPayload,
+        );
+
+        if (!updated) {
+          return {
+            status: "error",
+            message: `Failed to update blog post: ${existing._id}`,
+          };
+        }
+
+        return {
+          status: "completed",
+          id: updated._id,
+          title: updated.title,
+          editHref: `/dashboard/blog/edit?id=${updated._id}`,
+          summary: proposal.summary,
+          data: { slug: updated.slug },
+        };
+      }
+
+      const created = await repositoryService.createBlogPost(postPayload);
 
       return {
         status: "completed",
@@ -1260,7 +1333,7 @@ export class BlogConnectedApp
       return {
         status: "error",
         message:
-          error instanceof Error ? error.message : "Failed to create blog post",
+          error instanceof Error ? error.message : "Failed to save blog post",
       };
     }
   }

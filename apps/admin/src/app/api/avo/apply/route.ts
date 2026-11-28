@@ -31,6 +31,7 @@ const EDITOR_FORM_FILL_SURFACES = new Set([
   "email-builder",
   "text-message-builder",
   "gift-card-design",
+  "page-header",
 ]);
 
 function matchesFormFillSurface(

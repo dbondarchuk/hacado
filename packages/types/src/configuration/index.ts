@@ -66,3 +66,25 @@ export const configurationSchemaMap: Record<
   schedule: scheduleConfigurationSchema,
   textMessaging: textMessagingConfigurationSchema,
 };
+
+/**
+ * Admin dashboard href for a configuration area.
+ * Config keys do not always match URL segments (e.g. booking → appointments).
+ */
+export const configurationSettingsHrefMap: Record<ConfigurationKey, string> = {
+  general: "/dashboard/settings/brand?activeTab=general",
+  brand: "/dashboard/settings/brand",
+  social: "/dashboard/settings/brand?activeTab=social",
+  booking: "/dashboard/settings/appointments",
+  customerAuth: "/dashboard/settings/customer-access",
+  defaultApps: "/dashboard/settings/appointments",
+  styling: "/dashboard/settings/brand#settings-styling",
+  schedule: "/dashboard/settings/schedule",
+  textMessaging: "/dashboard/settings/text-messaging",
+};
+
+export function getConfigurationSettingsHref(
+  settingsArea: ConfigurationKey,
+): string {
+  return configurationSettingsHrefMap[settingsArea];
+}

@@ -1,9 +1,10 @@
 "use client";
 
+import { useI18n } from "@hacado/i18n/client";
 import type { AskUserInput } from "@hacado/types/ai";
 import type { AskUserInputChange } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
-import { useTimeZone } from "@hacado/ui/context";
+import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import { DateTimeInput } from "@hacado/ui/time-picker";
 import { DateTime } from "luxon";
 import { AddonSelector } from "./addon-selector";
@@ -55,6 +56,36 @@ function AskUserDateTimeField(props: {
           props.kind === "date"
             ? zoned.toISODate() || ""
             : zoned.toISO({ suppressMilliseconds: true }) || "",
+        );
+      }}
+    />
+  );
+}
+
+function AskUserPromoCodeField(props: {
+  value: string;
+  onChange: AskUserInputChange;
+  disabled?: boolean;
+}) {
+  const t = useI18n("ui");
+  const currencyFormat = useCurrencyFormat();
+
+  return (
+    <PromoCodeSelector
+      value={props.value || undefined}
+      disabled={props.disabled}
+      onItemSelect={(next) => props.onChange(next)}
+      onValueChange={(promoCode) => {
+        if (!promoCode) return;
+
+        const amount =
+          promoCode.type === "percentage"
+            ? `${promoCode.value}%`
+            : currencyFormat(promoCode.value);
+
+        props.onChange(
+          promoCode.code,
+          `${promoCode.name} (${t("promoCodeSelector.amountOff", { amount })})`,
         );
       }}
     />
@@ -174,20 +205,10 @@ export function renderAdminAskUserInput(
       );
     case "promoCode":
       return (
-        <PromoCodeSelector
-          value={value || undefined}
+        <AskUserPromoCodeField
+          value={value}
+          onChange={onChange}
           disabled={disabled}
-          onItemSelect={(next) => onChange(next)}
-          onValueChange={(promoCode) => {
-            if (!promoCode) return;
-
-            const amount =
-              promoCode.type === "percentage"
-                ? `${promoCode.value}% off`
-                : `$${promoCode.value} off`;
-
-            onChange(promoCode.code, `${promoCode.name} (${amount})`);
-          }}
         />
       );
     case "options":
