@@ -38,7 +38,7 @@ block:
     loadError: Impossible de charger le formulaire
   ai:
     improveFormCopy: Améliorer la copie du formulaire
-    askAi: Demandez à l'IA
+    askAi: Demander à Avo
 forms:
   table:
     filters:

@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { customersApi } from "@hacado/api-sdk/admin/customers";
 import { useI18n } from "@hacado/i18n/client";
 import {
@@ -387,16 +392,59 @@ export const CustomerForm: React.FC<{
     },
   });
 
-  const [knownNames, knownEmails, knownPhones, name, email, phone, avatar] =
-    form.watch([
-      "knownNames",
-      "knownEmails",
-      "knownPhones",
-      "name",
-      "email",
-      "phone",
-      "avatar",
-    ]);
+  const [
+    knownNames,
+    knownEmails,
+    knownPhones,
+    name,
+    email,
+    phone,
+    avatar,
+    note,
+  ] = form.watch([
+    "knownNames",
+    "knownEmails",
+    "knownPhones",
+    "name",
+    "email",
+    "phone",
+    "avatar",
+    "note",
+  ]);
+
+  const customerId = initialData?._id;
+
+  useAvoFormSurface(
+    {
+      surface: "customer",
+      entityType: "customer",
+      entityId: customerId ?? null,
+      mode: customerId ? "edit" : "create",
+      getSummary: () => ({
+        name: name || undefined,
+        email: email || undefined,
+        phone: phone || undefined,
+        note: note || undefined,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "customer") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          payload as Record<string, unknown>,
+          ["name", "email", "phone", "note"],
+        );
+      },
+    },
+    [customerId, name, email, phone, note],
+  );
 
   const onSubmit = async (data: FormValues) => {
     try {

@@ -10,14 +10,12 @@ import type {
   CommunicationTextMessageBuilderAIProps,
 } from "@hacado/ui-admin-kit/communications";
 import { TextMessageBuilder } from "@hacado/ui-admin-kit/templates";
-import { Sparkles } from "lucide-react";
 import { useEffect, useMemo } from "react";
-import { BuilderAIAssistantPanel } from "./assistant-panel";
+import { BuilderAvoSurface } from "./avo-surface";
 import { useBuilderAIHostLifecycle } from "./host-lifecycle";
 import { useBuilderAIStore } from "./store";
 import { TextMessageAIChrome } from "./text-message-ai";
 import { useBuilderAIToolbarButtons } from "./toolbar";
-import { BUILDER_AI_TAB } from "./types";
 
 function createEmptyEmailDocument() {
   return {
@@ -67,20 +65,13 @@ function SendCommunicationEmailBuilder(
     documentSettings,
   });
 
-  const extraTabs = useMemo(
-    () => [
-      {
-        value: BUILDER_AI_TAB,
-        label: "AI",
-        icon: <Sparkles size={16} />,
-        content: <BuilderAIAssistantPanel />,
-      },
-    ],
-    [],
-  );
-
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <BuilderAvoSurface
+        builder="email"
+        documentId={props.contentKey}
+        documentSettings={documentSettings}
+      />
       <EmailBuilder
         key={props.contentKey ?? "email-composer"}
         args={props.args}
@@ -88,7 +79,6 @@ function SendCommunicationEmailBuilder(
         onChange={props.onChange}
         onIsValidChange={props.onIsValidChange}
         toolbarButtons={toolbarButtons}
-        extraTabs={extraTabs}
       />
     </div>
   );
@@ -122,6 +112,11 @@ function SendCommunicationTextMessageBuilder(
 
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <BuilderAvoSurface
+        builder="text-message"
+        documentId={props.contentKey}
+        documentSettings={documentSettings}
+      />
       <TextMessageAIChrome
         args={args}
         documentId={props.contentKey}

@@ -8,7 +8,7 @@ import type { AITask, BuilderKind } from "../types";
  */
 export function buildSharedAiProtocolPrompt(language = "en"): string {
   return [
-    "You are Hacado AI.",
+    "You are Avo.",
     "",
     contentLanguageInstruction(language),
     "",

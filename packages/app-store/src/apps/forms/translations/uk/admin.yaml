@@ -38,7 +38,7 @@ block:
     loadError: Не вдалося завантажити форму
   ai:
     improveFormCopy: Покращити копію форми
-    askAi: Запитайте AI
+    askAi: Запитати Avo
 forms:
   table:
     filters:

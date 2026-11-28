@@ -1,3 +1,4 @@
+export * from "./ai-agent-provider";
 export * from "./ai-tools-provider";
 export * from "./app";
 export * from "./app-scope-usage";

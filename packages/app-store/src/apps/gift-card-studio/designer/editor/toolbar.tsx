@@ -17,11 +17,11 @@ import {
   PanelLeft,
   PanelRight,
   Redo,
-  Sparkles,
   Undo,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { GiftCardAvoLauncher } from "../../ai/avo-launcher";
 import {
   GiftCardStudioAdminKeys,
   GiftCardStudioAdminNamespace,
@@ -33,19 +33,21 @@ import { CanvasSetupDialog } from "./canvas-setup-dialog";
 export interface CanvasToolbarProps {
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
-  aiPanelOpen: boolean;
   onToggleLeft: () => void;
   onToggleRight: () => void;
-  onToggleAi: () => void;
+  appId: string;
+  designId?: string;
+  disabled?: boolean;
 }
 
 export function Toolbar({
   leftPanelOpen,
   rightPanelOpen,
-  aiPanelOpen,
   onToggleLeft,
   onToggleRight,
-  onToggleAi,
+  appId,
+  designId,
+  disabled,
 }: CanvasToolbarProps) {
   const {
     zoom,
@@ -362,29 +364,11 @@ export function Toolbar({
           </TooltipResponsiveContent>
         </TooltipResponsive>
 
-        <TooltipResponsive>
-          <TooltipResponsiveTrigger>
-            <Button
-              variant={aiPanelOpen ? "secondary" : "ghost"}
-              size="icon"
-              className="shrink-0 size-8 sm:size-9"
-              aria-expanded={aiPanelOpen}
-              aria-label={
-                aiPanelOpen
-                  ? t("designer.toolbar.closeAiPanel")
-                  : t("designer.toolbar.openAiPanel")
-              }
-              onClick={onToggleAi}
-            >
-              <Sparkles className="size-4" />
-            </Button>
-          </TooltipResponsiveTrigger>
-          <TooltipResponsiveContent>
-            {aiPanelOpen
-              ? t("designer.toolbar.closeAiPanel")
-              : t("designer.toolbar.openAiPanel")}
-          </TooltipResponsiveContent>
-        </TooltipResponsive>
+        <GiftCardAvoLauncher
+          appId={appId}
+          designId={designId}
+          disabled={disabled}
+        />
 
         {/* <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
 

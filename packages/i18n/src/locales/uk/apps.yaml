@@ -87,6 +87,7 @@ scopes:
   mail-send: Email
   text-message-send: Текстове повідомлення
   text-message-respond: Відповідач текстових повідомлень
+  customer-appointment-text-message: Текстове повідомлення про запис клієнта
   event-subscriber: Підписка на події
   scheduled: Заплановані
   schedule: Постачальник розкладу
@@ -112,6 +113,7 @@ scopes:
   public-page-provider: Постачальник публічних сторінок
   command-search-provider: Постачальник пошуку команд
   ai-tools-provider: Постачальник інструментів ШІ
+  ai-agent-provider: Постачальник агентів ШІ
 target:
   company: Компанія
   member: Учасник

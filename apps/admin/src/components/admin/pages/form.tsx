@@ -40,14 +40,13 @@ import { ToolbarButton } from "@hacado/ui/toolbar";
 import { formatArguments } from "@hacado/utils/format-arguments";
 import { generateSlugPreview } from "@hacado/utils/page";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ExternalLink, Settings as SettingsIcon, Sparkles } from "lucide-react";
+import { ExternalLink, Settings as SettingsIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useMemo } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import * as z from "zod";
 import {
-  BUILDER_AI_TAB,
-  BuilderAIAssistantPanel,
+  BuilderAvoSurface,
   useBuilderAIHostLifecycle,
   useBuilderAIStore,
   useBuilderAIToolbarButtons,
@@ -452,12 +451,6 @@ export const PageForm: React.FC<{
         icon: <SettingsIcon size={16} />,
         content: <PageSettingsPanel form={form} loading={loading} />,
       },
-      {
-        value: BUILDER_AI_TAB,
-        label: "AI",
-        icon: <Sparkles size={16} />,
-        content: <BuilderAIAssistantPanel />,
-      },
     ];
   }, [form, loading, t, hasSettingsErrors]);
 
@@ -496,6 +489,11 @@ export const PageForm: React.FC<{
 
   return (
     <Form {...form}>
+      <BuilderAvoSurface
+        builder="page"
+        documentId={documentId}
+        documentSettings={documentSettings}
+      />
       <NavigationGuardDialog isDirty={isFormDirty} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="shrink-0">

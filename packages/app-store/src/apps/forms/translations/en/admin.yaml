@@ -29,7 +29,7 @@ block:
   displayName: Form
   ai:
     improveFormCopy: Improve form copy
-    askAi: Ask AI
+    askAi: Ask Avo
   formsAppId:
     label: Forms app
     helperText: Select the Forms app that provides the form.

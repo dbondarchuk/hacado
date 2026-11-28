@@ -108,21 +108,28 @@ designer:
     openPropertiesPanel: Властивості та шари
     closeElementsPanel: Закрити панель елементів
     closePropertiesPanel: Закрити панель властивостей
-    openAiPanel: Відкрити панель AI
-    closeAiPanel: Закрити панель AI
+    openAiPanel: Запитати Avo
+    closeAiPanel: Закрити Avo
   layout:
     elementsSheetTitle: Елементи
     propertiesSheetTitle: Властивості та шари
-    aiSheetTitle: AI-помічник дизайну
+    aiSheetTitle: Avo
   ai:
-    title: Hacado AI
-    panelHint: Опишіть подарункову картку. AI збудує макет на полотні - далі редагуйте або скасуйте зміни.
-    placeholder: Напишіть Hacado AI…
+    title: Avo
+    panelHint: Опишіть подарункову картку. Avo збудує макет на полотні - далі редагуйте або скасуйте зміни.
+    placeholder: Повідомлення Avo…
     emptyInstruction: Введіть інструкцію або оберіть швидку дію.
     errorGeneric: Щось пішло не так під час генерації. Спробуйте ще раз.
     summaryFallback: Я оновив дизайн подарункової картки для вас.
     applied: Застосовано до полотна
     retry: Повторити
+    tools:
+      loadingDesigns: Завантаження дизайнів…
+      loadingDesign: Завантаження дизайну…
+      proposingCreateDesign: Готую новий дизайн…
+      proposingUpdateDesign: Готую оновлення дизайну…
+      proposingRecordSale: Готую продаж подарункової картки…
+      designNotInstalled: Gift Card Studio не встановлено
     progress:
       understanding: Розумію ваш запит…
       drafting: Складаю дизайн…

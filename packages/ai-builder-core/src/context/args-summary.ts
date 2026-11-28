@@ -52,7 +52,7 @@ const DATE_TIME_LEAF_KEYS = [
   "month.short",
 ] as const;
 
-/** Prefer Mustache-relevant roots when building the sample object. */
+/** Prefer core Mustache roots when building the sample object; other roots follow alphabetically. */
 const SAMPLE_ROOT_PRIORITY = [
   "fields",
   "customer",
@@ -66,12 +66,6 @@ const SAMPLE_ROOT_PRIORITY = [
   "logoUrl",
   "adminUrl",
   "manageLink",
-  "waitlistEntry",
-  "bookingUrl",
-  "leaveWaitlistUrl",
-  "giftCard",
-  "paymentLink",
-  "paymentLinkUrl",
   "package",
   "totalPrice",
   "totalPriceFormatted",
@@ -303,14 +297,11 @@ function buildFormatting(paths: string[]): TemplateArgsFormatting {
     },
     links: {
       description:
-        "Customer-facing URLs come from getTemplateArgs paths. Prefer those Mustache vars over inventing or askUser for links. Use optional sections when a link may be absent at send time (e.g. manageLink).",
+        "Customer-facing URLs come from getTemplateArgs paths (including installed app extras). Prefer those Mustache vars over inventing or askUser for links. Use optional sections when a link may be absent at send time (e.g. manageLink).",
       examples: [
         "{{websiteUrl}}",
         "{{logoUrl}}",
         "{{#manageLink}}Manage: {{manageLink}}{{/manageLink}}",
-        "{{bookingUrl}}",
-        "{{leaveWaitlistUrl}}",
-        "{{paymentLinkUrl}}",
       ],
     },
   };

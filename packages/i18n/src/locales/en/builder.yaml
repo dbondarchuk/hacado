@@ -5961,9 +5961,9 @@ rte:
       border: Border
 
 ai:
-  title: Hacado AI
+  title: Avo
   emptyHint: Ask for rewrites, layout changes, or new sections. Optionally attach a selected block to focus the next message.
-  placeholder: Message Hacado AI…
+  placeholder: Message Avo…
   send: Send
   stop: Stop
   copy: Copy
@@ -5986,8 +5986,8 @@ ai:
   askUserSubmit: Send answer
   settingsApplied: Settings applied
   operationsApplied: "{count, plural, one {# operation applied} other {# operations applied}}"
-  blockAi: Hacado AI
-  documentAi: Hacado AI
+  blockAi: Avo
+  documentAi: Avo
   blockSection: Block
   documentSection: Document
   noBlockSelected: No block selected
@@ -5999,7 +5999,7 @@ ai:
   staleDocument: Document changed while AI was working. Re-run the action or apply again.
   documentNotReady: Document is not ready
   noValidOperations: No valid editor operations to apply
-  requestFailed: Something went wrong while contacting Hacado AI.
+  requestFailed: Something went wrong while contacting Avo.
   actions:
     improveDocument: Improve this document
     generateMissing: Generate missing content
@@ -6010,7 +6010,7 @@ ai:
     ensureVariables: Use template variables
   textMessage:
     emptyHint: Ask to rewrite, shorten, or draft this text message. Variables like '{{fields.name}}' stay intact.
-    openChat: Ask AI…
+    openChat: Ask Avo…
     quickActions: Quick actions
   blockActions:
     rewrite: Rewrite
@@ -6027,9 +6027,9 @@ ai:
     rotateNeg90: 90° counter-clockwise
     improveLayout: Improve layout
     adjustSpacing: Adjust spacing
-    askAi: Ask AI
+    askAi: Ask Avo
     noDocumentActions: No document actions
-    openChat: Open AI chat…
+    openChat: Ask Avo…
     tones:
       professional: Professional
       friendly: Friendly
@@ -6075,10 +6075,12 @@ ai:
     searchingVideos: Searching stock videos…
     searchingPages: Searching pages…
     searchingCustomers: Searching customers…
+    searchingDiscounts: Searching discounts…
     loadingTeam: Loading team…
     loadingSchedule: Loading schedule…
     searchingAppointments: Searching appointments…
     searchingTemplates: Searching templates…
+    loadingTemplate: Loading template…
     loadingApps: Loading connected apps…
     loadingPageChrome: Loading page headers and footers…
     loadingCapabilities: Loading block actions…

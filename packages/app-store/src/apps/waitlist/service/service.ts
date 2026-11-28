@@ -2,6 +2,7 @@ import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
   ApiRequest,
   ApiResponse,
+  AppAIToolDefinition,
   CommandSearchInput,
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -9,6 +10,7 @@ import {
   ConnectedAppUninstallResult,
   DashboardNotification,
   DemoArguments,
+  IAIToolsProvider,
   ICommandSearchProvider,
   ICommunicationTemplatesProvider,
   IConnectedApp,
@@ -58,6 +60,10 @@ import {
 } from "../models";
 
 import {
+  executeWaitlistAiTool,
+  WAITLIST_AI_TOOL_DEFINITIONS,
+} from "../ai/tools";
+import {
   CUSTOMER_WAITLIST_TEXT_MESSAGE_SCOPE,
   CustomerWaitlistTextOffer,
   emptyCustomerWaitlistTextOffer,
@@ -83,7 +89,8 @@ export class WaitlistConnectedApp
     IDashboardNotifierApp,
     IDemoArgumentsProvider,
     ICommunicationTemplatesProvider,
-    ICommandSearchProvider
+    ICommandSearchProvider,
+    IAIToolsProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -1124,6 +1131,28 @@ export class WaitlistConnectedApp
 
       throw error;
     }
+  }
+
+  public async listAITools(
+    _appData: ConnectedAppData,
+  ): Promise<AppAIToolDefinition[]> {
+    return WAITLIST_AI_TOOL_DEFINITIONS;
+  }
+
+  public async executeAITool(
+    appData: ConnectedAppData,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<unknown> {
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
+    return executeWaitlistAiTool(name, args, {
+      appData,
+      repositoryService,
+    });
   }
 }
 

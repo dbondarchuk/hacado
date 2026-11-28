@@ -18,6 +18,7 @@ export const FormsApp: App<FormsAdminNamespace, FormsAdminKeys> = {
     "dashboard-notifier",
     "quick-link-provider",
     "command-search-provider",
+    "ai-tools-provider",
   ],
   type: "complex",
   target: "company",

@@ -12,6 +12,11 @@ import {
 } from "../booking";
 import { Query, WithTotal } from "../database";
 import type { EventSource } from "../events/envelope";
+import type {
+  FinancialOverviewPeriod,
+  FinancialOverviewResult,
+  TimeGrouping,
+} from "../financials";
 import { DateRange } from "../general";
 
 export interface IPaymentsService {
@@ -91,4 +96,14 @@ export interface IPaymentsService {
     | { success: false; error: string; status: number }
     | { success: true; updatedPayment: Payment }
   >;
+
+  /** Aggregated revenue / payments overview for Avo and Financials. */
+  getFinancialOverview(input?: {
+    period?: FinancialOverviewPeriod;
+    range?: DateRange;
+    compareRange?: DateRange;
+    includeSeries?: boolean;
+    timeGrouping?: TimeGrouping;
+    topServicesLimit?: number;
+  }): Promise<FinancialOverviewResult>;
 }

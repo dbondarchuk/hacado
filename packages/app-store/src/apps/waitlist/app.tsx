@@ -21,6 +21,7 @@ export const WaitlistApp: App<"app_waitlist_admin", WaitlistAdminKeys> = {
     "customer-tab",
     "demo-arguments-provider",
     "communication-templates-provider",
+    "ai-tools-provider",
   ],
   type: "complex",
   target: "company",

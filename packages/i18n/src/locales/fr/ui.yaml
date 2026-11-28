@@ -77,6 +77,7 @@ promoCodeSelector:
   placeholder: Sélectionnez le code promotionnel
   notActive: Pas actif
   requestFailed: La demande de récupération des codes promotionnels a échoué
+  amountOff: "{amount} de réduction"
 alertModal:
   defaultTitle: Es-tu sûr?
   defaultDescription: Cette action ne peut pas être annulée.

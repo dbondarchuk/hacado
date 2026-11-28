@@ -1,20 +1,38 @@
 import * as z from "zod";
-import { zNonEmptyString } from "../utils";
+import { isValidObjectId, zNonEmptyString, zObjectId } from "../utils";
 import {
   emailCommunicationChannel,
   textMessageCommunicationChannel,
 } from "./communication";
+
+/** Bare ObjectId, or labeled ask-user value like "Jane Doe - 6844…". */
+export function resolveCommunicationEntityId(value: unknown): string {
+  if (typeof value !== "string") return "";
+
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+
+  if (isValidObjectId(trimmed)) return trimmed;
+
+  const labeled = trimmed.match(/[—–-]\s*([a-fA-F0-9]{24})\s*$/u);
+  if (labeled?.[1] && isValidObjectId(labeled[1])) return labeled[1];
+
+  const embedded = trimmed.match(/\b([a-fA-F0-9]{24})\b/);
+  if (embedded?.[1] && isValidObjectId(embedded[1])) return embedded[1];
+
+  return trimmed;
+}
 
 export const baseSendCommunicationRequestSchema = z.object({
   //   templateId: z.string().min(1, "Template ID is required"),
 });
 
 export const sendAppointmentCommunicationRequestSchema = z.object({
-  appointmentId: zNonEmptyString("communication.appointment.required"),
+  appointmentId: zObjectId("communication.appointment.required"),
 });
 
 export const sendCustomerCommunicationRequestSchema = z.object({
-  customerId: zNonEmptyString("communication.customer.required"),
+  customerId: zObjectId("communication.customer.required"),
   ...baseSendCommunicationRequestSchema.shape,
 });
 

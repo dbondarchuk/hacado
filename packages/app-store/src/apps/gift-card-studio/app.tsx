@@ -26,6 +26,7 @@ export const GiftCardStudioApp: App<
     "command-search-provider",
     "event-subscriber",
     "ai-tools-provider",
+    "ai-agent-provider",
   ],
   subscribeTo: [GIFT_CARD_STATUS_CHANGED_EVENT_TYPE],
   type: "complex",

@@ -4,6 +4,7 @@ import { Discount } from "@hacado/types/booking";
 import { cn } from "@hacado/ui/cn";
 import { IComboboxItem } from "@hacado/ui/combobox";
 import { ComboboxAsync } from "@hacado/ui/combobox-async";
+import { useCurrencyFormat } from "@hacado/ui/context";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
 import { DateTime } from "luxon";
@@ -16,6 +17,12 @@ const PromoCodeShortLabel: React.FC<{
   row?: boolean;
 }> = ({ promoCode, row }) => {
   const t = useI18n("ui");
+  const currencyFormat = useCurrencyFormat();
+  const amountLabel =
+    promoCode.type === "amount"
+      ? `-${currencyFormat(promoCode.value)}`
+      : `-${promoCode.value}%`;
+
   let active = !!promoCode.enabled;
   if (
     promoCode.startDate &&
@@ -32,11 +39,7 @@ const PromoCodeShortLabel: React.FC<{
   return row ? (
     <div className="flex flex-row gap-2 items-center">
       <span>{promoCode.code}</span>
-      <span className="text-sm italic">
-        -{promoCode.type === "amount" && "$"}
-        {promoCode.value}
-        {promoCode.type === "percentage" && "%"}
-      </span>
+      <span className="text-sm italic">{amountLabel}</span>
     </div>
   ) : (
     <div className="flex flex-col  gap-1 shrink overflow-hidden text-nowrap min-w-0 max-w-[var(--radix-popover-trigger-width)]">
@@ -47,11 +50,7 @@ const PromoCodeShortLabel: React.FC<{
         </span>
       )}
       <span className="text-xs italic">{promoCode.name}</span>
-      <span className="text-sm italic">
-        -{promoCode.type === "amount" && "$"}
-        {promoCode.value}
-        {promoCode.type === "percentage" && "%"}
-      </span>
+      <span className="text-sm italic">{amountLabel}</span>
     </div>
   );
 };

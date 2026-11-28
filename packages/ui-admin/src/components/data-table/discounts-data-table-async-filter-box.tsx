@@ -5,6 +5,7 @@ import React from "react";
 import { discountsApi } from "@hacado/api-sdk/admin/discounts";
 import { useI18n } from "@hacado/i18n/client";
 import { Discount } from "@hacado/types/booking";
+import { useCurrencyFormat } from "@hacado/ui/context";
 import { useDebounceCacheFn } from "@hacado/ui/hooks";
 import { Skeleton } from "@hacado/ui/skeleton";
 import {
@@ -22,6 +23,12 @@ import {
 const DiscountShortLabel: React.FC<{
   discount: Discount;
 }> = ({ discount }) => {
+  const currencyFormat = useCurrencyFormat();
+  const amountLabel =
+    discount.type === "amount"
+      ? `-${currencyFormat(discount.value)}`
+      : `-${discount.value}%`;
+
   return (
     <div className="flex flex-col gap-2 shrink overflow-hidden text-nowrap">
       <TooltipProvider>
@@ -30,11 +37,7 @@ const DiscountShortLabel: React.FC<{
           <TooltipContent>{discount.name}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <span className="text-sm italic">
-        (-{discount.type === "amount" && "$"}
-        {discount.value}
-        {discount.type === "percentage" && "%"})
-      </span>
+      <span className="text-sm italic">({amountLabel})</span>
     </div>
   );
 };

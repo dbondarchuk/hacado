@@ -1,6 +1,5 @@
 "use client";
 
-import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
 import { useI18n } from "@hacado/i18n/client";
 import {
   AiActionLink,
@@ -12,22 +11,23 @@ import {
   type AiChatMessage,
   type AiChatStreamSegment,
 } from "@hacado/ui-admin-kit/ai";
+import { renderAdminAskUserInput } from "@hacado/ui-admin/ai-ask-user-fields";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useWebsiteUrl } from "@hacado/ui/context";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { createAppAskUserInputRenderer } from "../../../ask-user-inputs";
 import { generateGiftCardDesignAi } from "../actions";
 import { useEditorStore } from "../designer/lib/store";
-import type { Design, Paint } from "../designer/lib/types";
+import type { Design } from "../designer/lib/types";
 import type { GiftCardAiGenerateAction } from "../models";
 import {
   GiftCardStudioAdminKeys,
   GiftCardStudioAdminNamespace,
   giftCardStudioAdminNamespace,
 } from "../translations/types";
-import { toAbsoluteImageUrl } from "./absolute-image-url";
 import { GIFT_CARD_AI_ACTIONS, type GiftCardAiActionId } from "./actions";
 import {
   GIFT_CARD_AI_SSE_ASK_USER,
@@ -37,7 +37,12 @@ import {
   type GiftCardAiDeltaPayload,
   type GiftCardAiProgressPayload,
 } from "./events";
+import { resolveGiftCardProposalImages } from "./resolve-proposal-images";
 import type { GiftCardAiProposal } from "./schema";
+
+const renderGiftCardAskUserInput = createAppAskUserInputRenderer(
+  renderAdminAskUserInput,
+);
 
 const PROGRESS_MAX_VISIBLE = 12;
 const PROGRESS_IDLE_MS = 5_000;
@@ -164,112 +169,6 @@ function finalizeAssistantSegments(
       .map((segment) => segment.text.trim())
       .join("\n\n"),
   };
-}
-
-async function resolveStockUrl(query: string): Promise<string | undefined> {
-  try {
-    const search = await stockMediaApi.search({
-      provider: "unsplash",
-      type: "photo",
-      query: query.trim(),
-      page: 1,
-      limit: 1,
-    });
-
-    const photo = search.items[0];
-    if (!photo) return undefined;
-
-    void stockMediaApi
-      .trackDownload({
-        provider: "unsplash",
-        downloadLocation: photo.downloadLocation,
-      })
-      .catch(() => undefined);
-
-    return photo.urls.regular;
-  } catch {
-    return undefined;
-  }
-}
-
-function absolutizePaint(
-  paint: Paint | undefined,
-  websiteUrl: string,
-): Paint | undefined {
-  if (!paint || paint.type !== "image") return paint;
-
-  const src = toAbsoluteImageUrl(paint.image?.src, websiteUrl);
-  if (!src) return { type: "none" };
-
-  return {
-    ...paint,
-    image: {
-      ...paint.image,
-      src,
-    },
-  };
-}
-
-async function resolveProposalImages(
-  proposal: GiftCardAiProposal,
-  websiteUrl: string,
-): Promise<Design> {
-  const design = structuredClone(proposal.design) as Design;
-  const queryById = new Map(
-    (proposal.imageQueries ?? []).map((entry) => [entry.id, entry.query]),
-  );
-
-  await Promise.all(
-    design.elements.map(async (element) => {
-      if (element.type === "image") {
-        const query = queryById.get(element.id);
-        if (query?.trim()) {
-          const url = await resolveStockUrl(query);
-          if (url) {
-            element.src = url;
-            return;
-          }
-        }
-
-        element.src = toAbsoluteImageUrl(element.src, websiteUrl) ?? "";
-        return;
-      }
-
-      if (element.type === "shape") {
-        element.styles = {
-          ...element.styles,
-          fillPaint: absolutizePaint(element.styles.fillPaint, websiteUrl),
-          strokePaint: absolutizePaint(element.styles.strokePaint, websiteUrl),
-        };
-      }
-    }),
-  );
-
-  if (design.canvas.background?.type === "image") {
-    let src: string | undefined;
-
-    if (proposal.canvasBackgroundImageQuery?.trim()) {
-      src = await resolveStockUrl(proposal.canvasBackgroundImageQuery);
-    }
-
-    src =
-      src ??
-      toAbsoluteImageUrl(design.canvas.background.image?.src, websiteUrl);
-
-    if (src) {
-      design.canvas.background = {
-        ...design.canvas.background,
-        image: {
-          ...(design.canvas.background.image ?? { src }),
-          src,
-        },
-      };
-    } else {
-      design.canvas.background = undefined;
-    }
-  }
-
-  return design;
 }
 
 export function GiftCardAiPanel({
@@ -432,7 +331,11 @@ export function GiftCardAiPanel({
   const applyProposal = useCallback(
     async (messageId: string, proposal: GiftCardAiProposal) => {
       try {
-        const design = await resolveProposalImages(proposal, websiteUrl);
+        const design = await resolveGiftCardProposalImages(
+          proposal,
+          websiteUrl,
+        );
+
         replaceDesign(design);
 
         const suggestedName = proposal.name?.trim();
@@ -806,6 +709,7 @@ export function GiftCardAiPanel({
               message={message}
               thinkingActive={loading && isLatestAssistant}
               elapsedLabel={formatElapsed(elapsedMs)}
+              renderAskUserInput={renderGiftCardAskUserInput}
               onAnswerAskUser={onAnswerAskUser}
               askUserDisabled={loading || disabled}
               actions={

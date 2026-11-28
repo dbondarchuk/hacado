@@ -66,14 +66,14 @@ form:
     changesSaved: Запис блогу збережено
     requestError: Помилка збереження запису
 ai:
-  open: Запитати AI…
-  close: Закрити AI
-  title: Hacado AI
+  open: Запитати Avo…
+  close: Закрити Avo
+  title: Avo
   tabs:
     settings: Налаштування
-    ai: AI
+    ai: Avo
   panelHint: Попросіть написати, переписати або покращити цей запис. Можна оновити заголовок, slug, теги, текст, налаштування публікації та зображення.
-  placeholder: Написати Hacado AI…
+  placeholder: Повідомлення Avo…
   instructionLabel: Інструкція
   instructionPlaceholder: Опишіть запис або як покращити чернетку…
   run: Згенерувати

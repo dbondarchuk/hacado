@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { packagesApi } from "@hacado/api-sdk/admin/packages";
 import { useI18n } from "@hacado/i18n/client";
 import { PlateMarkdownEditor } from "@hacado/rte";
@@ -102,6 +107,49 @@ export const PackageForm: React.FC<{
           isAutoConfirm: "inherit",
         },
   });
+
+  const packageId = initialData?._id;
+  const [packageName, packageDescription, packagePrice, validityMonths] =
+    form.watch(["name", "description", "price", "validityMonths"]);
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "package",
+      entityId: packageId ?? null,
+      mode: packageId ? "edit" : "create",
+      getSummary: () => ({
+        name: packageName || undefined,
+        title: packageName || undefined,
+        description: packageDescription || undefined,
+        price: packagePrice ?? undefined,
+        validityMonths: validityMonths ?? undefined,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "package") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["name", "description", "price", "validityMonths"],
+        );
+      },
+    },
+    [packageId, packageName, packageDescription, packagePrice, validityMonths],
+  );
 
   const toPayload = (
     data: PackageFormValues,

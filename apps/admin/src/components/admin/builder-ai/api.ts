@@ -113,11 +113,11 @@ export async function runBuilderAIChat(input: {
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.error || "Hacado AI request failed");
+    throw new Error(payload.error || "Avo request failed");
   }
 
   if (!response.body) {
-    throw new Error("Hacado AI request failed");
+    throw new Error("Avo request failed");
   }
 
   const reader = response.body.getReader();
@@ -162,11 +162,11 @@ export async function runBuilderAIChat(input: {
   }
 
   if (streamError) {
-    throw new Error(streamError.message || "Hacado AI request failed");
+    throw new Error(streamError.message || "Avo request failed");
   }
 
   if (!result) {
-    throw new Error("Hacado AI request failed");
+    throw new Error("Avo request failed");
   }
 
   return result;

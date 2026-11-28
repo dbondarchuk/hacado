@@ -5973,9 +5973,9 @@ rte:
       border: Borde
 
 ai:
-  title: Hacado AI
+  title: Avo
   emptyHint: Solicite reescrituras, cambios de diseño o nuevas secciones. Opcionalmente, adjunte un bloque seleccionado para enfocar el siguiente mensaje.
-  placeholder: Mensaje Hacado AI…
+  placeholder: Mensaje Avo…
   send: Enviar
   stop: Detener
   copy: Copiar
@@ -5998,8 +5998,8 @@ ai:
   askUserSubmit: Enviar respuesta
   settingsApplied: Configuración aplicada
   operationsApplied: "{count, plural, one {# operation applied} other {# operations applied}}"
-  blockAi: Hacado AI
-  documentAi: Hacado AI
+  blockAi: Avo
+  documentAi: Avo
   blockSection: Bloquear
   documentSection: Documento
   noBlockSelected: Ningún bloque seleccionado
@@ -6011,7 +6011,7 @@ ai:
   staleDocument: El documento cambió mientras la IA estaba trabajando. Vuelva a ejecutar la acción o solicítela nuevamente.
   documentNotReady: El documento no está listo
   noValidOperations: No hay operaciones de editor válidas para aplicar
-  requestFailed: Algo salió mal al contactar con Hacado AI.
+  requestFailed: Algo salió mal al contactar con Avo.
   actions:
     improveDocument: Mejorar este documento
     generateMissing: Generar contenido faltante
@@ -6022,7 +6022,7 @@ ai:
     ensureVariables: Usar variables de plantilla
   textMessage:
     emptyHint: Pide reescribir, acortar o redactar este mensaje de texto. Las variables como '{{fields.name}}' se mantienen.
-    openChat: Preguntar a la IA…
+    openChat: Preguntar a Avo…
     quickActions: Acciones rápidas
   blockActions:
     rewrite: Volver a escribir
@@ -6039,9 +6039,9 @@ ai:
     rotateNeg90: 90° en sentido antihorario
     improveLayout: Mejorar el diseño
     adjustSpacing: Ajustar el espaciado
-    askAi: Pregúntale a la IA
+    askAi: Preguntar a Avo
     noDocumentActions: Sin acciones de documentos
-    openChat: Abrir chat de IA...
+    openChat: Preguntar a Avo…
     tones:
       professional: Profesional
       friendly: Amigable
@@ -6087,10 +6087,12 @@ ai:
     searchingVideos: Buscando vídeos de stock…
     searchingPages: Buscando páginas…
     searchingCustomers: Buscando clientes…
+    searchingDiscounts: Buscando descuentos…
     loadingTeam: Cargando equipo…
     loadingSchedule: Cargando horario…
     searchingAppointments: Buscando citas…
     searchingTemplates: Buscando plantillas…
+    loadingTemplate: Cargando plantilla…
     loadingApps: Cargando aplicaciones conectadas…
     loadingPageChrome: Cargando encabezados y pies de página…
     loadingCapabilities: Cargando acciones de bloque...

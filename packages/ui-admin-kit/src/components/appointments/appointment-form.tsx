@@ -1,5 +1,6 @@
 "use client";
 
+import type { AvoContext, AvoProposal } from "@hacado/ai-avo";
 import { appointmentsApi } from "@hacado/api-sdk/admin/appointments";
 import { fallbackLanguage, useI18n } from "@hacado/i18n/client";
 import { CustomerAppointmentTextOffer } from "@hacado/types/apps";
@@ -85,10 +86,15 @@ import { durationToTime } from "@hacado/utils/time";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, DollarSign, X } from "lucide-react";
 import { DateTime } from "luxon";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import {
+  requestRegisterAvoSurface,
+  requestUnregisterAvoSurface,
+  subscribeAvoFormFill,
+} from "../ai";
 import {
   SmsConsentAttest,
   useCustomerPhoneSmsConsent,
@@ -98,6 +104,114 @@ import {
   isSubscriptionPastDueError,
   SubscriptionPastDueDialog,
 } from "./subscription-past-due-dialog";
+
+const AVO_APPOINTMENT_SURFACE = "appointment";
+
+function applyAppointmentProposalToForm(
+  setValue: (name: string, value: unknown, options?: object) => void,
+  proposal: AvoProposal,
+) {
+  if (proposal.kind !== "appointment") return;
+
+  const record = proposal.payload as Record<string, unknown>;
+  if (!record || typeof record !== "object") return;
+
+  const serviceId =
+    typeof record.serviceId === "string"
+      ? record.serviceId
+      : typeof record.option === "string"
+        ? record.option
+        : undefined;
+
+  if (serviceId) {
+    setValue("option", serviceId, { shouldDirty: true, shouldValidate: true });
+  }
+
+  if (typeof record.customerId === "string") {
+    setValue("customerId", record.customerId, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+
+  if (typeof record.memberId === "string") {
+    setValue("memberId", record.memberId, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+
+  if (typeof record.note === "string") {
+    setValue("note", record.note, { shouldDirty: true, shouldValidate: true });
+  }
+
+  if (typeof record.totalDuration === "number") {
+    setValue("totalDuration", record.totalDuration, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+
+  if (typeof record.totalPrice === "number") {
+    setValue("totalPrice", record.totalPrice, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+
+  const promo =
+    typeof record.promoCode === "string"
+      ? record.promoCode
+      : typeof (record.discount as { code?: string } | undefined)?.code ===
+          "string"
+        ? (record.discount as { code: string }).code
+        : undefined;
+
+  if (promo) {
+    setValue("promoCode", promo, { shouldDirty: true, shouldValidate: true });
+  }
+
+  const dateRaw = record.dateTime;
+  if (typeof dateRaw === "string" || dateRaw instanceof Date) {
+    const parsed = dateRaw instanceof Date ? dateRaw : new Date(dateRaw);
+
+    if (!Number.isNaN(parsed.getTime())) {
+      setValue("dateTime", parsed, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  }
+
+  const addonIds = Array.isArray(record.addonsIds)
+    ? record.addonsIds.filter((id): id is string => typeof id === "string")
+    : Array.isArray(record.addons)
+      ? record.addons
+          .map((item) =>
+            item && typeof item === "object" && "id" in item
+              ? String((item as { id: unknown }).id)
+              : typeof item === "string"
+                ? item
+                : "",
+          )
+          .filter(Boolean)
+      : undefined;
+
+  if (addonIds) {
+    setValue(
+      "addons",
+      addonIds.map((id) => ({ id })),
+      { shouldDirty: true, shouldValidate: true },
+    );
+  }
+
+  if (record.fields && typeof record.fields === "object") {
+    setValue("fields", record.fields, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+}
 
 export const appointmentFromSchema = z.object({
   optionId: z.string().optional(),
@@ -406,6 +520,7 @@ export const AppointmentScheduleForm: React.FC<
   );
 
   const router = useRouter();
+  const pathname = usePathname() ?? "/dashboard";
 
   const dateTime = form.watch("dateTime");
   const duration = form.watch("totalDuration");
@@ -416,6 +531,7 @@ export const AppointmentScheduleForm: React.FC<
   const selectedMemberId = form.watch("memberId");
   const acknowledgeUnassignedMember = form.watch("acknowledgeUnassignedMember");
   const customerPackageId = form.watch("customerPackageId");
+  const promoCode = form.watch("promoCode");
   const packagePrefillId = !isEdit ? from?.customerPackageId : undefined;
   /** Keep customer + package locked only while the prefilled package is still selected. */
   const packageLocked =
@@ -435,6 +551,88 @@ export const AppointmentScheduleForm: React.FC<
       ),
     [selectedOption, selectedAddonIds],
   );
+
+  const buildAvoContext = React.useCallback((): AvoContext => {
+    const addonIds = (selectedAddonIds || [])
+      .map((addon) => addon.id)
+      .filter(Boolean);
+
+    const customerName =
+      customer?.name ||
+      (typeof fields?.name === "string" ? fields.name : undefined);
+
+    return {
+      route: pathname,
+      surface: AVO_APPOINTMENT_SURFACE,
+      entityType: "appointment",
+      entityId: isEdit && id ? id : null,
+      mode: isEdit ? "edit" : "create",
+      summary: {
+        serviceId: selectedOptionId || undefined,
+        serviceName: selectedOption?.name,
+        addonIds: addonIds.length ? addonIds : undefined,
+        addonNames: selectedAddons?.map((addon) => addon.name).filter(Boolean),
+        customerId: customerId || undefined,
+        customerName: customerName || undefined,
+        memberId: selectedMemberId || undefined,
+        memberName: member?.name || undefined,
+        durationMinutes: duration || undefined,
+        dateTime: dateTime?.toISOString?.() ?? undefined,
+        promoCode: promoCode || undefined,
+        totalPrice: price,
+      },
+    };
+  }, [
+    pathname,
+    isEdit,
+    id,
+    selectedOptionId,
+    selectedOption?.name,
+    selectedAddonIds,
+    selectedAddons,
+    customerId,
+    customer?.name,
+    fields?.name,
+    selectedMemberId,
+    member,
+    duration,
+    dateTime,
+    promoCode,
+    price,
+  ]);
+
+  React.useEffect(() => {
+    const syncRegistration = () => {
+      requestRegisterAvoSurface({
+        surface: AVO_APPOINTMENT_SURFACE,
+        context: buildAvoContext(),
+        getContext: buildAvoContext,
+      });
+    };
+
+    syncRegistration();
+    const subscription = form.watch(() => syncRegistration());
+
+    return () => {
+      subscription.unsubscribe();
+      requestUnregisterAvoSurface(AVO_APPOINTMENT_SURFACE);
+    };
+  }, [buildAvoContext, form]);
+
+  React.useEffect(() => {
+    return subscribeAvoFormFill((detail) => {
+      if (detail.surface !== AVO_APPOINTMENT_SURFACE) return;
+
+      applyAppointmentProposalToForm(
+        form.setValue as (
+          name: string,
+          value: unknown,
+          options?: object,
+        ) => void,
+        detail.proposal,
+      );
+    });
+  }, [form]);
 
   const isOverlaping = React.useMemo(() => {
     const appointmentStart = DateTime.fromJSDate(dateTime);

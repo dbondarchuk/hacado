@@ -36,6 +36,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --parents apps/admin ./
 COPY --parents packages ./
 COPY --parents migrations ./
+COPY --parents docs/content ./
 COPY --parents *.* ./
 
 # Next.js collects completely anonymous telemetry data about general usage.

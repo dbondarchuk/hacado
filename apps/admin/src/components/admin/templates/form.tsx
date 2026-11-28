@@ -25,14 +25,13 @@ import { useDebounceCacheFn } from "@hacado/ui/hooks";
 import { Link } from "@hacado/ui/link";
 import { toastPromise } from "@hacado/ui/sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Copy, Sparkles } from "lucide-react";
+import { Copy } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import {
-  BUILDER_AI_TAB,
-  BuilderAIAssistantPanel,
+  BuilderAvoSurface,
   TextMessageAIChrome,
   useBuilderAIHostLifecycle,
   useBuilderAIStore,
@@ -181,20 +180,13 @@ export const TemplateForm: React.FC<
     documentSettings,
   });
 
-  const builderAIExtraTabs = useMemo(
-    () => [
-      {
-        value: BUILDER_AI_TAB,
-        label: "AI",
-        icon: <Sparkles size={16} />,
-        content: <BuilderAIAssistantPanel />,
-      },
-    ],
-    [],
-  );
-
   return (
     <Form {...form}>
+      <BuilderAvoSurface
+        builder={type === "email" ? "email" : "text-message"}
+        documentId={initialData?._id}
+        documentSettings={documentSettings}
+      />
       <NavigationGuardDialog isDirty={isFormDirty} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <PageHeader
@@ -265,7 +257,6 @@ export const TemplateForm: React.FC<
                             onIsValidChange={onEmailBuilderValidChange}
                             onChange={field.onChange}
                             toolbarButtons={builderAIToolbarButtons}
-                            extraTabs={builderAIExtraTabs}
                           />
                         </div>
                       </FormControl>

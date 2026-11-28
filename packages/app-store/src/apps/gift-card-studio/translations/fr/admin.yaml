@@ -108,21 +108,28 @@ designer:
     openPropertiesPanel: Propriétés et calques
     closeElementsPanel: Fermer le panneau des éléments
     closePropertiesPanel: Fermer le panneau des propriétés
-    openAiPanel: Ouvrir le panneau IA
-    closeAiPanel: Fermer le panneau IA
+    openAiPanel: Demander à Avo
+    closeAiPanel: Fermer Avo
   layout:
     elementsSheetTitle: Éléments
     propertiesSheetTitle: Propriétés et calques
-    aiSheetTitle: Assistant de design IA
+    aiSheetTitle: Avo
   ai:
-    title: Hacado AI
-    panelHint: Décrivez la carte cadeau. L'IA construit la mise en page sur le canvas - continuez à éditer ou annulez.
-    placeholder: Message à Hacado AI…
+    title: Avo
+    panelHint: Décrivez la carte cadeau. Avo construit la mise en page sur le canvas - continuez à éditer ou annulez.
+    placeholder: Message Avo…
     emptyInstruction: Saisissez une instruction ou choisissez une action rapide.
     errorGeneric: Une erreur s'est produite pendant la génération. Réessayez.
     summaryFallback: J'ai mis à jour le design de la carte cadeau pour vous.
     applied: Appliqué au canvas
     retry: Réessayer
+    tools:
+      loadingDesigns: Chargement des designs…
+      loadingDesign: Chargement du design…
+      proposingCreateDesign: Préparation d'un nouveau design…
+      proposingUpdateDesign: Préparation de la mise à jour du design…
+      proposingRecordSale: Préparation de la vente de carte cadeau…
+      designNotInstalled: Gift Card Studio n'est pas installé
     progress:
       understanding: Je comprends votre demande…
       drafting: Je prépare le design…

@@ -146,10 +146,10 @@ export const LAYOUT_AI_CAPABILITIES: EditorBlockAICapability[] = [
   },
 ];
 
-/** Opt-in Ask AI action for blocks that want a custom-instruction entry. */
+/** Opt-in Ask Avo action for blocks that want a custom-instruction entry. */
 export const ASK_AI_CAPABILITY: EditorBlockAICapability = {
   id: "custom_instruction",
-  label: "Ask AI",
+  label: "Ask Avo",
   labelKey: "builder.ai.blockActions.askAi",
   description: "Run a custom instruction on this block",
   kind: "generative",

@@ -104,7 +104,7 @@ function previewParticipant(
   return "—";
 }
 
-function EmailClientPreview({
+export function EmailClientPreview({
   subject,
   html,
   args,

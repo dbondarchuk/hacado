@@ -94,6 +94,20 @@ export type AIToolDefinition = {
   inputSchema: Record<string, unknown>;
   /** Progress / step label for host UIs (stripped before provider calls). */
   ui?: AIToolUiMeta;
+  /** When set, @hacado/ai-tools may omit the tool for users without access. */
+  auth?: {
+    requiredPermission?: { resource: string; action: string };
+    subscriptionFeature?: string;
+  };
+  /**
+   * Higher preferred when this tool overlaps a platform/catalog flow.
+   * Default 0. Not sent to the model as a tool field; used for routing context.
+   */
+  priority?: number;
+  /** Short routing instruction; injected into Avo turn context when set. */
+  routingHint?: string;
+  /** Optional tags for scope-gate / listing, e.g. ["giftCard.sale"]. */
+  topics?: string[];
 };
 
 export type AIToolCall = {

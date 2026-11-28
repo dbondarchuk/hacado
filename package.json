@@ -7,8 +7,8 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "prebuild": "turbo run generate-locales && turbo run check-translations && turbo run lint",
-    "predev": "turbo run generate-locales",
+    "prebuild": "turbo run generate-locales && turbo run generate-docs-corpus && turbo run check-translations && turbo run lint",
+    "predev": "turbo run generate-locales && turbo run generate-docs-corpus",
     "start": "turbo run start",
     "dev": "turbo run dev",
     "typegen": "turbo run typegen",

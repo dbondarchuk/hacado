@@ -1,8 +1,32 @@
 export type AskUserKind = "clarification" | "confirmation" | "preference";
 
+export type AskUserInputKind =
+  | "text"
+  | "options"
+  | "datetime"
+  | "date"
+  | "customer"
+  | "member"
+  | "page"
+  | "asset"
+  | "service"
+  | "addon"
+  | "giftCardDesign"
+  | "emailTemplate"
+  | "promoCode";
+
 export type AskUserOption = {
   label: string;
   value: string;
+};
+
+export type AskUserInput = {
+  kind: AskUserInputKind;
+  name: string;
+  label: string;
+  required?: boolean;
+  placeholder?: string;
+  options?: AskUserOption[];
 };
 
 export type AskUserRequest = {
@@ -12,4 +36,6 @@ export type AskUserRequest = {
   kind: AskUserKind;
   options?: AskUserOption[];
   allowCustomAnswer?: boolean;
+  input?: AskUserInput;
+  inputs?: AskUserInput[];
 };

@@ -38,7 +38,7 @@ export function FloatingToolbarButtons({
           {/* <ToolbarGroup>
             <AIToolbarButton tooltip="AI commands">
               <Sparkles />
-              Ask AI
+              Ask Avo
             </AIToolbarButton>
           </ToolbarGroup> */}
 

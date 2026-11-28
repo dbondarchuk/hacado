@@ -48,6 +48,7 @@ next-env.d.ts
 *.translation-cache.json
 
 *.generated.ts
+*.generated.json
 *.keys.d.ts
 
 **/graphify-out

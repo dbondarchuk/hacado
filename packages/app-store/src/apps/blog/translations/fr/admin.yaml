@@ -66,14 +66,14 @@ form:
     changesSaved: Article de blog enregistré avec succès
     requestError: Erreur lors de l'enregistrement de l'article de blog
 ai:
-  open: Demander à l'IA…
-  close: Fermer l'IA
-  title: Hacado AI
+  open: Demander à Avo…
+  close: Fermer Avo
+  title: Avo
   tabs:
     settings: Paramètres
-    ai: IA
+    ai: Avo
   panelHint: Demandez de rédiger, réécrire ou améliorer cet article. Titre, slug, tags, corps, publication et image peuvent être mis à jour.
-  placeholder: Écrire à Hacado AI…
+  placeholder: Message Avo…
   instructionLabel: Instruction
   instructionPlaceholder: Décrivez l'article ou comment améliorer ce brouillon…
   run: Générer

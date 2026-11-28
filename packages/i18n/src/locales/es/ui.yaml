@@ -77,6 +77,7 @@ promoCodeSelector:
   placeholder: Seleccionar código promocional
   notActive: No activo
   requestFailed: La solicitud para recuperar códigos promocionales ha fallado
+  amountOff: "{amount} de descuento"
 alertModal:
   defaultTitle: ¿Está seguro?
   defaultDescription: Esta acción no se puede deshacer.

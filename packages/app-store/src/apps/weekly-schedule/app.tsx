@@ -12,7 +12,7 @@ export const WeeklyScheduleApp: App<
 > = {
   name: WEEKLY_SCHEDULE_APP_NAME,
   displayName: "app_weekly-schedule_admin.app.displayName",
-  scope: ["schedule", "quick-link-provider"],
+  scope: ["schedule", "quick-link-provider", "ai-tools-provider"],
   type: "complex",
   target: "company",
   category: ["apps.categories.schedule"],

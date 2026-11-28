@@ -9,6 +9,7 @@ export * from "./communication";
 export * from "./customers";
 export * from "./database";
 export * from "./events";
+export * from "./financials";
 export * from "./general";
 export * from "./jobs";
 export * from "./organizations";

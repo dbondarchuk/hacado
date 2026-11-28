@@ -1,5 +1,10 @@
 "use client";
 
+import { openBuilderAvo } from "@/components/admin/avo/open-avo";
+import type {
+  AvoSurfaceTurnInput,
+  AvoSurfaceTurnResult,
+} from "@/components/admin/avo/types";
 import {
   applyDocumentProposal,
   computeDocumentRevision,
@@ -16,11 +21,9 @@ import {
   useDocument,
   useEditorArgs,
   useEditorStateStore,
-  useOpenInspectorDrawer,
   useSelectedBlockId,
   useSelectedBlockType,
   useSetSelectedBlockId,
-  useSetSidebarTab,
 } from "@hacado/builder/editor";
 import { useI18n } from "@hacado/i18n/client";
 import { useCallback, useEffect, useRef } from "react";
@@ -29,7 +32,6 @@ import { runBuilderAIChat } from "./api";
 import type { BuilderAIApplyError } from "./apply-error";
 import { useBuilderAIStore, type BuilderAIConfig } from "./store";
 import {
-  BUILDER_AI_TAB,
   type AttachedBlock,
   type BuilderAIChatMessage,
   type BuilderAIStreamSegment,
@@ -275,8 +277,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
   const editorStore = useEditorStateStore();
   const t = useI18n("builder");
   const tAll = useI18n();
-  const setSidebarTab = useSetSidebarTab();
-  const openInspectorDrawer = useOpenInspectorDrawer();
   // Real SSE steps + idle filler when nothing new arrives for a bit.
   const progressStepsRef = useRef<string[]>([]);
   const liveSegmentsRef = useRef<BuilderAIStreamSegment[]>([]);
@@ -290,6 +290,10 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
   const setConfig = useBuilderAIStore((s) => s.setConfig);
   const registerOpenPanel = useBuilderAIStore((s) => s.registerOpenPanel);
+  const registerSurfaceRunTurn = useBuilderAIStore(
+    (s) => s.registerSurfaceRunTurn,
+  );
+
   const openPanel = useBuilderAIStore((s) => s.openPanel);
   const setLoading = useBuilderAIStore((s) => s.setLoading);
   const setProgressSteps = useBuilderAIStore((s) => s.setProgressSteps);
@@ -323,10 +327,25 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
   useEffect(() => {
     return registerOpenPanel(() => {
-      setSidebarTab(BUILDER_AI_TAB);
-      openInspectorDrawer();
+      const config = useBuilderAIStore.getState().config;
+      const attached = useBuilderAIStore.getState().attachedBlock;
+
+      if (!config) return;
+
+      openBuilderAvo({
+        builder: config.builder,
+        documentId: config.documentId,
+        attachment: attached
+          ? {
+              kind: "builder-block",
+              id: attached.id,
+              label: attached.label,
+              data: { type: attached.type },
+            }
+          : null,
+      });
     });
-  }, [openInspectorDrawer, registerOpenPanel, setSidebarTab]);
+  }, [registerOpenPanel]);
 
   const resolveBlockLabel = useCallback(
     (blockId: string): AttachedBlock => {
@@ -646,11 +665,21 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
       };
 
       setMessages((current) => [
-        ...current.map((message) =>
-          message.documentBeforeApply
+        ...current.map((message) => {
+          let next = message.documentBeforeApply
             ? { ...message, documentBeforeApply: undefined }
-            : message,
-        ),
+            : message;
+
+          if (
+            next.role === "assistant" &&
+            next.askUser &&
+            !next.askUserAnswered
+          ) {
+            next = { ...next, askUserAnswered: true };
+          }
+
+          return next;
+        }),
         userMessage,
         liveAssistant,
       ]);
@@ -850,6 +879,222 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     ],
   );
 
+  const surfaceRunTurn = useCallback(
+    async (input: AvoSurfaceTurnInput): Promise<AvoSurfaceTurnResult> => {
+      const liveDocument = editorStore.getState().document ?? document;
+
+      if (!liveDocument) {
+        return {
+          status: "error",
+          message: t("ai.documentNotReady"),
+        };
+      }
+
+      const trimmed = input.message.trim();
+
+      if (!trimmed) {
+        return { status: "error", message: t("ai.requestFailed") };
+      }
+
+      const attachment = input.attachment;
+      const selectedBlockIds =
+        attachment?.kind === "builder-block" && attachment.id
+          ? [attachment.id]
+          : [];
+
+      const selectedBlockType =
+        attachment?.data &&
+        typeof attachment.data === "object" &&
+        typeof (attachment.data as { type?: unknown }).type === "string"
+          ? (attachment.data as { type: string }).type
+          : null;
+
+      const attachedBlock: AttachedBlock | null = selectedBlockIds[0]
+        ? {
+            id: selectedBlockIds[0],
+            type: selectedBlockType || "Unknown",
+            label: attachment?.label || selectedBlockIds[0],
+          }
+        : null;
+
+      if (attachedBlock) {
+        setAttachedBlock(attachedBlock);
+      }
+
+      const priorHistory = toConversationHistory(
+        useBuilderAIStore.getState().messages,
+      );
+
+      const conversationId = ensureConversationId();
+
+      setMessages((current) => [
+        ...current.map((message) => {
+          if (
+            message.role === "assistant" &&
+            message.askUser &&
+            !message.askUserAnswered
+          ) {
+            return { ...message, askUserAnswered: true };
+          }
+
+          return message;
+        }),
+        {
+          id: createId(),
+          role: "user",
+          content: trimmed,
+          attachedBlock,
+          createdAt: Date.now(),
+        },
+      ]);
+
+      try {
+        const documentRevision = computeDocumentRevision(liveDocument);
+
+        const response = await runBuilderAIChat({
+          builder: props.builder,
+          document: liveDocument,
+          documentRevision,
+          documentId: props.documentId,
+          conversationId,
+          actionId: input.actionId,
+          message: trimmed,
+          messages: priorHistory,
+          apps: props.apps,
+          args: editorArgs,
+          documentSettings:
+            useBuilderAIStore.getState().config?.documentSettings,
+          signal: input.signal,
+          selection: {
+            builder: props.builder,
+            documentId: props.documentId,
+            documentRevision,
+            selectionType: selectedBlockIds.length ? "block" : "document",
+            selectedBlockIds,
+            selectedBlockTypes: selectedBlockType ? [selectedBlockType] : [],
+            selectedSlot: null,
+          },
+          onStep: (step) => {
+            if (step.phase !== "start") return;
+
+            input.onProgress?.(resolveToolStepLabel(step));
+          },
+          onTextDelta: (text) => {
+            input.onTextDelta?.(text);
+          },
+        });
+
+        setConversationId(response.conversationId);
+
+        if (response.status === "waiting_for_user" && response.askUser) {
+          const askUser = response.askUser;
+
+          setMessages((current) => [
+            ...current,
+            {
+              id: createId(),
+              role: "assistant",
+              content: response.text || askUser.question,
+              askUser,
+              askUserAnswered: false,
+              status: response.status,
+              createdAt: Date.now(),
+            },
+          ]);
+
+          return {
+            status: "waiting_for_user",
+            text: response.text,
+            askUser,
+          };
+        }
+
+        let applied = false;
+
+        if (response.settingsProposal) {
+          applySettingsProposalSafely(response.settingsProposal);
+          applied = true;
+        }
+
+        if (response.proposal?.operations.length) {
+          const applyResult = applyProposalSafely(response.proposal);
+
+          if (!applyResult.ok) {
+            const failure = formatApplyFailureReason(applyResult as any, t);
+
+            setMessages((current) => [
+              ...current,
+              {
+                id: createId(),
+                role: "assistant",
+                content: response.text || failure.message,
+                applyError: failure,
+                status: response.status,
+                createdAt: Date.now(),
+              },
+            ]);
+
+            return {
+              status: "error",
+              message: failure.details
+                ? `${failure.message}: ${failure.details}`
+                : failure.message,
+            };
+          }
+
+          applied = true;
+        }
+
+        setMessages((current) => [
+          ...current,
+          {
+            id: createId(),
+            role: "assistant",
+            content: response.text,
+            status: response.status,
+            proposal: response.proposal ?? null,
+            settingsProposal: response.settingsProposal ?? null,
+            createdAt: Date.now(),
+          },
+        ]);
+
+        return {
+          status: "completed",
+          text: response.text,
+          applied,
+        };
+      } catch (err) {
+        if (isAbortError(err) || input.signal?.aborted) {
+          return { status: "error", message: "Aborted" };
+        }
+
+        return {
+          status: "error",
+          message: err instanceof Error ? err.message : t("ai.requestFailed"),
+        };
+      }
+    },
+    [
+      applyProposalSafely,
+      applySettingsProposalSafely,
+      document,
+      editorArgs,
+      editorStore,
+      props.apps,
+      props.builder,
+      props.documentId,
+      resolveToolStepLabel,
+      setAttachedBlock,
+      setConversationId,
+      setMessages,
+      t,
+    ],
+  );
+
+  useEffect(() => {
+    return registerSurfaceRunTurn(surfaceRunTurn);
+  }, [registerSurfaceRunTurn, surfaceRunTurn]);
+
   const stop = useCallback(() => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
@@ -871,10 +1116,27 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
         setAttachedBlock(null);
       }
 
-      openPanel();
-      await run(label, actionId, attachment);
+      const config = useBuilderAIStore.getState().config;
+
+      if (!config) return;
+
+      openBuilderAvo({
+        builder: config.builder,
+        documentId: config.documentId,
+        prompt: label,
+        actionId,
+        autoSubmit: true,
+        attachment: attachment
+          ? {
+              kind: "builder-block",
+              id: attachment.id,
+              label: attachment.label,
+              data: { type: attachment.type },
+            }
+          : null,
+      });
     },
-    [openPanel, resolveBlockLabel, run, selectedBlockId, setAttachedBlock],
+    [resolveBlockLabel, selectedBlockId, setAttachedBlock],
   );
 
   const retryFromMessage = useCallback(
@@ -932,8 +1194,26 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
       attachBlockById(selectedBlockId);
     }
 
-    openPanel();
-  }, [attachBlockById, openPanel, selectedBlockId]);
+    const config = useBuilderAIStore.getState().config;
+    const attached = selectedBlockId
+      ? resolveBlockLabel(selectedBlockId)
+      : useBuilderAIStore.getState().attachedBlock;
+
+    if (!config) return;
+
+    openBuilderAvo({
+      builder: config.builder,
+      documentId: config.documentId,
+      attachment: attached
+        ? {
+            kind: "builder-block",
+            id: attached.id,
+            label: attached.label,
+            data: { type: attached.type },
+          }
+        : null,
+    });
+  }, [attachBlockById, resolveBlockLabel, selectedBlockId]);
 
   const setEditorSelection = useBuilderAIStore((s) => s.setEditorSelection);
   const registerFocusBlock = useBuilderAIStore((s) => s.registerFocusBlock);

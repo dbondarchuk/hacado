@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  applyProposalFieldsToForm,
+  useAvoFormSurface,
+} from "@/components/admin/avo";
+import type { AvoProposal } from "@hacado/ai-avo";
 import { addonsApi } from "@hacado/api-sdk/admin/addons";
 import { useI18n } from "@hacado/i18n/client";
 import { PlateMarkdownEditor } from "@hacado/rte";
@@ -71,6 +76,54 @@ export const AddonForm: React.FC<{
     reValidateMode: "onChange",
     defaultValues: initialData || {},
   });
+
+  const addonId = initialData?._id;
+  const [addonName, addonDescription, addonDuration, addonPrice] = form.watch([
+    "name",
+    "description",
+    "duration",
+    "price",
+  ]);
+
+  useAvoFormSurface(
+    {
+      surface: "catalog",
+      entityType: "addon",
+      entityId: addonId ?? null,
+      mode: addonId ? "edit" : "create",
+      getSummary: () => ({
+        name: addonName || undefined,
+        title: addonName || undefined,
+        description: addonDescription || undefined,
+        duration: addonDuration ?? undefined,
+        durationMinutes: addonDuration ?? undefined,
+        price: addonPrice ?? undefined,
+      }),
+      fillForm: (proposal: AvoProposal) => {
+        if (proposal.kind !== "catalog") return;
+
+        const payload = proposal.payload;
+        if (!payload || typeof payload !== "object") return;
+
+        const record = payload as Record<string, unknown>;
+        const entityType =
+          typeof record.entityType === "string" ? record.entityType : undefined;
+
+        if (entityType && entityType !== "addon") return;
+
+        applyProposalFieldsToForm(
+          form.setValue as (
+            name: string,
+            value: unknown,
+            options?: object,
+          ) => void,
+          record,
+          ["name", "description", "duration", "price"],
+        );
+      },
+    },
+    [addonId, addonName, addonDescription, addonDuration, addonPrice],
+  );
 
   const onSubmit = async (data: FormValues) => {
     try {

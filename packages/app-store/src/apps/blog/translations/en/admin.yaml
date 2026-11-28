@@ -66,14 +66,14 @@ form:
     changesSaved: Blog post saved successfully
     requestError: Error saving blog post
 ai:
-  open: Ask AI…
-  close: Close AI
-  title: Hacado AI
+  open: Ask Avo…
+  close: Close Avo
+  title: Avo
   tabs:
     settings: Settings
-    ai: AI
+    ai: Avo
   panelHint: Ask to draft, rewrite, or improve this post. Title, slug, tags, body, publish settings, and featured image can all be updated.
-  placeholder: Message Hacado AI…
+  placeholder: Message Avo…
   instructionLabel: Instruction
   instructionPlaceholder: Describe the post you want, or how to improve this draft…
   run: Generate

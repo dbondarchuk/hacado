@@ -5,11 +5,75 @@ import {
   type BusinessContextSlice,
 } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
+import type { AppointmentOption } from "@hacado/types/booking";
 import type { CommunicationChannel } from "@hacado/types/communication";
+import {
+  configurationSchemaMap,
+  getConfigurationSettingsHref,
+  type ConfigurationKey,
+} from "@hacado/types/configuration";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { StockMediaProviderFilter } from "@hacado/types/stock-media";
+import type { SessionUser } from "@hacado/types/users";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
+import { searchDocs } from "./docs-index";
+
+const SETTINGS_AREA_ALIASES: Record<string, ConfigurationKey> = {
+  brand: "brand",
+  booking: "booking",
+  schedule: "schedule",
+  general: "general",
+  social: "social",
+  styling: "styling",
+  customerAuth: "customerAuth",
+  "customer-auth": "customerAuth",
+  defaultApps: "defaultApps",
+  "default-apps": "defaultApps",
+  "text-messaging": "textMessaging",
+  textMessaging: "textMessaging",
+};
+
+function normalizeSettingsArea(raw: string): ConfigurationKey | "" {
+  if (!raw) return "";
+
+  const key = SETTINGS_AREA_ALIASES[raw] ?? raw;
+  return key in configurationSchemaMap ? (key as ConfigurationKey) : "";
+}
+
+function toIsoDate(value: unknown): string | null {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString();
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+
+    return value.trim();
+  }
+
+  return null;
+}
+
+function serializeJsonSafe(value: unknown): unknown {
+  if (value instanceof Date) return toIsoDate(value);
+
+  if (Array.isArray(value)) {
+    return value.map((item) => serializeJsonSafe(item));
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, child]) => [
+        key,
+        serializeJsonSafe(child),
+      ]),
+    );
+  }
+
+  return value;
+}
 
 function isAbsoluteHttpUrl(value: string): boolean {
   try {
@@ -80,6 +144,23 @@ function buildCatalogSummary(business: BusinessContextSlice | undefined) {
     addonNames: names(business.addons),
     packageNames: names(business.packages),
   };
+}
+
+function catalogDurationMinutes(option: AppointmentOption | null): number {
+  if (!option) return 0;
+
+  if (option.durationType === "fixed" && typeof option.duration === "number") {
+    return Math.floor(option.duration);
+  }
+
+  if (
+    option.durationType === "flexible" &&
+    typeof option.durationMin === "number"
+  ) {
+    return Math.floor(option.durationMin);
+  }
+
+  return 0;
 }
 
 function asStringArray(value: unknown): string[] {
@@ -209,6 +290,95 @@ async function executePlatformToolInner(
       };
     }
 
+    case "platform_searchDiscounts": {
+      const limit = Math.min(
+        40,
+        Math.max(1, Math.floor(Number(args.limit) || 20)),
+      );
+
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      const code = typeof args.code === "string" ? args.code.trim() : "";
+      const enabledOnly = args.enabledOnly === true;
+
+      const mapDiscount = (discount: {
+        _id: string;
+        name: string;
+        codes: string[];
+        type: string;
+        value: number;
+        enabled: boolean;
+        startDate?: Date;
+        endDate?: Date;
+      }) => ({
+        id: String(discount._id),
+        name: discount.name,
+        codes: discount.codes,
+        type: discount.type,
+        value: discount.value,
+        enabled: discount.enabled,
+        startDate: discount.startDate
+          ? new Date(discount.startDate).toISOString()
+          : undefined,
+        endDate: discount.endDate
+          ? new Date(discount.endDate).toISOString()
+          : undefined,
+      });
+
+      if (code) {
+        const variants = Array.from(
+          new Set([code, code.toUpperCase(), code.toLowerCase()]),
+        );
+
+        for (const variant of variants) {
+          const byCode =
+            await services.catalogService.getDiscountByCode(variant);
+
+          if (byCode) {
+            if (enabledOnly && !byCode.enabled) {
+              break;
+            }
+
+            return {
+              available: true,
+              items: [mapDiscount(byCode)],
+              total: 1,
+            };
+          }
+        }
+      }
+
+      const search = query || code || undefined;
+      const result = await services.catalogService.getDiscounts({
+        search,
+        limit,
+        offset: 0,
+        ...(enabledOnly ? { enabled: [true] } : {}),
+      });
+
+      const items = result.items.map(mapDiscount);
+      const codeLower = code.toLowerCase();
+
+      if (codeLower) {
+        items.sort((a, b) => {
+          const aExact = a.codes.some((c) => c.toLowerCase() === codeLower)
+            ? 0
+            : 1;
+
+          const bExact = b.codes.some((c) => c.toLowerCase() === codeLower)
+            ? 0
+            : 1;
+
+          return aExact - bExact;
+        });
+      }
+
+      return {
+        available: true,
+        items,
+        total: result.total,
+      };
+    }
+
     case "platform_getTeamMembers": {
       const members = await services.teamService.getActiveMembers();
       return {
@@ -319,20 +489,72 @@ async function executePlatformToolInner(
       };
     }
 
+    case "platform_getTemplate": {
+      const id = typeof args.id === "string" ? args.id.trim() : "";
+
+      if (!id) {
+        return { available: false, error: "id is required" };
+      }
+
+      const template = await services.templatesService.getTemplate(id);
+
+      if (!template) {
+        return { available: false, error: "Template not found" };
+      }
+
+      return {
+        available: true,
+        id: String(template._id),
+        name: template.name,
+        type: template.type,
+        subject: template.type === "email" ? template.subject : undefined,
+        value: template.value,
+      };
+    }
+
     case "platform_listConnectedApps": {
       const scope =
         typeof args.scope === "string" && args.scope.trim()
           ? args.scope.trim()
           : undefined;
 
-      const apps = (
-        scope
-          ? await services.connectedAppsService.getAppsByScope(scope as any)
-          : await services.connectedAppsService.getApps()
-      ).map((app) => ({
-        appId: String(app._id),
-        appName: app.name,
-      }));
+      const [filtered, aiToolsApps, aiAgentApps, uiComponentApps] =
+        await Promise.all([
+          scope
+            ? services.connectedAppsService.getAppsByScope(scope as any)
+            : services.connectedAppsService.getApps(),
+          services.connectedAppsService.getAppsByScope("ai-tools-provider"),
+          services.connectedAppsService.getAppsByScope("ai-agent-provider"),
+          services.connectedAppsService.getAppsByScope("ui-components"),
+        ]);
+
+      const aiToolsIds = new Set(aiToolsApps.map((app) => String(app._id)));
+
+      const aiAgentIds = new Set(aiAgentApps.map((app) => String(app._id)));
+
+      const uiComponentIds = new Set(
+        uiComponentApps.map((app) => String(app._id)),
+      );
+
+      const apps = filtered.map((app) => {
+        const appId = String(app._id);
+        const scopes: string[] = [];
+
+        if (aiToolsIds.has(appId)) scopes.push("ai-tools-provider");
+        if (aiAgentIds.has(appId)) scopes.push("ai-agent-provider");
+        if (uiComponentIds.has(appId)) scopes.push("ui-components");
+
+        return {
+          appId,
+          appName: app.name,
+          scopes,
+          capabilities: {
+            aiTools: aiToolsIds.has(appId),
+            aiAgents: aiAgentIds.has(appId),
+            uiComponents: uiComponentIds.has(appId),
+          },
+        };
+      });
 
       return {
         apps,
@@ -340,7 +562,7 @@ async function executePlatformToolInner(
         hint: apps.length
           ? scope
             ? `Connected apps declaring scope "${scope}". For UI blocks, use schema defaultMetadata with the matching appId.`
-            : "All connected apps. Optional scope filters (e.g. ui-components). For UI blocks, use schema defaultMetadata with the matching appId."
+            : "All connected apps with AI-relevant scopes flagged. Optional scope filters (e.g. ui-components). For UI blocks, use schema defaultMetadata with the matching appId."
           : scope
             ? `No connected apps for scope "${scope}".`
             : "No connected apps.",
@@ -364,7 +586,54 @@ async function executePlatformToolInner(
           name: item.name,
           usedCount: item.usedCount,
         })),
-        hint: "Pick headerId/footerId from these lists in proposeDocumentSettings when choosing page chrome.",
+        hint: [
+          "Pick headerId/footerId from these lists in proposeDocumentSettings when choosing page chrome.",
+          "For header details/edits: platform_getPageHeader({ headerId }) then avo_proposePageHeaderChange.",
+          "Create a new header via avo_listAgents → platform:header → avo_runAgent.",
+        ].join(" "),
+      };
+    }
+
+    case "platform_getPageHeader": {
+      const headerId =
+        typeof args.headerId === "string" ? args.headerId.trim() : "";
+
+      if (!headerId) {
+        return {
+          available: false,
+          error: "headerId is required",
+        };
+      }
+
+      const header = await services.pagesService.getPageHeader(headerId);
+
+      if (!header) {
+        return {
+          available: false,
+          error: "Page header not found",
+          headerId,
+        };
+      }
+
+      const {
+        _id,
+        organizationId: _ignoredOrgId,
+        updatedAt: _ignoredUpdatedAt,
+        ...data
+      } = header;
+
+      void _ignoredOrgId;
+      void _ignoredUpdatedAt;
+
+      return {
+        available: true,
+        headerId: String(_id),
+        editHref: `/dashboard/pages/headers/${_id}`,
+        data: serializeJsonSafe(data),
+        hint: [
+          'For edits: avo_getProposalSchemas({ kind:"generic", actions:["pageHeaderChange"] }), then avo_proposePageHeaderChange with pageHeaderAction:"update", headerId, data, merge:true.',
+          "Arrays (menu) replace wholesale on merge.",
+        ].join(" "),
       };
     }
 
@@ -400,6 +669,256 @@ async function executePlatformToolInner(
       });
     }
 
+    case "platform_getAppointment": {
+      const appointmentId =
+        typeof args.appointmentId === "string" ? args.appointmentId.trim() : "";
+
+      if (!appointmentId) {
+        return { available: false, error: "appointmentId is required" };
+      }
+
+      const appointment =
+        await services.bookingService.getAppointment(appointmentId);
+
+      if (!appointment) {
+        return { available: false, error: "Appointment not found" };
+      }
+
+      return {
+        available: true,
+        appointment: {
+          id: String(appointment._id),
+          status: appointment.status,
+          dateTime: appointment.dateTime,
+          durationMinutes: appointment.totalDuration,
+          note: appointment.note,
+          customerId: String(appointment.customer?._id ?? ""),
+          customerName: appointment.customer?.name,
+          serviceId: String(appointment.service?._id ?? ""),
+          serviceName: appointment.service?.name,
+          memberId: String(appointment.member?._id ?? ""),
+          memberName: appointment.member?.name,
+        },
+      };
+    }
+
+    case "platform_getAvailability": {
+      const memberId =
+        typeof args.memberId === "string" ? args.memberId.trim() : "";
+
+      const startRaw = typeof args.start === "string" ? args.start : "";
+      const endRaw = typeof args.end === "string" ? args.end : "";
+      const start = new Date(startRaw);
+      const end = new Date(endRaw);
+
+      if (
+        !memberId ||
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(end.getTime())
+      ) {
+        return {
+          available: false,
+          error: "memberId, start, and end (ISO datetimes) are required",
+        };
+      }
+
+      let durationMinutes = Math.floor(Number(args.durationMinutes) || 0);
+
+      if (!durationMinutes) {
+        const serviceId =
+          typeof args.serviceId === "string" ? args.serviceId.trim() : "";
+
+        if (serviceId) {
+          const service = await services.catalogService.getService(serviceId);
+          durationMinutes = catalogDurationMinutes(service);
+        }
+      }
+
+      if (!durationMinutes || durationMinutes < 1) {
+        durationMinutes = 60;
+      }
+
+      const slots = await services.bookingService.getAvailability(
+        durationMinutes,
+        memberId,
+        { from: start, to: end },
+      );
+
+      return {
+        available: true,
+        memberId,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        durationMinutes,
+        slots: slots.map((slot) => new Date(slot).toISOString()),
+        softOverflowNote:
+          "Slots may include soft overflow slightly outside strict windows (typically up to 30 minutes). Never treat far-outside times as valid.",
+      };
+    }
+
+    case "platform_getDashboardOverview": {
+      const now = new Date();
+      const [pending, upcoming] = await Promise.all([
+        services.bookingService.getPendingAppointmentsCount(now),
+        services.bookingService.getNextAppointments(now, 8),
+      ]);
+
+      return {
+        available: true,
+        pendingAppointments: pending,
+        upcomingAppointments: upcoming.map((appointment) => ({
+          id: String(appointment._id),
+          status: appointment.status,
+          dateTime: appointment.dateTime,
+          customerName: appointment.customer?.name,
+          serviceName: appointment.service?.name,
+          memberId: String(appointment.member?._id ?? ""),
+        })),
+      };
+    }
+
+    case "platform_getFinancialOverview": {
+      const periodArg =
+        typeof args.period === "string" ? args.period.trim() : "";
+
+      const periods = [
+        "thisWeek",
+        "lastWeek",
+        "thisMonth",
+        "lastMonth",
+        "thisYear",
+        "lastYear",
+        "allTime",
+      ] as const;
+
+      const period = periods.includes(periodArg as (typeof periods)[number])
+        ? (periodArg as (typeof periods)[number])
+        : "thisMonth";
+
+      const startIso = typeof args.start === "string" ? args.start.trim() : "";
+      const endIso = typeof args.end === "string" ? args.end.trim() : "";
+      const startDate = startIso ? new Date(startIso) : undefined;
+      const endDate = endIso ? new Date(endIso) : undefined;
+      const hasCustomRange =
+        Boolean(startDate && !Number.isNaN(startDate.getTime())) ||
+        Boolean(endDate && !Number.isNaN(endDate.getTime()));
+
+      const timeGroupingArg =
+        typeof args.timeGrouping === "string" ? args.timeGrouping.trim() : "";
+
+      const timeGrouping =
+        timeGroupingArg === "day" ||
+        timeGroupingArg === "week" ||
+        timeGroupingArg === "month"
+          ? timeGroupingArg
+          : undefined;
+
+      const includeSeries =
+        typeof args.includeSeries === "boolean"
+          ? args.includeSeries
+          : undefined;
+
+      const topServicesLimit =
+        typeof args.topServicesLimit === "number"
+          ? args.topServicesLimit
+          : undefined;
+
+      const overview = await services.paymentsService.getFinancialOverview({
+        period: hasCustomRange ? undefined : period,
+        range: hasCustomRange
+          ? {
+              ...(startDate && !Number.isNaN(startDate.getTime())
+                ? { start: startDate }
+                : {}),
+              ...(endDate && !Number.isNaN(endDate.getTime())
+                ? { end: endDate }
+                : {}),
+            }
+          : undefined,
+        includeSeries,
+        timeGrouping,
+        topServicesLimit,
+      });
+
+      return {
+        available: true,
+        ...overview,
+      };
+    }
+
+    case "platform_getSettings": {
+      const settingsArea = normalizeSettingsArea(
+        typeof args.settingsArea === "string" ? args.settingsArea.trim() : "",
+      );
+
+      if (!settingsArea) {
+        return {
+          available: false,
+          error:
+            "settingsArea is required. Use one of: general, brand, social, booking, customerAuth, defaultApps, styling, schedule, textMessaging.",
+          settingsAreas: Object.keys(configurationSchemaMap),
+        };
+      }
+
+      const data =
+        await services.configurationService.getConfiguration(settingsArea);
+
+      const editHref = getConfigurationSettingsHref(settingsArea);
+
+      return {
+        available: true,
+        settingsArea,
+        editHref,
+        data: serializeJsonSafe(data),
+        hint: [
+          `When linking the user to this settings page, use editHref exactly (${editHref}). Do not invent paths like /settings/booking.`,
+          'Answer from data. For edits: avo_getProposalSchemas({ kind:"generic", actions:["settingsChange"], settingsAreas:[settingsArea] }), then avo_proposeSettingsChange.',
+          "Prefer merge:true. Objects deep-merge; arrays are replaced wholesale - for cancellation/reschedule policies return the full policies array with the edited row.",
+          "Full replace without merge only when intentionally rewriting the whole area.",
+        ].join(" "),
+      };
+    }
+
+    case "platform_getSubscription": {
+      const [details, smsCredits] = await Promise.all([
+        services.billingService.getSubscriptionDetails(),
+        services.billingService.getSmsCreditBalance(),
+      ]);
+
+      return {
+        available: true,
+        subscription: serializeJsonSafe(details),
+        smsCredits: serializeJsonSafe(smsCredits),
+        hint: [
+          "Summarize plan name/tier, status, price (amountCents + currency + interval), currentPeriodStart/nextCycleDate, SMS included/topup and nextRefreshDate, and seats included/additional/available.",
+          "Price amountCents is minor units (e.g. cents). Do not invent limits missing from this payload.",
+        ].join(" "),
+      };
+    }
+
+    case "platform_searchDocs": {
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+
+      if (!query) {
+        return { available: false, error: "query is required" };
+      }
+
+      const limit = Math.min(
+        20,
+        Math.max(1, Math.floor(Number(args.limit) || 8)),
+      );
+
+      const items = searchDocs(query, limit);
+
+      return {
+        available: true,
+        items,
+        hint: items.length
+          ? "Prefer linking users to item.url for deeper reading."
+          : "No matching docs. Try shorter keywords (e.g. cancel, waitlist, gift card).",
+      };
+    }
+
     case "platform_askUser":
       return executeAskUser(args);
 
@@ -412,6 +931,7 @@ export async function executePlatformTool(
   name: string,
   args: Record<string, unknown>,
   services: IServicesContainer,
+  _user?: SessionUser,
 ): Promise<unknown> {
   const logger = getLoggerFactory("ai-tools")("executePlatformTool");
   const started = Date.now();

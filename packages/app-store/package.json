@@ -34,7 +34,8 @@
     "./exports": "./src/exports.ts",
     "./app-events": "./src/app-events/index.ts",
     "./utils": "./src/utils.ts",
-    "./public-discovery": "./src/lib/public-discovery/index.ts"
+    "./public-discovery": "./src/lib/public-discovery/index.ts",
+    "./ask-user-inputs": "./src/ask-user-inputs.tsx"
   },
   "devDependencies": {
     "@hacado/eslint-config": "*",
@@ -55,6 +56,7 @@
     "@googleapis/analyticsadmin": "22.0.0",
     "@googleapis/calendar": "^12.0.0",
     "@googleapis/meet": "^3.0.0",
+    "@hacado/ai-avo": "*",
     "@hacado/ai-core": "*",
     "@hacado/ai-tools": "*",
     "@hacado/api-sdk": "*",

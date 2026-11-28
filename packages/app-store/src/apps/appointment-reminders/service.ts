@@ -1,5 +1,6 @@
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AppAIToolDefinition,
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppStatusWithText,
@@ -17,6 +18,10 @@ import { EventEnvelope } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event-dispatch";
+import {
+  APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS,
+  executeAppointmentRemindersAiTool,
+} from "./ai/tools";
 import { AppointmentRemindersJobProcessor } from "./job-processor";
 import {
   AppointmentReminder,
@@ -445,5 +450,22 @@ export default class AppointmentRemindersConnectedApp
       { appId: appData._id, appointmentReminderIds },
       "Successfully deleted appointment reminder jobs",
     );
+  }
+
+  public async listAITools(
+    _appData: ConnectedAppData,
+  ): Promise<AppAIToolDefinition[]> {
+    return APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS;
+  }
+
+  public async executeAITool(
+    appData: ConnectedAppData,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<unknown> {
+    return executeAppointmentRemindersAiTool(name, args, {
+      appData,
+      processRequest: (data, request) => this.processRequest(data, request),
+    });
   }
 }

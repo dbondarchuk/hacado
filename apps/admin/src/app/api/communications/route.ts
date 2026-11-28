@@ -5,7 +5,10 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 
 import { getLoggerFactory } from "@hacado/logger";
 import { Appointment } from "@hacado/types/booking";
-import { sendCommunicationRequestSchema } from "@hacado/types/communication";
+import {
+  resolveCommunicationEntityId,
+  sendCommunicationRequestSchema,
+} from "@hacado/types/communication";
 import { Customer } from "@hacado/types/customers";
 import { okStatus } from "@hacado/types/general";
 import { getArguments } from "@hacado/utils/get-arguments";
@@ -25,9 +28,28 @@ export async function POST(request: NextRequest) {
     "Processing communications API request",
   );
 
-  const { error, success, data } = sendCommunicationRequestSchema.safeParse(
-    await request.json(),
-  );
+  const raw = await request.json();
+  const normalized =
+    raw && typeof raw === "object" && !Array.isArray(raw)
+      ? (() => {
+          const next = { ...(raw as Record<string, unknown>) };
+
+          if ("customerId" in next) {
+            next.customerId = resolveCommunicationEntityId(next.customerId);
+          }
+
+          if ("appointmentId" in next) {
+            next.appointmentId = resolveCommunicationEntityId(
+              next.appointmentId,
+            );
+          }
+
+          return next;
+        })()
+      : raw;
+
+  const { error, success, data } =
+    sendCommunicationRequestSchema.safeParse(normalized);
 
   if (!success || !data || error) {
     logger.error(

@@ -18,6 +18,7 @@ export const AppointmentRemindersApp: App<
     "event-subscriber",
     "communication-templates-provider",
     "customer-appointment-text-message",
+    "ai-tools-provider",
   ],
   type: "complex",
   target: "company",

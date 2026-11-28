@@ -5976,9 +5976,9 @@ rte:
       border: Бордюр
 
 ai:
-  title: Хакадо А.І
+  title: Avo
   emptyHint: Попросіть переписати, змінити макет або створити нові розділи. За бажанням додайте вибраний блок, щоб сфокусувати наступне повідомлення.
-  placeholder: Повідомлення Hacado AI…
+  placeholder: Повідомлення Avo…
   send: Надіслати
   stop: СТІЙ
   copy: Копіювати
@@ -6001,8 +6001,8 @@ ai:
   askUserSubmit: Надіслати відповідь
   settingsApplied: Налаштування застосовано
   operationsApplied: "{count, plural, one {# operation applied} other {# operations applied}}"
-  blockAi: Хакадо А.І
-  documentAi: Хакадо А.І
+  blockAi: Avo
+  documentAi: Avo
   blockSection: Блокувати
   documentSection: документ
   noBlockSelected: Блок не вибрано
@@ -6014,7 +6014,7 @@ ai:
   staleDocument: Документ змінено під час роботи ШІ. Повторно запустіть дію або застосуйте ще раз.
   documentNotReady: Документ не готовий
   noValidOperations: Немає дійсних операцій редактора для застосування
-  requestFailed: Під час зв’язку з Hacado AI сталася помилка.
+  requestFailed: Під час зв’язку з Avo сталася помилка.
   actions:
     improveDocument: Удосконалити цей документ
     generateMissing: Створіть відсутній вміст
@@ -6025,7 +6025,7 @@ ai:
     ensureVariables: Використати змінні шаблону
   textMessage:
     emptyHint: Попросіть переписати, скоротити або скласти це SMS. Змінні на кшталт '{{fields.name}}' залишаться.
-    openChat: Запитати ШІ…
+    openChat: Запитати Avo…
     quickActions: Швидкі дії
   blockActions:
     rewrite: Перепишіть
@@ -6042,9 +6042,9 @@ ai:
     rotateNeg90: 90° проти годинникової стрілки
     improveLayout: Покращити макет
     adjustSpacing: Відрегулюйте інтервал
-    askAi: Запитайте AI
+    askAi: Запитати Avo
     noDocumentActions: Жодних дій з документами
-    openChat: Відкрити чат AI…
+    openChat: Запитати Avo…
     tones:
       professional: професійний
       friendly: дружній
@@ -6090,10 +6090,12 @@ ai:
     searchingVideos: Пошук стокових відео…
     searchingPages: Пошук сторінок…
     searchingCustomers: Пошук клієнтів…
+    searchingDiscounts: Пошук знижок…
     loadingTeam: Завантаження команди…
     loadingSchedule: Завантаження розкладу…
     searchingAppointments: Пошук записів…
     searchingTemplates: Пошук шаблонів…
+    loadingTemplate: Завантаження шаблону…
     loadingApps: Завантаження підключених програм…
     loadingPageChrome: Завантаження верхніх і нижніх колонтитулів…
     loadingCapabilities: Завантаження дій блоку…

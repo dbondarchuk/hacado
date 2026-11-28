@@ -55,7 +55,7 @@ export function AiComposer(props: {
           disabled={props.disabled && !props.loading}
           className={cn(
             textareaGroupControlClassName,
-            "min-h-[72px] resize-none text-[13px]",
+            "min-h-[72px] resize-none text-base md:text-[13px]",
           )}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {

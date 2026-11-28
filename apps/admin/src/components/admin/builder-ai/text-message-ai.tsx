@@ -1,5 +1,10 @@
 "use client";
 
+import { openBuilderAvo } from "@/components/admin/avo/open-avo";
+import type {
+  AvoSurfaceTurnInput,
+  AvoSurfaceTurnResult,
+} from "@/components/admin/avo/types";
 import {
   computeDocumentRevision,
   type BuilderDocumentSettings,
@@ -9,11 +14,9 @@ import { TEXT_MESSAGE_AI_SENTINEL_DOCUMENT } from "@hacado/ai-builder-text-messa
 import type { AllKeys } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
-import { cn } from "@hacado/ui/cn";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@hacado/ui/sheet";
 import { SplitButton } from "@hacado/ui/split-button";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -27,28 +30,9 @@ import {
   runBuilderAIChat,
   type BuilderAIDocumentAction,
 } from "./api";
-import { BuilderAIAssistantPanel } from "./assistant-panel";
 import { registerBuilderAIActions, useBuilderAI } from "./context";
 import { useBuilderAIStore } from "./store";
 import type { BuilderAIChatMessage, BuilderAIStreamSegment } from "./types";
-
-const AI_DOCK_MIN_WIDTH = 1024;
-
-function useAiDockBeside() {
-  const [dockBeside, setDockBeside] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(`(min-width: ${AI_DOCK_MIN_WIDTH}px)`);
-    const sync = () => setDockBeside(media.matches);
-
-    sync();
-    media.addEventListener("change", sync);
-
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  return dockBeside;
-}
 
 type I18nT = {
   (key: AllKeys, args?: Record<string, any>): string;
@@ -231,11 +215,16 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   const liveAssistantIdRef = useRef<string | null>(null);
 
   const setConfig = useBuilderAIStore((s) => s.setConfig);
+  const registerSurfaceRunTurn = useBuilderAIStore(
+    (s) => s.registerSurfaceRunTurn,
+  );
+
   const setLoading = useBuilderAIStore((s) => s.setLoading);
   const setProgressSteps = useBuilderAIStore((s) => s.setProgressSteps);
   const setMessages = useBuilderAIStore((s) => s.setMessages);
   const setDraft = useBuilderAIStore((s) => s.setDraft);
   const setApplyError = useBuilderAIStore((s) => s.setApplyError);
+  const setConversationId = useBuilderAIStore((s) => s.setConversationId);
   const openPanel = useBuilderAIStore((s) => s.openPanel);
   const setEditorSelection = useBuilderAIStore((s) => s.setEditorSelection);
 
@@ -536,6 +525,152 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
     ],
   );
 
+  const surfaceRunTurn = useCallback(
+    async (input: AvoSurfaceTurnInput): Promise<AvoSurfaceTurnResult> => {
+      const trimmed = input.message.trim();
+
+      if (!trimmed) {
+        return { status: "error", message: t("ai.requestFailed") };
+      }
+
+      const priorHistory = toConversationHistory(
+        useBuilderAIStore.getState().messages,
+      );
+
+      const conversationId = ensureConversationId();
+
+      setMessages((current) => [
+        ...current.map((message) => {
+          if (
+            message.role === "assistant" &&
+            message.askUser &&
+            !message.askUserAnswered
+          ) {
+            return { ...message, askUserAnswered: true };
+          }
+
+          return message;
+        }),
+        {
+          id: createId(),
+          role: "user",
+          content: trimmed,
+          createdAt: Date.now(),
+        },
+      ]);
+
+      try {
+        const document = TEXT_MESSAGE_AI_SENTINEL_DOCUMENT as any;
+        const documentRevision = computeDocumentRevision(document);
+
+        const response = await runBuilderAIChat({
+          builder: "text-message",
+          document,
+          documentRevision,
+          documentId: props.documentId,
+          conversationId,
+          actionId: input.actionId,
+          message: trimmed,
+          messages: priorHistory,
+          args: props.args,
+          documentSettings:
+            useBuilderAIStore.getState().config?.documentSettings,
+          signal: input.signal,
+          selection: {
+            builder: "text-message",
+            documentId: props.documentId,
+            documentRevision,
+            selectionType: "document",
+            selectedBlockIds: [],
+            selectedBlockTypes: [],
+            selectedSlot: null,
+          },
+          onStep: (step) => {
+            if (step.phase !== "start") return;
+
+            input.onProgress?.(resolveToolStepLabel(step));
+          },
+          onTextDelta: (text) => {
+            input.onTextDelta?.(text);
+          },
+        });
+
+        setConversationId(response.conversationId);
+
+        if (response.status === "waiting_for_user" && response.askUser) {
+          const askUser = response.askUser;
+
+          setMessages((current) => [
+            ...current,
+            {
+              id: createId(),
+              role: "assistant",
+              content: response.text || askUser.question,
+              askUser,
+              askUserAnswered: false,
+              status: response.status,
+              createdAt: Date.now(),
+            },
+          ]);
+
+          return {
+            status: "waiting_for_user",
+            text: response.text,
+            askUser,
+          };
+        }
+
+        let applied = false;
+
+        if (response.settingsProposal) {
+          applySettingsProposalSafely(response.settingsProposal);
+          applied = true;
+        }
+
+        setMessages((current) => [
+          ...current,
+          {
+            id: createId(),
+            role: "assistant",
+            content: response.text,
+            status: response.status,
+            settingsProposal: response.settingsProposal ?? null,
+            createdAt: Date.now(),
+          },
+        ]);
+
+        return {
+          status: "completed",
+          text: response.text,
+          applied,
+        };
+      } catch (error) {
+        if (isAbortError(error) || input.signal?.aborted) {
+          return { status: "error", message: "Aborted" };
+        }
+
+        return {
+          status: "error",
+          message:
+            error instanceof Error ? error.message : t("ai.requestFailed"),
+        };
+      }
+    },
+    [
+      applySettingsProposalSafely,
+      props.args,
+      props.documentId,
+      resolveToolStepLabel,
+      setConversationId,
+      setMessages,
+      t,
+    ],
+  );
+
+  useEffect(() => {
+    return registerSurfaceRunTurn(surfaceRunTurn);
+  }, [registerSurfaceRunTurn, surfaceRunTurn]);
+
   const stop = useCallback(() => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
@@ -545,10 +680,15 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
   const runQuickAction = useCallback(
     async (label: string, actionId: string) => {
-      openPanel();
-      await run(label, actionId);
+      openBuilderAvo({
+        builder: "text-message",
+        documentId: props.documentId,
+        prompt: label,
+        actionId,
+        autoSubmit: true,
+      });
     },
-    [openPanel, run],
+    [props.documentId],
   );
 
   const retryFromMessage = useCallback(
@@ -590,8 +730,11 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   );
 
   const openCustomInPanel = useCallback(() => {
-    openPanel();
-  }, [openPanel]);
+    openBuilderAvo({
+      builder: "text-message",
+      documentId: props.documentId,
+    });
+  }, [props.documentId]);
 
   useEffect(() => {
     registerBuilderAIActions({
@@ -849,105 +992,56 @@ function TextMessageAskAIToolbar(props: {
   );
 }
 
-/** Docked AI panel (desktop) / bottom sheet (mobile) + Ask AI toolbar. */
+/** Ask Avo toolbar for text-message builder (chat lives in the shared Avo sidebar). */
 export function TextMessageAIChrome(props: {
   documentId?: string;
   args?: Record<string, unknown>;
   documentSettings?: BuilderDocumentSettings;
   children: (toolbar: ReactNode) => ReactNode;
 }) {
-  const t = useI18n("builder");
   const ai = useBuilderAI();
   const actions = useTextMessageAIActions();
-  const dockBeside = useAiDockBeside();
-  const [open, setOpen] = useState(false);
   const registerOpenPanel = useBuilderAIStore((s) => s.registerOpenPanel);
 
   useEffect(() => {
-    return registerOpenPanel(() => setOpen(true));
-  }, [registerOpenPanel]);
-
-  const openPanel = useCallback(() => setOpen(true), []);
+    return registerOpenPanel(() => {
+      openBuilderAvo({
+        builder: "text-message",
+        documentId: props.documentId,
+      });
+    });
+  }, [props.documentId, registerOpenPanel]);
 
   const toolbar = (
     <TextMessageAskAIToolbar
       actions={actions}
       loading={ai.loading}
-      onOpenChat={() => setOpen((value) => !value)}
+      onOpenChat={() => {
+        openBuilderAvo({
+          builder: "text-message",
+          documentId: props.documentId,
+        });
+      }}
       onQuickAction={(action) => {
-        openPanel();
-        void ai.runQuickAction(action.message, action.id, {
-          attachSelection: false,
+        openBuilderAvo({
+          builder: "text-message",
+          documentId: props.documentId,
+          prompt: action.message,
+          actionId: action.id,
+          autoSubmit: true,
         });
       }}
     />
   );
 
-  const panelBody = (
-    <div className="flex h-full min-h-0 flex-1 flex-col pr-10 pl-3 pb-3">
-      <BuilderAIAssistantPanel />
-    </div>
-  );
-
   return (
-    <div
-      className={cn(
-        "flex min-h-0 flex-1 flex-col",
-        dockBeside && open ? "lg:flex-row lg:items-stretch lg:gap-6" : null,
-      )}
-    >
+    <div className="flex min-h-0 flex-1 flex-col">
       <TextMessageAIRuntime
         documentId={props.documentId}
         args={props.args}
         documentSettings={props.documentSettings}
       />
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {props.children(toolbar)}
-      </div>
-
-      {dockBeside && open ? (
-        <div className="flex w-[360px] shrink-0 flex-col md:h-full md:max-h-[800px]">
-          <div
-            className="mb-2 shrink-0 text-sm leading-none font-medium opacity-0 select-none"
-            aria-hidden
-          >
-            &nbsp;
-          </div>
-          <aside
-            className={cn(
-              "border-border bg-background relative flex min-h-0 flex-1 flex-col overflow-hidden",
-              "rounded-md border",
-            )}
-          >
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="absolute top-2.5 right-2 z-10 size-7"
-              aria-label={t("ai.dismiss")}
-              onClick={() => setOpen(false)}
-            >
-              <X className="size-4" />
-            </Button>
-            {panelBody}
-          </aside>
-        </div>
-      ) : null}
-
-      {!dockBeside ? (
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent
-            side="bottom"
-            className="flex h-[min(85vh,640px)] flex-col gap-0 overflow-hidden p-0"
-          >
-            <SheetHeader className="sr-only">
-              <SheetTitle>{t("ai.title")}</SheetTitle>
-            </SheetHeader>
-            {panelBody}
-          </SheetContent>
-        </Sheet>
-      ) : null}
+      {props.children(toolbar)}
     </div>
   );
 }

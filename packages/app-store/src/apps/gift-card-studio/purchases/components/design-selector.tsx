@@ -34,6 +34,7 @@ export type DesignSelectorProps = {
   appId: string;
   value: string;
   onItemSelect: (value: string) => void;
+  onValueChange?: (design?: DesignListModel) => void;
   allowClear?: false;
   disabled?: boolean;
   className?: string;
@@ -49,6 +50,7 @@ export const DesignSelector = React.forwardRef<
       appId,
       value,
       onItemSelect,
+      onValueChange,
       disabled,
       className,
       includeArchived = false,
@@ -59,6 +61,10 @@ export const DesignSelector = React.forwardRef<
     const t = useI18n<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
       giftCardStudioAdminNamespace,
     );
+
+    const [itemsCache, setItemsCache] = React.useState<
+      Record<string, DesignListModel>
+    >({});
 
     const fetchDesigns = React.useCallback(
       async (page: number, search?: string) => {
@@ -71,6 +77,17 @@ export const DesignSelector = React.forwardRef<
           priorityIds: value ? [value] : undefined,
           isArchived: includeArchived ? [true, false] : [false],
         });
+
+        setItemsCache((prev) => ({
+          ...prev,
+          ...(result.items ?? []).reduce(
+            (map, cur) => ({
+              ...map,
+              [cur._id]: cur,
+            }),
+            {} as Record<string, DesignListModel>,
+          ),
+        }));
 
         const items: IComboboxItem[] = (result.items ?? []).map(
           (d: DesignListModel) => ({
@@ -88,12 +105,16 @@ export const DesignSelector = React.forwardRef<
       [appId, value, includeArchived],
     );
 
+    React.useEffect(() => {
+      onValueChange?.(value ? itemsCache[value] : undefined);
+    }, [value, itemsCache, onValueChange]);
+
     return (
       <ComboboxAsync
         {...rest}
         ref={ref}
         value={value}
-        onChange={(value) => onItemSelect(value ?? "")}
+        onChange={(next) => onItemSelect(next ?? "")}
         disabled={disabled}
         className={cn(
           "flex font-normal text-base max-w-full min-w-0",

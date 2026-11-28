@@ -87,6 +87,7 @@ scopes:
   mail-send: Email
   text-message-send: Text message
   text-message-respond: Text message responder
+  customer-appointment-text-message: Customer appointment text message
   event-subscriber: Event subscriber
   scheduled: Scheduled
   schedule: Schedule provider
@@ -112,6 +113,7 @@ scopes:
   public-page-provider: Public page provider
   command-search-provider: Command search provider
   ai-tools-provider: AI tools provider
+  ai-agent-provider: AI agent provider
 target:
   company: Company
   member: Member

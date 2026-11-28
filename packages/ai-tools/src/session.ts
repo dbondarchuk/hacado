@@ -1,6 +1,14 @@
 import type { AIToolDefinition } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
 import type { AppAIToolDefinition, IAIToolsProvider } from "@hacado/types/apps";
+import type { SubscriptionFeature } from "@hacado/types/billing";
+import type {
+  SessionUser,
+  TeamPermissionAction,
+  TeamPermissionResource,
+} from "@hacado/types/users";
+import { hasPermission } from "@hacado/utils/permissions";
+import { canUseFeature } from "@hacado/utils/subscription";
 import { PLATFORM_AI_TOOL_DEFINITIONS } from "./platform/definitions";
 import { executePlatformTool } from "./platform/execute";
 import type { AIToolsSession, CreateAIToolsSessionOptions } from "./types";
@@ -29,15 +37,100 @@ function argKeys(args: Record<string, unknown>): string[] {
   return Object.keys(args);
 }
 
+function isToolAllowedForUser(
+  definition: AIToolDefinition,
+  user: SessionUser | undefined,
+): boolean {
+  const auth = definition.auth;
+  if (!auth) return true;
+  if (!user) return true;
+
+  if (auth.requiredPermission) {
+    const { resource, action } = auth.requiredPermission;
+    if (
+      !hasPermission(
+        user,
+        resource as TeamPermissionResource,
+        action as TeamPermissionAction<TeamPermissionResource>,
+      )
+    ) {
+      return false;
+    }
+  }
+
+  if (auth.subscriptionFeature) {
+    if (
+      !canUseFeature(
+        user.subscriptionPlanTier,
+        auth.subscriptionFeature as SubscriptionFeature,
+      )
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function toProviderToolDefinition(
+  definition: AIToolDefinition,
+): AIToolDefinition {
+  const { auth: _auth, ...rest } = definition;
+  return rest;
+}
+
+/** Routing preferences from tools that declare priority / routingHint. */
+export type AIToolRoutingPreference = {
+  tool: string;
+  priority: number;
+  routingHint: string;
+  topics?: string[];
+};
+
+export function collectToolRoutingPreferences(
+  definitions: AIToolDefinition[],
+): AIToolRoutingPreference[] {
+  return definitions
+    .filter(
+      (definition) =>
+        Boolean(definition.routingHint?.trim()) ||
+        (typeof definition.priority === "number" && definition.priority !== 0),
+    )
+    .map((definition) => ({
+      tool: definition.name,
+      priority: definition.priority ?? 0,
+      routingHint: definition.routingHint?.trim() || "",
+      ...(definition.topics?.length ? { topics: definition.topics } : {}),
+    }))
+    .filter((entry) => entry.routingHint)
+    .sort((a, b) => b.priority - a.priority || a.tool.localeCompare(b.tool));
+}
+
+export function collectToolTopics(definitions: AIToolDefinition[]): string[] {
+  const topics = new Set<string>();
+
+  for (const definition of definitions) {
+    for (const topic of definition.topics ?? []) {
+      const trimmed = topic.trim();
+      if (trimmed) topics.add(trimmed);
+    }
+  }
+
+  return [...topics].sort();
+}
+
 export async function createAIToolsSession(
   options: CreateAIToolsSessionOptions,
 ): Promise<AIToolsSession> {
   const logger = getLoggerFactory("ai-tools")("createAIToolsSession");
-  const { services, jobTools = [], signal, consumer } = options;
+  const { services, jobTools = [], signal, consumer, user } = options;
 
   logger.debug({ consumer }, "Creating AI tools session");
 
-  const definitions: AIToolDefinition[] = [...PLATFORM_AI_TOOL_DEFINITIONS];
+  const registeredDefinitions: AIToolDefinition[] = [
+    ...PLATFORM_AI_TOOL_DEFINITIONS,
+  ];
+
   const appExecutors = new Map<
     string,
     {
@@ -54,7 +147,7 @@ export async function createAIToolsSession(
   >();
 
   for (const jobTool of jobTools) {
-    definitions.push(jobTool.definition);
+    registeredDefinitions.push(jobTool.definition);
     jobExecutors.set(jobTool.definition.name, jobTool.execute);
   }
 
@@ -88,11 +181,18 @@ export async function createAIToolsSession(
 
       for (const tool of tools) {
         const fullName = prefixAppToolName(String(app._id), tool.name);
-        definitions.push({
+        registeredDefinitions.push({
           name: fullName,
           description: tool.description,
           inputSchema: tool.inputSchema,
           ui: tool.ui,
+          ...(typeof tool.priority === "number"
+            ? { priority: tool.priority }
+            : {}),
+          ...(tool.routingHint?.trim()
+            ? { routingHint: tool.routingHint.trim() }
+            : {}),
+          ...(tool.topics?.length ? { topics: tool.topics } : {}),
         });
 
         appExecutors.set(fullName, {
@@ -123,13 +223,22 @@ export async function createAIToolsSession(
     { ignoreErrors: true },
   );
 
+  const accessByName = new Map(
+    registeredDefinitions.map((definition) => [definition.name, definition]),
+  );
+
+  const definitions = registeredDefinitions
+    .filter((definition) => isToolAllowedForUser(definition, user))
+    .map((definition) => toProviderToolDefinition(definition));
+
   logger.debug(
     {
       consumer,
       platform: PLATFORM_AI_TOOL_DEFINITIONS.length,
       job: jobTools.length,
       app: appExecutors.size,
-      total: definitions.length,
+      registered: registeredDefinitions.length,
+      exposed: definitions.length,
       toolNames: definitions.map((definition) => definition.name),
       apps: discoveredApps,
     },
@@ -147,6 +256,16 @@ export async function createAIToolsSession(
         throw new DOMException("Aborted", "AbortError");
       }
 
+      const registered = accessByName.get(name);
+      if (registered && !isToolAllowedForUser(registered, user)) {
+        executeLogger.warn(
+          { tool: name, consumer },
+          "Tool execute denied by auth",
+        );
+
+        return { error: "Tool not available for this user." };
+      }
+
       executeLogger.debug(
         { tool: name, argKeys: argKeys(args) },
         "Executing tool",
@@ -156,7 +275,7 @@ export async function createAIToolsSession(
         let result: unknown;
 
         if (name.startsWith("platform_")) {
-          result = await executePlatformTool(name, args, services);
+          result = await executePlatformTool(name, args, services, user);
         } else {
           const jobExecute = jobExecutors.get(name);
           if (jobExecute) {
