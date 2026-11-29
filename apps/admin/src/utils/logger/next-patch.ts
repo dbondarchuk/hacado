@@ -6,6 +6,10 @@ const nextLogger = require("next/dist/build/output/log");
 const NOISY_ERROR_PATTERNS = [
   /isn't a valid image/i,
   /The requested resource isn't a valid image/i,
+  // Closed stream error
+  /Controller is already closed/i,
+  /destination stream closed early/i,
+  // Expected notFound()/redirect() control flow from the App Router.
   /^NEXT_HTTP_ERROR_FALLBACK/,
   /^NEXT_REDIRECT/,
 ];

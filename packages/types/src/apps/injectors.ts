@@ -16,6 +16,8 @@ export type DashboardTabInjectorApp<
       /** Full i18n key path for the dashboard greeting subtitle on this tab. */
       subtitleKey: AllKeys<T, CustomKeys>;
       notificationsCountKey?: string;
+      /** Optional loading UI while the tab view streams in. */
+      skeleton?: () => ReactNode;
       view: (props: {
         props: IConnectedAppProps;
         appId: string;

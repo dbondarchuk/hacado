@@ -4,6 +4,7 @@ import {
   WaitlistAdminNamespace,
 } from "./translations/types";
 import { WaitlistTab } from "./views/waitlist-tab";
+import { WaitlistTabSkeleton } from "./views/waitlist-tab-skeleton";
 
 export const WaitlistNotificationDashboardTabInjector: DashboardTabInjectorApp<
   WaitlistAdminNamespace,
@@ -16,6 +17,7 @@ export const WaitlistNotificationDashboardTabInjector: DashboardTabInjectorApp<
       label: "app_waitlist_admin.tab.title",
       subtitleKey: "app_waitlist_admin.tab.subtitle",
       notificationsCountKey: "waitlist_entries",
+      skeleton: () => <WaitlistTabSkeleton />,
       view: (props) => <WaitlistTab {...props} />,
     },
   ],

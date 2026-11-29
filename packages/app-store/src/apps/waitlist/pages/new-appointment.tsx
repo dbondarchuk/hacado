@@ -11,17 +11,44 @@ export const serialize = createSerializer({
   data: parseAsJson((value) => value),
 });
 
+function parseSlotParam(raw: string | null): Date | undefined {
+  if (!raw) {
+    return undefined;
+  }
+
+  const asNumber = Number(raw);
+  if (Number.isFinite(asNumber) && asNumber > 0) {
+    const fromUnix =
+      asNumber < 1e12 ? new Date(asNumber * 1000) : new Date(asNumber);
+
+    if (!Number.isNaN(fromUnix.getTime())) {
+      return fromUnix;
+    }
+  }
+
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed;
+  }
+
+  return undefined;
+}
+
 export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
   appId,
 }) => {
   const searchParams = useSearchParams();
   const id = searchParams?.get("id");
+  const slotParam = searchParams?.get("slot") ?? null;
   const router = useRouter();
+
   useEffect(() => {
     if (!id) {
       router.replace("/dashboard/waitlist");
       return;
     }
+
+    const slot = parseSlotParam(slotParam);
 
     const fn = async () => {
       const entry = await getWaitlistEntry(appId, id);
@@ -41,6 +68,7 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
           phone: entry.phone,
         },
         totalDuration: entry.duration,
+        ...(slot ? { dateTime: slot.toISOString() } : {}),
       };
 
       const serialized = serialize({
@@ -52,7 +80,7 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
     };
 
     fn();
-  }, [id]);
+  }, [id, slotParam, appId, router]);
 
   return <Skeleton className="w-full h-[70vh]" />;
 };

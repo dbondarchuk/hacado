@@ -364,18 +364,60 @@ const TabsTrigger = React.forwardRef<
 
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
 
+function TabsContentMotion({
+  children,
+  value,
+}: {
+  children: React.ReactNode;
+  value: string;
+}) {
+  const { value: activeValue } = useTabsContext();
+  const isActive = activeValue === value;
+  const isFirstActiveMountRef = useRef(true);
+  const [motionKey, setMotionKey] = useState(0);
+
+  useEffect(() => {
+    if (!isActive) {
+      isFirstActiveMountRef.current = false;
+      return;
+    }
+
+    // Fresh mount while already active (URL tabs): initial animate-panel is enough.
+    if (isFirstActiveMountRef.current) {
+      isFirstActiveMountRef.current = false;
+      return;
+    }
+
+    // Becoming active while staying mounted: remount to restart the animation.
+    setMotionKey((key) => key + 1);
+  }, [isActive]);
+
+  if (!isActive) {
+    return children;
+  }
+
+  return (
+    <div key={motionKey} className="animate-panel">
+      {children}
+    </div>
+  );
+}
+
 const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
+>(({ className, children, value, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
+    value={value}
     className={cn(
       "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
       className,
     )}
     {...props}
-  />
+  >
+    <TabsContentMotion value={String(value)}>{children}</TabsContentMotion>
+  </TabsPrimitive.Content>
 ));
 
 TabsContent.displayName = TabsPrimitive.Content.displayName;

@@ -3509,6 +3509,11 @@ dashboard:
     noAppointments: No hay citas programadas
     noPendingAppointments: No hay citas pendientes
     caughtUp: Te has puesto al día con todas las solicitudes. ¡Buen trabajo!
+    allReviewed: Todas las solicitudes de reserva revisadas
+    allReviewedDescription: >-
+      Cada solicitud de reserva en línea ha sido revisada. Las nuevas reservas
+      se confirman automáticamente cuando esa opción está activada.
+    returnToOverview: Volver al resumen
     pendingToast: Nuevos nombramientos pendientes
     pendingToastMessage: Tienes {count, plural, =1 {one pending appointment} other {# pending appointments}}
     view: Vista

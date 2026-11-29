@@ -760,8 +760,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/page.tsx": {
-    "mtime": 1794852922.086207,
-    "ast_hash": "62dd39836c5bbb0b7a1d99b112f4a243",
+    "mtime": 1795975952.5958736,
+    "ast_hash": "6b9c8fe7096abd03e955012407b8c150",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/pages/[id]/page.tsx": {
@@ -6015,8 +6015,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/dashboard-tab-injector.tsx": {
-    "mtime": 1793490075.9593575,
-    "ast_hash": "62ed716aa9af80ff89b2b559dfa12a68",
+    "mtime": 1795975829.104949,
+    "ast_hash": "4f1e109022f77256a3640cdd9882fa7c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/demo-arguments.ts": {
@@ -6075,8 +6075,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/pages/new-appointment.tsx": {
-    "mtime": 1793559254.8160915,
-    "ast_hash": "8b188f0cbd7a5a23f1a28afb32536ed9",
+    "mtime": 1795930726.039962,
+    "ast_hash": "dbe4b06776f0d6b56f5dcf2cd0a7bdfd",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/service/index.ts": {
@@ -6190,8 +6190,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/views/waitlist-tab.tsx": {
-    "mtime": 1793490075.9753299,
-    "ast_hash": "2fc63f4894c5ec60dfee128fe47a0980",
+    "mtime": 1795975545.3125522,
+    "ast_hash": "d3550ffb539962fd45fe3d9fb2bc23b8",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/webhooks/app.tsx": {
@@ -12255,8 +12255,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/apps/injectors.ts": {
-    "mtime": 1793490076.3879294,
-    "ast_hash": "39edc5209e5d8facabea39346c1b5d39",
+    "mtime": 1795975826.493163,
+    "ast_hash": "eff0d61b7edfc92dbbbaf291ecfa1512",
     "semantic_hash": ""
   },
   "packages/types/src/apps/mail/event-attributes.ts": {
@@ -12935,8 +12935,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/appointments/appointment-form.tsx": {
-    "mtime": 1795769656.6352127,
-    "ast_hash": "fea371080135d9a5bb906dad4c1e02b9",
+    "mtime": 1795930743.0090473,
+    "ast_hash": "6062e8f26b42b1c59a19e31eb2c91a6c",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/appointments/appointment-reschedule-dialog.tsx": {
@@ -12960,8 +12960,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/appointments/index.ts": {
-    "mtime": 1773675371.4779985,
-    "ast_hash": "502cb0675d52a4aab5850c39db9ab769",
+    "mtime": 1795930677.0285027,
+    "ast_hash": "96368cf1e86624e5b20226d7835ae139",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/appointments/subscription-past-due-dialog.tsx": {
@@ -13080,8 +13080,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/page/index.ts": {
-    "mtime": 1786820410.000725,
-    "ast_hash": "0947bc6823d69a362715fe8a2d39fd66",
+    "mtime": 1795930653.34365,
+    "ast_hash": "41162e5fe21751ce4c3bc017421d3638",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/add-update-payment-dialog.tsx": {
@@ -13310,8 +13310,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/save-button.tsx": {
-    "mtime": 1795042441.3742602,
-    "ast_hash": "c6991db8bbd87ea53a47ea98268ec2db",
+    "mtime": 1795974407.0325136,
+    "ast_hash": "81cf7ce22d7fb5a2fb5f5a93480ca1e0",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/scheduler/day-schedule-selector.tsx": {
@@ -13830,8 +13830,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/tabs.tsx": {
-    "mtime": 1794613254.0199752,
-    "ast_hash": "38263059fa035620ec66f0ac1989964f",
+    "mtime": 1795975263.369026,
+    "ast_hash": "98dd5a0420e2d016d0de4a0fc481f334",
     "semantic_hash": ""
   },
   "packages/ui/src/components/tag-input.tsx": {
@@ -14755,8 +14755,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/en/admin.yaml": {
-    "mtime": 1792777292.093002,
-    "ast_hash": "5c8a12e9dc61e34d1e686cc4e947eaa9",
+    "mtime": 1795973332.7271376,
+    "ast_hash": "2d2b3a73dbaae365dd081bdce98128b9",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/en/overrides.yaml": {
@@ -14770,8 +14770,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/uk/admin.yaml": {
-    "mtime": 1792777292.1095533,
-    "ast_hash": "43daa09af7d6c648dfc304a4a6bc33ee",
+    "mtime": 1795973333.368676,
+    "ast_hash": "65f1c44b1eef7708f0763e6e1ac4e9aa",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/uk/overrides.yaml": {
@@ -14825,8 +14825,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/admin.yaml": {
-    "mtime": 1795810879.486992,
-    "ast_hash": "00d4c6b95a660e86ec5f263490f3aeef",
+    "mtime": 1795930654.9637067,
+    "ast_hash": "2cd2506a29355b5f180c74d462c83da6",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/apps.yaml": {
@@ -14860,8 +14860,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/admin.yaml": {
-    "mtime": 1795814675.2093613,
-    "ast_hash": "921da38caea977213672d46a884c8ce9",
+    "mtime": 1795930658.5344589,
+    "ast_hash": "c7e5e83bb04abb38687bfd771bf63bc1",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/apps.yaml": {
@@ -32160,8 +32160,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/pending-appointments/pending-appointments-tab.tsx": {
-    "mtime": 1794852924.8943803,
-    "ast_hash": "baa33513aa4a6af19c52e9dfd0e6ca4f",
+    "mtime": 1795930744.0152192,
+    "ast_hash": "b9a61292ae4ab7d9133ec5fc07205851",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/quick-links/add-payment-button.tsx": {
@@ -32715,8 +32715,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/es/admin.yaml": {
-    "mtime": 1792777292.0990033,
-    "ast_hash": "c6df5b30f3c80b5b5d73b78e7ebd4307",
+    "mtime": 1795973334.4244006,
+    "ast_hash": "01f839379105b81033c3a5a0331f7283",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/es/overrides.yaml": {
@@ -32730,8 +32730,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/fr/admin.yaml": {
-    "mtime": 1792777292.1042025,
-    "ast_hash": "b18cf80efc15515539f79ecccf892dc1",
+    "mtime": 1795973333.8616095,
+    "ast_hash": "5655bffc8b4db25a7641bd1b7cc011c6",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/translations/fr/overrides.yaml": {
@@ -32795,8 +32795,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/admin.yaml": {
-    "mtime": 1795814672.7583623,
-    "ast_hash": "d1e57b2b9c6ae8732eb3cc3dcfc9bc0f",
+    "mtime": 1795930661.2048137,
+    "ast_hash": "2652fb34b05b130fa09354aa230bdb29",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/apps.yaml": {
@@ -32835,8 +32835,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/admin.yaml": {
-    "mtime": 1795814673.9785705,
-    "ast_hash": "86a8d028777350ffed0c6e7eb933099f",
+    "mtime": 1795930659.9109182,
+    "ast_hash": "dcabdb10a558f8665f39f9f30b7bf589",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/apps.yaml": {
@@ -39270,8 +39270,8 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/src/index.ts": {
-    "mtime": 1795918496.0314245,
-    "ast_hash": "517892f6ca2d2de62a85d5639b3f72a3",
+    "mtime": 1795919454.5541997,
+    "ast_hash": "5a25dd899dd0683fddd7e14ca548be09",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/definitions.ts": {
@@ -39280,8 +39280,8 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/execute.ts": {
-    "mtime": 1795918501.968836,
-    "ast_hash": "983c6b9b24bd198d6071fa5acfc60a84",
+    "mtime": 1795919454.5541997,
+    "ast_hash": "03fa08e2a92a5f5055440b6da5b628f4",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/session.ts": {
@@ -39350,8 +39350,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/tools.ts": {
-    "mtime": 1795918512.2355218,
-    "ast_hash": "eaccce91410a2319d949478047c05931",
+    "mtime": 1795919499.412544,
+    "ast_hash": "d33c47787149749ee908c8dd3c2ae21d",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/ai-catalog-meta.ts": {
@@ -40050,18 +40050,18 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/ai/tools.ts": {
-    "mtime": 1795918529.7320743,
-    "ast_hash": "2a854fdabcd34c3c172bf2a717a0fa06",
+    "mtime": 1795919499.412544,
+    "ast_hash": "6f45d30b5328677a30a60f6c80550001",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/tools.ts": {
-    "mtime": 1795918517.0143008,
-    "ast_hash": "dc53eefb40214f7cac708da47c9cd9f2",
+    "mtime": 1795919499.412544,
+    "ast_hash": "0e24c33365423c8935e38be41bc71cdb",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/ai/tools.ts": {
-    "mtime": 1795918546.73304,
-    "ast_hash": "efd528ac1a64e20c938ccc90968a5060",
+    "mtime": 1795919499.412544,
+    "ast_hash": "845a1b355ba8e72c196c40d65238bff4",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/ai/tools.ts": {
@@ -40225,13 +40225,13 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/query-args.ts": {
-    "mtime": 1795917762.7394693,
-    "ast_hash": "a1e87dfc4e7189eaff18e5949717dc8c",
+    "mtime": 1795919454.5541997,
+    "ast_hash": "2c2054efc1f5a2dac5cedd94d4f3a565",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/__tests__/scope-gate.test.ts": {
-    "mtime": 1795919323.4587438,
-    "ast_hash": "e9f6fe5ef2931b1fbc3076ae3ed48a96",
+    "mtime": 1795919456.4141335,
+    "ast_hash": "64026485c30b87d69967c240a6149c6e",
     "semantic_hash": ""
   },
   "packages/ai-core/src/__tests__/sampling.test.ts": {
@@ -40242,6 +40242,36 @@
   "packages/ai-core/src/provider/sampling.ts": {
     "mtime": 1795921746.1410885,
     "ast_hash": "e0a7ae29b46687df9c212f1f2d7293af",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/waitlist/suggested-slot.ts": {
+    "mtime": 1795973875.525167,
+    "ast_hash": "f6c0452bdb1d785fa0aacec62b543b35",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/waitlist/views/components/waitlist-tab-row.tsx": {
+    "mtime": 1795975543.5557332,
+    "ast_hash": "fa90fbb24a11f5e2c16645e403905985",
+    "semantic_hash": ""
+  },
+  "packages/ui-admin-kit/src/components/appointments/appointment-pending-row.tsx": {
+    "mtime": 1795974123.7760453,
+    "ast_hash": "c0a1463f22836296cf90650ff1d3243e",
+    "semantic_hash": ""
+  },
+  "packages/ui-admin-kit/src/components/page/tab-empty-state.tsx": {
+    "mtime": 1795930652.9786315,
+    "ast_hash": "cc3419086b1ced3dbc6a07eb366173d0",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/waitlist/views/components/waitlist-offer-buttons.tsx": {
+    "mtime": 1795975674.448386,
+    "ast_hash": "958b14b6947c942f05106d3bf7b78e71",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/waitlist/views/waitlist-tab-skeleton.tsx": {
+    "mtime": 1795975926.3230538,
+    "ast_hash": "2be9917f492700dad8de8160dfdb7b9d",
     "semantic_hash": ""
   }
 }

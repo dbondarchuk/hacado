@@ -70,9 +70,13 @@ settings:
   description: Configurer les paramètres de liste d'attente et de notification
 tab:
   title: Liste d'attente
-  subtitle: Examinez les demandes de liste d’attente et convertissez-les en rendez-vous.
+  subtitle: Clients en attente d'ouvertures de dernière minute.
   noWaitlistEntries: Aucune entrée sur la liste d'attente
   caughtUp: Vous avez rattrapé toutes les demandes. Bon travail!
+  allClear: Personne n'attend pour le moment
+  allClearDescription: Il n'y a aucune demande active sur la liste d'attente pour le moment.
+  returnToOverview: Retour à l'aperçu
+  offer: Proposer {slot}
 app:
   displayName: Liste d'attente
   description: |-

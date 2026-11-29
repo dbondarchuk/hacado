@@ -1,7 +1,8 @@
 import { getServicesContainer, getSession } from "@/app/utils";
 import { getI18nAsync } from "@hacado/i18n/server";
-import { AppointmentCard } from "@hacado/ui-admin-kit/appointments";
-import { Card, CardContent, CardHeader } from "@hacado/ui/card";
+import { AppointmentPendingRow } from "@hacado/ui-admin-kit/appointments";
+import { TabEmptyState } from "@hacado/ui-admin-kit/page";
+import { Link } from "@hacado/ui/link";
 import {
   canUpdateAppointments,
   resolveUpdatableAppointmentMemberId,
@@ -30,28 +31,35 @@ export const PendingAppointmentsTab: React.FC = async () => {
   const { timeZone } =
     await servicesContainer.configurationService.getConfiguration("general");
 
+  if (pendingAppointments.total === 0) {
+    return (
+      <TabEmptyState
+        title={t("dashboard.appointments.allReviewed")}
+        description={t("dashboard.appointments.allReviewedDescription")}
+        action={
+          <Link
+            href="/dashboard"
+            button
+            variant="default"
+            className="rounded-full px-5"
+          >
+            {t("dashboard.appointments.returnToOverview")}
+          </Link>
+        }
+      />
+    );
+  }
+
   return (
-    <>
-      {pendingAppointments.total === 0 ? (
-        <Card>
-          <CardHeader className="flex text-center font-medium text-xl">
-            {t("dashboard.appointments.noPendingAppointments")}
-          </CardHeader>
-          <CardContent className="flex justify-center py-4">
-            {t("dashboard.appointments.caughtUp")}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:flex xl:flex-wrap gap-2">
-          {pendingAppointments.items.map((appointment) => (
-            <AppointmentCard
-              key={appointment._id}
-              timeZone={timeZone}
-              appointment={appointment}
-            />
-          ))}
-        </div>
-      )}
-    </>
+    <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+      {pendingAppointments.items.map((appointment, index) => (
+        <AppointmentPendingRow
+          key={appointment._id}
+          timeZone={timeZone}
+          appointment={appointment}
+          className={index > 0 ? "border-t border-border/70" : undefined}
+        />
+      ))}
+    </div>
   );
 };

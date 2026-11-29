@@ -3509,6 +3509,11 @@ dashboard:
     noAppointments: Aucun rendez-vous n'est prévu
     noPendingAppointments: Aucun rendez-vous en attente
     caughtUp: Vous avez rattrapé toutes les demandes. Bon travail!
+    allReviewed: Toutes les demandes de réservation ont été examinées
+    allReviewedDescription: >-
+      Chaque demande de réservation en ligne a été examinée. Les nouvelles
+      réservations se confirment automatiquement lorsque ce réglage est activé.
+    returnToOverview: Retour à l'aperçu
     pendingToast: Nouveaux rendez-vous en attente
     pendingToastMessage: Vous avez {count, plural, =1 {one pending appointment} other {# pending appointments}}
     view: Voir

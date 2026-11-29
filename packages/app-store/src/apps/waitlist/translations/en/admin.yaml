@@ -70,9 +70,13 @@ settings:
   description: Configure waitlist and notification settings
 tab:
   title: Waitlist
-  subtitle: Review waitlist requests and convert them into appointments.
+  subtitle: Clients waiting for last-minute openings.
   noWaitlistEntries: No waitlist entries
   caughtUp: You've caught up on all requests. Good job!
+  allClear: No one waiting right now
+  allClearDescription: There are no active waitlist requests at the moment.
+  returnToOverview: Return to Overview
+  offer: Offer {slot}
 app:
   displayName: Waitlist
   description: |-

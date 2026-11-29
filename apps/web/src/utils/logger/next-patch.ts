@@ -8,6 +8,9 @@ const NOISY_ERROR_PATTERNS = [
   // or non-inline assets; Next logs these as errors and they page alerts.
   /isn't a valid image/i,
   /The requested resource isn't a valid image/i,
+  // Closed stream error
+  /Controller is already closed/i,
+  /destination stream closed early/i,
   // Expected notFound()/redirect() control flow from the App Router.
   /^NEXT_HTTP_ERROR_FALLBACK/,
   /^NEXT_REDIRECT/,

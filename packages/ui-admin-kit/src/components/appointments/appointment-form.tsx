@@ -219,7 +219,7 @@ export const appointmentFromSchema = z.object({
   customerId: z.string().optional(),
   memberId: z.string(),
   fields: z.record(z.string(), z.any()).optional(),
-  dateTime: z.date().optional(),
+  dateTime: z.coerce.date<Date>().optional(),
   totalDuration: z.number().optional(),
   totalPrice: z.number().optional(),
   note: z.string().optional(),
@@ -455,12 +455,28 @@ export const AppointmentScheduleForm: React.FC<
       ) || 0)
     : undefined;
 
+  const initialDateTime = (() => {
+    const raw = from?.dateTime as Date | string | undefined;
+    if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+      return raw;
+    }
+
+    if (typeof raw === "string" || typeof raw === "number") {
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed;
+      }
+    }
+
+    return now;
+  })();
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     mode: "all",
     reValidateMode: "onChange",
     values: {
-      dateTime: isEdit ? (from.dateTime ?? now) : now,
+      dateTime: initialDateTime,
       totalDuration:
         from?.totalDuration ||
         fromDuration ||

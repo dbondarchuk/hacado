@@ -260,9 +260,37 @@ export default async function Page(params: Params) {
                 <Suspense
                   key={key}
                   fallback={
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {Array.from({ length: 6 }).map((_, index) => (
-                        <Skeleton className="w-full h-72" key={index} />
+                    <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+                      {Array.from({ length: 2 }).map((_, index) => (
+                        <div
+                          key={index}
+                          className={`flex flex-col gap-4 px-5 py-5${index > 0 ? " border-t border-border/70" : ""}`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <Skeleton className="size-10 shrink-0 rounded-full" />
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <Skeleton className="h-4 w-40 max-w-full" />
+                              <Skeleton className="h-3 w-52 max-w-full" />
+                            </div>
+                            <Skeleton className="h-6 w-16 rounded-full" />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Skeleton className="h-3 w-12" />
+                              <Skeleton className="h-4 w-28" />
+                              <Skeleton className="h-3 w-10" />
+                            </div>
+                            <div className="space-y-2">
+                              <Skeleton className="h-3 w-12" />
+                              <Skeleton className="h-4 w-24" />
+                              <Skeleton className="h-3 w-16" />
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Skeleton className="h-8 w-24 rounded-full" />
+                            <Skeleton className="h-8 w-24 rounded-full" />
+                          </div>
+                        </div>
                       ))}
                     </div>
                   }
@@ -281,7 +309,9 @@ export default async function Page(params: Params) {
                 >
                   <Suspense
                     key={key}
-                    fallback={<Skeleton className="w-full h-72" />}
+                    fallback={
+                      item.skeleton?.() ?? <Skeleton className="w-full h-72" />
+                    }
                   >
                     <item.view
                       appId={item.appId}

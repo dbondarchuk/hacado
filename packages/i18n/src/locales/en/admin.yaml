@@ -3764,6 +3764,11 @@ dashboard:
     noAppointments: No appointments are scheduled
     noPendingAppointments: No pending appointments
     caughtUp: You've caught up on all requests. Good job!
+    allReviewed: All booking requests reviewed
+    allReviewedDescription: >-
+      Every online booking request has been reviewed. New bookings auto-confirm
+      when that setting is on.
+    returnToOverview: Return to Overview
     pendingToast: New pending appointmens
     pendingToastMessage:
       You have {count, plural, =1 {one pending appointment} other
