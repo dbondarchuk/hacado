@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  paginationHint,
+  paginationMeta,
+  parseLimit,
+  parseOffset,
+  parseSort,
+} from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 
 import { GIFT_CARD_STUDIO_APP_NAME } from "../const";
@@ -34,7 +41,10 @@ function genericProposal(
 export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "list_gift_card_designs",
-    description: "List gift card designs (read-only). Optional search, limit.",
+    description: [
+      "List gift card designs (read-only). Optional search, limit/offset,",
+      "and sortBy name|createdAt with sortDesc. Returns total/hasMore/nextOffset.",
+    ].join(" "),
     ui: {
       label: "Loading designs…",
       labelKey: "app_gift-card-studio_admin.ai.tools.loadingDesigns",
@@ -42,9 +52,11 @@ export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     inputSchema: {
       type: "object",
       properties: {
+        search: { type: "string" },
         limit: { type: "number" },
         offset: { type: "number" },
-        search: { type: "string" },
+        sortBy: { type: "string" },
+        sortDesc: { type: "boolean" },
       },
       additionalProperties: false,
     },
@@ -164,21 +176,34 @@ export async function executeGiftCardStudioAiTool(
   },
 ): Promise<unknown> {
   if (name === "list_gift_card_designs") {
-    const limit = Math.min(
-      50,
-      Math.max(1, Math.floor(Number(args.limit) || 20)),
-    );
-
-    const offset = Math.max(0, Math.floor(Number(args.offset) || 0));
+    const limit = parseLimit(args, { maxLimit: 50 });
+    const offset = parseOffset(args);
     const search = typeof args.search === "string" ? args.search.trim() : "";
+    const sort = parseSort(args, ["name", "createdAt"], {
+      id: "createdAt",
+      desc: true,
+    });
 
     const result = await input.repositoryService.getDesigns({
       limit,
       offset,
       search: search || undefined,
+      sort,
     });
 
-    return { available: true, ...result };
+    const paging = paginationMeta({
+      total: result.total,
+      limit,
+      offset,
+      itemCount: result.items.length,
+    });
+
+    return {
+      available: true,
+      items: result.items,
+      ...paging,
+      hint: paginationHint(paging.hasMore),
+    };
   }
 
   if (name === "get_gift_card_design") {

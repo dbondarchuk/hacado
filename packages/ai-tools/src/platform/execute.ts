@@ -5,7 +5,11 @@ import {
   type BusinessContextSlice,
 } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
-import type { AppointmentOption } from "@hacado/types/booking";
+import {
+  appointmentStatuses,
+  type AppointmentOption,
+  type AppointmentStatus,
+} from "@hacado/types/booking";
 import type { CommunicationChannel } from "@hacado/types/communication";
 import {
   configurationSchemaMap,
@@ -18,6 +22,16 @@ import type { SessionUser } from "@hacado/types/users";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
 import { searchDocs } from "./docs-index";
+import {
+  MAX_APPOINTMENT_SEARCH_LIMIT,
+  paginationHint,
+  paginationMeta,
+  parseDateRange,
+  parseLimit,
+  parseOffset,
+  parseSort,
+  parseStringList,
+} from "./query-args";
 
 const SETTINGS_AREA_ALIASES: Record<string, ConfigurationKey> = {
   brand: "brand",
@@ -232,18 +246,24 @@ async function executePlatformToolInner(
     }
 
     case "platform_searchPages": {
-      const limit = Math.min(
-        40,
-        Math.max(1, Math.floor(Number(args.limit) || 20)),
-      );
-
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
       const publishedOnly = args.publishedOnly !== false;
       const query = typeof args.query === "string" ? args.query.trim() : "";
+      const sort = parseSort(
+        args,
+        ["title", "slug", "updatedAt", "publishDate"],
+        {
+          id: "updatedAt",
+          desc: true,
+        },
+      );
 
       const result = await services.pagesService.getPages({
         search: query || undefined,
         limit,
-        offset: 0,
+        offset,
+        sort,
         publishStatus: publishedOnly ? [true] : undefined,
       });
 
@@ -255,50 +275,79 @@ async function executePlatformToolInner(
         published: Boolean(page.published),
       }));
 
-      return {
-        available: true,
-        items,
-        hint: items.length
-          ? "Use item.href for internal links. Prefer /book for booking CTAs when a book page exists."
-          : "No matching pages. Prefer /book for booking CTAs; do not invent slugs.",
-      };
-    }
-
-    case "platform_searchCustomers": {
-      const limit = Math.min(
-        40,
-        Math.max(1, Math.floor(Number(args.limit) || 20)),
-      );
-
-      const query = typeof args.query === "string" ? args.query.trim() : "";
-
-      const result = await services.customersService.getCustomers({
-        search: query || undefined,
+      const paging = paginationMeta({
+        total: result.total,
         limit,
-        offset: 0,
+        offset,
+        itemCount: items.length,
       });
 
       return {
         available: true,
-        items: result.items.map((customer) => ({
-          id: String(customer._id),
-          name: customer.name,
-          email: customer.email,
-          phone: customer.phone,
-        })),
+        items,
+        ...paging,
+        hint: [
+          items.length
+            ? "Use item.href for internal links. Prefer /book for booking CTAs when a book page exists."
+            : "No matching pages. Prefer /book for booking CTAs; do not invent slugs.",
+          paginationHint(paging.hasMore),
+        ]
+          .filter(Boolean)
+          .join(" "),
+      };
+    }
+
+    case "platform_searchCustomers": {
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      const sort = parseSort(
+        args,
+        ["name", "email", "lastAppointment.dateTime"],
+        { id: "lastAppointment.dateTime", desc: true },
+      );
+
+      const result = await services.customersService.getCustomers({
+        search: query || undefined,
+        limit,
+        offset,
+        sort,
+      });
+
+      const items = result.items.map((customer) => ({
+        id: String(customer._id),
+        name: customer.name,
+        email: customer.email,
+        phone: customer.phone,
+      }));
+
+      const paging = paginationMeta({
         total: result.total,
+        limit,
+        offset,
+        itemCount: items.length,
+      });
+
+      return {
+        available: true,
+        items,
+        ...paging,
+        hint: paginationHint(paging.hasMore),
       };
     }
 
     case "platform_searchDiscounts": {
-      const limit = Math.min(
-        40,
-        Math.max(1, Math.floor(Number(args.limit) || 20)),
-      );
-
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
       const query = typeof args.query === "string" ? args.query.trim() : "";
       const code = typeof args.code === "string" ? args.code.trim() : "";
       const enabledOnly = args.enabledOnly === true;
+      const range = parseDateRange(args);
+      const sort = parseSort(
+        args,
+        ["name", "updatedAt", "startDate", "endDate", "type"],
+        { id: "updatedAt", desc: true },
+      );
 
       const mapDiscount = (discount: {
         _id: string;
@@ -324,7 +373,7 @@ async function executePlatformToolInner(
           : undefined,
       });
 
-      if (code) {
+      if (code && !range && offset === 0) {
         const variants = Array.from(
           new Set([code, code.toUpperCase(), code.toLowerCase()]),
         );
@@ -342,6 +391,10 @@ async function executePlatformToolInner(
               available: true,
               items: [mapDiscount(byCode)],
               total: 1,
+              limit,
+              offset: 0,
+              hasMore: false,
+              nextOffset: null,
             };
           }
         }
@@ -351,7 +404,9 @@ async function executePlatformToolInner(
       const result = await services.catalogService.getDiscounts({
         search,
         limit,
-        offset: 0,
+        offset,
+        sort,
+        range,
         ...(enabledOnly ? { enabled: [true] } : {}),
       });
 
@@ -372,10 +427,18 @@ async function executePlatformToolInner(
         });
       }
 
+      const paging = paginationMeta({
+        total: result.total,
+        limit,
+        offset,
+        itemCount: items.length,
+      });
+
       return {
         available: true,
         items,
-        total: result.total,
+        ...paging,
+        hint: paginationHint(paging.hasMore),
       };
     }
 
@@ -428,64 +491,112 @@ async function executePlatformToolInner(
     }
 
     case "platform_searchAppointments": {
-      const limit = Math.min(
-        40,
-        Math.max(1, Math.floor(Number(args.limit) || 20)),
-      );
+      const limit = parseLimit(args, {
+        maxLimit: MAX_APPOINTMENT_SEARCH_LIMIT,
+      });
 
+      const offset = parseOffset(args);
       const query = typeof args.query === "string" ? args.query.trim() : "";
-
       const memberId =
         typeof args.memberId === "string" ? args.memberId.trim() : undefined;
+
+      const range = parseDateRange(args);
+      const status = parseStringList(args.status).filter(
+        (value): value is AppointmentStatus =>
+          (appointmentStatuses as readonly string[]).includes(value),
+      );
+
+      const sort = parseSort(args, ["dateTime", "status", "createdAt"], {
+        id: "dateTime",
+        desc: !range,
+      });
 
       const result = await services.bookingService.getAppointments({
         search: query || undefined,
         limit,
-        offset: 0,
+        offset,
+        sort,
+        range,
         memberId: memberId || undefined,
+        status: status.length ? status : undefined,
+      });
+
+      const items = result.items.map((appointment: any) => ({
+        id: String(appointment._id),
+        status: appointment.status,
+        dateTime: appointment.dateTime,
+        customerName: appointment.customerName ?? appointment.customer?.name,
+        serviceName: appointment.serviceName ?? appointment.service?.name,
+        memberId: appointment.memberId,
+      }));
+
+      const paging = paginationMeta({
+        total: result.total,
+        limit,
+        offset,
+        itemCount: items.length,
       });
 
       return {
         available: true,
-        items: result.items.map((appointment: any) => ({
-          id: String(appointment._id),
-          status: appointment.status,
-          dateTime: appointment.dateTime,
-          customerName: appointment.customerName ?? appointment.customer?.name,
-          serviceName: appointment.serviceName ?? appointment.service?.name,
-          memberId: appointment.memberId,
-        })),
-        total: result.total,
+        items,
+        range: range
+          ? {
+              start: range.start?.toISOString() ?? null,
+              end: range.end?.toISOString() ?? null,
+            }
+          : undefined,
+        ...paging,
+        hint: [
+          range
+            ? "Results are filtered to the dateTime range. Page with offset until hasMore is false before summarizing a full week/day."
+            : "No start/end range was applied. Pass start and end ISO datetimes for week/day questions.",
+          paginationHint(paging.hasMore),
+        ]
+          .filter(Boolean)
+          .join(" "),
       };
     }
 
     case "platform_searchTemplates": {
-      const limit = Math.min(
-        40,
-        Math.max(1, Math.floor(Number(args.limit) || 20)),
-      );
-
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
       const query = typeof args.query === "string" ? args.query.trim() : "";
-
       const type = Array.isArray(args.type)
         ? (args.type as CommunicationChannel[])
         : undefined;
 
+      const sort = parseSort(args, ["name", "updatedAt", "type"], {
+        id: "updatedAt",
+        desc: true,
+      });
+
       const result = await services.templatesService.getTemplates({
         search: query || undefined,
         limit,
-        offset: 0,
+        offset,
+        sort,
         type,
+      });
+
+      const items = result.items.map((template) => ({
+        id: String(template._id),
+        name: template.name,
+        type: template.type,
+      }));
+
+      const paging = paginationMeta({
+        total: result.total,
+        limit,
+        offset,
+        itemCount: items.length,
       });
 
       return {
         available: true,
-        items: result.items.map((template) => ({
-          id: String(template._id),
-          name: template.name,
-          type: template.type,
-        })),
-        total: result.total,
+        items,
+        ...paging,
+        hint: paginationHint(paging.hasMore),
       };
     }
 
@@ -570,27 +681,65 @@ async function executePlatformToolInner(
     }
 
     case "platform_listPageChrome": {
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      const sort = parseSort(args, ["name", "updatedAt"], {
+        id: "updatedAt",
+        desc: true,
+      });
+
+      const listQuery = {
+        search: query || undefined,
+        limit,
+        offset,
+        sort,
+      };
+
       const [headers, footers] = await Promise.all([
-        services.pagesService.getPageHeaders({ limit: 40, offset: 0 }),
-        services.pagesService.getPageFooters({ limit: 40, offset: 0 }),
+        services.pagesService.getPageHeaders(listQuery),
+        services.pagesService.getPageFooters(listQuery),
       ]);
 
+      const headerItems = headers.items.map((item) => ({
+        id: String(item._id),
+        name: item.name,
+        usedCount: item.usedCount,
+      }));
+
+      const footerItems = footers.items.map((item) => ({
+        id: String(item._id),
+        name: item.name,
+        usedCount: item.usedCount,
+      }));
+
+      const headersPaging = paginationMeta({
+        total: headers.total,
+        limit,
+        offset,
+        itemCount: headerItems.length,
+      });
+
+      const footersPaging = paginationMeta({
+        total: footers.total,
+        limit,
+        offset,
+        itemCount: footerItems.length,
+      });
+
       return {
-        availableHeaders: headers.items.map((item) => ({
-          id: String(item._id),
-          name: item.name,
-          usedCount: item.usedCount,
-        })),
-        availableFooters: footers.items.map((item) => ({
-          id: String(item._id),
-          name: item.name,
-          usedCount: item.usedCount,
-        })),
+        availableHeaders: headerItems,
+        availableFooters: footerItems,
+        headers: headersPaging,
+        footers: footersPaging,
         hint: [
           "Pick headerId/footerId from these lists in proposeDocumentSettings when choosing page chrome.",
           "For header details/edits: platform_getPageHeader({ headerId }) then avo_proposePageHeaderChange.",
           "Create a new header via avo_listAgents → platform:header → avo_runAgent.",
-        ].join(" "),
+          paginationHint(headersPaging.hasMore || footersPaging.hasMore),
+        ]
+          .filter(Boolean)
+          .join(" "),
       };
     }
 
@@ -903,19 +1052,28 @@ async function executePlatformToolInner(
         return { available: false, error: "query is required" };
       }
 
-      const limit = Math.min(
-        20,
-        Math.max(1, Math.floor(Number(args.limit) || 8)),
-      );
-
-      const items = searchDocs(query, limit);
+      const limit = parseLimit(args, { defaultLimit: 8, maxLimit: 20 });
+      const offset = parseOffset(args);
+      const { items, total } = searchDocs(query, { limit, offset });
+      const paging = paginationMeta({
+        total,
+        limit,
+        offset,
+        itemCount: items.length,
+      });
 
       return {
         available: true,
         items,
-        hint: items.length
-          ? "Prefer linking users to item.url for deeper reading."
-          : "No matching docs. Try shorter keywords (e.g. cancel, waitlist, gift card).",
+        ...paging,
+        hint: [
+          items.length
+            ? "Prefer linking users to item.url for deeper reading."
+            : "No matching docs. Try shorter keywords (e.g. cancel, waitlist, gift card).",
+          paginationHint(paging.hasMore),
+        ]
+          .filter(Boolean)
+          .join(" "),
       };
     }
 

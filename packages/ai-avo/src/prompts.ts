@@ -79,6 +79,7 @@ export function buildSharedUntrustedProtocol(language = "en"): string {
     '- "today" = localDate. "tomorrow" = localDate + 1 day. "this <weekday>" = soonest date on or after localDate with that weekday: daysAhead = (targetWeekday - localWeekdayNumber + 7) % 7. "next <weekday>" = that same date + 7 days.',
     '- "this week" = thisWeekStart..thisWeekEnd. "next week" = nextWeekStart..nextWeekEnd (the following Monday-Sunday calendar week). Never treat "next week" as localDate + 7 (same weekday).',
     '- "as soon as possible next week" / "earliest next week" = search availability from nextWeekStart (Monday) through nextWeekEnd, and pick the earliest open slot. Do not start mid-week unless Monday-Wednesday are unavailable.',
+    "- Schedule / day / week questions: call platform_searchAppointments with start/end ISO datetimes for that range (prefer status:['confirmed','pending']). Do not rely on platform_getDashboardOverview (fixed short upcoming list). If hasMore is true, page with offset=nextOffset until complete before summarizing.",
     "- Keep an existing appointment time when the user only changes the day (e.g. reschedule to this Friday at the same clock time).",
     '- Before any write/propose that uses a date you computed from a relative phrase (or inferred time), confirm with platform_askUser (kind:confirmation). State the exact local date/time in the question. options: [{label:"Yes", value:<ISO datetime>}, {label:"Select date", value:"select_date"}], allowCustomAnswer:false, and input kind date or datetime (name dateTime) so Select date can open a picker. Do not propose until the user answers Yes or picks a date.',
     "- If the user already gave an absolute date/time (or already confirmed one), skip that date confirmation and proceed to the propose/confirm flow.",
@@ -178,6 +179,7 @@ export function buildAvoContextMessage(
     `Clock: ${clock.localWeekday} ${clock.localDate} (${clock.localDateTime}) in ${clock.timeZone}; localWeekdayNumber=${clock.localWeekdayNumber} (Mon=1…Sun=7).`,
     `This week (Mon-Sun): ${clock.thisWeekStart} .. ${clock.thisWeekEnd}. Next week (Mon-Sun): ${clock.nextWeekStart} .. ${clock.nextWeekEnd}.`,
     'For "next week" / "ASAP next week", search from nextWeekStart (Monday), not localDate + 7. Confirm resolved absolute date/time with Yes / Select date before proposing writes.',
+    "For what is on the calendar this/next week (or any day range), use platform_searchAppointments with start/end covering that window and page until hasMore is false.",
   ]
     .filter((line) => line !== "")
     .join("\n");

@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  paginationHint,
+  paginationMeta,
+  parseLimit,
+  parseOffset,
+  parseSort,
+} from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 
 import { BLOG_APP_NAME } from "../const";
@@ -68,8 +75,11 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   },
   {
     name: "search_blog_posts",
-    description:
+    description: [
       "Search blog posts by query with optional published filter (read-only).",
+      "Supports limit/offset and sortBy title|slug|publicationDate|createdAt with sortDesc.",
+      "Returns total/hasMore/nextOffset for pagination.",
+    ].join(" "),
     ui: {
       label: "Searching posts…",
       labelKey: "app_blog_admin.ai.tools.searchingPosts",
@@ -78,8 +88,11 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
         isPublished: { type: "boolean" },
+        limit: { type: "number" },
+        offset: { type: "number" },
+        sortBy: { type: "string" },
+        sortDesc: { type: "boolean" },
       },
       additionalProperties: false,
     },
@@ -144,32 +157,44 @@ export async function executeBlogAiTool(
   }
 
   if (name === "search_blog_posts") {
-    const limit = Math.min(
-      20,
-      Math.max(1, Math.floor(Number(args.limit) || 8)),
-    );
-
+    const limit = parseLimit(args, { defaultLimit: 8, maxLimit: 20 });
+    const offset = parseOffset(args);
     const query = typeof args.query === "string" ? args.query.trim() : "";
+    const sort = parseSort(
+      args,
+      ["title", "slug", "publicationDate", "createdAt"],
+      { id: "publicationDate", desc: true },
+    );
 
     const result = await input.repositoryService.getBlogPosts({
       limit,
-      offset: 0,
+      offset,
       search: query || undefined,
       isPublished:
         typeof args.isPublished === "boolean" ? args.isPublished : undefined,
-      sort: [{ id: "publicationDate", desc: true }],
+      sort,
+    });
+
+    const items = result.items.map((post) => ({
+      id: post._id,
+      title: post.title,
+      slug: post.slug,
+      isPublished: post.isPublished,
+      publicationDate: post.publicationDate,
+    }));
+
+    const paging = paginationMeta({
+      total: result.total,
+      limit,
+      offset,
+      itemCount: items.length,
     });
 
     return {
       available: true,
-      items: result.items.map((post) => ({
-        id: post._id,
-        title: post.title,
-        slug: post.slug,
-        isPublished: post.isPublished,
-        publicationDate: post.publicationDate,
-      })),
-      total: result.total,
+      items,
+      ...paging,
+      hint: paginationHint(paging.hasMore),
     };
   }
 

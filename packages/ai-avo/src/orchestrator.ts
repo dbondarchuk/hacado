@@ -222,10 +222,22 @@ export async function runAvoOrchestrator(
     ],
   };
 
+  const scopeHistory = (request.history ?? [])
+    .filter(
+      (entry) =>
+        (entry.role === "user" || entry.role === "assistant") &&
+        typeof entry.content === "string",
+    )
+    .map((entry) => ({
+      role: entry.role,
+      content: entry.content,
+    }));
+
   const quickGate = heuristicScopeGate({
     message: request.message,
     actionId: request.actionId ?? request.context.actionId,
     installed,
+    history: scopeHistory,
   });
 
   const scope =
@@ -235,6 +247,7 @@ export async function runAvoOrchestrator(
       actionId: request.actionId ?? request.context.actionId,
       providerId: input.providerId,
       installed,
+      history: scopeHistory,
     }));
 
   if (scope.usage) usage = mergeUsage(usage, scope.usage);

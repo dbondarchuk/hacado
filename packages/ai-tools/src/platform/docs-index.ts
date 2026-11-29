@@ -34,10 +34,14 @@ function scoreEntry(entry: DocsIndexEntry, tokens: string[]): number {
   return score;
 }
 
-export function searchDocs(query: string, limit = 10): DocsIndexEntry[] {
+export function searchDocs(
+  query: string,
+  options?: { limit?: number; offset?: number },
+): { items: DocsIndexEntry[]; total: number } {
   const trimmed = query.trim();
   const tokens = tokenize(trimmed);
-  const max = Math.min(30, Math.max(1, Math.floor(limit) || 10));
+  const max = Math.min(30, Math.max(1, Math.floor(options?.limit ?? 10) || 10));
+  const offset = Math.max(0, Math.floor(options?.offset ?? 0) || 0);
 
   const ranked = ENTRIES.map((entry) => ({
     entry,
@@ -48,5 +52,8 @@ export function searchDocs(query: string, limit = 10): DocsIndexEntry[] {
       (a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title),
     );
 
-  return ranked.slice(0, max).map((row) => row.entry);
+  return {
+    total: ranked.length,
+    items: ranked.slice(offset, offset + max).map((row) => row.entry),
+  };
 }

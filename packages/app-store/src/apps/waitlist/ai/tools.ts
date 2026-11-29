@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  paginationHint,
+  paginationMeta,
+  parseDateRange,
+  parseLimit,
+  parseOffset,
+  parseSort,
+} from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
+
 import { WAITLIST_APP_NAME } from "../const";
 import {
   CreateWaitlistEntryActionType,
@@ -33,8 +42,12 @@ function genericProposal(
 export const WAITLIST_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "get_waitlist_entries",
-    description:
-      "List waitlist entries for this organization. Optional filters: status, customerId, memberId, limit.",
+    description: [
+      "List waitlist entries for this organization.",
+      "Optional filters: status, customerId, memberId, start/end (preferred-date range).",
+      "Supports limit/offset and sortBy createdAt|status with sortDesc.",
+      "Returns total/hasMore/nextOffset.",
+    ].join(" "),
     ui: {
       label: "Loading waitlist…",
       labelKey: "app_waitlist_admin.ai.tools.loadingEntries",
@@ -42,11 +55,15 @@ export const WAITLIST_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     inputSchema: {
       type: "object",
       properties: {
-        limit: { type: "number" },
-        offset: { type: "number" },
         status: { type: "array", items: { type: "string" } },
         customerId: { type: "string" },
         memberId: { type: "string" },
+        start: { type: "string" },
+        end: { type: "string" },
+        limit: { type: "number" },
+        offset: { type: "number" },
+        sortBy: { type: "string" },
+        sortDesc: { type: "boolean" },
       },
       additionalProperties: false,
     },
@@ -102,16 +119,19 @@ export async function executeWaitlistAiTool(
   },
 ): Promise<unknown> {
   if (name === "get_waitlist_entries") {
-    const limit = Math.min(
-      50,
-      Math.max(1, Math.floor(Number(args.limit) || 20)),
-    );
-
-    const offset = Math.max(0, Math.floor(Number(args.offset) || 0));
+    const limit = parseLimit(args, { maxLimit: 50 });
+    const offset = parseOffset(args);
+    const range = parseDateRange(args);
+    const sort = parseSort(args, ["createdAt", "status"], {
+      id: "createdAt",
+      desc: false,
+    });
 
     const result = await input.repositoryService.getWaitlistEntries({
       limit,
       offset,
+      sort,
+      range,
       status: Array.isArray(args.status)
         ? (args.status as (WaitlistStatus | "expired")[])
         : undefined,
@@ -120,7 +140,19 @@ export async function executeWaitlistAiTool(
       memberId: typeof args.memberId === "string" ? args.memberId : undefined,
     });
 
-    return { available: true, ...result };
+    const paging = paginationMeta({
+      total: result.total,
+      limit,
+      offset,
+      itemCount: result.items.length,
+    });
+
+    return {
+      available: true,
+      items: result.items,
+      ...paging,
+      hint: paginationHint(paging.hasMore),
+    };
   }
 
   if (name === "propose_dismiss_waitlist_entries") {

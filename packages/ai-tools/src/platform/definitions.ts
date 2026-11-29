@@ -1,4 +1,11 @@
 import type { AIToolDefinition } from "@hacado/ai-core";
+import {
+  DATE_RANGE_SCHEMA_PROPERTIES,
+  DEFAULT_SEARCH_LIMIT,
+  MAX_APPOINTMENT_SEARCH_LIMIT,
+  MAX_SEARCH_LIMIT,
+  SEARCH_LIST_SCHEMA_PROPERTIES,
+} from "./query-args";
 
 export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
@@ -57,8 +64,11 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_searchPages",
-    description:
-      "Search organization pages (sitemap-style). Call before writing internal links so href uses real /slug paths. Returns title, slug, published.",
+    description: [
+      "Search organization pages (sitemap-style). Call before writing internal links so href uses real /slug paths.",
+      "Returns title, slug, published, plus total/hasMore for pagination.",
+      `Supports limit/offset (default ${DEFAULT_SEARCH_LIMIT}, max ${MAX_SEARCH_LIMIT}) and sortBy title|slug|updatedAt|publishDate with sortDesc.`,
+    ].join(" "),
     ui: {
       label: "Searching pages…",
       labelKey: "builder.ai.tools.searchingPages",
@@ -67,16 +77,19 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
         publishedOnly: { type: "boolean" },
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
       },
       additionalProperties: false,
     },
   },
   {
     name: "platform_searchCustomers",
-    description:
-      "Search customers by name/email/phone. Returns lightweight rows (id, name, email, phone). Read-only.",
+    description: [
+      "Search customers by name/email/phone. Returns lightweight rows (id, name, email, phone).",
+      "Supports limit/offset pagination and sortBy name|email|lastAppointment.dateTime with sortDesc.",
+      "Read-only.",
+    ].join(" "),
     ui: {
       label: "Searching customers…",
       labelKey: "builder.ai.tools.searchingCustomers",
@@ -85,7 +98,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
       },
       additionalProperties: false,
     },
@@ -95,7 +108,9 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     description: [
       "Search promotion / discount codes by name or code (e.g. CHRISTMAS20, christmas).",
       "Pass code for a specific promo code when known; otherwise use query.",
-      "Returns id, name, codes, type (percentage|amount), value, enabled, dates.",
+      "Optional start/end ISO filter promos whose validity window overlaps that range.",
+      "Supports limit/offset and sortBy name|updatedAt|startDate|endDate with sortDesc.",
+      "Returns id, name, codes, type (percentage|amount), value, enabled, dates, plus total/hasMore.",
       "percentage value is percent off (20 = 20%); amount value is a fixed currency amount as stored.",
       "Call this before asking the user what a promo code is or what discount it gives - do not invent values.",
     ].join(" "),
@@ -108,8 +123,9 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       properties: {
         query: { type: "string" },
         code: { type: "string" },
-        limit: { type: "number" },
         enabledOnly: { type: "boolean" },
+        ...DATE_RANGE_SCHEMA_PROPERTIES,
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
       },
       additionalProperties: false,
     },
@@ -148,8 +164,15 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_searchAppointments",
-    description:
-      "Search upcoming/recent appointments (read-only). Optional query string matches customer/service names when supported.",
+    description: [
+      "Search appointments (read-only). Prefer this over platform_getDashboardOverview for week/day/range questions.",
+      "Pass start and end as ISO datetimes to filter appointment dateTime (required for next week / this week / date ranges).",
+      "Optional memberId, status[] (pending|confirmed|declined|canceled|noShow), and query (customer/service/note search).",
+      `Supports limit/offset (default ${DEFAULT_SEARCH_LIMIT}, max ${MAX_APPOINTMENT_SEARCH_LIMIT}).`,
+      "For schedule overviews prefer status:['confirmed','pending'].",
+      "Default sort is dateTime ascending when a range is set, otherwise dateTime descending. Override with sortBy dateTime|status|createdAt and sortDesc.",
+      "Use total/hasMore/nextOffset to page until the full range is covered. Do not claim the week is complete from a single truncated page.",
+    ].join(" "),
     ui: {
       label: "Searching appointments…",
       labelKey: "builder.ai.tools.searchingAppointments",
@@ -158,8 +181,25 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
         memberId: { type: "string" },
+        status: {
+          type: "array",
+          items: {
+            type: "string",
+            enum: ["pending", "confirmed", "declined", "canceled", "noShow"],
+          },
+        },
+        ...DATE_RANGE_SCHEMA_PROPERTIES,
+        limit: {
+          type: "number",
+          description: `Page size (default ${DEFAULT_SEARCH_LIMIT}, max ${MAX_APPOINTMENT_SEARCH_LIMIT}).`,
+        },
+        offset: SEARCH_LIST_SCHEMA_PROPERTIES.offset,
+        sortBy: {
+          type: "string",
+          description: "Sort field: dateTime, status, or createdAt.",
+        },
+        sortDesc: SEARCH_LIST_SCHEMA_PROPERTIES.sortDesc,
       },
       additionalProperties: false,
     },
@@ -167,8 +207,9 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_searchTemplates",
     description: [
-      "Search communication templates (email/SMS). Returns id, name, type.",
+      "Search communication templates (email/SMS). Returns id, name, type, plus total/hasMore.",
       'Call before offering a template for an email. Filter type:["email"] for Avo sends.',
+      "Supports limit/offset and sortBy name|updatedAt|type with sortDesc.",
       "If the list is empty or nothing matches the purpose, do not ask the user to pick a template - draft a custom email instead.",
     ].join(" "),
     ui: {
@@ -179,11 +220,11 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
         type: {
           type: "array",
           items: { type: "string", enum: ["email", "text-message"] },
         },
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
       },
       additionalProperties: false,
     },
@@ -228,6 +269,8 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     name: "platform_listPageChrome",
     description: [
       "List available page headers and footers (id, name, usedCount).",
+      "Optional query filters by name. Supports limit/offset and sortBy name|updatedAt with sortDesc.",
+      "Returns headers/footers plus total/hasMore for each list.",
       "Call before proposeDocumentSettings when choosing headerId/footerId on pages,",
       "and before platform_getPageHeader / avo_proposePageHeaderChange when editing a header.",
       "To create a new header from chat, use avo_listAgents → platform:header → avo_runAgent.",
@@ -238,7 +281,10 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
     },
     inputSchema: {
       type: "object",
-      properties: {},
+      properties: {
+        query: { type: "string" },
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
+      },
       additionalProperties: false,
     },
   },
@@ -354,8 +400,10 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_getDashboardOverview",
-    description:
-      "Lightweight operations snapshot: pending appointment counts (optional new count) and the next handful of upcoming appointments.",
+    description: [
+      "Lightweight operations snapshot: pending appointment counts and the next handful of upcoming appointments (fixed short list).",
+      "For a full day/week/range schedule, use platform_searchAppointments with start/end (and page via offset) instead of this tool.",
+    ].join(" "),
     ui: {
       label: "Loading overview…",
       labelKey: "avo.tools.loadingDashboard",
@@ -489,8 +537,11 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
   {
     name: "platform_searchDocs",
-    description:
-      "Search Hacado product documentation (settings, appointments, catalog, customers, apps). Returns title, docs path, public URL, and excerpt.",
+    description: [
+      "Search Hacado product documentation (settings, appointments, catalog, customers, apps).",
+      "Returns title, docs path, public URL, and excerpt, plus total/hasMore for pagination.",
+      "Supports limit (default 8, max 20) and offset. Sorted by relevance.",
+    ].join(" "),
     ui: {
       label: "Searching docs…",
       labelKey: "avo.tools.searchingDocs",
@@ -499,7 +550,11 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       type: "object",
       properties: {
         query: { type: "string" },
-        limit: { type: "number" },
+        limit: {
+          type: "number",
+          description: "Page size (default 8, max 20).",
+        },
+        offset: SEARCH_LIST_SCHEMA_PROPERTIES.offset,
       },
       required: ["query"],
       additionalProperties: false,

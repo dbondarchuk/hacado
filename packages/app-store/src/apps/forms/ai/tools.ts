@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  paginationHint,
+  paginationMeta,
+  parseLimit,
+  parseOffset,
+  parseSort,
+} from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 
 import { FORMS_APP_NAME } from "../const";
@@ -30,7 +37,11 @@ function genericProposal(
 export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "list_forms",
-    description: "List forms for this connected forms app (read-only).",
+    description: [
+      "List forms for this connected forms app (read-only).",
+      "Supports search, limit/offset, and sortBy name|createdAt with sortDesc.",
+      "Returns total/hasMore/nextOffset.",
+    ].join(" "),
     ui: {
       label: "Loading forms…",
       labelKey: "app_forms_admin.ai.tools.loadingForms",
@@ -38,17 +49,21 @@ export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     inputSchema: {
       type: "object",
       properties: {
+        search: { type: "string" },
         limit: { type: "number" },
         offset: { type: "number" },
-        search: { type: "string" },
+        sortBy: { type: "string" },
+        sortDesc: { type: "boolean" },
       },
       additionalProperties: false,
     },
   },
   {
     name: "get_form_responses",
-    description:
-      "List form responses. Optional formId, search, read filter, limit.",
+    description: [
+      "List form responses. Optional formId, search, limit/offset,",
+      "and sortBy createdAt with sortDesc. Returns total/hasMore/nextOffset.",
+    ].join(" "),
     ui: {
       label: "Loading responses…",
       labelKey: "app_forms_admin.ai.tools.loadingResponses",
@@ -57,9 +72,11 @@ export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
       type: "object",
       properties: {
         formId: { type: "string" },
+        search: { type: "string" },
         limit: { type: "number" },
         offset: { type: "number" },
-        search: { type: "string" },
+        sortBy: { type: "string" },
+        sortDesc: { type: "boolean" },
       },
       additionalProperties: false,
     },
@@ -114,39 +131,65 @@ export async function executeFormsAiTool(
   },
 ): Promise<unknown> {
   if (name === "list_forms") {
-    const limit = Math.min(
-      50,
-      Math.max(1, Math.floor(Number(args.limit) || 20)),
-    );
-
-    const offset = Math.max(0, Math.floor(Number(args.offset) || 0));
+    const limit = parseLimit(args, { maxLimit: 50 });
+    const offset = parseOffset(args);
     const search = typeof args.search === "string" ? args.search.trim() : "";
+    const sort = parseSort(args, ["name", "createdAt"], {
+      id: "createdAt",
+      desc: true,
+    });
 
     const result = await input.repositoryService.getForms({
       limit,
       offset,
       search: search || undefined,
+      sort,
     });
 
-    return { available: true, ...result };
+    const paging = paginationMeta({
+      total: result.total,
+      limit,
+      offset,
+      itemCount: result.items.length,
+    });
+
+    return {
+      available: true,
+      items: result.items,
+      ...paging,
+      hint: paginationHint(paging.hasMore),
+    };
   }
 
   if (name === "get_form_responses") {
-    const limit = Math.min(
-      50,
-      Math.max(1, Math.floor(Number(args.limit) || 20)),
-    );
-
-    const offset = Math.max(0, Math.floor(Number(args.offset) || 0));
+    const limit = parseLimit(args, { maxLimit: 50 });
+    const offset = parseOffset(args);
+    const sort = parseSort(args, ["createdAt"], {
+      id: "createdAt",
+      desc: true,
+    });
 
     const result = await input.repositoryService.getFormResponses({
       limit,
       offset,
+      sort,
       formId: typeof args.formId === "string" ? args.formId : undefined,
       search: typeof args.search === "string" ? args.search.trim() : undefined,
     });
 
-    return { available: true, ...result };
+    const paging = paginationMeta({
+      total: result.total,
+      limit,
+      offset,
+      itemCount: result.items.length,
+    });
+
+    return {
+      available: true,
+      items: result.items,
+      ...paging,
+      hint: paginationHint(paging.hasMore),
+    };
   }
 
   if (name === "propose_create_form") {
