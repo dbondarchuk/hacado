@@ -38970,8 +38970,8 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/__tests__/router.test.ts": {
-    "mtime": 1794953918.69343,
-    "ast_hash": "cfa65448893c87fa70aa45086a22a843",
+    "mtime": 1795921776.7535174,
+    "ast_hash": "7d4b34655bc3c5066b313370a75233fe",
     "semantic_hash": ""
   },
   "packages/ai-core/src/cache/index.ts": {
@@ -39000,8 +39000,8 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/models/registry.ts": {
-    "mtime": 1794953918.6969457,
-    "ast_hash": "1ee619f223f2a6fd6d0451ddcf12dcc5",
+    "mtime": 1795921742.8923712,
+    "ast_hash": "f8dc8538d448cd8dcc48af9d16bdbb84",
     "semantic_hash": ""
   },
   "packages/ai-core/src/models/router.ts": {
@@ -39010,8 +39010,8 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/models/tasks.ts": {
-    "mtime": 1794953918.697946,
-    "ast_hash": "6bbb9002d5963d2c7454ec1c32e38de1",
+    "mtime": 1795921769.6345427,
+    "ast_hash": "032129cee5e62f0538b590024146158b",
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/errors.ts": {
@@ -39025,13 +39025,13 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/gateway-provider.ts": {
-    "mtime": 1795033861.367663,
-    "ast_hash": "504216af5871f7a72b61f199fc1094da",
+    "mtime": 1795921751.7774117,
+    "ast_hash": "3595fc29b69265976d98155d8823ff11",
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/index.ts": {
-    "mtime": 1794953918.6989448,
-    "ast_hash": "49b716b5bd0eb903fcd02f4f2a4abc5b",
+    "mtime": 1795921762.3213055,
+    "ast_hash": "67da2da211a469beb67757b0ed516177",
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/messages.ts": {
@@ -39045,8 +39045,8 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/openai-provider.ts": {
-    "mtime": 1795033861.367663,
-    "ast_hash": "8ddf1cf8b58f7cf12e5f98c66b984838",
+    "mtime": 1795921761.0067503,
+    "ast_hash": "dce561d5f5c814fbb8f2d4838a5f2e57",
     "semantic_hash": ""
   },
   "packages/ai-core/src/provider/types.ts": {
@@ -39070,8 +39070,8 @@
     "semantic_hash": ""
   },
   "packages/ai-core/src/types.ts": {
-    "mtime": 1795804393.8435073,
-    "ast_hash": "9572ad61031ac8ab239aa565ce7dc570",
+    "mtime": 1795921737.45704,
+    "ast_hash": "96d7a75bcbeca95c21cba2b7e3f3711d",
     "semantic_hash": ""
   },
   "packages/ai-core/src/usage/index.ts": {
@@ -40232,6 +40232,16 @@
   "packages/ai-avo/src/__tests__/scope-gate.test.ts": {
     "mtime": 1795919323.4587438,
     "ast_hash": "e9f6fe5ef2931b1fbc3076ae3ed48a96",
+    "semantic_hash": ""
+  },
+  "packages/ai-core/src/__tests__/sampling.test.ts": {
+    "mtime": 1795921772.5275145,
+    "ast_hash": "a09147592e87f014bd049756efaf7954",
+    "semantic_hash": ""
+  },
+  "packages/ai-core/src/provider/sampling.ts": {
+    "mtime": 1795921746.1410885,
+    "ast_hash": "e0a7ae29b46687df9c212f1f2d7293af",
     "semantic_hash": ""
   }
 }

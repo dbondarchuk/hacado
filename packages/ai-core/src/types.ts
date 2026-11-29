@@ -42,6 +42,11 @@ export type AIModelCapabilities = ProviderCapabilities & {
   provider: string;
   displayName: string;
   tier: ModelTier;
+  /**
+   * When false, providers must omit temperature/topP.
+   * GPT-6 family rejects sampling at default reasoning effort.
+   */
+  supportsTemperature?: boolean;
 };
 
 export type TokenUsage = {

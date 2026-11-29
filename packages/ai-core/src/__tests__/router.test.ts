@@ -53,6 +53,7 @@ describe("task model router", () => {
     const config = getTaskConfiguration("document_editing");
     assert.equal(config.model, "openai/gpt-6.1-terra");
     assert.equal(config.provider, "gateway");
+    assert.equal(config.temperature, undefined);
   });
 
   it("keeps document generation on the premium tier", () => {
@@ -60,6 +61,7 @@ describe("task model router", () => {
     const config = getTaskConfiguration("document_generation");
     assert.equal(config.model, "openai/gpt-6.1-terra");
     assert.equal(config.provider, "gateway");
+    assert.equal(config.temperature, undefined);
     assert.ok((config.maxOutputTokens ?? 0) >= 8192);
   });
 });

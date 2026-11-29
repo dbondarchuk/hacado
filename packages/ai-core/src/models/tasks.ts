@@ -20,11 +20,17 @@ function modelForTier(tier: ModelTier): AITaskConfiguration {
   }
 
   const premium = getModelsByTier("premium")[0];
+  const temperature =
+    model.supportsTemperature === false
+      ? undefined
+      : tier === "economy"
+        ? 0.2
+        : 0.4;
 
   return {
     provider: model.provider,
     model: model.id,
-    temperature: tier === "economy" ? 0.2 : 0.4,
+    ...(typeof temperature === "number" ? { temperature } : {}),
     maxOutputTokens: tier === "premium" ? 16384 : 8192,
     fallback:
       premium &&

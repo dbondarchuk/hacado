@@ -11,6 +11,7 @@ const ECONOMY_MODEL: AIModelCapabilities = {
   vision: true,
   streaming: true,
   imageGeneration: false,
+  supportsTemperature: false,
   maxContextTokens: 1050000,
   maxOutputTokens: 128000,
 };
@@ -26,6 +27,7 @@ const STANDARD_MODEL: AIModelCapabilities = {
   vision: true,
   streaming: true,
   imageGeneration: false,
+  supportsTemperature: false,
   maxContextTokens: 1050000,
   maxOutputTokens: 128000,
 };
@@ -45,6 +47,7 @@ const PREMIUM_MODEL: AIModelCapabilities = {
   vision: true,
   streaming: true,
   imageGeneration: false,
+  supportsTemperature: false,
   maxContextTokens: 1050000,
   maxOutputTokens: 128000,
 };

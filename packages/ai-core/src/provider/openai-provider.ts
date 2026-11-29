@@ -10,6 +10,7 @@ import type {
 import { BuilderAIError, normalizeProviderError } from "./errors";
 import { splitInstructionsAndMessages } from "./messages";
 import { summarizeGenerateRequest } from "./request-log";
+import { temperatureForModel } from "./sampling";
 import type { AIProvider } from "./types";
 import { toUsage } from "./usage";
 
@@ -76,12 +77,13 @@ export class OpenAIAIProvider implements AIProvider {
     logger.debug(summary, "Starting generate");
 
     try {
+      const temperature = temperatureForModel(input.model, input.temperature);
       const result = await generateText({
         model: this.resolveModel(input.model),
         instructions,
         messages,
         tools: toAiTools(input.tools),
-        temperature: input.temperature,
+        ...(typeof temperature === "number" ? { temperature } : {}),
         maxOutputTokens: input.maxOutputTokens,
         abortSignal: input.abortSignal,
         providerOptions: {
@@ -155,12 +157,13 @@ export class OpenAIAIProvider implements AIProvider {
     logger.debug(summary, "Starting stream");
 
     try {
+      const temperature = temperatureForModel(input.model, input.temperature);
       const result = streamText({
         model: this.resolveModel(input.model),
         instructions,
         messages,
         tools: toAiTools(input.tools),
-        temperature: input.temperature,
+        ...(typeof temperature === "number" ? { temperature } : {}),
         maxOutputTokens: input.maxOutputTokens,
         abortSignal: input.abortSignal,
         providerOptions: {
