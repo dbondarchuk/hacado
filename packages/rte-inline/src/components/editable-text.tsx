@@ -42,8 +42,50 @@ interface EditableTextProps {
   id?: string;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   documentElement?: Document;
+  /** CSS selector within documentElement (default: body). Ignored when portalElement is set. */
   portalContainer?: string;
+  /**
+   * Explicit portal host (e.g. builder overlay host outside the iframe).
+   * When set, toolbar coordinates are mapped into this element's box.
+   */
+  portalElement?: HTMLElement | null;
+  /** Enable Google Fonts catalog picker (page/footer builder only). */
+  allowCatalogFonts?: boolean;
   disabled?: boolean;
+}
+
+/**
+ * Map an iframe-viewport client rect into coordinates relative to portalHost
+ * (parent-page overlay). Mirrors builder overlay geometry mapping.
+ */
+function positionInPortalHost(
+  rect: DOMRect,
+  portalHost: HTMLElement,
+  sourceView: Window,
+  offsetTop = 0,
+): { top: number; left: number } {
+  const hostRect = portalHost.getBoundingClientRect();
+  const ownerDoc = portalHost.ownerDocument;
+  let frameTop = hostRect.top;
+  let frameLeft = hostRect.left;
+
+  for (const frame of ownerDoc.querySelectorAll("iframe")) {
+    try {
+      if (frame.contentWindow !== sourceView) continue;
+
+      const iframeRect = frame.getBoundingClientRect();
+      frameTop = iframeRect.top;
+      frameLeft = iframeRect.left;
+      break;
+    } catch {
+      // cross-origin
+    }
+  }
+
+  return {
+    top: rect.top + frameTop - hostRect.top + offsetTop,
+    left: rect.left + frameLeft - hostRect.left + rect.width / 2,
+  };
 }
 
 // Inner component that uses the context
@@ -65,6 +107,7 @@ const EditableTextInner = forwardRef<
       disabledFeatures = [],
       documentElement = document,
       portalContainer = "body",
+      portalElement = null,
       richTextValue,
       popoverRefs,
       disabled = false,
@@ -355,14 +398,28 @@ const EditableTextInner = forwardRef<
 
         const rect = range.getBoundingClientRect();
 
-        setAutocompletePosition({
-          top: rect.bottom + defaultView.scrollY + 4,
-          left: rect.left + defaultView.scrollX,
-        });
+        if (portalElement) {
+          const mapped = positionInPortalHost(
+            rect,
+            portalElement,
+            defaultView,
+            rect.height + 4,
+          );
+
+          setAutocompletePosition({
+            top: mapped.top,
+            left: mapped.left - rect.width / 2,
+          });
+        } else {
+          setAutocompletePosition({
+            top: rect.bottom + defaultView.scrollY + 4,
+            left: rect.left + defaultView.scrollX,
+          });
+        }
       } else {
         setShowAutocomplete(false);
       }
-    }, [variables]);
+    }, [variables, portalElement, defaultView]);
 
     const handleVariableSelect = useCallback(
       (variable: string) => {
@@ -445,10 +502,17 @@ const EditableTextInner = forwardRef<
       setShowToolbar(true);
 
       const rect = range.getBoundingClientRect();
-      setToolbarPosition({
-        top: rect.top + defaultView.scrollY - 50,
-        left: rect.left + defaultView.scrollX + rect.width / 2,
-      });
+
+      if (portalElement) {
+        setToolbarPosition(
+          positionInPortalHost(rect, portalElement, defaultView, -50),
+        );
+      } else {
+        setToolbarPosition({
+          top: rect.top + defaultView.scrollY - 50,
+          left: rect.left + defaultView.scrollX + rect.width / 2,
+        });
+      }
     }, [
       richTextValue,
       rteContext,
@@ -456,6 +520,7 @@ const EditableTextInner = forwardRef<
       getSelectionPositions,
       editorRef,
       documentElement,
+      portalElement,
     ]);
 
     useEffect(() => {
@@ -699,6 +764,8 @@ const EditableTextInner = forwardRef<
     }, [showToolbar, savedSelectionRef.current]);
 
     const portalContainerElement = useMemo(() => {
+      if (portalElement) return portalElement;
+
       if (portalContainer === "body") {
         return documentElement.body;
       }
@@ -706,7 +773,10 @@ const EditableTextInner = forwardRef<
       return (
         documentElement.querySelector(portalContainer) ?? documentElement.body
       );
-    }, [portalContainer, documentElement]);
+    }, [portalContainer, documentElement, portalElement]);
+
+    const portalDocument =
+      portalContainerElement?.ownerDocument ?? documentElement;
 
     return (
       <>
@@ -726,12 +796,13 @@ const EditableTextInner = forwardRef<
         />
 
         {showToolbar &&
+          portalContainerElement &&
           typeof defaultView !== "undefined" &&
           createPortal(
-            <div ref={toolbarRef}>
+            <div ref={toolbarRef} className="pointer-events-auto">
               <FloatingToolbar
                 position={toolbarPosition}
-                documentElement={documentElement}
+                documentElement={portalDocument}
               />
             </div>,
             portalContainerElement,
@@ -739,16 +810,17 @@ const EditableTextInner = forwardRef<
 
         {showAutocomplete &&
           variables &&
+          portalContainerElement &&
           typeof defaultView !== "undefined" &&
           createPortal(
-            <div ref={autocompleteRef}>
+            <div ref={autocompleteRef} className="pointer-events-auto">
               <VariableAutocomplete
                 position={autocompletePosition}
                 query={variableQuery}
                 variables={variables}
                 onSelect={handleVariableSelect}
                 onClose={() => setShowAutocomplete(false)}
-                documentElement={documentElement}
+                documentElement={portalDocument}
               />
             </div>,
             portalContainerElement,
@@ -775,6 +847,8 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
       disabledFeatures = [],
       documentElement = document,
       portalContainer = "body",
+      portalElement = null,
+      allowCatalogFonts = false,
     },
     ref,
   ) => {
@@ -868,6 +942,7 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
         historyLength={history.history.length}
         onHistoryChange={handleHistoryChange}
         disabledFeatures={disabledFeatures}
+        allowCatalogFonts={allowCatalogFonts}
         registerPopoverRef={registerPopoverRef}
       >
         <EditableTextInner
@@ -881,6 +956,8 @@ export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
           disabledFeatures={disabledFeatures}
           documentElement={documentElement}
           portalContainer={portalContainer}
+          portalElement={portalElement}
+          allowCatalogFonts={allowCatalogFonts}
           richTextValue={richTextValue}
           popoverRefs={popoverRefs}
         />

@@ -1,54 +1,48 @@
-import {
-  ToolbarDropdownMenu,
-  ToolbarDropdownPropsValues,
-  ToolbarToggle,
-} from "@hacado/builder/toolbars";
+import { ToolbarToggle } from "@hacado/builder/toolbars";
 import { ConfigurationProps } from "@hacado/builder/types";
-import { AllKeys, useI18n } from "@hacado/i18n/client";
-import {
-  FONT_FAMILIES,
-  FONT_FAMILIES_LIST,
-} from "@hacado/page-builder-base/reader";
+import { useI18n } from "@hacado/i18n/client";
 import {
   backgroundColorShortcut,
   colorShortcut,
 } from "@hacado/page-builder-base/shortcuts";
+import { FontFamilyPicker } from "@hacado/page-builder-base/style";
 import { ColorShortcutToolbar } from "@hacado/page-builder-base/toolbars";
-import { AlignHorizontalSpaceAround } from "lucide-react";
-import { PageLayoutDefaultProps, PageLayoutProps } from "./schema";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  useOpenState,
+} from "@hacado/ui/dropdown-menu";
+import { ToolbarButton } from "@hacado/ui/toolbar";
+import { AlignHorizontalSpaceAround, Type } from "lucide-react";
+import { PageLayoutProps } from "./schema";
 
-const LayoutFontFamilyDropdownMenu = (
-  props: ToolbarDropdownPropsValues<PageLayoutProps>,
-) => {
-  const selectedFont = props.data?.fontFamily
-    ? FONT_FAMILIES[props.data?.fontFamily]
-    : null;
-
+const LayoutFontFamilyMenu = (props: ConfigurationProps<PageLayoutProps>) => {
   const t = useI18n();
+  const openState = useOpenState();
 
   return (
-    <ToolbarDropdownMenu
-      icon={
-        <span className="text-xs" style={{ fontFamily: selectedFont?.value }}>
-          {selectedFont?.label
-            ? t.has(selectedFont?.label as AllKeys)
-              ? t(selectedFont?.label as AllKeys)
-              : selectedFont?.label
-            : t("builder.pageBuilder.styles.fontFamily.inherit")}
-        </span>
-      }
-      items={FONT_FAMILIES_LIST.map((item) => ({
-        ...item,
-        value: item.key,
-        style: { fontFamily: item.value },
-        label: t.has(item.label as AllKeys)
-          ? t(item.label as AllKeys)
-          : item.label,
-      }))}
-      property="fontFamily"
-      tooltip={t("builder.pageBuilder.styles.properties.fontFamily")}
-      {...props}
-    />
+    <DropdownMenu modal={false} {...openState}>
+      <DropdownMenuTrigger asChild>
+        <ToolbarButton
+          pressed={openState.open}
+          tooltip={t("builder.pageBuilder.styles.properties.fontFamily")}
+          isDropdown
+          className="text-xs"
+        >
+          <Type className="size-4" />
+        </ToolbarButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="min-w-[220px] p-2" align="start">
+        <FontFamilyPicker
+          value={props.data?.fontFamily}
+          onChange={(value) =>
+            props.setData({ ...props.data, fontFamily: value as any })
+          }
+          size="xs"
+        />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
@@ -64,10 +58,7 @@ export const PageLayoutToolbar = (
         {...props}
         icon={<AlignHorizontalSpaceAround />}
       />
-      <LayoutFontFamilyDropdownMenu
-        defaultValue={PageLayoutDefaultProps.fontFamily}
-        {...props}
-      />
+      <LayoutFontFamilyMenu {...props} />
       <ColorShortcutToolbar
         shortcut={{
           shortcut: colorShortcut,

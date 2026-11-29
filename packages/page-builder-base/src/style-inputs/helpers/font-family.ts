@@ -1,4 +1,6 @@
 import { AllKeys } from "@hacado/i18n";
+import { fontName, fontsOptions } from "@hacado/types/configuration/styling";
+import * as z from "zod";
 import { ValueLabel } from "../../style/helpers/types";
 
 export const FONT_FAMILY_NAMES = [
@@ -17,10 +19,9 @@ export const FONT_FAMILY_NAMES = [
   "MONOSPACE",
 ] as const;
 
-export const FONT_FAMILIES: Record<
-  (typeof FONT_FAMILY_NAMES)[number],
-  ValueLabel
-> = {
+export type FontFamilyToken = (typeof FONT_FAMILY_NAMES)[number];
+
+export const FONT_FAMILIES: Record<FontFamilyToken, ValueLabel> = {
   INHERIT: {
     label: "builder.pageBuilder.styles.fontFamily.inherit",
     value: "inherit",
@@ -86,7 +87,50 @@ export const FONT_FAMILIES_LIST = Object.entries(FONT_FAMILIES).map(
     ...value,
   }),
 ) as {
-  key: (typeof FONT_FAMILY_NAMES)[number];
+  key: FontFamilyToken;
   label: AllKeys | string;
   value: string;
 }[];
+
+const FONT_FAMILY_TOKEN_SET = new Set<string>(FONT_FAMILY_NAMES);
+
+const CATEGORY_FALLBACK: Record<string, string> = {
+  "sans-serif": "sans-serif",
+  display: "sans-serif",
+  serif: "serif",
+  handwriting: "cursive",
+  monospace: "monospace",
+};
+
+/** Sentinel for the Custom option in pickers — never persisted. */
+export const CUSTOM_FONT_FAMILY_UI_VALUE = "__custom__";
+
+export const isFontFamilyToken = (value: string): value is FontFamilyToken =>
+  FONT_FAMILY_TOKEN_SET.has(value);
+
+export const isCatalogFontFamily = (value: string): boolean =>
+  fontName.safeParse(value).success;
+
+export const resolveFontFamilyCss = (value?: string | null): string => {
+  if (!value) return "inherit";
+
+  if (isFontFamilyToken(value)) {
+    return FONT_FAMILIES[value].value;
+  }
+
+  if (isCatalogFontFamily(value)) {
+    const category = fontsOptions[value]?.category;
+    const fallback = CATEGORY_FALLBACK[category ?? ""] ?? "sans-serif";
+    return `'${value}', ${fallback}`;
+  }
+
+  return value;
+};
+
+export const zFontFamilyToken = z.enum(FONT_FAMILY_NAMES, {
+  message: "builder.pageBuilder.styleInputs.fontFamily.unknownType",
+});
+
+export const zFontFamilyValue = z.union([zFontFamilyToken, fontName], {
+  message: "builder.pageBuilder.styleInputs.fontFamily.unknownType",
+});

@@ -34,7 +34,7 @@ export function InlineTextEditor({ props, style }: InlineTextProps) {
   // const setRef = useSetCurrentBlockRef();
   const overlayProps = useBlockEditor(currentBlock.id, onResize);
 
-  const { document } = usePortalContext();
+  const { document, overlayHost } = usePortalContext();
 
   const isSelected = useIsSelectedBlock(currentBlock?.id);
 
@@ -116,6 +116,8 @@ export function InlineTextEditor({ props, style }: InlineTextProps) {
         inline={true}
         variables={args}
         documentElement={document}
+        portalElement={overlayHost}
+        allowCatalogFonts
         ref={overlayProps.ref}
       />
     </>

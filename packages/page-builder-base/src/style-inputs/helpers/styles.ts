@@ -1,5 +1,5 @@
 import { FontFamily } from "../../style/zod";
-import { FONT_FAMILIES } from "./font-family";
+import { resolveFontFamilyCss } from "./font-family";
 
-export const getFontFamily = (font?: FontFamily) =>
-  (font ? FONT_FAMILIES[font]?.value : null) || "inherit";
+export const getFontFamily = (font?: FontFamily | string | null) =>
+  resolveFontFamilyCss(font);

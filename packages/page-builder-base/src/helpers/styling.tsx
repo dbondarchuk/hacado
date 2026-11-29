@@ -18,6 +18,8 @@ import { StateManager } from "./state-manager";
 
 type Props = {
   styling?: StylingConfiguration;
+  /** Extra Google Font families used by the page/footer document. */
+  additionalFonts?: string[];
 };
 
 const defaultStyling: StylingConfiguration = {
@@ -47,7 +49,10 @@ const defaultStyling: StylingConfiguration = {
   ],
 };
 
-export const Styling: React.FC<Props> = ({ styling: propsStyling }) => {
+export const Styling: React.FC<Props> = ({
+  styling: propsStyling,
+  additionalFonts,
+}) => {
   const styling = {
     colors: [...(defaultStyling.colors || []), ...(propsStyling?.colors || [])],
     fonts: {
@@ -64,6 +69,7 @@ export const Styling: React.FC<Props> = ({ styling: propsStyling }) => {
     primaryFont,
     secondaryFont,
     tertiaryFont,
+    ...(additionalFonts ?? []),
   );
 
   //   const fonts = await fontsRes.text();

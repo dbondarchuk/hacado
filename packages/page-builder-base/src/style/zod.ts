@@ -1,6 +1,9 @@
 import * as z from "zod";
 
-import { FONT_FAMILY_NAMES } from "../style-inputs/helpers/font-family";
+import {
+  FONT_FAMILY_NAMES,
+  zFontFamilyValue,
+} from "../style-inputs/helpers/font-family";
 import { COLOR_NAMES } from "./helpers/colors";
 
 export const zColorCustom = z
@@ -47,11 +50,12 @@ export const zUnitOrUnitless = z.union([z.literal(UNITLESS_UNIT), zUnit], {
 
 export type UnitOrUnitless = z.infer<typeof zUnitOrUnitless>;
 
-export const zFontFamily = z.enum(FONT_FAMILY_NAMES, {
-  message: "builder.pageBuilder.styleInputs.fontFamily.unknownType",
-});
+export const zFontFamily = zFontFamilyValue;
 
 export type FontFamily = z.infer<typeof zFontFamily>;
+
+/** @deprecated Prefer FontFamily; kept for token-only call sites. */
+export type FontFamilyTokenName = (typeof FONT_FAMILY_NAMES)[number];
 
 export const zNumberValueWithUnit = z.object({
   value: z.coerce.number<number>(),

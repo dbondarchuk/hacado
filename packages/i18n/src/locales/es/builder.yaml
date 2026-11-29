@@ -331,6 +331,7 @@ pageBuilder:
       primary: Primario
       secondary: Secundario
       tertiary: Terciario
+      custom: Personalizada
     flexDirection:
       row: Fila
       row-reverse: Fila inversa
@@ -5898,6 +5899,7 @@ rte:
         modernSerif: serifa moderna
         bookSerif: Libro serif
         monospace: monoespacio
+        custom: Personalizada
     fontWeight:
       toolbar: Peso de fuente
       label: Peso de fuente
@@ -6072,6 +6074,7 @@ ai:
     loadingSchemas: Cargando esquemas de bloques...
     loadingRelationships: Comprobando las relaciones de los bloques...
     searchingStyles: Buscando estilos…
+    searchingFonts: Buscando fuentes…
     loadingStyles: Cargando esquemas de estilo...
     loadingTokens: Cargando fichas de diseño...
     inspectingDocument: Inspeccionando el documento...

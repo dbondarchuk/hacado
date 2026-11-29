@@ -58,6 +58,7 @@
     "./customer-selector": "./src/components/customer-selector.tsx",
     "./data-table": "./src/components/data-table/index.ts",
     "./field-selector": "./src/components/field-selector.tsx",
+    "./font-library-combobox": "./src/components/font-library-combobox.tsx",
     "./gift-card-selector": "./src/components/gift-card-selector.tsx",
     "./member-selector": "./src/components/member-selector.tsx",
     "./member-selector-compact": "./src/components/member-selector-compact.tsx",

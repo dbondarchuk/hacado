@@ -6,6 +6,9 @@ const TEXT_MESSAGE_TOOL_NAMES = new Set([
   "proposeDocumentSettings",
 ]);
 
+/** Page/footer-only (catalog Google fonts are not used in email builder). */
+const PAGE_FOOTER_ONLY_TOOL_NAMES = new Set(["searchFonts"]);
+
 /** Builder/editor-only tools (platform tools come from @hacado/ai-tools). */
 export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
@@ -114,7 +117,7 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       labelKey: "builder.ai.tools.loadingTokens",
     },
     description:
-      'Retrieve allowed design tokens (color: var(--value-*-color); font: PRIMARY/SECONDARY/…). Call on create/design/redesign before inventing styles. Pair with platform_getBusinessProfile({ needs: ["branding"] }) for org-specific color/font choices - never invent hex or raw CSS font names when tokens exist.',
+      'Retrieve allowed design tokens (color: var(--value-*-color); font: PRIMARY/SECONDARY/TERTIARY + system stacks). Call on create/design/redesign before inventing styles. Pair with platform_getBusinessProfile({ needs: ["branding"] }) for org-specific choices. Prefer brand font tokens over catalog family names; for catalog accents call searchFonts and use an exact returned family. Never invent hex colors.',
     inputSchema: {
       type: "object",
       properties: {
@@ -123,6 +126,25 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
           items: { type: "string" },
         },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "searchFonts",
+    ui: {
+      label: "Searching fonts…",
+      labelKey: "builder.ai.tools.searchingFonts",
+    },
+    description:
+      'Search the Google Fonts catalog for page/footer fontFamily accents. Prefer brand tokens from getDesignTokens (PRIMARY/SECONDARY/TERTIARY) first. When a catalog font is needed, call searchFonts and use an exact returned "family" string as fontFamily value - never invent or guess family names. Optional category filter: sans-serif, serif, display, handwriting, monospace.',
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        category: { type: "string" },
+        limit: { type: "number" },
+      },
+      required: ["query"],
       additionalProperties: false,
     },
   },
@@ -329,6 +351,12 @@ export function toolsForBuilder(builder: BuilderKind): AIToolDefinition[] {
   if (builder === "text-message") {
     return BUILDER_AI_TOOL_DEFINITIONS.filter((tool) =>
       TEXT_MESSAGE_TOOL_NAMES.has(tool.name),
+    );
+  }
+
+  if (builder === "email") {
+    return BUILDER_AI_TOOL_DEFINITIONS.filter(
+      (tool) => !PAGE_FOOTER_ONLY_TOOL_NAMES.has(tool.name),
     );
   }
 

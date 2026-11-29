@@ -1,15 +1,14 @@
 "use client";
 
 import { ResourcesCard } from "@/components/admin/resource/resources-card";
-import { useFormatter, useI18n } from "@hacado/i18n/client";
+import { useI18n } from "@hacado/i18n/client";
 import {
   colors as colorOverrides,
   ColorOverrideSchema,
   colorsLabels,
-  fontsNames,
-  fontsOptions,
 } from "@hacado/types/configuration/styling";
 import { ColorPickerInput } from "@hacado/ui-admin/color-picker-input";
+import { FontLibraryCombobox } from "@hacado/ui-admin/font-library-combobox";
 import { NonSortable } from "@hacado/ui-admin/non-sortable";
 import {
   AlertDialog,
@@ -31,7 +30,7 @@ import {
   CardTitle,
 } from "@hacado/ui/card";
 import { cn } from "@hacado/ui/cn";
-import { Combobox, IComboboxItem } from "@hacado/ui/combobox";
+import { Combobox } from "@hacado/ui/combobox";
 import {
   FormControl,
   FormDescription,
@@ -41,106 +40,10 @@ import {
   FormLabelWithRequiredIndicator,
   FormMessage,
 } from "@hacado/ui/form";
-import { getWebfontPreviewFilename } from "@hacado/utils/fonts";
 import { Trash } from "lucide-react";
 import React from "react";
 import { useFieldArray, UseFormReturn } from "react-hook-form";
 import { SiteSettingsFormValues } from "../site-settings-schema";
-
-function FontPreviewThumb({ family }: { family: string }) {
-  const [failed, setFailed] = React.useState(false);
-  if (failed) {
-    return (
-      <span
-        className="inline-block h-8 w-[168px] max-w-[min(168px,100%)] shrink-0 rounded border border-muted-foreground/25 bg-muted/25"
-        aria-hidden
-      />
-    );
-  }
-
-  return (
-    <img
-      src={`/fonts/preview/${getWebfontPreviewFilename(family)}`}
-      alt=""
-      width={168}
-      height={32}
-      className="h-8 max-w-[168px] shrink-0 rounded border border-border/50 bg-zinc-50 object-contain object-left dark:bg-zinc-950"
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-const FontLabel = ({ font }: { font: string }) => {
-  const t = useI18n("admin");
-  const formatter = useFormatter();
-
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="flex min-w-0 items-center gap-2 py-0.5">
-        <FontPreviewThumb family={font} />
-        <span className="truncate text-base">{font}</span>
-      </span>
-      <span className="text-sm text-muted-foreground">
-        {t("appearance.styling.form.fonts.variants.label", {
-          variants: formatter.list(
-            fontsOptions[font].variants.map((variant) =>
-              t.has(`appearance.styling.form.fonts.variants.${variant}` as any)
-                ? t(`appearance.styling.form.fonts.variants.${variant}` as any)
-                : variant,
-            ),
-          ),
-        })}
-      </span>
-      <span className="text-sm text-muted-foreground">
-        {t("appearance.styling.form.fonts.subsets.label", {
-          subsets: formatter.list(
-            fontsOptions[font].subsets.map((subset) =>
-              t.has(`appearance.styling.form.fonts.subsets.${subset}` as any)
-                ? t(`appearance.styling.form.fonts.subsets.${subset}` as any)
-                : subset,
-            ),
-          ),
-        })}
-      </span>
-      <span className="text-sm text-muted-foreground">
-        {t("appearance.styling.form.fonts.category.label", {
-          category: t.has(
-            `appearance.styling.form.fonts.category.${fontsOptions[font].category}` as any,
-          )
-            ? t(
-                `appearance.styling.form.fonts.category.${fontsOptions[font].category}` as any,
-              )
-            : fontsOptions[font].category,
-        })}
-      </span>
-      <a
-        className="text-base text-muted-foreground underline"
-        target="_blank"
-        rel="noreferrer"
-        href={`https://fonts.google.com/specimen/${font.replace(" ", "+")}`}
-      >
-        {t("appearance.styling.form.fonts.seeOnGoogleFonts")}
-      </a>
-    </div>
-  );
-};
-
-const fontTransform = (font: string) => ({
-  value: font,
-  shortLabel: font,
-  label: <FontLabel font={font} />,
-});
-
-const customFontSearch = (search: string) => {
-  const lowerSearch = search.toLocaleLowerCase();
-  return fontsNames
-    .filter((font) => font.toLocaleLowerCase().indexOf(lowerSearch) >= 0)
-    .map(fontTransform);
-};
-
-const fonts: IComboboxItem[] = fontsNames.map(fontTransform);
 
 export const StylingTab: React.FC<{
   form: UseFormReturn<SiteSettingsFormValues>;
@@ -186,17 +89,12 @@ export const StylingTab: React.FC<{
                       {t("appearance.styling.form.primaryFont")}
                     </FormLabel>
                     <FormControl>
-                      <Combobox
+                      <FontLibraryCombobox
                         allowClear
-                        values={fonts}
                         disabled={loading}
                         className="flex w-full font-normal text-lg"
-                        searchLabel={t("appearance.styling.form.selectFont")}
                         value={field.value}
-                        onItemSelect={(value) => {
-                          field.onChange(value);
-                        }}
-                        customSearch={customFontSearch}
+                        onValueChange={(value) => field.onChange(value)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -212,17 +110,12 @@ export const StylingTab: React.FC<{
                       {t("appearance.styling.form.secondaryFont")}
                     </FormLabel>
                     <FormControl>
-                      <Combobox
-                        values={fonts}
+                      <FontLibraryCombobox
+                        allowClear
                         disabled={loading}
                         className="flex w-full font-normal text-lg"
-                        searchLabel={t("appearance.styling.form.selectFont")}
                         value={field.value}
-                        allowClear
-                        onItemSelect={(value) => {
-                          field.onChange(value);
-                        }}
-                        customSearch={customFontSearch}
+                        onValueChange={(value) => field.onChange(value)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -238,17 +131,12 @@ export const StylingTab: React.FC<{
                       {t("appearance.styling.form.tertiaryFont")}
                     </FormLabel>
                     <FormControl>
-                      <Combobox
+                      <FontLibraryCombobox
                         allowClear
-                        values={fonts}
                         disabled={loading}
                         className="flex w-full font-normal text-lg"
-                        searchLabel={t("appearance.styling.form.selectFont")}
                         value={field.value}
-                        onItemSelect={(value) => {
-                          field.onChange(value);
-                        }}
-                        customSearch={customFontSearch}
+                        onValueChange={(value) => field.onChange(value)}
                       />
                     </FormControl>
                     <FormMessage />

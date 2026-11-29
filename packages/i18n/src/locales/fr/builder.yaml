@@ -331,6 +331,7 @@ pageBuilder:
       primary: Primaire
       secondary: Secondaire
       tertiary: Tertiaire
+      custom: Personnalisée
     flexDirection:
       row: Rangée
       row-reverse: Rangée inversée
@@ -5898,6 +5899,7 @@ rte:
         modernSerif: Empattement moderne
         bookSerif: Livre avec empattement
         monospace: Monospace
+        custom: Personnalisée
     fontWeight:
       toolbar: Poids de la police
       label: Poids de la police
@@ -6072,6 +6074,7 @@ ai:
     loadingSchemas: Chargement des schémas de blocs…
     loadingRelationships: Vérification des relations entre les blocs…
     searchingStyles: Recherche de styles…
+    searchingFonts: Recherche de polices…
     loadingStyles: Chargement des schémas de style…
     loadingTokens: Chargement des jetons de conception…
     inspectingDocument: Examen du document…

@@ -1,5 +1,7 @@
 export * from "./background-video-layer";
 export * from "./class-name-generator";
+export * from "./collect-used-fonts";
+export * from "./ensure-fonts-loaded";
 export * from "./replace-original-colors";
 export * from "./state-manager";
 export * from "./styling";

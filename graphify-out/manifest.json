@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/brand/tabs/styling.tsx": {
-    "mtime": 1794852921.6297095,
-    "ast_hash": "0189e04a194dbbb828684c34806f7018",
+    "mtime": 1795977104.2675881,
+    "ast_hash": "f85925cbac4697e2884548f19dff07c0",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/customer-access/form.tsx": {
@@ -1680,8 +1680,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/steps/step-personalization.tsx": {
-    "mtime": 1794852927.5555632,
-    "ast_hash": "2516ac719b0f765b0a2b03974ecd8dc5",
+    "mtime": 1795977117.1020794,
+    "ast_hash": "bf680ea3e6130cfb8cb5b3df56f7ef5e",
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/steps/step-schedule.tsx": {
@@ -1830,8 +1830,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/utils/logger/next-patch.ts": {
-    "mtime": 1794852929.0507774,
-    "ast_hash": "57ec4a5c3dceb40e31938402414759df",
+    "mtime": 1795976299.473694,
+    "ast_hash": "70edd582c24c9b88310db5b9b417e4bf",
     "semantic_hash": ""
   },
   "apps/admin/src/utils/subscription/subscription-access.ts": {
@@ -2040,8 +2040,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/[[...slug]]/page.tsx": {
-    "mtime": 1795032704.3281498,
-    "ast_hash": "409e441171c2d78651134d3a22186410",
+    "mtime": 1795979767.6603875,
+    "ast_hash": "8b3dc790c3a493f7f808050e7a5fbc75",
     "semantic_hash": ""
   },
   "apps/web/src/app/admin/[[...slug]]/route.ts": {
@@ -2220,8 +2220,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/utils/logger/next-patch.ts": {
-    "mtime": 1793559272.9409986,
-    "ast_hash": "1f206262ed8f7626467a9cdb673c44b5",
+    "mtime": 1795976288.0694447,
+    "ast_hash": "09c6b489642a134fb0feff22b2811915",
     "semantic_hash": ""
   },
   "apps/web/src/utils/subscription-access.ts": {
@@ -7645,8 +7645,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/package.json": {
-    "mtime": 1794953918.7731378,
-    "ast_hash": "c31452513c26a47a6cbe7d3298911065",
+    "mtime": 1795977240.4403133,
+    "ast_hash": "966c05d7240cb6fe29816c204affbf66",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/configuration-panel/components/add-style-button.tsx": {
@@ -7750,8 +7750,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/helpers/index.ts": {
-    "mtime": 1788206453.797253,
-    "ast_hash": "a5502c5baeeb564f9931a303c8dba6cd",
+    "mtime": 1795977046.5965374,
+    "ast_hash": "c46ef43ad88b89d0f9a04965b4e5496c",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/helpers/number-with-unit-to-css-property.ts": {
@@ -7770,8 +7770,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/helpers/styling.tsx": {
-    "mtime": 1795032704.33215,
-    "ast_hash": "8fceff41371c7796e7543a4080a130e9",
+    "mtime": 1795977058.968057,
+    "ast_hash": "7b00ce1aacc4b205c7b86662f40e80b7",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/helpers/use-class-name.tsx": {
@@ -7790,8 +7790,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/reader.ts": {
-    "mtime": 1794686536.1890757,
-    "ast_hash": "628aa19c290d58dab2d285d4efcaa875",
+    "mtime": 1795977048.44017,
+    "ast_hash": "86ebef8db4d9271036c1101c0f6d1e86",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/common/background-color.ts": {
@@ -7810,8 +7810,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/common/font-family.ts": {
-    "mtime": 1786820409.5951276,
-    "ast_hash": "f3b16c4c3edd4dcc7b237403027dfe5b",
+    "mtime": 1795977141.8107648,
+    "ast_hash": "7c414922f3ad0ef549ba1c2bfd86c0d3",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/common/font-size.ts": {
@@ -7850,8 +7850,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/components/index.ts": {
-    "mtime": 1773675371.2944963,
-    "ast_hash": "a6cb736bc461f03386fd403800708fdd",
+    "mtime": 1795977149.314238,
+    "ast_hash": "779b515ce0788454c326d65644867ed6",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/components/number-with-unit-shortcut.tsx": {
@@ -7870,13 +7870,13 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/index.tsx": {
-    "mtime": 1793739765.8866117,
-    "ast_hash": "b008b0a8f8a2da775fdd73b374ed344a",
+    "mtime": 1795977155.571974,
+    "ast_hash": "698dfae03792da17fb50e7a14350b7c4",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/types.ts": {
-    "mtime": 1788296003.6114337,
-    "ast_hash": "ced4800011755d175fb764029a786ae9",
+    "mtime": 1795977145.0832446,
+    "ast_hash": "b135a25e4891d12c789efd136270f29e",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/utils.test.ts": {
@@ -7885,8 +7885,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/shortcuts/utils.ts": {
-    "mtime": 1794953918.7741363,
-    "ast_hash": "d94dcda74b362755703d032229b9662f",
+    "mtime": 1795977176.1944652,
+    "ast_hash": "95580f3910a7cbe77bf6227c3ded7c71",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/slots-base.ts": {
@@ -7955,8 +7955,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style-inputs/helpers/font-family.ts": {
-    "mtime": 1786820409.606644,
-    "ast_hash": "d2ed111bacc9427ea9435cb162177479",
+    "mtime": 1795979725.2871652,
+    "ast_hash": "9a285c2572c54a3658348957c3ec9bfc",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style-inputs/helpers/index.ts": {
@@ -7965,8 +7965,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style-inputs/helpers/styles.ts": {
-    "mtime": 1773675371.297996,
-    "ast_hash": "1f50d2f736a6bb86489d5ce639dfc2f6",
+    "mtime": 1795977012.734389,
+    "ast_hash": "dd6b32cfad2f8c4a258dc543a68a0e02",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style-inputs/index.ts": {
@@ -8325,8 +8325,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/typography/font-family.tsx": {
-    "mtime": 1794953918.8268273,
-    "ast_hash": "3355ded3483eb1c81a44fbb3439bbf9b",
+    "mtime": 1795977483.8932545,
+    "ast_hash": "23a927dc79e6d79f179f5fc426a3c730",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/typography/font-size.tsx": {
@@ -8385,8 +8385,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/zod.ts": {
-    "mtime": 1793739765.8866117,
-    "ast_hash": "2af82e22a262f534e2786986175e1a7a",
+    "mtime": 1795977011.846941,
+    "ast_hash": "7a3e02e0a84c4c2ada634c9d0589d98f",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/toolbars/color.tsx": {
@@ -8415,8 +8415,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/toolbars/shortucts/index.tsx": {
-    "mtime": 1793739765.8866117,
-    "ast_hash": "d8a9f7754a5b8fa13671c57c0c16100b",
+    "mtime": 1795977169.3401675,
+    "ast_hash": "1b38e58ba8f30446efc31a4300b41458",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/toolbars/shortucts/number-input-with-units-toolbar.tsx": {
@@ -9355,8 +9355,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/inline-text/editor.tsx": {
-    "mtime": 1793490076.2040703,
-    "ast_hash": "f45bb16c18a4b7a4555d75df7fa81e64",
+    "mtime": 1795979433.6472185,
+    "ast_hash": "fc220172d910ffcdb84242bb26a440a1",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/inline-text/index.ts": {
@@ -9875,8 +9875,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/page-layout/editor.tsx": {
-    "mtime": 1793490076.2386844,
-    "ast_hash": "21dfff13be6db23ae1e04f23bf0b9089",
+    "mtime": 1795977186.1338894,
+    "ast_hash": "9f74c0a3d143f4c84ea09193d5a4de78",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/page-layout/index.ts": {
@@ -9890,13 +9890,13 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/page-layout/schema.ts": {
-    "mtime": 1794953918.876997,
-    "ast_hash": "55583661f27a7d81ed0a11760aeed7cc",
+    "mtime": 1795977351.0836408,
+    "ast_hash": "e70121d8143cbc18948eb0c7a3a180d4",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/page-layout/toolbar.tsx": {
-    "mtime": 1793490076.240686,
-    "ast_hash": "f8b55fabf7152aae46d11242e718be48",
+    "mtime": 1795979738.4005694,
+    "ast_hash": "862f0f0d6788e9a3721ae2c7002540ec",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/popup/configuration.tsx": {
@@ -10315,18 +10315,18 @@
     "semantic_hash": ""
   },
   "packages/rte-inline/package.json": {
-    "mtime": 1786820409.8143501,
-    "ast_hash": "f84c92ae0b8b8502245447603f3ad7e8",
+    "mtime": 1795977236.8617067,
+    "ast_hash": "8cae14e6c79516023ca44949048a3e55",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/components/editable-text.tsx": {
-    "mtime": 1793559192.7473967,
-    "ast_hash": "661f1f2c4076b01b3ea8d62f398f837e",
+    "mtime": 1795979417.1869144,
+    "ast_hash": "2795661c89eb9e7d99ee43b75e5b982f",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/components/floating-toolbar.tsx": {
-    "mtime": 1793559192.7473967,
-    "ast_hash": "0b5ffbabbe16f2465019456218788ac6",
+    "mtime": 1795979106.3617554,
+    "ast_hash": "fe790f008ee39a3a3e482cda57548f0d",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/components/static-text.tsx": {
@@ -10350,13 +10350,13 @@
     "semantic_hash": ""
   },
   "packages/rte-inline/src/context/rte-context.tsx": {
-    "mtime": 1793559192.7473967,
-    "ast_hash": "7c2997e5b8d55ecfc7bee84113e68709",
+    "mtime": 1795979413.346297,
+    "ast_hash": "87704b4b8aa7eccc5b4944d3b28f1de2",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/context/types.ts": {
-    "mtime": 1773675371.383498,
-    "ast_hash": "e07a02c78b812df955da14e6c1c2fedb",
+    "mtime": 1795979410.4950738,
+    "ast_hash": "338848971fe0936dd59f1a2d25140252",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/index.ts": {
@@ -10435,8 +10435,8 @@
     "semantic_hash": ""
   },
   "packages/rte-inline/src/plugins/fontFamily/toolbar.tsx": {
-    "mtime": 1793559192.7473967,
-    "ast_hash": "6a9602671cc6f8ae7ea9ae0a471885be",
+    "mtime": 1795979714.956187,
+    "ast_hash": "275720bcd8677f49aac2bbdfaf1ac8ab",
     "semantic_hash": ""
   },
   "packages/rte-inline/src/plugins/fontSize/index.ts": {
@@ -13145,8 +13145,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/package.json": {
-    "mtime": 1795725769.8751972,
-    "ast_hash": "e7d79ac3154e9bcd5a222b32ae151843",
+    "mtime": 1795977080.9976504,
+    "ast_hash": "448ceb1e056be21b98ee414cbfdfcfee",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/addon-selector.tsx": {
@@ -14835,8 +14835,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/builder.yaml": {
-    "mtime": 1795770611.4217994,
-    "ast_hash": "52f5c5b0f86210f93bc7222b8d50b12e",
+    "mtime": 1795977883.3507364,
+    "ast_hash": "a142a1ec37aaa42421068d075caac10c",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/en/install.yaml": {
@@ -14870,8 +14870,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/builder.yaml": {
-    "mtime": 1795770727.9291534,
-    "ast_hash": "cc2951f01d1d9a211f9252cbdc48ce8b",
+    "mtime": 1795977883.9744515,
+    "ast_hash": "4b26774604632b9e8793e533719f5e9c",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/install.yaml": {
@@ -25485,8 +25485,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/typography/index.tsx": {
-    "mtime": 1786820409.6318047,
-    "ast_hash": "c360332927c27568eb8a79ca889c690a",
+    "mtime": 1795977326.1647713,
+    "ast_hash": "2450a4dc68e2c48a30326fb0ce9d3fe0",
     "semantic_hash": ""
   },
   "packages/rte/src/components/editor/deserialize-markdown.tsx": {
@@ -32805,8 +32805,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/builder.yaml": {
-    "mtime": 1795770726.1004796,
-    "ast_hash": "d1f507ac480bc4341ad917b32370f667",
+    "mtime": 1795977885.1797698,
+    "ast_hash": "a03601e968ba68940f27bea5284378fb",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/install.yaml": {
@@ -32845,8 +32845,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/builder.yaml": {
-    "mtime": 1795770726.9494,
-    "ast_hash": "e691bc1dccd8da9dbeb28f9ded9c1f14",
+    "mtime": 1795977884.5771918,
+    "ast_hash": "bb30096efb7d95bf0d1c8337ee1e226e",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/install.yaml": {
@@ -38755,8 +38755,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/discovery/search.ts": {
-    "mtime": 1794953918.6783843,
-    "ast_hash": "7d27a398682a4a3ec2d7f09eb1f7c434",
+    "mtime": 1795979722.006682,
+    "ast_hash": "e6a678c5d0955f3948f4cfa3b4d7d4ac",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/index.ts": {
@@ -38830,13 +38830,13 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/definitions.ts": {
-    "mtime": 1795017481.7566576,
-    "ast_hash": "3831e4327640324be2f149aac33b39c5",
+    "mtime": 1795977872.379473,
+    "ast_hash": "e32719be50a13b606af9b8d5124e1cde",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/executor.ts": {
-    "mtime": 1795017481.7566576,
-    "ast_hash": "a50e6cfd9f5934ac9af3c4b19dfa3026",
+    "mtime": 1795979722.0076835,
+    "ast_hash": "4d4ec6a355e0be6b9f14efb5b8f9ada2",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/index.ts": {
@@ -38845,8 +38845,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/types.ts": {
-    "mtime": 1794953918.6838808,
-    "ast_hash": "c59d056fe6267cd26b3d7d872fde5e6a",
+    "mtime": 1795977852.857221,
+    "ast_hash": "0ad646e80937a6b87e5f19d4590e55c7",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/tsconfig.json": {
@@ -38935,13 +38935,13 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-page/src/prompts.ts": {
-    "mtime": 1795813131.5363038,
-    "ast_hash": "adfb2e87b2748a1158912485efccf9fc",
+    "mtime": 1795977882.5626948,
+    "ast_hash": "e678f7354ef11c6b81bc27f1fda39c86",
     "semantic_hash": ""
   },
   "packages/ai-builder-page/src/style-catalog.ts": {
-    "mtime": 1794953918.6889546,
-    "ast_hash": "76234ce45f55f3b86a59832d6fc6ddb4",
+    "mtime": 1795977485.7614732,
+    "ast_hash": "438728bbbd5a28d67c4ad2939a8185b6",
     "semantic_hash": ""
   },
   "packages/ai-builder-page/tsconfig.json": {
@@ -40272,6 +40272,41 @@
   "packages/app-store/src/apps/waitlist/views/waitlist-tab-skeleton.tsx": {
     "mtime": 1795975926.3230538,
     "ast_hash": "2be9917f492700dad8de8160dfdb7b9d",
+    "semantic_hash": ""
+  },
+  "packages/page-builder-base/src/helpers/collect-used-fonts.ts": {
+    "mtime": 1795980052.7734518,
+    "ast_hash": "444bc715349e5b81c3ee7b0830b1fe08",
+    "semantic_hash": ""
+  },
+  "packages/page-builder-base/src/helpers/ensure-fonts-loaded.ts": {
+    "mtime": 1795979823.170475,
+    "ast_hash": "416d1053cffff507fceeb54d5114d4c1",
+    "semantic_hash": ""
+  },
+  "packages/page-builder-base/src/shortcuts/components/font-family-shortcut.tsx": {
+    "mtime": 1795979826.0144014,
+    "ast_hash": "b3b0692ac3b76a44ff006f5ab5ba627a",
+    "semantic_hash": ""
+  },
+  "packages/page-builder-base/src/style/styles/typography/font-family-picker.tsx": {
+    "mtime": 1795979725.2871652,
+    "ast_hash": "32b6f76b3b12fcde77125547de4e29ad",
+    "semantic_hash": ""
+  },
+  "packages/page-builder-base/src/toolbars/shortucts/font-family-toolbar.tsx": {
+    "mtime": 1795979828.9977696,
+    "ast_hash": "b674162c232d3712f3943edea4394b30",
+    "semantic_hash": ""
+  },
+  "packages/ui-admin/src/components/font-library-combobox.tsx": {
+    "mtime": 1795979711.773857,
+    "ast_hash": "8e76870ab61b8e5a8b897f212f0b3612",
+    "semantic_hash": ""
+  },
+  "packages/ai-builder-core/src/__tests__/search-fonts.test.ts": {
+    "mtime": 1795979722.006682,
+    "ast_hash": "ea7b18404d5b7e76e00b842c020603a8",
     "semantic_hash": ""
   }
 }

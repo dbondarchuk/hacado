@@ -7,7 +7,9 @@ export const PageLayoutPropsSchema = z.object({
     "Page-level background color override",
   ),
   textColor: zColorNullable.describe("Default text color for the page"),
-  fontFamily: zFontFamily.describe("Default font family token for the page"),
+  fontFamily: zFontFamily.describe(
+    "Default font family: PRIMARY/SECONDARY/TERTIARY, a system stack, or a catalog family name",
+  ),
   fullWidth: z.coerce
     .boolean<boolean>()
     .describe("Stretch page content to full viewport width"),

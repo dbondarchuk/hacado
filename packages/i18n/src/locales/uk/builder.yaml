@@ -262,6 +262,7 @@ pageBuilder:
       primary: Основний
       secondary: Додатковий
       tertiary: Третіарний
+      custom: Власний
     display:
       block: Блок
       inline: Рядковий
@@ -5901,6 +5902,7 @@ rte:
         modernSerif: Сучасний з засічками
         bookSerif: Книжковий з засічками
         monospace: Моноширинний
+        custom: Власний
     fontWeight:
       toolbar: Насиченість шрифту
       label: Насиченість шрифту
@@ -6075,6 +6077,7 @@ ai:
     loadingSchemas: Завантаження схем блоків…
     loadingRelationships: Перевірка зв’язків блоків…
     searchingStyles: Пошук стилів…
+    searchingFonts: Пошук шрифтів…
     loadingStyles: Завантаження схем стилів…
     loadingTokens: Завантаження маркерів дизайну…
     inspectingDocument: Перевірка документа…

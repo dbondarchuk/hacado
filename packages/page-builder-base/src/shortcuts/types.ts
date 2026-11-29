@@ -61,7 +61,8 @@ export type ShortcutInputType =
   | "number-with-unit"
   | "button-group"
   | "asset-selector"
-  | "color";
+  | "color"
+  | "font-family";
 
 // Base shortcut interface without specific configs
 export interface BaseShortcut<T extends BaseStyleDictionary> {
@@ -152,6 +153,12 @@ export type ShortcutWithColor<T extends BaseStyleDictionary> =
     targetStyle: keyof T; // Required singular target style
   };
 
+export type ShortcutWithFontFamily<T extends BaseStyleDictionary> =
+  BaseShortcut<T> & {
+    inputType: "font-family";
+    targetStyle: keyof T;
+  };
+
 // Union type for all shortcut variants
 export type Shortcut<T extends BaseStyleDictionary> =
   | ShortcutWithCombobox<T>
@@ -160,4 +167,5 @@ export type Shortcut<T extends BaseStyleDictionary> =
   | ShortcutWithNumberWithUnit<T>
   | ShortcutWithButtonGroup<T>
   | ShortcutWithAssetSelector<T>
-  | ShortcutWithColor<T>;
+  | ShortcutWithColor<T>
+  | ShortcutWithFontFamily<T>;

@@ -49,5 +49,7 @@ export interface RTEContextValue {
 
   // Configuration
   disabledFeatures?: (keyof TextMark | "clearFormat" | "undo" | "redo")[];
+  /** Catalog Google fonts in the font-family picker (page/footer builder only). */
+  allowCatalogFonts?: boolean;
   registerPopoverRef?: (element: HTMLElement | null) => () => void;
 }

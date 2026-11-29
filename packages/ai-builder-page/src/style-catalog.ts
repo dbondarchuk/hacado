@@ -78,7 +78,14 @@ export function designTokensFromPageBuilder(): DesignTokenHit[] {
     name,
     category: "font",
     // Style values use the token key (PRIMARY), not the CSS stack.
+    // Prefer these brand/system tokens over catalog family names.
     value: name,
+    description:
+      name === "PRIMARY" || name === "SECONDARY" || name === "TERTIARY"
+        ? "Brand font token - prefer over catalog family names"
+        : name === "INHERIT"
+          ? "Inherit from parent"
+          : "System font stack fallback",
   }));
 
   return [...colors, ...fonts];

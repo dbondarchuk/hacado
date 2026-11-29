@@ -15,6 +15,7 @@ import { AssetSelectorShortcut } from "./components/asset-selector-shortcut";
 import { ButtonGroupShortcut } from "./components/button-group-shortcut";
 import { ColorShortcut } from "./components/color-shortcut";
 import { ComboboxShortcut } from "./components/combobox-shortcut";
+import { FontFamilyShortcut } from "./components/font-family-shortcut";
 import { NumberWithUnitShortcut } from "./components/number-with-unit-shortcut";
 import { RadioGroupShortcut } from "./components/radio-group-shortcut";
 import { ToggleShortcut } from "./components/toggle-shortcut";
@@ -25,6 +26,7 @@ import {
   ShortcutWithButtonGroup,
   ShortcutWithColor,
   ShortcutWithCombobox,
+  ShortcutWithFontFamily,
   ShortcutWithNumberWithUnit,
   ShortcutWithRadio,
   ShortcutWithToggle,
@@ -96,6 +98,16 @@ export const Shortcuts = <T extends BaseStyleDictionary>({
       return (
         <ColorShortcut
           shortcut={shortcut as ShortcutWithColor<T>}
+          styles={styles}
+          onStylesChange={onStylesChange}
+        />
+      );
+    }
+
+    if (inputType === "font-family") {
+      return (
+        <FontFamilyShortcut
+          shortcut={shortcut as ShortcutWithFontFamily<T>}
           styles={styles}
           onStylesChange={onStylesChange}
         />

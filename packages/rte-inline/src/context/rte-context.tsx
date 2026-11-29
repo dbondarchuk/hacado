@@ -38,6 +38,7 @@ export interface RTEProviderProps {
   historyLength: number;
   onHistoryChange: (index: number) => void;
   disabledFeatures?: (keyof TextMark | "clearFormat" | "undo" | "redo")[];
+  allowCatalogFonts?: boolean;
   registerPopoverRef?: (element: HTMLElement | null) => () => void;
   children: React.ReactNode;
 }
@@ -53,6 +54,7 @@ export function RTEProvider({
   historyLength,
   onHistoryChange,
   disabledFeatures,
+  allowCatalogFonts = false,
   registerPopoverRef,
   children,
 }: RTEProviderProps) {
@@ -420,6 +422,7 @@ export function RTEProvider({
     saveSelection,
     restoreSelection,
     disabledFeatures,
+    allowCatalogFonts,
     registerPopoverRef,
   };
 

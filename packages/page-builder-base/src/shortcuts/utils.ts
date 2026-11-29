@@ -288,6 +288,10 @@ export const getShortcutCurrentValue = <T extends BaseStyleDictionary>(
     return undefined; // Color doesn't use predefined options
   }
 
+  if (shortcut.inputType === "font-family") {
+    return undefined;
+  }
+
   // Try to find the best matching option for the current styles
   let bestMatch: { option: ShortcutOption<T>; score: number } | null = null;
 

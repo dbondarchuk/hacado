@@ -3,6 +3,8 @@ export * from "./context/readerContext";
 export * from "./header";
 export * from "./helpers/background-video-layer";
 export * from "./helpers/class-name-generator";
+export * from "./helpers/collect-used-fonts";
+export * from "./helpers/ensure-fonts-loaded";
 export * from "./helpers/replace-original-colors";
 export * from "./helpers/styling";
 export * from "./slots/reader-slot";

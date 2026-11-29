@@ -2,6 +2,7 @@ import {
   Shortcut,
   ShortcutWithAssetSelector,
   ShortcutWithColor,
+  ShortcutWithFontFamily,
   ShortcutWithNumberWithUnit,
 } from "../../shortcuts";
 import { BaseStyleDictionary } from "../../style/types";
@@ -21,6 +22,11 @@ import {
   ShortcutDropdownToolbarItem,
 } from "./dropdown-toolbar";
 import {
+  createFontFamilyToolbarItem,
+  FontFamilyShortcutToolbar,
+  FontFamilyShortcutToolbarItem,
+} from "./font-family-toolbar";
+import {
   createNumberWithUnitToolbarItem,
   NumberInputWithUnitsToolbarMenu,
   NumberWithUnitShortcutToolbarItem,
@@ -36,7 +42,8 @@ export type ShortcutToolbarItemUnion =
   | ShortcutToggleToolbarItem
   | NumberWithUnitShortcutToolbarItem
   | AssetSelectorShortcutToolbarItem
-  | ColorShortcutToolbarItem;
+  | ColorShortcutToolbarItem
+  | FontFamilyShortcutToolbarItem;
 
 /**
  * Creates toolbar items from shortcuts for use with custom toolbar components
@@ -69,6 +76,14 @@ export const createShortcutsToolbarItems = <T extends BaseStyleDictionary>(
     if (shortcut.inputType === "color") {
       return createColorToolbarItem(
         shortcut as ShortcutWithColor<T>,
+        data,
+        setData,
+      );
+    }
+
+    if (shortcut.inputType === "font-family") {
+      return createFontFamilyToolbarItem(
+        shortcut as ShortcutWithFontFamily<T>,
         data,
         setData,
       );
@@ -119,6 +134,11 @@ const ShortcutToolbar = ({
     return <ColorShortcutToolbar shortcut={colorShortcut} />;
   }
 
+  if (shortcut.shortcut.inputType === "font-family") {
+    const fontFamilyShortcut = shortcut as FontFamilyShortcutToolbarItem;
+    return <FontFamilyShortcutToolbar shortcut={fontFamilyShortcut} />;
+  }
+
   if (shortcut.shortcut.inputType === "toggle") {
     const toggleShortcut = shortcut as ShortcutToggleToolbarItem;
     return <ToggleToolbar shortcut={toggleShortcut} />;
@@ -152,5 +172,6 @@ export const ShortcutsToolbar = <T extends BaseStyleDictionary>({
 export * from "./asset-selector-toolbar";
 export * from "./color-shortcut-toolbar";
 export * from "./dropdown-toolbar";
+export * from "./font-family-toolbar";
 export * from "./number-input-with-units-toolbar";
 export * from "./toggle-toolbar";

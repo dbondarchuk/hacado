@@ -90,6 +90,14 @@ export type DesignTokenHit = {
   name: string;
   category: string;
   value?: string;
+  description?: string;
+};
+
+/** Google Fonts catalog hit from searchFonts. Use `family` as fontFamily value. */
+export type CatalogFontHit = {
+  family: string;
+  category: string;
+  variants: string[];
 };
 
 export type BlockAICapabilityOption = {

@@ -46,6 +46,8 @@
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/i18n": "*",
+    "@hacado/types": "*",
+    "@hacado/utils": "*",
     "lucide-react": "^0.555.0",
     "react-dom": "19.2.8",
     "sanitize-html": "^2.14.0"

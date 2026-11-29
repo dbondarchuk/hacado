@@ -83,7 +83,7 @@ export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
     return (
       <Toolbar
         ref={mergeRefs(ref, toolbarRef)}
-        className="absolute z-[30] animate-in fade-in-0 zoom-in-95"
+        className="pointer-events-auto absolute z-[60] animate-in fade-in-0 zoom-in-95"
         style={{
           left: `${adjustedPosition.left}px`,
           top: `${adjustedPosition.top}px`,

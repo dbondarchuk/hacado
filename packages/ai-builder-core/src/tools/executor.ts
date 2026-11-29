@@ -13,6 +13,7 @@ import {
   cloneBlockForInsert,
   getBlocksByIds,
 } from "../discovery/document-structure";
+import { searchCatalogFonts } from "../discovery/search";
 import { normalizeEditorOperations } from "../operations/normalize";
 import { computeDocumentRevision } from "../operations/revision";
 import { buildDocumentSettingsProposal } from "../operations/settings";
@@ -100,6 +101,30 @@ async function executeBuilderAIToolInner(
           ? args.categories.map(String)
           : undefined,
       });
+    case "searchFonts": {
+      if (
+        deps.adapter.builder !== "page" &&
+        deps.adapter.builder !== "footer"
+      ) {
+        return {
+          fonts: [],
+          hint: "searchFonts is only available for page and footer builders. Prefer getDesignTokens brand font tokens.",
+        };
+      }
+
+      const fonts = searchCatalogFonts({
+        query: String(args.query ?? ""),
+        category: args.category ? String(args.category) : undefined,
+        limit: typeof args.limit === "number" ? args.limit : undefined,
+      });
+
+      return {
+        fonts,
+        hint: fonts.length
+          ? "Use an exact fonts[].family string as fontFamily value. Prefer PRIMARY/SECONDARY/TERTIARY from getDesignTokens unless a catalog accent is intentional."
+          : "No catalog matches. Prefer brand font tokens (PRIMARY/SECONDARY/TERTIARY) or broaden the query.",
+      };
+    }
     case "getDocumentStructure": {
       const revision = computeDocumentRevision(deps.document);
       const org = deps.organizationId ?? "anon";

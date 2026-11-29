@@ -17,6 +17,7 @@ import { wordSpacingStyle } from "./word-spacing";
 
 export * from "./color";
 export * from "./font-family";
+export * from "./font-family-picker";
 export * from "./font-size";
 export * from "./font-style";
 export * from "./font-weight";

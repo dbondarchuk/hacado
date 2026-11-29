@@ -22,7 +22,10 @@ import {
 import { AppsBlocksReaders } from "@hacado/app-store/blocks/readers";
 import { PublicPageRenderers } from "@hacado/app-store/public-page-renderers";
 import { getLoggerFactory } from "@hacado/logger";
-import { ReplaceOriginalColors } from "@hacado/page-builder-base/reader";
+import {
+  collectUsedCatalogFonts,
+  ReplaceOriginalColors,
+} from "@hacado/page-builder-base/reader";
 import {
   BlockProviderRegistry,
   Header,
@@ -419,9 +422,13 @@ async function renderPublicPageTakeover(args: {
   const { service: appService } =
     await servicesContainer.connectedAppsService.getAppService(match.app._id);
 
+  const additionalFonts = [
+    ...new Set([...collectUsedCatalogFonts(footer?.content)]),
+  ];
+
   return (
     <>
-      <Styling styling={styling} />
+      <Styling styling={styling} additionalFonts={additionalFonts} />
       <ReplaceOriginalColors />
       {header && (
         <Header name={general.name} logo={brand.logo} config={header} />
@@ -624,6 +631,13 @@ export default async function Page(props: Props) {
           })) || [],
     };
 
+    const additionalFonts = [
+      ...new Set([
+        ...collectUsedCatalogFonts(content),
+        ...collectUsedCatalogFonts(footer?.content),
+      ]),
+    ];
+
     return (
       <>
         {pageHeaderScripts.map((script, index) => (
@@ -634,7 +648,7 @@ export default async function Page(props: Props) {
             mount="body"
           />
         ))}
-        <Styling styling={styling} />
+        <Styling styling={styling} additionalFonts={additionalFonts} />
         <ReplaceOriginalColors />
         {header && (
           <Header name={general.name} logo={brand.logo} config={header} />

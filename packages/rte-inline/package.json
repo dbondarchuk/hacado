@@ -25,6 +25,9 @@
   },
   "dependencies": {
     "@hacado/ui": "*",
-    "@hacado/i18n": "*"
+    "@hacado/ui-admin": "*",
+    "@hacado/i18n": "*",
+    "@hacado/types": "*",
+    "@hacado/utils": "*"
   }
 }

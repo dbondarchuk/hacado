@@ -1,11 +1,20 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 
 import { EditorChildren } from "@hacado/builder/blocks";
-import { useCurrentBlock, useSetSelectedBlockId } from "@hacado/builder/editor";
+import {
+  useCurrentBlock,
+  useDocument,
+  useSetSelectedBlockId,
+} from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
-import { ReplaceOriginalColors } from "@hacado/page-builder-base/helpers";
+import { usePortalContext } from "@hacado/builder/portal";
+import {
+  collectUsedCatalogFonts,
+  DocumentFonts,
+  ReplaceOriginalColors,
+} from "@hacado/page-builder-base/helpers";
 import { getFontFamily } from "@hacado/page-builder-base/reader";
 import { COLORS, getColorStyle } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
@@ -15,9 +24,27 @@ export const PageLayoutEditor = () => {
   const currentBlock = useCurrentBlock<PageLayoutProps>();
   const setSelectedBlockId = useSetSelectedBlockId();
   const overlayProps = useBlockEditor(currentBlock.id);
+  const documentTree = useDocument();
+  const { document: portalDocument } = usePortalContext();
+
+  const usedFonts = useMemo(
+    () => collectUsedCatalogFonts(documentTree),
+    [documentTree],
+  );
+
+  const fontDocuments = useMemo(() => {
+    const docs: Document[] = [];
+    if (typeof document !== "undefined") docs.push(document);
+    if (portalDocument && portalDocument !== document) {
+      docs.push(portalDocument);
+    }
+
+    return docs;
+  }, [portalDocument]);
 
   return (
     <Fragment>
+      <DocumentFonts fonts={usedFonts} documents={fontDocuments} />
       <div
         style={{
           backgroundColor: getColorStyle(

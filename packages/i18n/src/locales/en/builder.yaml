@@ -335,6 +335,7 @@ pageBuilder:
       primary: Primary
       secondary: Secondary
       tertiary: Tertiary
+      custom: Custom
     flexDirection:
       row: Row
       row-reverse: Row Reverse
@@ -5886,6 +5887,7 @@ rte:
         modernSerif: Modern serif
         bookSerif: Book serif
         monospace: Monospace
+        custom: Custom
     fontWeight:
       toolbar: Font Weight
       label: Font Weight
@@ -6062,6 +6064,7 @@ ai:
     searchingStyles: Searching styles…
     loadingStyles: Loading style schemas…
     loadingTokens: Loading design tokens…
+    searchingFonts: Searching fonts…
     inspectingDocument: Inspecting the document…
     inspectingSelection: Inspecting the selection…
     loadingBlocks: Loading blocks…

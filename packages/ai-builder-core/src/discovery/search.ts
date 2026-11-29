@@ -1,5 +1,10 @@
+import { fontsNames, fontsOptions } from "@hacado/types/configuration/styling";
 import type { BlockCatalogEntry, StyleCatalogEntry } from "../adapters/types";
-import type { BlockSearchHit, StylePropertyHit } from "../types";
+import type {
+  BlockSearchHit,
+  CatalogFontHit,
+  StylePropertyHit,
+} from "../types";
 
 function tokenize(query: string): string[] {
   return query
@@ -94,5 +99,47 @@ export function searchStyleCatalog(
       category: entry.category,
       description: entry.description,
       responsive: entry.responsive,
+    }));
+}
+
+/**
+ * Search the Google Fonts catalog. Returns exact `family` strings safe to use
+ * as page-builder fontFamily values (after preferring brand PRIMARY/SECONDARY).
+ */
+export function searchCatalogFonts(input: {
+  query: string;
+  category?: string;
+  limit?: number;
+}): CatalogFontHit[] {
+  const tokens = tokenize(input.query);
+  const limit = Math.min(Math.max(input.limit ?? 12, 1), 40);
+  const categoryFilter = input.category?.toLowerCase().trim();
+  const queryLower = input.query.trim().toLowerCase();
+
+  return fontsNames
+    .filter((family) => {
+      if (!categoryFilter) return true;
+
+      return fontsOptions[family]?.category.toLowerCase() === categoryFilter;
+    })
+    .map((family) => {
+      const meta = fontsOptions[family];
+      const category = meta?.category ?? "sans-serif";
+      let score = scoreText(family, tokens) + scoreText(category, tokens);
+
+      if (queryLower && family.toLowerCase() === queryLower) score += 20;
+      else if (queryLower && family.toLowerCase().startsWith(queryLower)) {
+        score += 8;
+      }
+
+      return { family, category, variants: meta?.variants ?? [], score };
+    })
+    .filter((item) => (tokens.length === 0 ? true : item.score > 0))
+    .sort((a, b) => b.score - a.score || a.family.localeCompare(b.family))
+    .slice(0, limit)
+    .map(({ family, category, variants }) => ({
+      family,
+      category,
+      variants,
     }));
 }
