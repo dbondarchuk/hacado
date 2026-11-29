@@ -137,6 +137,7 @@ export const buildNewWaitlistEntryEmailNotifications = async (
               ),
               url: createAppointmentUrl,
               backgroundColor: EMAIL_BRAND.primary,
+              textColor: EMAIL_BRAND.onPrimary,
             },
           },
           {

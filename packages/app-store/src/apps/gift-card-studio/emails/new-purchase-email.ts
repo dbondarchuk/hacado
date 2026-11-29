@@ -82,6 +82,7 @@ export const buildNewPurchaseEmailNotifications = async (
               ),
               url: purchaseUrl,
               backgroundColor: EMAIL_BRAND.primary,
+              textColor: EMAIL_BRAND.onPrimary,
             },
           },
         ],

@@ -73,6 +73,7 @@ export const getEmailTemplate = async (
                 text: buttonTexts.confirm,
                 url: `${url}/dashboard/appointments/${appointment._id}/confirm`,
                 backgroundColor: EMAIL_BRAND.primary,
+                textColor: EMAIL_BRAND.onPrimary,
               }
             : undefined,
         ]

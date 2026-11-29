@@ -105,6 +105,7 @@ export const buildPaymentPaidEmailNotifications = async (
               ),
               url: paymentUrl,
               backgroundColor: EMAIL_BRAND.primary,
+              textColor: EMAIL_BRAND.onPrimary,
             },
           },
         ],

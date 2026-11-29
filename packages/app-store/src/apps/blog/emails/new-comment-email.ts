@@ -112,6 +112,7 @@ export const buildNewBlogCommentEmailNotifications = async (
           ),
           url: commentsUrl,
           backgroundColor: EMAIL_BRAND.primary,
+          textColor: EMAIL_BRAND.onPrimary,
         },
       },
     );
