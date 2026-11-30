@@ -26,15 +26,57 @@ function getSitemapProviderService(
   return s as ISitemapItemsProvider;
 }
 
+function toLastModifiedIso(value: unknown): string | null {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    const parsed = new Date(trimmed);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+
+  if (!value || typeof value !== "object") return null;
+
+  const record = value as Record<string, unknown>;
+  if ("$date" in record) return toLastModifiedIso(record.$date);
+
+  if ("$numberLong" in record) {
+    return toLastModifiedIso(Number(record.$numberLong));
+  }
+
+  if (typeof record.ts === "number") return toLastModifiedIso(record.ts);
+
+  if (typeof record.valueOf === "function") {
+    const primitive = record.valueOf();
+    if (primitive !== value) return toLastModifiedIso(primitive);
+  }
+
+  return null;
+}
+
 function generateSiteMap(pages: SitemapUrlEntry[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
      ${pages
        .map(({ url, lastModified, priority }) => {
+         const lastmod = toLastModifiedIso(lastModified);
+         const lastmodTag = lastmod
+           ? `
+           <lastmod>${lastmod}</lastmod>`
+           : "";
+
          return `
        <url>
-           <loc>${url}</loc>
-           <lastmod>${lastModified.toISOString()}</lastmod>
+           <loc>${url}</loc>${lastmodTag}
            <priority>${priority}</priority>
        </url>
      `;
