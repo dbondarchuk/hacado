@@ -4,6 +4,7 @@ import { assetsApi } from "@hacado/api-sdk/admin/assets";
 import { useI18n } from "@hacado/i18n/client";
 import { AssetEntity } from "@hacado/types/assets";
 import { Appointment } from "@hacado/types/booking";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,16 +31,58 @@ import { useUploadFile } from "@hacado/ui/hooks";
 import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { mimeTypeToExtension } from "@hacado/utils/assets";
+import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { FileIcon, Trash } from "lucide-react";
-// import Image from "next/image";
-import { useAuth } from "@hacado/ui-admin/context";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DefaultExtensionType, defaultStyles } from "react-file-icon";
 
 type AppointmentFilesProps = {
   appointment: Appointment;
+};
+
+const AppointmentFileThumb = ({
+  file,
+  onClick,
+}: {
+  file: AssetEntity;
+  onClick: () => void;
+}) => {
+  const src = `/assets/${file.filename}`;
+  const srcSet = useMemo(() => buildPublicAssetSrcSet(src), [src]);
+
+  return (
+    <div className="relative w-20 h-20">
+      <img
+        src={src}
+        srcSet={srcSet}
+        sizes={srcSet ? "80px" : undefined}
+        alt={file.description || file.filename}
+        decoding="async"
+        className="cursor-pointer object-cover w-full h-full"
+        onClick={onClick}
+      />
+    </div>
+  );
+};
+
+const AppointmentFileGalleryImage = ({ file }: { file: AssetEntity }) => {
+  const src = `/assets/${file.filename}`;
+  const srcSet = useMemo(() => buildPublicAssetSrcSet(src), [src]);
+
+  return (
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? "min(80vw, 800px)" : undefined}
+      width={800}
+      height={800}
+      decoding="async"
+      className="object-contain"
+      alt={file.description || file.filename}
+    />
+  );
 };
 
 export const AppointmentFiles = ({ appointment }: AppointmentFilesProps) => {
@@ -236,15 +279,10 @@ export const AppointmentFiles = ({ appointment }: AppointmentFilesProps) => {
               </AlertDialog>
             ) : null}
             {file.mimeType?.startsWith("image/") ? (
-              <div className="relative w-20 h-20">
-                <img
-                  src={`/assets/${file.filename}`}
-                  // fill
-                  alt={file.description || file.filename}
-                  className="cursor-pointer object-cover"
-                  onClick={() => onFileClick(file._id)}
-                />
-              </div>
+              <AppointmentFileThumb
+                file={file}
+                onClick={() => onFileClick(file._id)}
+              />
             ) : (
               <a
                 className="flex flex-col gap-2 text-base justify-center"
@@ -280,13 +318,7 @@ export const AppointmentFiles = ({ appointment }: AppointmentFilesProps) => {
                   <CarouselItem key={`${file._id}-${index}`}>
                     <div className="flex flex-col gap-2 justify-center h-full max-h-lvh">
                       <div className="w-full flex justify-center max-h-[80%]">
-                        <img
-                          src={`/assets/${file.filename}`}
-                          width={800}
-                          height={800}
-                          className="object-contain"
-                          alt={file.description || file.filename}
-                        />
+                        <AppointmentFileGalleryImage file={file} />
                       </div>
                       <div className="text-background text-center">
                         {file.description || " "}

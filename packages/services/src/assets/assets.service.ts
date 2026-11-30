@@ -1,5 +1,3 @@
-import { getDbClient, getDbConnection } from "./database";
-
 import { IAssetsStorage } from "@hacado/types/apps";
 import { Asset, AssetEntity, AssetUpdate } from "@hacado/types/assets";
 import {
@@ -23,14 +21,15 @@ import {
   IAssetsService,
   IConfigurationService,
   IEventService,
-  IJobService,
   IOrganizationService,
+  type SizedPublicImageResult,
 } from "@hacado/types/services";
 import {
+  ImageVariantSizeName,
   isLibraryPublicCandidate,
   isPublicAssetPath,
   isScopedPrivateAssetPath,
-  parsePublicImageVariantPath,
+  parseImageVariantPath,
   shouldGenerateImageVariants,
   toPrivateLibraryAssetPath,
   toPublicAssetPath,
@@ -41,14 +40,19 @@ import { createHash } from "crypto";
 import { DateTime } from "luxon";
 import { ClientSession, Filter, ObjectId, Sort } from "mongodb";
 import { Readable } from "stream";
-import { resolvePlanTierFromOrganization } from "./billing/subscription-entitlements";
-import { BaseService } from "./services/base.service";
-
+import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import {
   APPOINTMENTS_COLLECTION_NAME,
   ASSETS_COLLECTION_NAME,
   CUSTOMERS_COLLECTION_NAME,
-} from "./collections";
+} from "../collections";
+import { getDbClient, getDbConnection } from "../database";
+import { BaseService } from "../services/base.service";
+import {
+  clearImageVariantCache,
+  listImageVariantFilenames,
+  listLegacyStemImageVariantFilenames,
+} from "./asset-image-variant-cache";
 
 async function getFileHash(file: File): Promise<string> {
   const hash = createHash("sha256");
@@ -70,7 +74,6 @@ export class AssetsService extends BaseService implements IAssetsService {
     protected readonly storage: IAssetsStorage,
     protected readonly eventService: IEventService,
     private readonly organizationService: IOrganizationService,
-    private readonly jobService: IJobService,
   ) {
     super("AssetsService", organizationId);
   }
@@ -367,9 +370,6 @@ export class AssetsService extends BaseService implements IAssetsService {
 
         logger.debug(args, "Saving new asset");
 
-        const wantsVariants =
-          publicRead && shouldGenerateImageVariants(asset.mimeType, filename);
-
         const dbAsset: AssetEntity = {
           ...asset,
           filename,
@@ -378,9 +378,6 @@ export class AssetsService extends BaseService implements IAssetsService {
           uploadedAt: DateTime.utc().toJSDate(),
           size: file.size,
           hash,
-          ...(wantsVariants
-            ? { variants: { status: "pending" as const } }
-            : {}),
         };
 
         await assets.insertOne(dbAsset);
@@ -396,40 +393,41 @@ export class AssetsService extends BaseService implements IAssetsService {
         return dbAsset;
       });
 
-      if (
-        created &&
-        isPublicAssetPath(created.filename) &&
-        created.variants?.status === "pending" &&
-        shouldGenerateImageVariants(created.mimeType, created.filename)
-      ) {
-        await this.scheduleImageVariantsJob(created._id);
-      }
-
       return created;
     } finally {
       await session.endSession();
     }
   }
 
-  private async scheduleImageVariantsJob(assetId: string) {
-    const logger = this.loggerFactory("scheduleImageVariantsJob");
-    try {
-      await this.jobService.scheduleJob({
-        type: "core",
-        requestType: "asset-image-variants",
-        executeAt: "now",
-        payload: { assetId },
-        deduplication: { id: `asset-image-variants:${assetId}` },
-      });
-    } catch (error) {
-      logger.error(
-        {
-          assetId,
-          error: error instanceof Error ? error.message : String(error),
-        },
-        "Failed to schedule asset-image-variants job",
-      );
+  public async resolveSizedImage(
+    filename: string,
+    size: ImageVariantSizeName,
+    mimeType?: string,
+  ): Promise<SizedPublicImageResult | null> {
+    // Dynamic import to avoid needing sharp in non web/admin bundles
+    const { resolveSizedImage } = await import("./asset-image-variant");
+
+    return resolveSizedImage({
+      organizationId: this.organizationId,
+      filename,
+      size,
+      mimeType,
+      storage: this.storage,
+    });
+  }
+
+  private async deleteStoredImageVariants(originalFilename: string) {
+    if (!shouldGenerateImageVariants({ filename: originalFilename })) {
+      return;
     }
+
+    const variantFilenames = [
+      ...listImageVariantFilenames(originalFilename),
+      ...listLegacyStemImageVariantFilenames(originalFilename),
+    ];
+
+    await this.storage.deleteFiles(variantFilenames);
+    await clearImageVariantCache(this.organizationId, originalFilename);
   }
 
   public async findAssetByFilename(
@@ -471,7 +469,7 @@ export class AssetsService extends BaseService implements IAssetsService {
     }
 
     // Variant keys are not Mongo rows — resolve the parent original.
-    const variant = parsePublicImageVariantPath(filename);
+    const variant = parseImageVariantPath(filename);
     if (variant) {
       const byWidths = await assets.findOne({
         organizationId: this.organizationId,
@@ -597,13 +595,6 @@ export class AssetsService extends BaseService implements IAssetsService {
 
     const setFields: Record<string, unknown> = { filename: newFilename };
 
-    const wantsVariants =
-      wantPublic && shouldGenerateImageVariants(asset.mimeType, newFilename);
-
-    if (wantsVariants) {
-      setFields.variants = { status: "pending" as const };
-    }
-
     const mongoUpdate: Record<string, unknown> = {
       $set: setFields,
       $addToSet: { legacyFilenames: asset.filename },
@@ -618,8 +609,8 @@ export class AssetsService extends BaseService implements IAssetsService {
       mongoUpdate,
     );
 
-    if (wantsVariants) {
-      await this.scheduleImageVariantsJob(assetId);
+    if (!wantPublic) {
+      await this.deleteStoredImageVariants(asset.filename);
     }
 
     logger.info(
@@ -659,6 +650,7 @@ export class AssetsService extends BaseService implements IAssetsService {
         );
 
         await this.storage.deleteFile(asset.filename);
+        await this.deleteStoredImageVariants(asset.filename);
         logger.debug({ assetId, fileName: asset.filename }, "File deleted");
 
         await this.eventService.emit(
@@ -711,6 +703,10 @@ export class AssetsService extends BaseService implements IAssetsService {
         );
 
         await this.storage.deleteFiles(toRemove.map((asset) => asset.filename));
+
+        for (const asset of toRemove) {
+          await this.deleteStoredImageVariants(asset.filename);
+        }
 
         logger.debug({ assetsIds, deletedCount }, "Files deleted");
 
@@ -774,7 +770,7 @@ export class AssetsService extends BaseService implements IAssetsService {
     const logger = this.loggerFactory("streamAsset");
     logger.info({ filename }, "Streaming asset");
 
-    const variant = parsePublicImageVariantPath(filename);
+    const variant = parseImageVariantPath(filename);
     const asset = await this.findAssetByFilename(filename);
 
     // Variant WebP siblings live only in S3. Prefer the requested key.

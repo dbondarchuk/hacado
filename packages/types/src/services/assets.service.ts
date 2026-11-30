@@ -3,6 +3,21 @@ import { Asset, AssetEntity, AssetUpdate } from "../assets";
 import { Query, WithTotal } from "../database";
 import type { EventSource } from "../events/envelope";
 
+export type SizedPublicImageResult =
+  | { kind: "redirect"; location: string }
+  | {
+      kind: "body";
+      body: Buffer;
+      contentType: string;
+      contentLength: number;
+    }
+  | {
+      kind: "stream";
+      stream: Readable;
+      contentType: string;
+      contentLength: number;
+    };
+
 export interface IAssetsService {
   getAsset(_id: string): Promise<Asset | null>;
   getAssets(
@@ -34,4 +49,10 @@ export interface IAssetsService {
     filename: string,
   ): Promise<{ stream: Readable; asset: AssetEntity } | null>;
   findAssetByFilename(filename: string): Promise<AssetEntity | null>;
+  /** Lazy WebP size (`sm`…`5xl`): Redis → S3 → sharp on demand. */
+  resolveSizedImage(
+    filename: string,
+    size: string,
+    mimeType?: string,
+  ): Promise<SizedPublicImageResult | null>;
 }

@@ -1,9 +1,10 @@
 import { WithDatabaseId, WithOrganizationId } from "../database";
 import { Prettify } from "../utils";
 
+/** Optional metadata from older pre-gen / migrate flows. Runtime uses lazy `?size=`. */
 export type AssetVariants = {
   status: "pending" | "ready" | "failed";
-  /** Keys are size names (`sm`/`md`/`lg`/`xl`/`2xl`) → S3 variant filename. */
+  /** Keys are size names (`thumb`…`5xl`) → S3 variant filename. */
   widths?: Record<string, string>;
   sourceWidth?: number;
   /** True when source was multi-frame; variants are animated WebP. */

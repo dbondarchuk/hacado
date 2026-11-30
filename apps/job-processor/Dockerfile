@@ -57,17 +57,6 @@ COPY --from=builder /app/node_modules/dotenv ./node_modules/dotenv
 COPY --from=builder /app/node_modules/@resvg ./node_modules/@resvg
 COPY --from=builder /app/node_modules/pdfkit/js/data ./dist/data
 
-# sharp is esbuild-external (native .node); include Alpine-built package + runtime deps
-COPY --from=builder /app/node_modules/sharp ./node_modules/sharp
-COPY --from=builder /app/node_modules/color ./node_modules/color
-COPY --from=builder /app/node_modules/color-convert ./node_modules/color-convert
-COPY --from=builder /app/node_modules/color-name ./node_modules/color-name
-COPY --from=builder /app/node_modules/color-string ./node_modules/color-string
-COPY --from=builder /app/node_modules/simple-swizzle ./node_modules/simple-swizzle
-COPY --from=builder /app/node_modules/is-arrayish ./node_modules/is-arrayish
-COPY --from=builder /app/node_modules/detect-libc ./node_modules/detect-libc
-COPY --from=builder /app/node_modules/semver ./node_modules/semver
-
 USER job-processor
 
 CMD ["node", "dist/index.js"]

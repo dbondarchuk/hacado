@@ -16,6 +16,7 @@ import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { Dialog, DialogContent, DialogTrigger } from "@hacado/ui/dialog";
 import { ImageZoom } from "@hacado/ui/image-zoom";
+import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { BaseParagraphPlugin, type Value } from "@udecode/plate";
 import {
   BaseBoldPlugin,
@@ -606,6 +607,13 @@ function renderBlock(
         ? stringFromDescendants([caption[0]] as Descendant[])
         : "";
 
+      const srcSet = url ? buildPublicAssetSrcSet(url) : undefined;
+      const sizes = srcSet
+        ? width
+          ? `(max-width: 768px) 100vw, ${width}px`
+          : "(max-width: 768px) 100vw, 48rem"
+        : undefined;
+
       return url ? (
         <div
           key={pathKey}
@@ -623,6 +631,9 @@ function renderBlock(
                     className="w-full max-w-full cursor-pointer object-cover px-0 rounded-sm"
                     alt=""
                     src={url}
+                    srcSet={srcSet}
+                    sizes={sizes}
+                    decoding="async"
                   />
                 </DialogTrigger>
                 <DialogContent

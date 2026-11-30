@@ -45,6 +45,7 @@ const buildConfig = {
     "next/image",
     "next/link",
     "@resvg/resvg-js",
+    // Only loaded if resolveSizedImage runs (web/admin); keep external for safety
     "sharp",
   ],
   alias: {

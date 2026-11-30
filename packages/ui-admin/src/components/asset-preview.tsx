@@ -4,9 +4,9 @@ import { Dialog, DialogContent, DialogTrigger } from "@hacado/ui/dialog";
 import { ImageZoom } from "@hacado/ui/image-zoom";
 import { Link } from "@hacado/ui/link";
 import { mimeTypeToExtension } from "@hacado/utils/assets";
+import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { FileIcon, Play } from "lucide-react";
-// import Image from "next/image";
-import React from "react";
+import React, { useMemo } from "react";
 import { DefaultExtensionType, defaultStyles } from "react-file-icon";
 
 export const AssetPreviewSizes = {
@@ -69,6 +69,10 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
   const description =
     "asset" in props ? props.asset.description : props.description;
 
+  const imageWidth = AssetPreviewSizes[size].image.width;
+  const imageHeight = AssetPreviewSizes[size].image.height;
+  const srcSet = useMemo(() => buildPublicAssetSrcSet(src), [src]);
+
   return (
     <>
       {mimeType.startsWith("image/") ? (
@@ -78,8 +82,11 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
               <img
                 alt={description || ""}
                 src={src}
-                width={AssetPreviewSizes[size].image.width}
-                height={AssetPreviewSizes[size].image.height}
+                srcSet={srcSet}
+                sizes={srcSet ? `${imageWidth}px` : undefined}
+                width={imageWidth}
+                height={imageHeight}
+                decoding="async"
                 className={cn("cursor-pointer", className)}
               />
             </div>

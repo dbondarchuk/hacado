@@ -5,6 +5,7 @@ import type { TImageElement } from "@udecode/plate-media";
 import { cn } from "@hacado/ui/cn";
 import { Dialog, DialogContent, DialogTrigger } from "@hacado/ui/dialog";
 import { ImageZoom } from "@hacado/ui/image-zoom";
+import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { NodeApi, SlateElement } from "@udecode/plate";
 
 export function ImageElementStatic({
@@ -22,6 +23,13 @@ export function ImageElementStatic({
     TCaptionElement & {
       width: number;
     };
+
+  const srcSet = url ? buildPublicAssetSrcSet(url) : undefined;
+  const sizes = srcSet
+    ? width
+      ? `(max-width: 768px) 100vw, ${width}px`
+      : "(max-width: 768px) 100vw, 48rem"
+    : undefined;
 
   return (
     <SlateElement
@@ -44,6 +52,9 @@ export function ImageElementStatic({
                 )}
                 alt=""
                 src={url}
+                srcSet={srcSet}
+                sizes={sizes}
+                decoding="async"
                 {...nodeProps}
               />
             </DialogTrigger>

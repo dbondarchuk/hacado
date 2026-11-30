@@ -90,11 +90,12 @@ export const buildAssetUrl = (websiteUrl: string, filename: string) => {
 };
 
 /**
- * Named ladder aligned with Tailwind screens (defaults + custom 3xl–5xl).
- * Target `width` is used for resize + srcset `w`. When the source is narrower,
- * that slot still gets a native-size WebP under the same key so URLs resolve.
+ * Named ladder: `thumb` for admin/list previews, then Tailwind-aligned screens
+ * (defaults + custom 3xl–5xl). Target `width` is used for resize + srcset `w`.
+ * When the source is narrower, that slot still gets a native-size WebP.
  */
 export const IMAGE_VARIANT_SIZES = [
+  { name: "thumb", width: 256 },
   { name: "sm", width: 640 },
   { name: "md", width: 768 },
   { name: "lg", width: 1024 },
@@ -111,32 +112,47 @@ export const IMAGE_VARIANT_SIZE_NAMES = IMAGE_VARIANT_SIZES.map(
   (size) => size.name,
 ) as readonly ImageVariantSizeName[];
 
+/** Full-bleed / layout sizes — excludes `thumb` (preview-only). */
+export const IMAGE_VARIANT_LAYOUT_SIZES = IMAGE_VARIANT_SIZES.filter(
+  (size) => size.name !== "thumb",
+);
+
+const RASTER_IMAGE_EXT_RE = /\.(jpe?g|png|gif|webp|avif|bmp|tiff?)$/i;
+
 /**
  * Raster images eligible for WebP variants (including animated GIF/WebP —
  * animation is preserved at generation time via sharp `{ animated: true }`).
  * Skip SVG — vectors stay as the original file.
+ *
+ * Prefer `mimeType` when known. Without it (or with a bare `"image/"`
+ * placeholder), only known raster extensions on `filename` are allowed.
  */
-export const shouldGenerateImageVariants = (
-  mimeType: string,
-  filename?: string,
-) => {
-  const mime = (mimeType || "").toLowerCase();
-  if (!mime.startsWith("image/")) {
+export const shouldGenerateImageVariants = (input: {
+  filename?: string;
+  mimeType?: string;
+}) => {
+  const mime = (input.mimeType || "").toLowerCase().trim();
+  const lower = input.filename?.toLowerCase() ?? "";
+
+  if (
+    mime.includes("svg") ||
+    mime === "image/svg+xml" ||
+    lower.endsWith(".svg") ||
+    lower.endsWith(".svgz")
+  ) {
     return false;
   }
 
-  if (mime.includes("svg") || mime === "image/svg+xml") {
-    return false;
+  // Real image/* subtype (not the bare "image/" prefix).
+  if (mime.startsWith("image/") && mime.length > "image/".length) {
+    return true;
   }
 
-  if (filename) {
-    const lower = filename.toLowerCase();
-    if (lower.endsWith(".svg") || lower.endsWith(".svgz")) {
-      return false;
-    }
+  if (!mime || mime === "image/") {
+    return RASTER_IMAGE_EXT_RE.test(lower);
   }
 
-  return true;
+  return false;
 };
 
 /** True when sharp metadata indicates a multi-frame / animated image. */
@@ -144,8 +160,7 @@ export const isAnimatedImageMetadata = (meta: { pages?: number }) =>
   (meta.pages ?? 1) > 1;
 
 /**
- * Variant key: append `@{size}.webp` to the full original path so the
- * original is recoverable by stripping the suffix
+ * Storage key for a sized WebP sibling
  * (`public/photo.png` → `public/photo.png@md.webp`).
  */
 export const buildImageVariantFilename = (
@@ -153,23 +168,34 @@ export const buildImageVariantFilename = (
   size: ImageVariantSizeName,
 ) => `${filename}@${size}.webp`;
 
+export const parseImageVariantSizeName = (
+  value: string | null | undefined,
+): ImageVariantSizeName | null => {
+  if (!value) {
+    return null;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return IMAGE_VARIANT_SIZE_NAMES.includes(normalized as ImageVariantSizeName)
+    ? (normalized as ImageVariantSizeName)
+    : null;
+};
+
 /**
- * Parse a public WebP variant key (`public/foo.png@sm.webp`, `…@5xl.webp`).
+ * Parse a stored WebP variant key (`…/foo.png@sm.webp`).
  * `stemPath` is the original object key (extension kept).
- * Variants are S3 siblings only — they are not separate Mongo asset rows.
  */
-export const parsePublicImageVariantPath = (
+export const parseImageVariantPath = (
   filename: string,
 ): {
   size: ImageVariantSizeName;
   width: number;
   stemPath: string;
 } | null => {
-  if (!isPublicAssetPath(filename)) {
-    return null;
-  }
+  const match = filename.match(
+    /^(.*)@(thumb|sm|md|lg|xl|2xl|3xl|4xl|5xl)\.webp$/i,
+  );
 
-  const match = filename.match(/^(.*)@(sm|md|lg|xl|2xl|3xl|4xl|5xl)\.webp$/i);
   if (!match) {
     return null;
   }
@@ -183,13 +209,26 @@ export const parsePublicImageVariantPath = (
   return { size, width: entry.width, stemPath: match[1]! };
 };
 
-export const isPublicImageVariantPath = (filename: string) =>
-  parsePublicImageVariantPath(filename) != null;
+export const isImageVariantPath = (filename: string) =>
+  parseImageVariantPath(filename) != null;
+
+/** Request URL for a size: `/assets/public/foo.png?size=md`. */
+export const buildPublicAssetSizeUrl = (
+  src: string,
+  size: ImageVariantSizeName,
+): string | undefined => {
+  const resolved = resolvePublicAssetPath(src);
+  if (!resolved) {
+    return undefined;
+  }
+
+  return `${resolved.prefix}${resolved.assetPath}?size=${size}`;
+};
 
 /**
- * Resolve a page-builder image URL to a public asset path for variant URLs.
- * Matches `/assets/public/...` (relative) or an absolute URL whose pathname
- * starts with `/assets/public/` — not a mid-string `/assets/` substring.
+ * Resolve a page-builder image URL to an asset path for `?size=` URLs.
+ * Matches `/assets/...` (relative) or absolute URLs whose pathname starts with
+ * `/assets/` — public and private library/scoped paths.
  */
 export const resolvePublicAssetPath = (
   src: string,
@@ -219,17 +258,14 @@ export const resolvePublicAssetPath = (
     }
   }
 
-  if (
-    !isPublicAssetPath(assetPath) ||
-    !shouldGenerateImageVariants("image/", assetPath)
-  ) {
+  if (!shouldGenerateImageVariants({ filename: assetPath })) {
     return null;
   }
 
   return { prefix, assetPath };
 };
 
-/** `srcSet` candidates (`@sm`…`@5xl` with Tailwind-aligned `w` descriptors). */
+/** `srcSet` candidates (`?size=thumb`…`5xl` with `w` descriptors). */
 export const buildPublicAssetSrcSet = (src: string): string | undefined => {
   const resolved = resolvePublicAssetPath(src);
   if (!resolved) {
@@ -237,15 +273,14 @@ export const buildPublicAssetSrcSet = (src: string): string | undefined => {
   }
 
   return IMAGE_VARIANT_SIZES.map(({ name, width }) => {
-    const variantPath = buildImageVariantFilename(resolved.assetPath, name);
-    return `${resolved.prefix}${variantPath} ${width}w`;
+    const url = `${resolved.prefix}${resolved.assetPath}?size=${name}`;
+    return `${url} ${width}w`;
   }).join(", ");
 };
 
 /**
- * CSS for public-asset backgrounds: min-width ladder of WebP variants only.
- * Single layer so background-blend-mode / color overlay stay correct (multi-url
- * layers double-fetch and break overlay blending).
+ * CSS for public-asset backgrounds: min-width ladder of layout `?size=` WebPs
+ * (skips `thumb`). Single layer so blend-mode / color overlay stay correct.
  */
 export const buildPublicAssetBackgroundImageCSS = (src: string): string => {
   const fallback = `background-image: url(${src});`;
@@ -256,15 +291,13 @@ export const buildPublicAssetBackgroundImageCSS = (src: string): string => {
 
   const rule = (variantUrl: string) => `background-image: url(${variantUrl});`;
 
-  const [first, ...rest] = IMAGE_VARIANT_SIZES;
+  const [first, ...rest] = IMAGE_VARIANT_LAYOUT_SIZES;
   const lines = [
-    rule(
-      `${resolved.prefix}${buildImageVariantFilename(resolved.assetPath, first!.name)}`,
-    ),
+    rule(`${resolved.prefix}${resolved.assetPath}?size=${first!.name}`),
   ];
 
   for (const { name, width } of rest) {
-    const variantUrl = `${resolved.prefix}${buildImageVariantFilename(resolved.assetPath, name)}`;
+    const variantUrl = `${resolved.prefix}${resolved.assetPath}?size=${name}`;
     lines.push(`@media (min-width: ${width}px) {\n  ${rule(variantUrl)}\n}`);
   }
 

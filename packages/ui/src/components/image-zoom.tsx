@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import * as React from "react";
 
@@ -33,6 +34,7 @@ export const ImageZoom: React.FC<ImageZoomProps> = ({
 }) => {
   const t = useI18n("ui");
   const viewportRef = React.useRef<HTMLDivElement>(null);
+  const srcSet = React.useMemo(() => buildPublicAssetSrcSet(src), [src]);
 
   const [scale, setScale] = React.useState(initialZoom);
   const [position, setPosition] = React.useState<Point>({
@@ -279,8 +281,11 @@ export const ImageZoom: React.FC<ImageZoomProps> = ({
       >
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? "100vw" : undefined}
           alt={alt}
           draggable={false}
+          decoding="async"
           className={cn(
             "absolute left-1/2 top-1/2",
             "h-full w-full",

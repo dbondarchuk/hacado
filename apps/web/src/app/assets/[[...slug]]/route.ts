@@ -3,9 +3,12 @@ import {
   buildPublicObjectUrl,
   getS3Configuration,
 } from "@hacado/services/s3-assets-storage";
+import type { SizedPublicImageResult } from "@hacado/types/services";
 import {
   isPublicAssetPath,
-  isPublicImageVariantPath,
+  parseImageVariantPath,
+  parseImageVariantSizeName,
+  shouldGenerateImageVariants,
 } from "@hacado/utils/file";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
@@ -36,6 +39,34 @@ function streamFile(
   });
 }
 
+function responseFromSizedResult(result: SizedPublicImageResult): NextResponse {
+  if (result.kind === "redirect") {
+    return NextResponse.redirect(result.location, 302);
+  }
+
+  if (result.kind === "body") {
+    return new NextResponse(new Uint8Array(result.body), {
+      status: 200,
+      headers: {
+        "content-type": result.contentType,
+        "content-length": `${result.contentLength}`,
+        "content-disposition": "inline",
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  }
+
+  return new NextResponse(streamFile(result.stream), {
+    status: 200,
+    headers: {
+      "content-type": result.contentType,
+      "content-length": `${result.contentLength}`,
+      "content-disposition": "inline",
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
 type Props = RouteContext<"/assets/[[...slug]]">;
 
 export async function GET(
@@ -50,27 +81,75 @@ export async function GET(
 
   const s3Config = getS3Configuration();
   const organizationId = await getOrganizationId();
+  const pathVariant = parseImageVariantPath(filePath);
+  const size =
+    parseImageVariantSizeName(request.nextUrl.searchParams.get("size")) ??
+    pathVariant?.size;
 
-  // Fast path: public prefix + public URL base → redirect without streaming.
-  // Includes variant keys (`public/….ext@sm.webp`) — they are not Mongo rows.
-  if (isPublicAssetPath(filePath) && s3Config.publicUrlBase && organizationId) {
+  const assetPath = pathVariant?.stemPath ?? filePath;
+
+  if (size && shouldGenerateImageVariants({ filename: assetPath })) {
+    const servicesContainer = await getServicesContainer();
+    const sized = await servicesContainer.assetsService.resolveSizedImage(
+      assetPath,
+      size,
+    );
+
+    if (sized) {
+      return responseFromSizedResult(sized);
+    }
+  }
+
+  // Fast path: unsized public object → CDN when configured.
+  if (
+    !size &&
+    isPublicAssetPath(filePath) &&
+    s3Config.publicUrlBase &&
+    organizationId
+  ) {
     const location = buildPublicObjectUrl(s3Config, organizationId, filePath);
     if (location) {
       return NextResponse.redirect(location, 301);
     }
   }
 
+  // Non-raster with ?size= on a public key → original / redirect.
+  if (
+    size &&
+    isPublicAssetPath(assetPath) &&
+    s3Config.publicUrlBase &&
+    organizationId &&
+    !shouldGenerateImageVariants({ filename: assetPath })
+  ) {
+    const location = buildPublicObjectUrl(s3Config, organizationId, assetPath);
+    if (location) {
+      return NextResponse.redirect(location, 301);
+    }
+  }
+
   const servicesContainer = await getServicesContainer();
-  const result = await servicesContainer.assetsService.streamAsset(filePath);
+
+  // Path-encoded variants (`…@md.webp`): try that storage key before the stem.
+  let result = pathVariant
+    ? await servicesContainer.assetsService.streamAsset(filePath)
+    : null;
+
+  if (!result) {
+    result = await servicesContainer.assetsService.streamAsset(
+      size ? assetPath : filePath,
+    );
+  }
+
   if (!result) {
     return new NextResponse(null, { status: 404 });
   }
 
   const { asset, stream } = result;
 
-  // Legacy library path resolved to public/ — redirect when CDN base is set.
+  // Legacy library path → public/: CDN redirect. Never for sized/variant requests.
   if (
-    !isPublicImageVariantPath(filePath) &&
+    !size &&
+    !pathVariant &&
     isPublicAssetPath(asset.filename) &&
     asset.filename !== filePath &&
     s3Config.publicUrlBase &&
@@ -90,7 +169,7 @@ export async function GET(
   const contentType = asset.mimeType;
   const isImage = contentType.startsWith("image/");
   const inline = isImage || request.nextUrl.searchParams.has("inline");
-  const fileName = path.basename(filePath);
+  const fileName = path.basename(size ? assetPath : filePath);
   const data = streamFile(stream);
 
   return new NextResponse(data, {
