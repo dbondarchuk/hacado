@@ -1222,6 +1222,11 @@ assets:
     description: Descripción
     descriptionPlaceholder: Descripción del activo
     assetName: Nombre del activo
+    isPrivate: Activo privado
+    isPrivateDescription: Los archivos privados de la biblioteca no se sirven en la ruta CDN pública del sitio.
+    visibility: Visibilidad
+    visibilityPublic: Público
+    visibilityPrivate: Privado
   table:
     columns:
       preview: Avance
@@ -1232,6 +1237,7 @@ assets:
       appointment: Cita
       customer: Cliente
       uploadTime: tiempo de carga
+      visibility: Visibilidad
       actions: Comportamiento
     actions:
       selectAll: Seleccionar todo
@@ -1253,6 +1259,9 @@ assets:
       error: Hubo un problema con tu solicitud.
     filters:
       filters: Filtros
+      visibility: Visibilidad
+      public: Público
+      private: Privado
   toasts:
     changesSaved: Tus cambios fueron guardados.
     assetDeleted: El activo {filename} se eliminó correctamente.

@@ -10,6 +10,8 @@ export interface IAssetsService {
       accept?: string[];
       customerId?: string | string[];
       appointmentId?: string | string[];
+      /** false = public/ only; true = non-public. Omit both sides = no filter. */
+      isPrivate?: boolean[];
     },
   ): Promise<WithTotal<Asset>>;
   createAsset(
@@ -31,4 +33,5 @@ export interface IAssetsService {
   streamAsset(
     filename: string,
   ): Promise<{ stream: Readable; asset: AssetEntity } | null>;
+  findAssetByFilename(filename: string): Promise<AssetEntity | null>;
 }

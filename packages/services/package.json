@@ -25,6 +25,7 @@
     "./configuration-cached": "./src/configuration-cached.service.ts",
     "./connected-apps": "./src/connected-apps.service.ts",
     "./container": "./src/container.ts",
+    "./core-jobs": "./src/core-jobs/processors.ts",
     "./customer-auth": "./src/customer-auth.service.ts",
     "./customer-auth-messages": "./src/customer-auth/messages/index.ts",
     "./customer-auth-emails": "./src/customer-auth/emails/index.ts",
@@ -79,6 +80,7 @@
     "nodemailer": "^6.9.14",
     "p-limit": "^6.2.0",
     "resend": "^6.19.0",
+    "sharp": "0.32.6",
     "telnyx": "^7.26.0",
     "web-push": "3.6.7"
   }

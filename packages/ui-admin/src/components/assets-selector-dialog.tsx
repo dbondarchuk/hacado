@@ -34,6 +34,8 @@ export type AssetSelectorProps = {
   isOpen: boolean;
   close: () => void;
   onlyAssets?: boolean;
+  /** When false (default), only list public/ assets. */
+  allowPrivate?: boolean;
   addTo?: {
     appointmentId?: string;
     customerId?: string;
@@ -120,6 +122,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
   isOpen,
   addTo,
   onlyAssets,
+  allowPrivate = false,
 }) => {
   const t = useI18n("ui");
   const tAdmin = useI18n("admin");
@@ -179,6 +182,9 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
     setSelectedPexels(undefined);
   }, [debouncedSearch, source, pexelsType]);
 
+  const includePrivate =
+    allowPrivate || !!(addTo?.appointmentId || addTo?.customerId);
+
   const loadAssets = React.useCallback(
     async (page: number, search?: string) => {
       const result = await assetsApi.getAssets({
@@ -186,6 +192,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
         limit: toLoad,
         search,
         accept: accept ?? undefined,
+        isPrivate: includePrivate ? [true, false] : [false],
       });
 
       return {
@@ -193,7 +200,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
         hasMore: page * toLoad < result.total,
       };
     },
-    [accept],
+    [accept, includePrivate],
   );
 
   const loadUnsplash = React.useCallback(

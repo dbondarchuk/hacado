@@ -51,6 +51,7 @@ export const createAsset = async (
     description?: string;
     appointmentId?: string;
     customerId?: string;
+    isPrivate?: boolean;
   },
 ) => {
   console.debug("Creating asset", {
@@ -75,6 +76,10 @@ export const createAsset = async (
 
   if (options?.bucket) {
     formData.append("bucket", options.bucket);
+  }
+
+  if (options?.isPrivate) {
+    formData.append("isPrivate", "true");
   }
 
   const response = await fetchAdminApi("/assets", {

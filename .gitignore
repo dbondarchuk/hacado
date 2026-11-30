@@ -46,6 +46,7 @@ next-env.d.ts
 
 .env
 *.translation-cache.json
+.migrate-assets-state.json
 
 *.generated.ts
 *.generated.json

@@ -27,13 +27,13 @@ Teléfono: {{ fields.phone }}
 
 {{/restFields}} {{#images}}
 
-![{{description}}]({{ websiteUrl }}/assets/{{filename}})
+![{{description}}]({{url}})
 
 {{filename}}
 
 {{/images}} {{#files}}
 
-Archivo: [{{filename}}]({{ websiteUrl }}/assets/{{filename}})
+Archivo: [{{filename}}]({{url}})
 
 {{/files}}
 

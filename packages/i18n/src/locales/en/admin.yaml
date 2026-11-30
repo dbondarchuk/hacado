@@ -1256,6 +1256,11 @@ assets:
     description: Description
     descriptionPlaceholder: Asset description
     assetName: Asset name
+    isPrivate: Private asset
+    isPrivateDescription: Private library files are not served on the public website CDN path.
+    visibility: Visibility
+    visibilityPublic: Public
+    visibilityPrivate: Private
   table:
     columns:
       preview: Preview
@@ -1266,6 +1271,7 @@ assets:
       appointment: Appointment
       customer: Customer
       uploadTime: Upload time
+      visibility: Visibility
       actions: Actions
     actions:
       selectAll: Select all
@@ -1287,6 +1293,9 @@ assets:
       error: There was a problem with your request.
     filters:
       filters: Filters
+      visibility: Visibility
+      public: Public
+      private: Private
   toasts:
     changesSaved: Your changes were saved.
     assetDeleted: Asset {filename} was successfully deleted.

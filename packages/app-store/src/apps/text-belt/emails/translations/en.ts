@@ -28,13 +28,13 @@ Phone: {{ fields.phone }}
 
 {{/restFields}} {{#images}}
 
-![{{description}}]({{ websiteUrl }}/assets/{{filename}})
+![{{description}}]({{url}})
 
 {{filename}}
 
 {{/images}} {{#files}}
 
-File: [{{filename}}]({{ websiteUrl }}/assets/{{filename}})
+File: [{{filename}}]({{url}})
 
 {{/files}}
 

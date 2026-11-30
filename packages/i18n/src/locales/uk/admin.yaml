@@ -1222,6 +1222,11 @@ assets:
     description: Опис
     descriptionPlaceholder: Опис ресурсу
     assetName: Назва ресурсу
+    isPrivate: Приватний ресурс
+    isPrivateDescription: Приватні файли бібліотеки не віддаються через публічний CDN шлях сайту.
+    visibility: Видимість
+    visibilityPublic: Публічний
+    visibilityPrivate: Приватний
   table:
     columns:
       preview: Попередній перегляд
@@ -1232,6 +1237,7 @@ assets:
       appointment: Запис
       customer: Клієнт
       uploadTime: Час завантаження
+      visibility: Видимість
       actions: Дії
     actions:
       selectAll: Вибрати все
@@ -1253,6 +1259,9 @@ assets:
       error: Виникла проблема з вашим запитом.
     filters:
       filters: Фільтри
+      visibility: Видимість
+      public: Публічний
+      private: Приватний
   toasts:
     changesSaved: Ваші зміни були збережені.
     assetDeleted: Ресурс {filename} було успішно видалено.

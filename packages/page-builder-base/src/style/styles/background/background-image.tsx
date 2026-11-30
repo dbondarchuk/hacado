@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@hacado/ui/select";
 import { Slider } from "@hacado/ui/slider";
+import { buildPublicAssetBackgroundImageCSS } from "@hacado/utils/file";
 import { Image, Plus, Trash2 } from "lucide-react";
 import * as z from "zod";
 import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-input";
@@ -76,7 +77,7 @@ export const backgroundImageStyle = {
   renderToCSS: (value) => {
     if (!value || value.type === "none") return null;
     if (value.type === "url" && value.value) {
-      return `background-image: url(${value.value});`;
+      return buildPublicAssetBackgroundImageCSS(value.value);
     }
 
     if (

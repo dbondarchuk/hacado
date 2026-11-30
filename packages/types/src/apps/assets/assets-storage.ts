@@ -1,24 +1,29 @@
 import { Readable } from "stream";
 
-// export interface IAssetsStorage {
-//   getFile(appData: ConnectedAppData, filename: string): Promise<Readable>;
-//   saveFile(
-//     appData: ConnectedAppData,
-//     filename: string,
-//     file: Readable,
-//     fileLength: number,
-//   ): Promise<void>;
-//   deleteFile(appData: ConnectedAppData, filename: string): Promise<void>;
-//   deleteFiles(appData: ConnectedAppData, filenames: string[]): Promise<void>;
-//   checkExists(appData: ConnectedAppData, filename: string): Promise<boolean>;
-// }
+export type SaveFileOptions = {
+  contentType?: string;
+  publicRead?: boolean;
+  cacheControl?: string;
+  contentDisposition?: string;
+};
 
 export interface IAssetsStorage {
   getFile(
     filename: string,
   ): Promise<{ stream: Readable; contentLength: number } | null>;
-  saveFile(filename: string, file: Readable, fileLength: number): Promise<void>;
+  saveFile(
+    filename: string,
+    file: Readable,
+    fileLength: number,
+    options?: SaveFileOptions,
+  ): Promise<void>;
   deleteFile(filename: string): Promise<void>;
   deleteFiles(filenames: string[]): Promise<void>;
   checkExists(filename: string): Promise<boolean>;
+  copyFile?(
+    sourceFilename: string,
+    destFilename: string,
+    options?: SaveFileOptions,
+  ): Promise<void>;
+  getPublicFileUrl?(filename: string): string | null;
 }

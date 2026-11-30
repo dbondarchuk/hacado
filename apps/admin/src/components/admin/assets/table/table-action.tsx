@@ -4,6 +4,7 @@ import { useI18n } from "@hacado/i18n/client";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   CustomersDataTableAsyncFilterBox,
+  DataTableFilterBox,
   DataTableResetFilter,
   DataTableSearch,
   DataTableToolbar,
@@ -36,21 +37,31 @@ export const AssetsTableAction: React.FC<{
     setSearchQuery,
     customerFilter,
     setCustomerFilter,
+    visibilityFilter,
+    setVisibilityFilter,
+    STATUS_OPTIONS,
   } = useAssetsTableFilters();
 
   const { rowSelection } = useSelectedRowsStore();
   const t = useI18n("admin");
 
-  const additionalFilters = showCustomerFilter ? (
+  const additionalFilters = (
     <>
-      {showCustomerFilter && (
+      <DataTableFilterBox
+        filterKey="visibility"
+        title={t("assets.table.filters.visibility")}
+        options={STATUS_OPTIONS}
+        setFilterValue={setVisibilityFilter}
+        filterValue={visibilityFilter ?? []}
+      />
+      {showCustomerFilter ? (
         <CustomersDataTableAsyncFilterBox
           filterValue={customerFilter}
           setFilterValue={setCustomerFilter}
         />
-      )}
+      ) : null}
     </>
-  ) : null;
+  );
 
   return (
     <>
@@ -61,9 +72,7 @@ export const AssetsTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        {additionalFilters ? (
-          <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
-        ) : null}
+        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

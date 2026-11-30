@@ -25,6 +25,8 @@ export const assetUpdateSchema = z.object({
     .optional(),
   appointmentId: zObjectId().optional(),
   customerId: zObjectId().optional(),
+  /** Library assets only: move into/out of `public/`. Ignored for appointment/customer keys. */
+  isPrivate: z.coerce.boolean<boolean>().optional(),
 });
 
 export type AssetUpdate = z.infer<typeof assetUpdateSchema>;

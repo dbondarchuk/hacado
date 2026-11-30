@@ -49,6 +49,12 @@ const config = {
       },
     },
     extend: {
+      // Matches IMAGE_VARIANT_SIZES in @hacado/utils/file (beyond default 2xl).
+      screens: {
+        "3xl": "1920px",
+        "4xl": "2240px",
+        "5xl": "2560px",
+      },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],

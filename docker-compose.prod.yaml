@@ -34,6 +34,7 @@ services:
       - "S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}"
       - "S3_BUCKET=${S3_BUCKET:-assets}"
       - "S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
       - "TEXTBELT_API_KEY=${TEXTBELT_API_KEY}"
       - TELNYX_API_KEY=${TELNYX_API_KEY}
       - TELNYX_PUBLIC_KEY=${TELNYX_PUBLIC_KEY}
@@ -99,6 +100,7 @@ services:
       - "S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}"
       - "S3_BUCKET=${S3_BUCKET:-assets}"
       - "S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
       - "TEXTBELT_API_KEY=${TEXTBELT_API_KEY}"
     restart: unless-stopped
     ports:
@@ -148,6 +150,7 @@ services:
       - "S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}"
       - "S3_BUCKET=${S3_BUCKET:-assets}"
       - "S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
       - "EMAIL_PROVIDER=${EMAIL_PROVIDER:-smtp}"
       - "SMTP_HOST=${SMTP_HOST:-smtp.example.com}"
       - "SMTP_PORT=${SMTP_PORT:-465}"
@@ -216,6 +219,7 @@ services:
       - "S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}"
       - "S3_BUCKET=${S3_BUCKET:-assets}"
       - "S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
       - "TEXTBELT_API_KEY=${TEXTBELT_API_KEY}"
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
@@ -263,6 +267,7 @@ services:
       - "S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}"
       - "S3_BUCKET=${S3_BUCKET:-assets}"
       - "S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
       - TELNYX_API_KEY=${TELNYX_API_KEY}
       - TELNYX_PUBLIC_KEY=${TELNYX_PUBLIC_KEY}
       - TELNYX_FROM_NUMBER=${TELNYX_FROM_NUMBER}

@@ -21,6 +21,7 @@ import { customerEventSource, systemEventSource } from "@hacado/types/events";
 import { SessionUser } from "@hacado/types/users";
 import { fileNameToMimeType } from "@hacado/utils/assets";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
+import { buildAssetUrl } from "@hacado/utils/file";
 import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
@@ -1479,7 +1480,7 @@ export class FormsConnectedApp
       const websiteUrl = getWebsiteUrl(organization);
 
       const listFormat = new Intl.ListFormat(locale, { style: "short" });
-      const formatAnswerValue = (
+      const formatAnswerValue = async (
         value: string | boolean | string[] | null,
         fieldType: FormsFieldType,
       ) => {
@@ -1493,8 +1494,12 @@ export class FormsConnectedApp
           return listFormat.format(value as string[]);
         }
 
-        if (fieldType === "file") {
-          const url = `${websiteUrl}/assets/${value}`;
+        if (fieldType === "file" && typeof value === "string") {
+          const asset =
+            await this.props.services.assetsService.findAssetByFilename(value);
+
+          const url = buildAssetUrl(websiteUrl, asset?.filename ?? value);
+
           const mimeType = fileNameToMimeType(url);
 
           if (mimeType?.startsWith("image/")) {
@@ -1507,6 +1512,13 @@ export class FormsConnectedApp
         return value;
       };
 
+      const formattedAnswers = await Promise.all(
+        formResponse.answers.map(async (a) => ({
+          label: a.label,
+          valueFormatted: await formatAnswerValue(a.value, a.type),
+        })),
+      );
+
       const args = getArguments({
         additionalProperties: {
           form: { name: form.name, _id: form._id },
@@ -1517,10 +1529,7 @@ export class FormsConnectedApp
             ip: formResponse.ip,
             userAgent: formResponse.userAgent,
             customerId: formResponse.customerId,
-            answers: formResponse.answers.map((a) => ({
-              label: a.label,
-              valueFormatted: formatAnswerValue(a.value, a.type),
-            })),
+            answers: formattedAnswers,
           },
         },
         config,

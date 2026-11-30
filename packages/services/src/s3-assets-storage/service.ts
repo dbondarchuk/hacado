@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -7,10 +8,11 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
-import { IAssetsStorage } from "@hacado/types/apps";
+import { IAssetsStorage, SaveFileOptions } from "@hacado/types/apps";
 import { maskify } from "@hacado/utils/string";
 import { Readable } from "stream";
 import { S3Configuration } from "./types";
+import { buildPublicObjectUrl } from "./utils";
 
 const DEFAULT_BUCKET_NAME = "assets";
 
@@ -86,6 +88,7 @@ export class S3AssetsStorageService implements IAssetsStorage {
     filename: string,
     file: Readable,
     fileLength: number,
+    options?: SaveFileOptions,
   ): Promise<void> {
     const logger = this.loggerFactory("saveFile");
     logger.debug(
@@ -93,6 +96,8 @@ export class S3AssetsStorageService implements IAssetsStorage {
         filename,
         fileLength,
         bucket: this.getBucketName(),
+        publicRead: options?.publicRead,
+        contentType: options?.contentType,
       },
       "Saving file to S3",
     );
@@ -107,6 +112,16 @@ export class S3AssetsStorageService implements IAssetsStorage {
           Key: fileKey,
           Body: file,
           ContentLength: fileLength,
+          ...(options?.contentType ? { ContentType: options.contentType } : {}),
+          ...(options?.publicRead ? { ACL: "public-read" } : {}),
+          ...(options?.cacheControl
+            ? { CacheControl: options.cacheControl }
+            : options?.publicRead
+              ? { CacheControl: "public, max-age=31536000, immutable" }
+              : {}),
+          ...(options?.contentDisposition
+            ? { ContentDisposition: options.contentDisposition }
+            : {}),
         }),
       );
 
@@ -127,6 +142,65 @@ export class S3AssetsStorageService implements IAssetsStorage {
 
       throw new Error("Error saving file to S3");
     }
+  }
+
+  public async copyFile(
+    sourceFilename: string,
+    destFilename: string,
+    options?: SaveFileOptions,
+  ): Promise<void> {
+    const logger = this.loggerFactory("copyFile");
+    const bucket = this.getBucketName();
+    const sourceKey = this.getKey(sourceFilename);
+    const destKey = this.getKey(destFilename);
+
+    logger.debug(
+      { sourceFilename, destFilename, sourceKey, destKey },
+      "Copying file in S3",
+    );
+
+    try {
+      const client = this.getClient();
+      await client.send(
+        new CopyObjectCommand({
+          Bucket: bucket,
+          CopySource: `${bucket}/${sourceKey}`,
+          Key: destKey,
+          MetadataDirective: "REPLACE",
+          ...(options?.contentType ? { ContentType: options.contentType } : {}),
+          ...(options?.publicRead ? { ACL: "public-read" } : {}),
+          ...(options?.cacheControl
+            ? { CacheControl: options.cacheControl }
+            : options?.publicRead
+              ? { CacheControl: "public, max-age=31536000, immutable" }
+              : {}),
+          ...(options?.contentDisposition
+            ? { ContentDisposition: options.contentDisposition }
+            : {}),
+        }),
+      );
+
+      logger.info({ sourceFilename, destFilename }, "Successfully copied file");
+    } catch (error: any) {
+      logger.error(
+        {
+          sourceFilename,
+          destFilename,
+          error: error?.message || error?.toString(),
+        },
+        "Error copying file in S3",
+      );
+
+      throw new Error("Error copying file in S3");
+    }
+  }
+
+  public getPublicFileUrl(filename: string): string | null {
+    return buildPublicObjectUrl(
+      this.s3Configuration,
+      this.organizationId,
+      filename,
+    );
   }
 
   public async deleteFile(filename: string): Promise<void> {

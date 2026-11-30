@@ -8,6 +8,7 @@ import {
   tableSortHeader,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
+import { Badge } from "@hacado/ui/badge";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { Link } from "@hacado/ui/link";
 import {
@@ -15,7 +16,7 @@ import {
   TooltipResponsiveContent,
   TooltipResponsiveTrigger,
 } from "@hacado/ui/tooltip-responsive";
-import { humanFileSize } from "@hacado/utils/file";
+import { humanFileSize, isPublicAssetPath } from "@hacado/utils/file";
 import { ColumnDef } from "@tanstack/react-table";
 import { CellAction } from "./cell-action";
 
@@ -97,6 +98,26 @@ export const columns: ColumnDef<Asset>[] = [
     header: tableSortHeader("assets.table.columns.fileName", "string", "admin"),
     accessorFn: (asset) => asset.filename,
     sortingFn: tableSortNoopFunction,
+  },
+  {
+    id: "visibility",
+    header: () => {
+      const t = useI18n("admin");
+      return t("assets.table.columns.visibility");
+    },
+    enableSorting: false,
+    cell: ({ row }) => {
+      const t = useI18n("admin");
+      const isPublic = isPublicAssetPath(row.original.filename);
+      return (
+        <Badge variant={isPublic ? "secondary" : "outline"}>
+          {isPublic
+            ? t("assets.table.filters.public")
+            : t("assets.table.filters.private")}
+        </Badge>
+      );
+    },
+    accessorFn: (asset) => asset.filename,
   },
   {
     id: "mimeType",

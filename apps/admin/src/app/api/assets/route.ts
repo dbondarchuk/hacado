@@ -5,7 +5,13 @@ import { getLoggerFactory } from "@hacado/logger";
 import { UploadedFile } from "@hacado/types/assets";
 import { AssetTotalSizeLimitReachedError } from "@hacado/types/billing";
 import { fileNameToMimeType } from "@hacado/utils/assets";
-import { getAppointmentBucket, getCustomerBucket } from "@hacado/utils/file";
+import {
+  buildAssetUrl,
+  getAppointmentBucket,
+  getCustomerBucket,
+  PRIVATE_LIBRARY_ASSET_PREFIX,
+  PUBLIC_ASSET_PREFIX,
+} from "@hacado/utils/file";
 import { NextRequest, NextResponse } from "next/server";
 import { v4 } from "uuid";
 
@@ -34,6 +40,8 @@ export async function GET(request: NextRequest) {
 
   const customerIds = params.customerId || undefined;
   const appointmentIds = params.appointmentId || undefined;
+  // Omit / empty → no visibility filter (public + private). Selectors pass [false] for public-only.
+  const isPrivate = params.isPrivate?.length ? params.isPrivate : undefined;
 
   const offset = (page - 1) * limit;
 
@@ -44,6 +52,7 @@ export async function GET(request: NextRequest) {
       limit,
       sort,
       offset,
+      isPrivate,
     },
     "Fetching assets with parameters",
   );
@@ -56,6 +65,7 @@ export async function GET(request: NextRequest) {
     offset,
     customerId: customerIds,
     appointmentId: appointmentIds,
+    isPrivate,
   });
 
   logger.debug(
@@ -72,7 +82,7 @@ export async function GET(request: NextRequest) {
     (asset) =>
       ({
         ...asset,
-        url: `${websiteUrl}/assets/${asset.filename}`,
+        url: buildAssetUrl(websiteUrl, asset.filename),
         source: "assets",
       }) satisfies UploadedFile,
   );
@@ -94,7 +104,7 @@ export async function POST(request: NextRequest) {
   const formData = await request.formData();
 
   const file = formData.get("file");
-  let bucket = formData.get("bucket") as string;
+  const explicitBucket = (formData.get("bucket") as string) || "";
   if (!file || !(file instanceof File)) {
     return NextResponse.json(
       {
@@ -110,23 +120,32 @@ export async function POST(request: NextRequest) {
 
   const appointmentId = (formData.get("appointmentId") as string) ?? undefined;
   const customerId = (formData.get("customerId") as string) ?? undefined;
+  const isPrivateFlag = formData.get("isPrivate") === "true";
 
   if (customerId) {
     const auth = await requirePermission("customer", "update", logger);
     if (!auth.ok) return auth.response;
   }
 
+  let bucketPrefix = "";
   if (appointmentId) {
-    bucket = getAppointmentBucket(appointmentId);
+    bucketPrefix = `${getAppointmentBucket(appointmentId)}/`;
   } else if (customerId) {
-    bucket = getCustomerBucket(customerId);
+    bucketPrefix = `${getCustomerBucket(customerId)}/`;
+  } else if (explicitBucket) {
+    bucketPrefix = `${explicitBucket.replace(/\/$/, "")}/`;
+  } else if (isPrivateFlag) {
+    bucketPrefix = PRIVATE_LIBRARY_ASSET_PREFIX;
+  } else {
+    // Library / builders default to public/
+    bucketPrefix = PUBLIC_ASSET_PREFIX;
   }
 
   const actor = await getActor();
   try {
     const asset = await servicesContainer.assetsService.createAsset(
       {
-        filename: `${bucket ? `${bucket}/` : ""}${v4()}-${file.name}`,
+        filename: `${bucketPrefix}${v4()}-${file.name}`,
         mimeType: fileType,
         description: (formData.get("description") as string) ?? undefined,
         appointmentId,
@@ -148,7 +167,7 @@ export async function POST(request: NextRequest) {
 
     const uploadedFile: UploadedFile = {
       ...asset,
-      url: `${websiteUrl}/assets/${asset.filename}`,
+      url: buildAssetUrl(websiteUrl, asset.filename),
       source: "assets",
     };
 

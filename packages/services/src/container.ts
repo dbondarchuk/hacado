@@ -86,6 +86,7 @@ export const ServicesContainer: (
       assetsStorage,
       eventService,
       organizationService,
+      jobService,
     );
 
     const teamService = new TeamService(organizationId, eventService);

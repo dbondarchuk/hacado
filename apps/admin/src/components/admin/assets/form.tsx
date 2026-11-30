@@ -4,6 +4,7 @@ import { assetsApi } from "@hacado/api-sdk/admin/assets";
 import { AdminApiError } from "@hacado/api-sdk/admin/utils";
 import { useI18n } from "@hacado/i18n/client";
 import { SaveButton } from "@hacado/ui-admin/save-button";
+import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { DndFileInput } from "@hacado/ui/dnd-file-input";
 import {
   Form,
@@ -29,21 +30,8 @@ export const AssetForm: React.FC = () => {
 
   const formSchema = z.object({
     file: z.instanceof(File, { message: "assets.fileRequired" }),
-    // filename: z
-    //   .string()
-    //   .min(3, { message: "assets.fileNameMinLength" })
-    //   .regex(
-    //     /^[\w,\.\(\)\s-]+\.[A-Za-z0-9]{1,6}$/gi,
-    //     "assets.fileNameExtension",
-    //   )
-    //   .refine(
-    //     (filename) => assetsApi.checkAssetUniqueFileName(filename),
-    //     {
-    //       message: "assets.fileNameUnique",
-    //     },
-    //   ),
-    // mimeType: z.string(),
     description: z.string().optional(),
+    isPrivate: z.boolean().optional(),
   });
 
   type FileFormValues = z.infer<typeof formSchema>;
@@ -52,7 +40,9 @@ export const AssetForm: React.FC = () => {
     resolver: zodResolver(formSchema),
     mode: "all",
     reValidateMode: "onChange",
-    defaultValues: {},
+    defaultValues: {
+      isPrivate: false,
+    },
   });
 
   const onSubmit = async (data: FileFormValues) => {
@@ -61,6 +51,7 @@ export const AssetForm: React.FC = () => {
 
       await assetsApi.createAsset(data.file, {
         description: data.description,
+        isPrivate: data.isPrivate,
       });
 
       toast.success(t("assets.toasts.changesSaved"));
@@ -145,6 +136,23 @@ export const AssetForm: React.FC = () => {
                 </FormControl>
                 <FormMessage />
               </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="isPrivate"
+            render={({ field }) => (
+              <SwitchCardFormItem
+                className="md:col-span-2"
+                label={t("assets.form.isPrivate")}
+                description={t("assets.form.isPrivateDescription")}
+                checked={!!field.value}
+                disabled={loading}
+                onCheckedChange={(checked) => {
+                  field.onChange(checked);
+                  field.onBlur();
+                }}
+              />
             )}
           />
         </div>

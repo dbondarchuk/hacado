@@ -45,6 +45,7 @@ const buildConfig = {
     "next/image",
     "next/link",
     "@resvg/resvg-js",
+    "sharp",
   ],
   alias: {
     "next-intl/config": "./src/i18n/config.ts",

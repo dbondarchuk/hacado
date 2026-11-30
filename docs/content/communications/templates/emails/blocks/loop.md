@@ -29,8 +29,8 @@ Style the blocks inside the loop, not the loop itself.
 | `addons`     | Add-ons on the booking. Each item has `name`, `price`, `priceFormatted`, and `duration`.                       |
 | `payments`   | Payments. Each item has `amount`, `amountFormatted`, `paidAt`, and flags such as `isDeposit` and `isGiftCard`. |
 | `restFields` | Answers on the booking other than name, email, and phone. Each item has `label` and `value`.                   |
-| `images`     | Files whose type is an image                                                                                   |
-| `files`      | Files that are not images                                                                                      |
+| `images`     | Image uploads. Each item has `url`, `filename`, and `description`.                                             |
+| `files`      | Non-image uploads. Each item has `url`, `filename`, and `description`.                                         |
 | `socials`    | The business social links                                                                                      |
 
 Preview uses the sample booking, so `addons` shows the sample add-ons. The sent email uses the appointment’s own list. If that message has no such list, **View context** will not show the name. Do not use it there.
@@ -60,6 +60,14 @@ Custom answer:
 ```
 {{_item.label}}: {{_item.value}}
 ```
+
+Uploaded file or image:
+
+```
+{{_item.description}}: {{_item.url}}
+```
+
+Be careful with `images` and `files`. A link in an email is a direct web address. Anyone who gets that message or who later opens or forwards the link - can open the file. Do not put booking uploads in a template unless you are fine with those recipients seeing them.
 
 `{{name}}` inside the row is not the add-on. The add-on name is `{{_item.name}}`. `{{config.name}}` is still the business.
 
@@ -99,6 +107,7 @@ An empty list repeats nothing. The row is not sent, and the rest of the email is
 
 - If the value is missing, mistyped, or not a list, the email shows the words `NOT ARRAY` where the rows should be. Open **View context** and use a name whose sample is `[]`, or a `filter` that returns a list.
 - **Skip** and **Take** are the counts. Leave them empty rather than typing `0` unless you mean it. **Take** of `0` shows no rows.
+- Links from `images` or `files` (`{{_item.url}}`) can expose private booking uploads to anyone who receives or shares the email. Only include them when that is intentional.
 
 ## Related
 

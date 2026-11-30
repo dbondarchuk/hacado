@@ -1,17 +1,19 @@
-import { getServicesContainer } from "@/utils/utils";
+import { getOrganizationId, getServicesContainer } from "@/utils/utils";
+import {
+  buildPublicObjectUrl,
+  getS3Configuration,
+} from "@hacado/services/s3-assets-storage";
+import {
+  isPublicAssetPath,
+  isPublicImageVariantPath,
+} from "@hacado/utils/file";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import { Readable, ReadableOptions } from "stream";
 
-/**
- * Return a stream from the disk
- * @param {string} path - The location of the file
- * @param {ReadableOptions} options - The streamable options for the stream (ie how big are the chunks, start, end, etc).
- * @returns {ReadableStream} A readable stream of the file
- */
 function streamFile(
   downloadStream: Readable,
-  options?: ReadableOptions,
+  _options?: ReadableOptions,
 ): ReadableStream<Uint8Array> {
   return new ReadableStream({
     start(controller) {
@@ -41,10 +43,21 @@ export async function GET(
   props: Props,
 ): Promise<NextResponse> {
   const params = await props.params;
-
   const filePath = params?.slug?.join("/");
   if (!filePath) {
     return new NextResponse(null, { status: 404 });
+  }
+
+  const s3Config = getS3Configuration();
+  const organizationId = await getOrganizationId();
+
+  // Fast path: public prefix + public URL base → redirect without streaming.
+  // Includes variant keys (`public/….ext@sm.webp`) — they are not Mongo rows.
+  if (isPublicAssetPath(filePath) && s3Config.publicUrlBase && organizationId) {
+    const location = buildPublicObjectUrl(s3Config, organizationId, filePath);
+    if (location) {
+      return NextResponse.redirect(location, 301);
+    }
   }
 
   const servicesContainer = await getServicesContainer();
@@ -55,14 +68,32 @@ export async function GET(
 
   const { asset, stream } = result;
 
+  // Legacy library path resolved to public/ — redirect when CDN base is set.
+  if (
+    !isPublicImageVariantPath(filePath) &&
+    isPublicAssetPath(asset.filename) &&
+    asset.filename !== filePath &&
+    s3Config.publicUrlBase &&
+    organizationId
+  ) {
+    const location = buildPublicObjectUrl(
+      s3Config,
+      organizationId,
+      asset.filename,
+    );
+
+    if (location) {
+      return NextResponse.redirect(location, 301);
+    }
+  }
+
   const contentType = asset.mimeType;
   const isImage = contentType.startsWith("image/");
   const inline = isImage || request.nextUrl.searchParams.has("inline");
-
   const fileName = path.basename(filePath);
+  const data = streamFile(stream);
 
-  const data: ReadableStream<Uint8Array> = streamFile(stream);
-  const res = new NextResponse(data, {
+  return new NextResponse(data, {
     status: 200,
     headers: new Headers({
       "content-disposition": inline
@@ -73,6 +104,4 @@ export async function GET(
       "Cache-Control": `public, max-age=31536000, immutable`,
     }),
   });
-
-  return res;
 }

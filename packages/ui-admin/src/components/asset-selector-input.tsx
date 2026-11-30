@@ -33,6 +33,7 @@ export type AssetSelectorInputProps = {
   accept?: string;
   fullUrl?: boolean;
   onlyAssets?: boolean;
+  allowPrivate?: boolean;
   disabled?: boolean;
   disabledInput?: boolean;
   placeholder?: string;
@@ -66,6 +67,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
   disabledInput,
   fullUrl,
   onlyAssets,
+  allowPrivate = false,
   className,
   imageConstraints,
   onConstraintError,
@@ -163,6 +165,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
       <AssetSelectorDialog
         accept={parseAcceptList(accept)}
         onlyAssets={onlyAssets}
+        allowPrivate={allowPrivate}
         isOpen={open}
         close={() => setIsOpen(false)}
         onSelected={(asset) => {

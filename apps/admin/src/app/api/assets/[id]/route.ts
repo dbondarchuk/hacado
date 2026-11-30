@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/auth/require-permission";
 import { AppLogger, getLoggerFactory } from "@hacado/logger";
 import { assetUpdateSchema, UploadedFile } from "@hacado/types/assets";
 import { okStatus } from "@hacado/types/general";
+import { buildAssetUrl } from "@hacado/utils/file";
 import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -51,7 +52,7 @@ export async function GET(
 
     const uploadedFile: UploadedFile = {
       ...asset,
-      url: `${websiteUrl}/assets/${asset.filename}`,
+      url: buildAssetUrl(websiteUrl, asset.filename),
       source: "assets",
     };
 

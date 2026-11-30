@@ -25,6 +25,7 @@ import {
   EmailBrandColors,
   resolveEmailBrandColors,
 } from "./email-brand-colors";
+import { buildAssetUrl } from "./file";
 import { formatArguments, FormattedArguments } from "./format-arguments";
 import { capitalize } from "./string";
 import { durationToTime } from "./time";
@@ -267,15 +268,19 @@ export const getArguments = <
       label: appointment?.fieldsLabels?.[name] || name,
     })),
     files:
-      appointment?.files?.filter(
-        (file) => !file.mimeType.startsWith("image/"),
-      ) || [],
+      appointment?.files
+        ?.filter((file) => !file.mimeType.startsWith("image/"))
+        .map((file) => ({
+          ...file,
+          url: buildAssetUrl(websiteUrl, file.filename),
+        })) || [],
     images:
       appointment?.files
         ?.filter((file) => file.mimeType.startsWith("image/"))
         .map((file) => ({
           ...file,
           cid: file._id,
+          url: buildAssetUrl(websiteUrl, file.filename),
         })) || [],
     statusText: appointment?.status
       ? resolveLanguageFromMap(

@@ -23,13 +23,13 @@ Email: {{ fields.email }}
 
 {{/restFields}} {{#images}}
 
-![{{description}}]({{ websiteUrl }}/assets/{{filename}})
+![{{description}}]({{url}})
 
 {{filename}}
 
 {{/images}} {{#files}}
 
-Файл: [{{filename}}]({{ websiteUrl }}/assets/{{filename}})
+Файл: [{{filename}}]({{url}})
 
 {{/files}}
 

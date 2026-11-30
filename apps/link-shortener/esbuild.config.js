@@ -25,6 +25,8 @@ const buildConfig = {
     "next/image",
     "next/link",
     "@resvg/resvg-js",
+    // Reachable via bullmq barrel before tree-shake; never ends up in the runtime bundle
+    "sharp",
   ],
 };
 

@@ -1,5 +1,6 @@
 import { getServicesContainer } from "@/app/utils";
 import {
+  ASSETS_TABLE_IS_PRIVATE_DEFAULT,
   assetsSearchParams,
   assetsSearchParamsCache,
 } from "@hacado/api-sdk/admin/search-params/assets";
@@ -14,6 +15,8 @@ export const AssetsTable: React.FC<{ customerId?: string }> = async ({
   const limit = assetsSearchParamsCache.get("limit");
   const sort = assetsSearchParamsCache.get("sort");
   const customerIds = assetsSearchParamsCache.get("customerId") || undefined;
+  const isPrivate =
+    assetsSearchParamsCache.get("isPrivate") ?? ASSETS_TABLE_IS_PRIVATE_DEFAULT;
 
   const offset = (page - 1) * limit;
 
@@ -24,6 +27,7 @@ export const AssetsTable: React.FC<{ customerId?: string }> = async ({
     search,
     sort,
     customerId: customerId ?? customerIds,
+    isPrivate,
   });
 
   return (

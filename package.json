@@ -21,6 +21,7 @@
     "migration:new": "migrate-mongo create",
     "migration:down": "migrate-mongo down",
     "purge-organization": "node scripts/purge-organization.mjs",
+    "migrate-assets": "node scripts/migrate-assets.mjs",
     "generate-font-previews": "node scripts/generate-font-previews.mjs",
     "generate-template-previews": "node scripts/generate-template-previews.mjs",
     "rasterize-logos": "node scripts/rasterize-logos.mjs",

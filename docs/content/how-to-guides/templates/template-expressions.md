@@ -101,6 +101,12 @@ The email **Loop container** is a different list. Its **Value** is a JavaScript 
 
 Any other field whose name contains "price" or "amount" follows the same rule. If **View context** shows `totalPrice`, it also shows `totalPriceFormatted`.
 
+## Uploaded files
+
+Booking uploads appear on `files` and `images`. Each item has a `url` you can put in a text, a button, or an image block. In an email **Loop container**, that is `{{_item.url}}`.
+
+Treat those links with care. They open the file on your website for anyone who has the address—customers you email, people they forward to, or anyone who copies the link later. Only include booking uploads in a template when you intend those recipients to see the files. See [Loop container](/docs/communications/templates/emails/blocks/loop).
+
 ## Addresses
 
 An address is available as separate pieces (`streetAddress`, `addressLocality`, `addressRegion`, `postalCode`) and as one line, `formatted`. The business address is `{{config.address.formatted}}`.

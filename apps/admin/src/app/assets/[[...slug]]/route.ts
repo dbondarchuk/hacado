@@ -1,4 +1,12 @@
 import { getServicesContainer } from "@/app/utils";
+import {
+  buildPublicObjectUrl,
+  getS3Configuration,
+} from "@hacado/services/s3-assets-storage";
+import {
+  isPublicAssetPath,
+  isPublicImageVariantPath,
+} from "@hacado/utils/file";
 import { notFound } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
@@ -6,15 +14,9 @@ import { Readable, ReadableOptions } from "stream";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Return a stream from the disk
- * @param {string} path - The location of the file
- * @param {ReadableOptions} options - The streamable options for the stream (ie how big are the chunks, start, end, etc).
- * @returns {ReadableStream} A readable stream of the file
- */
 function streamFile(
   downloadStream: Readable,
-  options?: ReadableOptions,
+  _options?: ReadableOptions,
 ): ReadableStream<Uint8Array> {
   return new ReadableStream({
     start(controller) {
@@ -48,6 +50,19 @@ export async function GET(
     return notFound();
   }
 
+  // Admin is session-authenticated via org headers.
+  // Redirect public keys (including variants) when CDN base is set.
+  const s3Config = getS3Configuration();
+  if (isPublicAssetPath(filePath) && s3Config.publicUrlBase) {
+    const org = await servicesContainer.organizationService.getOrganization();
+    if (org?._id) {
+      const location = buildPublicObjectUrl(s3Config, org._id, filePath);
+      if (location) {
+        return NextResponse.redirect(location, 301);
+      }
+    }
+  }
+
   const result = await servicesContainer.assetsService.streamAsset(filePath);
   if (!result) {
     return notFound();
@@ -55,24 +70,35 @@ export async function GET(
 
   const { asset, stream } = result;
 
+  if (
+    !isPublicImageVariantPath(filePath) &&
+    isPublicAssetPath(asset.filename) &&
+    asset.filename !== filePath &&
+    s3Config.publicUrlBase
+  ) {
+    const org = await servicesContainer.organizationService.getOrganization();
+    if (org?._id) {
+      const location = buildPublicObjectUrl(s3Config, org._id, asset.filename);
+      if (location) {
+        return NextResponse.redirect(location, 301);
+      }
+    }
+  }
+
   const contentType = asset.mimeType;
   const inline = request.nextUrl.searchParams.has("inline");
-
   const fileName = path.basename(filePath);
+  const data = streamFile(stream);
 
-  const data: ReadableStream<Uint8Array> = streamFile(stream); // Stream the file with a 1kb chunk
-  const res = new NextResponse(data, {
+  return new NextResponse(data, {
     status: 200,
     headers: new Headers({
-      //Headers
       "content-disposition": inline
         ? "inline"
-        : `attachment; filename=${fileName}`, //State that this is a file attachment
+        : `attachment; filename=${fileName}`,
       "content-type": contentType,
       "content-length": `${asset.size}`,
       "Cache-Control": `public, max-age=31536000, immutable`,
     }),
   });
-
-  return res;
 }

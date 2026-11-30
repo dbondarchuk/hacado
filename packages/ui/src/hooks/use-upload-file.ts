@@ -14,7 +14,11 @@ export type UseUploadFileProps = {
   onUploadComplete?: (files: UploadedFile[]) => void;
   onFileUploaded?: (file: UploadedFile) => void;
   onUploadError?: (file: File, error: unknown, errorCode?: string) => void;
-} & ({ bucket?: string } | { appointmentId: string } | { customerId: string });
+} & (
+  | { bucket?: string; isPrivate?: boolean }
+  | { appointmentId: string }
+  | { customerId: string }
+);
 
 const uploadFilesWithProgress = ({
   file,
@@ -22,6 +26,7 @@ const uploadFilesWithProgress = ({
   bucket,
   appointmentId,
   customerId,
+  isPrivate,
   onProgress,
 }: {
   file: File;
@@ -29,6 +34,7 @@ const uploadFilesWithProgress = ({
   bucket?: string;
   appointmentId?: string;
   customerId?: string;
+  isPrivate?: boolean;
   onProgress: (progress: number) => void;
 }): Promise<{
   status: number;
@@ -62,6 +68,7 @@ const uploadFilesWithProgress = ({
     if (description) formData.append("description", description);
     if (appointmentId) formData.append("appointmentId", appointmentId);
     if (customerId) formData.append("customerId", customerId);
+    if (isPrivate) formData.append("isPrivate", "true");
 
     xhr.send(formData);
   });

@@ -5,6 +5,7 @@ import { useI18n } from "@hacado/i18n/client";
 import { AssetEntity } from "@hacado/types/assets";
 import { AssetPreview } from "@hacado/ui-admin/asset-preview";
 import { SaveButton } from "@hacado/ui-admin/save-button";
+import { Badge } from "@hacado/ui/badge";
 import {
   Form,
   FormControl,
@@ -16,6 +17,7 @@ import {
 import { Input } from "@hacado/ui/input";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Textarea } from "@hacado/ui/textarea";
+import { isPublicAssetPath } from "@hacado/utils/file";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -32,6 +34,7 @@ export const AssetEditForm: React.FC<{ asset: AssetEntity }> = ({ asset }) => {
   const [loading, setLoading] = React.useState(false);
   const router = useRouter();
   const t = useI18n("admin");
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     mode: "all",
@@ -45,10 +48,15 @@ export const AssetEditForm: React.FC<{ asset: AssetEntity }> = ({ asset }) => {
     try {
       setLoading(true);
 
-      await toastPromise(assetsApi.updateAsset(asset._id, data), {
-        success: t("assets.toasts.changesSaved"),
-        error: t("common.toasts.error"),
-      });
+      await toastPromise(
+        assetsApi.updateAsset(asset._id, {
+          description: data.description,
+        }),
+        {
+          success: t("assets.toasts.changesSaved"),
+          error: t("common.toasts.error"),
+        },
+      );
 
       router.refresh();
     } catch (error: any) {
@@ -73,11 +81,25 @@ export const AssetEditForm: React.FC<{ asset: AssetEntity }> = ({ asset }) => {
               value={asset.filename}
             />
           </FormItem>
+          <FormItem>
+            <FormLabel>{t("assets.form.visibility")}</FormLabel>
+            <div>
+              <Badge
+                variant={
+                  isPublicAssetPath(asset.filename) ? "secondary" : "outline"
+                }
+              >
+                {isPublicAssetPath(asset.filename)
+                  ? t("assets.form.visibilityPublic")
+                  : t("assets.form.visibilityPrivate")}
+              </Badge>
+            </div>
+          </FormItem>
           <FormField
             control={form.control}
             name="description"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="md:col-span-2">
                 <FormLabel>{t("assets.form.description")}</FormLabel>
                 <FormControl>
                   <Textarea
