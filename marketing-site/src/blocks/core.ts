@@ -13,7 +13,7 @@ export const GITHUB_ISSUES_URL =
 /**
  * Keep content paths as relative `/assets/...` (matches `public/assets` in the
  * Vite prototype). Seed uploads those files as org assets and rewrites to
- * `/assets/{marketing-...filename}` before Mongo upsert.
+ * `/assets/public/marketing/...` (or `/assets/public/svg/...`) before Mongo upsert.
  */
 export function assetUrl(src: string) {
   if (!src || /^https?:\/\//i.test(src) || src.startsWith("data:")) {

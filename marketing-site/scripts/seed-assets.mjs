@@ -1,8 +1,9 @@
 /**
  * Upload marketing-site public images as organization assets (S3 + Mongo),
- * then rewrite structure JSON image paths to `/assets/{filename}`.
+ * then rewrite structure JSON image paths to `/assets/public/{filename}`.
  */
 import {
+  DeleteObjectCommand,
   HeadBucketCommand,
   PutObjectCommand,
   S3Client,
@@ -16,6 +17,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_ASSETS = path.join(__dirname, "../public/assets");
 const ASSETS_COLLECTION = "assets";
+const PUBLIC_PREFIX = "public/";
+const PUBLIC_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 const MIME_BY_EXT = {
   ".png": "image/png",
@@ -42,10 +45,10 @@ const MIME_BY_EXT = {
  */
 
 /**
- * Map public `/assets/...` paths to org asset filenames (folders preserved).
- * - `/assets/svg/check.svg` → `svg/check.svg`
- * - `/assets/generated/hero.png` → `marketing/generated/hero.png`
- * - `/assets/photos/...`, `/assets/logos/...` → under `marketing/`
+ * Map content `/assets/...` paths to org asset filenames under `public/`.
+ * - `/assets/svg/check.svg` → `public/svg/check.svg`
+ * - `/assets/generated/hero.png` → `public/marketing/generated/hero.png`
+ * - `/assets/photos/...`, `/assets/logos/...` → under `public/marketing/`
  *
  * @param {string} sourcePath e.g. /assets/generated/hero-workspace.png
  */
@@ -58,9 +61,15 @@ export function marketingAssetFilename(sourcePath) {
     throw new Error(`Invalid asset path: ${sourcePath}`);
   }
   if (normalized.startsWith("svg/")) {
-    return normalized;
+    return `${PUBLIC_PREFIX}${normalized}`;
   }
-  return `marketing/${normalized}`;
+  return `${PUBLIC_PREFIX}marketing/${normalized}`;
+}
+
+/** Pre-migrate key without `public/` (e.g. `marketing/foo.png`, `svg/check.svg`). */
+function legacyAssetFilename(filename) {
+  if (!filename.startsWith(PUBLIC_PREFIX)) return null;
+  return filename.slice(PUBLIC_PREFIX.length);
 }
 
 /** @param {string} sourcePath */
@@ -168,15 +177,15 @@ export async function validateS3Connection(client, bucket) {
 }
 
 /**
- * Upload one file as an org asset. Reuses the existing record when the
- * filename and hash already match.
+ * Upload one file as an org asset under `public/`. Reuses when hash matches;
+ * promotes legacy (non-`public/`) records to the public key.
  *
  * @param {import('mongodb').Db} db
  * @param {string} organizationId
  * @param {S3Client} client
  * @param {S3Config} config
  * @param {string} filePath
- * @param {string} filename asset key, e.g. marketing/logo.svg
+ * @param {string} filename asset key, e.g. public/marketing/logo.svg
  * @param {string} [description]
  * @returns {Promise<{ url: string, action: "uploaded" | "updated" | "reused" }>}
  */
@@ -197,27 +206,47 @@ export async function uploadOrgAsset(
   const mimeType = mimeFor(filePath);
   const assets = db.collection(ASSETS_COLLECTION);
   const now = new Date();
-  const byName = await assets.findOne({ organizationId, filename });
+  const legacy = legacyAssetFilename(filename);
+  const byName = await assets.findOne({
+    organizationId,
+    $or: [
+      { filename },
+      ...(legacy
+        ? [
+            { filename: legacy },
+            { legacyFilenames: legacy },
+            { legacyFilenames: filename },
+          ]
+        : []),
+    ],
+  });
 
-  if (byName && byName.hash === hash) {
+  const alreadyPublic = byName?.filename === filename;
+  if (byName && byName.hash === hash && alreadyPublic) {
     return { url: `/assets/${filename}`, action: "reused" };
   }
 
   await putObject(client, config, organizationId, filename, body, mimeType);
 
   if (byName) {
-    await assets.updateOne(
-      { _id: byName._id },
-      {
-        $set: {
-          hash,
-          size: body.length,
-          mimeType,
-          uploadedAt: now,
-          description,
-        },
-      },
-    );
+    /** @type {Record<string, unknown>} */
+    const $set = {
+      filename,
+      hash,
+      size: body.length,
+      mimeType,
+      uploadedAt: now,
+      description,
+    };
+    /** @type {Record<string, unknown>} */
+    const update = { $set };
+
+    if (!alreadyPublic && byName.filename && byName.filename !== filename) {
+      update.$addToSet = { legacyFilenames: byName.filename };
+      await deleteObject(client, config, organizationId, byName.filename);
+    }
+
+    await assets.updateOne({ _id: byName._id }, update);
     return { url: `/assets/${filename}`, action: "updated" };
   }
 
@@ -230,6 +259,7 @@ export async function uploadOrgAsset(
     hash,
     uploadedAt: now,
     description,
+    ...(legacy ? { legacyFilenames: [legacy] } : {}),
   });
   return { url: `/assets/${filename}`, action: "uploaded" };
 }
@@ -250,8 +280,32 @@ async function putObject(client, config, organizationId, filename, body, mimeTyp
       Body: body,
       ContentLength: body.length,
       ContentType: mimeType,
+      ACL: "public-read",
+      CacheControl: PUBLIC_CACHE_CONTROL,
     }),
   );
+}
+
+/**
+ * @param {S3Client} client
+ * @param {S3Config} config
+ * @param {string} organizationId
+ * @param {string} filename
+ */
+async function deleteObject(client, config, organizationId, filename) {
+  try {
+    await client.send(
+      new DeleteObjectCommand({
+        Bucket: config.bucket,
+        Key: `${organizationId}/${filename}`,
+      }),
+    );
+  } catch (error) {
+    console.warn(
+      `  warn: failed to delete legacy ${organizationId}/${filename}:`,
+      error instanceof Error ? error.message : error,
+    );
+  }
 }
 
 /**

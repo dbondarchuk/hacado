@@ -6,9 +6,10 @@
  *   - page-footers named "Main Footer"
  *   - pages by slug (home page slug is "home"), each with its `headerName`
  *   - marketing images as org assets (S3 + assets collection), rewriting
- *     `/assets/...` source paths to `/assets/svg/...` or `/assets/marketing/...`
+ *     `/assets/...` source paths to `/assets/public/svg/...` or
+ *     `/assets/public/marketing/...`
  *   - organization styling (Manrope, Playfair Display, DM Mono, editorial colors)
- *   - organization brand logo and favicon (public/logo.svg)
+ *   - organization brand logo and favicon (public/marketing/logo.svg)
  *   - invalidates Redis page-route cache (`org:pages:routes:{orgId}`) and
  *     styling and brand cache (`org:config:{orgId}:styling|brand`) so new
  *     slugs are visible immediately
@@ -66,7 +67,7 @@ const PAGE_ROUTES_REDIS_PREFIX = "org:pages:routes:";
 const CONFIG_REDIS_PREFIX = "org:config:";
 const CONFIGURATION_COLLECTION = "configuration";
 const BRAND_LOGO_FILE = path.join(__dirname, "../public/logo.svg");
-const BRAND_LOGO_ASSET = "marketing/logo.svg";
+const BRAND_LOGO_ASSET = "public/marketing/logo.svg";
 
 /** Editorial palette. Hex values match configuration color overrides. */
 const MARKETING_COLORS = [
