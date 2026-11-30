@@ -1,4 +1,9 @@
-import type { AvoApplyResult, AvoProposal } from "@hacado/ai-avo";
+import {
+  readSyncedPaymentProposal,
+  SYNCED_PAYMENT_INBOX_HREF,
+  type AvoApplyResult,
+  type AvoProposal,
+} from "@hacado/ai-avo";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 import {
@@ -12,6 +17,7 @@ import {
   effectiveStaffPrice,
   getUnassignedMemberIssues,
   isMemberAssignedToOption,
+  type SyncedPaymentStandalonePaymentType,
 } from "@hacado/types/booking";
 import {
   resolveCommunicationEntityId,
@@ -46,6 +52,7 @@ import {
   isSubscriptionInactive,
   isSubscriptionPastDue,
 } from "@/lib/billing/subscription-access";
+import { sessionCanUseFeature } from "@/lib/billing/subscription-plan-access";
 import { getLoggerFactory } from "@hacado/logger";
 
 import { applyConnectedAppRequest } from "@/lib/avo/app-apply";
@@ -1263,6 +1270,40 @@ async function applyTeamChange(
   return errorResult("Unsupported teamAction");
 }
 
+async function resolveSyncedPaymentId(
+  service: IServicesContainer["syncedPaymentsService"],
+  action: {
+    paymentAction: string;
+    syncedPaymentId?: string;
+    externalId?: string;
+  },
+): Promise<string | AvoApplyResult> {
+  if (action.paymentAction === "confirmAll") return "";
+
+  if (action.syncedPaymentId) {
+    const byId = await service.get(action.syncedPaymentId);
+    if (byId) return String(byId._id);
+  }
+
+  const captureId = action.externalId || action.syncedPaymentId || "";
+  if (!captureId) {
+    return errorResult("syncedPaymentId or externalId is required");
+  }
+
+  const listed = await service.list({ externalId: captureId, limit: 2 });
+  const match = listed.items[0];
+
+  if (listed.total === 1 && match) return String(match._id);
+
+  if (listed.total === 0) {
+    return errorResult(`No synced payment found for ${captureId}`);
+  }
+
+  return errorResult(
+    "More than one synced payment matches that id. Ask the user to pick one.",
+  );
+}
+
 async function applyPaymentAction(
   services: IServicesContainer,
   actor: EventSource,
@@ -1272,43 +1313,99 @@ async function applyPaymentAction(
   const auth = await requirePermission("syncedPayment", "manage", logger);
   if (!auth.ok) return errorResult("Forbidden");
 
-  const paymentAction = asString(payload.paymentAction);
-  const syncedPaymentId = asString(payload.syncedPaymentId);
-  if (!paymentAction || !syncedPaymentId) {
-    return errorResult("paymentAction and syncedPaymentId are required");
+  if (!sessionCanUseFeature({ user: auth.user }, "financials")) {
+    return errorResult("Synced payments are not included on this plan.");
   }
 
+  const parsed = readSyncedPaymentProposal(payload);
+  if (!parsed.ok) return errorResult(parsed.error);
+
   const service = services.syncedPaymentsService;
-  const appointmentId = asString(payload.appointmentId);
+  const action = parsed.value;
+  const resolvedId = await resolveSyncedPaymentId(service, action);
+  if (typeof resolvedId !== "string") return resolvedId;
 
-  switch (paymentAction) {
-    case "reassign":
-    case "assign": {
-      if (!appointmentId) {
-        return errorResult("appointmentId is required");
-      }
+  const syncedPaymentId = resolvedId;
 
-      if (paymentAction === "reassign") {
-        await service.reassign(syncedPaymentId, appointmentId, actor);
-      } else {
-        await service.assign(syncedPaymentId, appointmentId, actor);
-      }
-
-      break;
-    }
+  switch (action.paymentAction) {
     case "confirm":
       await service.confirm(syncedPaymentId, actor);
       break;
+    case "confirmAll": {
+      const result = await service.confirmAllMatched(actor, {
+        ...(action.start || action.end
+          ? {
+              range: {
+                ...(action.start ? { start: new Date(action.start) } : {}),
+                ...(action.end ? { end: new Date(action.end) } : {}),
+              },
+            }
+          : {}),
+        ...(action.externalId ? { externalId: action.externalId } : {}),
+      });
+
+      return {
+        status: "applied",
+        message: `Approved ${result.count} matched synced ${result.count === 1 ? "payment" : "payments"}.`,
+        editHref: SYNCED_PAYMENT_INBOX_HREF,
+      };
+    }
     case "reject":
       await service.reject(syncedPaymentId, actor);
       break;
+    case "assign":
+      await service.assign(syncedPaymentId, action.appointmentId ?? "", actor);
+      break;
+    case "reassign":
+      await service.reassign(
+        syncedPaymentId,
+        action.appointmentId ?? "",
+        actor,
+      );
+
+      break;
+    case "unassign":
+      await service.unassign(syncedPaymentId, actor);
+      break;
+    case "ignore":
+      await service.ignore(syncedPaymentId, actor);
+      break;
+    case "record":
+      await service.recordStandalone(
+        syncedPaymentId,
+        {
+          customerId: action.customerId ?? "",
+          paymentType: action.paymentType as SyncedPaymentStandalonePaymentType,
+        },
+        actor,
+      );
+
+      break;
+    case "unrecord":
+      await service.unrecord(syncedPaymentId, actor);
+      break;
+    case "updateAmounts":
+      await service.updateAmounts(
+        syncedPaymentId,
+        {
+          paymentAmount: action.paymentAmount ?? 0,
+          tip: action.tip ?? 0,
+          paymentType: action.paymentType ?? "payment",
+        },
+        actor,
+      );
+
+      break;
+    case "revertAmounts":
+      await service.revertAmounts(syncedPaymentId, actor);
+      break;
     default:
-      return errorResult(`Unsupported payment action: ${paymentAction}`);
+      return errorResult(`Unsupported payment action: ${action.paymentAction}`);
   }
 
   return {
     status: "applied",
-    editHref: "/dashboard/payments/synced",
+    editHref: SYNCED_PAYMENT_INBOX_HREF,
   };
 }
 

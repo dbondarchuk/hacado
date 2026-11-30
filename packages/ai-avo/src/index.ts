@@ -6,4 +6,5 @@ export * from "./prompts";
 export * from "./proposal-schemas";
 export * from "./proposals";
 export * from "./scope-gate";
+export * from "./synced-payment-actions";
 export * from "./types";

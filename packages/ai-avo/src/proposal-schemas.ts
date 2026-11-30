@@ -21,6 +21,10 @@ import { pageHeaderSchema } from "@hacado/types/pages";
 import * as z from "zod";
 
 import { PLATFORM_AGENT_IDS } from "./agents";
+import {
+  SYNCED_PAYMENT_ACTION_NOTES,
+  SYNCED_PAYMENT_ACTIONS,
+} from "./synced-payment-actions";
 
 const schemaCache = new Map<string, unknown>();
 
@@ -270,13 +274,48 @@ const customerUpdateEnvelopeSchema = z.object({
 
 const paymentActionSchema = z.object({
   action: z.literal("payment"),
-  paymentAction: z.enum(["reassign", "assign", "confirm", "reject"]),
-  syncedPaymentId: z.string().min(1),
+  paymentAction: z.enum(SYNCED_PAYMENT_ACTIONS),
+  syncedPaymentId: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      'Inbox record id from platform_searchSyncedPayments (field id), or the id after " - " from a syncedPayment selector answer. Optional when externalId is set. Omit for confirmAll.',
+    ),
   appointmentId: z
     .string()
     .min(1)
     .optional()
-    .describe("Required for reassign/assign"),
+    .describe("Required for assign and reassign"),
+  customerId: z.string().min(1).optional().describe("Required for record"),
+  paymentType: z
+    .enum(["deposit", "rescheduleFee", "cancellationFee", "payment", "other"])
+    .optional()
+    .describe(
+      "record: payment|other. updateAmounts: deposit|rescheduleFee|cancellationFee|payment|other",
+    ),
+  paymentAmount: z
+    .number()
+    .optional()
+    .describe("Required for updateAmounts. Service portion, excluding tip."),
+  tip: z
+    .number()
+    .optional()
+    .describe("Required for updateAmounts. Use 0 to remove the tip."),
+  start: z
+    .string()
+    .optional()
+    .describe("confirmAll only. ISO start of transactionTime."),
+  end: z
+    .string()
+    .optional()
+    .describe("confirmAll only. ISO end of transactionTime."),
+  externalId: z
+    .string()
+    .optional()
+    .describe(
+      "Provider capture / transaction id. For one payment, use this instead of syncedPaymentId. For confirmAll, limits the batch to that capture.",
+    ),
 });
 
 const teamChangeSchema = z.discriminatedUnion("teamAction", [
@@ -697,7 +736,7 @@ function otherGenericBundles(): ProposalSchemaBundle[] {
       action: "payment",
       proposeTool: "avo_proposePaymentAction",
       schema: zodSchemaToJson(paymentActionSchema, "proposal.generic.payment"),
-      notes: ["appointmentId required for reassign/assign."],
+      notes: SYNCED_PAYMENT_ACTION_NOTES,
     },
     {
       id: "generic.teamChange",

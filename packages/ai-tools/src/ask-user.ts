@@ -26,6 +26,7 @@ const ASK_USER_INPUT_KINDS = new Set<AskUserInputKind>([
   "giftCardDesign",
   "emailTemplate",
   "promoCode",
+  "syncedPayment",
 ]);
 
 const askUserInputSchema = {

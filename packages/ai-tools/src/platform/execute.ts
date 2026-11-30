@@ -7,8 +7,11 @@ import {
 import { getLoggerFactory } from "@hacado/logger";
 import {
   appointmentStatuses,
+  syncedPaymentStatus,
   type AppointmentOption,
   type AppointmentStatus,
+  type HydratedSyncedPayment,
+  type SyncedPaymentStatus,
 } from "@hacado/types/booking";
 import type { CommunicationChannel } from "@hacado/types/communication";
 import {
@@ -87,6 +90,34 @@ function serializeJsonSafe(value: unknown): unknown {
   }
 
   return value;
+}
+
+function compactSyncedPayment(item: HydratedSyncedPayment) {
+  const customerName =
+    item.customer?.name ?? item.appointment?.customer?.name ?? null;
+
+  return {
+    id: String(item._id),
+    status: item.status,
+    externalId: item.externalId,
+    appName: item.appName,
+    amount: item.amount,
+    currency: item.currency,
+    transactionTime: toIsoDate(item.transactionTime),
+    appointmentId: item.appointmentId ?? null,
+    customerId: item.customerId ?? item.customer?._id ?? null,
+    customerName,
+    paymentAmount: item.paymentAmount ?? null,
+    tip: item.inferredTip ?? null,
+    paymentType: item.paymentType ?? null,
+    suggestions: (item.suggestions ?? []).map((suggestion) => ({
+      appointmentId: suggestion.appointmentId,
+      score: suggestion.score,
+      reason: suggestion.reason ?? null,
+      customerName: suggestion.appointment?.customer?.name ?? null,
+      dateTime: toIsoDate(suggestion.appointment?.dateTime),
+    })),
+  };
 }
 
 function isAbsoluteHttpUrl(value: string): boolean {
@@ -992,6 +1023,67 @@ async function executePlatformToolInner(
       return {
         available: true,
         ...overview,
+      };
+    }
+
+    case "platform_searchSyncedPayments": {
+      const limit = parseLimit(args);
+      const offset = parseOffset(args);
+      const externalId =
+        typeof args.externalId === "string" ? args.externalId.trim() : "";
+
+      const status = parseStringList(args.status).filter(
+        (value): value is SyncedPaymentStatus =>
+          (syncedPaymentStatus as readonly string[]).includes(value),
+      );
+
+      const range = parseDateRange(args);
+      const sort = parseSort(
+        args,
+        ["transactionTime", "createdAt", "amount", "status"],
+        { id: "transactionTime", desc: true },
+      );
+
+      const reviewQueue = !status.length;
+      const [result, reviewQueueCount] = await Promise.all([
+        services.syncedPaymentsService.list({
+          status: reviewQueue ? ["matched", "unmatched"] : status,
+          externalId: externalId || undefined,
+          range,
+          limit,
+          offset,
+          sort,
+        }),
+        services.syncedPaymentsService.getReviewQueueCount(),
+      ]);
+
+      const items = result.items.map(compactSyncedPayment);
+      const paging = paginationMeta({
+        total: result.total,
+        limit,
+        offset,
+        itemCount: items.length,
+      });
+
+      return {
+        available: true,
+        href: "/dashboard/financials/inbox",
+        reviewQueue,
+        reviewQueueCount,
+        items,
+        ...paging,
+        hint: [
+          reviewQueue
+            ? "status was omitted, so this is the review queue (matched and unmatched) only. Pass status to include confirmed, rejected, or ignored."
+            : "Results use the requested status filter.",
+          "Each item id is syncedPaymentId. externalId is the provider capture id; pass either one for a single action. Approve every matched payment with paymentAction confirmAll (no syncedPaymentId). Aliases: approve=confirm, approve all=confirmAll.",
+          'If the user must choose, platform_askUser input kind syncedPayment. The answer is Label - id; use the id after the last " - ".',
+          'Call avo_getProposalSchemas({ kind:"generic", actions:["payment"] }) before avo_proposePaymentAction.',
+          "Link the user to href. That is the inbox, not Financials Overview.",
+          paginationHint(paging.hasMore),
+        ]
+          .filter(Boolean)
+          .join(" "),
       };
     }
 

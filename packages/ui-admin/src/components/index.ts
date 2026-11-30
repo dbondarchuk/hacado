@@ -34,6 +34,7 @@ export * from "./sortable";
 export * from "./supports-markdown-tooltip";
 export * from "./switch-card";
 export * from "./switch-card-form-item";
+export * from "./synced-payment-selector";
 export * from "./template-selector";
 export * from "./textarea-mention";
 export * from "./title-slug-identity-bar";

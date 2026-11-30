@@ -94,4 +94,21 @@ describe("askUser", () => {
     assert.equal(parsed?.input?.kind, "promoCode");
     assert.equal(parsed?.input?.name, "promoCode");
   });
+
+  it("parses syncedPayment input kind", () => {
+    const parsed = parseAskUserArgs({
+      question: "Which payment?",
+      reason: "Several matched",
+      required: true,
+      kind: "clarification",
+      input: {
+        kind: "syncedPayment",
+        name: "syncedPaymentId",
+        label: "Synced payment",
+      },
+    });
+
+    assert.equal(parsed?.input?.kind, "syncedPayment");
+    assert.equal(parsed?.input?.name, "syncedPaymentId");
+  });
 });

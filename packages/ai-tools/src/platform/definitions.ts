@@ -420,8 +420,9 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_getFinancialOverview",
     description: [
-      "Load organization revenue and payment metrics from Hacado Financials.",
+      "Load organization revenue and payment metrics from Hacado Financials Overview.",
       "Call for questions about revenue, sales, earnings, net payments, estimated revenue, or how money/business is doing financially.",
+      "This is not the synced payment review inbox. Approve, assign, or list in-store synced payments with platform_searchSyncedPayments.",
       "Default period is thisMonth (with prior-period comparison in the result). Honor an explicit period or custom start/end from the user.",
       "Result includes currency from business details - always state money amounts in that currency (code or symbol). Never say currency was unspecified.",
       "Summarize totals, change vs prior when present, and top services. Include the href so the user can open Financials Overview.",
@@ -472,6 +473,51 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
         topServicesLimit: {
           type: "number",
           description: "Max top services to return (1-20, default 5).",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_searchSyncedPayments",
+    description: [
+      "List synced in-store payments from the review inbox (card payments imported from payment apps).",
+      "Call before answering what needs review, and before avo_proposePaymentAction.",
+      "Omitted status returns the review queue only (matched and unmatched). Pass status to include confirmed, rejected, or ignored.",
+      'User words are aliases of canonical paymentAction values: approve=confirm, approve all=confirmAll (matched only, no id), decline=reject, dismiss=ignore. Load the full alias list with avo_getProposalSchemas({ kind:"generic", actions:["payment"] }).',
+      "Result href is /dashboard/financials/inbox. Do not link Financials Overview for these payments.",
+      "If this tool is absent, synced payments are unavailable for this plan (Financials) or role (syncedPayment:read).",
+    ].join(" "),
+    ui: {
+      label: "Loading synced payments…",
+      labelKey: "avo.tools.loadingSyncedPayments",
+    },
+    auth: {
+      requiredPermission: { resource: "syncedPayment", action: "read" },
+      subscriptionFeature: "financials",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        status: {
+          type: "array",
+          items: {
+            type: "string",
+            enum: ["matched", "unmatched", "confirmed", "rejected", "ignored"],
+          },
+          description:
+            "Omit for the review queue (matched, unmatched). Pass values to include resolved payments.",
+        },
+        externalId: {
+          type: "string",
+          description: "Provider capture / transaction id.",
+        },
+        ...DATE_RANGE_SCHEMA_PROPERTIES,
+        ...SEARCH_LIST_SCHEMA_PROPERTIES,
+        sortBy: {
+          type: "string",
+          enum: ["transactionTime", "createdAt", "amount", "status"],
+          description: "Default transactionTime.",
         },
       },
       additionalProperties: false,
@@ -563,7 +609,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_askUser",
     description:
-      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. Follow Installed tool preferences and avo_proposeSendCommunication guidance for gift-card and customer-email flows (picker kinds include giftCardDesign and emailTemplate when those tools say so).',
+      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). If the user should pick a synced in-store payment, use input kind syncedPayment (answer looks like "Label - id"; use the id after the last " - " as syncedPaymentId, or pass a provider capture id as externalId). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. Follow Installed tool preferences and avo_proposeSendCommunication guidance for gift-card and customer-email flows (picker kinds include giftCardDesign and emailTemplate when those tools say so).',
     ui: {
       label: "Asking you a question…",
       labelKey: "builder.ai.tools.askingUser",
@@ -610,6 +656,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
                 "giftCardDesign",
                 "emailTemplate",
                 "promoCode",
+                "syncedPayment",
               ],
             },
             name: { type: "string" },
@@ -653,6 +700,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
                   "giftCardDesign",
                   "emailTemplate",
                   "promoCode",
+                  "syncedPayment",
                 ],
               },
               name: { type: "string" },

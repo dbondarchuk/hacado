@@ -15,6 +15,7 @@ import {
 import type { AvoAgentToolDeps } from "./agents";
 import { getProposalSchemas } from "./proposal-schemas";
 import { MAX_SOFT_OVERFLOW_MINUTES } from "./proposals";
+import { readSyncedPaymentProposal } from "./synced-payment-actions";
 import type { AvoContext, AvoProposal } from "./types";
 
 const MAX_HARD_OVERFLOW_MINUTES = 120;
@@ -723,11 +724,21 @@ export function createAvoJobTools(
     jobTool(
       {
         name: "avo_proposePaymentAction",
-        description:
-          'Propose a synced payment action (does not save). Call avo_getProposalSchemas({ kind:"generic", actions:["payment"] }) first and match that schema.',
+        description: [
+          "Propose a synced in-store payment action (does not save).",
+          'Call platform_searchSyncedPayments first, then avo_getProposalSchemas({ kind:"generic", actions:["payment"] }) and match that schema.',
+          "Use canonical paymentAction values only. User words are aliases: approve=confirm, approve all=confirmAll, decline=reject, dismiss=ignore, and the rest in the schema notes.",
+          "One payment takes syncedPaymentId (search result id) or externalId (provider capture id). confirmAll approves every matched payment (optional start/end/externalId) and must not include syncedPaymentId.",
+          'If the user should pick a payment, platform_askUser input kind syncedPayment. Use the id after the last " - ".',
+          "Absent only when the plan lacks Financials or the role lacks syncedPayment:manage.",
+        ].join(" "),
         ui: {
           label: "Preparing payment action…",
           labelKey: "avo.tools.proposingPaymentAction",
+        },
+        auth: {
+          requiredPermission: { resource: "syncedPayment", action: "manage" },
+          subscriptionFeature: "financials",
         },
         inputSchema: {
           type: "object",
@@ -742,18 +753,20 @@ export function createAvoJobTools(
       },
       async (args) => {
         const payload = recordArg(args, "payload");
-        if (!payload?.paymentAction || !payload.syncedPaymentId) {
-          return {
-            error:
-              "payload.paymentAction and payload.syncedPaymentId are required",
-          };
-        }
+        if (!payload) return { error: "payload object is required" };
+
+        const parsed = readSyncedPaymentProposal(payload);
+
+        if (!parsed.ok) return { error: parsed.error };
 
         return makeProposal(
           "generic",
-          stringArg(args, "title") || "Payment action",
+          stringArg(args, "title") ||
+            (parsed.value.paymentAction === "confirmAll"
+              ? "Approve matched payments"
+              : "Payment action"),
           stringArg(args, "summary") || undefined,
-          { action: "payment", ...payload },
+          { action: "payment", ...parsed.value },
         );
       },
     ),

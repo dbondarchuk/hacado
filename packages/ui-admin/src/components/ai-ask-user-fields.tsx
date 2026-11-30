@@ -14,6 +14,7 @@ import { MemberSelector } from "./member-selector";
 import { PageSelectorInput } from "./page-selector-input";
 import { PromoCodeSelector } from "./promo-code-selector";
 import { ServiceSelector } from "./service-selector";
+import { SyncedPaymentSelector } from "./synced-payment-selector";
 import { TemplateSelector } from "./template-selector";
 
 function AskUserDateTimeField(props: {
@@ -209,6 +210,26 @@ export function renderAdminAskUserInput(
           value={value}
           onChange={onChange}
           disabled={disabled}
+        />
+      );
+    case "syncedPayment":
+      return (
+        <SyncedPaymentSelector
+          value={value || undefined}
+          disabled={disabled}
+          onItemSelect={(next) => onChange(next)}
+          onValueChange={(payment) => {
+            if (!payment) return;
+
+            const label = [
+              payment.customer?.name || payment.appointment?.customer?.name,
+              payment.externalId,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            onChange(payment._id, label || payment.externalId);
+          }}
         />
       );
     case "options":

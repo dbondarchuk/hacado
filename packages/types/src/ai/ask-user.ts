@@ -13,7 +13,8 @@ export type AskUserInputKind =
   | "addon"
   | "giftCardDesign"
   | "emailTemplate"
-  | "promoCode";
+  | "promoCode"
+  | "syncedPayment";
 
 export type AskUserOption = {
   label: string;
