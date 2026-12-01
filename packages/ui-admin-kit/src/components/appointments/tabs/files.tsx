@@ -37,6 +37,7 @@ import { FileIcon, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DefaultExtensionType, defaultStyles } from "react-file-icon";
+import { TabEmptyState } from "../../page/tab-empty-state";
 
 type AppointmentFilesProps = {
   appointment: Appointment;
@@ -178,69 +179,87 @@ export const AppointmentFiles = ({ appointment }: AppointmentFilesProps) => {
     setFilesToUpload([]);
   }, [filesToUpload, uploadFile]);
 
+  const files = appointment.files ?? [];
+  const hasFiles = files.length > 0 || uploadingFiles.length > 0;
+  const uploader = canUpdate ? (
+    <div
+      className={
+        hasFiles
+          ? "flex w-full flex-col gap-2"
+          : "flex w-full max-w-md flex-col gap-2"
+      }
+    >
+      <DndFileInput
+        name="files"
+        disabled={loading}
+        maxFiles={10}
+        value={filesToUpload}
+        onChange={setFilesToUpload}
+      />
+      <Button
+        variant="default"
+        className="w-full"
+        onClick={onClickUpload}
+        disabled={loading || isUploading || !filesToUpload?.length}
+      >
+        {t("appointments.view.upload")}
+      </Button>
+    </div>
+  ) : null;
+
+  if (!hasFiles) {
+    return (
+      <TabEmptyState
+        title={t("appointments.view.noFiles")}
+        description={t("appointments.view.noFilesDescription")}
+        action={uploader}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2 @container/files">
-      {canUpdate ? (
-        <div className="w-full flex flex-col gap-2">
-          <DndFileInput
-            name="files"
-            disabled={loading}
-            maxFiles={10}
-            value={filesToUpload}
-            onChange={setFilesToUpload}
-          />
-          <Button
-            variant="default"
-            className="w-full"
-            onClick={onClickUpload}
-            disabled={loading || isUploading || !filesToUpload?.length}
-          >
-            {t("appointments.view.upload")}
-          </Button>
-        </div>
-      ) : null}
+      {uploader}
       <div className="grid grid-cols-1 @md/files:grid-cols-2 @lg/files:grid-cols-3 @xl/files:grid-cols-4 gap-2">
         {uploadingFiles.length > 0 && (
           <div className="w-full relative flex justify-center">
-            {uploadingFiles.map((file) => (
-              <>
-                {file.type.startsWith("image/") ? (
-                  <div className="relative w-20 h-20" key={file.name}>
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt={file.name}
-                      className="w-full object-contain h-full"
+            {uploadingFiles.map((file) =>
+              file.type.startsWith("image/") ? (
+                <div className="relative w-20 h-20" key={file.name}>
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={file.name}
+                    className="w-full object-contain h-full"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex flex-col gap-2 text-base justify-center"
+                  key={file.name}
+                >
+                  <div className="max-w-10 flex self-center">
+                    <FileIcon
+                      extension={file.name.substring(
+                        file.name.lastIndexOf(".") + 1,
+                      )}
+                      {...defaultStyles[
+                        mimeTypeToExtension(file.type) as DefaultExtensionType
+                      ]}
                     />
                   </div>
-                ) : (
-                  <div
-                    className="flex flex-col gap-2 text-base justify-center"
-                    key={file.name}
-                  >
-                    <div className="max-w-10 flex self-center">
-                      <FileIcon
-                        extension={file.name.substring(
-                          file.name.lastIndexOf(".") + 1,
-                        )}
-                        {...defaultStyles[
-                          mimeTypeToExtension(file.type) as DefaultExtensionType
-                        ]}
-                      />
-                    </div>
-                    <div className="text-muted-foreground text-center">
-                      {file.name}
-                    </div>
+                  <div className="text-muted-foreground text-center">
+                    {file.name}
                   </div>
-                )}
-              </>
-            ))}
+                </div>
+              ),
+            )}
             <div className="absolute top-0 bottom-0 right-0 left-0 bg-background/50 flex items-center flex-col gap-2 justify-center">
               <Spinner className="w-5 h-5" />
               <span className="text-base">{progress}%</span>
             </div>
           </div>
         )}
-        {appointment.files?.map((file) => (
+        {files.map((file) => (
           <div className="w-full relative flex justify-center" key={file._id}>
             {canUpdate ? (
               <AlertDialog>

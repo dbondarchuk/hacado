@@ -4,10 +4,10 @@ import { CommunicationLog } from "@hacado/types/communication";
 import { CommunicationLogPayloadDialog } from "@hacado/ui-admin-kit/communications";
 import {
   CustomerName,
+  getColumnSortOptions,
   MemberName,
+  sortableColumnFields,
   TableDateTime,
-  tableSortHeader,
-  tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
@@ -56,12 +56,11 @@ export const columns: ColumnDef<CommunicationLog>[] = [
       return t(`common.labels.direction.${row.original.direction}`);
     },
     id: "direction",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.direction",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -69,21 +68,19 @@ export const columns: ColumnDef<CommunicationLog>[] = [
       return t(`common.labels.channel.${row.original.channel}`);
     },
     id: "channel",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.channel",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     id: "status",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.status",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
     cell: ({ row }) => {
       const t = useI18n("admin");
       const { status, retriesDone, retriesLeft } = row.original;
@@ -173,22 +170,20 @@ export const columns: ColumnDef<CommunicationLog>[] = [
       return t(`common.labels.participantType.${row.original.participantType}`);
     },
     id: "participantType",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.participantType",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     accessorFn: (log) => log.participant,
     id: "participant",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.participant",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -207,31 +202,28 @@ export const columns: ColumnDef<CommunicationLog>[] = [
       );
     },
     id: "handledBy",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.handler",
       "default",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     accessorFn: (log) => log.subject,
     id: "subject",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.subject",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     id: "content",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.content",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
     cell: ({ row }) => {
       const t = useI18n("admin");
       const { preview, _id, channel } = row.original;
@@ -287,17 +279,15 @@ export const columns: ColumnDef<CommunicationLog>[] = [
   {
     cell: ({ row }) => <TableDateTime value={row.original.dateTime} />,
     id: "dateTime",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.dateTime",
       "date",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     id: "appointment.service.name",
-    sortingFn: tableSortNoopFunction,
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.appointment",
       "string",
       "admin",
@@ -318,8 +308,7 @@ export const columns: ColumnDef<CommunicationLog>[] = [
   },
   {
     id: "customer.name",
-    sortingFn: tableSortNoopFunction,
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.customer",
       "string",
       "admin",
@@ -340,8 +329,7 @@ export const columns: ColumnDef<CommunicationLog>[] = [
   },
   {
     id: "member.name",
-    sortingFn: tableSortNoopFunction,
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "communicationLogs.table.columns.member",
       "string",
       "admin",
@@ -349,3 +337,5 @@ export const columns: ColumnDef<CommunicationLog>[] = [
     cell: ({ row }) => <MemberName member={row.original.member} />,
   },
 ];
+
+export const communicationLogSortOptions = getColumnSortOptions(columns);

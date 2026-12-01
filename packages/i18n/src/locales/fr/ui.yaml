@@ -176,6 +176,9 @@ dataTable:
   rowsPerPage: Lignes par page
   showingEntries: Affichage de {start} à {end} des {total} entrées
   noEntriesFound: Aucune entrée trouvée
+  empty:
+    title: Aucun résultat
+    description: Essayez d'ajuster vos filtres ou votre recherche pour trouver ce dont vous avez besoin.
   page: "Page {page}"
   pageOf: Page {page} de {totalPages}
   noPages: Aucune page

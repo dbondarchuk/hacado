@@ -88,6 +88,7 @@ common:
     cancel: Cancel
     leave: Leave
   pricePerHour: "{price}/hr"
+  free: Free
 platformEvents:
   smsVerification:
     created:
@@ -712,6 +713,7 @@ paymentsList:
   table:
     filters:
       searchPlaceholder: Search customers, appointments…
+      drawerTitle: Filter Payments
     cellAction:
       actions: Actions
       update: Update
@@ -719,6 +721,8 @@ paymentsList:
       viewAppointment: View appointment
       manageSyncedPayment: Manage synced payment
       refund: Refund
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
   exportCsv: Export to CSV
   exportCsvLoading: Exporting…
   exportCsvSuccess: Payments exported
@@ -893,6 +897,7 @@ syncedPayments:
 appointments:
   title: Appointments
   scheduleAppointment: Schedule appointment
+  empty: No appointments found.
   addNew: Add new
   status:
     pending: Pending
@@ -1114,6 +1119,8 @@ appointments:
     min: min
     note: Note
     files: Files
+    noFiles: No files
+    noFilesDescription: Uploaded files for this appointment will show up here.
     upload: Upload
     removeAppointmentFile: Remove appointment file
     confirmTitle: Are you absolutely sure?
@@ -1122,6 +1129,9 @@ appointments:
     delete: Delete
     payments: Payments
     communications: Communications
+    noCommunications: No communications
+    noCommunicationsDescription:
+      Messages for this appointment will show up here.
     history: History
     details: Details
   detail:
@@ -1207,6 +1217,7 @@ appointments:
   payments:
     addPayment: Add payment
     noPayments: No payments
+    noPaymentsDescription: Payments for this appointment will show up here.
   actionButton:
     changesSaved: Your changes were saved.
     requestError: There was a problem with your request.
@@ -1382,13 +1393,22 @@ communicationLogs:
     actions:
       selectAll: Select all
       selectRow: Select row
+      openMenu: Open menu
+      actions: Actions
       viewMore: View more
       view: View
+      viewContent: View content
+      viewData: View data
+      clear: Clear
       close: Close
       logContent: Message content
       logData: Log data
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
+      subtitle: "{direction} · {channel} · {subject}"
     filters:
       filters: Filters
+      drawerTitle: Filter communication logs
       direction: Direction
       channel: Channel
       participant: Participant
@@ -1411,7 +1431,12 @@ customers:
   payments: Payments
   addPayment: Add payment
   files: Files
+  noFiles: No files
+  noFilesDescription: Uploaded files for this customer will show up here.
   communications: Communications
+  noCommunications: No communications
+  noCommunicationsDescription:
+    Messages sent to or received from this customer will show up here.
   smsConsent:
     title: Text messages
     inactive: This customer has not agreed to receive text messages.
@@ -1529,6 +1554,11 @@ customers:
       targetCustomer: Target customer
     filters:
       filters: Filters
+      drawerTitle: Filter Customers
+    mobile:
+      nextAppointment: "Upcoming: {service} on {dateTime}"
+      lastAppointment: "Last: {service} on {dateTime}"
+      appointmentsCount: "{count, plural, =1 {1 appointment} other {# appointments}}"
   toasts:
     changesSaved: Your changes were saved.
     customerCreated: Customer created successfully.
@@ -2125,6 +2155,7 @@ catalog:
   services:
     title: Services
     description: Manage services that you provide
+    empty: No services found.
     addNew: Add New
     addFromTemplate: Add from template
     addFromTemplateDialog:
@@ -2403,6 +2434,9 @@ catalog:
           update: Update
           delete: Delete
           clone: Clone
+      mobile:
+        updatedAt: Updated {date}
+        durationRange: "{min} – {max}"
     deleteSelected:
       success: Selected services have been deleted
       error: There was a problem with your request.
@@ -2414,6 +2448,7 @@ catalog:
   fields:
     title: Fields
     description: Manage custom fields
+    empty: No fields found.
     addNew: Add New
     new: New
     newTitle: New field
@@ -2462,6 +2497,9 @@ catalog:
         options: Services
         addonsInDialog: "{label} in add-ons"
         optionsInDialog: "{label} in services"
+      mobile:
+        addonsCount: "{count, plural, =0 {No add-ons} =1 {1 add-on} other {# add-ons}}"
+        servicesCount: "{count, plural, =0 {No services} =1 {1 service} other {# services}}"
       cellAction:
         fieldDeleted: Field "{label}" was deleted.
         deleteError: There was a problem with your request.
@@ -2487,6 +2525,7 @@ catalog:
   discounts:
     title: Discounts
     description: Manage discounts
+    empty: No discounts found.
     addNew: Add New
     new: New
     newTitle: New discount
@@ -2580,6 +2619,8 @@ catalog:
         endDate: To
         usedCount: Total usage
         updatedAt: Updated at
+      mobile:
+        usedCount: "{count, plural, =0 {Not used} =1 {Used once} other {Used # times}}"
       cellAction:
         discountDeleted: Discount {name} was deleted.
         deleteError: There was a problem with your request.
@@ -2603,6 +2644,7 @@ catalog:
   packages:
     title: Packages
     description: Prepaid appointment packages
+    empty: No packages found.
     addNew: Add New
     new: New
     newTitle: New package
@@ -2619,6 +2661,7 @@ catalog:
     sold:
       title: Sold packages
       description: Packages issued to customers
+      empty: No sold packages found.
       statusBadges:
         pending: Pending payment
         active: Active
@@ -2653,6 +2696,9 @@ catalog:
       statusBadges:
         active: Active
         inactive: Inactive
+      mobile:
+        credits: "{count, plural, =1 {1 credit} other {# credits}}"
+        soldCount: "{count, plural, =1 {1 sold} other {# sold}}"
       cellAction:
         packageDeleted: Package {name} was deleted.
         deleteError: There was a problem with your request.
@@ -2725,8 +2771,10 @@ catalog:
       title: Packages
       remaining: "{remaining} of {total} remaining"
       used: "{used} of {total} used"
-      expires: Expires {date}
+      purchased: "Purchased {date}"
+      expires: "Expires {date}"
       noPackages: No packages
+      noPackagesDescription: Sold packages for this customer will show up here.
       scheduleAppointment: Schedule appointment
       viewAppointments: View appointments
       cancel:
@@ -2770,6 +2818,7 @@ catalog:
   giftCards:
     title: Gift cards
     description: Manage gift cards
+    empty: No gift cards found.
     addNew: Add New
     new: New
     newTitle: New gift card
@@ -2807,6 +2856,9 @@ catalog:
         inactive: Inactive
         expired: Expired
         noAmountLeft: No amount left
+      mobile:
+        amountLeft: "{amount} left of {total}"
+        expiresAt: Expires {date}
     setStatusSelected:
       setActive: Activate
       setInactive: Deactivate
@@ -2871,6 +2923,7 @@ catalog:
   addons:
     title: Add-ons
     description: Manage add-ons
+    empty: No add-ons found.
     addNew: Add New
     new: New
     newTitle: New add-on
@@ -2923,6 +2976,9 @@ catalog:
         updatedAt: Updated at
         options: Services
         optionsInDialog: "{name} in services"
+      mobile:
+        servicesCount: "{count, plural, =0 {No services} =1 {1 service} other {# services}}"
+        updatedAt: Updated {date}
       cellAction:
         addonDeleted: Add-on "{name}" was deleted.
         deleteError: There was a problem with your request.
@@ -3832,6 +3888,13 @@ communications:
   data: Data
   logData: Log data
   sendNew: Send new
+  empty: No communications
+  emptyDescription: Messages will show up here.
+  mobile:
+    dateTime: "{date} <strong>{time}</strong>"
+    meta: "{direction} · {channel} · {handler}"
+  viewContent: View content
+  viewData: View data
   requestError: There was a problem with your request.
   sendNewMessage: Send new message
   sendNewMessageDescription: Send a new email to the customer
@@ -4199,6 +4262,8 @@ payment:
     amount: Amount
     giftCardCode: Gift card code
     transactionId: Transaction ID
+    copyTransactionId: Copy transaction ID
+    transactionIdCopied: Transaction ID copied
     customer: Customer
     type: Type
     timePaid: Time paid

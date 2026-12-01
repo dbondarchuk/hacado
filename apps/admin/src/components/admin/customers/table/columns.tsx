@@ -5,15 +5,14 @@ import { CustomerListModel } from "@hacado/types/customers";
 import { useAuth } from "@hacado/ui-admin/context";
 import {
   CustomerName,
+  getColumnSortOptions,
+  sortableColumnFields,
   TableDateTime,
-  tableSortHeader,
-  tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
 import { ColumnDef } from "@tanstack/react-table";
-// import Image from "next/image";
 import React from "react";
 import { CellAction } from "./cell-action";
 
@@ -88,7 +87,7 @@ export const columns: ColumnDef<CustomerListModel>[] = [
     ),
     id: "avatar",
     header: "",
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
   },
   {
     cell: ({ row }) => (
@@ -101,8 +100,7 @@ export const columns: ColumnDef<CustomerListModel>[] = [
       </Link>
     ),
     id: "name",
-    header: tableSortHeader("customers.table.columns.name", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("customers.table.columns.name", "string", "admin"),
   },
   {
     cell: ({ row }) => (
@@ -115,8 +113,7 @@ export const columns: ColumnDef<CustomerListModel>[] = [
       </Link>
     ),
     id: "email",
-    header: tableSortHeader("customers.table.columns.email", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("customers.table.columns.email", "string", "admin"),
   },
   {
     cell: ({ row }) => (
@@ -129,32 +126,29 @@ export const columns: ColumnDef<CustomerListModel>[] = [
       </Link>
     ),
     id: "phone",
-    header: tableSortHeader("customers.table.columns.phone", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("customers.table.columns.phone", "string", "admin"),
   },
   {
     cell: ({ row }) => (
       <AppointmentCell appointment={row.original.lastAppointment} />
     ),
     id: "lastAppointment.dateTime",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "customers.table.columns.lastAppointment",
       "date",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => (
       <AppointmentCell appointment={row.original.nextAppointment} />
     ),
     id: "nextAppointment.dateTime",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "customers.table.columns.nextAppointment",
       "date",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => (
@@ -167,17 +161,19 @@ export const columns: ColumnDef<CustomerListModel>[] = [
       </Link>
     ),
     id: "appointmentsCount",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "customers.table.columns.appointments",
       "number",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     id: "actions",
     cell: ({ row }) => <CellAction customer={row.original} />,
+    enableSorting: false,
   },
 ];
+
+export const customerSortOptions = getColumnSortOptions(columns);
 
 export const CustomersTableColumnLength = columns.length;

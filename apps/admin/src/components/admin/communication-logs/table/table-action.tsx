@@ -1,5 +1,6 @@
 "use client";
 
+import { communicationLogsSearchParams } from "@hacado/api-sdk/admin/search-params/communication-logs";
 import { useI18n } from "@hacado/i18n/client";
 import {
   communicationChannels,
@@ -25,9 +26,10 @@ import { cn } from "@hacado/ui/cn";
 import { canFilterCommunicationByMember } from "@hacado/utils/permissions";
 import { X } from "lucide-react";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { ClearAllCommunicationLogsButton } from "./clear-all";
 import { ClearSelectedCommunicationLogsButton } from "./clear-selected";
+import { communicationLogSortOptions } from "./columns";
 import { useCommunicationLogsTableFilters } from "./use-table-filters";
 
 export const CommunicationLogsTableAction: React.FC<{
@@ -73,6 +75,59 @@ export const CommunicationLogsTableAction: React.FC<{
   const { user } = useAuth();
   const showMemberFilter = canFilterCommunicationByMember(user);
   const t = useI18n("admin");
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+
+    if (
+      directionFilter.length !==
+      communicationLogsSearchParams.direction.defaultValue.length
+    ) {
+      count += 1;
+    }
+
+    if (
+      channelFilter.length !==
+      communicationLogsSearchParams.channel.defaultValue.length
+    ) {
+      count += 1;
+    }
+
+    if (
+      statusFilter.length !==
+      communicationLogsSearchParams.status.defaultValue.length
+    ) {
+      count += 1;
+    }
+
+    if (
+      showParticipantTypeFilter &&
+      participantTypeFilter.length !==
+        communicationLogsSearchParams.participantType.defaultValue.length
+    ) {
+      count += 1;
+    }
+
+    if (showMemberFilter && memberFilter?.length) count += 1;
+    if (showCustomerFilter && customerFilter?.length) count += 1;
+    if (start || end) count += 1;
+    if (idFilter) count += 1;
+
+    return count;
+  }, [
+    directionFilter,
+    channelFilter,
+    statusFilter,
+    participantTypeFilter,
+    showParticipantTypeFilter,
+    showMemberFilter,
+    memberFilter,
+    showCustomerFilter,
+    customerFilter,
+    start,
+    end,
+    idFilter,
+  ]);
 
   const additionalFilters = (
     <>
@@ -184,7 +239,15 @@ export const CommunicationLogsTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          drawerTitle={t("communicationLogs.table.filters.drawerTitle")}
+          onReset={resetFilters}
+          activeCount={activeFilterCount}
+          sortOptions={communicationLogSortOptions}
+          sortSchemaDefault={communicationLogsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

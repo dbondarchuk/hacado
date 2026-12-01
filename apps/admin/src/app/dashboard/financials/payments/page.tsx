@@ -1,5 +1,6 @@
 import PageContainer from "@/components/admin/layout/page-container";
 import { OpenPaymentDetailsFromQuery } from "@/components/admin/payments/table/open-payment-details-from-query";
+import { PaymentMobileCardSkeleton } from "@/components/admin/payments/table/payment-mobile-card";
 import { PaymentsTable } from "@/components/admin/payments/table/table";
 import { PaymentsTableAction } from "@/components/admin/payments/table/table-action";
 import {
@@ -41,14 +42,20 @@ export default async function PaymentsPage(props: Params) {
 
   return (
     <PageContainer scrollable={false}>
-      <div className="flex flex-1 flex-col gap-4 w-full">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
         <PaymentsTableAction showAddPayment />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={8} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={8}
+              rowCount={10}
+              MobileRow={PaymentMobileCardSkeleton}
+            />
+          }
         >
-          <PaymentsTable />
+          <PaymentsTable showAddPayment />
         </Suspense>
         <Suspense fallback={null}>
           <OpenPaymentDetailsFromQuery />

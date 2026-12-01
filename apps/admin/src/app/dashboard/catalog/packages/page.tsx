@@ -1,4 +1,5 @@
 import { getUser } from "@/app/utils";
+import { CatalogAddButton } from "@/components/admin/catalog/catalog-add-button";
 import { PackagesTable } from "@/components/admin/catalog/packages/table/table";
 import { PackagesTableAction } from "@/components/admin/catalog/packages/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -14,7 +15,7 @@ import {
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
-import { Plus, Receipt } from "lucide-react";
+import { Receipt } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -64,18 +65,10 @@ export default async function PackagesPage(props: Params) {
                 </TableToolbarActionLabel>
               </Link>
               {canCreate ? (
-                <Link
-                  button
+                <CatalogAddButton
                   href="/dashboard/catalog/packages/new"
-                  size="sm"
-                  variant="default"
-                  aria-label={t("catalog.packages.addNew")}
-                >
-                  <Plus className="h-4 w-4" />
-                  <TableToolbarActionLabel>
-                    {t("catalog.packages.addNew")}
-                  </TableToolbarActionLabel>
-                </Link>
+                  label={t("catalog.packages.addNew")}
+                />
               ) : null}
             </>
           }
@@ -84,7 +77,7 @@ export default async function PackagesPage(props: Params) {
           key={key}
           fallback={<DataTableSkeleton columnCount={8} rowCount={10} />}
         >
-          <PackagesTable />
+          <PackagesTable showAdd={canCreate} />
         </Suspense>
       </div>
     </PageContainer>

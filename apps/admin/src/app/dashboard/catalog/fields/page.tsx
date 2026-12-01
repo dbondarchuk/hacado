@@ -1,4 +1,5 @@
 import { getUser } from "@/app/utils";
+import { CatalogAddButton } from "@/components/admin/catalog/catalog-add-button";
 import { FieldsTable } from "@/components/admin/catalog/fields/table/table";
 import { FieldsTableAction } from "@/components/admin/catalog/fields/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -8,14 +9,9 @@ import {
 } from "@hacado/api-sdk/admin/search-params/fields";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
-import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -53,18 +49,10 @@ export default async function FieldsPage(props: Params) {
         <FieldsTableAction
           actions={
             canCreate ? (
-              <Link
-                button
+              <CatalogAddButton
                 href="/dashboard/catalog/fields/new"
-                size="sm"
-                variant="default"
-                aria-label={t("catalog.fields.addNew")}
-              >
-                <Plus />
-                <TableToolbarActionLabel>
-                  {t("catalog.fields.addNew")}
-                </TableToolbarActionLabel>
-              </Link>
+                label={t("catalog.fields.addNew")}
+              />
             ) : null
           }
         />
@@ -72,7 +60,7 @@ export default async function FieldsPage(props: Params) {
           key={key}
           fallback={<DataTableSkeleton columnCount={8} rowCount={10} />}
         >
-          <FieldsTable />
+          <FieldsTable showAdd={canCreate} />
         </Suspense>
       </div>
     </PageContainer>

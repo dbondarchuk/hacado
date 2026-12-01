@@ -99,7 +99,12 @@ export const columns: ColumnDef<
     sortingFn: tableSortNoopFunction,
   },
   {
-    accessorFn: (discount) => (discount.enabled ? "Active" : "Disabled"),
+    cell: ({ row }) => {
+      const t = useI18n("admin");
+      return row.original.enabled
+        ? t("common.labels.discountStatus.active")
+        : t("common.labels.discountStatus.disabled");
+    },
     id: "enabled",
     header: tableSortHeader(
       "catalog.discounts.table.columns.enabled",

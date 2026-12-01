@@ -106,7 +106,7 @@ function NotePreview({ note }: { note: string }) {
 }
 
 export function WaitlistMobileCardLayout({
-  leading,
+  select,
   dateTime,
   status,
   title,
@@ -117,7 +117,7 @@ export function WaitlistMobileCardLayout({
   meta,
   actions,
 }: {
-  leading?: ReactNode;
+  select?: ReactNode;
   dateTime: ReactNode;
   status: ReactNode;
   title: ReactNode;
@@ -132,7 +132,7 @@ export function WaitlistMobileCardLayout({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2">
-          {leading}
+          {select}
           <div className="min-w-0 text-sm text-muted-foreground">
             {dateTime}
           </div>
@@ -201,10 +201,30 @@ export function WaitlistMobileCard({
     ? tAdmin("common.timeDuration", durationToTime(entry.duration))
     : null;
 
+  const serviceName = entry.service?.name ?? "-";
+  const dateTimeLabel =
+    createdAt.isValid && timeLabel
+      ? t.rich("table.mobile.dateTime", {
+          date: dateLabel,
+          time: timeLabel,
+          strong: (chunks: ReactNode) => (
+            <span className="font-semibold text-foreground">{chunks}</span>
+          ),
+        })
+      : dateLabel;
+
+  const subtitleLabel =
+    durationLabel != null
+      ? t("table.mobile.serviceWithDuration", {
+          service: serviceName,
+          duration: durationLabel,
+        })
+      : serviceName;
+
   return (
     <div className="rounded-xl border bg-background">
       <WaitlistMobileCardLayout
-        leading={
+        select={
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
@@ -212,19 +232,7 @@ export function WaitlistMobileCard({
             className="mt-0.5"
           />
         }
-        dateTime={
-          <>
-            <span>{dateLabel}</span>
-            {timeLabel ? (
-              <>
-                <span className="mx-1.5">·</span>
-                <span className="font-semibold text-foreground">
-                  {timeLabel}
-                </span>
-              </>
-            ) : null}
-          </>
-        }
+        dateTime={dateTimeLabel}
         status={<StatusBadge status={status} />}
         title={
           entry.customerId ? (
@@ -239,17 +247,7 @@ export function WaitlistMobileCard({
             <CustomerName customer={entry.customer ?? { name: entry.name }} />
           )
         }
-        subtitle={
-          <>
-            {entry.service?.name ?? "-"}
-            {durationLabel ? (
-              <>
-                <span className="mx-1.5">·</span>
-                {durationLabel}
-              </>
-            ) : null}
-          </>
-        }
+        subtitle={subtitleLabel}
         availability={
           <>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -309,11 +307,10 @@ export function WaitlistMobileCardSkeleton() {
   return (
     <div className="rounded-xl border bg-background">
       <WaitlistMobileCardLayout
-        leading={<div className="mt-0.5 size-4 rounded-sm border" />}
+        select={<div className="mt-0.5 size-4 rounded-sm border" />}
         dateTime={
           <>
-            <span>Mon, Jan 1</span>
-            <span className="mx-1.5">·</span>
+            <span>Mon, Jan 1</span>{" "}
             <span className="font-semibold text-foreground">10:00 AM</span>
           </>
         }
@@ -323,7 +320,7 @@ export function WaitlistMobileCardSkeleton() {
           </Badge>
         }
         title="Customer name"
-        subtitle="Service name · 1 hr"
+        subtitle="Service name (1 hr)"
         availability={
           <>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

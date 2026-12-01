@@ -8,24 +8,32 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SellPackageDialog } from "../sell-dialog";
 
-export function SellPackageButton() {
+export function SellPackageButton({
+  standalone = false,
+}: {
+  /** Use outside the table toolbar (e.g. empty state). */
+  standalone?: boolean;
+}) {
   const t = useI18n("admin");
   const router = useRouter();
   const [sellOpen, setSellOpen] = useState(false);
+  const label = t("catalog.packages.sell");
 
   return (
     <>
       <Button
         type="button"
-        size="sm"
+        size={standalone ? "md" : "sm"}
         variant="default"
         onClick={() => setSellOpen(true)}
-        aria-label={t("catalog.packages.sell")}
+        aria-label={label}
       >
         <ShoppingCart />
-        <TableToolbarActionLabel>
-          {t("catalog.packages.sell")}
-        </TableToolbarActionLabel>
+        {standalone ? (
+          label
+        ) : (
+          <TableToolbarActionLabel>{label}</TableToolbarActionLabel>
+        )}
       </Button>
       <SellPackageDialog
         open={sellOpen}

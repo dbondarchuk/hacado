@@ -45,6 +45,7 @@ import {
   getPaymentMethod,
   getPaymentMethodIcon,
   getPaymentStatusColor,
+  PaymentExternalId,
 } from "../payments";
 import { AppointmentActionButton } from "./action-button";
 
@@ -189,14 +190,12 @@ const PaymentRefundCard = ({
               ))}
             </>
           )}
-          {"externalId" in payment && (
-            <div className="flex justify-between items-center">
+          {"externalId" in payment && !!payment.externalId && (
+            <div className="flex justify-between items-center gap-3">
               <span className="text-sm text-muted-foreground">
                 {t("admin.appointments.declineDialog.transactionId")}
               </span>
-              <code className="text-sm border border-border bg-muted font-mono px-2 py-0.5 rounded-lg">
-                {payment.externalId}
-              </code>
+              <PaymentExternalId value={payment.externalId} />
             </div>
           )}
           {"giftCardCode" in payment && !!payment.giftCardId && (

@@ -6,6 +6,7 @@ export * from "./manage-synced-payment-dialog";
 export * from "./payment-card";
 export * from "./payment-delete-confirmation-modal";
 export * from "./payment-details-dialog";
+export * from "./payment-external-id";
 export * from "./payment-link-qr-code-dialog";
 export * from "./payment-refund-dialog";
 export * from "./record-synced-payment-dialog";

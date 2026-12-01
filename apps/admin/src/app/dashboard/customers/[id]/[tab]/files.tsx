@@ -6,6 +6,7 @@ import { useInView } from "react-intersection-observer";
 import { AssetsTableAction } from "@/components/admin/assets/table/table-action";
 import { assetsApi } from "@hacado/api-sdk/admin/assets";
 import { useI18n } from "@hacado/i18n/client";
+import { TabEmptyState } from "@hacado/ui-admin-kit/page";
 import { AssetPreview } from "@hacado/ui-admin/asset-preview";
 import { useAuth } from "@hacado/ui-admin/context";
 import {
@@ -73,7 +74,7 @@ const AssetItem: React.FC<{ asset: Asset; allowSelect?: boolean }> = ({
         <Checkbox
           id={`asset-${asset._id}`}
           checked={isSelected}
-          className="absolute top-1 left-1"
+          className="absolute top-1 start-1 z-10"
         />
       ) : null}
       <AssetPreview asset={asset} />
@@ -242,6 +243,7 @@ export const CustomerFiles: React.FC<{
   customerId: string;
   search: string | null;
 }> = ({ customerId, search }) => {
+  const t = useI18n("admin");
   const [assets, setAssets] = React.useState<Asset[]>([]);
   const [page, setPage] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
@@ -310,8 +312,16 @@ export const CustomerFiles: React.FC<{
     }
   }, [inView, loading, hasMore]);
 
+  if (!loading && !hasMore && assets.length === 0) {
+    return (
+      <TabEmptyState
+        title={t("customers.noFiles")}
+        description={t("customers.noFilesDescription")}
+      />
+    );
+  }
+
   return (
-    // <div className="flex flex-col gap-2 w-full">
     <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
       {loading && page === 1 && <Loaders />}
       {assets?.map((asset) => (
@@ -320,6 +330,5 @@ export const CustomerFiles: React.FC<{
       {hasMore && !loading && <div ref={ref} className="h-1" />}
       {loading && page > 1 && <Loaders />}
     </div>
-    // </div>
   );
 };

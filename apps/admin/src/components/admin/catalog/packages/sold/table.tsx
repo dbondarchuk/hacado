@@ -3,10 +3,16 @@ import {
   soldPackagesSearchParams,
   soldPackagesSearchParamsCache,
 } from "@hacado/api-sdk/admin/search-params/sold-packages";
+import { getI18nAsync } from "@hacado/i18n/server";
 import { DataTable } from "@hacado/ui-admin/data-table";
 import { soldPackageColumns } from "./columns";
+import { SellPackageButton } from "./sell-button";
+import { SoldPackageMobileCard } from "./sold-package-mobile-card";
 
-export const SoldPackagesTable: React.FC = async () => {
+export const SoldPackagesTable: React.FC<{
+  showSell?: boolean;
+}> = async ({ showSell = false }) => {
+  const t = await getI18nAsync("admin");
   const page = soldPackagesSearchParamsCache.get("page");
   const search = soldPackagesSearchParamsCache.get("search") || undefined;
   const limit = soldPackagesSearchParamsCache.get("limit");
@@ -35,6 +41,15 @@ export const SoldPackagesTable: React.FC = async () => {
       data={res.items}
       totalItems={res.total}
       sortSchemaDefault={soldPackagesSearchParams.sort.defaultValue}
+      MobileCard={SoldPackageMobileCard}
+      emptyState={
+        showSell
+          ? {
+              title: t("catalog.packages.sold.empty"),
+              action: <SellPackageButton standalone />,
+            }
+          : undefined
+      }
     />
   );
 };

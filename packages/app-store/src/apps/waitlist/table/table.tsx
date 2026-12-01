@@ -15,6 +15,7 @@ import {
   waitlistAdminNamespace,
 } from "../translations/types";
 import { columns } from "./columns";
+import { NewEntryDialog } from "./new-entry";
 import { searchParams } from "./search-params";
 import {
   WaitlistMobileCard,
@@ -25,7 +26,8 @@ export const WaitlistTable: React.FC<{
   appId: string;
   /** When set, entries are filtered to this customer only (e.g. on customer tab). */
   customerIdLock?: string;
-}> = ({ appId, customerIdLock }) => {
+  showNewEntry?: boolean;
+}> = ({ appId, customerIdLock, showNewEntry = true }) => {
   const t = useI18n<WaitlistAdminNamespace, WaitlistAdminKeys>(
     waitlistAdminNamespace,
   );
@@ -105,6 +107,20 @@ export const WaitlistTable: React.FC<{
       totalItems={response.total}
       sortSchemaDefault={searchParams.sort.defaultValue}
       MobileCard={WaitlistMobileCard}
+      emptyState={
+        showNewEntry
+          ? {
+              title: t("tab.noWaitlistEntries"),
+              action: (
+                <NewEntryDialog
+                  appId={appId}
+                  customerIdLock={customerIdLock}
+                  standalone
+                />
+              ),
+            }
+          : undefined
+      }
     />
   );
 };

@@ -3,14 +3,18 @@ import {
   appointmentsSearchParams,
   appointmentsSearchParamsCache,
 } from "@hacado/api-sdk/admin/search-params/appointments";
+import { getI18nAsync } from "@hacado/i18n/server";
 import { DataTable } from "@hacado/ui-admin/data-table";
 import { gateMemberIds } from "@hacado/utils/gate-member-ids";
+import { ScheduleAppointmentButton } from "../schedule-appointment-button";
 import { AppointmentMobileCard } from "./appointment-mobile-card";
 import { columns } from "./columns";
 
-export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
-  customerId,
-}) => {
+export const AppointmentsTable: React.FC<{
+  customerId?: string;
+  showScheduleAppointment?: boolean;
+}> = async ({ customerId, showScheduleAppointment = false }) => {
+  const t = await getI18nAsync("admin");
   const page = appointmentsSearchParamsCache.get("page");
   const search = appointmentsSearchParamsCache.get("search") || undefined;
   const limit = appointmentsSearchParamsCache.get("limit");
@@ -57,6 +61,16 @@ export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
       totalItems={res.total}
       sortSchemaDefault={appointmentsSearchParams.sort.defaultValue}
       MobileCard={AppointmentMobileCard}
+      emptyState={
+        showScheduleAppointment
+          ? {
+              title: t("appointments.empty"),
+              action: (
+                <ScheduleAppointmentButton customerId={customerId} standalone />
+              ),
+            }
+          : undefined
+      }
     />
   );
 };

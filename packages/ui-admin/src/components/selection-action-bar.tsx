@@ -11,7 +11,8 @@ import {
 import { CaretDownIcon } from "@radix-ui/react-icons";
 import { cva } from "class-variance-authority";
 import { X } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSelectedRowsStore } from "./data-table/use-data-table-context";
 
 const bar = cva(
@@ -125,7 +126,13 @@ export function SelectionActionBar({
     (state) => state.clearRowSelection,
   );
 
-  if (count < 1) return null;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (count < 1 || !mounted) return null;
 
   const childActions = flattenActionElements(children);
   let mobilePrimary: React.ReactNode = primary ?? null;
@@ -157,7 +164,7 @@ export function SelectionActionBar({
     children
   );
 
-  return (
+  return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
       <div
         className={cn(bar(), "pointer-events-auto", className)}
@@ -190,6 +197,7 @@ export function SelectionActionBar({
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

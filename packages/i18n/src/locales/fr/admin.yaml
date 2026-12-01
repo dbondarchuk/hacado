@@ -88,6 +88,7 @@ common:
     cancel: Annuler
     leave: Partir
   pricePerHour: "{price}/heure"
+  free: Gratuit
 platformEvents:
   smsVerification:
     created:
@@ -708,6 +709,7 @@ paymentsList:
   table:
     filters:
       searchPlaceholder: Rechercher des clients, des rendez-vous…
+      drawerTitle: Filtrer les paiements
     cellAction:
       actions: Actes
       update: Mise à jour
@@ -715,6 +717,8 @@ paymentsList:
       viewAppointment: Voir le rendez-vous
       manageSyncedPayment: Gérer le paiement synchronisé
       refund: Remboursement
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
   exportCsv: Exporter au format CSV
   exportCsvLoading: Exporter…
   exportCsvSuccess: Paiements exportés
@@ -889,6 +893,7 @@ syncedPayments:
 appointments:
   title: Rendez-vous
   scheduleAppointment: Planifier un rendez-vous
+  empty: Aucun rendez-vous trouvé.
   addNew: Ajouter un nouveau
   status:
     pending: En attente
@@ -1096,6 +1101,8 @@ appointments:
     min: min
     note: Note
     files: Fichiers
+    noFiles: Aucun fichier
+    noFilesDescription: Les fichiers téléversés pour ce rendez-vous apparaîtront ici.
     upload: Télécharger
     removeAppointmentFile: Supprimer le fichier de rendez-vous
     confirmTitle: Etes-vous absolument sûr ?
@@ -1104,6 +1111,9 @@ appointments:
     delete: Supprimer
     payments: Paiements
     communications: Communications
+    noCommunications: Aucune communication
+    noCommunicationsDescription:
+      Les messages pour ce rendez-vous apparaîtront ici.
     history: Histoire
     details: Détails
   detail:
@@ -1176,6 +1186,7 @@ appointments:
   payments:
     addPayment: Ajouter un paiement
     noPayments: Aucun paiement
+    noPaymentsDescription: Les paiements pour ce rendez-vous apparaîtront ici.
   actionButton:
     changesSaved: Vos modifications ont été enregistrées.
     requestError: Il y a eu un problème avec votre demande.
@@ -1344,13 +1355,22 @@ communicationLogs:
     actions:
       selectAll: Tout sélectionner
       selectRow: Sélectionner une ligne
+      openMenu: Ouvrir le menu
+      actions: Actions
       viewMore: Voir plus
       view: Voir
+      viewContent: Voir le contenu
+      viewData: Voir les données
+      clear: Effacer
       close: Fermer
       logContent: Contenu du message
       logData: Données du journal
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
+      subtitle: "{direction} · {channel} · {subject}"
     filters:
       filters: Filtres
+      drawerTitle: Filtrer les journaux de communication
       direction: Direction
       channel: Canal
       participant: Participant
@@ -1373,7 +1393,12 @@ customers:
   payments: Paiements
   addPayment: Ajouter un paiement
   files: Fichiers
+  noFiles: Aucun fichier
+  noFilesDescription: Les fichiers téléversés pour ce client apparaîtront ici.
   communications: Communications
+  noCommunications: Aucune communication
+  noCommunicationsDescription:
+    Les messages envoyés à ce client ou reçus de sa part apparaîtront ici.
   smsConsent:
     title: Messages texte
     inactive: Ce client n'a pas accepté de recevoir des textos.
@@ -1479,6 +1504,11 @@ customers:
       targetCustomer: Client cible
     filters:
       filters: Filtres
+      drawerTitle: Filtrer les clients
+    mobile:
+      nextAppointment: "À venir : {service} le {dateTime}"
+      lastAppointment: "Dernier : {service} le {dateTime}"
+      appointmentsCount: "{count, plural, =1 {1 rendez-vous} other {# rendez-vous}}"
   toasts:
     changesSaved: Vos modifications ont été enregistrées.
     customerCreated: Client créé avec succès.
@@ -2044,6 +2074,7 @@ catalog:
   services:
     title: Services
     description: Gérer les services que vous fournissez
+    empty: Aucun service trouvé.
     addNew: Ajouter un nouveau
     addFromTemplate: Ajouter à partir du modèle
     addFromTemplateDialog:
@@ -2283,6 +2314,9 @@ catalog:
           update: Mise à jour
           delete: Supprimer
           clone: Cloner
+      mobile:
+        updatedAt: Mis à jour {date}
+        durationRange: "{min} – {max}"
     deleteSelected:
       success: Les options sélectionnées ont été supprimées
       error: Il y a eu un problème avec votre demande.
@@ -2294,6 +2328,7 @@ catalog:
   fields:
     title: Champs
     description: Gérer les champs personnalisés
+    empty: Aucun champ trouvé.
     addNew: Ajouter un nouveau
     new: Nouveau
     newTitle: Nouveau champ
@@ -2342,6 +2377,9 @@ catalog:
         options: Services
         addonsInDialog: "{label} dans les modules complémentaires"
         optionsInDialog: "{label} dans les services"
+      mobile:
+        addonsCount: "{count, plural, =0 {Aucun module complémentaire} =1 {1 module complémentaire} other {# modules complémentaires}}"
+        servicesCount: "{count, plural, =0 {Aucun service} =1 {1 service} other {# services}}"
       cellAction:
         fieldDeleted: Le champ d'option "{label}" a été supprimé.
         deleteError: Il y a eu un problème avec votre demande.
@@ -2365,6 +2403,7 @@ catalog:
   discounts:
     title: Réductions
     description: Gérer les remises
+    empty: Aucune remise trouvée.
     addNew: Ajouter un nouveau
     new: Nouveau
     newTitle: Nouvelle remise
@@ -2446,6 +2485,8 @@ catalog:
         endDate: À
         usedCount: Utilisation totale
         updatedAt: Mis à jour à
+      mobile:
+        usedCount: "{count, plural, =0 {Non utilisé} =1 {Utilisé une fois} other {Utilisé # fois}}"
       cellAction:
         discountDeleted: La remise {name} a été supprimée.
         deleteError: Il y a eu un problème avec votre demande.
@@ -2465,6 +2506,7 @@ catalog:
   packages:
     title: Forfaits
     description: Forfaits de rendez-vous prépayés
+    empty: Aucun forfait trouvé.
     addNew: Ajouter un nouveau
     new: Nouveau
     newTitle: Nouveau forfait
@@ -2481,6 +2523,7 @@ catalog:
     sold:
       title: Forfaits vendus
       description: Colis délivrés aux clients
+      empty: Aucun forfait vendu trouvé.
       statusBadges:
         pending: Paiement en attente
         active: Actif
@@ -2515,6 +2558,9 @@ catalog:
       statusBadges:
         active: Actif
         inactive: Inactif
+      mobile:
+        credits: "{count, plural, =1 {1 crédit} other {# crédits}}"
+        soldCount: "{count, plural, =1 {1 vendu} other {# vendus}}"
       cellAction:
         packageDeleted: Le package {name} a été supprimé.
         deleteError: Il y a eu un problème avec votre demande.
@@ -2587,8 +2633,10 @@ catalog:
       title: Forfaits
       remaining: "{remaining} sur {total} restants"
       used: "{used} sur {total} utilisé"
-      expires: Expire {date}
+      purchased: "Acheté le {date}"
+      expires: "Expire le {date}"
       noPackages: Aucun forfait
+      noPackagesDescription: Les forfaits vendus à ce client apparaîtront ici.
       scheduleAppointment: Planifier un rendez-vous
       viewAppointments: Afficher les rendez-vous
       cancel:
@@ -2632,6 +2680,7 @@ catalog:
   giftCards:
     title: Cartes cadeaux
     description: Gérer les cartes cadeaux
+    empty: Aucune carte cadeau trouvée.
     addNew: Ajouter un nouveau
     new: Nouveau
     newTitle: Nouvelle carte cadeau
@@ -2669,6 +2718,9 @@ catalog:
         inactive: Inactif
         expired: Expiré
         noAmountLeft: Il ne reste plus aucun montant
+      mobile:
+        amountLeft: "{amount} restant sur {total}"
+        expiresAt: Expire le {date}
     setStatusSelected:
       setActive: Activer
       setInactive: Désactiver
@@ -2731,6 +2783,7 @@ catalog:
   addons:
     title: Modules complémentaires
     description: Gérer les modules complémentaires
+    empty: Aucun module complémentaire trouvé.
     addNew: Ajouter un nouveau
     new: Nouveau
     newTitle: Nouveau module complémentaire
@@ -2777,6 +2830,9 @@ catalog:
         updatedAt: Mis à jour à
         options: Services
         optionsInDialog: "{name} dans les services"
+      mobile:
+        servicesCount: "{count, plural, =0 {Aucun service} =1 {1 service} other {# services}}"
+        updatedAt: Mis à jour {date}
       cellAction:
         addonDeleted: Le module complémentaire "{name}" a été supprimé.
         deleteError: Il y a eu un problème avec votre demande.
@@ -3570,6 +3626,13 @@ communications:
   data: Données
   logData: Données du journal
   sendNew: Envoyer nouveau
+  empty: Aucune communication
+  emptyDescription: Les messages apparaîtront ici.
+  mobile:
+    dateTime: "{date} <strong>{time}</strong>"
+    meta: "{direction} · {channel} · {handler}"
+  viewContent: Voir le contenu
+  viewData: Voir les données
   requestError: Il y a eu un problème avec votre demande.
   sendNewMessage: Envoyer un nouveau message
   sendNewMessageDescription: Envoyer un nouvel e-mail au client
@@ -3932,6 +3995,8 @@ payment:
     amount: Montant
     giftCardCode: Code de la carte cadeau
     transactionId: ID de transaction
+    copyTransactionId: Copier l'ID de transaction
+    transactionIdCopied: ID de transaction copié
     customer: Client
     type: Taper
     timePaid: Temps payé

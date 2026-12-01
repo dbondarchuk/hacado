@@ -29,17 +29,30 @@ export type CommunicationLogPayloadDialogProps = {
   logId: string;
   channel: CommunicationChannel;
   mode: ViewMode;
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
   title: string;
   /** When false, the trigger is wrapped in a native trigger (e.g. for Badge). */
   triggerAsChild?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export const CommunicationLogPayloadDialog: React.FC<
   CommunicationLogPayloadDialogProps
-> = ({ logId, channel, mode, trigger, title, triggerAsChild = true }) => {
+> = ({
+  logId,
+  channel,
+  mode,
+  trigger,
+  title,
+  triggerAsChild = true,
+  open: openProp,
+  onOpenChange,
+}) => {
   const tAdmin = useI18n("admin");
-  const [open, setOpen] = React.useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [payload, setPayload] =
     React.useState<CommunicationLogContentPayload | null>(null);
 
@@ -79,11 +92,13 @@ export const CommunicationLogPayloadDialog: React.FC<
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {triggerAsChild ? (
-        <DialogTrigger asChild>{trigger}</DialogTrigger>
-      ) : (
-        <DialogTrigger>{trigger}</DialogTrigger>
-      )}
+      {trigger != null ? (
+        triggerAsChild ? (
+          <DialogTrigger asChild>{trigger}</DialogTrigger>
+        ) : (
+          <DialogTrigger>{trigger}</DialogTrigger>
+        )
+      ) : null}
       <DialogContent className="sm:max-w-[80%] flex flex-col max-h-[100%]">
         <DialogHeader>
           <DialogTitle className="w-full flex flex-row justify-between items-center mt-2">

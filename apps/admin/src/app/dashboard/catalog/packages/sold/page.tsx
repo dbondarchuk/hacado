@@ -49,7 +49,7 @@ export default async function SoldPackagesPage(props: Params) {
           key={key}
           fallback={<DataTableSkeleton columnCount={8} rowCount={10} />}
         >
-          <SoldPackagesTable />
+          <SoldPackagesTable showSell />
         </Suspense>
       </div>
     </PageContainer>

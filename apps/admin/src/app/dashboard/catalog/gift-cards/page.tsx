@@ -1,3 +1,4 @@
+import { CatalogAddButton } from "@/components/admin/catalog/catalog-add-button";
 import { GiftCardsTable } from "@/components/admin/catalog/gift-cards/table/table";
 import { GiftCardsTableAction } from "@/components/admin/catalog/gift-cards/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -8,13 +9,8 @@ import {
 } from "@hacado/api-sdk/admin/search-params/gift-cards";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
-import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -51,25 +47,17 @@ export default async function GiftCardsPage(props: Params) {
         <Breadcrumbs items={breadcrumbItems} />
         <GiftCardsTableAction
           actions={
-            <Link
-              button
+            <CatalogAddButton
               href="/dashboard/catalog/gift-cards/new"
-              size="sm"
-              variant="default"
-              aria-label={t("catalog.giftCards.addNew")}
-            >
-              <Plus />
-              <TableToolbarActionLabel>
-                {t("catalog.giftCards.addNew")}
-              </TableToolbarActionLabel>
-            </Link>
+              label={t("catalog.giftCards.addNew")}
+            />
           }
         />
         <Suspense
           key={key}
           fallback={<DataTableSkeleton columnCount={11} rowCount={10} />}
         >
-          <GiftCardsTable />
+          <GiftCardsTable showAdd />
         </Suspense>
         <Suspense fallback={null}>
           <OpenPaymentDetailsFromQuery />

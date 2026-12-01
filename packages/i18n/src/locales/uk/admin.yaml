@@ -88,6 +88,7 @@ common:
     cancel: Скасувати
     leave: Покинути
   pricePerHour: "{price}/год"
+  free: Безкоштовно
 platformEvents:
   smsVerification:
     created:
@@ -708,6 +709,7 @@ paymentsList:
   table:
     filters:
       searchPlaceholder: Пошук клієнтів, записів…
+      drawerTitle: Фільтр платежів
     cellAction:
       actions: Дії
       update: Редагувати
@@ -715,6 +717,8 @@ paymentsList:
       viewAppointment: Переглянути запис
       manageSyncedPayment: Керувати синхронізованим платежем
       refund: Повернути кошти
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
   exportCsv: Експорт до CSV
   exportCsvLoading: Експорт…
   exportCsvSuccess: Платежі експортовано
@@ -889,6 +893,7 @@ syncedPayments:
 appointments:
   title: Записи
   scheduleAppointment: Запланувати запис
+  empty: Записів не знайдено.
   addNew: Додати новий
   status:
     pending: Очікує підтвердження
@@ -1096,6 +1101,8 @@ appointments:
     min: хв
     note: Примітка
     files: Файли
+    noFiles: Немає файлів
+    noFilesDescription: Завантажені файли цього запису з’являться тут.
     upload: Завантажити
     removeAppointmentFile: Видалити файл запису
     confirmTitle: Ви абсолютно впевнені?
@@ -1104,11 +1111,15 @@ appointments:
     delete: Видалити
     payments: Платежі
     communications: Комунікації
+    noCommunications: Немає комунікацій
+    noCommunicationsDescription:
+      Повідомлення для цього запису з’являться тут.
     history: Історія
     details: Деталі
   payments:
     addPayment: Додати платіж
     noPayments: Немає платежів
+    noPaymentsDescription: Платежі за цей запис з’являться тут.
   detail:
     by: Від {name}
   form:
@@ -1344,13 +1355,22 @@ communicationLogs:
     actions:
       selectAll: Вибрати все
       selectRow: Вибрати рядок
+      openMenu: Відкрити меню
+      actions: Дії
       viewMore: Показати більше
       view: Переглянути
+      viewContent: Переглянути вміст
+      viewData: Переглянути дані
+      clear: Очистити
       close: Закрити
       logContent: Вміст повідомлення
       logData: Дані журналу
+    mobile:
+      dateTime: "{date} <strong>{time}</strong>"
+      subtitle: "{direction} · {channel} · {subject}"
     filters:
       filters: Фільтри
+      drawerTitle: Фільтр журналів комунікації
       direction: Напрямок
       channel: Канал
       participant: Учасник
@@ -1373,7 +1393,12 @@ customers:
   payments: Платежі
   addPayment: Додати платіж
   files: Файли
+  noFiles: Немає файлів
+  noFilesDescription: Завантажені файли цього клієнта з’являться тут.
   communications: Комунікації
+  noCommunications: Немає комунікацій
+  noCommunicationsDescription:
+    Повідомлення, надіслані цьому клієнту або отримані від нього, з’являться тут.
   smsConsent:
     title: Текстові повідомлення
     inactive: Цей клієнт не погодився отримувати текстові повідомлення.
@@ -1474,6 +1499,11 @@ customers:
       targetCustomer: Цільовий клієнт
     filters:
       filters: Фільтри
+      drawerTitle: Фільтр клієнтів
+    mobile:
+      nextAppointment: "Наступний: {service} на {dateTime}"
+      lastAppointment: "Останній: {service} на {dateTime}"
+      appointmentsCount: "{count, plural, =1 {1 запис} few {# записи} many {# записів} other {# запису}}"
   uploadFiles:
     title: Завантажити файли
     description: Завантажте файли для вашого клієнта
@@ -2042,6 +2072,7 @@ catalog:
   services:
     title: Послуги
     description: Керувати послугами, які ви надаєте
+    empty: Послуг не знайдено.
     addNew: Додати нову
     addFromTemplate: Додати з шаблону
     addFromTemplateDialog:
@@ -2281,6 +2312,9 @@ catalog:
           update: Оновити
           delete: Видалити
           clone: Клонувати
+      mobile:
+        updatedAt: Оновлено {date}
+        durationRange: "{min} – {max}"
     deleteSelected:
       success: Вибрані опції були видалені
       error: Виникла проблема з вашим запитом.
@@ -2292,6 +2326,7 @@ catalog:
   fields:
     title: Поля
     description: Керувати власними полями
+    empty: Полів не знайдено.
     addNew: Додати нове
     new: Нове
     newTitle: Нове поле
@@ -2340,6 +2375,9 @@ catalog:
         options: Послуги
         addonsInDialog: "{label} в додатках"
         optionsInDialog: "{label} у послугах"
+      mobile:
+        addonsCount: "{count, plural, =0 {Немає додатків} =1 {1 додаток} few {# додатки} many {# додатків} other {# додатків}}"
+        servicesCount: "{count, plural, =0 {Немає послуг} =1 {1 послуга} few {# послуги} many {# послуг} other {# послуг}}"
       cellAction:
         fieldDeleted: Поле опції "{label}" було видалено.
         deleteError: Виникла проблема з вашим запитом.
@@ -2363,6 +2401,7 @@ catalog:
   discounts:
     title: Знижки
     description: Керувати знижками
+    empty: Знижок не знайдено.
     addNew: Додати нову
     new: Нова
     newTitle: Нова знижка
@@ -2444,6 +2483,8 @@ catalog:
         endDate: До
         usedCount: Загальне використання
         updatedAt: Оновлено
+      mobile:
+        usedCount: "{count, plural, =0 {Не використано} =1 {Використано 1 раз} few {Використано # рази} many {Використано # разів} other {Використано # разів}}"
       cellAction:
         discountDeleted: Знижку {name} було видалено.
         deleteError: Виникла проблема з вашим запитом.
@@ -2463,6 +2504,7 @@ catalog:
   packages:
     title: Пакети
     description: Передплачені пакети записів
+    empty: Пакетів не знайдено.
     addNew: Додати новий
     new: Новий
     newTitle: Новий пакет
@@ -2479,6 +2521,7 @@ catalog:
     sold:
       title: Продані пакети
       description: Пакети, видані клієнтам
+      empty: Проданих пакетів не знайдено.
       statusBadges:
         pending: Очікує оплати
         active: Активний
@@ -2513,6 +2556,9 @@ catalog:
       statusBadges:
         active: Активний
         inactive: Неактивний
+      mobile:
+        credits: "{count, plural, =1 {1 кредит} few {# кредити} many {# кредитів} other {# кредитів}}"
+        soldCount: "{count, plural, =1 {1 продано} few {# продано} many {# продано} other {# продано}}"
       cellAction:
         packageDeleted: Пакет {name} було видалено.
         deleteError: Виникла проблема з вашим запитом.
@@ -2585,8 +2631,10 @@ catalog:
       title: Пакети
       remaining: "{remaining} з {total} залишилось"
       used: "{used} з {total} використано"
-      expires: Дійсний до {date}
+      purchased: "Куплено {date}"
+      expires: "Дійсний до {date}"
       noPackages: Немає пакетів
+      noPackagesDescription: Продані пакети цього клієнта з’являться тут.
       scheduleAppointment: Запланувати запис
       viewAppointments: Переглянути записи
       cancel:
@@ -2630,6 +2678,7 @@ catalog:
   giftCards:
     title: Подарункові картки
     description: Керувати подарунковими картками
+    empty: Подарункових карток не знайдено.
     addNew: Додати нову
     new: Нова
     newTitle: Нова подарункова картка
@@ -2667,6 +2716,9 @@ catalog:
         inactive: Неактивна
         expired: Закінчився
         noAmountLeft: Залишок закінчився
+      mobile:
+        amountLeft: "{amount} залишилось з {total}"
+        expiresAt: Діє до {date}
     setStatusSelected:
       setActive: Активувати
       setInactive: Деактивувати
@@ -2729,6 +2781,7 @@ catalog:
   addons:
     title: Додатки
     description: Керувати додатками
+    empty: Додатків не знайдено.
     addNew: Додати новий
     new: Новий
     newTitle: Новий додаток
@@ -2775,6 +2828,9 @@ catalog:
         updatedAt: Оновлено
         options: Послуги
         optionsInDialog: "{name} у послугах"
+      mobile:
+        servicesCount: "{count, plural, =0 {Немає послуг} =1 {1 послуга} few {# послуги} many {# послуг} other {# послуг}}"
+        updatedAt: Оновлено {date}
       cellAction:
         addonDeleted: Додаток "{name}" було видалено.
         deleteError: Виникла проблема з вашим запитом.
@@ -3568,6 +3624,13 @@ communications:
   data: Дані
   logData: Дані журналу
   sendNew: Надіслати нове
+  empty: Немає комунікацій
+  emptyDescription: Повідомлення з’являться тут.
+  mobile:
+    dateTime: "{date} <strong>{time}</strong>"
+    meta: "{direction} · {channel} · {handler}"
+  viewContent: Переглянути вміст
+  viewData: Переглянути дані
   requestError: Виникла проблема з вашим запитом.
   sendNewMessage: Надіслати нове повідомлення
   sendNewMessageDescription: Надіслати новий email клієнту
@@ -3930,6 +3993,8 @@ payment:
     amount: Сума
     giftCardCode: Код подарункової картки
     transactionId: ID транзакції
+    copyTransactionId: Копіювати ID транзакції
+    transactionIdCopied: ID транзакції скопійовано
     customer: Клієнт
     type: Тип
     timePaid: Час оплати

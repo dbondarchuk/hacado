@@ -38,6 +38,7 @@ import React, { useCallback, useState } from "react";
 import { AddUpdatePaymentDialog } from "./add-update-payment-dialog";
 import { ManageSyncedPaymentDialog } from "./manage-synced-payment-dialog";
 import { PaymentDeleteConfirmationModal } from "./payment-delete-confirmation-modal";
+import { PaymentExternalId } from "./payment-external-id";
 import { PaymentLinkQrCodeDialog } from "./payment-link-qr-code-dialog";
 import {
   getPaymentMethod,
@@ -350,14 +351,12 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
               ))}
             </>
           )}
-          {"externalId" in rest && (
-            <div className="flex justify-between items-center">
+          {"externalId" in rest && !!rest.externalId && (
+            <div className="flex justify-between items-center gap-3">
               <span className="text-sm text-muted-foreground">
                 {t("admin.payment.card.transactionId")}
               </span>
-              <code className="text-sm border border-border bg-muted font-mono px-2 py-0.5 rounded-lg">
-                {rest.externalId}
-              </code>
+              <PaymentExternalId value={rest.externalId} />
             </div>
           )}
           {"giftCardCode" in rest && !!rest.giftCardId && (

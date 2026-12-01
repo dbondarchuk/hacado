@@ -251,7 +251,7 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader(
-      "catalog.discounts.table.columns.updatedAt",
+      "catalog.giftCards.table.columns.updatedAt",
       "date",
       "admin",
     ),

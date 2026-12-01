@@ -1,6 +1,7 @@
 import { getUser } from "@/app/utils";
 import { AddonsTable } from "@/components/admin/catalog/addons/table/table";
 import { AddonsTableAction } from "@/components/admin/catalog/addons/table/table-action";
+import { CatalogAddButton } from "@/components/admin/catalog/catalog-add-button";
 import PageContainer from "@/components/admin/layout/page-container";
 import {
   addonsSearchParamsCache,
@@ -8,14 +9,9 @@ import {
 } from "@hacado/api-sdk/admin/search-params/addons";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
-import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -52,18 +48,10 @@ export default async function AddonsPage(props: Params) {
         <AddonsTableAction
           actions={
             canCreate ? (
-              <Link
-                button
+              <CatalogAddButton
                 href="/dashboard/catalog/addons/new"
-                size="sm"
-                variant="default"
-                aria-label={t("catalog.addons.addNew")}
-              >
-                <Plus />
-                <TableToolbarActionLabel>
-                  {t("catalog.addons.addNew")}
-                </TableToolbarActionLabel>
-              </Link>
+                label={t("catalog.addons.addNew")}
+              />
             ) : null
           }
         />
@@ -71,7 +59,7 @@ export default async function AddonsPage(props: Params) {
           key={key}
           fallback={<DataTableSkeleton columnCount={5} rowCount={10} />}
         >
-          <AddonsTable />
+          <AddonsTable showAdd={canCreate} />
         </Suspense>
       </div>
     </PageContainer>

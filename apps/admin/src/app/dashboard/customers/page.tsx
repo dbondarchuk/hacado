@@ -1,5 +1,6 @@
 import { getSession } from "@/app/utils";
 import { CustomersTableColumnLength } from "@/components/admin/customers/table/columns";
+import { CustomerMobileCardSkeleton } from "@/components/admin/customers/table/customer-mobile-card";
 import { CustomersTable } from "@/components/admin/customers/table/table";
 import { CustomersTableAction } from "@/components/admin/customers/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -81,6 +82,7 @@ export default async function CustomersPage(props: Params) {
             <DataTableSkeleton
               columnCount={CustomersTableColumnLength}
               rowCount={10}
+              MobileRow={CustomerMobileCardSkeleton}
             />
           }
         >

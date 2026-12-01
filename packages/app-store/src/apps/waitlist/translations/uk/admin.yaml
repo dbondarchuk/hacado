@@ -12,6 +12,9 @@ table:
   filters:
     drawerTitle: Фільтр списку очікування
     dateRange: Діапазон дат
+  mobile:
+    dateTime: "{date} <strong>{time}</strong>"
+    serviceWithDuration: "{service} ({duration})"
   actions:
     createAppointment: Створити запис
     sendMessage: Відправити повідомлення

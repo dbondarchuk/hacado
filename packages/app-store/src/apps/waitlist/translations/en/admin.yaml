@@ -12,6 +12,9 @@ table:
   filters:
     drawerTitle: Filter Waitlist
     dateRange: Date range
+  mobile:
+    dateTime: "{date} <strong>{time}</strong>"
+    serviceWithDuration: "{service} ({duration})"
   actions:
     createAppointment: Create appointment
     sendMessage: Send message

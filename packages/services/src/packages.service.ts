@@ -968,12 +968,22 @@ export class PackagesService extends BaseService implements IPackagesService {
             localField: "customerId",
             foreignField: "_id",
             as: "customer",
+            pipeline: [
+              {
+                $match: {
+                  organizationId: this.organizationId,
+                },
+              },
+            ],
           },
         },
         { $match: filter },
         { $sort: sort },
         {
           $set: {
+            customer: {
+              $first: "$customer",
+            },
             usedCredits: {
               $max: [0, { $subtract: ["$totalCredits", "$remainingCredits"] }],
             },

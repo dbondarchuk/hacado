@@ -12,6 +12,14 @@ import { TableToolbarActionLabel } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import { useTimeZone } from "@hacado/ui/context";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@hacado/ui/dropdown-menu";
 import { useIsMobile } from "@hacado/ui/hooks";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
@@ -20,11 +28,19 @@ import {
   TooltipResponsiveContent,
   TooltipResponsiveTrigger,
 } from "@hacado/ui/tooltip-responsive";
-import { Mail, MailQuestion, MessageSquare, Send } from "lucide-react";
+import {
+  Braces,
+  Mail,
+  MailQuestion,
+  MessageSquare,
+  MoreHorizontal,
+  Send,
+} from "lucide-react";
 import { DateTime } from "luxon";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useInView } from "react-intersection-observer";
+import { TabEmptyState } from "../page/tab-empty-state";
 import { CommunicationLogPayloadDialog } from "./communication-log-payload-dialog";
 import { SendCommunicationDialog } from "./send-message-dialog";
 
@@ -56,6 +72,18 @@ const statusesWithReason = new Set<CommunicationLogStatus>([
   "optedOut",
 ]);
 
+function ChannelIcon({ channel }: { channel: CommunicationChannel }) {
+  if (channel === "email") {
+    return <Mail className="size-4 shrink-0 text-muted-foreground" />;
+  }
+
+  if (channel === "text-message") {
+    return <MessageSquare className="size-4 shrink-0 text-muted-foreground" />;
+  }
+
+  return <MailQuestion className="size-4 shrink-0 text-muted-foreground" />;
+}
+
 const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
   entry,
 }) => {
@@ -63,11 +91,22 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
   const t = useI18n();
   const locale = useLocale();
   const timeZone = useTimeZone();
-  const dateTime = DateTime.fromJSDate(entry.dateTime).setZone(timeZone);
-  const isMobile = useIsMobile();
+  let dateTime = DateTime.fromJSDate(entry.dateTime).setZone(timeZone);
+
+  if (!dateTime.isValid) {
+    dateTime = DateTime.invalid("invalid");
+  }
+
+  const dateLabel = dateTime.isValid
+    ? dateTime.toLocaleString(DateTime.DATE_MED, { locale })
+    : "-";
+
+  const timeLabel = dateTime.isValid
+    ? dateTime.toLocaleString(DateTime.TIME_SIMPLE, { locale })
+    : "";
 
   const subject =
-    entry.subject ??
+    entry.subject?.trim() ||
     t(
       typeof entry.handledBy === "string"
         ? entry.handledBy
@@ -80,7 +119,9 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
   const reason = !entry.reason
     ? null
     : typeof entry.reason === "string"
-      ? entry.reason
+      ? t.has(entry.reason as never)
+        ? t(entry.reason as never)
+        : entry.reason
       : t(entry.reason.key, entry.reason.args);
 
   const handler = t(
@@ -90,141 +131,162 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
       : undefined,
   );
 
+  const channelLabel = tAdmin(`common.labels.channel.${entry.channel}`);
+  const participantTypeLabel = tAdmin(
+    `common.labels.participantType.${entry.participantType}`,
+  );
+
+  const destination = entry.participant?.trim() || "—";
+  const done = entry.retriesDone ?? 0;
+  const left = entry.retriesLeft ?? 0;
+  const statusText =
+    entry.status === "failed"
+      ? left > 0
+        ? tAdmin("communications.status.failedWithRetries", {
+            done,
+            max: done + left,
+          })
+        : tAdmin("communications.status.failedFinal")
+      : tAdmin(statusLabel[entry.status]);
+
+  const dateTimeLabel =
+    dateTime.isValid && timeLabel
+      ? tAdmin.rich("communications.mobile.dateTime", {
+          date: dateLabel,
+          time: timeLabel,
+          strong: (chunks: React.ReactNode) => (
+            <span className="font-semibold text-foreground">{chunks}</span>
+          ),
+        })
+      : dateLabel;
+
+  const preview = entry.preview ?? "";
+  const isMobile = useIsMobile();
+  const [dataOpen, setDataOpen] = React.useState(false);
+  const viewDataLabel = tAdmin("communications.viewData");
+  const viewMoreButton = (
+    <CommunicationLogPayloadDialog
+      logId={entry._id}
+      channel={entry.channel}
+      mode="body"
+      title={tAdmin("communications.logContent")}
+      trigger={
+        <Button
+          variant="link-dashed"
+          size="sm"
+          className="h-auto px-0 py-0 text-sm text-muted-foreground hover:text-foreground"
+        >
+          {tAdmin("communications.viewMore")}
+        </Button>
+      }
+    />
+  );
+
   return (
-    <div className="w-full rounded-lg border bg-card">
-      <div className="flex items-center justify-between gap-2 border-b p-4">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex-shrink-0">
-            {entry.channel === "email" ? (
-              <Mail className="size-5 text-muted-foreground" />
-            ) : entry.channel === "text-message" ? (
-              <MessageSquare className="size-5 text-muted-foreground" />
-            ) : (
-              <MailQuestion className="size-5 text-muted-foreground" />
-            )}
+    <div className="overflow-hidden rounded-xl border bg-background">
+      {entry.hasPayloadData ? (
+        <CommunicationLogPayloadDialog
+          logId={entry._id}
+          channel={entry.channel}
+          mode="data"
+          title={tAdmin("communications.logData")}
+          open={dataOpen}
+          onOpenChange={setDataOpen}
+        />
+      ) : null}
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 break-words text-sm text-muted-foreground">
+            {dateTimeLabel}
           </div>
-          <TooltipResponsive>
-            <TooltipResponsiveTrigger>
-              <span className="font-medium text-base truncate">{subject}</span>
-            </TooltipResponsiveTrigger>
-            <TooltipResponsiveContent side={isMobile ? "bottom" : "left"}>
-              {subject}
-            </TooltipResponsiveContent>
-          </TooltipResponsive>
-        </div>
-        <TooltipResponsive>
-          <TooltipResponsiveTrigger>
-            <span className="text-sm text-muted-foreground underline decoration-dashed cursor-help shrink-0">
-              {dateTime.setLocale(locale).toRelative()}
-            </span>
-          </TooltipResponsiveTrigger>
-          <TooltipResponsiveContent side={isMobile ? "bottom" : "left"}>
-            {dateTime.toLocaleString(DateTime.DATETIME_MED, { locale })}
-          </TooltipResponsiveContent>
-        </TooltipResponsive>
-      </div>
-      <div className="p-4 pt-3">
-        <div className="inline-flex gap-1 text-base flex-wrap w-full">
-          <span className="break-all text-sm">
-            {entry.preview.length > 200
-              ? entry.preview.substring(0, 200) + "..."
-              : entry.preview}
-          </span>
-          <CommunicationLogPayloadDialog
-            logId={entry._id}
-            channel={entry.channel}
-            mode="body"
-            title={tAdmin("communications.logContent")}
-            trigger={
-              <Button
-                variant="link-dashed"
-                size="sm"
-                className="h-auto px-0 py-0 text-sm text-muted-foreground hover:text-foreground"
-              >
-                {tAdmin("communications.viewMore")}
-              </Button>
-            }
-          />
-        </div>
-        <div className="flex items-center gap-2 mt-3 flex-wrap">
           <Badge
             variant={entry.status === "failed" ? "destructive" : "outline"}
-            className="text-sm"
+            size="sm"
           >
-            {tAdmin(statusLabel[entry.status])}
+            {statusText}
           </Badge>
-          <Badge variant="outline" className="text-sm">
-            {tAdmin(`common.labels.channel.${entry.channel}`)}
-          </Badge>
-          <Badge variant="secondary" className="text-sm">
-            {tAdmin(`common.labels.direction.${entry.direction}`)}
-          </Badge>
-          <Badge variant="outline" className="text-sm overflow-hidden">
-            <TooltipResponsive>
-              <TooltipResponsiveTrigger>
-                <span className="truncate">
-                  {tAdmin("communications.handler", {
-                    handler: handler,
-                  })}
-                </span>
-              </TooltipResponsiveTrigger>
-              <TooltipResponsiveContent side={isMobile ? "bottom" : "left"}>
-                {handler}
-              </TooltipResponsiveContent>
-            </TooltipResponsive>
-          </Badge>
-          {entry.participant && (
-            <Badge variant="outline" className="text-sm overflow-hidden">
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <ChannelIcon channel={entry.channel} />
+            <div className="truncate text-base font-semibold">{subject}</div>
+          </div>
+          <div className="mt-1 inline-flex flex-wrap items-baseline gap-x-1 text-sm text-muted-foreground">
+            {preview ? (
+              <span className="break-words">
+                {preview.length > 160
+                  ? `${preview.substring(0, 160)}...`
+                  : preview}
+              </span>
+            ) : null}
+            {viewMoreButton}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-t pt-3">
+          <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0">{participantTypeLabel}</span>
+                <span className="shrink-0 text-muted-foreground/50">·</span>
+                <span className="shrink-0">{channelLabel}</span>
+              </div>
               <TooltipResponsive>
-                <TooltipResponsiveTrigger>
-                  <span className="truncate">
-                    {tAdmin("communications.participant", {
-                      participant: entry.participant,
-                    })}
+                <TooltipResponsiveTrigger className="min-w-0 self-start">
+                  <span className="block max-w-full truncate underline decoration-dashed underline-offset-2 cursor-help">
+                    {destination}
                   </span>
                 </TooltipResponsiveTrigger>
-                <TooltipResponsiveContent side={isMobile ? "bottom" : "left"}>
-                  {entry.participant}
+                <TooltipResponsiveContent side={isMobile ? "bottom" : "top"}>
+                  {destination}
                 </TooltipResponsiveContent>
               </TooltipResponsive>
-            </Badge>
-          )}
-          {statusesWithReason.has(entry.status) && reason && (
-            <Badge variant="outline" className="text-sm overflow-hidden">
-              <span className="truncate">{reason}</span>
-            </Badge>
-          )}
-          {entry.status === "failed" && (
-            <>
-              <Badge variant="secondary" className="text-sm">
-                {entry.retryable
-                  ? tAdmin("communications.retryable")
-                  : tAdmin("communications.notRetryable")}
-              </Badge>
-              <Badge variant="outline" className="text-sm">
-                {tAdmin("communications.retries", {
-                  done: entry.retriesDone ?? 0,
-                  left: entry.retriesLeft ?? 0,
-                })}
-              </Badge>
-            </>
-          )}
-          {entry.hasPayloadData && (
-            <div className="flex flex-col gap-1">
-              <CommunicationLogPayloadDialog
-                logId={entry._id}
-                channel={entry.channel}
-                mode="data"
-                title={tAdmin("communications.logData")}
-                triggerAsChild={false}
-                trigger={
-                  <Badge variant="default" className="cursor-pointer">
-                    {tAdmin("communications.data")}
-                  </Badge>
-                }
-              />
+              <TooltipResponsive>
+                <TooltipResponsiveTrigger className="min-w-0 self-start">
+                  <span className="block max-w-full truncate underline decoration-dashed underline-offset-2 cursor-help">
+                    {handler}
+                  </span>
+                </TooltipResponsiveTrigger>
+                <TooltipResponsiveContent side={isMobile ? "bottom" : "top"}>
+                  {handler}
+                </TooltipResponsiveContent>
+              </TooltipResponsive>
             </div>
-          )}
+            {statusesWithReason.has(entry.status) && reason ? (
+              <div
+                className={
+                  entry.status === "failed"
+                    ? "mt-0.5 line-clamp-2 text-destructive"
+                    : "mt-0.5 line-clamp-2"
+                }
+              >
+                {reason}
+              </div>
+            ) : null}
+          </div>
+          {entry.hasPayloadData ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">
+                    {tAdmin("communicationLogs.table.actions.openMenu")}
+                  </span>
+                  <MoreHorizontal className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>
+                  {tAdmin("communicationLogs.table.actions.actions")}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setDataOpen(true)}>
+                  <Braces className="size-3.5" />
+                  {viewDataLabel}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
         </div>
       </div>
     </div>
@@ -235,22 +297,25 @@ const CommunicationEntrySkeleton: React.FC<{ length?: number }> = ({
   length = 3,
 }) => {
   return Array.from({ length }).map((_, index) => (
-    <div key={index} className="w-full rounded-lg border bg-card">
-      <div className="flex items-center justify-between border-b p-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Skeleton className="size-5 rounded-full" />
-          <Skeleton className="w-32 h-5" />
+    <div
+      key={index}
+      className="overflow-hidden rounded-xl border bg-background"
+    >
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-5 w-14 rounded-full" />
         </div>
-        <Skeleton className="w-16 h-4" />
-      </div>
-      <div className="p-4 pt-3">
-        <Skeleton className="w-full h-10" />
-        <div className="flex items-center space-x-2 mt-3 flex-wrap">
-          <Skeleton className="w-14 h-6" />
-          <Skeleton className="w-14 h-6" />
-          <Skeleton className="w-14 h-6" />
-          <Skeleton className="w-14 h-6" />
-          <Skeleton className="w-14 h-6" />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-4 rounded" />
+            <Skeleton className="h-5 w-40" />
+          </div>
+          <Skeleton className="mt-2 h-8 w-full" />
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t pt-3">
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="size-8 rounded-md" />
         </div>
       </div>
     </div>
@@ -399,6 +464,22 @@ export const RecentCommunications: React.FC<RecentCommunicationsProps> = ({
       setPage((prev) => prev + 1);
     }
   }, [inView, loading, hasMore]);
+
+  if (!loading && !hasMore && logs.length === 0) {
+    const emptyTitle = customerId
+      ? t("customers.noCommunications")
+      : appointmentId
+        ? t("appointments.view.noCommunications")
+        : t("communications.empty");
+
+    const emptyDescription = customerId
+      ? t("customers.noCommunicationsDescription")
+      : appointmentId
+        ? t("appointments.view.noCommunicationsDescription")
+        : t("communications.emptyDescription");
+
+    return <TabEmptyState title={emptyTitle} description={emptyDescription} />;
+  }
 
   return (
     <div className="grid grid-cols-1 gap-2 py-2">

@@ -7,6 +7,7 @@ import { DataTable } from "@hacado/ui-admin/data-table";
 import { gateMemberIds } from "@hacado/utils/gate-member-ids";
 import { canFilterCommunicationByMember } from "@hacado/utils/permissions";
 import { columns } from "./columns";
+import { CommunicationLogMobileCard } from "./communication-log-mobile-card";
 
 export const CommunicationLogsTable: React.FC<{
   customerId?: string;
@@ -59,6 +60,7 @@ export const CommunicationLogsTable: React.FC<{
       data={res.items}
       totalItems={res.total}
       sortSchemaDefault={communicationLogsSearchParams.sort.defaultValue}
+      MobileCard={CommunicationLogMobileCard}
     />
   );
 };

@@ -40,16 +40,22 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { parseAsInteger, useQueryState } from "nuqs";
 import {
   type ComponentType,
+  type ReactNode,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { EmptyState, type EmptyStateProps } from "../empty-state";
 import { useSelectedRowsStore } from "./use-data-table-context";
 
 function isCenteredTableColumn(columnId: string) {
   return columnId === "select" || columnId === "actions";
 }
+
+export type DataTableEmptyState = Omit<EmptyStateProps, "title"> & {
+  title?: ReactNode;
+};
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -61,6 +67,19 @@ interface DataTableProps<TData, TValue> {
   className?: string;
   /** Client card component for mobile rows. Prefer this over a render callback so RSC parents can pass it without a wrapper. */
   MobileCard?: ComponentType<{ data: TData; row: Row<TData> }>;
+  /** Override empty-state copy, icon, or action. Pass a ReactNode to replace the whole empty state. */
+  emptyState?: ReactNode | DataTableEmptyState;
+}
+
+function isEmptyStateProps(
+  value: ReactNode | DataTableEmptyState,
+): value is DataTableEmptyState {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    !("$$typeof" in value)
+  );
 }
 
 export function DataTable<TData, TValue>({
@@ -72,6 +91,7 @@ export function DataTable<TData, TValue>({
   additionalCellProps,
   className,
   MobileCard,
+  emptyState,
 }: DataTableProps<TData, TValue>) {
   const t = useI18n("ui");
   const [currentPage, setCurrentPage] = useQueryState(
@@ -181,110 +201,128 @@ export function DataTable<TData, TValue>({
   const hasRows = !!rows?.length;
   const hasMobileCards = !!MobileCard;
 
+  const resolvedEmptyState = (() => {
+    if (emptyState == null) {
+      return (
+        <EmptyState
+          title={t("dataTable.empty.title")}
+          description={t("dataTable.empty.description")}
+        />
+      );
+    }
+
+    if (isEmptyStateProps(emptyState)) {
+      return (
+        <EmptyState
+          title={emptyState.title ?? t("dataTable.empty.title")}
+          description={
+            emptyState.description ?? t("dataTable.empty.description")
+          }
+          icon={emptyState.icon}
+          action={emptyState.action}
+          className={emptyState.className}
+        />
+      );
+    }
+
+    return emptyState;
+  })();
+
   return (
     <div className="flex min-h-0 flex-1 flex-col space-y-4">
-      {hasMobileCards ? (
-        <div className="relative min-h-0 flex-1 md:hidden">
+      {!hasRows ? (
+        <div className="flex min-h-0 flex-1 flex-col justify-start overflow-y-auto">
+          {resolvedEmptyState}
+        </div>
+      ) : (
+        <>
+          {hasMobileCards ? (
+            <div className="relative min-h-0 flex-1 md:hidden">
+              <div
+                className={cn(
+                  "absolute inset-0 flex flex-col gap-3 overflow-y-auto",
+                  className,
+                )}
+              >
+                {rows.map((row) => (
+                  <div key={row.id}>
+                    <MobileCard data={row.original} row={row} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           <div
             className={cn(
-              "absolute inset-0 flex flex-col gap-3 overflow-y-auto",
-              className,
+              "relative min-h-0 flex-1",
+              hasMobileCards && "hidden md:flex",
             )}
+            ref={tableContainerRef}
           >
-            {hasRows ? (
-              rows.map((row) => (
-                <div key={row.id}>
-                  <MobileCard data={row.original} row={row} />
-                </div>
-              ))
-            ) : (
-              <div className="flex flex-1 items-center justify-center rounded-md border py-12 text-sm text-muted-foreground">
-                {t("common.noResults")}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
-
-      <div
-        className={cn(
-          "relative min-h-0 flex-1",
-          hasMobileCards && "hidden md:flex",
-        )}
-        ref={tableContainerRef}
-      >
-        <div
-          className={cn(
-            "absolute bottom-0 left-0 right-0 top-0 flex overflow-scroll rounded-md border md:overflow-auto",
-            className,
-          )}
-        >
-          <ScrollArea className="flex-1">
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <TableHead
-                        key={header.id}
-                        className={cn(
-                          "relative group/thead",
-                          isCenteredTableColumn(header.column.id) &&
-                            "text-center",
-                        )}
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
+            <div
+              className={cn(
+                "absolute bottom-0 left-0 right-0 top-0 flex overflow-scroll rounded-md border md:overflow-auto",
+                className,
+              )}
+            >
+              <ScrollArea className="flex-1">
+                <Table>
+                  <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                      <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => (
+                          <TableHead
+                            key={header.id}
+                            className={cn(
+                              "relative group/thead",
+                              isCenteredTableColumn(header.column.id) &&
+                                "text-center",
                             )}
-                      </TableHead>
+                          >
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
+                                )}
+                          </TableHead>
+                        ))}
+                      </TableRow>
                     ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {hasRows ? (
-                  rows.map((row) => (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() && "selected"}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={cn(
-                            isCenteredTableColumn(cell.column.id) &&
-                              "text-center [&>*]:mx-auto",
-                            cell.column.getIsResizing() &&
-                              "border-r border-dashed",
-                          )}
-                        >
-                          {flexRender(cell.column.columnDef.cell, {
-                            ...cell.getContext(),
-                            ...(additionalCellProps ?? {}),
-                          })}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
-                      {t("common.noResults")}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-            <ScrollBar orientation="horizontal" />
-          </ScrollArea>
-        </div>
-      </div>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        data-state={row.getIsSelected() && "selected"}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell
+                            key={cell.id}
+                            className={cn(
+                              isCenteredTableColumn(cell.column.id) &&
+                                "text-center [&>*]:mx-auto",
+                              cell.column.getIsResizing() &&
+                                "border-r border-dashed",
+                            )}
+                          >
+                            {flexRender(cell.column.columnDef.cell, {
+                              ...cell.getContext(),
+                              ...(additionalCellProps ?? {}),
+                            })}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="text-sm text-muted-foreground">

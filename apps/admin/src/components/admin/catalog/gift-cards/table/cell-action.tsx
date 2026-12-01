@@ -1,5 +1,6 @@
 "use client";
 import { giftCardsApi } from "@hacado/api-sdk/admin/gift-cards";
+import { AvailableApps } from "@hacado/app-store";
 import { useI18n } from "@hacado/i18n/client";
 import { GiftCardListModel } from "@hacado/types/booking";
 import { AlertModal } from "@hacado/ui/alert-modal";
@@ -30,6 +31,7 @@ interface CellActionProps {
 
 export const CellAction: React.FC<CellActionProps> = ({ giftCard }) => {
   const t = useI18n("admin");
+  const tAll = useI18n();
   const [loading, setLoading] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const router = useRouter();
@@ -148,7 +150,14 @@ export const CellAction: React.FC<CellActionProps> = ({ giftCard }) => {
                 {giftCard.source?.appId
                   ? t("catalog.giftCards.table.cellAction.deleteFromSource", {
                       code: giftCard.code,
-                      appName: giftCard.source?.appName,
+                      appName: tAll.has(
+                        AvailableApps[giftCard.source?.appName]?.displayName,
+                      )
+                        ? tAll(
+                            AvailableApps[giftCard.source?.appName]
+                              ?.displayName,
+                          )
+                        : giftCard.source?.appName,
                     })
                   : t("catalog.giftCards.table.cellAction.delete")}
               </DropdownMenuItem>

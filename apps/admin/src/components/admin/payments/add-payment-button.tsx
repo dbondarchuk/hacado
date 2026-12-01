@@ -11,9 +11,12 @@ import { useRouter } from "next/navigation";
 export function AddPaymentButton({
   customerId,
   labelKey = "paymentsList.addPayment",
+  standalone = false,
 }: {
   customerId?: string;
   labelKey?: "paymentsList.addPayment" | "customers.addPayment";
+  /** Use outside the table toolbar (e.g. empty state). */
+  standalone?: boolean;
 }) {
   const t = useI18n("admin");
   const router = useRouter();
@@ -22,14 +25,24 @@ export function AddPaymentButton({
     router.refresh();
   };
 
+  const label = t(labelKey);
+
   return (
     <AddUpdatePaymentDialog
       {...(customerId ? { customerId } : {})}
       onSuccess={onSuccess}
     >
-      <Button variant="default" size="sm" aria-label={t(labelKey)}>
+      <Button
+        variant="default"
+        size={standalone ? "md" : "sm"}
+        aria-label={label}
+      >
         <Plus className="h-4 w-4" />
-        <TableToolbarActionLabel>{t(labelKey)}</TableToolbarActionLabel>
+        {standalone ? (
+          label
+        ) : (
+          <TableToolbarActionLabel>{label}</TableToolbarActionLabel>
+        )}
       </Button>
     </AddUpdatePaymentDialog>
   );

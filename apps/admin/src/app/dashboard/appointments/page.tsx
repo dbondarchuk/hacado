@@ -1,4 +1,5 @@
 import { getServicesContainer } from "@/app/utils";
+import { ScheduleAppointmentButton } from "@/components/admin/appointments/schedule-appointment-button";
 import { AppointmentMobileCardSkeleton } from "@/components/admin/appointments/table/appointment-mobile-card";
 import { AppointmentsTable } from "@/components/admin/appointments/table/table";
 import { AppointmentsTableAction } from "@/components/admin/appointments/table/table-action";
@@ -9,13 +10,8 @@ import {
 } from "@hacado/api-sdk/admin/search-params/appointments";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
-import { CalendarClock } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -69,20 +65,7 @@ export default async function AppointmentsPage(props: Params) {
         <AppointmentsTableAction
           showCustomerFilter
           soldPackageFilterName={soldPackageFilterName}
-          actions={
-            <Link
-              button
-              href="/dashboard/appointments/new"
-              size="sm"
-              variant="default"
-              aria-label={t("appointments.scheduleAppointment")}
-            >
-              <CalendarClock />
-              <TableToolbarActionLabel>
-                {t("appointments.scheduleAppointment")}
-              </TableToolbarActionLabel>
-            </Link>
-          }
+          actions={<ScheduleAppointmentButton />}
         />
         <Suspense
           key={key}
@@ -94,7 +77,7 @@ export default async function AppointmentsPage(props: Params) {
             />
           }
         >
-          <AppointmentsTable />
+          <AppointmentsTable showScheduleAppointment />
         </Suspense>
       </div>
     </PageContainer>

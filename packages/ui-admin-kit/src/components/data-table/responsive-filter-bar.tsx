@@ -131,7 +131,8 @@ export const ResponsiveFilterBar: React.FC<{
     return () => observer.disconnect();
   });
 
-  if (filters.length === 0) return null;
+  const hasSortOptions = !!sortOptions?.length;
+  if (filters.length === 0 && !hasSortOptions) return null;
 
   const title = drawerTitle ?? t("common.labels.filters");
 
@@ -179,17 +180,19 @@ export const ResponsiveFilterBar: React.FC<{
               ) : null}
             </DrawerHeader>
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2">
-              {sortOptions && sortOptions.length > 0 ? (
+              {hasSortOptions ? (
                 <DataTableDrawerSortControls
                   options={sortOptions}
                   sortSchemaDefault={sortSchemaDefault}
                 />
               ) : null}
-              <DataTableFilterPresentationProvider value="inline">
-                {filters.map((filter, index) => (
-                  <div key={index}>{filter}</div>
-                ))}
-              </DataTableFilterPresentationProvider>
+              {filters.length > 0 ? (
+                <DataTableFilterPresentationProvider value="inline">
+                  {filters.map((filter, index) => (
+                    <div key={index}>{filter}</div>
+                  ))}
+                </DataTableFilterPresentationProvider>
+              ) : null}
             </div>
             <DrawerFooter>
               <DrawerClose asChild>
@@ -203,6 +206,8 @@ export const ResponsiveFilterBar: React.FC<{
       </div>
     );
   }
+
+  if (filters.length === 0) return null;
 
   const hidden = filters.slice(visibleCount);
 

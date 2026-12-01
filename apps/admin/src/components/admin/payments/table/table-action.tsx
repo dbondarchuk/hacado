@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentsSearchParams } from "@hacado/api-sdk/admin/search-params/payments";
 import { useI18n } from "@hacado/i18n/client";
 import {
   paymentMethods,
@@ -16,8 +17,9 @@ import {
   DataTableSearch,
   DataTableToolbar,
 } from "@hacado/ui-admin/data-table";
-import React from "react";
+import React, { useMemo } from "react";
 import { AddPaymentButton } from "../add-payment-button";
+import { paymentSortOptions } from "./columns";
 import { ExportPaymentsButton } from "./export-payments-button";
 import { usePaymentsTableFilters } from "./use-table-filters";
 
@@ -57,6 +59,25 @@ export const PaymentsTableAction: React.FC<{
   } = usePaymentsTableFilters();
 
   const t = useI18n("admin");
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (typeFilter?.length) count += 1;
+    if (methodFilter?.length) count += 1;
+    if (statusFilter?.length) count += 1;
+    if (customerFilter?.length) count += 1;
+    if (appointmentFilter?.length) count += 1;
+    if (start || end) count += 1;
+    return count;
+  }, [
+    typeFilter,
+    methodFilter,
+    statusFilter,
+    customerFilter,
+    appointmentFilter,
+    start,
+    end,
+  ]);
 
   const additionalFilters = (
     <>
@@ -128,7 +149,15 @@ export const PaymentsTableAction: React.FC<{
         setPage={setPage}
         placeholder={t("paymentsList.table.filters.searchPlaceholder")}
       />
-      <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+      <ResponsiveFilterBar
+        drawerTitle={t("paymentsList.table.filters.drawerTitle")}
+        onReset={resetFilters}
+        activeCount={activeFilterCount}
+        sortOptions={paymentSortOptions}
+        sortSchemaDefault={paymentsSearchParams.sort.defaultValue}
+      >
+        {additionalFilters}
+      </ResponsiveFilterBar>
       <DataTableResetFilter
         isFilterActive={isAnyFilterActive}
         onReset={resetFilters}

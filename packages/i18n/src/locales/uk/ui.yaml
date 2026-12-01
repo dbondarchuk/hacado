@@ -176,6 +176,9 @@ dataTable:
   rowsPerPage: Рядків на сторінку
   showingEntries: Показано {start} до {end} з {total} записів
   noEntriesFound: Записів не знайдено
+  empty:
+    title: Нічого не знайдено
+    description: Спробуйте змінити фільтри або пошук, щоб знайти потрібне.
   page: "Сторінка {page}"
   pageOf: Сторінка {page} з {totalPages}
   noPages: Немає сторінок

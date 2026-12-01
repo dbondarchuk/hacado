@@ -1,3 +1,4 @@
+import { CatalogAddButton } from "@/components/admin/catalog/catalog-add-button";
 import { DiscountsTable } from "@/components/admin/catalog/discounts/table/table";
 import { DiscountsTableAction } from "@/components/admin/catalog/discounts/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -7,13 +8,8 @@ import {
 } from "@hacado/api-sdk/admin/search-params/discounts";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
-import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -50,25 +46,17 @@ export default async function DiscountsPage(props: Params) {
         <Breadcrumbs items={breadcrumbItems} />
         <DiscountsTableAction
           actions={
-            <Link
-              button
+            <CatalogAddButton
               href="/dashboard/catalog/discounts/new"
-              size="sm"
-              variant="default"
-              aria-label={t("catalog.discounts.addNew")}
-            >
-              <Plus />
-              <TableToolbarActionLabel>
-                {t("catalog.discounts.addNew")}
-              </TableToolbarActionLabel>
-            </Link>
+              label={t("catalog.discounts.addNew")}
+            />
           }
         />
         <Suspense
           key={key}
           fallback={<DataTableSkeleton columnCount={11} rowCount={10} />}
         >
-          <DiscountsTable />
+          <DiscountsTable showAdd />
         </Suspense>
       </div>
     </PageContainer>

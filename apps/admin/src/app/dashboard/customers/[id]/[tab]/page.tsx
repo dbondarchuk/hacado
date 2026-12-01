@@ -1,4 +1,5 @@
 import { getServicesContainer, getSession } from "@/app/utils";
+import { ScheduleAppointmentButton } from "@/components/admin/appointments/schedule-appointment-button";
 import { AppointmentsTable } from "@/components/admin/appointments/table/table";
 import { AppointmentsTableAction } from "@/components/admin/appointments/table/table-action";
 import { CommunicationLogsTableAction } from "@/components/admin/communication-logs/table/table-action";
@@ -34,13 +35,9 @@ import {
   RecentCommunications,
   SendCommunicationButton,
 } from "@hacado/ui-admin-kit/communications";
-import {
-  DataTableSkeleton,
-  TableToolbarActionLabel,
-} from "@hacado/ui-admin/data-table";
+import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { PageHeader } from "@hacado/ui-admin/page-header";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { Link } from "@hacado/ui/link";
 import {
   ResponsiveTabsList,
   TabsContent,
@@ -48,7 +45,6 @@ import {
   TabsViaUrl,
 } from "@hacado/ui/tabs";
 import { hasPermission } from "@hacado/utils/permissions";
-import { CalendarClock } from "lucide-react";
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -251,9 +247,9 @@ export default async function CustomerPage(props: Props) {
           className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 tabs-url"
         >
           <PageHeader
-            innerClassName="max-md:flex-col max-md:gap-0"
-            titleClassName="max-md:w-full max-md:max-w-full"
-            actionsClassName="max-md:w-full max-md:max-w-full"
+            innerClassName="max-sm:flex-col max-sm:gap-0"
+            titleClassName="max-sm:w-full max-sm:max-w-full"
+            actionsClassName="max-sm:w-full max-sm:max-w-full"
             text={
               <div className="my-2 w-full min-w-0">
                 <CustomerIdentityHeader customer={customer} />
@@ -303,18 +299,7 @@ export default async function CustomerPage(props: Props) {
                 className="min-w-0 shrink-0"
                 actions={
                   !customer.isDeleted ? (
-                    <Link
-                      button
-                      href={`/dashboard/appointments/new?customer=${params.id}`}
-                      size="sm"
-                      variant="default"
-                      aria-label={t("customers.scheduleAppointment")}
-                    >
-                      <CalendarClock className="h-4 w-4" />
-                      <TableToolbarActionLabel>
-                        {t("customers.scheduleAppointment")}
-                      </TableToolbarActionLabel>
-                    </Link>
+                    <ScheduleAppointmentButton customerId={params.id} />
                   ) : null
                 }
               />
@@ -322,7 +307,10 @@ export default async function CustomerPage(props: Props) {
                 key={key}
                 fallback={<DataTableSkeleton columnCount={9} rowCount={10} />}
               >
-                <AppointmentsTable customerId={params.id} />
+                <AppointmentsTable
+                  customerId={params.id}
+                  showScheduleAppointment={!customer.isDeleted}
+                />
               </Suspense>
             </TabsContent>
           )}
@@ -345,7 +333,10 @@ export default async function CustomerPage(props: Props) {
                 key={key}
                 fallback={<DataTableSkeleton columnCount={10} rowCount={10} />}
               >
-                <PaymentsTable customerId={params.id} />
+                <PaymentsTable
+                  customerId={params.id}
+                  showAddPayment={!customer.isDeleted}
+                />
               </Suspense>
             </TabsContent>
           )}

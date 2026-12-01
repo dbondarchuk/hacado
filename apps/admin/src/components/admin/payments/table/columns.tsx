@@ -10,9 +10,9 @@ import {
   PaymentDetailsDialog,
 } from "@hacado/ui-admin-kit/payments";
 import {
+  getColumnSortOptions,
+  sortableColumnFields,
   TableDateTime,
-  tableSortHeader,
-  tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
@@ -29,7 +29,7 @@ function PaymentDateCell({ payment }: { payment: PaymentSummary }) {
       <Button
         variant="link-dashed"
         size="sm"
-        className="p-0 h-auto font-medium"
+        className="h-auto p-0 font-medium"
       >
         <TableDateTime value={rawDate} />
       </Button>
@@ -40,14 +40,12 @@ function PaymentDateCell({ payment }: { payment: PaymentSummary }) {
 export const columns: ColumnDef<PaymentSummary>[] = [
   {
     id: "paidAt",
-    header: tableSortHeader("paymentsList.columns.date", "date", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.date", "date", "admin"),
     cell: ({ row }) => <PaymentDateCell payment={row.original} />,
   },
   {
     id: "amount",
-    header: tableSortHeader("paymentsList.columns.amount", "number", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.amount", "number", "admin"),
     cell: ({ row }) => {
       const currencyFormat = useCurrencyFormat();
       return (
@@ -59,8 +57,7 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "description",
-    header: tableSortHeader("paymentsList.columns.type", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.type", "string", "admin"),
     cell: ({ row }) => {
       const t = useI18n();
       const { description } = row.original;
@@ -70,8 +67,7 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "method",
-    header: tableSortHeader("paymentsList.columns.method", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.method", "string", "admin"),
     cell: ({ row }) => {
       const t = useI18n();
       const payment = row.original;
@@ -100,8 +96,7 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "customerName",
-    header: tableSortHeader("paymentsList.columns.customer", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.customer", "string", "admin"),
     cell: ({ row }) => {
       const { customerName, customerId } = row.original;
       if (!customerName || !customerId) {
@@ -121,12 +116,11 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "serviceName",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "paymentsList.columns.appointment",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
     cell: ({ row }) => {
       const { serviceName, appointmentId } = row.original;
       if (!serviceName || !appointmentId) {
@@ -146,8 +140,7 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "status",
-    header: tableSortHeader("paymentsList.columns.status", "string", "admin"),
-    sortingFn: tableSortNoopFunction,
+    ...sortableColumnFields("paymentsList.columns.status", "string", "admin"),
     cell: ({ row }) => {
       const t = useI18n("admin");
       const { status } = row.original;
@@ -164,3 +157,5 @@ export const columns: ColumnDef<PaymentSummary>[] = [
     enableSorting: false,
   },
 ];
+
+export const paymentSortOptions = getColumnSortOptions(columns);

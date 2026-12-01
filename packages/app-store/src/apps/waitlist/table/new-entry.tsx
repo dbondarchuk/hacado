@@ -57,9 +57,12 @@ import {
 export const NewEntryDialog = ({
   appId,
   customerIdLock,
+  standalone = false,
 }: {
   appId: string;
   customerIdLock?: string;
+  /** Use outside the table toolbar (e.g. empty state). */
+  standalone?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -202,9 +205,17 @@ export const NewEntryDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="primary" size="sm" aria-label={t("newEntry.trigger")}>
+        <Button
+          variant="primary"
+          size={standalone ? "md" : "sm"}
+          aria-label={t("newEntry.trigger")}
+        >
           <Plus className="size-3.5" />
-          <span className="max-sm:sr-only">{t("newEntry.trigger")}</span>
+          {standalone ? (
+            t("newEntry.trigger")
+          ) : (
+            <span className="max-sm:sr-only">{t("newEntry.trigger")}</span>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[80%] flex flex-col max-h-[100%]">

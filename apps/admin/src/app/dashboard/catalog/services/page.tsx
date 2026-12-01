@@ -71,7 +71,7 @@ export default async function ServicesPage(props: Params) {
           key={key}
           fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}
         >
-          <ServicesTable />
+          <ServicesTable showAdd={canCreate} canAddMore={canAddMore} />
         </Suspense>
       </div>
     </PageContainer>

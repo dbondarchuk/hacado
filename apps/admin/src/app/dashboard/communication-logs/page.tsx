@@ -1,3 +1,4 @@
+import { CommunicationLogMobileCardSkeleton } from "@/components/admin/communication-logs/table/communication-log-mobile-card";
 import { CommunicationLogsTable } from "@/components/admin/communication-logs/table/table";
 import { CommunicationLogsTableAction } from "@/components/admin/communication-logs/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -40,7 +41,7 @@ export default async function CommunicationLogsPage(props: Params) {
 
   return (
     <PageContainer scrollable={false}>
-      <div className="flex flex-1 flex-col gap-4 w-full">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
         <CommunicationLogsTableAction
           allowClearAll
@@ -49,7 +50,13 @@ export default async function CommunicationLogsPage(props: Params) {
         />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={15} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={15}
+              rowCount={10}
+              MobileRow={CommunicationLogMobileCardSkeleton}
+            />
+          }
         >
           <CommunicationLogsTable />
         </Suspense>

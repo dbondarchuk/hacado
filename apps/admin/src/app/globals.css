@@ -164,7 +164,8 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    /* `none` avoids a lasting containing block that traps position:fixed children */
+    transform: none;
   }
 }
 

@@ -56,12 +56,26 @@ function serializeTemplateId(template: SelectedTemplate): string {
   return `${template.categoryId}:${template.professionId}:${template.serviceId}`;
 }
 
-export function AddServiceSplitButton({ canAddMore }: { canAddMore: boolean }) {
+export function AddServiceSplitButton({
+  canAddMore,
+  standalone = false,
+}: {
+  canAddMore: boolean;
+  /** Use outside the table toolbar (e.g. empty state). */
+  standalone?: boolean;
+}) {
   const router = useRouter();
   const t = useI18n("admin");
   const tInstall = useI18n("install");
   const locale = useLocale() as Language;
   const currency = useCurrency();
+  const size = standalone ? "md" : "sm";
+  const label = t("catalog.services.addNew");
+  const labelNode = standalone ? (
+    label
+  ) : (
+    <TableToolbarActionLabel>{label}</TableToolbarActionLabel>
+  );
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -122,15 +136,13 @@ export function AddServiceSplitButton({ canAddMore }: { canAddMore: boolean }) {
           <Link
             href="/dashboard/catalog/services/new"
             button
-            size="sm"
+            size={size}
             variant="default"
             className="rounded-r-none border-r"
-            aria-label={t("catalog.services.addNew")}
+            aria-label={label}
           >
             <Plus />
-            <TableToolbarActionLabel>
-              {t("catalog.services.addNew")}
-            </TableToolbarActionLabel>
+            {labelNode}
           </Link>
         ) : (
           <TooltipResponsive>
@@ -139,15 +151,13 @@ export function AddServiceSplitButton({ canAddMore }: { canAddMore: boolean }) {
                 <Button
                   type="button"
                   variant="default"
-                  size="sm"
+                  size={size}
                   className="rounded-r-none border-r"
                   disabled
-                  aria-label={t("catalog.services.addNew")}
+                  aria-label={label}
                 >
                   <Lock />
-                  <TableToolbarActionLabel>
-                    {t("catalog.services.addNew")}
-                  </TableToolbarActionLabel>
+                  {labelNode}
                 </Button>
               </span>
             </TooltipResponsiveTrigger>
@@ -161,7 +171,7 @@ export function AddServiceSplitButton({ canAddMore }: { canAddMore: boolean }) {
             <Button
               type="button"
               variant="default"
-              size="sm"
+              size={size}
               className="rounded-l-none px-2"
               disabled={!canAddMore}
               aria-label={t("catalog.services.addFromTemplate")}

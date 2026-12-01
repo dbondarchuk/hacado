@@ -176,6 +176,9 @@ dataTable:
   rowsPerPage: Rows per page
   showingEntries: "Showing {start} to {end} of {total} entries"
   noEntriesFound: No entries found
+  empty:
+    title: No results found
+    description: Try adjusting your filters or search to find what you need.
   page: "Page {page}"
   pageOf: "Page {page} of {totalPages}"
   noPages: No pages
