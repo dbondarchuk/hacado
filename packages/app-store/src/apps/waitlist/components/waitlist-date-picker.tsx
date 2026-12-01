@@ -9,17 +9,17 @@ import {
 } from "@hacado/ui/collapsible";
 import { useTimeZone } from "@hacado/ui/context";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Label } from "@hacado/ui/label";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { eachOfInterval } from "@hacado/utils/time";
 import { ChevronDown, ChevronRight, Plus, X } from "lucide-react";
 import { DateTime as LuxonDateTime } from "luxon";

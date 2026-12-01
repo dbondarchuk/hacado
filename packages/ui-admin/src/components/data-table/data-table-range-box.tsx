@@ -2,7 +2,9 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import { DateRange } from "@hacado/types/general";
+import { Button } from "@hacado/ui/button";
 import { useTimeZone } from "@hacado/ui/context";
+import { CalendarDatePicker } from "@hacado/ui/date-picker";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
 import { DateTime } from "luxon";
 import { Options } from "nuqs";
@@ -79,6 +81,15 @@ const getDateRange = (
   }
 };
 
+const isSameDay = (left?: Date | null, right?: Date, timeZone?: string) => {
+  if (!left || !right) return false;
+
+  const leftDate = DateTime.fromJSDate(left).setZone(timeZone);
+  const rightDate = DateTime.fromJSDate(right).setZone(timeZone);
+
+  return leftDate.hasSame(rightDate, "day");
+};
+
 interface FilterBoxProps {
   title?: string;
   setStartValue: (
@@ -91,6 +102,7 @@ interface FilterBoxProps {
     options?: Options | undefined,
   ) => Promise<URLSearchParams>;
   endValue: Date | null;
+  showRangeOptions?: boolean;
 }
 
 export function DataTableRangeBox({
@@ -99,48 +111,103 @@ export function DataTableRangeBox({
   setStartValue,
   endValue,
   setEndValue,
+  showRangeOptions = true,
 }: FilterBoxProps) {
   const t = useI18n("ui");
   const presentation = useDataTableFilterPresentation();
+  const timeZone = useTimeZone();
   const range: DateRange = {
     start: startValue || undefined,
     end: endValue || undefined,
   };
 
-  const timeZone = useTimeZone();
+  const rangeOptionItems = showRangeOptions
+    ? dateRangeOptions.map((option) => ({
+        label: t(`dateRangePicker.rangeOptions.${option}`),
+        name: option,
+        value: getDateRange(option, timeZone),
+      }))
+    : [];
 
   const onRangeChange = (newRange?: DateRange) => {
     setStartValue(newRange?.start || null);
     setEndValue(newRange?.end || null);
   };
 
-  const picker = (
+  if (presentation === "inline") {
+    const activeCount = (startValue ? 1 : 0) + (endValue ? 1 : 0);
+
+    return (
+      <DataTableInlineFilterSection
+        title={title ?? t("dateRangePicker.placeholder")}
+        count={activeCount}
+      >
+        <div className="flex flex-col gap-3">
+          {rangeOptionItems.length > 0 ? (
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:thin]">
+              {rangeOptionItems.map((option) => {
+                const active =
+                  isSameDay(startValue, option.value?.start, timeZone) &&
+                  isSameDay(endValue, option.value?.end, timeZone);
+
+                return (
+                  <Button
+                    key={option.name}
+                    type="button"
+                    size="sm"
+                    variant={active ? "default" : "outline"}
+                    className="shrink-0"
+                    onClick={() => onRangeChange(option.value)}
+                  >
+                    {option.label}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm text-muted-foreground">
+              {t("dateRangePicker.from")}
+            </span>
+            <CalendarDatePicker
+              value={startValue}
+              onChange={(date) => setStartValue(date ?? null)}
+              clearable
+              inline
+              size="sm"
+              dayBoundary="start"
+              timeZone={timeZone}
+              placeholder={t("dateRangePicker.from")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm text-muted-foreground">
+              {t("dateRangePicker.to")}
+            </span>
+            <CalendarDatePicker
+              value={endValue}
+              onChange={(date) => setEndValue(date ?? null)}
+              clearable
+              inline
+              size="sm"
+              dayBoundary="end"
+              timeZone={timeZone}
+              placeholder={t("dateRangePicker.to")}
+            />
+          </div>
+        </div>
+      </DataTableInlineFilterSection>
+    );
+  }
+
+  return (
     <CalendarDateRangePicker
       range={range}
       onChange={onRangeChange}
       size="sm"
       className="w-full justify-center"
-      rangeOptions={dateRangeOptions.map((option) => ({
-        label: t(`dateRangePicker.rangeOptions.${option}`),
-        name: option,
-        value: getDateRange(option, timeZone),
-      }))}
+      rangeOptions={rangeOptionItems}
       timeZone={timeZone}
     />
   );
-
-  if (presentation === "inline") {
-    const hasRange = !!(startValue || endValue);
-
-    return (
-      <DataTableInlineFilterSection
-        title={title ?? t("dateRangePicker.placeholder")}
-        count={hasRange ? 1 : 0}
-      >
-        {picker}
-      </DataTableInlineFilterSection>
-    );
-  }
-
-  return picker;
 }

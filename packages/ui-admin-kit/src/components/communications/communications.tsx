@@ -8,18 +8,13 @@ import {
   CommunicationLog,
   CommunicationLogStatus,
 } from "@hacado/types/communication";
-import { TableToolbarActionLabel } from "@hacado/ui-admin/data-table";
+import {
+  MobileRowCard,
+  TableToolbarActionLabel,
+} from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import { useTimeZone } from "@hacado/ui/context";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@hacado/ui/dropdown-menu";
 import { useIsMobile } from "@hacado/ui/hooks";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
@@ -28,14 +23,7 @@ import {
   TooltipResponsiveContent,
   TooltipResponsiveTrigger,
 } from "@hacado/ui/tooltip-responsive";
-import {
-  Braces,
-  Mail,
-  MailQuestion,
-  MessageSquare,
-  MoreHorizontal,
-  Send,
-} from "lucide-react";
+import { Braces, Mail, MailQuestion, MessageSquare, Send } from "lucide-react";
 import { DateTime } from "luxon";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -183,7 +171,7 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-background">
+    <>
       {entry.hasPayloadData ? (
         <CommunicationLogPayloadDialog
           logId={entry._id}
@@ -194,39 +182,24 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
           onOpenChange={setDataOpen}
         />
       ) : null}
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 break-words text-sm text-muted-foreground">
-            {dateTimeLabel}
-          </div>
+      <MobileRowCard
+        title={
+          <span className="flex min-w-0 items-center gap-2">
+            <ChannelIcon channel={entry.channel} />
+            <span className="truncate">{subject}</span>
+          </span>
+        }
+        status={
           <Badge
             variant={entry.status === "failed" ? "destructive" : "outline"}
             size="sm"
           >
             {statusText}
           </Badge>
-        </div>
-
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <ChannelIcon channel={entry.channel} />
-            <div className="truncate text-base font-semibold">{subject}</div>
-          </div>
-          <div className="mt-1 inline-flex flex-wrap items-baseline gap-x-1 text-sm text-muted-foreground">
-            {preview ? (
-              <span className="break-words">
-                {preview.length > 160
-                  ? `${preview.substring(0, 160)}...`
-                  : preview}
-              </span>
-            ) : null}
-            {viewMoreButton}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2 border-t pt-3">
-          <div className="min-w-0 flex-1 text-sm text-muted-foreground">
-            <div className="flex min-w-0 flex-col gap-0.5">
+        }
+        footer={
+          <>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-muted-foreground">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="shrink-0">{participantTypeLabel}</span>
                 <span className="shrink-0 text-muted-foreground/50">·</span>
@@ -252,44 +225,45 @@ const CommunicationEntry: React.FC<{ entry: CommunicationLog }> = ({
                   {handler}
                 </TooltipResponsiveContent>
               </TooltipResponsive>
+              {statusesWithReason.has(entry.status) && reason ? (
+                <div
+                  className={
+                    entry.status === "failed"
+                      ? "line-clamp-2 text-destructive"
+                      : "line-clamp-2"
+                  }
+                >
+                  {reason}
+                </div>
+              ) : null}
             </div>
-            {statusesWithReason.has(entry.status) && reason ? (
-              <div
-                className={
-                  entry.status === "failed"
-                    ? "mt-0.5 line-clamp-2 text-destructive"
-                    : "mt-0.5 line-clamp-2"
-                }
+            {entry.hasPayloadData ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                onClick={() => setDataOpen(true)}
+                aria-label={viewDataLabel}
               >
-                {reason}
-              </div>
+                <Braces className="size-3.5" />
+              </Button>
             ) : null}
-          </div>
-          {entry.hasPayloadData ? (
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">
-                    {tAdmin("communicationLogs.table.actions.openMenu")}
-                  </span>
-                  <MoreHorizontal className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>
-                  {tAdmin("communicationLogs.table.actions.actions")}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setDataOpen(true)}>
-                  <Braces className="size-3.5" />
-                  {viewDataLabel}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          </>
+        }
+      >
+        <div>{dateTimeLabel}</div>
+        <div className="inline-flex flex-wrap items-baseline gap-x-1">
+          {preview ? (
+            <span className="break-words">
+              {preview.length > 160
+                ? `${preview.substring(0, 160)}...`
+                : preview}
+            </span>
           ) : null}
+          {viewMoreButton}
         </div>
-      </div>
-    </div>
+      </MobileRowCard>
+    </>
   );
 };
 
@@ -297,28 +271,25 @@ const CommunicationEntrySkeleton: React.FC<{ length?: number }> = ({
   length = 3,
 }) => {
   return Array.from({ length }).map((_, index) => (
-    <div
+    <MobileRowCard
       key={index}
-      className="overflow-hidden rounded-xl border bg-background"
-    >
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-5 w-14 rounded-full" />
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Skeleton className="size-4 rounded" />
-            <Skeleton className="h-5 w-40" />
-          </div>
-          <Skeleton className="mt-2 h-8 w-full" />
-        </div>
-        <div className="flex items-center justify-between gap-2 border-t pt-3">
+      title={
+        <span className="flex items-center gap-2">
+          <Skeleton className="size-4 rounded" />
+          <Skeleton className="h-4 w-40" />
+        </span>
+      }
+      status={<Skeleton className="h-5 w-14 rounded-full" />}
+      footer={
+        <>
           <Skeleton className="h-4 w-48" />
           <Skeleton className="size-8 rounded-md" />
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-8 w-full" />
+    </MobileRowCard>
   ));
 };
 

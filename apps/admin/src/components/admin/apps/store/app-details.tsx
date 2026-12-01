@@ -6,7 +6,7 @@ import { getI18nAsync } from "@hacado/i18n/server";
 import { getAppScopeUsage } from "@hacado/types/apps";
 import type { SessionUser } from "@hacado/types/users";
 import { ConnectedAppNameAndLogo } from "@hacado/ui-admin/connected-app-properties";
-import { PageHeader } from "@hacado/ui-admin/page-header";
+import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import {
   Carousel,
@@ -15,11 +15,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@hacado/ui/carousel";
-import { Link } from "@hacado/ui/link";
 import { Markdown } from "@hacado/ui/markdown";
 import { canInstallApp } from "@hacado/utils/app-access";
-import { ArrowLeft } from "lucide-react";
-// import Image from "next/image";
 import { redirect } from "next/navigation";
 import React from "react";
 import { AddOrUpdateAppButton } from "../add-or-update-app-dialog";
@@ -48,146 +45,137 @@ export const AppDetails: React.FC<AppDetailsProps> = async ({ appName }) => {
   }
 
   const t = await getI18nAsync();
-  //if (app.isHidden) return null;
+  const alreadyInstalled = app.dontAllowMultiple && installed.length > 0;
+  const images = AppImages[app.name] ?? [];
+
+  const installButton =
+    app.type !== "complex" && app.type !== "system" ? (
+      <AddOrUpdateAppButton appType={app.name} installBlocked={!canInstall}>
+        <Button
+          variant="default"
+          size="sm"
+          disabled={!canInstall || alreadyInstalled}
+          className="w-full sm:w-auto"
+        >
+          {alreadyInstalled
+            ? t("apps.common.alreadyInstalled")
+            : t("apps.common.addApp")}
+        </Button>
+      </AddOrUpdateAppButton>
+    ) : (
+      <InstallComplexAppButton
+        appName={appName}
+        installed={installed.length}
+        installBlocked={!canInstall}
+        className="w-full sm:w-auto"
+        size="sm"
+      />
+    );
 
   return (
-    <div className="flex w-full flex-col gap-8">
-      <PageHeader
-        text={t(app.description.text)}
-        actions={
-          <div className="flex items-center justify-end gap-2 py-2">
-            <Link
-              button
-              variant="outline"
+    <div className="flex min-w-0 w-full flex-col gap-6 mt-4">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <ConnectedAppNameAndLogo
+          appName={app.name}
+          className="min-w-0"
+          nameClassName="truncate text-xl font-medium tracking-tight text-foreground md:text-2xl"
+          logoClassName="size-9 shrink-0 md:size-10"
+        />
+        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:items-end">
+          {installButton}
+        </div>
+      </div>
+
+      {!canInstall ? (
+        <div className="rounded-md border border-border bg-muted/40 px-4 py-3">
+          <AppInstallUpgradeHint />
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {app.isFeatured ? (
+          <Badge size="sm" variant="default">
+            {t("apps.common.featured")}
+          </Badge>
+        ) : null}
+        <Badge size="sm" variant="secondary">
+          {target === "member"
+            ? t("apps.target.member")
+            : t("apps.target.company")}
+        </Badge>
+        {app.scope.map((scope) => {
+          const usage = getAppScopeUsage(scope);
+          const scopeLabel = t.has(`apps.scopes.${scope}` as any)
+            ? t(`apps.scopes.${scope}` as any)
+            : scope;
+
+          const usageLabel =
+            usage === "member"
+              ? t("apps.target.member")
+              : usage === "company"
+                ? t("apps.target.company")
+                : null;
+
+          return (
+            <Badge
+              key={scope}
               size="sm"
-              href="/dashboard/apps/store"
+              variant="secondary"
+              className="capitalize"
             >
-              <ArrowLeft />
-              {t("apps.common.appStore")}
-            </Link>
-          </div>
-        }
-      />
-      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-        <div className="flex flex-col w-full gap-8">
-          <ConnectedAppNameAndLogo
-            appName={app.name}
-            nameClassName="text-3xl text-accent-foreground"
-            logoClassName="w-12 h-12"
+              {scopeLabel}
+              {usageLabel ? ` · ${usageLabel}` : null}
+            </Badge>
+          );
+        })}
+        {!!app.subscribeTo?.length ? (
+          <AppEventSubscriptionsDialog
+            patterns={[...app.subscribeTo].sort()}
+            triggerLabel={t(
+              "apps.common.eventSubscriptions.viewPatterns" as any,
+            )}
+            title={t("apps.common.eventSubscriptions.modalTitle" as any)}
+            description={t(
+              "apps.common.eventSubscriptions.modalDescription" as any,
+            )}
           />
-          <div className="flex flex-row flex-wrap gap-4 items-center">
-            <span className="bg-secondary text-secondary-foreground text-emphasis rounded-md p-2 text-sm">
-              {target === "member"
-                ? t("apps.target.member")
-                : t("apps.target.company")}
-            </span>
-            {app.isFeatured && (
-              <span className="text-emphasis">{t("apps.common.featured")}</span>
-            )}
-            {app.scope.map((scope) => {
-              const usage = getAppScopeUsage(scope);
-              const scopeLabel = t.has(`apps.scopes.${scope}` as any)
-                ? t(`apps.scopes.${scope}` as any)
-                : scope;
+        ) : null}
+      </div>
 
-              const usageLabel =
-                usage === "member"
-                  ? t("apps.target.member")
-                  : usage === "company"
-                    ? t("apps.target.company")
-                    : null;
-
-              return (
-                <span
-                  className="bg-secondary text-secondary-foreground text-emphasis rounded-md p-2 text-sm capitalize"
-                  key={scope}
-                >
-                  {scopeLabel}
-                  {usageLabel ? ` · ${usageLabel}` : null}
-                </span>
-              );
-            })}
-            {!!app.subscribeTo?.length && (
-              <AppEventSubscriptionsDialog
-                patterns={[...app.subscribeTo].sort()}
-                triggerLabel={t(
-                  "apps.common.eventSubscriptions.viewPatterns" as any,
-                )}
-                title={t("apps.common.eventSubscriptions.modalTitle" as any)}
-                description={t(
-                  "apps.common.eventSubscriptions.modalDescription" as any,
-                )}
-              />
-            )}
-          </div>
-          <div className="flex flex-col gap-2">
-            {app.type !== "complex" && app.type !== "system" ? (
-              <AddOrUpdateAppButton
-                appType={app.name}
-                installBlocked={!canInstall}
-              >
-                <Button
-                  variant="default"
-                  disabled={
-                    !canInstall ||
-                    (app.dontAllowMultiple && installed.length > 0)
-                  }
-                  className="w-fit"
-                >
-                  {app.dontAllowMultiple && installed.length > 0
-                    ? t("apps.common.alreadyInstalled")
-                    : t("apps.common.addApp")}
-                </Button>
-              </AddOrUpdateAppButton>
-            ) : (
-              <InstallComplexAppButton
-                appName={appName}
-                installed={installed.length}
-                installBlocked={!canInstall}
-              />
-            )}
-            {!canInstall ? <AppInstallUpgradeHint /> : null}
-          </div>
-
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+        <div className="min-w-0">
           <Markdown markdown={t(app.description.text)} className="max-w-full" />
         </div>
 
-        {!!AppImages[app.name]?.length && (
+        {images.length > 0 ? (
           <Carousel
             opts={{
               align: "start",
               loop: true,
             }}
-            className="w-full"
+            className="w-full min-w-0"
           >
-            {/* <div className="flex flex-col gap-6">
-              <div className="flex flex-row justify-between items-center">
-                <div className="flex flex-row gap-2 justify-end">
-                  <CarouselPrevious className="relative translate-y-0 rounded-none border-none left-0 top-0" />
-                  <CarouselNext className="relative translate-y-0 rounded-none border-none right-0 top-0" />
-                </div>
-              </div> */}
-            <CarouselContent className="h-full items-center">
-              {AppImages[app.name].map((image, index) => (
-                <CarouselItem
-                  key={index}
-                  className="items-center flex justify-center h-full"
-                >
-                  <img
-                    src={image}
-                    width={800}
-                    height={400}
-                    alt={app.displayName}
-                  />
+            <div className="mb-3 flex items-center justify-end gap-2">
+              <CarouselPrevious className="relative top-0 left-0 translate-y-0 rounded-none border-none" />
+              <CarouselNext className="relative top-0 right-0 translate-y-0 rounded-none border-none" />
+            </div>
+            <CarouselContent>
+              {images.map((image, index) => (
+                <CarouselItem key={index}>
+                  <div className="overflow-hidden rounded-xl border bg-muted/20">
+                    <img
+                      src={image}
+                      width={800}
+                      height={400}
+                      alt={t(app.displayName)}
+                      className="mx-auto max-h-80 w-full object-contain"
+                    />
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
-            {/* </div> */}
-
-            <CarouselPrevious className="rounded-none border-none left-0" />
-            <CarouselNext className="rounded-none border-none right-0" />
           </Carousel>
-        )}
+        ) : null}
       </div>
     </div>
   );

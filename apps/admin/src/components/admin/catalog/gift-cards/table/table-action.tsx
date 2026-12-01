@@ -1,5 +1,6 @@
 "use client";
 
+import { giftCardsSearchParams } from "@hacado/api-sdk/admin/search-params/gift-cards";
 import { useI18n } from "@hacado/i18n/client";
 import { giftCardStatus } from "@hacado/types/booking";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
@@ -16,6 +17,7 @@ import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import { ButtonGroup } from "@hacado/ui/button-group";
 import React from "react";
 
+import { giftCardSortOptions } from "./columns";
 import { DeleteSelectedGiftCardsButton } from "./delete-selected";
 import { SetStatusSelectedGiftCardsButton } from "./set-status-selected";
 import { useGiftCardsTableFilters } from "./use-table-filters";
@@ -80,7 +82,14 @@ export function GiftCardsTableAction({
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={giftCardSortOptions}
+          sortSchemaDefault={giftCardsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
+
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

@@ -22,15 +22,6 @@ import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useCurrencySymbol, useTimeZone } from "@hacado/ui/context";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormField,
@@ -48,6 +39,15 @@ import {
   InputGroupInput,
   InputGroupInputClasses,
 } from "@hacado/ui/input-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import {
   Select,
   SelectContent,

@@ -4,12 +4,12 @@ import { useI18n } from "@hacado/i18n/client";
 import { Appointment } from "@hacado/types/booking";
 import { Button } from "@hacado/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-} from "@hacado/ui/dialog";
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { DialogProps } from "@radix-ui/react-dialog";
 import React from "react";
 import { AppointmentView, AppointmentViewProvider } from "./appointment-view";

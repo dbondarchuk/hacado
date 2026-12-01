@@ -4,16 +4,26 @@ import { syncedPaymentsApi } from "@hacado/api-sdk/admin/synced-payments";
 import { useI18n } from "@hacado/i18n/client";
 import {
   HydratedSyncedPayment,
+  syncedPaymentStatus,
   SyncedPaymentStatus,
 } from "@hacado/types/booking";
-import { DateRange } from "@hacado/types/general";
+import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   AssignAppointmentDialog,
   EditSyncedPaymentAmountsDialog,
   RecordSyncedPaymentDialog,
   SyncedPaymentCard,
+  SyncedPaymentCardSkeleton,
 } from "@hacado/ui-admin-kit/payments";
 import { useAuth } from "@hacado/ui-admin/context";
+import {
+  DataTableFilterBox,
+  DataTableRangeBox,
+  DataTableResetFilter,
+  DataTableToolbar,
+  TableToolbarActionLabel,
+} from "@hacado/ui-admin/data-table";
+import { EmptyState } from "@hacado/ui-admin/empty-state";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,40 +35,77 @@ import {
   AlertDialogTitle,
 } from "@hacado/ui/alert-dialog";
 import { Button } from "@hacado/ui/button";
-import { useTimeZone } from "@hacado/ui/context";
-import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
 import { Link } from "@hacado/ui/link";
 import {
   RadioButtonGroup,
   RadioButtonGroupItem,
 } from "@hacado/ui/radio-button-group";
-import { Skeleton } from "@hacado/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hacado/ui/select";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { canManageSyncedPayments } from "@hacado/utils/permissions";
-import { Check, FilterX } from "lucide-react";
+import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryState } from "nuqs";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  getSyncedPaymentSortPresetId,
+  syncedPaymentsInboxSearchParams,
+  syncedPaymentSortOptions,
+  syncedPaymentSortPresets,
+} from "./search-params";
 
 const NEEDS_REVIEW: SyncedPaymentStatus[] = ["matched", "unmatched"];
 const PAGE_SIZE = 20;
 
 export const SyncedPaymentsReview = () => {
   const t = useI18n("admin");
-  const timeZone = useTimeZone();
   const { user } = useAuth();
   const canManage = canManageSyncedPayments(user);
 
   const searchParams = useSearchParams();
   const externalId = searchParams.get("externalId") || undefined;
 
+  const [showAll, setShowAll] = useQueryState(
+    "showAll",
+    syncedPaymentsInboxSearchParams.showAll.withOptions({ shallow: false }),
+  );
+
+  const [statusFilter, setStatusFilter] = useQueryState(
+    "status",
+    syncedPaymentsInboxSearchParams.status.withOptions({ shallow: false }),
+  );
+
+  const [start, setStart] = useQueryState(
+    "start",
+    syncedPaymentsInboxSearchParams.start.withOptions({ shallow: false }),
+  );
+
+  const [end, setEnd] = useQueryState(
+    "end",
+    syncedPaymentsInboxSearchParams.end.withOptions({ shallow: false }),
+  );
+
+  const [sort, setSort] = useQueryState(
+    "sort",
+    syncedPaymentsInboxSearchParams.sort.withOptions({ shallow: false }),
+  );
+
+  const [page, setPage] = useQueryState(
+    "page",
+    syncedPaymentsInboxSearchParams.page.withOptions({ shallow: false }),
+  );
+
   const [items, setItems] = useState<HydratedSyncedPayment[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(!!externalId);
-  const [page, setPage] = useState(0);
-  const [range, setRange] = useState<DateRange | undefined>();
   const [assignTarget, setAssignTarget] =
     useState<HydratedSyncedPayment | null>(null);
 
@@ -73,17 +120,39 @@ export const SyncedPaymentsReview = () => {
   const [approveAllOpen, setApproveAllOpen] = useState(false);
   const loadRequest = useRef(0);
 
+  const effectiveStatus = useMemo(() => {
+    if (!showAll) return NEEDS_REVIEW;
+
+    return statusFilter?.length ? statusFilter : undefined;
+  }, [showAll, statusFilter]);
+
+  const sortPresetId = getSyncedPaymentSortPresetId(sort);
+  const currentPage = page ?? 1;
+
+  const isAnyFilterActive = useMemo(
+    () => !!start || !!end || (!!showAll && !!statusFilter?.length),
+    [start, end, showAll, statusFilter],
+  );
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (start || end) count += 1;
+    if (showAll && statusFilter?.length) count += 1;
+    return count;
+  }, [start, end, showAll, statusFilter]);
+
   const load = useCallback(async () => {
     const requestId = ++loadRequest.current;
     setLoading(true);
     try {
       const result = await syncedPaymentsApi.listSyncedPayments({
-        status: showAll ? undefined : NEEDS_REVIEW,
+        status: effectiveStatus,
         limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
-        start: range?.start,
-        end: range?.end,
+        offset: (currentPage - 1) * PAGE_SIZE,
+        start: start ?? undefined,
+        end: end ?? undefined,
         externalId,
+        sort: sort ?? undefined,
       });
 
       if (requestId !== loadRequest.current) {
@@ -104,23 +173,25 @@ export const SyncedPaymentsReview = () => {
         setLoading(false);
       }
     }
-  }, [showAll, page, range, externalId]);
+  }, [effectiveStatus, currentPage, start, end, externalId, sort]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   useEffect(() => {
-    setPage(0);
-  }, [showAll, range]);
+    if (externalId && !showAll) {
+      setShowAll(true);
+    }
+  }, [externalId, showAll, setShowAll]);
 
   const approveAll = useCallback(async () => {
     setApprovingAll(true);
     try {
       const result = await toastPromise(
         syncedPaymentsApi.confirmAllMatchedSyncedPayments({
-          start: range?.start,
-          end: range?.end,
+          start: start ?? undefined,
+          end: end ?? undefined,
           externalId,
         }),
         {
@@ -142,7 +213,7 @@ export const SyncedPaymentsReview = () => {
     } finally {
       setApprovingAll(false);
     }
-  }, [externalId, load, range, t]);
+  }, [end, externalId, load, start, t]);
 
   const runAction = useCallback(
     async (id: string, action: () => Promise<unknown>) => {
@@ -163,13 +234,57 @@ export const SyncedPaymentsReview = () => {
     [load, t],
   );
 
-  const from = total === 0 ? 0 : page * PAGE_SIZE + 1;
-  const to = Math.min(total, page * PAGE_SIZE + items.length);
-  const hasNextPage = (page + 1) * PAGE_SIZE < total;
+  const resetFilters = useCallback(() => {
+    void setStart(null);
+    void setEnd(null);
+    void setStatusFilter(null);
+    void setPage(1);
+  }, [setStart, setEnd, setStatusFilter, setPage]);
+
+  const setStartValue = useCallback(
+    async (value: Date | ((old: Date | null) => Date | null) | null) => {
+      const params = await setStart(value);
+      await setPage(1);
+      return params;
+    },
+    [setStart, setPage],
+  );
+
+  const setEndValue = useCallback(
+    async (value: Date | ((old: Date | null) => Date | null) | null) => {
+      const params = await setEnd(value);
+      await setPage(1);
+      return params;
+    },
+    [setEnd, setPage],
+  );
+
+  const handleShowAllChange = (value: string) => {
+    const nextShowAll = value === "all";
+    void setShowAll(nextShowAll);
+    if (!nextShowAll) {
+      void setStatusFilter(null);
+    }
+
+    void setPage(1);
+  };
+
+  const handleSortChange = (value: string) => {
+    const preset = syncedPaymentSortPresets.find((item) => item.id === value);
+    if (!preset) return;
+
+    void setSort([...preset.sort]);
+    void setPage(1);
+  };
+
+  const from = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const to = Math.min(total, (currentPage - 1) * PAGE_SIZE + items.length);
+  const hasNextPage = currentPage * PAGE_SIZE < total;
+  const busy = loading || approvingAll || pendingId !== null;
 
   return (
     <div className="flex flex-col gap-4">
-      {externalId && (
+      {externalId ? (
         <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-4 py-2 text-base">
           <span className="text-muted-foreground">
             {t("syncedPayments.filters.singleTransaction")}
@@ -178,66 +293,102 @@ export const SyncedPaymentsReview = () => {
             {t("syncedPayments.filters.viewAll")}
           </Link>
         </div>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <RadioButtonGroup
-            value={showAll ? "all" : "needsReview"}
-            onValueChange={(value) => setShowAll(value === "all")}
-            joined
-          >
-            <RadioButtonGroupItem value="needsReview" size="sm">
-              {t("syncedPayments.filters.needsReview")}
-            </RadioButtonGroupItem>
-            <RadioButtonGroupItem value="all" size="sm">
-              {t("syncedPayments.filters.all")}
-            </RadioButtonGroupItem>
-          </RadioButtonGroup>
-          <div className="flex flex-wrap items-center gap-2">
-            <CalendarDateRangePicker
-              range={range}
-              onChange={setRange}
-              timeZone={timeZone}
-              className="w-auto min-w-56"
-            />
-            {(range?.start || range?.end) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setRange(undefined)}
-                title={t("syncedPayments.filters.clearDates")}
-              >
-                <FilterX />
-                <span className="max-md:hidden">
-                  {t("syncedPayments.filters.clearDates")}
-                </span>
-              </Button>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canManage && !showAll && (
+      ) : null}
+
+      <DataTableToolbar
+        actions={
+          canManage && !showAll ? (
             <Button
               size="sm"
-              disabled={loading || approvingAll || pendingId !== null}
+              disabled={busy}
               onClick={() => setApproveAllOpen(true)}
             >
               <Check />
-              {t("syncedPayments.actions.approveAll")}
+              <TableToolbarActionLabel>
+                {t("syncedPayments.actions.approveAll")}
+              </TableToolbarActionLabel>
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      >
+        <RadioButtonGroup
+          value={showAll ? "all" : "needsReview"}
+          onValueChange={handleShowAllChange}
+          joined
+          className="shrink-0"
+        >
+          <RadioButtonGroupItem value="needsReview" size="sm">
+            {t("syncedPayments.filters.needsReview")}
+          </RadioButtonGroupItem>
+          <RadioButtonGroupItem value="all" size="sm">
+            {t("syncedPayments.filters.all")}
+          </RadioButtonGroupItem>
+        </RadioButtonGroup>
+        <ResponsiveFilterBar
+          drawerTitle={t("syncedPayments.filters.drawerTitle")}
+          onReset={resetFilters}
+          activeCount={activeFilterCount}
+          sortOptions={syncedPaymentSortOptions}
+          sortSchemaDefault={syncedPaymentsInboxSearchParams.sort.defaultValue}
+        >
+          {showAll ? (
+            <DataTableFilterBox
+              filterKey="status"
+              title={t("syncedPayments.filters.status")}
+              options={syncedPaymentStatus.map((status) => ({
+                value: status,
+                label: t(`syncedPayments.status.${status}`),
+              }))}
+              setFilterValue={async (value) => {
+                const params = await setStatusFilter(value);
+                await setPage(1);
+                return params;
+              }}
+              filterValue={statusFilter ?? []}
+            />
+          ) : null}
+          <DataTableRangeBox
+            startValue={start}
+            endValue={end}
+            setStartValue={setStartValue}
+            setEndValue={setEndValue}
+          />
+        </ResponsiveFilterBar>
+        <Select value={sortPresetId} onValueChange={handleSortChange}>
+          <SelectTrigger
+            size="sm"
+            className="hidden w-[11.5rem] shrink-0 px-2.5 text-sm md:flex"
+          >
+            <SelectValue placeholder={t("syncedPayments.filters.sort.label")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="transactionTime-desc">
+              {t("syncedPayments.filters.sort.transactionTimeDesc")}
+            </SelectItem>
+            <SelectItem value="transactionTime-asc">
+              {t("syncedPayments.filters.sort.transactionTimeAsc")}
+            </SelectItem>
+            <SelectItem value="amount-desc">
+              {t("syncedPayments.filters.sort.amountDesc")}
+            </SelectItem>
+            <SelectItem value="amount-asc">
+              {t("syncedPayments.filters.sort.amountAsc")}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <DataTableResetFilter
+          isFilterActive={isAnyFilterActive}
+          onReset={resetFilters}
+        />
+      </DataTableToolbar>
 
       {!loading && items.length === 0 ? (
-        <p className="text-base text-muted-foreground py-12 text-center">
-          {t("syncedPayments.empty")}
-        </p>
+        <EmptyState title={t("syncedPayments.empty")} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:gap-3">
           {loading
             ? Array.from({ length: 6 }).map((_, index) => (
-                <Skeleton key={index} className="w-full h-56" />
+                <SyncedPaymentCardSkeleton key={`skeleton-${index}`} />
               ))
             : items.map((item) => (
                 <SyncedPaymentCard
@@ -312,7 +463,7 @@ export const SyncedPaymentsReview = () => {
         </div>
       )}
 
-      {!loading && total > 0 && (
+      {!loading && total > 0 ? (
         <div className="flex items-center justify-between gap-3 pt-2">
           <span className="text-sm text-muted-foreground">
             {t("syncedPayments.pagination.summary", { from, to, total })}
@@ -321,8 +472,8 @@ export const SyncedPaymentsReview = () => {
             <Button
               variant="outline"
               size="sm"
-              disabled={page === 0}
-              onClick={() => setPage((current) => Math.max(0, current - 1))}
+              disabled={currentPage <= 1}
+              onClick={() => setPage(Math.max(1, currentPage - 1))}
             >
               {t("syncedPayments.pagination.previous")}
             </Button>
@@ -330,13 +481,13 @@ export const SyncedPaymentsReview = () => {
               variant="outline"
               size="sm"
               disabled={!hasNextPage}
-              onClick={() => setPage((current) => current + 1)}
+              onClick={() => setPage(currentPage + 1)}
             >
               {t("syncedPayments.pagination.next")}
             </Button>
           </div>
         </div>
-      )}
+      ) : null}
 
       <AssignAppointmentDialog
         open={assignTarget !== null}
@@ -364,14 +515,14 @@ export const SyncedPaymentsReview = () => {
         }}
       />
 
-      {editTarget && (
+      {editTarget ? (
         <EditSyncedPaymentAmountsDialog
           open={editTarget !== null}
           onOpenChange={(open) => !open && setEditTarget(null)}
           payment={editTarget}
           onUpdated={() => load()}
         />
-      )}
+      ) : null}
 
       <RecordSyncedPaymentDialog
         open={recordTarget !== null}
@@ -414,7 +565,7 @@ export const SyncedPaymentsReview = () => {
             </AlertDialogCancel>
             <AlertDialogAction asChild>
               <Button onClick={approveAll} disabled={approvingAll}>
-                {approvingAll && <Spinner />}
+                {approvingAll ? <Spinner /> : null}
                 {t("syncedPayments.approveAllDialog.confirm")}
               </Button>
             </AlertDialogAction>

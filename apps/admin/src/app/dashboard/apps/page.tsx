@@ -43,11 +43,15 @@ export default async function AppsPage(props: Params) {
             <div className="flex items-center justify-end gap-2 py-2">
               {showCompanyTools ? (
                 <Link variant="secondary" button href="/dashboard/apps/default">
-                  <Boxes /> {t("apps.defaultApps")}
+                  <Boxes />{" "}
+                  <span className="max-sm:sr-only">
+                    {t("apps.defaultApps")}
+                  </span>
                 </Link>
               ) : null}
               <Link variant="default" button href="/dashboard/apps/store">
-                <Store /> {t("apps.appStore")}
+                <Store />{" "}
+                <span className="max-sm:sr-only">{t("apps.appStore")}</span>
               </Link>
             </div>
           }

@@ -16,6 +16,7 @@ export * from "./data-table-toolbar";
 export * from "./discounts-data-table-async-filter-box";
 export * from "./member-name";
 export * from "./members-data-table-async-filter-box";
+export * from "./mobile-row-card";
 export * from "./options-data-table-async-filter-box";
 export * from "./packages-data-table-async-filter-box";
 export * from "./table-datetime";

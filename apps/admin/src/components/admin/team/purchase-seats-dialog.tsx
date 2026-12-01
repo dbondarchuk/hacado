@@ -8,16 +8,16 @@ import {
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Label } from "@hacado/ui/label";
 import { RadioGroup, RadioGroupItem } from "@hacado/ui/radio-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";

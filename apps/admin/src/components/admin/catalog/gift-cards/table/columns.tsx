@@ -7,8 +7,10 @@ import {
 } from "@hacado/ui-admin-kit/payments";
 import {
   CustomerName,
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
@@ -59,6 +61,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     ),
     id: "name",
     header: tableSortHeader(
+      "catalog.giftCards.table.columns.code",
+      "string",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.giftCards.table.columns.code",
       "string",
       "admin",
@@ -117,6 +124,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.status",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -130,6 +142,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.amount",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -139,6 +156,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     },
     id: "amountLeft",
     header: tableSortHeader(
+      "catalog.giftCards.table.columns.amountLeft",
+      "number",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.giftCards.table.columns.amountLeft",
       "number",
       "admin",
@@ -173,6 +195,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.payments",
+      "number",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -201,6 +228,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.paymentMethod",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -209,6 +241,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     ),
     id: "expiresAt",
     header: tableSortHeader(
+      "catalog.giftCards.table.columns.expiresAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.giftCards.table.columns.expiresAt",
       "date",
       "admin",
@@ -233,6 +270,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.customer",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -241,6 +283,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     ),
     id: "createdAt",
     header: tableSortHeader(
+      "catalog.giftCards.table.columns.createdAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.giftCards.table.columns.createdAt",
       "date",
       "admin",
@@ -255,6 +302,11 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
       "date",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.giftCards.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -262,3 +314,5 @@ export const columns: ColumnDef<GiftCardListModel>[] = [
     cell: ({ row }) => <CellAction giftCard={row.original} />,
   },
 ];
+
+export const giftCardSortOptions = getColumnSortOptions(columns);

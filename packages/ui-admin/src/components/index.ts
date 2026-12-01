@@ -3,6 +3,7 @@ export * from "./address-autocomplete";
 export * from "./app-selector";
 export * from "./appointment-selector";
 export * from "./arguments-autocomplete";
+export * from "./asset-file-card";
 export * from "./asset-preview";
 export * from "./asset-selector-input";
 export * from "./assets-selector-dialog";

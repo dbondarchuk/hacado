@@ -108,6 +108,9 @@ form:
   select: Select
 dateRangePicker:
   placeholder: Select date range
+  datePlaceholder: Select date
+  from: From
+  to: To
   rangeOptions:
     thisMonth: This Month
     lastMonth: Last Month

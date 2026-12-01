@@ -108,6 +108,9 @@ form:
   select: Seleccionar
 dateRangePicker:
   placeholder: Seleccionar rango de fechas
+  datePlaceholder: Seleccionar fecha
+  from: Desde
+  to: Hasta
   rangeOptions:
     thisMonth: este mes
     lastMonth: Mes pasado

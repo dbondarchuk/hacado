@@ -4,12 +4,17 @@ import {
   assetsSearchParams,
   assetsSearchParamsCache,
 } from "@hacado/api-sdk/admin/search-params/assets";
+import { getI18nAsync } from "@hacado/i18n/server";
 import { DataTable } from "@hacado/ui-admin/data-table";
+import { CatalogAddButton } from "../../catalog/catalog-add-button";
+import { AssetMobileCard } from "./asset-mobile-card";
 import { columns } from "./columns";
 
-export const AssetsTable: React.FC<{ customerId?: string }> = async ({
-  customerId,
-}) => {
+export const AssetsTable: React.FC<{
+  customerId?: string;
+  showAdd?: boolean;
+}> = async ({ customerId, showAdd = false }) => {
+  const t = await getI18nAsync("admin");
   const page = assetsSearchParamsCache.get("page");
   const search = assetsSearchParamsCache.get("search") || undefined;
   const limit = assetsSearchParamsCache.get("limit");
@@ -36,6 +41,21 @@ export const AssetsTable: React.FC<{ customerId?: string }> = async ({
       data={res.items}
       totalItems={res.total}
       sortSchemaDefault={assetsSearchParams.sort.defaultValue}
+      MobileCard={AssetMobileCard}
+      emptyState={
+        showAdd
+          ? {
+              title: t("assets.empty"),
+              action: (
+                <CatalogAddButton
+                  href="/dashboard/assets/new"
+                  label={t("assets.addNew")}
+                  standalone
+                />
+              ),
+            }
+          : undefined
+      }
     />
   );
 };

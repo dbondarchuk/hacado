@@ -1,4 +1,5 @@
 import PageContainer from "@/components/admin/layout/page-container";
+import { PageHeaderMobileCardSkeleton } from "@/components/admin/pages/headers/table/page-header-mobile-card";
 import { PageHeadersTable } from "@/components/admin/pages/headers/table/table";
 import { PageHeadersTableAction } from "@/components/admin/pages/headers/table/table-action";
 import {
@@ -66,9 +67,15 @@ export default async function PageHeadersPage(props: Params) {
         />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={5} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={5}
+              rowCount={10}
+              MobileRow={PageHeaderMobileCardSkeleton}
+            />
+          }
         >
-          <PageHeadersTable />
+          <PageHeadersTable showAdd />
         </Suspense>
       </div>
     </PageContainer>

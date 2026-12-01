@@ -16,16 +16,6 @@ import {
 } from "@hacado/ui/alert-dialog";
 import { Button } from "@hacado/ui/button";
 import { useTimeZone } from "@hacado/ui/context";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { DurationInput } from "@hacado/ui/duration-input";
 import {
   Form,
@@ -36,6 +26,16 @@ import {
   FormMessage,
 } from "@hacado/ui/form";
 import { use12HourFormat } from "@hacado/ui/hooks";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { DateTimePicker } from "@hacado/ui/time-picker";

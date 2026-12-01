@@ -4,8 +4,10 @@ import { Asset } from "@hacado/types/assets";
 import { AssetPreview } from "@hacado/ui-admin/asset-preview";
 import {
   CustomerName,
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
@@ -96,6 +98,7 @@ export const columns: ColumnDef<Asset>[] = [
       </TooltipResponsive>
     ),
     header: tableSortHeader("assets.table.columns.fileName", "string", "admin"),
+    meta: tableSortMeta("assets.table.columns.fileName", "string", "admin"),
     accessorFn: (asset) => asset.filename,
     sortingFn: tableSortNoopFunction,
   },
@@ -122,12 +125,14 @@ export const columns: ColumnDef<Asset>[] = [
   {
     id: "mimeType",
     header: tableSortHeader("assets.table.columns.fileType", "string", "admin"),
+    meta: tableSortMeta("assets.table.columns.fileType", "string", "admin"),
     accessorFn: (asset) => asset.mimeType,
     sortingFn: tableSortNoopFunction,
   },
   {
     id: "size",
     header: tableSortHeader("assets.table.columns.fileSize", "number", "admin"),
+    meta: tableSortMeta("assets.table.columns.fileSize", "number", "admin"),
     accessorFn: (asset) => humanFileSize(asset.size),
     sortingFn: tableSortNoopFunction,
   },
@@ -139,6 +144,7 @@ export const columns: ColumnDef<Asset>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta("assets.table.columns.description", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -158,6 +164,7 @@ export const columns: ColumnDef<Asset>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta("assets.table.columns.appointment", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -173,12 +180,14 @@ export const columns: ColumnDef<Asset>[] = [
       ) : null,
     id: "customer.name",
     header: tableSortHeader("assets.table.columns.customer", "string", "admin"),
+    meta: tableSortMeta("assets.table.columns.customer", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.uploadedAt} />,
     id: "uploadedAt",
     header: tableSortHeader("assets.table.columns.uploadTime", "date", "admin"),
+    meta: tableSortMeta("assets.table.columns.uploadTime", "date", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -186,3 +195,5 @@ export const columns: ColumnDef<Asset>[] = [
     cell: ({ row }) => <CellAction asset={row.original} />,
   },
 ];
+
+export const assetSortOptions = getColumnSortOptions(columns);

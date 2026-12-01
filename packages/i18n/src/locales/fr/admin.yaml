@@ -761,11 +761,19 @@ syncedPayments:
   filters:
     needsReview: Besoin d'un examen
     all: Tous
+    status: Statut
     dateFrom: Depuis
     dateTo: À
     clearDates: Effacer les dates
     singleTransaction: Affichage d'une seule transaction synchronisée.
     viewAll: Afficher tous les paiements synchronisés
+    drawerTitle: Filtrer les paiements synchronisés
+    sort:
+      label: Trier
+      transactionTimeDesc: Plus récents d'abord
+      transactionTimeAsc: Plus anciens d'abord
+      amountDesc: Montant décroissant
+      amountAsc: Montant croissant
   pagination:
     previous: Précédent
     next: Suivant
@@ -792,10 +800,12 @@ syncedPayments:
     fees: Frais
     transactionTime: Temps de transaction
     appointment: Rendez-vous
+    dateTime: Date et heure
     noAppointment: Non attribué
     suggestions: Rendez-vous suggérés
     provider: Fournisseur
     matchScore: Correspond à {score} %
+    matchSummary: "Correspond à {score}%. {reason}"
     customer: Client
   badge:
     synced: Synchronisé depuis {provider}
@@ -820,6 +830,7 @@ syncedPayments:
     removeRecord: Supprimer l'enregistrement
     editAmounts: Modifier les montants
     viewAppointment: Voir le rendez-vous
+    more: Plus d'actions
   editAmounts:
     title: Modifier les montants
     description: "Total facturé : {charged}. Ajustez la répartition entre le paiement et le pourboire."
@@ -1233,6 +1244,7 @@ assets:
   dashboard: Tableau de bord
   newPage: Nouveau
   editPage: Modifier
+  empty: Aucun fichier trouvé.
   form:
     asset: Actif
     fileName: Nom de fichier
@@ -1246,6 +1258,8 @@ assets:
     visibilityPublic: Public
     visibilityPrivate: Privé
   table:
+    mobile:
+      uploadedAt: Téléversé {date}
     columns:
       preview: Aperçu
       fileName: Nom de fichier
@@ -1521,6 +1535,7 @@ pages:
   addNew: Ajouter un nouveau
   addNewPage: Ajouter une nouvelle page
   managePages: Gérer les pages
+  empty: Aucune page trouvée.
   upgradeRequired: Le forfait gratuit comprend jusqu'à 10 pages. Passez à Solo pour en ajouter davantage.
   upgradeLink: Passer à Solo
   viewPage: Afficher la page
@@ -1571,6 +1586,8 @@ pages:
     footer: Pied de page
     pageNameTooltip: Affiché dans l'onglet du navigateur et les résultats de recherche, dans l'administration, et utilisé pour générer l'URL
   table:
+    mobile:
+      updatedAt: Mis à jour {date}
     columns:
       title: Titre
       slug: Limace
@@ -1729,7 +1746,10 @@ pages:
       static: Statique
       sticky: Collant
       fixed: Fixé
+    empty: Aucun en-tête de page trouvé.
     table:
+      mobile:
+        updatedAt: Mis à jour {date}
       columns:
         name: Nom
         usedCount: Utilisé dans les pages
@@ -1762,6 +1782,7 @@ pages:
     addNewPageFooter: Ajouter un nouveau pied de page
     managePageFooters: Gérer les pieds de page
     managePageFooter: Gérer le pied de page
+    empty: Aucun pied de page trouvé.
     usedOnPages: Utilisé le {count, plural, =1 {one page} other {# pages}}
     form:
       name: Nom
@@ -1773,6 +1794,8 @@ pages:
       changesSaved: Vos modifications ont été enregistrées.
       requestError: Il y a eu un problème avec votre demande.
     table:
+      mobile:
+        updatedAt: Mis à jour {date}
       columns:
         name: Nom
         usedCount: Utilisé dans les pages
@@ -1824,6 +1847,7 @@ services:
 templates:
   page:
     title: Modèles de communication
+  empty: Aucun modèle trouvé.
   formPage:
     typeTemplates: "{type} modèles"
     new: Nouveau
@@ -1865,6 +1889,8 @@ templates:
     emptyPreview: L’aperçu de votre message apparaîtra ici
     sentMinutesAgo: "{count, plural, =1 {Envoyé il y a 1 minute} other {Envoyé il y a # minutes}}"
   table:
+    mobile:
+      updatedAt: Mis à jour {date}
     filters:
       type: Taper
       filters: Filtres
@@ -2380,6 +2406,7 @@ catalog:
       mobile:
         addonsCount: "{count, plural, =0 {Aucun module complémentaire} =1 {1 module complémentaire} other {# modules complémentaires}}"
         servicesCount: "{count, plural, =0 {Aucun service} =1 {1 service} other {# services}}"
+        updatedAt: Mis à jour {date}
       cellAction:
         fieldDeleted: Le champ d'option "{label}" a été supprimé.
         deleteError: Il y a eu un problème avec votre demande.

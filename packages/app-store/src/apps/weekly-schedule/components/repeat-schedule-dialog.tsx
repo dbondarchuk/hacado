@@ -16,16 +16,6 @@ import {
 import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -43,6 +33,16 @@ import {
   InputGroupInput,
   InputGroupInputClasses,
 } from "@hacado/ui/input-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { getWeekIdentifier } from "@hacado/utils/time";
@@ -155,10 +155,7 @@ export const RepeatScheduleDialog: React.FC<RepeatScheduleDialogProps> = ({
           <Repeat2 /> {t("dialogs.repeat.repeatSchedule")}
         </Button>
       </DialogTrigger>
-      <DialogContent
-        className="flex flex-col max-h-[100%] translate-y-[-100%]"
-        overlayVariant="blur"
-      >
+      <DialogContent className="sm:max-w-lg" overlayVariant="blur">
         <DialogHeader>
           <DialogTitle className="w-full flex flex-row justify-between items-center mt-2">
             {t("dialogs.repeat.title")}
@@ -256,16 +253,22 @@ export const RepeatScheduleDialog: React.FC<RepeatScheduleDialogProps> = ({
             </form>
           </Form>
         </div>
-        <DialogFooter className="!justify-between flex-row gap-2">
+        <DialogFooter className="gap-2 sm:flex-row sm:justify-between">
           <DialogClose asChild>
-            <Button variant="secondary">{t("dialogs.repeat.close")}</Button>
+            <Button variant="secondary" className="w-full sm:w-auto">
+              {t("dialogs.repeat.close")}
+            </Button>
           </DialogClose>
           <AlertDialog
             open={openConfirmDialog}
             onOpenChange={setOpenConfirmDialog}
           >
             <AlertDialogTrigger asChild>
-              <Button variant="default" disabled={!form.formState.isValid}>
+              <Button
+                variant="default"
+                disabled={!form.formState.isValid}
+                className="w-full sm:w-auto"
+              >
                 {t("dialogs.repeat.copy")}
               </Button>
             </AlertDialogTrigger>

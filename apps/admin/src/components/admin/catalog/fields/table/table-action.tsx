@@ -1,5 +1,6 @@
 "use client";
 
+import { fieldsSearchParams } from "@hacado/api-sdk/admin/search-params/fields";
 import { useI18n } from "@hacado/i18n/client";
 import { fieldTypes } from "@hacado/types/booking";
 
@@ -16,6 +17,7 @@ import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import { hasPermission } from "@hacado/utils/permissions";
 import React from "react";
 
+import { fieldSortOptions } from "./columns";
 import { DeleteSelectedFieldsButton } from "./delete-selected";
 import { useFieldsTableFilters } from "./use-table-filters";
 
@@ -59,7 +61,14 @@ export function FieldsTableAction({ actions }: { actions?: React.ReactNode }) {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={fieldSortOptions}
+          sortSchemaDefault={fieldsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
+
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

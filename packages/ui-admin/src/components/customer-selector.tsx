@@ -10,16 +10,6 @@ import { cn } from "@hacado/ui/cn";
 import { IComboboxItem } from "@hacado/ui/combobox";
 import { ComboboxAsync } from "@hacado/ui/combobox-async";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormField,
@@ -30,6 +20,16 @@ import {
 import { useDebounceCacheFn } from "@hacado/ui/hooks";
 import { Input } from "@hacado/ui/input";
 import { PhoneInput } from "@hacado/ui/phone-input";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";

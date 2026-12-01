@@ -8,17 +8,17 @@ import { CustomerName } from "@hacado/ui-admin/data-table";
 import { AutoSkeleton } from "@hacado/ui/auto-skeleton";
 import { Button } from "@hacado/ui/button";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import { DateTime } from "luxon";
 import React, { useMemo, useState } from "react";

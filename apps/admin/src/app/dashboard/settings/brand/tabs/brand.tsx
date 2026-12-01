@@ -16,16 +16,6 @@ import {
 } from "@hacado/ui/card";
 import { Combobox } from "@hacado/ui/combobox";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -37,6 +27,16 @@ import {
 } from "@hacado/ui/form";
 import { useClipboard } from "@hacado/ui/hooks";
 import { Input } from "@hacado/ui/input";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { TagInput } from "@hacado/ui/tag-input";

@@ -1,8 +1,10 @@
 "use client";
 import { useI18n } from "@hacado/i18n/client";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -73,6 +75,11 @@ export const columns: ColumnDef<FormsTableRow>[] = [
       "string",
       formsAdminNamespace,
     ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
+      "forms.table.columns.name",
+      "string",
+      formsAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -119,12 +126,22 @@ export const columns: ColumnDef<FormsTableRow>[] = [
       "date",
       formsAdminNamespace,
     ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
+      "forms.table.columns.lastResponse",
+      "date",
+      formsAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     id: "createdAt",
     header: tableSortHeader<FormsAdminNamespace, FormsAdminKeys>(
+      "forms.table.columns.createdAt",
+      "date",
+      formsAdminNamespace,
+    ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
       "forms.table.columns.createdAt",
       "date",
       formsAdminNamespace,
@@ -138,3 +155,5 @@ export const columns: ColumnDef<FormsTableRow>[] = [
     ),
   },
 ];
+
+export const formSortOptions = getColumnSortOptions(columns);

@@ -5,16 +5,16 @@ import { ArgumentsAutocomplete } from "@hacado/ui-admin/arguments-autocomplete";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useSmsLinkShortening } from "@hacado/ui/context";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@hacado/ui/form";
 import { useTheme } from "@hacado/ui/hooks";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import {
   TextareaGroup,

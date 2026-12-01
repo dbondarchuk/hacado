@@ -108,7 +108,11 @@ form:
   select: Sélectionner
 dateRangePicker:
   placeholder: Sélectionnez une plage de dates
+  datePlaceholder: Sélectionner une date
+  from: Du
+  to: Au
   rangeOptions:
+
     thisMonth: Ce mois-ci
     lastMonth: Mois dernier
     thisWeek: Cette semaine

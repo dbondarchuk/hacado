@@ -2,23 +2,25 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ColumnDef } from "@tanstack/react-table";
 import { BlogCommentListItem } from "../../models";
 import {
@@ -28,9 +30,8 @@ import {
 } from "../../translations/types";
 import { CellAction } from "./cell-action";
 
-const bodyPreview = (body: string, maxLen = 80) => {
-  return body.length > maxLen ? `${body.slice(0, maxLen)}…` : body;
-};
+const bodyPreview = (body: string, maxLen = 80) =>
+  body.length > maxLen ? `${body.slice(0, maxLen)}…` : body;
 
 const StatusCell: React.FC<{ status: BlogCommentListItem["status"] }> = ({
   status,
@@ -79,6 +80,11 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
       "string",
       blogAdminNamespace,
     ),
+    meta: tableSortMeta(
+      "comments.table.columns.post" satisfies BlogAdminKeys,
+      "string",
+      blogAdminNamespace,
+    ),
     cell: ({ row }) => (
       <Link
         href={`/dashboard/blog/edit?id=${row.original.postId}`}
@@ -98,12 +104,22 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
       "string",
       blogAdminNamespace,
     ),
+    meta: tableSortMeta(
+      "comments.table.columns.authorName" satisfies BlogAdminKeys,
+      "string",
+      blogAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     id: "authorEmail",
     accessorKey: "authorEmail",
     header: tableSortHeader(
+      "comments.table.columns.authorEmail" satisfies BlogAdminKeys,
+      "string",
+      blogAdminNamespace,
+    ),
+    meta: tableSortMeta(
       "comments.table.columns.authorEmail" satisfies BlogAdminKeys,
       "string",
       blogAdminNamespace,
@@ -118,6 +134,7 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
       "string",
       blogAdminNamespace,
     ),
+    enableSorting: false,
     cell: ({ row }) => {
       const tUi = useI18n("ui");
       const tAdmin = useI18n<BlogAdminNamespace, BlogAdminKeys>(
@@ -127,17 +144,17 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
       return (
         <Dialog>
           <DialogTrigger>
-            <span className="text-muted-foreground truncate max-w-[240px] block">
+            <span className="block max-w-[240px] truncate text-muted-foreground">
               {bodyPreview(row.original.body)}
             </span>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[80%] flex flex-col max-h-[100%]">
+          <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[80%]">
             <DialogHeader>
               <DialogTitle>
                 {tAdmin("comments.table.columns.body.dialogTitle")}
               </DialogTitle>
             </DialogHeader>
-            <div className="flex-1 w-full overflow-auto whitespace-pre-wrap">
+            <div className="min-h-0 w-full flex-1 overflow-auto whitespace-pre-wrap">
               {row.original.body}
             </div>
             <DialogFooter>
@@ -149,12 +166,16 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
         </Dialog>
       );
     },
-    sortingFn: tableSortNoopFunction,
   },
   {
     id: "status",
     accessorKey: "status",
     header: tableSortHeader(
+      "comments.table.columns.status" satisfies BlogAdminKeys,
+      "string",
+      blogAdminNamespace,
+    ),
+    meta: tableSortMeta(
       "comments.table.columns.status" satisfies BlogAdminKeys,
       "string",
       blogAdminNamespace,
@@ -170,6 +191,11 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
       "date",
       blogAdminNamespace,
     ),
+    meta: tableSortMeta(
+      "comments.table.columns.createdAt" satisfies BlogAdminKeys,
+      "date",
+      blogAdminNamespace,
+    ),
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     sortingFn: tableSortNoopFunction,
   },
@@ -180,3 +206,5 @@ export const columns: ColumnDef<CommentsTableRow>[] = [
     ),
   },
 ];
+
+export const blogCommentSortOptions = getColumnSortOptions(columns);

@@ -2,8 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Discount } from "@hacado/types/booking";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -58,6 +60,11 @@ export const columns: ColumnDef<
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.discounts.table.columns.name",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -80,6 +87,11 @@ export const columns: ColumnDef<
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.discounts.table.columns.type",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -92,6 +104,11 @@ export const columns: ColumnDef<
     },
     id: "value",
     header: tableSortHeader(
+      "catalog.discounts.table.columns.value",
+      "string",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.discounts.table.columns.value",
       "string",
       "admin",
@@ -111,6 +128,11 @@ export const columns: ColumnDef<
       "default",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.discounts.table.columns.enabled",
+      "default",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -123,12 +145,22 @@ export const columns: ColumnDef<
       "date",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.discounts.table.columns.startDate",
+      "date",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.endDate} empty="" />,
     id: "endDate",
     header: tableSortHeader(
+      "catalog.discounts.table.columns.endDate",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.discounts.table.columns.endDate",
       "date",
       "admin",
@@ -151,12 +183,22 @@ export const columns: ColumnDef<
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.discounts.table.columns.usedCount",
+      "number",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader(
+      "catalog.discounts.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.discounts.table.columns.updatedAt",
       "date",
       "admin",
@@ -168,3 +210,5 @@ export const columns: ColumnDef<
     cell: ({ row }) => <CellAction discount={row.original} />,
   },
 ];
+
+export const discountSortOptions = getColumnSortOptions(columns);

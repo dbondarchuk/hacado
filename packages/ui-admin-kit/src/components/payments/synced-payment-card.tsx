@@ -7,11 +7,24 @@ import {
   HydratedSyncedPayment,
   SyncedPaymentStatus,
 } from "@hacado/types/booking";
-import { CustomerName } from "@hacado/ui-admin/data-table";
+import {
+  CustomerName,
+  MobileRowCard,
+  MobileRowCardDetail,
+} from "@hacado/ui-admin/data-table";
+import { AutoSkeleton } from "@hacado/ui/auto-skeleton";
+import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
-import { Card } from "@hacado/ui/card";
 import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@hacado/ui/dropdown-menu";
 import { Link } from "@hacado/ui/link";
 import {
   ArrowLeftRight,
@@ -20,12 +33,12 @@ import {
   EyeOffIcon,
   FilePlus,
   FileX,
+  MoreHorizontal,
   Pencil,
   Unlink,
   X,
 } from "lucide-react";
 import { DateTime } from "luxon";
-import type { ReactNode } from "react";
 
 const STATUS_BADGE_CLASS: Record<SyncedPaymentStatus, string> = {
   matched:
@@ -51,29 +64,6 @@ export type SyncedPaymentCardProps = {
   onUnassign?: () => void;
   onUnrecord?: () => void;
 };
-
-const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="text-sm font-normal uppercase tracking-wider text-muted-foreground">
-    {children}
-  </p>
-);
-
-const DetailRow = ({
-  label,
-  children,
-  className,
-}: {
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) => (
-  <div
-    className={cn("flex items-center justify-between gap-3 text-sm", className)}
-  >
-    <span className="text-muted-foreground">{label}</span>
-    <div className="text-right">{children}</div>
-  </div>
-);
 
 export const SyncedPaymentCard = ({
   payment,
@@ -147,11 +137,8 @@ export const SyncedPaymentCard = ({
   const showEdit =
     !!onEditAmounts && !!payment.appointmentId && payment.status !== "rejected";
 
-  const showRejectBtn =
+  const showReject =
     !!onReject && !!payment.appointmentId && payment.status !== "rejected";
-
-  const showPrimaryActions =
-    showConfirm || showAssignPrimary || showEdit || showRejectBtn;
 
   const showReassign =
     !!onAssignOther && !!payment.appointmentId && payment.status !== "rejected";
@@ -174,273 +161,302 @@ export const SyncedPaymentCard = ({
   const showSuggestions =
     !!onAssignSuggestion && otherSuggestions.length > 0 && !showUnrecord;
 
+  const showOverflow =
+    showReject ||
+    showIgnore ||
+    showReassign ||
+    showUnassign ||
+    showUnrecord ||
+    showRecord;
+
+  const showFooter =
+    showConfirm || showAssignPrimary || showEdit || showOverflow;
+
   return (
-    <Card className="overflow-hidden shadow-sm flex flex-col">
-      <div className="flex items-start justify-between gap-3 p-4">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background">
-            <ProviderLogo className="size-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate font-semibold text-base">{providerLabel}</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {t("syncedPayments.subtitle.synced")}
-              {" · "}
-              {formatDateTime(payment.transactionTime)}
-            </p>
-          </div>
-        </div>
+    <MobileRowCard
+      select={
         <span
-          className={cn(
-            "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium",
-            STATUS_BADGE_CLASS[payment.status],
-          )}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground"
+          title={providerLabel}
+        >
+          <ProviderLogo className="size-4" />
+        </span>
+      }
+      title={<span className="truncate">{providerLabel}</span>}
+      status={
+        <Badge
+          size="sm"
+          className={cn("border", STATUS_BADGE_CLASS[payment.status])}
         >
           {t(`syncedPayments.status.${payment.status}` as AdminKeys)}
-        </span>
-      </div>
-
-      <div className="border-t border-border" />
-
-      <div className="space-y-3 p-4 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <SectionLabel>
-            {t("syncedPayments.sections.totalReceived")}
-          </SectionLabel>
-          <span className="text-xl font-bold tabular-nums tracking-tight">
-            {currencyFormat(payment.amount)}
-          </span>
-        </div>
-
-        {showBreakdown && (
-          <div className="space-y-1.5">
-            <DetailRow label={t("syncedPayments.fields.paymentAmount")}>
-              <span className="font-medium tabular-nums">
-                {currencyFormat(paymentAmount)}
-              </span>
-            </DetailRow>
-            {tip > 0 && (
-              <DetailRow label={t("syncedPayments.fields.tip")}>
-                <span className="font-medium tabular-nums text-green-600 dark:text-green-400">
-                  +{currencyFormat(tip)}
-                </span>
-              </DetailRow>
-            )}
-          </div>
-        )}
-      </div>
-
-      {(payment.appointment || customer) && (
-        <>
-          <div className="border-t border-border" />
-          <div className="space-y-2.5 p-4 flex-1">
-            <SectionLabel>
-              {payment.appointment
-                ? t("syncedPayments.sections.matchedTo")
-                : t("syncedPayments.sections.recordedTo")}
-            </SectionLabel>
-            {payment.appointment && (
-              <DetailRow label={t("syncedPayments.fields.appointment")}>
-                <Link
-                  href={`/dashboard/appointments/${payment.appointment._id}`}
-                  variant="underline"
-                >
-                  {payment.appointment.service.name}
-                  {" · "}
-                  {formatAppointmentTime(payment.appointment.dateTime)}
-                </Link>
-              </DetailRow>
-            )}
-            {customer && (
-              <DetailRow label={t("syncedPayments.fields.customer")}>
-                <Link
-                  href={`/dashboard/customers/${customer._id}`}
-                  variant="underline"
-                >
-                  <CustomerName customer={customer} />
-                </Link>
-              </DetailRow>
-            )}
-          </div>
-        </>
-      )}
-
-      {showSuggestions && (
-        <>
-          <div className="border-t border-border" />
-          <div className="space-y-2.5 p-4">
-            <SectionLabel>
-              {t("syncedPayments.sections.suggestions")}
-            </SectionLabel>
-            {otherSuggestions.map((suggestion) => (
-              <div
-                key={suggestion.appointmentId}
-                className="flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">
-                    {suggestion.appointment
-                      ? `${suggestion.appointment.service.name} · ${formatAppointmentTime(
-                          suggestion.appointment.dateTime,
-                        )}`
-                      : suggestion.appointmentId}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("syncedPayments.fields.matchScore", {
-                      score: Math.round(suggestion.score * 100),
-                    })}
-                    {suggestion.reason
-                      ? ` · ${t(
-                          `syncedPayments.reason.${suggestion.reason}` as AdminKeys,
-                        )}`
-                      : ""}
-                  </p>
-                </div>
+        </Badge>
+      }
+      footer={
+        showFooter ? (
+          <>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              {showConfirm ? (
+                <Button size="sm" disabled={disabled} onClick={onConfirm}>
+                  <Check />
+                  {t("syncedPayments.actions.confirm")}
+                </Button>
+              ) : null}
+              {showAssignPrimary ? (
+                <Button size="sm" disabled={disabled} onClick={onAssignOther}>
+                  <ArrowLeftRight />
+                  {t("syncedPayments.actions.assignOther")}
+                </Button>
+              ) : null}
+              {showEdit ? (
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={disabled}
-                  onClick={() => onAssignSuggestion?.(suggestion.appointmentId)}
+                  onClick={onEditAmounts}
                 >
-                  {payment.appointmentId
-                    ? t("syncedPayments.actions.reassign")
-                    : t("syncedPayments.actions.assign")}
+                  <Pencil />
+                  {t("syncedPayments.actions.editAmounts")}
                 </Button>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {(showPrimaryActions ||
-        showRecord ||
-        showReassign ||
-        showUnassign ||
-        showUnrecord ||
-        showIgnore) && (
+              ) : null}
+            </div>
+            {showOverflow ? (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 shrink-0"
+                    disabled={disabled}
+                    aria-label={t("common.openMenu")}
+                  >
+                    <MoreHorizontal className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>
+                    {t("syncedPayments.actions.more")}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {showRecord ? (
+                    <DropdownMenuItem disabled={disabled} onClick={onRecord}>
+                      <FilePlus className="size-3.5" />
+                      {t("syncedPayments.actions.record")}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {showReassign ? (
+                    <DropdownMenuItem
+                      disabled={disabled}
+                      onClick={onAssignOther}
+                    >
+                      <ArrowLeftRight className="size-3.5" />
+                      {t("syncedPayments.actions.reassignOther")}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {showUnassign ? (
+                    <DropdownMenuItem disabled={disabled} onClick={onUnassign}>
+                      <Unlink className="size-3.5" />
+                      {t("syncedPayments.actions.unassign")}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {showUnrecord ? (
+                    <DropdownMenuItem disabled={disabled} onClick={onUnrecord}>
+                      <FileX className="size-3.5" />
+                      {t("syncedPayments.actions.removeRecord")}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {showReject ? (
+                    <DropdownMenuItem disabled={disabled} onClick={onReject}>
+                      <X className="size-3.5" />
+                      {t("syncedPayments.actions.reject")}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {showIgnore ? (
+                    <DropdownMenuItem disabled={disabled} onClick={onIgnore}>
+                      <EyeOffIcon className="size-3.5" />
+                      {t("syncedPayments.actions.ignore")}
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </>
+        ) : undefined
+      }
+    >
+      <MobileRowCardDetail label={t("syncedPayments.fields.transactionTime")}>
+        {formatDateTime(payment.transactionTime)}
+      </MobileRowCardDetail>
+      {showBreakdown ? (
+        <MobileRowCardDetail label={t("syncedPayments.fields.paymentAmount")}>
+          <span className="tabular-nums">{currencyFormat(paymentAmount)}</span>
+        </MobileRowCardDetail>
+      ) : null}
+      {showBreakdown && tip > 0 ? (
+        <MobileRowCardDetail label={t("syncedPayments.fields.tip")}>
+          <span className="tabular-nums text-emerald-700 dark:text-emerald-400">
+            +{currencyFormat(tip)}
+          </span>
+        </MobileRowCardDetail>
+      ) : null}
+      <MobileRowCardDetail label={t("syncedPayments.fields.amount")}>
+        <span className="font-medium tabular-nums">
+          {currencyFormat(payment.amount)}
+        </span>
+      </MobileRowCardDetail>
+      {payment.appointment ? (
         <>
-          <div className="border-t border-border" />
-          <div className="flex flex-col gap-2 p-4">
-            {showPrimaryActions && (
-              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-                {showConfirm && (
-                  <Button
-                    className="flex-1"
-                    disabled={disabled}
-                    onClick={onConfirm}
-                  >
-                    <Check />
-                    {t("syncedPayments.actions.confirm")}
-                  </Button>
-                )}
-                {showAssignPrimary && (
-                  <Button
-                    className="flex-1"
-                    disabled={disabled}
-                    onClick={onAssignOther}
-                  >
-                    <ArrowLeftRight />
-                    {t("syncedPayments.actions.assignOther")}
-                  </Button>
-                )}
-                {showEdit && (
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    disabled={disabled}
-                    onClick={onEditAmounts}
-                  >
-                    <Pencil />
-                    {t("syncedPayments.actions.editAmounts")}
-                  </Button>
-                )}
-                {showRejectBtn && (
-                  <Button
-                    variant="outline-destructive"
-                    className="flex-1"
-                    disabled={disabled}
-                    onClick={onReject}
-                  >
-                    <X />
-                    {t("syncedPayments.actions.reject")}
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {(showRecord ||
-              showReassign ||
-              showUnassign ||
-              showUnrecord ||
-              showIgnore) && (
-              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-                {showRecord && (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    disabled={disabled}
-                    onClick={onRecord}
-                  >
-                    <FilePlus />
-                    {t("syncedPayments.actions.record")}
-                  </Button>
-                )}
-                {showReassign && (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    disabled={disabled}
-                    onClick={onAssignOther}
-                  >
-                    <ArrowLeftRight />
-                    {t("syncedPayments.actions.reassignOther")}
-                  </Button>
-                )}
-                {showUnassign && (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    disabled={disabled}
-                    onClick={onUnassign}
-                  >
-                    <Unlink />
-                    {t("syncedPayments.actions.unassign")}
-                  </Button>
-                )}
-                {showUnrecord && (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    disabled={disabled}
-                    onClick={onUnrecord}
-                  >
-                    <FileX />
-                    {t("syncedPayments.actions.removeRecord")}
-                  </Button>
-                )}
-                {showIgnore && (
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full",
-                      !showRecord &&
-                        !showReassign &&
-                        !showUnassign &&
-                        !showUnrecord &&
-                        "col-span-2",
-                    )}
-                    disabled={disabled}
-                    onClick={onIgnore}
-                  >
-                    <EyeOffIcon />
-                    {t("syncedPayments.actions.ignore")}
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+          <MobileRowCardDetail label={t("syncedPayments.fields.appointment")}>
+            <Link
+              href={`/dashboard/appointments/${payment.appointment._id}`}
+              variant="underline"
+            >
+              {payment.appointment.service.name}
+            </Link>
+          </MobileRowCardDetail>
+          <MobileRowCardDetail label={t("syncedPayments.fields.dateTime")}>
+            <Link
+              href={`/dashboard/appointments/${payment.appointment._id}`}
+              variant="underline"
+            >
+              {formatAppointmentTime(payment.appointment.dateTime)}
+            </Link>
+          </MobileRowCardDetail>
         </>
-      )}
-    </Card>
+      ) : null}
+      {customer ? (
+        <MobileRowCardDetail label={t("syncedPayments.fields.customer")}>
+          <Link
+            href={`/dashboard/customers/${customer._id}`}
+            variant="underline"
+          >
+            <CustomerName customer={customer} />
+          </Link>
+        </MobileRowCardDetail>
+      ) : null}
+      {showSuggestions ? (
+        <div className="mt-1 flex flex-col gap-2 border-t pt-2">
+          <p className="text-xs font-medium uppercase tracking-wide">
+            {t("syncedPayments.sections.suggestions")}
+          </p>
+          {otherSuggestions.map((suggestion) => {
+            const suggestionAppointment = suggestion.appointment;
+            const suggestionCustomer = suggestionAppointment?.customer;
+            const appointmentHref = `/dashboard/appointments/${suggestion.appointmentId}`;
+            const score = Math.round(suggestion.score * 100);
+            const matchSummary = suggestion.reason
+              ? t("syncedPayments.fields.matchSummary", {
+                  score,
+                  reason: t(
+                    `syncedPayments.reason.${suggestion.reason}` as AdminKeys,
+                  ),
+                })
+              : t("syncedPayments.fields.matchScore", { score });
+
+            return (
+              <div
+                key={suggestion.appointmentId}
+                className="flex flex-col gap-0.5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    {suggestionAppointment ? (
+                      <>
+                        <Link
+                          href={appointmentHref}
+                          variant="underline"
+                          className="block truncate text-sm"
+                        >
+                          {suggestionAppointment.service.name}
+                        </Link>
+                        <Link
+                          href={appointmentHref}
+                          variant="underline"
+                          className="block truncate text-sm text-muted-foreground"
+                        >
+                          {formatAppointmentTime(
+                            suggestionAppointment.dateTime,
+                          )}
+                        </Link>
+                        {suggestionCustomer ? (
+                          <Link
+                            href={`/dashboard/customers/${suggestionCustomer._id}`}
+                            variant="underline"
+                            className="block truncate text-sm text-muted-foreground"
+                          >
+                            <CustomerName customer={suggestionCustomer} />
+                          </Link>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p className="truncate text-sm text-foreground">
+                        {suggestion.appointmentId}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="shrink-0"
+                    disabled={disabled}
+                    onClick={() =>
+                      onAssignSuggestion?.(suggestion.appointmentId)
+                    }
+                  >
+                    {payment.appointmentId
+                      ? t("syncedPayments.actions.reassign")
+                      : t("syncedPayments.actions.assign")}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">{matchSummary}</p>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </MobileRowCard>
   );
 };
+
+/** Structural prototype for AutoSkeleton — keep in sync with the live card layout. */
+export function SyncedPaymentCardSkeleton() {
+  return (
+    <AutoSkeleton loading>
+      <MobileRowCard
+        select={
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border">
+            Icon
+          </span>
+        }
+        title="Provider name"
+        status={
+          <Badge size="sm" className="border">
+            Matched
+          </Badge>
+        }
+        footer={
+          <>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <Button size="sm">Confirm</Button>
+            </div>
+            <Button variant="ghost" size="icon" className="size-8 shrink-0">
+              <MoreHorizontal className="size-3.5" />
+            </Button>
+          </>
+        }
+      >
+        <MobileRowCardDetail label="Transaction time">
+          Mon, Jan 1, 10:00 AM
+        </MobileRowCardDetail>
+        <MobileRowCardDetail label="Payment">$00.00</MobileRowCardDetail>
+        <MobileRowCardDetail label="Tip">+$0.00</MobileRowCardDetail>
+        <MobileRowCardDetail label="Amount">$00.00</MobileRowCardDetail>
+        <MobileRowCardDetail label="Appointment">
+          Service · Jan 1, 10:00 AM
+        </MobileRowCardDetail>
+        <MobileRowCardDetail label="Customer">
+          Customer name
+        </MobileRowCardDetail>
+      </MobileRowCard>
+    </AutoSkeleton>
+  );
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { soldPackagesSearchParams } from "@hacado/api-sdk/admin/search-params/sold-packages";
 import { useI18n } from "@hacado/i18n/client";
 import { customerPackageStatuses } from "@hacado/types/booking";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
@@ -12,6 +13,7 @@ import {
   PackagesDataTableAsyncFilterBox,
 } from "@hacado/ui-admin/data-table";
 import React from "react";
+import { soldPackageSortOptions } from "./columns";
 import { useSoldPackagesTableFilters } from "./use-table-filters";
 
 export function SoldPackagesTableAction({
@@ -68,7 +70,14 @@ export function SoldPackagesTableAction({
         setSearchQuery={setSearchQuery}
         setPage={setPage}
       />
-      <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+      <ResponsiveFilterBar
+        onReset={resetFilters}
+        sortOptions={soldPackageSortOptions}
+        sortSchemaDefault={soldPackagesSearchParams.sort.defaultValue}
+      >
+        {additionalFilters}
+      </ResponsiveFilterBar>
+
       <DataTableResetFilter
         isFilterActive={isAnyFilterActive}
         onReset={resetFilters}

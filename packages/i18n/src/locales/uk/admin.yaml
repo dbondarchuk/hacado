@@ -761,11 +761,19 @@ syncedPayments:
   filters:
     needsReview: Потребують перегляду
     all: Усі
+    status: Статус
     dateFrom: Від
     dateTo: До
     clearDates: Очистити дати
     singleTransaction: Показано одну синхронізовану транзакцію.
     viewAll: Переглянути всі синхронізовані платежі
+    drawerTitle: Фільтр синхронізованих платежів
+    sort:
+      label: Сортування
+      transactionTimeDesc: Спочатку новіші
+      transactionTimeAsc: Спочатку старіші
+      amountDesc: Сума від більшої
+      amountAsc: Сума від меншої
   pagination:
     previous: Назад
     next: Далі
@@ -792,10 +800,12 @@ syncedPayments:
     fees: Комісія
     transactionTime: Час транзакції
     appointment: Запис
+    dateTime: Дата й час
     noAppointment: Не призначено
     suggestions: Запропоновані записи
     provider: Постачальник
     matchScore: Збіг {score}%
+    matchSummary: "Збіг {score}%. {reason}"
     customer: Клієнт
   badge:
     synced: Синхронізовано з {provider}
@@ -820,6 +830,7 @@ syncedPayments:
     removeRecord: Скасувати зарахування
     editAmounts: Редагувати суми
     viewAppointment: Переглянути запис
+    more: Інші дії
   editAmounts:
     title: Редагувати суми
     description: "Списано всього: {charged}. Налаштуйте розподіл між платежем і чайовими."
@@ -1233,6 +1244,7 @@ assets:
   dashboard: Панель керування
   newPage: Новий
   editPage: Редагувати
+  empty: Ресурсів не знайдено.
   form:
     asset: Ресурс
     fileName: Назва файлу
@@ -1246,6 +1258,8 @@ assets:
     visibilityPublic: Публічний
     visibilityPrivate: Приватний
   table:
+    mobile:
+      uploadedAt: Завантажено {date}
     columns:
       preview: Попередній перегляд
       fileName: Назва файлу
@@ -1521,6 +1535,7 @@ pages:
   addNew: Додати нову
   addNewPage: Додати нову сторінку
   managePages: Керувати сторінками
+  empty: Сторінок не знайдено.
   upgradeRequired: На тарифі Free доступно до 10 сторінок. Перейдіть на Solo, щоб додати більше.
   upgradeLink: Перейти на Solo
   viewPage: Переглянути сторінку
@@ -1571,6 +1586,8 @@ pages:
     footer: Підвал
     pageNameTooltip: Показується у вкладці браузера та в результатах пошуку, в адмінці, і використовується для створення URL-адреси
   table:
+    mobile:
+      updatedAt: Оновлено {date}
     columns:
       title: Заголовок
       slug: Слимак
@@ -1635,7 +1652,10 @@ pages:
     new: Новий заголовок
     addNew: Додати новий
     edit: Редагувати заголовок
+    empty: Заголовків сторінок не знайдено.
     table:
+      mobile:
+        updatedAt: Оновлено {date}
       columns:
         name: Назва
         usedCount: Використано у сторінках
@@ -1762,6 +1782,7 @@ pages:
     addNewPageFooter: Додати новий підвал сторінки
     managePageFooters: Керувати підвалами сторінок
     managePageFooter: Керувати підвалом сторінки
+    empty: Підвалів сторінок не знайдено.
     usedOnPages: Використано у {count, plural, =1 {одній сторінці} other {# сторінках}}
     form:
       name: Назва
@@ -1773,6 +1794,8 @@ pages:
       changesSaved: Ваші зміни були збережені.
       requestError: Виникла проблема з вашим запитом.
     table:
+      mobile:
+        updatedAt: Оновлено {date}
       columns:
         name: Назва
         usedCount: Використано у сторінках
@@ -1824,6 +1847,7 @@ services:
 templates:
   page:
     title: Шаблони комунікацій
+  empty: Шаблонів не знайдено.
   formPage:
     typeTemplates: Шаблони {type}
     new: Новий
@@ -1865,6 +1889,8 @@ templates:
     emptyPreview: Тут з’явиться попередній перегляд повідомлення
     sentMinutesAgo: "{count, plural, =1 {Надіслано 1 хвилину тому} other {Надіслано # хвилини тому}}"
   table:
+    mobile:
+      updatedAt: Оновлено {date}
     filters:
       type: Тип
       filters: Фільтри
@@ -2378,6 +2404,7 @@ catalog:
       mobile:
         addonsCount: "{count, plural, =0 {Немає додатків} =1 {1 додаток} few {# додатки} many {# додатків} other {# додатків}}"
         servicesCount: "{count, plural, =0 {Немає послуг} =1 {1 послуга} few {# послуги} many {# послуг} other {# послуг}}"
+        updatedAt: Оновлено {date}
       cellAction:
         fieldDeleted: Поле опції "{label}" було видалено.
         deleteError: Виникла проблема з вашим запитом.

@@ -2,8 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import { AppointmentPackageListModel } from "@hacado/types/booking";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
@@ -55,6 +57,11 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.packages.table.columns.name",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -68,6 +75,11 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.packages.table.columns.price",
+      "number",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -75,6 +87,11 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
       row.original.items.reduce((sum, item) => sum + item.credits, 0),
     id: "credits",
     header: tableSortHeader(
+      "catalog.packages.table.columns.credits",
+      "number",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.packages.table.columns.credits",
       "number",
       "admin",
@@ -94,6 +111,11 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
     },
     id: "status",
     header: tableSortHeader(
+      "catalog.packages.table.columns.status",
+      "string",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.packages.table.columns.status",
       "string",
       "admin",
@@ -126,6 +148,11 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
       "date",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.packages.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -133,3 +160,5 @@ export const columns: ColumnDef<AppointmentPackageListModel>[] = [
     cell: ({ row }) => <CellAction pkg={row.original} />,
   },
 ];
+
+export const packageSortOptions = getColumnSortOptions(columns);

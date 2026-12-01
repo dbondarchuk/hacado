@@ -9,13 +9,26 @@ import { useQueryStates } from "nuqs";
 import React, { useEffect, useMemo, useState } from "react";
 import { getBlogComments } from "../../actions";
 import { BlogCommentListItem, BlogCommentStatus } from "../../models";
+import {
+  BlogAdminKeys,
+  BlogAdminNamespace,
+  blogAdminNamespace,
+} from "../../translations/types";
 import { columns, CommentsTableRow } from "./columns";
+import {
+  CommentMobileCard,
+  CommentMobileCardSkeleton,
+} from "./comment-mobile-card";
 import { searchParams } from "./search-params";
 
-export const CommentsTable: React.FC<{ appId: string }> = ({ appId }) => {
+export const CommentsTable: React.FC<{
+  appId: string;
+  showEmpty?: boolean;
+}> = ({ appId, showEmpty = true }) => {
   const [query] = useQueryStates(searchParams);
   const delayedQuery = useDebounce(query, 100);
   const t = useI18n("admin");
+  const tBlog = useI18n<BlogAdminNamespace, BlogAdminKeys>(blogAdminNamespace);
 
   const [loading, setLoading] = useState(true);
   const [response, setResponse] = useState<WithTotal<BlogCommentListItem>>({
@@ -70,13 +83,25 @@ export const CommentsTable: React.FC<{ appId: string }> = ({ appId }) => {
   );
 
   return loading ? (
-    <DataTableSkeleton rowCount={10} columnCount={columns.length} />
+    <DataTableSkeleton
+      rowCount={10}
+      columnCount={columns.length}
+      MobileRow={CommentMobileCardSkeleton}
+    />
   ) : (
     <DataTable
       columns={columns}
       data={data}
       totalItems={response.total}
       sortSchemaDefault={searchParams.sort.defaultValue}
+      MobileCard={CommentMobileCard}
+      emptyState={
+        showEmpty
+          ? {
+              title: tBlog("comments.table.empty"),
+            }
+          : undefined
+      }
     />
   );
 };

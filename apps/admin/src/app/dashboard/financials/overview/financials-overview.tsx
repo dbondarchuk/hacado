@@ -26,14 +26,12 @@ export async function FinancialsOverview({
 
   const [
     financialMetrics,
-    recentPayments,
     revenueOverTime,
     serviceDistribution,
     customerData,
     bookingProgress,
   ] = await Promise.all([
     queries.getFinancialMetrics(dateRange),
-    queries.getRecentPayments(12),
     queries.getRevenueOverTime(dateRange, timeGrouping),
     queries.getServiceDistribution(dateRange),
     queries.getCustomerData(dateRange, timeGrouping),
@@ -43,7 +41,6 @@ export async function FinancialsOverview({
   return (
     <FinancialsOverviewClient
       financialMetrics={financialMetrics}
-      recentPayments={recentPayments}
       revenueOverTime={revenueOverTime}
       serviceDistribution={serviceDistribution}
       customerData={customerData}

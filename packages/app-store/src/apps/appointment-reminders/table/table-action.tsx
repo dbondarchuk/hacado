@@ -21,7 +21,9 @@ import {
   AppointmentRemindersAdminNamespace,
   appointmentRemindersAdminNamespace,
 } from "../translations/types";
+import { appointmentReminderSortOptions } from "./columns";
 import { DeleteSelectedAppointmentRemindersButton } from "./delete-selected";
+import { searchParams } from "./search-params";
 import { useAppointmentRemindersTableFilters } from "./use-table-filters";
 
 export const AppointmentRemindersTableAction: React.FC<{
@@ -97,7 +99,13 @@ export const AppointmentRemindersTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={appointmentReminderSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

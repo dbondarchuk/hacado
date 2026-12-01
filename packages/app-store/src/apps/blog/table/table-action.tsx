@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   DataTableResetFilter,
   DataTableSearch,
@@ -17,7 +18,9 @@ import {
   BlogAdminNamespace,
   blogAdminNamespace,
 } from "../translations/types";
+import { blogPostSortOptions } from "./columns";
 import { DeleteSelectedBlogPostsButton } from "./delete-selected";
+import { searchParams } from "./search-params";
 import { useBlogTableFilters } from "./use-table-filters";
 
 export const BlogTableAction: React.FC<{ appId: string }> = ({ appId }) => {
@@ -56,6 +59,13 @@ export const BlogTableAction: React.FC<{ appId: string }> = ({ appId }) => {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={blogPostSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {null}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

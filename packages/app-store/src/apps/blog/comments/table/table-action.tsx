@@ -21,8 +21,10 @@ import {
 } from "../../translations/types";
 import { ApproveSelectedBlogCommentsButton } from "./approve-selected";
 import { BlogPostsDataTableAsyncFilterBox } from "./blog-posts-data-table-async-filter-box";
+import { blogCommentSortOptions } from "./columns";
 import { DeleteSelectedBlogCommentsButton } from "./delete-selected";
 import { RejectSelectedBlogCommentsButton } from "./reject-selected";
+import { searchParams } from "./search-params";
 import { useCommentsTableFilters } from "./use-table-filters";
 
 const STATUS_OPTIONS = ["pending", "approved", "rejected"] as const;
@@ -88,7 +90,13 @@ export const CommentsTableAction: React.FC<{ appId: string }> = ({ appId }) => {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={blogCommentSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

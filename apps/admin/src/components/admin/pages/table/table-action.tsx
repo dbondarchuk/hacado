@@ -1,7 +1,7 @@
 "use client";
 
+import { pagesSearchParams } from "@hacado/api-sdk/admin/search-params/pages";
 import { useI18n } from "@hacado/i18n/client";
-
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   DataTableFilterBox,
@@ -12,6 +12,7 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import React from "react";
+import { pageSortOptions } from "./columns";
 import { DeleteSelectedPagesButton } from "./delete-selected";
 import { usePagesTableFilters } from "./use-table-filters";
 
@@ -51,7 +52,13 @@ export function PagesTableAction({ actions }: { actions?: React.ReactNode }) {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={pageSortOptions}
+          sortSchemaDefault={pagesSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

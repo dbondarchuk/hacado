@@ -2,6 +2,9 @@ pageTitle: Блог
 quickLinks:
   writePost: Написати новий запис
 table:
+  empty: Записів блогу не знайдено.
+  mobile:
+    publicationDate: Опубліковано {date}
   columns:
     title: Заголовок
     slug: Слаг
@@ -206,6 +209,10 @@ comments:
     approved: Схвалено
     rejected: Відхилено
   table:
+    empty: Коментарів не знайдено.
+    mobile:
+      createdAt: Надіслано {date}
+      viewMore: Показати більше
     searchPlaceholder: Пошук за ім'ям, email або текстом…
     filters:
       post: Запис блогу

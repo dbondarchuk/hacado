@@ -4,16 +4,16 @@ import { useI18n } from "@hacado/i18n/client";
 import { CustomerSelector } from "@hacado/ui-admin/customer-selector";
 import { useReload } from "@hacado/ui-admin/hooks";
 import { Button } from "@hacado/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
 import { Label } from "@hacado/ui/label";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { UserPlus } from "lucide-react";

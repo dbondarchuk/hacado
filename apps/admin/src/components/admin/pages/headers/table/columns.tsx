@@ -2,8 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import { PageHeaderListModel } from "@hacado/types/pages";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -56,12 +58,18 @@ export const columns: ColumnDef<PageHeaderListModel>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta("pages.headers.table.columns.name", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader(
+      "pages.headers.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "pages.headers.table.columns.updatedAt",
       "date",
       "admin",
@@ -78,6 +86,11 @@ export const columns: ColumnDef<PageHeaderListModel>[] = [
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "pages.headers.table.columns.usedCount",
+      "number",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -85,3 +98,5 @@ export const columns: ColumnDef<PageHeaderListModel>[] = [
     cell: ({ row }) => <CellAction pageHeader={row.original} />,
   },
 ];
+
+export const pageHeaderSortOptions = getColumnSortOptions(columns);

@@ -1,5 +1,6 @@
 "use client";
 
+import { discountsSearchParams } from "@hacado/api-sdk/admin/search-params/discounts";
 import { useI18n } from "@hacado/i18n/client";
 import { discountTypes } from "@hacado/types/booking";
 
@@ -15,6 +16,7 @@ import {
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import React from "react";
 
+import { discountSortOptions } from "./columns";
 import { DeleteSelectedDiscountsButton } from "./delete-selected";
 import { useDiscountsTableFilters } from "./use-table-filters";
 
@@ -88,7 +90,14 @@ export function DiscountsTableAction({
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={discountSortOptions}
+          sortSchemaDefault={discountsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
+
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

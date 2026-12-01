@@ -116,6 +116,9 @@ channels:
   email: Email
   text-message: Text message
 table:
+  empty: No reminders or follow-ups found.
+  mobile:
+    updatedAt: Updated {date}
   columns:
     name: Name
     type: Type

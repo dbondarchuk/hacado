@@ -3,8 +3,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import {
   CustomerName,
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
@@ -36,7 +38,7 @@ function answersPreview(
   });
 
   const s = parts.join(" · ");
-  return s.length > maxLen ? s.slice(0, maxLen) + "…" : s;
+  return s.length > maxLen ? `${s.slice(0, maxLen)}…` : s;
 }
 
 const AnswersPreviewCell: React.FC<{ response: ResponsesTableRow }> = ({
@@ -50,8 +52,8 @@ const AnswersPreviewCell: React.FC<{ response: ResponsesTableRow }> = ({
         variant="link-dashed"
         size="sm"
         onClick={() => setPreviewOpen(true)}
-        className="text-muted-foreground truncate max-w-[240px] block text-left focus:outline-none"
-        title={t("responses.table.columns.previewTitle" as FormsAdminKeys)}
+        className="block max-w-[240px] truncate text-left text-muted-foreground focus:outline-none"
+        title={t("responses.table.columns.previewTitle")}
       >
         {answersPreview(response.answers)}
       </Button>
@@ -109,6 +111,11 @@ export const columns: ColumnDef<ResponsesTableRow>[] = [
       "string",
       formsAdminNamespace,
     ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
+      "responses.table.columns.form",
+      "string",
+      formsAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -119,7 +126,7 @@ export const columns: ColumnDef<ResponsesTableRow>[] = [
       "string",
       formsAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
   },
   {
     cell: ({ row }) =>
@@ -140,12 +147,22 @@ export const columns: ColumnDef<ResponsesTableRow>[] = [
       "string",
       formsAdminNamespace,
     ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
+      "responses.table.columns.customer",
+      "string",
+      formsAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     id: "createdAt",
     header: tableSortHeader<FormsAdminNamespace, FormsAdminKeys>(
+      "responses.table.columns.createdAt",
+      "date",
+      formsAdminNamespace,
+    ),
+    meta: tableSortMeta<FormsAdminNamespace, FormsAdminKeys>(
       "responses.table.columns.createdAt",
       "date",
       formsAdminNamespace,
@@ -159,3 +176,5 @@ export const columns: ColumnDef<ResponsesTableRow>[] = [
     ),
   },
 ];
+
+export const responseSortOptions = getColumnSortOptions(columns);

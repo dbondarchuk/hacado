@@ -22,9 +22,11 @@ import {
   formsAdminNamespace,
 } from "../../translations/types";
 import { SelectFormDialog } from "../components/select-form-dialog";
+import { responseSortOptions } from "./columns";
 import { DeleteSelectedFormResponsesButton } from "./delete-selected";
 import { FormsDataTableAsyncFilterBox } from "./forms-data-table-async-filter-box";
 import { ReassignSelectedFormResponsesButton } from "./reassign-selected";
+import { searchParams } from "./search-params";
 import { useResponsesTableFilters } from "./use-table-filters";
 
 export const ResponsesTableAction: React.FC<{
@@ -114,7 +116,13 @@ export const ResponsesTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={responseSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

@@ -1,6 +1,7 @@
 "use client";
 
 import { AutoSkeleton } from "@hacado/ui/auto-skeleton";
+import { cn } from "@hacado/ui/cn";
 import { ScrollArea, ScrollBar } from "@hacado/ui/scroll-area";
 import { Skeleton } from "@hacado/ui/skeleton";
 import {
@@ -13,43 +14,13 @@ import {
 } from "@hacado/ui/table";
 import { type ComponentType } from "react";
 
-function DefaultMobileRowSkeleton() {
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-background p-4">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Mon, Jan 1 ·{" "}
-          <span className="font-semibold text-foreground">10:00 AM</span>
-        </p>
-        <span className="rounded-full px-2 py-0.5 text-xs">Status</span>
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold">Primary title</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Secondary detail line
-          </p>
-        </div>
-        <p className="shrink-0 text-base font-semibold tabular-nums">$00.00</p>
-      </div>
-      <div className="flex items-center justify-between gap-2 border-t pt-3">
-        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <div className="size-5 shrink-0 rounded-full bg-muted" />
-          <span>Meta · detail</span>
-        </div>
-        <span className="rounded-md px-1.5 py-0.5 text-xs">Tag</span>
-      </div>
-    </div>
-  );
-}
-
 export function DataTableSkeleton({
   columnCount = 1,
   rowCount = 10,
   searchableColumnCount = 0,
   filterableColumnCount = 0,
   showViewOptions = false,
-  MobileRow = DefaultMobileRowSkeleton,
+  MobileRow,
 }: {
   columnCount?: number;
   rowCount?: number;
@@ -59,6 +30,8 @@ export function DataTableSkeleton({
   /** Structural prototype for mobile card skeletons (AutoSkeleton). */
   MobileRow?: ComponentType;
 }) {
+  const hasMobileRows = !!MobileRow;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-auto">
       {searchableColumnCount > 0 || filterableColumnCount > 0 ? (
@@ -81,17 +54,24 @@ export function DataTableSkeleton({
         </div>
       ) : null}
 
-      <div className="relative min-h-0 flex-1 md:hidden">
-        <AutoSkeleton loading>
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: rowCount }).map((_, i) => (
-              <MobileRow key={i} />
-            ))}
-          </div>
-        </AutoSkeleton>
-      </div>
+      {hasMobileRows ? (
+        <div className="relative min-h-0 flex-1 md:hidden">
+          <AutoSkeleton loading>
+            <div className="flex flex-col gap-3">
+              {Array.from({ length: rowCount }).map((_, i) => (
+                <MobileRow key={i} />
+              ))}
+            </div>
+          </AutoSkeleton>
+        </div>
+      ) : null}
 
-      <div className="relative hidden min-h-0 flex-1 rounded-md border md:flex">
+      <div
+        className={cn(
+          "relative min-h-0 flex-1 rounded-md border",
+          hasMobileRows ? "hidden md:flex" : "flex",
+        )}
+      >
         <div className="absolute bottom-0 left-0 right-0 top-0 flex">
           <ScrollArea className="flex flex-1">
             <Table>

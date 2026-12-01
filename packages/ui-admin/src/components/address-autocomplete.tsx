@@ -19,14 +19,14 @@ import {
   CommandItem,
   CommandList,
 } from "@hacado/ui/command";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
 import { useDebounce } from "@hacado/ui/hooks";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import React from "react";
 
 export type AddressAutocompleteProps = {

@@ -5,6 +5,7 @@ import {
   syncedPaymentStatus,
   SyncedPaymentStatus,
 } from "@hacado/types/booking";
+import { sortSchema } from "@hacado/types/database";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +49,19 @@ export async function GET(request: NextRequest) {
         }
       : undefined;
 
+  const sortParam = searchParams.get("sort");
+  let sort: ReturnType<typeof sortSchema.parse> | undefined;
+
+  if (sortParam) {
+    try {
+      sort = sortSchema.parse(JSON.parse(sortParam));
+    } catch {
+      sort = undefined;
+    }
+  }
+
   logger.debug(
-    { status, limit, offset, range, externalId },
+    { status, limit, offset, range, externalId, sort },
     "Listing synced payments",
   );
 
@@ -59,6 +71,7 @@ export async function GET(request: NextRequest) {
     externalId,
     limit,
     offset,
+    sort,
   });
 
   return NextResponse.json(result);

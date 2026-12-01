@@ -5,16 +5,16 @@ import { SendCommunicationDialog } from "@hacado/ui-admin-kit/communications";
 import { Avatar, AvatarFallback, AvatarImage } from "@hacado/ui/avatar";
 import { Button } from "@hacado/ui/button";
 import { useTimeZone } from "@hacado/ui/context";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";

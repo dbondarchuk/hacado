@@ -40,7 +40,10 @@ block:
     improveFormCopy: Mejorar la copia del formulario
     askAi: Preguntar a Avo
 forms:
+  empty: No se encontraron formularios.
   table:
+    mobile:
+      createdAt: Creado {date}
     filters:
       status: Estado
       public: Público
@@ -95,7 +98,11 @@ forms:
       lastResponse: Última respuesta
       noResponses: Aún no hay respuestas
 responses:
+  empty: No se encontraron respuestas.
   table:
+    mobile:
+      createdAt: Enviado {date}
+      viewMore: Ver más
     filters:
       form: Forma
       customer: Cliente

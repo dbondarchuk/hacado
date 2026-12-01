@@ -6,15 +6,6 @@ import { useReload } from "@hacado/ui-admin/hooks";
 import { AlertModal } from "@hacado/ui/alert-modal";
 import { Button } from "@hacado/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -23,6 +14,15 @@ import {
   DropdownMenuTrigger,
 } from "@hacado/ui/dropdown-menu";
 import { Label } from "@hacado/ui/label";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { MoreHorizontal, Pencil, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";

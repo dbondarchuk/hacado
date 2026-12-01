@@ -18,17 +18,17 @@ import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
 import { Input } from "@hacado/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@hacado/ui/radio-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import { Spinner } from "@hacado/ui/spinner";
 import {

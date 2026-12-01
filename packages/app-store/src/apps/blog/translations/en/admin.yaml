@@ -2,6 +2,9 @@ pageTitle: Blog
 quickLinks:
   writePost: Write new post
 table:
+  empty: No blog posts found.
+  mobile:
+    publicationDate: Published {date}
   columns:
     title: Title
     slug: Slug
@@ -206,6 +209,10 @@ comments:
     approved: Approved
     rejected: Rejected
   table:
+    empty: No comments found.
+    mobile:
+      createdAt: Submitted {date}
+      viewMore: View more
     searchPlaceholder: Search by name, email, or comment…
     filters:
       post: Blog post

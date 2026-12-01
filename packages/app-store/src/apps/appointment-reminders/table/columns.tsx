@@ -1,8 +1,10 @@
 "use client";
 import { useI18n } from "@hacado/i18n/client";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -60,6 +62,10 @@ export const columns: ColumnDef<AppointmentReminder>[] = [
       AppointmentRemindersAdminNamespace,
       AppointmentRemindersAdminKeys
     >("table.columns.name", "string", appointmentRemindersAdminNamespace),
+    meta: tableSortMeta<
+      AppointmentRemindersAdminNamespace,
+      AppointmentRemindersAdminKeys
+    >("table.columns.name", "string", appointmentRemindersAdminNamespace),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -73,6 +79,10 @@ export const columns: ColumnDef<AppointmentReminder>[] = [
     },
     id: "type",
     header: tableSortHeader<
+      AppointmentRemindersAdminNamespace,
+      AppointmentRemindersAdminKeys
+    >("table.columns.type", "string", appointmentRemindersAdminNamespace),
+    meta: tableSortMeta<
       AppointmentRemindersAdminNamespace,
       AppointmentRemindersAdminKeys
     >("table.columns.type", "string", appointmentRemindersAdminNamespace),
@@ -98,12 +108,20 @@ export const columns: ColumnDef<AppointmentReminder>[] = [
       AppointmentRemindersAdminNamespace,
       AppointmentRemindersAdminKeys
     >("table.columns.channel", "string", appointmentRemindersAdminNamespace),
+    meta: tableSortMeta<
+      AppointmentRemindersAdminNamespace,
+      AppointmentRemindersAdminKeys
+    >("table.columns.channel", "string", appointmentRemindersAdminNamespace),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader<
+      AppointmentRemindersAdminNamespace,
+      AppointmentRemindersAdminKeys
+    >("table.columns.updatedAt", "date", appointmentRemindersAdminNamespace),
+    meta: tableSortMeta<
       AppointmentRemindersAdminNamespace,
       AppointmentRemindersAdminKeys
     >("table.columns.updatedAt", "date", appointmentRemindersAdminNamespace),
@@ -119,3 +137,5 @@ export const columns: ColumnDef<AppointmentReminder>[] = [
     ),
   },
 ];
+
+export const appointmentReminderSortOptions = getColumnSortOptions(columns);

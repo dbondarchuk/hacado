@@ -40,7 +40,10 @@ block:
     selectForm: Select a form to display
     loadError: Could not load form
 forms:
+  empty: No forms found.
   table:
+    mobile:
+      createdAt: Created {date}
     filters:
       status: Status
       public: Public
@@ -95,7 +98,11 @@ forms:
       lastResponse: Last Response
       noResponses: No responses yet
 responses:
+  empty: No responses found.
   table:
+    mobile:
+      createdAt: Submitted {date}
+      viewMore: View more
     filters:
       form: Form
       customer: Customer

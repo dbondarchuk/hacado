@@ -7,14 +7,6 @@ import { useAuth } from "@hacado/ui-admin/context";
 import { AlertModal } from "@hacado/ui/alert-modal";
 import { Button } from "@hacado/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,6 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@hacado/ui/dropdown-menu";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { canUpdateTeamMemberProfile } from "@hacado/utils/permissions";
 import { MoreHorizontal, Pencil, UserCog, UserMinus } from "lucide-react";

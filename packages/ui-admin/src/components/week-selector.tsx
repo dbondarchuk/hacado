@@ -6,6 +6,7 @@ import { Button } from "@hacado/ui/button";
 import { Card, CardContent } from "@hacado/ui/card";
 import { cn } from "@hacado/ui/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
+import { useOptionalResponsiveDialog } from "@hacado/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,11 @@ export type WeekSelectorProps = {
   maxWeek?: WeekIdentifier;
   className?: string;
   disabled?: boolean;
+  /**
+   * Expand the calendar below the trigger instead of using a popover.
+   * Defaults to true inside mobile ResponsiveDialog drawers (Vaul blocks nested popovers).
+   */
+  inline?: boolean;
 };
 
 export const WeekSelector: FC<WeekSelectorProps> = ({
@@ -39,8 +45,13 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
   maxWeek,
   className,
   disabled,
+  inline,
 }) => {
   const t = useI18n("ui");
+  const responsiveDialog = useOptionalResponsiveDialog();
+  const useInline =
+    inline ?? (!!responsiveDialog?.isReady && responsiveDialog.isMobile);
+
   const [week, setWeek] = useState(
     initialWeek ?? getWeekIdentifier(new Date()),
   );
@@ -68,7 +79,6 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     [maxWeek],
   );
 
-  // Memoize the updateDate function to prevent recreating it on every render
   const updateWeek = useCallback(
     (newWeek: WeekIdentifier) => {
       if (week === newWeek) return;
@@ -82,14 +92,10 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     [onWeekChange, week],
   );
 
-  // Calculate the start and end of the week - memoize to prevent recalculation on every render
-  const weekStart = useMemo(() => viewDate.startOf("week"), [viewDate]); // Start on Monday
-  const weekEnd = useMemo(() => viewDate.endOf("week"), [viewDate]); // End on Sunday
-
-  // Format the date range
+  const weekStart = useMemo(() => viewDate.startOf("week"), [viewDate]);
+  const weekEnd = useMemo(() => viewDate.endOf("week"), [viewDate]);
   const dateRangeText = `${weekStart.toFormat("MMM d")} - ${weekEnd.toFormat("MMM d, yyyy")}`;
 
-  // Ensure initialDate is within min/max bounds - only run once on mount or when dependencies change
   useEffect(() => {
     let week = initialWeek || getWeekIdentifier(new Date());
     const date = (w: WeekIdentifier) =>
@@ -106,14 +112,12 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     setWeek(week);
   }, [initialWeek, minDate, maxDate]);
 
-  // Generate years based on min/max dates or default to 10 years before/after current
   const years = useMemo(() => {
     return eachOfInterval(minDate, maxDate, "year").map((date) => date.year);
   }, [minDate, maxDate]);
 
   const currentYear = useMemo(() => viewDate.year, [viewDate]);
 
-  // Generate months
   const months = useMemo(
     () =>
       eachOfInterval(
@@ -127,7 +131,6 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     [currentYear],
   );
 
-  // Generate calendar days
   const weeks = useMemo(() => {
     const monthStart = viewDate.startOf("month");
     const monthEnd = viewDate.endOf("month");
@@ -135,8 +138,6 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     const calendarEnd = monthEnd.endOf("week");
 
     const days = eachOfInterval(calendarStart, calendarEnd, "day");
-
-    // Group days into weeks
     const result: DateTime[][] = [];
     let currentWeek: DateTime[] = [];
 
@@ -151,10 +152,8 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     return result;
   }, [viewDate]);
 
-  // Check if a week is selectable (all days within min/max range)
   const isWeekSelectable = useCallback(
     (week: WeekIdentifier) => {
-      // If no min/max constraints, week is selectable
       if (!minDate && !maxDate) return true;
 
       const start = DateTime.fromJSDate(
@@ -162,10 +161,8 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
       ).startOf("week");
 
       const end = start.endOf("week");
-
       const days = eachOfInterval(start, end, "day");
 
-      // Check if any day in the week is outside the min/max range
       for (const day of days) {
         if (minDate && day < minDate) return false;
         if (maxDate && day > maxDate) return false;
@@ -176,7 +173,6 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     [minDate, maxDate],
   );
 
-  // Check if we can navigate to previous month
   const canGoToPreviousMonth = useMemo(() => {
     if (!minDate) return true;
 
@@ -184,7 +180,6 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     return previousMonth.startOf("month") >= minDate.startOf("month");
   }, [viewDate, minDate]);
 
-  // Check if we can navigate to next month
   const canGoToNextMonth = useMemo(() => {
     if (!maxDate) return true;
 
@@ -206,9 +201,8 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
 
   const goToCurrentWeek = useCallback(() => {
     const today: DateTime = DateTime.now();
-
-    // Ensure today is within min/max bounds
     let dateToUse = today;
+
     if (minDate && today < minDate) {
       dateToUse = minDate;
     }
@@ -218,15 +212,13 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     }
 
     updateWeek(getWeekIdentifier(dateToUse));
-  }, [minDate, maxDate, updateWeek, onWeekChange]);
+  }, [minDate, maxDate, updateWeek]);
 
   const handleYearChange = useCallback(
     (yearStr: string) => {
       const year = Number.parseInt(yearStr, 10);
-
       const newDate = viewDate.set({ year });
 
-      // Ensure the new date is within min/max bounds
       if (minDate && newDate < minDate) {
         return minDate.set({ year });
       }
@@ -243,10 +235,8 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
   const handleMonthChange = useCallback(
     (monthStr: string) => {
       const month = Number.parseInt(monthStr, 10);
-
       const newDate = viewDate.set({ month });
 
-      // Ensure the new date is within min/max bounds
       if (minDate && newDate < minDate && newDate.year === minDate.year) {
         return newDate.set({ month: minDate.month });
       }
@@ -265,20 +255,11 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
       if (!isWeekSelectable(week)) return;
 
       updateWeek(week);
-
       setIsOpen(false);
     },
-    [isWeekSelectable, updateWeek, setIsOpen],
+    [isWeekSelectable, updateWeek],
   );
 
-  // // Trigger onWeekChange on initial render - with proper dependency array
-  // useEffect(() => {
-  //   if (onWeekChange) {
-  //     onWeekChange(getWeekIdentifier(viewDate));
-  //   }
-  // }, [onWeekChange, viewDate]);
-
-  // Day names for the calendar header
   const dayNames = [
     t("calendar.mon"),
     t("calendar.tue"),
@@ -289,182 +270,200 @@ export const WeekSelector: FC<WeekSelectorProps> = ({
     t("calendar.sun"),
   ];
 
-  return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn(
-            "w-full max-w-full justify-center text-left font-normal py-2",
-            className,
-          )}
-        >
-          <Calendar />
-          <span>{dateRangeText}</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto min-w-[320px] p-0" align="start">
-        <Card className="border-0 shadow-none">
-          <CardContent className="p-4">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={goToPreviousMonth}
-                  disabled={!canGoToPreviousMonth}
-                  aria-label={t("calendar.previousMonth")}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
+  const trigger = (
+    <Button
+      type="button"
+      variant="outline"
+      disabled={disabled}
+      className={cn(
+        "w-full max-w-full justify-center text-left font-normal py-2",
+        !useInline && className,
+      )}
+      onClick={useInline ? () => setIsOpen((current) => !current) : undefined}
+      aria-expanded={useInline ? isOpen : undefined}
+    >
+      <Calendar />
+      <span>{dateRangeText}</span>
+    </Button>
+  );
 
-                <div className="flex gap-2">
-                  <Select
-                    value={viewDate.month.toString()}
-                    onValueChange={handleMonthChange}
-                  >
-                    <SelectTrigger className="h-8 w-[120px]">
-                      <SelectValue placeholder={t("calendar.month")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {months.map((month) => {
-                        // Disable months outside min/max range for current year
-                        const isDisabled =
-                          (minDate &&
-                            minDate.year === currentYear &&
-                            Number.parseInt(month.value) < minDate.month) ||
-                          (maxDate &&
-                            maxDate.year === currentYear &&
-                            Number.parseInt(month.value) > maxDate.month);
+  const panel = (
+    <Card className="border-0 shadow-none">
+      <CardContent className="p-4">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={goToPreviousMonth}
+              disabled={!canGoToPreviousMonth}
+              aria-label={t("calendar.previousMonth")}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
 
-                        return (
-                          <SelectItem
-                            key={month.value}
-                            value={month.value}
-                            disabled={isDisabled}
-                          >
-                            {month.label}
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
-
-                  <Select
-                    value={viewDate.year.toString()}
-                    onValueChange={handleYearChange}
-                  >
-                    <SelectTrigger className="h-8 w-[90px]">
-                      <SelectValue placeholder={t("calendar.year")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {years.map((year) => (
-                        <SelectItem key={year} value={year.toString()}>
-                          {year}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={goToNextMonth}
-                  disabled={!canGoToNextMonth}
-                  aria-label={t("calendar.nextMonth")}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="calendar">
-                {/* Calendar header with day names */}
-                <div className="grid grid-cols-7 gap-1 mb-1">
-                  {dayNames.map((day) => (
-                    <div
-                      key={day}
-                      className="text-center text-xs font-medium text-muted-foreground py-1"
-                    >
-                      {day}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Calendar grid with weeks */}
-                <div className="space-y-1">
-                  {weeks.map((week, weekIndex) => {
-                    // Check if this week contains the selected date
-                    const isSelectedWeek = week.some(
-                      (day) => day >= weekStart && day <= weekEnd,
-                    );
-
-                    const weekIdentifier = getWeekIdentifier(week[1]);
-
-                    // Check if this week is selectable
-                    const weekSelectable = isWeekSelectable(weekIdentifier);
+            <div className="flex gap-2">
+              <Select
+                value={viewDate.month.toString()}
+                onValueChange={handleMonthChange}
+              >
+                <SelectTrigger className="h-8 max-w-[160px] w-fit">
+                  <SelectValue placeholder={t("calendar.month")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {months.map((month) => {
+                    const isDisabled =
+                      (minDate &&
+                        minDate.year === currentYear &&
+                        Number.parseInt(month.value) < minDate.month) ||
+                      (maxDate &&
+                        maxDate.year === currentYear &&
+                        Number.parseInt(month.value) > maxDate.month);
 
                     return (
-                      <div
-                        key={weekIndex}
-                        className={cn(
-                          "grid grid-cols-7 gap-1 relative",
-                          isSelectedWeek && "bg-primary/10 rounded-md",
-                          !weekSelectable && "opacity-50",
-                        )}
+                      <SelectItem
+                        key={month.value}
+                        value={month.value}
+                        disabled={isDisabled}
                       >
-                        {/* Clickable overlay for the entire week */}
-                        {weekSelectable && (
-                          <button
-                            className="absolute inset-0 cursor-pointer z-10"
-                            onClick={() => selectWeek(weekIdentifier)}
-                            aria-label={`Select week of ${week[0].toFormat("MMM d")}`}
-                          />
-                        )}
-
-                        {week.map((day, dayIndex) => {
-                          // Check if day is outside min/max range
-                          const isDisabled =
-                            (minDate && day < minDate) ||
-                            (maxDate && day > maxDate);
-
-                          return (
-                            <div
-                              key={dayIndex}
-                              className={cn(
-                                "text-center py-2 relative z-0",
-                                !hasSame(day, viewDate, "month") &&
-                                  "text-muted-foreground opacity-50",
-                                hasSame(day, DateTime.now(), "day") &&
-                                  "bg-primary text-primary-foreground rounded-md",
-                                isDisabled &&
-                                  "text-muted-foreground opacity-30",
-                              )}
-                            >
-                              <span className="text-sm">
-                                {day.toFormat("d")}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                        {month.label}
+                      </SelectItem>
                     );
                   })}
-                </div>
-              </div>
+                </SelectContent>
+              </Select>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={goToCurrentWeek}
-                className="self-center"
+              <Select
+                value={viewDate.year.toString()}
+                onValueChange={handleYearChange}
               >
-                {t("calendar.today")}
-              </Button>
+                <SelectTrigger className="h-8 max-w-[120px] w-fit">
+                  <SelectValue placeholder={t("calendar.year")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((year) => (
+                    <SelectItem key={year} value={year.toString()}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </CardContent>
-        </Card>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={goToNextMonth}
+              disabled={!canGoToNextMonth}
+              aria-label={t("calendar.nextMonth")}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="calendar">
+            <div className="mb-1 grid grid-cols-7 gap-1">
+              {dayNames.map((day) => (
+                <div
+                  key={day}
+                  className="py-1 text-center text-xs font-medium text-muted-foreground"
+                >
+                  {day}
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              {weeks.map((weekDays, weekIndex) => {
+                const isSelectedWeek = weekDays.some(
+                  (day) => day >= weekStart && day <= weekEnd,
+                );
+
+                const weekIdentifier = getWeekIdentifier(weekDays[1]);
+                const weekSelectable = isWeekSelectable(weekIdentifier);
+
+                return (
+                  <div
+                    key={weekIndex}
+                    className={cn(
+                      "relative grid grid-cols-7 gap-1",
+                      isSelectedWeek && "rounded-md bg-primary/10",
+                      !weekSelectable && "opacity-50",
+                    )}
+                  >
+                    {weekSelectable ? (
+                      <button
+                        type="button"
+                        className="absolute inset-0 z-10 cursor-pointer"
+                        onClick={() => selectWeek(weekIdentifier)}
+                        aria-label={`Select week of ${weekDays[0].toFormat("MMM d")}`}
+                      />
+                    ) : null}
+
+                    {weekDays.map((day, dayIndex) => {
+                      const isDisabled =
+                        (minDate && day < minDate) ||
+                        (maxDate && day > maxDate);
+
+                      return (
+                        <div
+                          key={dayIndex}
+                          className={cn(
+                            "relative z-0 py-2 text-center",
+                            !hasSame(day, viewDate, "month") &&
+                              "text-muted-foreground opacity-50",
+                            hasSame(day, DateTime.now(), "day") &&
+                              "rounded-md bg-primary text-primary-foreground",
+                            isDisabled && "text-muted-foreground opacity-30",
+                          )}
+                        >
+                          <span className="text-sm">{day.toFormat("d")}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={goToCurrentWeek}
+            className="self-center"
+          >
+            {t("calendar.today")}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  if (useInline) {
+    return (
+      <div className={cn("flex w-full flex-col gap-2", className)}>
+        {trigger}
+        {isOpen ? (
+          <div className="overflow-hidden rounded-md border bg-popover">
+            {panel}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen} modal>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent
+        className="w-auto min-w-[var(--radix-popover-trigger-width,400px)] max-w-[calc(100vw-2rem)] p-0"
+        align="start"
+      >
+        {panel}
       </PopoverContent>
     </Popover>
   );

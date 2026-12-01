@@ -40,7 +40,10 @@ block:
     improveFormCopy: Покращити копію форми
     askAi: Запитати Avo
 forms:
+  empty: Форм не знайдено.
   table:
+    mobile:
+      createdAt: Створено {date}
     filters:
       status: Статус
       public: Публічні
@@ -95,7 +98,11 @@ forms:
       lastResponse: Остання відповідь
       noResponses: Відповідей ще немає
 responses:
+  empty: Відповідей не знайдено.
   table:
+    mobile:
+      createdAt: Надіслано {date}
+      viewMore: Показати більше
     filters:
       form: Форма
       customer: Клієнт

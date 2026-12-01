@@ -765,11 +765,19 @@ syncedPayments:
   filters:
     needsReview: Needs review
     all: All
+    status: Status
     dateFrom: From
     dateTo: To
     clearDates: Clear dates
     singleTransaction: Showing a single synced transaction.
     viewAll: View all synced payments
+    drawerTitle: Filter synced payments
+    sort:
+      label: Sort
+      transactionTimeDesc: Newest first
+      transactionTimeAsc: Oldest first
+      amountDesc: Amount high to low
+      amountAsc: Amount low to high
   pagination:
     previous: Previous
     next: Next
@@ -796,10 +804,12 @@ syncedPayments:
     fees: Fees
     transactionTime: Transaction time
     appointment: Appointment
+    dateTime: Date & time
     noAppointment: Not assigned
     suggestions: Suggested appointments
     provider: Provider
     matchScore: "Match {score}%"
+    matchSummary: "Match {score}%. {reason}"
     customer: Customer
   badge:
     synced: Synced from {provider}
@@ -824,6 +834,7 @@ syncedPayments:
     removeRecord: Remove record
     editAmounts: Edit amounts
     viewAppointment: View appointment
+    more: More actions
   editAmounts:
     title: Edit amounts
     description: "Charged total: {charged}. Adjust how it splits between the payment and tip."
@@ -1267,6 +1278,7 @@ assets:
   dashboard: Dashboard
   newPage: New
   editPage: Edit
+  empty: No assets found.
   form:
     asset: Asset
     fileName: File name
@@ -1280,6 +1292,8 @@ assets:
     visibilityPublic: Public
     visibilityPrivate: Private
   table:
+    mobile:
+      uploadedAt: Uploaded {date}
     columns:
       preview: Preview
       fileName: File name
@@ -1571,6 +1585,7 @@ pages:
   addNew: Add New
   addNewPage: Add new page
   managePages: Manage pages
+  empty: No pages found.
   upgradeRequired: The Free plan includes up to 10 pages. Upgrade to Solo to add more.
   upgradeLink: Upgrade to Solo
   viewPage: View page
@@ -1636,6 +1651,8 @@ pages:
     header: Header
     footer: Footer
   table:
+    mobile:
+      updatedAt: Updated {date}
     columns:
       title: Title
       slug: Slug
@@ -1700,6 +1717,7 @@ pages:
     addNewPageHeader: Add new page header
     managePageHeaders: Manage page headers
     managePageHeader: Manage page header
+    empty: No page headers found.
     form:
       name: Name
       namePlaceholder: Page header name
@@ -1795,6 +1813,8 @@ pages:
       sticky: Sticky
       fixed: Fixed
     table:
+      mobile:
+        updatedAt: Updated {date}
       columns:
         name: Name
         usedCount: Used in pages
@@ -1831,6 +1851,7 @@ pages:
     addNewPageFooter: Add new page footer
     managePageFooters: Manage page footers
     managePageFooter: Manage page footer
+    empty: No page footers found.
     usedOnPages: Used on {count, plural, =1 {one page} other {# pages}}
     form:
       name: Name
@@ -1842,6 +1863,8 @@ pages:
       changesSaved: Your changes were saved.
       requestError: There was a problem with your request.
     table:
+      mobile:
+        updatedAt: Updated {date}
       columns:
         name: Name
         usedCount: Used in pages
@@ -1901,6 +1924,7 @@ services:
 templates:
   page:
     title: Communication templates
+  empty: No templates found.
   formPage:
     typeTemplates: "{type} templates"
     new: New
@@ -1942,6 +1966,8 @@ templates:
     emptyPreview: Your message preview will appear here
     sentMinutesAgo: "{count, plural, =1 {Sent 1 minute ago} other {Sent # minutes ago}}"
   table:
+    mobile:
+      updatedAt: Updated {date}
     filters:
       type: Type
       filters: Filters
@@ -2500,6 +2526,7 @@ catalog:
       mobile:
         addonsCount: "{count, plural, =0 {No add-ons} =1 {1 add-on} other {# add-ons}}"
         servicesCount: "{count, plural, =0 {No services} =1 {1 service} other {# services}}"
+        updatedAt: Updated {date}
       cellAction:
         fieldDeleted: Field "{label}" was deleted.
         deleteError: There was a problem with your request.

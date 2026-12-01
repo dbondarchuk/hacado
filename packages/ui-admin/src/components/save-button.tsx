@@ -4,13 +4,13 @@ import { useI18n } from "@hacado/i18n/client";
 import { ErrorMessageWithParams } from "@hacado/types/utils";
 import { Button } from "@hacado/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { Spinner } from "@hacado/ui/spinner";
 import { TooltipButton } from "@hacado/ui/tooltip";
 import { cva } from "class-variance-authority";

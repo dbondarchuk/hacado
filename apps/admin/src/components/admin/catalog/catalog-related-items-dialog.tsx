@@ -3,15 +3,15 @@
 import { useI18n } from "@hacado/i18n/client";
 import { IdName } from "@hacado/types/services";
 import { Button } from "@hacado/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import type { MouseEvent } from "react";
 

@@ -3,15 +3,17 @@
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { AppointmentOption } from "@hacado/types/booking";
 import { useAuth } from "@hacado/ui-admin/context";
+import {
+  MobileRowCard,
+  MobileRowCardChevronLink,
+  MobileRowCardDetail,
+} from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
-import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
 import { durationToTime } from "@hacado/utils/time";
 import { Row } from "@tanstack/react-table";
-import { ChevronRight } from "lucide-react";
 import { DateTime } from "luxon";
-import { CatalogMobileCardLayout } from "../../catalog-mobile-card-layout";
 import { CellAction } from "./cell-action";
 
 export function ServiceMobileCard({
@@ -33,81 +35,69 @@ export function ServiceMobileCard({
     timeZone,
   );
 
-  const updatedLabel = updatedAt.isValid
-    ? t("catalog.services.table.mobile.updatedAt", {
-        date: updatedAt.toLocaleString(DateTime.DATETIME_MED, { locale }),
-      })
-    : null;
-
-  let durationLabel: string | null = null;
-  let priceLabel: string;
-
-  if (service.durationType === "flexible") {
-    durationLabel = t("catalog.services.table.mobile.durationRange", {
-      min: t("common.timeDuration", durationToTime(service.durationMin)),
-      max: t("common.timeDuration", durationToTime(service.durationMax)),
-    });
-
-    priceLabel =
-      service.pricePerHour == null || service.pricePerHour === 0
-        ? t("common.free")
-        : t("common.pricePerHour", {
-            price: currencyFormat(service.pricePerHour),
-          });
-  } else {
-    durationLabel = t("common.timeDuration", durationToTime(service.duration));
-    priceLabel = !service.price
-      ? t("common.free")
-      : currencyFormat(service.price);
-  }
-
   return (
-    <div className="relative overflow-hidden rounded-xl border bg-background">
-      {canUpdate ? (
-        <Link
-          href={`/dashboard/catalog/services/${service._id}`}
-          variant="none"
-          className="absolute inset-0 z-0 rounded-xl text-foreground no-underline hover:bg-muted/30 hover:text-foreground"
-          aria-label={service.name}
-        />
-      ) : null}
-      <CatalogMobileCardLayout
-        select={
-          canSelect ? (
-            <Checkbox
-              checked={row.getIsSelected()}
-              onCheckedChange={(value) => row.toggleSelected(!!value)}
-              aria-label={t("common.selectRow")}
-              className="relative z-10 pointer-events-auto"
-              onClick={(event) => event.stopPropagation()}
-            />
-          ) : undefined
-        }
-        title={<span className="relative z-10">{service.name}</span>}
-        status={
-          <span className="relative z-10 text-base font-semibold tabular-nums">
-            {priceLabel}
-          </span>
-        }
-        details={
-          durationLabel ? (
-            <span className="relative z-10">{durationLabel}</span>
-          ) : undefined
-        }
-        meta={
-          updatedLabel ? (
-            <span className="relative z-10">{updatedLabel}</span>
-          ) : undefined
-        }
-        actions={
-          <div className="relative z-10 flex items-center gap-1 pointer-events-auto">
+    <MobileRowCard
+      href={
+        canUpdate ? `/dashboard/catalog/services/${service._id}` : undefined
+      }
+      select={
+        canSelect ? (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label={t("common.selectRow")}
+          />
+        ) : undefined
+      }
+      title={service.name}
+      footer={
+        <>
+          <div className="min-w-0 flex-1 break-words text-sm text-muted-foreground">
+            {updatedAt.isValid
+              ? t("catalog.services.table.mobile.updatedAt", {
+                  date: updatedAt.toLocaleString(DateTime.DATETIME_MED, {
+                    locale,
+                  }),
+                })
+              : null}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
             <CellAction option={service} />
             {canUpdate ? (
-              <ChevronRight className="size-4 text-muted-foreground pointer-events-none" />
+              <MobileRowCardChevronLink
+                href={`/dashboard/catalog/services/${service._id}`}
+                label={service.name}
+              />
             ) : null}
           </div>
-        }
-      />
-    </div>
+        </>
+      }
+    >
+      <MobileRowCardDetail label={t("catalog.services.form.price")}>
+        {service.durationType === "flexible"
+          ? service.pricePerHour == null || service.pricePerHour === 0
+            ? t("common.free")
+            : t("common.pricePerHour", {
+                price: currencyFormat(service.pricePerHour),
+              })
+          : !service.price
+            ? t("common.free")
+            : currencyFormat(service.price)}
+      </MobileRowCardDetail>
+      <MobileRowCardDetail label={t("catalog.services.form.duration")}>
+        {service.durationType === "flexible"
+          ? t("catalog.services.table.mobile.durationRange", {
+              min: t(
+                "common.timeDuration",
+                durationToTime(service.durationMin),
+              ),
+              max: t(
+                "common.timeDuration",
+                durationToTime(service.durationMax),
+              ),
+            })
+          : t("common.timeDuration", durationToTime(service.duration))}
+      </MobileRowCardDetail>
+    </MobileRowCard>
   );
 }

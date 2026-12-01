@@ -7,15 +7,6 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { Payment, PaymentSummary } from "@hacado/types/booking";
 import { Button } from "@hacado/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormField,
@@ -25,6 +16,15 @@ import {
   FormMessage,
 } from "@hacado/ui/form";
 import { Input } from "@hacado/ui/input";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import {
   Select,
   SelectContent,

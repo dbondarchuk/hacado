@@ -42,7 +42,7 @@ export const ConnectedAppStatusMessage: React.FC<{
   return (
     <div
       className={cn(
-        "break-all text-xs",
+        "break-words text-xs",
         appStatusTextClasses[status],
         className,
       )}

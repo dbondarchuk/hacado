@@ -2,6 +2,7 @@ import PageContainer from "@/components/admin/layout/page-container";
 import { AddNewTemplateButton } from "@/components/admin/templates/add-new-template-button";
 import { TemplatesTable } from "@/components/admin/templates/table/table";
 import { TemplatesTableAction } from "@/components/admin/templates/table/table-action";
+import { TemplateMobileCardSkeleton } from "@/components/admin/templates/table/template-mobile-card";
 import {
   templateSearchParamsCache,
   templateSearchParamsSerializer,
@@ -48,9 +49,15 @@ export default async function EmailTemplatesPage(props: Params) {
         <TemplatesTableAction actions={<AddNewTemplateButton />} />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={5} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={5}
+              rowCount={10}
+              MobileRow={TemplateMobileCardSkeleton}
+            />
+          }
         >
-          <TemplatesTable />
+          <TemplatesTable showAdd />
         </Suspense>
       </div>
     </PageContainer>

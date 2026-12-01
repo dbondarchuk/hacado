@@ -8,12 +8,12 @@ export function AppInstallUpgradeHint({
   showLink?: boolean;
 }) {
   return (
-    <p className="text-sm text-muted-foreground max-w-md">
+    <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
       <I18nText text="common.upgradeRequired" namespace="apps" />{" "}
       {showLink ? (
         <Link
           href={BRAND_SETTINGS_UPGRADE_URL}
-          className="underline font-medium"
+          className="font-medium text-foreground underline underline-offset-2"
         >
           <I18nText text="common.upgradeLink" namespace="apps" />
         </Link>

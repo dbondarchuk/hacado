@@ -7,30 +7,30 @@ import { AssetsTableAction } from "@/components/admin/assets/table/table-action"
 import { assetsApi } from "@hacado/api-sdk/admin/assets";
 import { useI18n } from "@hacado/i18n/client";
 import { TabEmptyState } from "@hacado/ui-admin-kit/page";
-import { AssetPreview } from "@hacado/ui-admin/asset-preview";
+import {
+  AssetFileCard,
+  AssetFileCardSkeleton,
+} from "@hacado/ui-admin/asset-file-card";
 import { useAuth } from "@hacado/ui-admin/context";
 import {
   TableToolbarActionLabel,
   useSelectedRowsStore,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
-import { Checkbox } from "@hacado/ui/checkbox";
-import { cn } from "@hacado/ui/cn";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { DndFileInput } from "@hacado/ui/dnd-file-input";
 import { useUploadFile } from "@hacado/ui/hooks";
 import { Progress } from "@hacado/ui/progress";
-import { Skeleton } from "@hacado/ui/skeleton";
-import { toast } from "@hacado/ui/sonner";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
+import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { Textarea } from "@hacado/ui/textarea";
 import { hasPermission } from "@hacado/utils/permissions";
@@ -38,77 +38,87 @@ import { Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useCallback } from "react";
 
-const AssetItem: React.FC<{ asset: Asset; allowSelect?: boolean }> = ({
-  asset,
-  allowSelect = true,
-}) => {
+const AssetItem: React.FC<{
+  asset: Asset;
+  allowSelect?: boolean;
+  allowDelete?: boolean;
+  onDeleted?: (assetId: string) => void;
+}> = ({ asset, allowSelect = true, allowDelete = false, onDeleted }) => {
+  const t = useI18n("admin");
   const { rowSelection, setRowSelection } = useSelectedRowsStore();
-  const setSelected = React.useCallback(() => {
-    if (!allowSelect) return;
+  const [deleting, setDeleting] = React.useState(false);
 
-    const index = rowSelection.findIndex((row: Asset) => row._id === asset._id);
-    const newRows = [...rowSelection];
-    if (index >= 0) {
-      newRows.splice(index, 1);
-    } else {
-      newRows.push(asset);
-    }
+  const setSelected = React.useCallback(
+    (value: boolean) => {
+      if (!allowSelect) return;
 
-    setRowSelection(newRows);
-  }, [allowSelect, rowSelection, setRowSelection, asset]);
+      const index = rowSelection.findIndex(
+        (row: Asset) => row._id === asset._id,
+      );
+
+      const newRows = [...rowSelection];
+
+      if (value && index < 0) {
+        newRows.push(asset);
+      } else if (!value && index >= 0) {
+        newRows.splice(index, 1);
+      } else {
+        return;
+      }
+
+      setRowSelection(newRows);
+    },
+    [allowSelect, rowSelection, setRowSelection, asset],
+  );
 
   const isSelected = !!rowSelection.find((row: Asset) => row._id === asset._id);
+
+  const onDelete = React.useCallback(async () => {
+    if (!allowDelete || deleting) return;
+
+    try {
+      setDeleting(true);
+      await toastPromise(assetsApi.deleteAsset(asset._id), {
+        success: t("assets.table.delete.success"),
+        error: t("assets.table.delete.error"),
+      });
+
+      setRowSelection(
+        rowSelection.filter((row: Asset) => row._id !== asset._id),
+      );
+
+      onDeleted?.(asset._id);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setDeleting(false);
+    }
+  }, [
+    allowDelete,
+    asset._id,
+    deleting,
+    onDeleted,
+    rowSelection,
+    setRowSelection,
+    t,
+  ]);
+
   return (
-    <div
-      tabIndex={allowSelect ? 0 : undefined}
-      role={allowSelect ? "button" : undefined}
-      onClick={allowSelect ? setSelected : undefined}
-      className={cn(
-        "border rounded-md flex flex-col gap-3 items-center justify-between py-3 relative",
-        allowSelect ? "cursor-pointer" : "",
-        isSelected ? "bg-accent" : "",
-      )}
-      key={asset._id}
-    >
-      {allowSelect ? (
-        <Checkbox
-          id={`asset-${asset._id}`}
-          checked={isSelected}
-          className="absolute top-1 start-1 z-10"
-        />
-      ) : null}
-      <AssetPreview asset={asset} />
-      <div className="flex flex-col gap-1 items-center text-center">
-        <span className="text-muted-foreground">{asset.description}</span>
-        <span>
-          {asset.filename?.substring(asset.filename?.lastIndexOf("/") + 1)}
-        </span>
-      </div>
-    </div>
+    <AssetFileCard
+      asset={asset}
+      selected={isSelected}
+      onSelectedChange={allowSelect ? setSelected : undefined}
+      onDelete={allowDelete ? onDelete : undefined}
+      deleteDisabled={deleting}
+    />
   );
 };
 
-const Loader: React.FC<{ className?: string }> = ({ className }) => (
-  <div
-    className={cn(
-      "border rounded-md flex flex-col gap-3 items-center justify-between cursor-pointer py-3",
-      className,
-    )}
-  >
-    <Skeleton className="w-16 h-16" />
-    <div className="flex flex-col gap-1 items-center text-center">
-      <Skeleton className="max-w-72 min-w-52 w-full h-6" />
-      <Skeleton className="max-w-72 min-w-52 w-full h-5" />
-    </div>
-  </div>
-);
-
 const Loaders = () => (
   <>
-    <Loader />
-    <Loader />
-    <Loader className="max-lg:hidden" />
-    <Loader className="max-xl:hidden" />
+    <AssetFileCardSkeleton />
+    <AssetFileCardSkeleton />
+    <AssetFileCardSkeleton />
   </>
 );
 
@@ -312,6 +322,10 @@ export const CustomerFiles: React.FC<{
     }
   }, [inView, loading, hasMore]);
 
+  const onDeleted = React.useCallback((assetId: string) => {
+    setAssets((prev) => prev.filter((asset) => asset._id !== assetId));
+  }, []);
+
   if (!loading && !hasMore && assets.length === 0) {
     return (
       <TabEmptyState
@@ -322,10 +336,16 @@ export const CustomerFiles: React.FC<{
   }
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
+    <div className="flex w-full flex-col gap-2">
       {loading && page === 1 && <Loaders />}
       {assets?.map((asset) => (
-        <AssetItem asset={asset} key={asset._id} allowSelect={canUpdate} />
+        <AssetItem
+          asset={asset}
+          key={asset._id}
+          allowSelect={canUpdate}
+          allowDelete={canUpdate}
+          onDeleted={onDeleted}
+        />
       ))}
       {hasMore && !loading && <div ref={ref} className="h-1" />}
       {loading && page > 1 && <Loaders />}

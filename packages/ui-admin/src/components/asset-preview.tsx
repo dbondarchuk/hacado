@@ -12,11 +12,11 @@ import { DefaultExtensionType, defaultStyles } from "react-file-icon";
 export const AssetPreviewSizes = {
   sm: {
     image: {
-      width: 60,
-      height: 60,
+      width: 80,
+      height: 80,
     },
     video: {
-      className: "w-12 h-8",
+      className: "w-16 h-12",
       icon: 10,
     },
     file: 16,

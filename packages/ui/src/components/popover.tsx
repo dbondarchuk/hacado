@@ -14,7 +14,7 @@ const PopoverTrigger = withTooltip(PopoverPrimitive.Trigger);
 const PopoverAnchor = PopoverPrimitive.Anchor;
 
 const popoverVariants = cva(
-  "z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden print:hidden",
+  "z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden pointer-events-auto print:hidden",
   {
     defaultVariants: {
       animate: true,

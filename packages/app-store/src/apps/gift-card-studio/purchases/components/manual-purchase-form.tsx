@@ -21,15 +21,6 @@ import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { Button } from "@hacado/ui/button";
 import { useCurrencySymbol } from "@hacado/ui/context";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
-import {
   Form,
   FormControl,
   FormField,
@@ -47,6 +38,15 @@ import {
   InputGroupInput,
   InputGroupInputClasses,
 } from "@hacado/ui/input-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import {
   Select,
   SelectContent,

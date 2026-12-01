@@ -114,6 +114,9 @@ channels:
   email: Електронна пошта
   text-message: Текстове повідомлення
 table:
+  empty: Сповіщень про запис не знайдено.
+  mobile:
+    updatedAt: Оновлено {date}
   columns:
     name: Назва
     type: Тип

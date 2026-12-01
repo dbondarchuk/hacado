@@ -1,5 +1,7 @@
 "use client";
 
+import { pageHeadersSearchParams } from "@hacado/api-sdk/admin/search-params/pages";
+import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   DataTableResetFilter,
   DataTableSearch,
@@ -8,6 +10,7 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import React from "react";
+import { pageHeaderSortOptions } from "./columns";
 import { DeleteSelectedPageHeadersButton } from "./delete-selected";
 import { usePageHeadersTableFilters } from "./use-table-filters";
 
@@ -35,6 +38,13 @@ export function PageHeadersTableAction({
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={pageHeaderSortOptions}
+          sortSchemaDefault={pageHeadersSearchParams.sort.defaultValue}
+        >
+          {null}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

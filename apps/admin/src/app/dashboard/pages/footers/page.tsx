@@ -1,4 +1,5 @@
 import PageContainer from "@/components/admin/layout/page-container";
+import { PageFooterMobileCardSkeleton } from "@/components/admin/pages/footers/table/page-footer-mobile-card";
 import { PageFootersTable } from "@/components/admin/pages/footers/table/table";
 import { PageFootersTableAction } from "@/components/admin/pages/footers/table/table-action";
 import {
@@ -64,9 +65,15 @@ export default async function PageFootersPage(props: Params) {
         />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={5} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={5}
+              rowCount={10}
+              MobileRow={PageFooterMobileCardSkeleton}
+            />
+          }
         >
-          <PageFootersTable />
+          <PageFootersTable showAdd />
         </Suspense>
       </div>
     </PageContainer>

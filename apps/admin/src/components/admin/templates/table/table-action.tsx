@@ -1,9 +1,8 @@
 "use client";
 
-import { useCustomTextTemplatesAllowed } from "@/lib/sms/use-custom-text-templates";
+import { templateSearchParams } from "@hacado/api-sdk/admin/search-params/templates";
 import { useI18n } from "@hacado/i18n/client";
 import { communicationChannels } from "@hacado/types/communication";
-
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
   DataTableFilterBox,
@@ -14,7 +13,7 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import React from "react";
-
+import { templateSortOptions } from "./columns";
 import { DeleteSelectedTemplatesButton } from "./delete-selected";
 import { useTemplatesTableFilters } from "./use-table-filters";
 
@@ -35,19 +34,16 @@ export function TemplatesTableAction({
   } = useTemplatesTableFilters();
 
   const { rowSelection } = useSelectedRowsStore();
-  const allowTextTemplates = useCustomTextTemplatesAllowed();
 
   const additionalFilters = (
     <>
       <DataTableFilterBox
         filterKey="type"
         title={t("templates.table.filters.type")}
-        options={communicationChannels
-          // .filter((channel) => allowTextTemplates || channel !== "text-message")
-          .map((channel) => ({
-            value: channel,
-            label: t(`common.labels.channel.${channel}`),
-          }))}
+        options={communicationChannels.map((channel) => ({
+          value: channel,
+          label: t(`common.labels.channel.${channel}`),
+        }))}
         setFilterValue={setTypeFilter as any}
         filterValue={typeFilter}
       />
@@ -63,7 +59,13 @@ export function TemplatesTableAction({
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={templateSortOptions}
+          sortSchemaDefault={templateSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

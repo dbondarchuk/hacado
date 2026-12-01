@@ -5,19 +5,19 @@ import { useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
-import {
   FormControl,
   FormDescription,
   FormItem,
   FormLabel,
 } from "@hacado/ui/form";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { Mail } from "lucide-react";
 import React from "react";

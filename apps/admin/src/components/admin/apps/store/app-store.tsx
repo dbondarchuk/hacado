@@ -6,7 +6,6 @@ import { useI18n } from "@hacado/i18n/client";
 import { App } from "@hacado/types/apps";
 import { ConnectedAppNameAndLogo } from "@hacado/ui-admin/connected-app-properties";
 import { PageHeader } from "@hacado/ui-admin/page-header";
-import { Button } from "@hacado/ui/button";
 import { Card, CardContent } from "@hacado/ui/card";
 import {
   Carousel,
@@ -18,8 +17,17 @@ import {
 import { Input } from "@hacado/ui/input";
 import { Link } from "@hacado/ui/link";
 import { Markdown } from "@hacado/ui/markdown";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hacado/ui/select";
 import { canInstallApp } from "@hacado/utils/app-access";
 import React from "react";
+
+const ALL_CATEGORIES = "__all__";
 
 export type AppStoreProps = {};
 
@@ -105,7 +113,7 @@ export const AppStore: React.FC<AppStoreProps> = ({}) => {
   );
 
   return (
-    <div className="flex w-full flex-col gap-8">
+    <>
       <PageHeader
         text={tApps("common.addNewApps")}
         actions={
@@ -152,39 +160,42 @@ export const AppStore: React.FC<AppStoreProps> = ({}) => {
           </CarouselContent>
         </div>
       </Carousel>
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-          <div>
-            <h2 className="text-emphasis mt-0 text-lg font-semibold leading-none">
-              {tApps("common.allApps")}
-            </h2>
-          </div>
-          <div className="flex flex-row flex-wrap gap-2 md:justify-end">
-            <Button
-              variant={!!category ? "secondary" : "default"}
-              onClick={() => setCategory(undefined)}
+      <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <h2 className="text-emphasis mt-0 shrink-0 text-lg font-semibold leading-none">
+            {tApps("common.allApps")}
+          </h2>
+          <Select
+            value={category ?? ALL_CATEGORIES}
+            onValueChange={(value) =>
+              setCategory(value === ALL_CATEGORIES ? undefined : value)
+            }
+          >
+            <SelectTrigger
+              size="sm"
+              className="w-[11.5rem] shrink-0 px-2.5 text-sm"
             >
-              {tApps("common.all")}
-            </Button>
-            {categories.map((cat) => (
-              <Button
-                key={cat}
-                variant={category !== cat ? "secondary" : "default"}
-                onClick={() => setCategory(cat)}
-                className="capitalize"
-              >
-                {t(`${cat}`)}
-              </Button>
-            ))}
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_CATEGORIES}>
+                {tApps("common.all")}
+              </SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat} value={cat} className="capitalize">
+                  {t(`${cat}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredApps.map((app) => (
             <AppCard app={app} key={app.name} />
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 };

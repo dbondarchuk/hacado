@@ -114,6 +114,9 @@ channels:
   email: Correo electrónico
   text-message: mensaje de texto
 table:
+  empty: No se encontraron recordatorios ni seguimientos.
+  mobile:
+    updatedAt: Actualizado {date}
   columns:
     name: Nombre
     type: Tipo

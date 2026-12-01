@@ -1,3 +1,4 @@
+import { AssetMobileCardSkeleton } from "@/components/admin/assets/table/asset-mobile-card";
 import { AssetsTable } from "@/components/admin/assets/table/table";
 import { AssetsTableAction } from "@/components/admin/assets/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -63,9 +64,15 @@ export default async function AssetsPage(props: Params) {
         />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={10} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={10}
+              rowCount={10}
+              MobileRow={AssetMobileCardSkeleton}
+            />
+          }
         >
-          <AssetsTable />
+          <AssetsTable showAdd />
         </Suspense>
       </div>
     </PageContainer>

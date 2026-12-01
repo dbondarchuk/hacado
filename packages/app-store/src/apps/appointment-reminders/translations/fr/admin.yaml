@@ -114,6 +114,9 @@ channels:
   email: E-mail
   text-message: SMS
 table:
+  empty: Aucun rappel ou suivi trouvé.
+  mobile:
+    updatedAt: Mis à jour {date}
   columns:
     name: Nom
     type: Taper

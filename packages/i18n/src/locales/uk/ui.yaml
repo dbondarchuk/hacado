@@ -108,6 +108,9 @@ form:
   select: Вибрати
 dateRangePicker:
   placeholder: Вибрати діапазон дат
+  datePlaceholder: Вибрати дату
+  from: Від
+  to: До
   rangeOptions:
     thisMonth: Цей місяць
     lastMonth: Минулий місяць

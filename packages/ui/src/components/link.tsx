@@ -7,10 +7,10 @@ import { textVariants, TextVariants } from "./text";
 
 const linkVariants = {
   none: "",
-  default: "underline",
-  underline: "underline",
+  default: "underline underline-offset-2",
+  underline: "underline underline-offset-2",
   standalone: "no-underline",
-  dashed: "underline decoration-dashed",
+  dashed: "underline decoration-dashed underline-offset-2",
 };
 
 const linkSizes = {

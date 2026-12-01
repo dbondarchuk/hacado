@@ -2,8 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Page } from "@hacado/types/pages";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -52,12 +54,14 @@ export const columns: ColumnDef<Page>[] = [
     },
     id: "title",
     header: tableSortHeader("pages.table.columns.title", "string", "admin"),
+    meta: tableSortMeta("pages.table.columns.title", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     accessorFn: (page) => page.slug,
     id: "slug",
     header: tableSortHeader("pages.table.columns.slug", "string", "admin"),
+    meta: tableSortMeta("pages.table.columns.slug", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -73,24 +77,28 @@ export const columns: ColumnDef<Page>[] = [
       "default",
       "admin",
     ),
+    meta: tableSortMeta("pages.table.columns.published", "default", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.publishDate} />,
     id: "publishDate",
     header: tableSortHeader("pages.table.columns.publishDate", "date", "admin"),
+    meta: tableSortMeta("pages.table.columns.publishDate", "date", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     id: "createdAt",
     header: tableSortHeader("pages.table.columns.createdAt", "date", "admin"),
+    meta: tableSortMeta("pages.table.columns.createdAt", "date", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader("pages.table.columns.updatedAt", "date", "admin"),
+    meta: tableSortMeta("pages.table.columns.updatedAt", "date", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -99,7 +107,7 @@ export const columns: ColumnDef<Page>[] = [
       return t("pages.table.columns.tags");
     },
     id: "tags",
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
     cell: ({ row }) => {
       return row.original.tags?.join(", ") || "";
     },
@@ -109,3 +117,5 @@ export const columns: ColumnDef<Page>[] = [
     cell: ({ row }) => <CellAction page={row.original} />,
   },
 ];
+
+export const pageSortOptions = getColumnSortOptions(columns);

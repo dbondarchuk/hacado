@@ -2,8 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import { TemplateListModel } from "@hacado/types/templates";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -49,6 +51,7 @@ export const columns: ColumnDef<TemplateListModel>[] = [
     ),
     id: "name",
     header: tableSortHeader("templates.table.columns.name", "string", "admin"),
+    meta: tableSortMeta("templates.table.columns.name", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -58,6 +61,7 @@ export const columns: ColumnDef<TemplateListModel>[] = [
     },
     id: "type",
     header: tableSortHeader("templates.table.columns.type", "string", "admin"),
+    meta: tableSortMeta("templates.table.columns.type", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -68,6 +72,7 @@ export const columns: ColumnDef<TemplateListModel>[] = [
       "date",
       "admin",
     ),
+    meta: tableSortMeta("templates.table.columns.updatedAt", "date", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -75,3 +80,5 @@ export const columns: ColumnDef<TemplateListModel>[] = [
     cell: ({ row }) => <CellAction template={row.original} />,
   },
 ];
+
+export const templateSortOptions = getColumnSortOptions(columns);

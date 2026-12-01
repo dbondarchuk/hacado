@@ -14,17 +14,17 @@ import {
   AlertDialogTrigger,
 } from "@hacado/ui/alert-dialog";
 import { Button } from "@hacado/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Label } from "@hacado/ui/label";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { getWeekIdentifier } from "@hacado/utils/time";
@@ -95,10 +95,7 @@ export const CopyScheduleDialog: React.FC<CopyScheduleDialogProps> = ({
           <Copy /> {t("dialogs.copy.copySchedule")}
         </Button>
       </DialogTrigger>
-      <DialogContent
-        className="flex flex-col max-h-[100%] translate-y-[-100%]"
-        overlayVariant="blur"
-      >
+      <DialogContent className="sm:max-w-lg" overlayVariant="blur">
         <DialogHeader>
           <DialogTitle className="w-full flex flex-row justify-between items-center mt-2">
             {t("dialogs.copy.title")}
@@ -117,16 +114,22 @@ export const CopyScheduleDialog: React.FC<CopyScheduleDialogProps> = ({
             minWeek={todayWeek}
           />
         </div>
-        <DialogFooter className="!justify-between flex-row gap-2">
+        <DialogFooter className="gap-2 sm:flex-row sm:justify-between">
           <DialogClose asChild>
-            <Button variant="secondary">Close</Button>
+            <Button variant="secondary" className="w-full sm:w-auto">
+              Close
+            </Button>
           </DialogClose>
           <AlertDialog
             open={openConfirmDialog}
             onOpenChange={setOpenConfirmDialog}
           >
             <AlertDialogTrigger asChild>
-              <Button variant="default" disabled={week === newWeek}>
+              <Button
+                variant="default"
+                disabled={week === newWeek}
+                className="w-full sm:w-auto"
+              >
                 {t("dialogs.copy.copy")}
               </Button>
             </AlertDialogTrigger>

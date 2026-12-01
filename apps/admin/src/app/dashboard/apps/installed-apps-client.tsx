@@ -5,18 +5,11 @@ import { AvailableApps } from "@hacado/app-store";
 import { withCatalogTarget } from "@hacado/app-store/utils";
 import { useI18n } from "@hacado/i18n/client";
 import { ConnectedApp } from "@hacado/types/apps";
+import { DataTableToolbar } from "@hacado/ui-admin/data-table";
+import { EmptyState } from "@hacado/ui-admin/empty-state";
 import { MemberSelector } from "@hacado/ui-admin/member-selector";
-import { Button } from "@hacado/ui/button";
 import { Input } from "@hacado/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupAddonClasses,
-  InputGroupInput,
-  InputGroupInputClasses,
-} from "@hacado/ui/input-group";
 import { Tabs, TabsList, TabsTrigger } from "@hacado/ui/tabs";
-import { Search, X } from "lucide-react";
 import React from "react";
 
 type InstalledAppsClientProps = {
@@ -75,82 +68,57 @@ export const InstalledAppsClient: React.FC<InstalledAppsClientProps> = ({
   }, [scopedApps, normalizedSearch, tApps]);
 
   return (
-    <div className="grid grid-cols-1 gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          {showCompanyScope && (
-            <Tabs
-              value={scope}
-              onValueChange={(value) => setScope(value as AppsScope)}
-            >
-              <TabsList>
-                <TabsTrigger value="company">
-                  {tApps("target.company")}
-                </TabsTrigger>
-                <TabsTrigger value="member">
-                  {tApps("target.member")}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          )}
-          {scope === "member" && showMemberPicker && (
-            <MemberSelector
-              className="w-full sm:w-56"
-              value={memberId}
-              excludeIds={excludeMemberIds}
-              onItemSelect={setMemberId}
-            />
-          )}
-        </div>
-        <InputGroup className="w-full md:max-w-sm">
-          <InputGroupAddon
-            className={InputGroupAddonClasses({ variant: "prefix", h: "sm" })}
+    <div className="flex min-w-0 w-full flex-col gap-4">
+      <DataTableToolbar className="flex-wrap [&>div]:flex-wrap">
+        {showCompanyScope ? (
+          <Tabs
+            value={scope}
+            onValueChange={(value) => setScope(value as AppsScope)}
+            className="shrink-0"
           >
-            <Search className="size-3.5" />
-          </InputGroupAddon>
-          <InputGroupInput>
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  setSearch("");
-                }
-              }}
-              h="sm"
-              placeholder={tApps("installedApps.searchPlaceholder")}
-              className={InputGroupInputClasses({ variant: "both" })}
-            />
-          </InputGroupInput>
-          <InputGroupAddon
-            className={InputGroupAddonClasses({ variant: "suffix", h: "sm" })}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setSearch("")}
-              disabled={!search}
-              aria-label="Clear search"
-              className="size-7"
-            >
-              <X className="size-3.5" />
-            </Button>
-          </InputGroupAddon>
-        </InputGroup>
-      </div>
-      {filteredApps.map((app) => (
-        <ConnectedAppRow app={app} key={app._id} />
-      ))}
-      {scopedApps.length === 0 && (
-        <div className="rounded-lg border bg-muted/20 p-8 text-center text-base text-muted-foreground">
-          {tApps("installedApps.noInstalledApps")}
+            <TabsList>
+              <TabsTrigger value="company">
+                {tApps("target.company")}
+              </TabsTrigger>
+              <TabsTrigger value="member">{tApps("target.member")}</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        ) : null}
+        {scope === "member" && showMemberPicker ? (
+          <MemberSelector
+            className="order-3 h-8 w-full min-w-0 basis-full sm:order-2 sm:w-56 sm:basis-auto"
+            size="sm"
+            value={memberId}
+            excludeIds={excludeMemberIds}
+            onItemSelect={setMemberId}
+          />
+        ) : null}
+        <div className="order-2 min-w-0 flex-1 sm:order-3">
+          <Input
+            h="sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setSearch("");
+              }
+            }}
+            placeholder={tApps("installedApps.searchPlaceholder")}
+            className="w-full min-w-0"
+          />
         </div>
-      )}
-      {scopedApps.length > 0 && filteredApps.length === 0 && (
-        <div className="rounded-lg border bg-muted/20 p-8 text-center text-base text-muted-foreground">
-          {tApps("installedApps.noResults")}
+      </DataTableToolbar>
+
+      {scopedApps.length === 0 ? (
+        <EmptyState title={tApps("installedApps.noInstalledApps")} />
+      ) : filteredApps.length === 0 ? (
+        <EmptyState title={tApps("installedApps.noResults")} />
+      ) : (
+        <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
+          {filteredApps.map((app) => (
+            <ConnectedAppRow app={app} key={app._id} />
+          ))}
         </div>
       )}
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { addonsSearchParams } from "@hacado/api-sdk/admin/search-params/addons";
+import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import { useAuth } from "@hacado/ui-admin/context";
 import {
   DataTableResetFilter,
@@ -10,6 +12,7 @@ import {
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import { hasPermission } from "@hacado/utils/permissions";
 import React from "react";
+import { addonSortOptions } from "./columns";
 import { DeleteSelectedAddonsButton } from "./delete-selected";
 import { useAddonsTableFilters } from "./use-table-filters";
 
@@ -35,6 +38,13 @@ export function AddonsTableAction({ actions }: { actions?: React.ReactNode }) {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={addonSortOptions}
+          sortSchemaDefault={addonsSearchParams.sort.defaultValue}
+        >
+          {null}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

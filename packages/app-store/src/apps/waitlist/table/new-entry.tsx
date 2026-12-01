@@ -11,16 +11,6 @@ import { CustomerSelector } from "@hacado/ui-admin/customer-selector";
 import { useReload } from "@hacado/ui-admin/hooks";
 import { ServiceSelector } from "@hacado/ui-admin/service-selector";
 import { Button } from "@hacado/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { DurationInput } from "@hacado/ui/duration-input";
 import {
   Form,
@@ -30,6 +20,16 @@ import {
   FormLabel,
   FormMessage,
 } from "@hacado/ui/form";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import { waitlistSmsConsentKind } from "@hacado/ui/sms-consent-choice";
 import { toastPromise } from "@hacado/ui/sonner";

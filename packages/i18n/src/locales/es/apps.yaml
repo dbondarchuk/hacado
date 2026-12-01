@@ -79,6 +79,8 @@ installedApps:
   searchPlaceholder: Buscar aplicaciones instaladas
   noInstalledApps: No tienes ninguna aplicación instalada
   noResults: No se encontraron aplicaciones para tu búsqueda
+  account: Cuenta
+  status: Estado
 scopes:
   calendar-read: Fuente del calendario
   calendar-write: tienda de calendario

@@ -4,16 +4,16 @@ import { useI18n, useLocale } from "@hacado/i18n/client";
 import { AppointmentEntity } from "@hacado/types/booking";
 import { CustomerListModel } from "@hacado/types/customers";
 import { useAuth } from "@hacado/ui-admin/context";
-import { CustomerName } from "@hacado/ui-admin/data-table";
+import {
+  MobileRowCard,
+  MobileRowCardChevronLink,
+} from "@hacado/ui-admin/data-table";
+import { Badge } from "@hacado/ui/badge";
 import { Checkbox } from "@hacado/ui/checkbox";
-import { cn } from "@hacado/ui/cn";
 import { useTimeZone } from "@hacado/ui/context";
-import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
 import { Row } from "@tanstack/react-table";
-import { ChevronRight } from "lucide-react";
 import { DateTime } from "luxon";
-import type { ReactNode } from "react";
 import { CellAction } from "./cell-action";
 
 function formatAppointmentDateTime(
@@ -32,56 +32,6 @@ function formatAppointmentDateTime(
   return dateTime.isValid
     ? dateTime.toLocaleString(DateTime.DATETIME_MED, { locale })
     : "-";
-}
-
-export function CustomerMobileCardLayout({
-  select,
-  leading,
-  title,
-  contact,
-  appointment,
-  count,
-  actions,
-}: {
-  select?: ReactNode;
-  leading?: ReactNode;
-  title: ReactNode;
-  contact?: ReactNode;
-  appointment?: ReactNode;
-  count?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
-        {select}
-        {leading}
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-semibold">{title}</div>
-          {contact ? (
-            <div className="mt-0.5 min-w-0 text-sm text-muted-foreground">
-              {contact}
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      {appointment ? (
-        <div className="break-words text-sm text-muted-foreground">
-          {appointment}
-        </div>
-      ) : null}
-
-      <div className="flex items-center justify-between gap-2 border-t pt-3">
-        <div className="min-w-0 break-words text-sm text-muted-foreground">
-          {count}
-        </div>
-        {actions ? (
-          <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 export function CustomerMobileCard({
@@ -121,93 +71,94 @@ export function CustomerMobileCard({
         : null;
 
   return (
-    <div className="relative overflow-hidden rounded-xl border bg-background">
-      <Link
-        href={`/dashboard/customers/${customer._id}`}
-        variant="none"
-        className="absolute inset-0 z-0 rounded-xl text-foreground no-underline hover:bg-muted/30 hover:text-foreground"
-        aria-label={customer.name}
-      />
-      <CustomerMobileCardLayout
-        select={
-          canSelect ? (
-            <Checkbox
-              checked={row.getIsSelected()}
-              onCheckedChange={(value) => row.toggleSelected(!!value)}
-              aria-label={t("customers.table.actions.selectRow")}
-              className="relative z-10 self-start pointer-events-auto"
-              onClick={(event) => event.stopPropagation()}
+    <MobileRowCard
+      href={`/dashboard/customers/${customer._id}`}
+      select={
+        canSelect ? (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label={t("customers.table.actions.selectRow")}
+          />
+        ) : undefined
+      }
+      title={customer.name}
+      status={
+        customer.isDeleted ? (
+          <Badge size="sm" variant="secondary">
+            {t("customers.deletedCustomer")}
+          </Badge>
+        ) : undefined
+      }
+      footer={
+        <>
+          <div className="min-w-0 flex-1 break-words text-sm text-muted-foreground">
+            {customer.appointmentsCount != null
+              ? t("customers.table.mobile.appointmentsCount", {
+                  count: customer.appointmentsCount,
+                })
+              : "—"}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <CellAction customer={customer} />
+            <MobileRowCardChevronLink
+              href={`/dashboard/customers/${customer._id}`}
+              label={customer.name}
             />
-          ) : undefined
-        }
-        leading={
+          </div>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-3">
           <img
             alt={customer.name}
             src={customer.avatar ?? "/unknown-person.png"}
-            width={48}
-            height={48}
-            className="relative z-10 size-12 shrink-0 rounded-full object-cover pointer-events-none"
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-full object-cover"
           />
-        }
-        title={
-          <span className="relative z-10">
-            <CustomerName customer={customer} />
-          </span>
-        }
-        contact={
-          <div className="relative z-10 flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {customer.email ? (
               <span className="truncate">{customer.email}</span>
             ) : null}
             {customer.phone ? (
               <span className="truncate">{customer.phone}</span>
             ) : null}
-            {!customer.email && !customer.phone ? <span>—</span> : null}
+            {!customer.email && !customer.phone ? <span>-</span> : null}
           </div>
-        }
-        appointment={
-          appointment ? (
-            <span className="relative z-10">{appointment}</span>
-          ) : undefined
-        }
-        count={
-          <span className="relative z-10">
-            {customer.appointmentsCount != null
-              ? t("customers.table.mobile.appointmentsCount", {
-                  count: customer.appointmentsCount,
-                })
-              : "—"}
-          </span>
-        }
-        actions={
-          <div className="relative z-10 flex items-center gap-1 pointer-events-auto">
-            <CellAction customer={customer} />
-            <ChevronRight className="size-4 text-muted-foreground pointer-events-none" />
-          </div>
-        }
-      />
-    </div>
+        </div>
+        {appointment ? <span className="mt-1">{appointment}</span> : null}
+      </div>
+    </MobileRowCard>
   );
 }
 
 /** Structural prototype for AutoSkeleton — keep in sync with the live card layout. */
 export function CustomerMobileCardSkeleton() {
   return (
-    <div className={cn("overflow-hidden rounded-xl border bg-background")}>
-      <CustomerMobileCardLayout
-        select={<div className="size-4 self-start rounded-sm border" />}
-        leading={<div className="size-12 shrink-0 rounded-full bg-muted" />}
-        title="Customer name"
-        contact={
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate">email@example.com</span>
-            <span className="truncate">+1 555 000 0000</span>
+    <MobileRowCard
+      select={<div className="size-4 rounded-sm border" />}
+      title="Customer name"
+      footer={
+        <>
+          <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+            3 appointments
           </div>
-        }
-        appointment="Upcoming: Service on Jan 1, 2026, 10:00 AM"
-        count="3 appointments"
-        actions={<div className="size-8 rounded-md border" />}
-      />
-    </div>
+          <div className="size-8 rounded-md border" />
+        </>
+      }
+    >
+      <div className="flex items-start gap-3">
+        <div className="size-10 shrink-0 rounded-full bg-muted" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate">email@example.com</span>
+          <span className="truncate">+1 555 000 0000</span>
+          <span className="mt-1">
+            Upcoming: Service on Jan 1, 2026, 10:00 AM
+          </span>
+        </div>
+      </div>
+    </MobileRowCard>
   );
 }

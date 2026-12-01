@@ -5,7 +5,7 @@ import {
   SyncedPaymentStandalonePaymentType,
   SyncedPaymentStatus,
 } from "@hacado/types/booking";
-import { WithTotal } from "@hacado/types/database";
+import { Sort, WithTotal } from "@hacado/types/database";
 import { fetchAdminApi } from "./utils";
 
 export const listSyncedPayments = async (params?: {
@@ -15,6 +15,7 @@ export const listSyncedPayments = async (params?: {
   start?: Date;
   end?: Date;
   externalId?: string;
+  sort?: Sort;
 }) => {
   const searchParams = new URLSearchParams();
   if (params?.status?.length) {
@@ -39,6 +40,10 @@ export const listSyncedPayments = async (params?: {
 
   if (params?.end) {
     searchParams.set("end", params.end.toISOString());
+  }
+
+  if (params?.sort?.length) {
+    searchParams.set("sort", JSON.stringify(params.sort));
   }
 
   const query = searchParams.toString();

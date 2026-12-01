@@ -1,8 +1,10 @@
 "use client";
 import { useI18n } from "@hacado/i18n/client";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -16,7 +18,9 @@ import {
 } from "../translations/types";
 import { CellAction } from "./cell-action";
 
-export const columns: ColumnDef<BlogPost & { appId: string }>[] = [
+export type BlogPostsTableRow = BlogPost & { appId: string };
+
+export const columns: ColumnDef<BlogPostsTableRow>[] = [
   {
     id: "select",
     header: ({ table }) => {
@@ -58,12 +62,22 @@ export const columns: ColumnDef<BlogPost & { appId: string }>[] = [
       "string",
       blogAdminNamespace,
     ),
+    meta: tableSortMeta<BlogAdminNamespace, BlogAdminKeys>(
+      "table.columns.title",
+      "string",
+      blogAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => row.original.slug,
     id: "slug",
     header: tableSortHeader<BlogAdminNamespace, BlogAdminKeys>(
+      "table.columns.slug",
+      "string",
+      blogAdminNamespace,
+    ),
+    meta: tableSortMeta<BlogAdminNamespace, BlogAdminKeys>(
       "table.columns.slug",
       "string",
       blogAdminNamespace,
@@ -83,12 +97,22 @@ export const columns: ColumnDef<BlogPost & { appId: string }>[] = [
       "string",
       blogAdminNamespace,
     ),
+    meta: tableSortMeta<BlogAdminNamespace, BlogAdminKeys>(
+      "table.columns.status",
+      "string",
+      blogAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.publicationDate} />,
     id: "publicationDate",
     header: tableSortHeader<BlogAdminNamespace, BlogAdminKeys>(
+      "table.columns.publicationDate",
+      "date",
+      blogAdminNamespace,
+    ),
+    meta: tableSortMeta<BlogAdminNamespace, BlogAdminKeys>(
       "table.columns.publicationDate",
       "date",
       blogAdminNamespace,
@@ -127,7 +151,7 @@ export const columns: ColumnDef<BlogPost & { appId: string }>[] = [
           {row.original.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="px-2 py-1 text-xs bg-secondary rounded-md"
+              className="rounded-md bg-secondary px-2 py-1 text-xs"
             >
               {tag}
             </span>
@@ -154,3 +178,5 @@ export const columns: ColumnDef<BlogPost & { appId: string }>[] = [
     ),
   },
 ];
+
+export const blogPostSortOptions = getColumnSortOptions(columns);

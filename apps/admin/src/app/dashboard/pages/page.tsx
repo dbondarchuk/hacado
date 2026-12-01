@@ -1,6 +1,7 @@
 import { getServicesContainer, getSession } from "@/app/utils";
 import PageContainer from "@/components/admin/layout/page-container";
 import { AddPageButton } from "@/components/admin/pages/add-page-button";
+import { PageMobileCardSkeleton } from "@/components/admin/pages/table/page-mobile-card";
 import { PagesTable } from "@/components/admin/pages/table/table";
 import { PagesTableAction } from "@/components/admin/pages/table/table-action";
 import { sessionCanCreateMorePages } from "@/lib/billing/subscription-plan-access";
@@ -56,9 +57,15 @@ export default async function PagesPage(props: Params) {
         <PagesTableAction actions={<AddPageButton canAddMore={canAddMore} />} />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={9} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={9}
+              rowCount={10}
+              MobileRow={PageMobileCardSkeleton}
+            />
+          }
         >
-          <PagesTable />
+          <PagesTable showAdd canAddMore={canAddMore} />
         </Suspense>
       </div>
     </PageContainer>

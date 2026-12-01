@@ -2,22 +2,12 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import type { AdminKeys } from "@hacado/i18n/keys";
-import type { BookingStep, PaymentSummary } from "@hacado/types/booking";
+import type { BookingStep } from "@hacado/types/booking";
 import type { DateRange } from "@hacado/types/general";
 import { HeaderActionButtonsPortal } from "@hacado/ui-admin-kit/page";
-import { PaymentCard } from "@hacado/ui-admin-kit/payments";
-import { useReload } from "@hacado/ui-admin/hooks";
-import { Button } from "@hacado/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  cardSectionTitleClassName,
-  CardTitle,
-} from "@hacado/ui/card";
+import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
-import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import {
   Select,
   SelectContent,
@@ -26,7 +16,6 @@ import {
   SelectValue,
 } from "@hacado/ui/select";
 import { Skeleton } from "@hacado/ui/skeleton";
-import { Settings2 } from "lucide-react";
 import { DateTime } from "luxon";
 import { useQueryState } from "nuqs";
 import React from "react";
@@ -128,7 +117,6 @@ const getDateRange = (
 type FinancialsTabProps =
   | {
       financialMetrics: FinancialMetrics;
-      recentPayments: PaymentSummary[];
       revenueOverTime: RevenueDataPoint[];
       serviceDistribution: ServiceDataPoint[];
       customerData: CustomerDataPoint[];
@@ -142,7 +130,6 @@ type FinancialsTabProps =
   | {
       loading: true;
       financialMetrics?: never;
-      recentPayments?: never;
       revenueOverTime?: never;
       serviceDistribution?: never;
       customerData?: never;
@@ -157,8 +144,92 @@ const tooltipContentStyle = {
   backgroundColor: "hsl(var(--background))",
   color: "hsl(var(--foreground))",
   border: "1px solid hsl(var(--border))",
-  borderRadius: "0.5rem",
+  borderRadius: "0.75rem",
+  boxShadow: "0 8px 24px hsl(var(--foreground) / 0.06)",
 };
+
+const chart = {
+  ink: "hsl(var(--chart-1))",
+  brand: "hsl(var(--chart-2))",
+  muted: "hsl(var(--chart-3))",
+  soft: "hsl(var(--chart-4))",
+  warm: "hsl(var(--chart-5))",
+  destructive: "hsl(var(--destructive))",
+  primary: "hsl(var(--primary))",
+} as const;
+
+const seriesPalette = [
+  chart.brand,
+  chart.ink,
+  chart.warm,
+  chart.soft,
+  chart.muted,
+] as const;
+
+const seriesColor = (index: number) =>
+  seriesPalette[index % seriesPalette.length];
+
+const axisTick = { fontSize: 11, fill: "hsl(var(--muted-foreground))" };
+const legendStyle = { fontSize: 12, color: "hsl(var(--muted-foreground))" };
+
+function MetricTile({
+  label,
+  value,
+  loading,
+  accentClassName,
+}: {
+  label: string;
+  value: React.ReactNode;
+  loading?: boolean;
+  accentClassName: string;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card px-4 py-4">
+      <div
+        className={cn(
+          "absolute inset-y-3 left-0 w-1 rounded-full",
+          accentClassName,
+        )}
+      />
+      <div className="space-y-1 pl-2">
+        <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {label}
+        </p>
+        {loading ? (
+          <Skeleton className="h-9 w-24" />
+        ) : (
+          <p className="font-display text-3xl font-medium tracking-tight tabular-nums text-foreground">
+            {value}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChartPanel({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border border-border/70 bg-card p-4",
+        className,
+      )}
+    >
+      <p className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        {title}
+      </p>
+      {children}
+    </div>
+  );
+}
 
 const bookingStepLabels: Record<BookingStep, AdminKeys> = {
   OPTIONS_REQUESTED:
@@ -192,7 +263,6 @@ const bookingStepLabels: Record<BookingStep, AdminKeys> = {
 
 export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
   financialMetrics,
-  recentPayments,
   revenueOverTime,
   serviceDistribution,
   customerData,
@@ -242,8 +312,6 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
       // if deployment was done in last month, server will keep the last month's dates for default
       .withDefault(DateTime.now().setZone(timeZone).endOf("month").toJSDate()),
   );
-
-  const { reload } = useReload();
 
   const [timeGrouping, setTimeGrouping] = useQueryState(
     "timeGrouping",
@@ -327,39 +395,8 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
     />
   );
 
-  const sameDay = (a: Date, b: Date) =>
-    DateTime.fromJSDate(a)
-      .setZone(timeZone)
-      .hasSame(DateTime.fromJSDate(b).setZone(timeZone), "day");
-
-  const matchedRangeOption = dateRangeOptions.find((option) => {
-    const range = getDateRange(option, timeZone);
-
-    return (
-      !!start &&
-      !!end &&
-      !!range?.start &&
-      !!range.end &&
-      sameDay(start, range.start) &&
-      sameDay(end, range.end)
-    );
-  });
-
-  const timeframeLabel = matchedRangeOption
-    ? t(`financialOverview.view.rangeOptions.${matchedRangeOption}`)
-    : start && end
-      ? `${DateTime.fromJSDate(start).setZone(timeZone).toLocaleString(DateTime.DATE_MED)} - ${DateTime.fromJSDate(end).setZone(timeZone).toLocaleString(DateTime.DATE_MED)}`
-      : t("financialOverview.view.dateRange");
-
-  const timeGroupingLabel =
-    timeGrouping === "week"
-      ? t("financialOverview.view.timeGrouping.weekly")
-      : timeGrouping === "month"
-        ? t("financialOverview.view.timeGrouping.monthly")
-        : t("financialOverview.view.timeGrouping.daily");
-
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <HeaderActionButtonsPortal>
         <div className="hidden w-32 md:block">
           {renderTimeGroupingSelect("px-2.5 text-sm")}
@@ -367,163 +404,94 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
         <div className="hidden md:block">
           {renderDateRangePicker("h-8 px-2.5 text-sm")}
         </div>
-        <div className="md:hidden">
-          <Popover>
-            <PopoverTrigger tooltip={t("common.labels.filters")} asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-8"
-                aria-label={t("common.labels.filters")}
-              >
-                <Settings2 className="size-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              className="flex w-[min(100vw-2rem,18rem)] flex-col gap-2 p-3"
-            >
-              {renderTimeGroupingSelect("w-full px-2.5 text-sm")}
-              {renderDateRangePicker("h-8 w-full px-2.5 text-sm")}
-            </PopoverContent>
-          </Popover>
-        </div>
       </HeaderActionButtonsPortal>
-      <div className="-mx-4 -mt-4 border-b border-border px-4 pb-2 md:hidden md:-mx-6 md:px-6">
-        <p className="text-sm font-medium leading-tight">{timeframeLabel}</p>
-        <p className="text-xs text-muted-foreground">{timeGroupingLabel}</p>
+      <div className="-mx-4 -mt-4 flex items-center gap-2 border-b border-border px-4 pb-2 md:hidden md:-mx-6 md:px-6">
+        <div className="w-28 shrink-0">
+          {renderTimeGroupingSelect("h-8 px-2.5 text-sm")}
+        </div>
+        <div className="min-w-0 flex-1">
+          {renderDateRangePicker("h-8 w-full px-2.5 text-sm")}
+        </div>
       </div>
       <div className="flex flex-col gap-4">
-        {/* Financial Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.estimatedRevenue")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-green-600">
-                  {currencyFormat(financialMetrics.estimatedRevenue)}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.totalPayments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-blue-600">
-                  {currencyFormat(financialMetrics.totalPayments)}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.netPayments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-purple-600">
-                  {currencyFormat(financialMetrics.netPayments)}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.activeAppointments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-green-600">
-                  {financialMetrics.activeAppointments}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.canceledAppointments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-orange-600">
-                  {financialMetrics.canceledAppointments}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.noShowAppointments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="w-full h-10" />
-              ) : (
-                <div className="text-2xl font-bold text-muted-foreground">
-                  {financialMetrics.noShowAppointments}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <MetricTile
+            label={t("financialOverview.view.estimatedRevenue")}
+            loading={loading}
+            accentClassName="bg-[hsl(var(--chart-2))]"
+            value={
+              financialMetrics
+                ? currencyFormat(financialMetrics.estimatedRevenue)
+                : null
+            }
+          />
+          <MetricTile
+            label={t("financialOverview.view.totalPayments")}
+            loading={loading}
+            accentClassName="bg-[hsl(var(--chart-1))]"
+            value={
+              financialMetrics
+                ? currencyFormat(financialMetrics.totalPayments)
+                : null
+            }
+          />
+          <MetricTile
+            label={t("financialOverview.view.netPayments")}
+            loading={loading}
+            accentClassName="bg-[hsl(var(--chart-5))]"
+            value={
+              financialMetrics
+                ? currencyFormat(financialMetrics.netPayments)
+                : null
+            }
+          />
+          <MetricTile
+            label={t("financialOverview.view.activeAppointments")}
+            loading={loading}
+            accentClassName="bg-[hsl(var(--chart-4))]"
+            value={financialMetrics?.activeAppointments ?? null}
+          />
+          <MetricTile
+            label={t("financialOverview.view.canceledAppointments")}
+            loading={loading}
+            accentClassName="bg-destructive"
+            value={financialMetrics?.canceledAppointments ?? null}
+          />
+          <MetricTile
+            label={t("financialOverview.view.noShowAppointments")}
+            loading={loading}
+            accentClassName="bg-[hsl(var(--chart-3))]"
+            value={financialMetrics?.noShowAppointments ?? null}
+          />
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          {/* Revenue Over Time Line Chart */}
-          <Card>
-            <CardHeader className="px-4 pt-4 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.revenueAndPayments")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <ChartPanel title={t("financialOverview.view.revenueAndPayments")}>
+            <div className="h-[320px] w-full sm:h-[400px]">
+              <ResponsiveContainer width="100%" height="100%">
                 {loading ? (
-                  <Skeleton className="w-full h-full" />
+                  <Skeleton className="h-full w-full" />
                 ) : (
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="hsl(var(--border))"
+                    />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 12 }}
+                      tick={axisTick}
                       angle={-45}
                       textAnchor="end"
                       height={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <YAxis
-                      tick={{ fontSize: 12 }}
+                      tick={axisTick}
+                      axisLine={false}
+                      tickLine={false}
+                      width={64}
                       tickFormatter={(value) => currencyFormat(value as number)}
                     />
                     <Tooltip
@@ -540,59 +508,69 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       ]}
                       labelFormatter={(label) => `Date: ${label}`}
                     />
-                    <Legend />
+                    <Legend wrapperStyle={legendStyle} />
                     <Line
                       type="monotone"
                       dataKey="estimatedRevenue"
-                      stroke="#10b981"
+                      stroke={chart.brand}
                       strokeWidth={2}
-                      dot={{ fill: "#10b981", strokeWidth: 2, r: 4 }}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.estimatedRevenue")}
                     />
                     <Line
                       type="monotone"
                       dataKey="totalPayments"
-                      stroke="#3b82f6"
+                      stroke={chart.ink}
                       strokeWidth={2}
-                      dot={{ fill: "#3b82f6", strokeWidth: 2, r: 4 }}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.totalPayments")}
                     />
                     <Line
                       type="monotone"
                       dataKey="netPayments"
-                      stroke="#8b5cf6"
+                      stroke={chart.warm}
                       strokeWidth={2}
-                      dot={{ fill: "#8b5cf6", strokeWidth: 2, r: 4 }}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.netPayments")}
                     />
                   </LineChart>
                 )}
               </ResponsiveContainer>
-            </CardContent>
-          </Card>
+            </div>
+          </ChartPanel>
 
-          {/* Appointment Status Distribution Chart */}
-          <Card>
-            <CardHeader className="px-4 pt-4 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.appointmentStatusDistribution")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
+          <ChartPanel
+            title={t("financialOverview.view.appointmentStatusDistribution")}
+          >
+            <div className="h-[320px] w-full sm:h-[400px]">
+              <ResponsiveContainer width="100%" height="100%">
                 {loading ? (
-                  <Skeleton className="w-full h-full" />
+                  <Skeleton className="h-full w-full" />
                 ) : (
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="hsl(var(--border))"
+                    />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 12 }}
+                      tick={axisTick}
                       angle={-45}
                       textAnchor="end"
                       height={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
-                    <YAxis tick={{ fontSize: 12 }} />
+                    <YAxis
+                      tick={axisTick}
+                      axisLine={false}
+                      tickLine={false}
+                      width={36}
+                    />
                     <Tooltip
                       contentStyle={tooltipContentStyle}
                       formatter={(value, name) => [
@@ -611,56 +589,54 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       ]}
                       labelFormatter={(label) => `Date: ${label}`}
                     />
-                    <Legend />
+                    <Legend wrapperStyle={legendStyle} />
                     <Line
                       type="monotone"
                       dataKey="confirmedAppointments"
-                      stroke="#10b981"
-                      strokeWidth={3}
-                      dot={{ fill: "#10b981", strokeWidth: 2, r: 5 }}
+                      stroke={chart.brand}
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.confirmedAppointments")}
                     />
                     <Line
                       type="monotone"
                       dataKey="noShowAppointments"
-                      stroke="#6b7280"
-                      strokeWidth={3}
-                      dot={{ fill: "#6b7280", strokeWidth: 2, r: 5 }}
+                      stroke={chart.muted}
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.noShowAppointments")}
                     />
                     <Line
                       type="monotone"
                       dataKey="canceledAppointments"
-                      stroke="#f97316"
-                      strokeWidth={3}
-                      dot={{ fill: "#f97316", strokeWidth: 2, r: 5 }}
+                      stroke={chart.warm}
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.canceledAppointments")}
                     />
                     <Line
                       type="monotone"
                       dataKey="declinedAppointments"
-                      stroke="#ef4444"
-                      strokeWidth={3}
-                      dot={{ fill: "#ef4444", strokeWidth: 2, r: 5 }}
+                      stroke={chart.destructive}
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
                       name={t("financialOverview.view.declinedAppointments")}
                     />
                   </LineChart>
                 )}
               </ResponsiveContainer>
-            </CardContent>
-          </Card>
+            </div>
+          </ChartPanel>
 
-          {/* Service Distribution Pie Chart */}
-          <Card>
-            <CardHeader className="px-4 pt-4 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.serviceDistribution")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+          <ChartPanel title={t("financialOverview.view.serviceDistribution")}>
+            <div className="h-[280px] w-full sm:h-[300px]">
+              <ResponsiveContainer width="100%" height="100%">
                 {loading ? (
-                  <Skeleton className="w-full h-full" />
+                  <Skeleton className="h-full w-full" />
                 ) : (
                   <PieChart>
                     <Pie
@@ -669,15 +645,16 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       nameKey="serviceName"
                       cx="50%"
                       cy="50%"
-                      outerRadius={80}
-                      label={({ serviceName, count, revenue }) =>
-                        `${serviceName}: ${count}`
-                      }
+                      innerRadius={58}
+                      outerRadius={92}
+                      paddingAngle={2}
+                      stroke="hsl(var(--background))"
+                      strokeWidth={2}
                     >
                       {serviceDistribution.map((entry, index) => (
                         <Cell
-                          key={`cell-${index}`}
-                          fill={`hsl(${(index * 137.5) % 360}, 70%, 50%)`}
+                          key={`cell-${entry.serviceName}-${index}`}
+                          fill={seriesColor(index)}
                         />
                       ))}
                     </Pie>
@@ -704,34 +681,42 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       separator=":"
                       itemStyle={{ color: "var(--foreground)" }}
                     />
+                    <Legend wrapperStyle={legendStyle} />
                   </PieChart>
                 )}
               </ResponsiveContainer>
-            </CardContent>
-          </Card>
+            </div>
+          </ChartPanel>
 
-          {/* Customer Acquisition vs Retention Chart */}
-          <Card>
-            <CardHeader className="px-4 pt-4 pb-2">
-              <CardTitle variant="section">
-                {t("financialOverview.view.customerAcquisitionVsRetention")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+          <ChartPanel
+            title={t("financialOverview.view.customerAcquisitionVsRetention")}
+          >
+            <div className="h-[280px] w-full sm:h-[300px]">
+              <ResponsiveContainer width="100%" height="100%">
                 {loading ? (
-                  <Skeleton className="w-full h-full" />
+                  <Skeleton className="h-full w-full" />
                 ) : (
                   <AreaChart data={customerDataChart}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="hsl(var(--border))"
+                    />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 12 }}
+                      tick={axisTick}
                       angle={-45}
                       textAnchor="end"
                       height={60}
+                      axisLine={false}
+                      tickLine={false}
                     />
-                    <YAxis tick={{ fontSize: 12 }} />
+                    <YAxis
+                      tick={axisTick}
+                      axisLine={false}
+                      tickLine={false}
+                      width={36}
+                    />
                     <Tooltip
                       contentStyle={tooltipContentStyle}
                       formatter={(value, name) => [
@@ -744,155 +729,113 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       ]}
                       labelFormatter={(label) => `Date: ${label}`}
                     />
-                    <Legend />
+                    <Legend wrapperStyle={legendStyle} />
                     <Area
                       type="monotone"
                       dataKey="newCustomers"
                       stackId="1"
-                      stroke="#3b82f6"
-                      fill="#3b82f6"
-                      fillOpacity={0.6}
+                      stroke={chart.ink}
+                      fill={chart.ink}
+                      fillOpacity={0.18}
                       name="New Customers"
                     />
                     <Area
                       type="monotone"
                       dataKey="returningCustomers"
                       stackId="1"
-                      stroke="#10b981"
-                      fill="#10b981"
-                      fillOpacity={0.6}
+                      stroke={chart.brand}
+                      fill={chart.brand}
+                      fillOpacity={0.28}
                       name="Returning Customers"
                     />
                   </AreaChart>
                 )}
               </ResponsiveContainer>
-            </CardContent>
-          </Card>
+            </div>
+          </ChartPanel>
         </div>
 
         {/* Booking Tracking Section */}
         <div className="flex flex-col gap-4">
-          <h3 className={cardSectionTitleClassName}>
+          <h3 className="font-display text-xl font-medium tracking-tight text-foreground">
             {t("financialOverview.view.bookingTracking.title")}
           </h3>
 
-          {/* Booking Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle variant="section">
-                  {t("financialOverview.view.bookingTracking.totalBookings")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="w-full h-10" />
-                ) : (
-                  <div className="text-2xl font-bold text-blue-600">
-                    {bookingStats?.total || 0}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle variant="section">
-                  {t("financialOverview.view.bookingTracking.converted")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="w-full h-10" />
-                ) : (
-                  <div className="text-2xl font-bold text-blue-600">
-                    {bookingStats?.converted || 0}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle variant="section">
-                  {t("financialOverview.view.bookingTracking.abandoned")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="w-full h-10" />
-                ) : (
-                  <div className="text-2xl font-bold text-red-600">
-                    {bookingStats?.abandoned || 0}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle variant="section">
-                  {t("financialOverview.view.bookingTracking.conversionRate")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="w-full h-10" />
-                ) : (
-                  <div className="text-2xl font-bold text-green-600">
-                    {bookingStats?.conversionRate
-                      ? `${bookingStats.conversionRate.toFixed(1)}%`
-                      : "0%"}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle variant="section">
-                  {t("financialOverview.view.bookingTracking.abandonmentRate")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <Skeleton className="w-full h-10" />
-                ) : (
-                  <div className="text-2xl font-bold text-orange-600">
-                    {bookingStats?.abandonmentRate
-                      ? `${bookingStats.abandonmentRate.toFixed(1)}%`
-                      : "0%"}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <MetricTile
+              label={t("financialOverview.view.bookingTracking.totalBookings")}
+              loading={loading}
+              accentClassName="bg-[hsl(var(--chart-1))]"
+              value={bookingStats?.total || 0}
+            />
+            <MetricTile
+              label={t("financialOverview.view.bookingTracking.converted")}
+              loading={loading}
+              accentClassName="bg-[hsl(var(--chart-2))]"
+              value={bookingStats?.converted || 0}
+            />
+            <MetricTile
+              label={t("financialOverview.view.bookingTracking.abandoned")}
+              loading={loading}
+              accentClassName="bg-destructive"
+              value={bookingStats?.abandoned || 0}
+            />
+            <MetricTile
+              label={t("financialOverview.view.bookingTracking.conversionRate")}
+              loading={loading}
+              accentClassName="bg-[hsl(var(--chart-4))]"
+              value={
+                bookingStats?.conversionRate
+                  ? `${bookingStats.conversionRate.toFixed(1)}%`
+                  : "0%"
+              }
+            />
+            <MetricTile
+              label={t(
+                "financialOverview.view.bookingTracking.abandonmentRate",
+              )}
+              loading={loading}
+              accentClassName="bg-[hsl(var(--chart-5))]"
+              value={
+                bookingStats?.abandonmentRate
+                  ? `${bookingStats.abandonmentRate.toFixed(1)}%`
+                  : "0%"
+              }
+            />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {/* Booking Completion vs Abandonment Over Time */}
-            <Card>
-              <CardHeader className="px-4 pt-4 pb-2">
-                <CardTitle variant="section">
-                  {t(
-                    "financialOverview.view.bookingTracking.completionVsAbandonment",
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={400}>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <ChartPanel
+              title={t(
+                "financialOverview.view.bookingTracking.completionVsAbandonment",
+              )}
+            >
+              <div className="h-[320px] w-full sm:h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
                   {loading ? (
-                    <Skeleton className="w-full h-full" />
+                    <Skeleton className="h-full w-full" />
                   ) : (
                     <LineChart data={bookingStatsChart}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="hsl(var(--border))"
+                      />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 12 }}
+                        tick={axisTick}
                         angle={-45}
                         textAnchor="end"
                         height={60}
+                        axisLine={false}
+                        tickLine={false}
                       />
-                      <YAxis tick={{ fontSize: 12 }} />
+                      <YAxis
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                        width={36}
+                      />
                       <Tooltip
                         contentStyle={tooltipContentStyle}
                         formatter={(value, name) => [
@@ -913,13 +856,14 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                         ]}
                         labelFormatter={(label) => `Date: ${label}`}
                       />
-                      <Legend />
+                      <Legend wrapperStyle={legendStyle} />
                       <Line
                         type="monotone"
                         dataKey="abandoned"
-                        stroke="#ef4444"
+                        stroke={chart.destructive}
                         strokeWidth={2}
-                        dot={{ fill: "#ef4444", strokeWidth: 2, r: 4 }}
+                        dot={false}
+                        activeDot={{ r: 4 }}
                         name={t(
                           "financialOverview.view.bookingTracking.abandoned",
                         )}
@@ -927,9 +871,10 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       <Line
                         type="monotone"
                         dataKey="converted"
-                        stroke="#3b82f6"
+                        stroke={chart.brand}
                         strokeWidth={2}
-                        dot={{ fill: "#3b82f6", strokeWidth: 2, r: 4 }}
+                        dot={false}
+                        activeDot={{ r: 4 }}
                         name={t(
                           "financialOverview.view.bookingTracking.converted",
                         )}
@@ -937,10 +882,11 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                       <Line
                         type="monotone"
                         dataKey="total"
-                        stroke="#6366f1"
+                        stroke={chart.muted}
                         strokeWidth={2}
                         strokeDasharray="5 5"
-                        dot={{ fill: "#6366f1", strokeWidth: 2, r: 4 }}
+                        dot={false}
+                        activeDot={{ r: 4 }}
                         name={t(
                           "financialOverview.view.bookingTracking.totalBookings",
                         )}
@@ -948,22 +894,18 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                     </LineChart>
                   )}
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </ChartPanel>
 
-            {/* Reached / entered by Step */}
-            <Card>
-              <CardHeader className="px-4 pt-4 pb-2">
-                <CardTitle variant="section">
-                  {t(
-                    "financialOverview.view.bookingTracking.enteredByStep.title",
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={400}>
+            <ChartPanel
+              title={t(
+                "financialOverview.view.bookingTracking.enteredByStep.title",
+              )}
+            >
+              <div className="h-[320px] w-full sm:h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
                   {loading ? (
-                    <Skeleton className="w-full h-full" />
+                    <Skeleton className="h-full w-full" />
                   ) : enteredBookingStepBreakdown &&
                     enteredBookingStepBreakdown.length > 0 ? (
                     <BarChart
@@ -972,15 +914,27 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                         label: bookingStepLabel(item.step),
                       }))}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="hsl(var(--border))"
+                      />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 12 }}
+                        tick={axisTick}
                         angle={-45}
                         textAnchor="end"
                         height={80}
+                        axisLine={false}
+                        tickLine={false}
                       />
-                      <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
+                      <YAxis
+                        tick={axisTick}
+                        allowDecimals={false}
+                        axisLine={false}
+                        tickLine={false}
+                        width={36}
+                      />
                       <Tooltip
                         contentStyle={tooltipContentStyle}
                         formatter={(value) => [
@@ -993,58 +947,57 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                           ),
                         ]}
                       />
-                      <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                      <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                         {enteredBookingStepBreakdown.map((entry, index) => (
                           <Cell
                             key={`entered-${entry.step}`}
-                            fill={`hsl(${(index * 137.5 + 50) % 360}, 70%, 50%)`}
+                            fill={seriesColor(index)}
                           />
                         ))}
                       </Bar>
                     </BarChart>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                       {t(
                         "financialOverview.view.bookingTracking.enteredByStep.noData",
                       )}
                     </div>
                   )}
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </ChartPanel>
 
-            {/* Abandonment by Step */}
-            <Card>
-              <CardHeader className="px-4 pt-4 pb-2">
-                <CardTitle variant="section">
-                  {t(
-                    "financialOverview.view.bookingTracking.abandonmentByStep.title",
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={400}>
+            <ChartPanel
+              title={t(
+                "financialOverview.view.bookingTracking.abandonmentByStep.title",
+              )}
+            >
+              <div className="h-[320px] w-full sm:h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
                   {loading ? (
-                    <Skeleton className="w-full h-full" />
+                    <Skeleton className="h-full w-full" />
                   ) : abandonmentBookingStepBreakdown &&
                     abandonmentBookingStepBreakdown.length > 0 ? (
                     <PieChart>
                       <Pie
-                        data={abandonmentBookingStepBreakdown}
+                        data={abandonmentBookingStepBreakdown.map((entry) => ({
+                          ...entry,
+                          name: bookingStepLabel(entry.step),
+                        }))}
                         dataKey="count"
-                        nameKey="step"
+                        nameKey="name"
                         cx="50%"
                         cy="50%"
+                        innerRadius={64}
                         outerRadius={100}
-                        label={({ step, count, percentage }) =>
-                          `${bookingStepLabel(step)}: ${count} (${percentage.toFixed(1)}%)`
-                        }
+                        paddingAngle={2}
+                        stroke="hsl(var(--background))"
+                        strokeWidth={2}
                       >
                         {abandonmentBookingStepBreakdown.map((entry, index) => (
                           <Cell
-                            key={`cell-${index}`}
-                            fill={`hsl(${(index * 137.5 + 50) % 360}, 70%, 50%)`}
-                            name={bookingStepLabel(entry.step)}
+                            key={`abandon-${entry.step}`}
+                            fill={seriesColor(index)}
                           />
                         ))}
                       </Pie>
@@ -1078,49 +1031,50 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                         separator=":"
                         itemStyle={{ color: "var(--foreground)" }}
                       />
+                      <Legend wrapperStyle={legendStyle} />
                     </PieChart>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                       {t(
                         "financialOverview.view.bookingTracking.abandonmentByStep.noData",
                       )}
                     </div>
                   )}
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </ChartPanel>
 
-            {/* Conversion by Type */}
-            <Card>
-              <CardHeader className="px-4 pt-4 pb-2">
-                <CardTitle variant="section">
-                  {t(
-                    "financialOverview.view.bookingTracking.conversionByType.title",
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={400}>
+            <ChartPanel
+              title={t(
+                "financialOverview.view.bookingTracking.conversionByType.title",
+              )}
+            >
+              <div className="h-[320px] w-full sm:h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
                   {loading ? (
-                    <Skeleton className="w-full h-full" />
+                    <Skeleton className="h-full w-full" />
                   ) : bookingConversionStats &&
                     bookingConversionStats.byType.length > 0 ? (
                     <PieChart>
                       <Pie
-                        data={bookingConversionStats.byType}
+                        data={bookingConversionStats.byType.map((entry) => ({
+                          ...entry,
+                          name: getConvertedToLabel(entry.convertedTo),
+                        }))}
                         dataKey="count"
-                        nameKey="convertedTo"
+                        nameKey="name"
                         cx="50%"
                         cy="50%"
+                        innerRadius={64}
                         outerRadius={100}
-                        label={({ convertedTo, count, percentage }) =>
-                          `${getConvertedToLabel(convertedTo)}: ${count} (${percentage.toFixed(1)}%)`
-                        }
+                        paddingAngle={2}
+                        stroke="hsl(var(--background))"
+                        strokeWidth={2}
                       >
                         {bookingConversionStats.byType.map((entry, index) => (
                           <Cell
-                            key={`cell-${index}`}
-                            fill={`hsl(${(index * 137.508 + 80) % 360}, 70%, 50%)`}
+                            key={`convert-${entry.convertedTo}`}
+                            fill={seriesColor(index)}
                           />
                         ))}
                       </Pie>
@@ -1154,45 +1108,19 @@ export const FinancialsOverviewClient: React.FC<FinancialsTabProps> = ({
                         separator=":"
                         itemStyle={{ color: "var(--foreground)" }}
                       />
+                      <Legend wrapperStyle={legendStyle} />
                     </PieChart>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                       {t(
                         "financialOverview.view.bookingTracking.conversionByType.noData",
                       )}
                     </div>
                   )}
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </ChartPanel>
           </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 @container/recent-payments">
-        <h3 className={cardSectionTitleClassName}>
-          {t("financialOverview.view.recentPayments")}
-        </h3>
-        <div className="grid grid-cols-1 @2xl/recent-payments:grid-cols-2 @4xl/recent-payments:grid-cols-3 gap-4">
-          {loading ? (
-            Array.from({ length: 12 }).map((_, index) => (
-              <Skeleton className="w-full h-80" key={index} />
-            ))
-          ) : recentPayments?.length > 0 ? (
-            recentPayments.map((payment) => (
-              <PaymentCard
-                key={payment._id}
-                payment={payment}
-                onDelete={reload}
-              />
-            ))
-          ) : (
-            <div className="w-full p-4 border rounded-md bg-card text-card-foreground flex items-center justify-center">
-              <span className="text-foreground">
-                {t("financialOverview.view.noPayments")}
-              </span>
-            </div>
-          )}
         </div>
       </div>
     </div>

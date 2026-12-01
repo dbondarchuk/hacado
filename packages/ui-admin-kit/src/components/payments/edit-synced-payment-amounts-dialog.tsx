@@ -9,14 +9,6 @@ import {
 } from "@hacado/types/booking";
 import { Button } from "@hacado/ui/button";
 import { useCurrencyFormat, useCurrencySymbol } from "@hacado/ui/context";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
 import { Input } from "@hacado/ui/input";
 import {
   InputGroup,
@@ -26,6 +18,14 @@ import {
   InputGroupInputClasses,
 } from "@hacado/ui/input-group";
 import { Label } from "@hacado/ui/label";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import {
   Select,
   SelectContent,

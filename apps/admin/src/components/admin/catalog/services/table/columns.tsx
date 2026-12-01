@@ -3,8 +3,10 @@ import { useI18n } from "@hacado/i18n/client";
 import { AppointmentOption } from "@hacado/types/booking";
 import { useAuth } from "@hacado/ui-admin/context";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -67,12 +69,22 @@ export const columns: ColumnDef<AppointmentOption>[] = [
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.services.table.columns.name",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader(
+      "catalog.services.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.services.table.columns.updatedAt",
       "date",
       "admin",
@@ -84,3 +96,5 @@ export const columns: ColumnDef<AppointmentOption>[] = [
     cell: ({ row }) => <CellAction option={row.original} />,
   },
 ];
+
+export const serviceSortOptions = getColumnSortOptions(columns);

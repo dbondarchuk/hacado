@@ -3,14 +3,16 @@
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { AppointmentAddon } from "@hacado/types/booking";
 import { IdName } from "@hacado/types/services";
+import {
+  MobileRowCard,
+  MobileRowCardChevronLink,
+  MobileRowCardDetail,
+} from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
-import { Link } from "@hacado/ui/link";
 import { durationToTime } from "@hacado/utils/time";
 import { Row } from "@tanstack/react-table";
-import { ChevronRight } from "lucide-react";
 import { DateTime } from "luxon";
-import { CatalogMobileCardLayout } from "../../catalog-mobile-card-layout";
 import { CatalogRelatedItemsDialog } from "../../catalog-related-items-dialog";
 import { CellAction } from "./cell-action";
 
@@ -31,53 +33,20 @@ export function AddonMobileCard({
     timeZone,
   );
 
-  const updatedLabel = updatedAt.isValid
-    ? t("catalog.addons.table.mobile.updatedAt", {
-        date: updatedAt.toLocaleString(DateTime.DATETIME_MED, { locale }),
-      })
-    : null;
-
-  const durationLabel =
-    addon.duration != null
-      ? t("common.timeDuration", durationToTime(addon.duration))
-      : null;
-
-  const priceLabel =
-    addon.price == null || addon.price === 0
-      ? t("common.free")
-      : currencyFormat(addon.price);
-
   return (
-    <div className="relative overflow-hidden rounded-xl border bg-background">
-      <Link
-        href={`/dashboard/catalog/addons/${addon._id}`}
-        variant="none"
-        className="absolute inset-0 z-0 rounded-xl text-foreground no-underline hover:bg-muted/30 hover:text-foreground"
-        aria-label={addon.name}
-      />
-      <CatalogMobileCardLayout
-        select={
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label={t("common.selectRow")}
-            className="relative z-10 pointer-events-auto"
-            onClick={(event) => event.stopPropagation()}
-          />
-        }
-        title={<span className="relative z-10">{addon.name}</span>}
-        status={
-          <span className="relative z-10 text-base font-semibold tabular-nums">
-            {priceLabel}
-          </span>
-        }
-        details={
-          durationLabel ? (
-            <span className="relative z-10">{durationLabel}</span>
-          ) : undefined
-        }
-        meta={
-          <div className="relative z-10 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+    <MobileRowCard
+      href={`/dashboard/catalog/addons/${addon._id}`}
+      select={
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label={t("common.selectRow")}
+        />
+      }
+      title={addon.name}
+      footer={
+        <>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <CatalogRelatedItemsDialog
               title={t("catalog.addons.table.columns.optionsInDialog", {
                 name: addon.name,
@@ -88,16 +57,36 @@ export function AddonMobileCard({
                 count: options.length,
               })}
             />
-            {updatedLabel ? <span>{updatedLabel}</span> : null}
+            {updatedAt.isValid ? (
+              <span>
+                {t("catalog.addons.table.mobile.updatedAt", {
+                  date: updatedAt.toLocaleString(DateTime.DATETIME_MED, {
+                    locale,
+                  }),
+                })}
+              </span>
+            ) : null}
           </div>
-        }
-        actions={
-          <div className="relative z-10 flex items-center gap-1 pointer-events-auto">
+          <div className="flex shrink-0 items-center gap-1">
             <CellAction addon={addon} />
-            <ChevronRight className="size-4 text-muted-foreground pointer-events-none" />
+            <MobileRowCardChevronLink
+              href={`/dashboard/catalog/addons/${addon._id}`}
+              label={addon.name}
+            />
           </div>
-        }
-      />
-    </div>
+        </>
+      }
+    >
+      <MobileRowCardDetail label={t("catalog.addons.form.price")}>
+        {addon.price == null || addon.price === 0
+          ? t("common.free")
+          : currencyFormat(addon.price)}
+      </MobileRowCardDetail>
+      {addon.duration != null ? (
+        <MobileRowCardDetail label={t("catalog.addons.form.duration")}>
+          {t("common.timeDuration", durationToTime(addon.duration))}
+        </MobileRowCardDetail>
+      ) : null}
+    </MobileRowCard>
   );
 }

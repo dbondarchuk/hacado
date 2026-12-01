@@ -3,21 +3,23 @@ import { useI18n } from "@hacado/i18n/client";
 import { ServiceField } from "@hacado/types/booking";
 import { IdName } from "@hacado/types/services";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
 import { Link } from "@hacado/ui/link";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogClose as DialogClose,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { ScrollArea } from "@hacado/ui/scroll-area";
 import { ColumnDef } from "@tanstack/react-table";
 import { CellAction } from "./cell-action";
@@ -69,6 +71,7 @@ export const columns: ColumnDef<
       "string",
       "admin",
     ),
+    meta: tableSortMeta("catalog.fields.table.columns.name", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -82,6 +85,7 @@ export const columns: ColumnDef<
       "string",
       "admin",
     ),
+    meta: tableSortMeta("catalog.fields.table.columns.type", "string", "admin"),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -92,12 +96,22 @@ export const columns: ColumnDef<
       "string",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.fields.table.columns.label",
+      "string",
+      "admin",
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.updatedAt} />,
     id: "updatedAt",
     header: tableSortHeader(
+      "catalog.fields.table.columns.updatedAt",
+      "date",
+      "admin",
+    ),
+    meta: tableSortMeta(
       "catalog.fields.table.columns.updatedAt",
       "date",
       "admin",
@@ -156,6 +170,11 @@ export const columns: ColumnDef<
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.fields.table.columns.addons",
+      "number",
+      "admin",
+    ),
   },
   {
     cell: ({ row }) => {
@@ -209,9 +228,16 @@ export const columns: ColumnDef<
       "number",
       "admin",
     ),
+    meta: tableSortMeta(
+      "catalog.fields.table.columns.options",
+      "number",
+      "admin",
+    ),
   },
   {
     id: "actions",
     cell: ({ row }) => <CellAction field={row.original} />,
   },
 ];
+
+export const fieldSortOptions = getColumnSortOptions(columns);

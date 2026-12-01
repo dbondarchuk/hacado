@@ -4,11 +4,11 @@ import { communicationsApi } from "@hacado/api-sdk/admin/communications";
 import { useI18n } from "@hacado/i18n/client";
 import { EmailClientPreview } from "@hacado/ui-admin/email-example";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { Skeleton } from "@hacado/ui/skeleton";
 import React from "react";
 

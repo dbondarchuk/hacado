@@ -2,6 +2,9 @@ pageTitle: Blogue
 quickLinks:
   writePost: Écrire un nouveau message
 table:
+  empty: Aucun article trouvé.
+  mobile:
+    publicationDate: Publié {date}
   columns:
     title: Titre
     slug: Limace
@@ -206,6 +209,10 @@ comments:
     approved: Approuvé
     rejected: Rejeté
   table:
+    empty: Aucun commentaire trouvé.
+    mobile:
+      createdAt: Soumis {date}
+      viewMore: Voir plus
     searchPlaceholder: Recherchez par nom, e-mail ou commentaire…
     filters:
       post: Article de blog

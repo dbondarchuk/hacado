@@ -3,11 +3,11 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Payment, PaymentSummary } from "@hacado/types/booking";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@hacado/ui/dialog";
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogTitle as DialogTitle,
+  ResponsiveDialogTrigger as DialogTrigger,
+} from "@hacado/ui/responsive-dialog";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { PaymentCard } from "./payment-card";

@@ -1,5 +1,6 @@
 "use client";
 
+import { assetsSearchParams } from "@hacado/api-sdk/admin/search-params/assets";
 import { useI18n } from "@hacado/i18n/client";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import React from "react";
+import { assetSortOptions } from "./columns";
 import { DeleteSelectedAssetsButton } from "./delete-selected-button";
 import { useAssetsTableFilters } from "./use-table-filters";
 
@@ -72,7 +74,13 @@ export const AssetsTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={assetSortOptions}
+          sortSchemaDefault={assetsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

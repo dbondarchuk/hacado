@@ -1,13 +1,17 @@
 "use client";
 
-import { useI18n } from "@hacado/i18n/client";
+import { useI18n, useLocale } from "@hacado/i18n/client";
 import { ServiceField } from "@hacado/types/booking";
 import { IdName } from "@hacado/types/services";
+import {
+  MobileRowCard,
+  MobileRowCardChevronLink,
+  MobileRowCardDetail,
+} from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
-import { Link } from "@hacado/ui/link";
+import { useTimeZone } from "@hacado/ui/context";
 import { Row } from "@tanstack/react-table";
-import { ChevronRight } from "lucide-react";
-import { CatalogMobileCardLayout } from "../../catalog-mobile-card-layout";
+import { DateTime } from "luxon";
 import { CatalogRelatedItemsDialog } from "../../catalog-related-items-dialog";
 import { CellAction } from "./cell-action";
 
@@ -19,43 +23,30 @@ export function FieldMobileCard({
   row: Row<ServiceField & { addons?: IdName[]; options?: IdName[] }>;
 }) {
   const t = useI18n("admin");
+  const locale = useLocale();
+  const timeZone = useTimeZone();
   const label = field.data.label || field.name;
   const addons = field.addons ?? [];
   const options = field.options ?? [];
 
+  const updatedAt = DateTime.fromJSDate(new Date(field.updatedAt)).setZone(
+    timeZone,
+  );
+
   return (
-    <div className="relative overflow-hidden rounded-xl border bg-background">
-      <Link
-        href={`/dashboard/catalog/fields/${field._id}`}
-        variant="none"
-        className="absolute inset-0 z-0 rounded-xl text-foreground no-underline hover:bg-muted/30 hover:text-foreground"
-        aria-label={label}
-      />
-      <CatalogMobileCardLayout
-        select={
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label={t("common.selectRow")}
-            className="relative z-10 pointer-events-auto"
-            onClick={(event) => event.stopPropagation()}
-          />
-        }
-        title={<span className="relative z-10">{label}</span>}
-        details={
-          <>
-            <span className="relative z-10">
-              {t(`common.labels.fieldType.${field.type}`)}
-            </span>
-            {field.data.label && field.data.label !== field.name ? (
-              <span className="relative z-10 truncate font-mono text-xs">
-                {field.name}
-              </span>
-            ) : null}
-          </>
-        }
-        meta={
-          <div className="relative z-10 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+    <MobileRowCard
+      href={`/dashboard/catalog/fields/${field._id}`}
+      select={
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label={t("common.selectRow")}
+        />
+      }
+      title={label}
+      footer={
+        <>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <CatalogRelatedItemsDialog
               title={t("catalog.fields.table.columns.addonsInDialog", {
                 label: field.data.label,
@@ -76,15 +67,34 @@ export function FieldMobileCard({
                 count: options.length,
               })}
             />
+            {updatedAt.isValid ? (
+              <span>
+                {t("catalog.fields.table.mobile.updatedAt", {
+                  date: updatedAt.toLocaleString(DateTime.DATETIME_MED, {
+                    locale,
+                  }),
+                })}
+              </span>
+            ) : null}
           </div>
-        }
-        actions={
-          <div className="relative z-10 flex items-center gap-1 pointer-events-auto">
+          <div className="flex shrink-0 items-center gap-1">
             <CellAction field={field} />
-            <ChevronRight className="size-4 text-muted-foreground pointer-events-none" />
+            <MobileRowCardChevronLink
+              href={`/dashboard/catalog/fields/${field._id}`}
+              label={label}
+            />
           </div>
-        }
-      />
-    </div>
+        </>
+      }
+    >
+      <MobileRowCardDetail label={t("catalog.fields.table.columns.type")}>
+        {t(`common.labels.fieldType.${field.type}`)}
+      </MobileRowCardDetail>
+      {field.data.label && field.data.label !== field.name ? (
+        <MobileRowCardDetail label={t("catalog.fields.table.columns.name")}>
+          <span className="truncate font-mono text-xs">{field.name}</span>
+        </MobileRowCardDetail>
+      ) : null}
+    </MobileRowCard>
   );
 }

@@ -2,6 +2,9 @@ pageTitle: Blog
 quickLinks:
   writePost: Escribir nueva publicación
 table:
+  empty: No se encontraron publicaciones.
+  mobile:
+    publicationDate: Publicado {date}
   columns:
     title: Título
     slug: Babosa
@@ -206,6 +209,10 @@ comments:
     approved: Aprobado
     rejected: Rechazado
   table:
+    empty: No se encontraron comentarios.
+    mobile:
+      createdAt: Enviado {date}
+      viewMore: Ver más
     searchPlaceholder: Busque por nombre, correo electrónico o comentario…
     filters:
       post: Publicación de blog

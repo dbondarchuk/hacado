@@ -21,7 +21,9 @@ import {
   formsAdminNamespace,
 } from "../../translations/types";
 import { ArchiveSelectedFormsButton } from "./archive-selected";
+import { formSortOptions } from "./columns";
 import { DeleteSelectedFormsButton } from "./delete-selected";
+import { searchParams } from "./search-params";
 import { UnarchiveSelectedFormsButton } from "./unarchive-selected";
 import { useFormsTableFilters } from "./use-table-filters";
 
@@ -95,7 +97,13 @@ export const FormsTableAction: React.FC<{ appId: string }> = ({ appId }) => {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={formSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

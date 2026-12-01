@@ -18,14 +18,6 @@ import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useCurrency } from "@hacado/ui/context";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -35,6 +27,14 @@ import { Input } from "@hacado/ui/input";
 import { Label } from "@hacado/ui/label";
 import { Link } from "@hacado/ui/link";
 import { Markdown } from "@hacado/ui/markdown";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import {
   TooltipResponsive,
   TooltipResponsiveContent,

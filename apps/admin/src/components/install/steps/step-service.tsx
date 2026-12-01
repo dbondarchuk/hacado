@@ -32,14 +32,6 @@ import { CurrencySymbolMap } from "@hacado/types/utils";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@hacado/ui/dialog";
 import { DurationInput } from "@hacado/ui/duration-input";
 import { Input } from "@hacado/ui/input";
 import {
@@ -51,6 +43,14 @@ import {
 import { Label } from "@hacado/ui/label";
 import { Markdown } from "@hacado/ui/markdown";
 import { RadioGroup, RadioGroupItem } from "@hacado/ui/radio-group";
+import {
+  ResponsiveDialog as Dialog,
+  ResponsiveDialogContent as DialogContent,
+  ResponsiveDialogDescription as DialogDescription,
+  ResponsiveDialogFooter as DialogFooter,
+  ResponsiveDialogHeader as DialogHeader,
+  ResponsiveDialogTitle as DialogTitle,
+} from "@hacado/ui/responsive-dialog";
 import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";

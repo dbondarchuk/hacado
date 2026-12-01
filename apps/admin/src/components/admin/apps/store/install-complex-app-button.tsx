@@ -36,7 +36,9 @@ export const InstallComplexAppButton: React.FC<{
   appName: string;
   installed: number;
   installBlocked?: boolean;
-}> = ({ appName, installed, installBlocked = false }) => {
+  className?: string;
+  size?: React.ComponentProps<typeof Button>["size"];
+}> = ({ appName, installed, installBlocked = false, className, size }) => {
   const app = React.useMemo(() => AvailableApps[appName], [appName]);
   const t = useI18n("apps");
   const { data: session } = authClient.useSession();
@@ -127,6 +129,8 @@ export const InstallComplexAppButton: React.FC<{
     <>
       <Button
         variant="default"
+        size={size}
+        className={className}
         disabled={installBlocked || (app.dontAllowMultiple && installed > 0)}
         onClick={installComplex}
       >
