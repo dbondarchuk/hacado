@@ -67,6 +67,7 @@ export function PaymentMobileCard({
     "giftCardId" in payment && typeof payment.giftCardId === "string"
       ? payment.giftCardId
       : undefined;
+
   const giftCardCode =
     payment.method === "gift-card" && "giftCardCode" in payment
       ? payment.giftCardCode?.trim()

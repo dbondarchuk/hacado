@@ -27,6 +27,7 @@
     "./favicon": "./src/favicon.ts",
     "./fetch-with-json": "./src/fetch-with-json.ts",
     "./file": "./src/file.ts",
+    "./financial-overview-period": "./src/financial-overview-period.ts",
     "./fixtures": "./src/fixtures.ts",
     "./fonts": "./src/fonts.ts",
     "./format-arguments": "./src/format-arguments.ts",

@@ -426,6 +426,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       "Default period is thisMonth (with prior-period comparison in the result). Honor an explicit period or custom start/end from the user.",
       "Result includes currency from business details - always state money amounts in that currency (code or symbol). Never say currency was unspecified.",
       "Summarize totals, change vs prior when present, and top services. Include the href so the user can open Financials Overview.",
+      "This is revenue, not the booking funnel. Started, converted, abandoned, and drop-off by step use platform_getBookingTracking.",
       "Do not claim you cannot see revenue when this tool is available. If the tool is absent from the session (plan or permission), say Financials is unavailable for this plan/role.",
     ].join(" "),
     ui: {
@@ -473,6 +474,61 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
         topServicesLimit: {
           type: "number",
           description: "Max top services to return (1-20, default 5).",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "platform_getBookingTracking",
+    description: [
+      "Load booking-flow tracking stats from Financials Overview: sessions started, converted, abandoned, conversion and abandonment rates, steps reached, and the step where sessions stopped.",
+      "Call for the booking funnel, drop-off, abandonment, conversion rate, or how far customers get in booking. This is not revenue and not the synced payment inbox.",
+      "Default period is thisMonth. Honor an explicit period or custom start/end. includeSeries adds overTime (omitted for allTime unless set true).",
+      "stats.total is sessions that opened booking. Rates are percents of that total.",
+      "Step codes: OPTIONS_REQUESTED (opened booking), SERVICE_SELECTED, SPECIALIST_SELECTED, ADDON_SELECTED, AVAILABILITY_CHECKED, AVAILABILITY_SELECTED, DUPLICATE_CHECKED, OTP_REQUESTED, OTP_VERIFIED, PAYMENT_CHECKED, PAYMENT_SUCCESS, PAYMENT_FAILED, FORM_FILLED, BOOKING_CONVERTED. Speak the step in plain language.",
+      "Include href so the user can open Financials Overview. If this tool is absent, booking tracking is unavailable for this plan (Financials) or role.",
+    ].join(" "),
+    ui: {
+      label: "Loading booking tracking…",
+      labelKey: "avo.tools.loadingBookingTracking",
+    },
+    auth: {
+      requiredPermission: { resource: "appointment", action: "readAll" },
+      subscriptionFeature: "financials",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        period: {
+          type: "string",
+          enum: [
+            "thisWeek",
+            "lastWeek",
+            "thisMonth",
+            "lastMonth",
+            "thisYear",
+            "lastYear",
+            "allTime",
+          ],
+        },
+        start: {
+          type: "string",
+          description:
+            "Optional ISO start datetime; overrides period when set with end.",
+        },
+        end: {
+          type: "string",
+          description:
+            "Optional ISO end datetime; overrides period when set with start.",
+        },
+        includeSeries: {
+          type: "boolean",
+          description: "Include overTime. Defaults to true except for allTime.",
+        },
+        timeGrouping: {
+          type: "string",
+          enum: ["day", "week", "month"],
         },
       },
       additionalProperties: false,

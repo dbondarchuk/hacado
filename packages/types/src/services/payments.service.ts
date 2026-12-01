@@ -13,8 +13,8 @@ import {
 import { Query, WithTotal } from "../database";
 import type { EventSource } from "../events/envelope";
 import type {
-  FinancialOverviewPeriod,
-  FinancialOverviewResult,
+  BookingTrackingOverview,
+  FinancialOverview,
   TimeGrouping,
 } from "../financials";
 import { DateRange } from "../general";
@@ -97,13 +97,16 @@ export interface IPaymentsService {
     | { success: true; updatedPayment: Payment }
   >;
 
-  /** Aggregated revenue / payments overview for Avo and Financials. */
+  /** Revenue, customers, and service mix for an already-resolved date window. */
   getFinancialOverview(input?: {
-    period?: FinancialOverviewPeriod;
     range?: DateRange;
     compareRange?: DateRange;
-    includeSeries?: boolean;
     timeGrouping?: TimeGrouping;
-    topServicesLimit?: number;
-  }): Promise<FinancialOverviewResult>;
+  }): Promise<FinancialOverview>;
+
+  /** Booking-flow funnel for an already-resolved date window. */
+  getBookingTrackingOverview(input?: {
+    range?: DateRange;
+    timeGrouping?: TimeGrouping;
+  }): Promise<BookingTrackingOverview>;
 }

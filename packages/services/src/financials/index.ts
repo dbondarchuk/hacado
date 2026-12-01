@@ -1,5 +1,6 @@
 export {
-  createFinancialOverviewQueries,
   defaultTimeGroupingForPeriod,
   resolveFinancialOverviewPeriodRanges,
-} from "./overview-queries";
+} from "@hacado/utils/financial-overview-period";
+
+export { createFinancialOverviewQueries } from "./overview-queries";

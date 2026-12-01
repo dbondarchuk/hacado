@@ -26,6 +26,10 @@ import { getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
 import { searchDocs } from "./docs-index";
 import {
+  loadBookingTrackingOverview,
+  loadFinancialOverview,
+} from "./financial-overview";
+import {
   MAX_APPOINTMENT_SEARCH_LIMIT,
   paginationHint,
   paginationMeta,
@@ -958,71 +962,21 @@ async function executePlatformToolInner(
     }
 
     case "platform_getFinancialOverview": {
-      const periodArg =
-        typeof args.period === "string" ? args.period.trim() : "";
-
-      const periods = [
-        "thisWeek",
-        "lastWeek",
-        "thisMonth",
-        "lastMonth",
-        "thisYear",
-        "lastYear",
-        "allTime",
-      ] as const;
-
-      const period = periods.includes(periodArg as (typeof periods)[number])
-        ? (periodArg as (typeof periods)[number])
-        : "thisMonth";
-
-      const startIso = typeof args.start === "string" ? args.start.trim() : "";
-      const endIso = typeof args.end === "string" ? args.end.trim() : "";
-      const startDate = startIso ? new Date(startIso) : undefined;
-      const endDate = endIso ? new Date(endIso) : undefined;
-      const hasCustomRange =
-        Boolean(startDate && !Number.isNaN(startDate.getTime())) ||
-        Boolean(endDate && !Number.isNaN(endDate.getTime()));
-
-      const timeGroupingArg =
-        typeof args.timeGrouping === "string" ? args.timeGrouping.trim() : "";
-
-      const timeGrouping =
-        timeGroupingArg === "day" ||
-        timeGroupingArg === "week" ||
-        timeGroupingArg === "month"
-          ? timeGroupingArg
-          : undefined;
-
-      const includeSeries =
-        typeof args.includeSeries === "boolean"
-          ? args.includeSeries
-          : undefined;
-
-      const topServicesLimit =
-        typeof args.topServicesLimit === "number"
-          ? args.topServicesLimit
-          : undefined;
-
-      const overview = await services.paymentsService.getFinancialOverview({
-        period: hasCustomRange ? undefined : period,
-        range: hasCustomRange
-          ? {
-              ...(startDate && !Number.isNaN(startDate.getTime())
-                ? { start: startDate }
-                : {}),
-              ...(endDate && !Number.isNaN(endDate.getTime())
-                ? { end: endDate }
-                : {}),
-            }
-          : undefined,
-        includeSeries,
-        timeGrouping,
-        topServicesLimit,
-      });
+      const overview = await loadFinancialOverview(services, args);
 
       return {
         available: true,
         ...overview,
+      };
+    }
+
+    case "platform_getBookingTracking": {
+      const tracking = await loadBookingTrackingOverview(services, args);
+
+      return {
+        available: true,
+        ...tracking,
+        hint: "stats.total is sessions that started booking. conversionRate and abandonmentRate are percents of that total. enteredByStep is how far people got. abandonmentByStep is where they stopped. Use href for Financials Overview. Do not treat these counts as revenue.",
       };
     }
 

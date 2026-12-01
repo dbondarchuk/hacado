@@ -1,5 +1,5 @@
-import { getOrganizationId } from "@/app/utils";
-import { createFinancialOverviewQueries } from "./data";
+import { getServicesContainer } from "@/app/utils";
+import type { TimeGrouping } from "@hacado/types/financials";
 import { FinancialsOverviewClient } from "./financials-overview-client";
 
 type FinancialsOverviewProps = {
@@ -13,37 +13,30 @@ type FinancialsOverviewProps = {
 export async function FinancialsOverview({
   searchParams,
 }: FinancialsOverviewProps) {
-  const organizationId = await getOrganizationId();
-  const queries = createFinancialOverviewQueries(organizationId);
-
+  const services = await getServicesContainer();
   const dateRange = {
     start: searchParams.start || undefined,
     end: searchParams.end || undefined,
   };
 
-  const timeGrouping =
-    (searchParams.timeGrouping as "day" | "week" | "month") || "day";
-
-  const [
-    financialMetrics,
-    revenueOverTime,
-    serviceDistribution,
-    customerData,
-    bookingProgress,
-  ] = await Promise.all([
-    queries.getFinancialMetrics(dateRange),
-    queries.getRevenueOverTime(dateRange, timeGrouping),
-    queries.getServiceDistribution(dateRange),
-    queries.getCustomerData(dateRange, timeGrouping),
-    queries.getBookingProgressAnalytics(dateRange, timeGrouping),
+  const timeGrouping = (searchParams.timeGrouping as TimeGrouping) || "day";
+  const [financials, bookingProgress] = await Promise.all([
+    services.paymentsService.getFinancialOverview({
+      range: dateRange,
+      timeGrouping,
+    }),
+    services.paymentsService.getBookingTrackingOverview({
+      range: dateRange,
+      timeGrouping,
+    }),
   ]);
 
   return (
     <FinancialsOverviewClient
-      financialMetrics={financialMetrics}
-      revenueOverTime={revenueOverTime}
-      serviceDistribution={serviceDistribution}
-      customerData={customerData}
+      financialMetrics={financials.metrics}
+      revenueOverTime={financials.revenueOverTime}
+      serviceDistribution={financials.serviceDistribution}
+      customerData={financials.customerData}
       bookingStats={bookingProgress.bookingStats}
       abandonmentBookingStepBreakdown={
         bookingProgress.abandonmentBookingStepBreakdown

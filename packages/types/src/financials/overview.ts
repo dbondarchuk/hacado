@@ -85,16 +85,20 @@ export type BookingConversionStats = {
   byApp: BookingConversionStatByApp[];
 };
 
-export type FinancialOverviewResult = {
-  period: FinancialOverviewPeriod | "custom";
-  timeZone: string;
-  /** Organization currency from business details (general configuration). */
-  currency: string;
-  range: { start?: string; end?: string };
-  compareRange?: { start?: string; end?: string };
+/** Revenue, customers, and service mix for an already-resolved date window. */
+export type FinancialOverview = {
   metrics: FinancialMetrics;
   priorMetrics?: FinancialMetrics;
-  revenueOverTime?: RevenueDataPoint[];
-  topServices?: ServiceDataPoint[];
-  href: string;
+  revenueOverTime: RevenueDataPoint[];
+  serviceDistribution: ServiceDataPoint[];
+  customerData: CustomerDataPoint[];
+};
+
+/** Booking-flow funnel for an already-resolved date window. */
+export type BookingTrackingOverview = {
+  bookingStats: BookingStats;
+  abandonmentBookingStepBreakdown: BookingStepBreakdown;
+  enteredBookingStepBreakdown: BookingStepBreakdown;
+  bookingStatsOverTime: BookingStatsOverTime;
+  bookingConversionStats: BookingConversionStats;
 };

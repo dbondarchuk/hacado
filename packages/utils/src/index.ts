@@ -12,6 +12,7 @@ export * from "./email-brand-colors";
 export * from "./favicon";
 export * from "./fetch-with-json";
 export * from "./file";
+export * from "./financial-overview-period";
 export * from "./fixtures";
 export * from "./fonts";
 export * from "./format-arguments";
