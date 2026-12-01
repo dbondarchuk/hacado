@@ -176,6 +176,7 @@ dataTable:
   rowsPerPage: Filas por página
   showingEntries: Mostrando de {start} a {end} de {total} entradas
   noEntriesFound: No se encontraron entradas
+  page: "Página {page}"
   pageOf: Página {page} de {totalPages}
   noPages: Sin páginas
   goToFirstPage: Ir a la primera página
@@ -183,6 +184,13 @@ dataTable:
   goToNextPage: Ir a la página siguiente
   goToLastPage: Ir a la última página
   resetFilters: Restablecer filtros
+  resetAll: Restablecer todo
+  showResults: Mostrar resultados
+  sort: Ordenar
+  sortBy: Ordenar por
+  sortAscending: Ascendente
+  sortDescending: Descendente
+  clearSort: Quitar orden
   selectedCount: "{selected} seleccionado"
 breadcrumb:
   more: Más

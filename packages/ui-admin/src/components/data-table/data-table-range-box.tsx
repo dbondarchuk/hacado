@@ -6,6 +6,8 @@ import { useTimeZone } from "@hacado/ui/context";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
 import { DateTime } from "luxon";
 import { Options } from "nuqs";
+import { useDataTableFilterPresentation } from "./data-table-filter-presentation";
+import { DataTableInlineFilterSection } from "./data-table-inline-filter-section";
 
 const dateRangeOptions = [
   "thisMonth",
@@ -99,6 +101,7 @@ export function DataTableRangeBox({
   setEndValue,
 }: FilterBoxProps) {
   const t = useI18n("ui");
+  const presentation = useDataTableFilterPresentation();
   const range: DateRange = {
     start: startValue || undefined,
     end: endValue || undefined,
@@ -111,7 +114,7 @@ export function DataTableRangeBox({
     setEndValue(newRange?.end || null);
   };
 
-  return (
+  const picker = (
     <CalendarDateRangePicker
       range={range}
       onChange={onRangeChange}
@@ -125,4 +128,19 @@ export function DataTableRangeBox({
       timeZone={timeZone}
     />
   );
+
+  if (presentation === "inline") {
+    const hasRange = !!(startValue || endValue);
+
+    return (
+      <DataTableInlineFilterSection
+        title={title ?? t("dateRangePicker.placeholder")}
+        count={hasRange ? 1 : 0}
+      >
+        {picker}
+      </DataTableInlineFilterSection>
+    );
+  }
+
+  return picker;
 }

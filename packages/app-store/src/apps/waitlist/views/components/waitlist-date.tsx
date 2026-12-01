@@ -33,7 +33,9 @@ export const WaitlistDate = ({ entry }: { entry: WaitlistEntry }) => {
   return (
     <>
       {entry.asSoonAsPossible ? (
-        t("view.asSoonAsPossible")
+        <span className="text-xs font-medium">
+          {t("view.asSoonAsPossible")}
+        </span>
       ) : (
         <div className="flex flex-col gap-2 w-full">
           {entry.dates
@@ -41,7 +43,7 @@ export const WaitlistDate = ({ entry }: { entry: WaitlistEntry }) => {
             .slice(0, 3)
             .map((dateEntry, index) => (
               <div key={index} className="space-y-1">
-                <p className="text-xs font-medium">
+                <p className="text-sm font-medium">
                   {DateTime.fromISO(dateEntry.date, {
                     zone: timeZone,
                   })
@@ -64,7 +66,9 @@ export const WaitlistDate = ({ entry }: { entry: WaitlistEntry }) => {
           {entry.dates.length > 3 && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="link-dashed">{t("view.viewAll")}</Button>
+                <Button variant="link-dashed" size="sm">
+                  {t("view.viewAll")}
+                </Button>
               </DialogTrigger>
               <DialogContent
                 className="flex flex-col max-h-full"

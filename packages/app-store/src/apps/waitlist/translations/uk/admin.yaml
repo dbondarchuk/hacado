@@ -9,6 +9,9 @@ table:
     option: Послуга
     member: Співробітник
     note: Примітка
+  filters:
+    drawerTitle: Фільтр списку очікування
+    dateRange: Діапазон дат
   actions:
     createAppointment: Створити запис
     sendMessage: Відправити повідомлення

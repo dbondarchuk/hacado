@@ -901,6 +901,8 @@ appointments:
     filters:
       status: Estado
       tooltip: Filtros
+      drawerTitle: Filtrar citas
+      dateRange: Rango de fechas
       member: Miembro del equipo
       package: Paquete
       soldPackageActive: Mostrando citas para el paquete vendido "{name}"

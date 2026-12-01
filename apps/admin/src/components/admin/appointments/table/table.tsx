@@ -5,6 +5,7 @@ import {
 } from "@hacado/api-sdk/admin/search-params/appointments";
 import { DataTable } from "@hacado/ui-admin/data-table";
 import { gateMemberIds } from "@hacado/utils/gate-member-ids";
+import { AppointmentMobileCard } from "./appointment-mobile-card";
 import { columns } from "./columns";
 
 export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
@@ -18,6 +19,7 @@ export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
   const end = appointmentsSearchParamsCache.get("end") || undefined;
   const sort = appointmentsSearchParamsCache.get("sort");
 
+  const optionIds = appointmentsSearchParamsCache.get("option");
   const customerIds = appointmentsSearchParamsCache.get("customer");
   const discountIds = appointmentsSearchParamsCache.get("discount");
   const packageIds = appointmentsSearchParamsCache.get("package");
@@ -40,6 +42,7 @@ export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
     limit,
     search,
     sort,
+    optionId: optionIds ?? undefined,
     customerId: customerId ?? customerIds ?? undefined,
     discountId: discountIds ?? undefined,
     memberId: memberIds ?? undefined,
@@ -53,6 +56,7 @@ export const AppointmentsTable: React.FC<{ customerId?: string }> = async ({
       data={res.items}
       totalItems={res.total}
       sortSchemaDefault={appointmentsSearchParams.sort.defaultValue}
+      MobileCard={AppointmentMobileCard}
     />
   );
 };

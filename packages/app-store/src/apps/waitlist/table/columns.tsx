@@ -2,10 +2,10 @@
 import { useI18n } from "@hacado/i18n/client";
 import {
   CustomerName,
+  getColumnSortOptions,
   MemberName,
+  sortableColumnFields,
   TableDateTime,
-  tableSortHeader,
-  tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -69,12 +69,11 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
       </Link>
     ),
     id: "service.name",
-    header: tableSortHeader<WaitlistAdminNamespace, WaitlistAdminKeys>(
+    ...sortableColumnFields<WaitlistAdminNamespace, WaitlistAdminKeys>(
       "table.columns.option",
       "string",
       waitlistAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => (
@@ -89,22 +88,20 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
       </Link>
     ),
     id: "customer.name",
-    header: tableSortHeader<WaitlistAdminNamespace, WaitlistAdminKeys>(
+    ...sortableColumnFields<WaitlistAdminNamespace, WaitlistAdminKeys>(
       "table.columns.customer",
       "string",
       waitlistAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <MemberName member={row.original.member} />,
     id: "member.name",
-    header: tableSortHeader<WaitlistAdminNamespace, WaitlistAdminKeys>(
+    ...sortableColumnFields<WaitlistAdminNamespace, WaitlistAdminKeys>(
       "table.columns.member",
       "string",
       waitlistAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -125,25 +122,23 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
         status = "expired";
       }
 
-      return t(`statuses.${row.original.status}`);
+      return t(`statuses.${status}`);
     },
     id: "status",
-    header: tableSortHeader<WaitlistAdminNamespace, WaitlistAdminKeys>(
+    ...sortableColumnFields<WaitlistAdminNamespace, WaitlistAdminKeys>(
       "table.columns.status",
       "string",
       waitlistAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     id: "createdAt",
-    header: tableSortHeader<WaitlistAdminNamespace, WaitlistAdminKeys>(
+    ...sortableColumnFields<WaitlistAdminNamespace, WaitlistAdminKeys>(
       "table.columns.createdAt",
       "date",
       waitlistAdminNamespace,
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -165,7 +160,7 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
 
       return t("table.columns.dateAndTime");
     },
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
   },
   {
     header: () => {
@@ -217,6 +212,7 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
       );
     },
     id: "note",
+    enableSorting: false,
   },
   {
     cell: ({ row }) => {
@@ -236,11 +232,15 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
       );
     },
     id: "createAppointment",
+    enableSorting: false,
   },
   {
     id: "actions",
     cell: ({ row }) => (
       <CellAction waitlistEntry={row.original} appId={row.original.appId} />
     ),
+    enableSorting: false,
   },
 ];
+
+export const waitlistSortOptions = getColumnSortOptions(columns);

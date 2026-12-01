@@ -20,6 +20,7 @@ export const appointmentsSearchParams = {
   status: parseAsArrayOf(parseAsStringLiteral(appointmentStatuses)).withDefault(
     ["confirmed", "pending"],
   ),
+  option: parseAsArrayOf(parseAsString),
   customer: parseAsArrayOf(parseAsString),
   discount: parseAsArrayOf(parseAsString),
   member: parseAsArrayOf(parseAsString),

@@ -176,6 +176,7 @@ dataTable:
   rowsPerPage: Rows per page
   showingEntries: "Showing {start} to {end} of {total} entries"
   noEntriesFound: No entries found
+  page: "Page {page}"
   pageOf: "Page {page} of {totalPages}"
   noPages: No pages
   goToFirstPage: Go to first page
@@ -183,6 +184,13 @@ dataTable:
   goToNextPage: Go to next page
   goToLastPage: Go to last page
   resetFilters: Reset filters
+  resetAll: Reset all
+  showResults: Show Results
+  sort: Sort
+  sortBy: Sort by
+  sortAscending: Ascending
+  sortDescending: Descending
+  clearSort: Clear sort
   selectedCount: "{selected} selected"
 breadcrumb:
   more: More

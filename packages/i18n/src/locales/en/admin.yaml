@@ -905,6 +905,8 @@ appointments:
     filters:
       status: Status
       tooltip: Filters
+      drawerTitle: Filter Appointments
+      dateRange: Date range
       member: Team member
       package: Package
       soldPackageActive: Showing appointments for sold package "{name}"

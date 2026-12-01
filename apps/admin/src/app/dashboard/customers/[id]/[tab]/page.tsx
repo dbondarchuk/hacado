@@ -243,12 +243,12 @@ export default async function CustomerPage(props: Props) {
 
   return (
     <PageContainer scrollable={scrollableTabs.includes(activeTab)}>
-      <div className="flex min-w-0 w-full flex-1 flex-col gap-4">
+      <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
         <TabsViaUrl
           value={activeTab}
           usePath={path}
-          className="flex min-w-0 flex-1 flex-col gap-4 tabs-url"
+          className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 tabs-url"
         >
           <PageHeader
             innerClassName="max-md:flex-col max-md:gap-0"

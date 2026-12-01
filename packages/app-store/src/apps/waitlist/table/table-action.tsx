@@ -18,15 +18,17 @@ import {
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import { canFilterByMember, hasPermission } from "@hacado/utils/permissions";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { WaitlistStatus, waitlistStatus } from "../models";
 import {
   WaitlistAdminKeys,
   WaitlistAdminNamespace,
   waitlistAdminNamespace,
 } from "../translations/types";
+import { waitlistSortOptions } from "./columns";
 import { DismissSelectedWaitlistEntriesButton } from "./dismiss-selected";
 import { NewEntryDialog } from "./new-entry";
+import { searchParams } from "./search-params";
 import { SettingsDialog } from "./settings";
 import { useWaitlistTableFilters } from "./use-table-filters";
 
@@ -64,6 +66,16 @@ export const WaitlistTableAction: React.FC<{
   const showMemberFilter = canFilterByMember(user);
   const canUpdateSettings = hasPermission(user, "settings", "update");
 
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (statusFilter !== searchParams.status.defaultValue) count += 1;
+    if (customerFilter?.length) count += 1;
+    if (optionFilter?.length) count += 1;
+    if (memberFilter?.length) count += 1;
+    if (start || end) count += 1;
+    return count;
+  }, [statusFilter, customerFilter, optionFilter, memberFilter, start, end]);
+
   const additionalFilters = (
     <>
       <DataTableFilterBox
@@ -94,6 +106,7 @@ export const WaitlistTableAction: React.FC<{
         />
       ) : null}
       <DataTableRangeBox
+        title={t("table.filters.dateRange")}
         startValue={start}
         endValue={end}
         setStartValue={setStartValue}
@@ -120,7 +133,15 @@ export const WaitlistTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          drawerTitle={t("table.filters.drawerTitle")}
+          onReset={resetFilters}
+          activeCount={activeFilterCount}
+          sortOptions={waitlistSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

@@ -19,6 +19,11 @@ export function useAppointmentsTableFilters() {
       .withDefault(appointmentsSearchParams.status.defaultValue),
   );
 
+  const [optionFilter, setOptionFilter] = useQueryState(
+    "option",
+    appointmentsSearchParams.option.withOptions({ shallow: false }),
+  );
+
   const [customerFilter, setCustomerFilter] = useQueryState(
     "customer",
     appointmentsSearchParams.customer.withOptions({ shallow: false }),
@@ -63,6 +68,7 @@ export function useAppointmentsTableFilters() {
     setStatusFilter(null);
     setStartValue(null);
     setEndValue(null);
+    setOptionFilter(null);
     setCustomerFilter(null);
     setDiscountFilter(null);
     setMemberFilter(null);
@@ -75,6 +81,7 @@ export function useAppointmentsTableFilters() {
     setStatusFilter,
     setStartValue,
     setEndValue,
+    setOptionFilter,
     setCustomerFilter,
     setDiscountFilter,
     setMemberFilter,
@@ -89,6 +96,7 @@ export function useAppointmentsTableFilters() {
       statusFilter !== appointmentsSearchParams.status.defaultValue ||
       !!start ||
       !!end ||
+      !!optionFilter ||
       !!customerFilter ||
       !!discountFilter ||
       !!memberFilter ||
@@ -100,6 +108,7 @@ export function useAppointmentsTableFilters() {
     statusFilter,
     start,
     end,
+    optionFilter,
     customerFilter,
     discountFilter,
     memberFilter,
@@ -120,6 +129,8 @@ export function useAppointmentsTableFilters() {
     setStartValue,
     end,
     setEndValue,
+    optionFilter,
+    setOptionFilter,
     customerFilter,
     setCustomerFilter,
     discountFilter,

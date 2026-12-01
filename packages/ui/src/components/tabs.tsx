@@ -397,7 +397,10 @@ function TabsContentMotion({
   }
 
   return (
-    <div key={motionKey} className="animate-panel">
+    <div
+      key={motionKey}
+      className="animate-panel flex h-full min-h-0 min-w-0 flex-1 flex-col gap-4"
+    >
       {children}
     </div>
   );

@@ -6,10 +6,10 @@ import {
 } from "@hacado/types/booking";
 import {
   CustomerName,
+  getColumnSortOptions,
   MemberName,
+  sortableColumnFields,
   TableDateTime,
-  tableSortHeader,
-  tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Badge, BadgeProps } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
@@ -223,91 +223,69 @@ const CustomerCell: React.FC<{
 // > & {
 // };
 
+const statusSortFields = sortableColumnFields(
+  "appointments.table.columns.status",
+  "default",
+  "admin",
+);
+
 export const columns: ColumnDef<Appointment>[] = [
-  // {
-  //   id: "select",
-  //   header: ({ table }) => (
-  //     <Checkbox
-  //       checked={table.getIsAllPageRowsSelected()}
-  //       onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-  //       aria-label="Select all"
-  //     />
-  //   ),
-  //   cell: ({ row }) => (
-  //     <Checkbox
-  //       checked={row.getIsSelected()}
-  //       onCheckedChange={(value) => row.toggleSelected(!!value)}
-  //       aria-label="Select row"
-  //     />
-  //   ),
-  //   enableSorting: false,
-  //   enableHiding: false,
-  // },
   {
     cell: ({ row }) => <OptionCell appointment={row.original} />,
     id: "service.name",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.option",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => (
       <StatusCell appointment={row.original} className="size-4" />
     ),
     id: "status",
-    header: tableSortHeader(
-      "appointments.table.columns.status",
-      "default",
-      "admin",
-    ),
-    sortingFn: tableSortNoopFunction,
+    ...statusSortFields,
     enableResizing: false,
     meta: {
+      ...statusSortFields.meta,
       dontGrow: true,
     },
   },
   {
     cell: ({ row }) => <CustomerCell appointment={row.original} />,
     id: "customer.name",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.customer",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <MemberName member={row.original.member} />,
     id: "member.name",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.member",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.dateTime} />,
     id: "dateTime",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.dateTime",
       "date",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     id: "createdAt",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.requestedAt",
       "date",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -321,12 +299,11 @@ export const columns: ColumnDef<Appointment>[] = [
       );
     },
     id: "totalDuration",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.duration",
       "time",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => {
@@ -342,12 +319,11 @@ export const columns: ColumnDef<Appointment>[] = [
       ) : null;
     },
     id: "meetingInformation.url",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.online",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) =>
@@ -355,12 +331,11 @@ export const columns: ColumnDef<Appointment>[] = [
         <DiscountCell appointment={row.original} />
       ) : null,
     id: "discount.name",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.discount",
       "time",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) =>
@@ -368,24 +343,24 @@ export const columns: ColumnDef<Appointment>[] = [
         <PackageCell appointment={row.original} />
       ) : null,
     id: "customerPackage.name",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.package",
       "string",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
   {
     cell: ({ row }) => <TotalPriceCell appointment={row.original} />,
     id: "totalPrice",
-    header: tableSortHeader(
+    ...sortableColumnFields(
       "appointments.table.columns.price",
       "number",
       "admin",
     ),
-    sortingFn: tableSortNoopFunction,
   },
 ];
+
+export const appointmentSortOptions = getColumnSortOptions(columns);
 
 function PackageCell({ appointment }: { appointment: Appointment }) {
   const t = useI18n("admin");

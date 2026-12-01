@@ -67,7 +67,7 @@ export class S3AssetsStorageService implements IAssetsStorage {
       };
     } catch (error: any) {
       if (error?.name === "NoSuchKey" || error?.name === "NotFound") {
-        logger.error({ filename, fileKey }, "File not found in S3");
+        logger.warn({ filename, fileKey }, "File not found in S3");
         return null;
       }
 

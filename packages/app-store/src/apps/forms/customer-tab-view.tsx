@@ -12,7 +12,7 @@ export const FormsCustomerTab: React.FC<{
   const returnUrl = `/dashboard/customers/${customer._id}/forms`;
 
   return (
-    <div className="flex flex-col flex-1 gap-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ResponsesTableAction
         appId={appId}
         customerIdLock={customer._id}

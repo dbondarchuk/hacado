@@ -21,7 +21,7 @@ export default function PageContainer({
         data-page-shell
         className={cn(
           viewportHeightClassName,
-          "flex min-h-0 w-full min-w-0 flex-col overflow-hidden pt-2 pb-4 px-4 md:px-6 md:pb-6",
+          "flex min-h-0 w-full min-w-0 flex-col overflow-hidden pt-2 pb-4 px-2 sm:px-4 md:px-6 md:pb-6",
         )}
       >
         {children}
@@ -40,7 +40,7 @@ export default function PageContainer({
         >
           <div
             data-page-shell
-            className="flex min-w-0 w-full flex-1 pt-2 pb-4 px-4 md:px-6 md:pb-6 h-full"
+            className="flex min-w-0 w-full flex-1 pt-2 pb-4 px-2 sm:px-4 md:px-6 md:pb-6 h-full"
           >
             {children}
           </div>
@@ -49,7 +49,10 @@ export default function PageContainer({
       ) : (
         <div
           data-page-shell
-          className="flex min-w-0 w-full flex-1 py-2 px-4 md:px-6 md:pb-6"
+          className={cn(
+            viewportHeightClassName,
+            "flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden py-2 px-2 sm:px-4 md:px-6 md:pb-6",
+          )}
         >
           {children}
         </div>

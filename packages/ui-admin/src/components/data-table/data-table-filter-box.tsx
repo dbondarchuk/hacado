@@ -19,6 +19,8 @@ import { PlusCircledIcon } from "@radix-ui/react-icons";
 import { CheckIcon } from "lucide-react";
 import { Options } from "nuqs";
 import React from "react";
+import { useDataTableFilterPresentation } from "./data-table-filter-presentation";
+import { DataTableInlineFilterSection } from "./data-table-inline-filter-section";
 
 interface FilterOption<T extends boolean | string> {
   value: T;
@@ -45,6 +47,7 @@ export function DataTableFilterBox<T extends boolean | string>({
   filterValue,
 }: FilterBoxProps<T>) {
   const t = useI18n("ui");
+  const presentation = useDataTableFilterPresentation();
   const selectedValuesSet = React.useMemo(() => {
     if (!filterValue) return new Set<T>();
 
@@ -64,6 +67,65 @@ export function DataTableFilterBox<T extends boolean | string>({
 
   const resetFilter = () => setFilterValue(null);
 
+  const command = (
+    <Command>
+      <CommandInput placeholder={title} />
+      <CommandList>
+        <CommandEmpty>{t("common.noResults")}</CommandEmpty>
+        <CommandGroup>
+          {options.map((option) => (
+            <CommandItem
+              key={option.value.toString()}
+              onSelect={() => handleSelect(option.value)}
+            >
+              <div
+                className={cn(
+                  "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                  selectedValuesSet.has(option.value)
+                    ? "bg-primary text-primary-foreground"
+                    : "opacity-50 [&_svg]:invisible",
+                )}
+              >
+                <CheckIcon className="h-4 w-4" aria-hidden="true" />
+              </div>
+              {option.icon && (
+                <option.icon
+                  className="mr-2 h-4 w-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              )}
+              <span>{option.label}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        {selectedValuesSet.size > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup>
+              <CommandItem
+                onSelect={resetFilter}
+                className="justify-center text-center"
+              >
+                {t("dataTable.resetFilters")}
+              </CommandItem>
+            </CommandGroup>
+          </>
+        )}
+      </CommandList>
+    </Command>
+  );
+
+  if (presentation === "inline") {
+    return (
+      <DataTableInlineFilterSection
+        title={title}
+        count={selectedValuesSet.size}
+      >
+        <div className="overflow-hidden rounded-md border">{command}</div>
+      </DataTableInlineFilterSection>
+    );
+  }
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -73,33 +135,19 @@ export function DataTableFilterBox<T extends boolean | string>({
           {selectedValuesSet.size > 0 && (
             <>
               <Separator orientation="vertical" className="mx-2 h-4" />
-              <Badge
-                variant="secondary"
-                // className="rounded-sm px-1 font-normal lg:hidden"
-                className="lg:hidden"
-                size="xs"
-              >
+              <Badge variant="secondary" className="lg:hidden" size="xs">
                 {selectedValuesSet.size}
               </Badge>
               <div className="hidden space-x-1 lg:flex">
                 {selectedValuesSet.size > 2 ? (
-                  <Badge
-                    variant="secondary"
-                    // className="rounded-sm px-1 font-normal"
-                    size="xs"
-                  >
+                  <Badge variant="secondary" size="xs">
                     {t("dataTable.selectedCount", {
                       selected: selectedValuesSet.size,
                     })}
                   </Badge>
                 ) : (
                   Array.from(selectedValuesSet).map((value) => (
-                    <Badge
-                      variant="secondary"
-                      key={value.toString()}
-                      // className="rounded-sm px-1 font-normal"
-                      size="xs"
-                    >
+                    <Badge variant="secondary" key={value.toString()} size="xs">
                       {options.find((option) => option.value === value)
                         ?.label || value}
                     </Badge>
@@ -111,51 +159,7 @@ export function DataTableFilterBox<T extends boolean | string>({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[200px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder={title} />
-          <CommandList>
-            <CommandEmpty>{t("common.noResults")}</CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.value.toString()}
-                  onSelect={() => handleSelect(option.value)}
-                >
-                  <div
-                    className={cn(
-                      "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                      selectedValuesSet.has(option.value)
-                        ? "bg-primary text-primary-foreground"
-                        : "opacity-50 [&_svg]:invisible",
-                    )}
-                  >
-                    <CheckIcon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  {option.icon && (
-                    <option.icon
-                      className="mr-2 h-4 w-4 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{option.label}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-            {selectedValuesSet.size > 0 && (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  <CommandItem
-                    onSelect={resetFilter}
-                    className="justify-center text-center"
-                  >
-                    {t("dataTable.resetFilters")}
-                  </CommandItem>
-                </CommandGroup>
-              </>
-            )}
-          </CommandList>
-        </Command>
+        {command}
       </PopoverContent>
     </Popover>
   );

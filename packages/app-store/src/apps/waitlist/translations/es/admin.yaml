@@ -9,6 +9,9 @@ table:
     option: Servicio
     member: Miembro del equipo
     note: Nota
+  filters:
+    drawerTitle: Filtrar lista de espera
+    dateRange: Rango de fechas
   actions:
     createAppointment: Crear cita
     sendMessage: enviar mensaje

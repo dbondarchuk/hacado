@@ -10,7 +10,7 @@ export const WaitlistCustomerTab: React.FC<{
   searchParams: { [key: string]: string | string[] | undefined };
 }> = ({ appId, customer }) => {
   return (
-    <div className="flex flex-col flex-1 gap-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <WaitlistTableAction appId={appId} customerIdLock={customer._id} />
       <WaitlistTable appId={appId} customerIdLock={customer._id} />
     </div>

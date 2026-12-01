@@ -901,6 +901,8 @@ appointments:
     filters:
       status: Статус
       tooltip: Фільтри
+      drawerTitle: Фільтр записів
+      dateRange: Діапазон дат
       member: Співробітник
       package: Пакет
       soldPackageActive: Показано записи для проданого пакета "{name}"

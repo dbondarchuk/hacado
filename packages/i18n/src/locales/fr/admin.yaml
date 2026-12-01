@@ -901,6 +901,8 @@ appointments:
     filters:
       status: Statut
       tooltip: Filtres
+      drawerTitle: Filtrer les rendez-vous
+      dateRange: Plage de dates
       member: Membre de l'équipe
       package: Emballer
       soldPackageActive: Affichage des rendez-vous pour le forfait vendu "{name}"

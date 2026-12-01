@@ -1,6 +1,7 @@
 "use client";
 
 import { useCanUseFeature } from "@/lib/billing/use-subscription-plan-access";
+import { appointmentsSearchParams } from "@hacado/api-sdk/admin/search-params/appointments";
 import { useI18n } from "@hacado/i18n/client";
 import { appointmentStatuses } from "@hacado/types/booking";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
@@ -14,13 +15,15 @@ import {
   DataTableToolbar,
   DiscountsDataTableAsyncFilterBox,
   MembersDataTableAsyncFilterBox,
+  OptionsDataTableAsyncFilterBox,
   PackagesDataTableAsyncFilterBox,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { canFilterByMember } from "@hacado/utils/permissions";
 import { X } from "lucide-react";
-import React from "react";
+import React, { useMemo } from "react";
+import { appointmentSortOptions } from "./columns";
 import { useAppointmentsTableFilters } from "./use-table-filters";
 
 export const AppointmentsTableAction: React.FC<{
@@ -44,6 +47,8 @@ export const AppointmentsTableAction: React.FC<{
     end,
     setStartValue,
     setEndValue,
+    optionFilter,
+    setOptionFilter,
     customerFilter,
     setCustomerFilter,
     discountFilter,
@@ -59,8 +64,39 @@ export const AppointmentsTableAction: React.FC<{
   const canUseDiscounts = useCanUseFeature("discounts");
   const canUsePackages = useCanUseFeature("packages");
 
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (optionFilter?.length) count += 1;
+    if (statusFilter !== appointmentsSearchParams.status.defaultValue) {
+      count += 1;
+    }
+
+    if (start || end) count += 1;
+    if (customerFilter?.length) count += 1;
+    if (discountFilter?.length) count += 1;
+    if (packageFilter?.length) count += 1;
+    if (memberFilter?.length) count += 1;
+    if (customerPackageId) count += 1;
+    return count;
+  }, [
+    optionFilter,
+    statusFilter,
+    start,
+    end,
+    customerFilter,
+    discountFilter,
+    packageFilter,
+    memberFilter,
+    customerPackageId,
+  ]);
+
   const additionalFilters = (
     <>
+      <OptionsDataTableAsyncFilterBox
+        filterKey="option"
+        filterValue={optionFilter}
+        setFilterValue={setOptionFilter}
+      />
       <DataTableFilterBox
         filterKey="status"
         title={t("appointments.table.filters.status")}
@@ -72,6 +108,7 @@ export const AppointmentsTableAction: React.FC<{
         filterValue={statusFilter}
       />
       <DataTableRangeBox
+        title={t("appointments.table.filters.dateRange")}
         startValue={start}
         endValue={end}
         setStartValue={setStartValue}
@@ -139,7 +176,15 @@ export const AppointmentsTableAction: React.FC<{
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          drawerTitle={t("appointments.table.filters.drawerTitle")}
+          onReset={resetFilters}
+          activeCount={activeFilterCount}
+          sortOptions={appointmentSortOptions}
+          sortSchemaDefault={appointmentsSearchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

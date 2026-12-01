@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
   const start = params.start ?? undefined;
   const end = params.end ?? undefined;
   const referenceDate = params.referenceDate ?? undefined;
+  const optionIds = params.option ?? undefined;
   const customerIds = params.customer ?? undefined;
   const memberIds = gateMemberIds(user, params.member ?? undefined);
   const packageIds = params.package ?? undefined;
@@ -76,6 +77,7 @@ export async function GET(request: NextRequest) {
     status,
     range: start || end ? { start, end } : undefined,
     referenceDate,
+    optionId: optionIds ?? undefined,
     customerId: customerIds ?? undefined,
     memberId: memberIds ?? undefined,
     discountId: discountIds ?? undefined,

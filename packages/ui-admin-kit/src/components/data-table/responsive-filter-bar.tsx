@@ -1,9 +1,25 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { Sort } from "@hacado/types/database";
+import {
+  ColumnSortOption,
+  DataTableDrawerSortControls,
+  DataTableFilterPresentationProvider,
+} from "@hacado/ui-admin/data-table";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@hacado/ui/drawer";
+import { useIsMobile } from "@hacado/ui/hooks";
 import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import { Settings2 } from "lucide-react";
 import React, { useLayoutEffect, useRef, useState } from "react";
@@ -54,8 +70,23 @@ function fitCount(available: number, widths: number[]) {
 export const ResponsiveFilterBar: React.FC<{
   children: React.ReactNode;
   className?: string;
-}> = ({ children, className }) => {
+  drawerTitle?: string;
+  onReset?: () => void;
+  activeCount?: number;
+  sortOptions?: ColumnSortOption[];
+  sortSchemaDefault?: Sort;
+}> = ({
+  children,
+  className,
+  drawerTitle,
+  onReset,
+  activeCount,
+  sortOptions,
+  sortSchemaDefault,
+}) => {
   const t = useI18n("admin");
+  const tUi = useI18n("ui");
+  const isMobile = useIsMobile();
   const filters = flattenFilters(children);
   const containerRef = useRef<HTMLDivElement>(null);
   const widthsRef = useRef<number[]>([]);
@@ -70,6 +101,8 @@ export const ResponsiveFilterBar: React.FC<{
   }
 
   useLayoutEffect(() => {
+    if (isMobile) return;
+
     const row = containerRef.current;
     if (!row) return;
 
@@ -99,6 +132,77 @@ export const ResponsiveFilterBar: React.FC<{
   });
 
   if (filters.length === 0) return null;
+
+  const title = drawerTitle ?? t("common.labels.filters");
+
+  if (isMobile) {
+    const badgeCount = activeCount ?? 0;
+
+    return (
+      <div className={cn("shrink-0", className)}>
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label={title}
+            >
+              <Settings2 size={16} />
+              <span className="max-sm:sr-only">{title}</span>
+              {badgeCount > 0 ? (
+                <Badge
+                  variant="secondary"
+                  className="rounded-sm px-1 font-normal"
+                >
+                  {badgeCount}
+                </Badge>
+              ) : null}
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent
+            handle
+            className="inset-x-0 mx-auto max-h-[85vh] w-full max-w-lg"
+          >
+            <DrawerHeader className="flex flex-row items-center justify-between gap-3 text-left">
+              <DrawerTitle>{title}</DrawerTitle>
+              {onReset ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto shrink-0 px-0 text-destructive hover:text-destructive"
+                  onClick={onReset}
+                >
+                  {tUi("dataTable.resetAll")}
+                </Button>
+              ) : null}
+            </DrawerHeader>
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2">
+              {sortOptions && sortOptions.length > 0 ? (
+                <DataTableDrawerSortControls
+                  options={sortOptions}
+                  sortSchemaDefault={sortSchemaDefault}
+                />
+              ) : null}
+              <DataTableFilterPresentationProvider value="inline">
+                {filters.map((filter, index) => (
+                  <div key={index}>{filter}</div>
+                ))}
+              </DataTableFilterPresentationProvider>
+            </div>
+            <DrawerFooter>
+              <DrawerClose asChild>
+                <Button type="button" className="w-full">
+                  {tUi("dataTable.showResults")}
+                </Button>
+              </DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    );
+  }
 
   const hidden = filters.slice(visibleCount);
 

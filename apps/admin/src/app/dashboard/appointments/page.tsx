@@ -1,4 +1,5 @@
 import { getServicesContainer } from "@/app/utils";
+import { AppointmentMobileCardSkeleton } from "@/components/admin/appointments/table/appointment-mobile-card";
 import { AppointmentsTable } from "@/components/admin/appointments/table/table";
 import { AppointmentsTableAction } from "@/components/admin/appointments/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
@@ -63,7 +64,7 @@ export default async function AppointmentsPage(props: Params) {
 
   return (
     <PageContainer scrollable={false}>
-      <div className="flex flex-1 flex-col gap-4 w-full">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
         <AppointmentsTableAction
           showCustomerFilter
@@ -85,7 +86,13 @@ export default async function AppointmentsPage(props: Params) {
         />
         <Suspense
           key={key}
-          fallback={<DataTableSkeleton columnCount={9} rowCount={10} />}
+          fallback={
+            <DataTableSkeleton
+              columnCount={9}
+              rowCount={10}
+              MobileRow={AppointmentMobileCardSkeleton}
+            />
+          }
         >
           <AppointmentsTable />
         </Suspense>

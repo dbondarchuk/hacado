@@ -16,6 +16,10 @@ import {
 } from "../translations/types";
 import { columns } from "./columns";
 import { searchParams } from "./search-params";
+import {
+  WaitlistMobileCard,
+  WaitlistMobileCardSkeleton,
+} from "./waitlist-mobile-card";
 
 export const WaitlistTable: React.FC<{
   appId: string;
@@ -89,13 +93,18 @@ export const WaitlistTable: React.FC<{
   }, [delayedQuery, customerIdLock]);
 
   return loading ? (
-    <DataTableSkeleton rowCount={10} columnCount={columns.length} />
+    <DataTableSkeleton
+      rowCount={10}
+      columnCount={columns.length}
+      MobileRow={WaitlistMobileCardSkeleton}
+    />
   ) : (
     <DataTable
       columns={columns}
       data={response.items}
       totalItems={response.total}
       sortSchemaDefault={searchParams.sort.defaultValue}
+      MobileCard={WaitlistMobileCard}
     />
   );
 };

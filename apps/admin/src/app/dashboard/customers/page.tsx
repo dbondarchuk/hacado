@@ -55,7 +55,7 @@ export default async function CustomersPage(props: Params) {
 
   return (
     <PageContainer scrollable={false}>
-      <div className="flex flex-1 flex-col gap-4 w-full">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
         <CustomersTableAction
           actions={

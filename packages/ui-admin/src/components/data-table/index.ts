@@ -4,6 +4,8 @@ export * from "./customers-data-table-async-filter-box";
 export * from "./data-table";
 export * from "./data-table-async-filter-box";
 export * from "./data-table-filter-box";
+export * from "./data-table-filter-presentation";
+export * from "./data-table-mobile-sort-menu";
 export * from "./data-table-range-box";
 export * from "./data-table-reset-filter";
 export * from "./data-table-search";

@@ -9,6 +9,9 @@ table:
     option: Service
     member: Team member
     note: Note
+  filters:
+    drawerTitle: Filter Waitlist
+    dateRange: Date range
   actions:
     createAppointment: Create appointment
     sendMessage: Send message

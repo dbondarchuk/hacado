@@ -31,72 +31,25 @@ import {
   getCoreRowModel,
   getPaginationRowModel,
   PaginationState,
+  Row,
   RowSelectionState,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { parseAsInteger, useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSelectedRowsStore } from "./use-data-table-context";
 
 function isCenteredTableColumn(columnId: string) {
   return columnId === "select" || columnId === "actions";
 }
-
-// function getSize(size = 100, max = Number.MAX_SAFE_INTEGER, min = 40) {
-//   return Math.max(Math.min(size, max), min);
-// }
-
-// const calculateTableSizing = <DataType,>(
-//   columns: Header<DataType, unknown>[],
-//   totalWidth: number
-// ): Record<string, number> => {
-//   let totalAvailableWidth = totalWidth;
-//   let totalIsGrow = 0;
-
-//   columns.forEach((header) => {
-//     const column = header.column.columnDef;
-//     if (!column.size) {
-//       if (column.meta?.dontGrow) {
-//         let calculatedSize = 100;
-//         if (column?.meta?.widthPercentage) {
-//           calculatedSize = column.meta.widthPercentage * totalWidth * 0.01;
-//         } else {
-//           calculatedSize = totalWidth / columns.length;
-//         }
-
-//         const size = getSize(calculatedSize, column.maxSize, column.minSize);
-
-//         column.size = size;
-//       }
-//     }
-
-//     if (!column.meta?.dontGrow) totalIsGrow += 1;
-//     else
-//       totalAvailableWidth -= getSize(
-//         column.size,
-//         column.maxSize,
-//         column.minSize
-//       );
-//   });
-
-//   const sizing: Record<string, number> = {};
-
-//   columns.forEach((header) => {
-//     const column = header.column.columnDef;
-//     if (!column.meta?.dontGrow) {
-//       let calculatedSize = 100;
-//       calculatedSize = Math.floor(totalAvailableWidth / totalIsGrow);
-//       const size = getSize(calculatedSize, column.maxSize, column.minSize);
-//       column.size = size;
-//     }
-
-//     sizing[`${column.id}`] = Number(column.size);
-//   });
-
-//   return sizing;
-// };
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -106,6 +59,8 @@ interface DataTableProps<TData, TValue> {
   sortSchemaDefault?: Sort;
   additionalCellProps?: Record<string, any>;
   className?: string;
+  /** Client card component for mobile rows. Prefer this over a render callback so RSC parents can pass it without a wrapper. */
+  MobileCard?: ComponentType<{ data: TData; row: Row<TData> }>;
 }
 
 export function DataTable<TData, TValue>({
@@ -116,6 +71,7 @@ export function DataTable<TData, TValue>({
   sortSchemaDefault,
   additionalCellProps,
   className,
+  MobileCard,
 }: DataTableProps<TData, TValue>) {
   const t = useI18n("ui");
   const [currentPage, setCurrentPage] = useQueryState(
@@ -193,8 +149,6 @@ export function DataTable<TData, TValue>({
     data,
     columns: columns,
     pageCount: pageCount,
-    // enableColumnResizing: true,
-    // columnResizeMode: "onChange",
     state: {
       pagination: paginationState,
       sorting: sortingState,
@@ -207,7 +161,6 @@ export function DataTable<TData, TValue>({
     enableRowSelection: true,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    // onColumnSizingChange: setColSizing,
     manualPagination: true,
     manualFiltering: true,
     manualSorting: true,
@@ -224,24 +177,42 @@ export function DataTable<TData, TValue>({
   }, [selectedRows, setRowSelection]);
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  // const windowDimensions = useWindowSize();
-  // const headers = table.getFlatHeaders();
-  // useLayoutEffect(() => {
-  //   if (tableContainerRef.current) {
-  //     const initialColumnSizing = calculateTableSizing(
-  //       headers,
-  //       tableContainerRef.current?.clientWidth
-  //     );
-
-  //     table.setColumnSizing(initialColumnSizing);
-  //   }
-
-  //   // Use Dependencies to trigger a reset in column widths
-  // }, [headers, windowDimensions.width]);
+  const rows = table.getRowModel().rows;
+  const hasRows = !!rows?.length;
+  const hasMobileCards = !!MobileCard;
 
   return (
-    <div className="flex flex-1 flex-col space-y-4">
-      <div className="relative flex flex-1" ref={tableContainerRef}>
+    <div className="flex min-h-0 flex-1 flex-col space-y-4">
+      {hasMobileCards ? (
+        <div className="relative min-h-0 flex-1 md:hidden">
+          <div
+            className={cn(
+              "absolute inset-0 flex flex-col gap-3 overflow-y-auto",
+              className,
+            )}
+          >
+            {hasRows ? (
+              rows.map((row) => (
+                <div key={row.id}>
+                  <MobileCard data={row.original} row={row} />
+                </div>
+              ))
+            ) : (
+              <div className="flex flex-1 items-center justify-center rounded-md border py-12 text-sm text-muted-foreground">
+                {t("common.noResults")}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "relative min-h-0 flex-1",
+          hasMobileCards && "hidden md:flex",
+        )}
+        ref={tableContainerRef}
+      >
         <div
           className={cn(
             "absolute bottom-0 left-0 right-0 top-0 flex overflow-scroll rounded-md border md:overflow-auto",
@@ -249,9 +220,7 @@ export function DataTable<TData, TValue>({
           )}
         >
           <ScrollArea className="flex-1">
-            <Table
-            //  style={{ width: table.getTotalSize() }}
-            >
+            <Table>
               <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
@@ -263,9 +232,6 @@ export function DataTable<TData, TValue>({
                           isCenteredTableColumn(header.column.id) &&
                             "text-center",
                         )}
-                        // style={{
-                        //   width: header.getSize(),
-                        // }}
                       >
                         {header.isPlaceholder
                           ? null
@@ -273,15 +239,14 @@ export function DataTable<TData, TValue>({
                               header.column.columnDef.header,
                               header.getContext(),
                             )}
-                        {/* <ColumnResizer header={header} /> */}
                       </TableHead>
                     ))}
                   </TableRow>
                 ))}
               </TableHeader>
               <TableBody>
-                {table.getRowModel().rows?.length ? (
-                  table.getRowModel().rows.map((row) => (
+                {hasRows ? (
+                  rows.map((row) => (
                     <TableRow
                       key={row.id}
                       data-state={row.getIsSelected() && "selected"}
@@ -295,10 +260,6 @@ export function DataTable<TData, TValue>({
                             cell.column.getIsResizing() &&
                               "border-r border-dashed",
                           )}
-                          // style={{
-                          //   width: cell.column.getSize(),
-                          //   minWidth: cell.column.columnDef.minSize,
-                          // }}
                         >
                           {flexRender(cell.column.columnDef.cell, {
                             ...cell.getContext(),
@@ -325,11 +286,18 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-end gap-2 space-x-2 py-2 sm:flex-row">
-        <div className="flex w-full items-center justify-between">
-          <div className="flex-1 text-sm text-muted-foreground">
-            {totalItems > 0
-              ? t("dataTable.showingEntries", {
+      <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="text-sm text-muted-foreground">
+          {totalItems > 0 ? (
+            <>
+              <span className="font-medium text-foreground">
+                {t("dataTable.page", {
+                  page: paginationState.pageIndex + 1,
+                })}
+              </span>
+              <span className="mx-1.5">·</span>
+              <span>
+                {t("dataTable.showingEntries", {
                   start:
                     paginationState.pageIndex * paginationState.pageSize + 1,
                   end: Math.min(
@@ -337,80 +305,75 @@ export function DataTable<TData, TValue>({
                     totalItems,
                   ),
                   total: totalItems,
-                })
-              : t("dataTable.noEntriesFound")}
-          </div>
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
-            <div className="flex items-center space-x-2">
-              <p className="whitespace-nowrap text-sm font-medium">
-                {t("dataTable.rowsPerPage")}
-              </p>
-              <Select
-                value={`${paginationState.pageSize}`}
-                onValueChange={(value) => {
-                  table.setPageSize(Number(value));
-                }}
-              >
-                <SelectTrigger className="h-8 w-[80px]">
-                  <SelectValue placeholder={paginationState.pageSize} />
-                </SelectTrigger>
-                <SelectContent side="top">
-                  {pageSizeOptions.map((pageSize) => (
-                    <SelectItem key={pageSize} value={`${pageSize}`}>
-                      {pageSize}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+                })}
+              </span>
+            </>
+          ) : (
+            t("dataTable.noEntriesFound")
+          )}
         </div>
-        <div className="flex w-full items-center justify-between gap-2 sm:justify-end">
-          <div className="flex w-[150px] items-center justify-center text-sm font-medium">
-            {totalItems > 0
-              ? t("dataTable.pageOf", {
-                  page: paginationState.pageIndex + 1,
-                  totalPages: table.getPageCount(),
-                })
-              : t("dataTable.noPages")}
-          </div>
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-6 lg:gap-8">
           <div className="flex items-center space-x-2">
-            <Button
-              aria-label={t("dataTable.goToFirstPage")}
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
+            <p className="whitespace-nowrap text-sm font-medium">
+              {t("dataTable.rowsPerPage")}
+            </p>
+            <Select
+              value={`${paginationState.pageSize}`}
+              onValueChange={(value) => {
+                table.setPageSize(Number(value));
+              }}
             >
-              <DoubleArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              aria-label={t("dataTable.goToPreviousPage")}
-              variant="outline"
-              className="h-8 w-8 p-0"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              aria-label={t("dataTable.goToNextPage")}
-              variant="outline"
-              className="h-8 w-8 p-0"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              aria-label={t("dataTable.goToLastPage")}
-              variant="outline"
-              className="hidden h-8 w-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-            >
-              <DoubleArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Button>
+              <SelectTrigger className="h-8 w-[80px]">
+                <SelectValue placeholder={paginationState.pageSize} />
+              </SelectTrigger>
+              <SelectContent side="top">
+                {pageSizeOptions.map((pageSize) => (
+                  <SelectItem key={pageSize} value={`${pageSize}`}>
+                    {pageSize}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center space-x-2">
+              <Button
+                aria-label={t("dataTable.goToFirstPage")}
+                variant="outline"
+                className="hidden h-8 w-8 p-0 lg:flex"
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+              >
+                <DoubleArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                aria-label={t("dataTable.goToPreviousPage")}
+                variant="outline"
+                className="h-8 w-8 p-0"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                aria-label={t("dataTable.goToNextPage")}
+                variant="outline"
+                className="h-8 w-8 p-0"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                aria-label={t("dataTable.goToLastPage")}
+                variant="outline"
+                className="hidden h-8 w-8 p-0 lg:flex"
+                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                disabled={!table.getCanNextPage()}
+              >
+                <DoubleArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

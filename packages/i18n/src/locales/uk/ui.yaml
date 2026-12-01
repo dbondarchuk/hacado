@@ -176,6 +176,7 @@ dataTable:
   rowsPerPage: Рядків на сторінку
   showingEntries: Показано {start} до {end} з {total} записів
   noEntriesFound: Записів не знайдено
+  page: "Сторінка {page}"
   pageOf: Сторінка {page} з {totalPages}
   noPages: Немає сторінок
   goToFirstPage: Перейти на першу сторінку
@@ -183,6 +184,13 @@ dataTable:
   goToNextPage: Перейти на наступну сторінку
   goToLastPage: Перейти на останню сторінку
   resetFilters: Скинути фільтри
+  resetAll: Скинути все
+  showResults: Показати результати
+  sort: Сортувати
+  sortBy: Сортувати за
+  sortAscending: За зростанням
+  sortDescending: За спаданням
+  clearSort: Скинути сортування
   selectedCount: "{selected} вибрано"
 breadcrumb:
   more: Більше
