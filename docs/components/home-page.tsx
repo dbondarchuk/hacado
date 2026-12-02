@@ -27,6 +27,11 @@ const guides = [
     href: "/docs/catalog",
   },
   {
+    title: "Appointments",
+    body: "Find, schedule, confirm, reschedule, and close bookings, and take payments on them.",
+    href: "/docs/appointments",
+  },
+  {
     title: "Customers",
     body: "Customer profiles, booking history, payments, files, and how online bookings are matched.",
     href: "/docs/customers",

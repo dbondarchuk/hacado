@@ -22,6 +22,10 @@ const meta: MetaRecord = {
     title: "Catalog",
     theme: sectionTheme,
   },
+  appointments: {
+    title: "Appointments",
+    theme: sectionTheme,
+  },
   customers: {
     title: "Customers",
     theme: sectionTheme,

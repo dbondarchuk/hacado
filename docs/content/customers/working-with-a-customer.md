@@ -68,6 +68,8 @@ Lists appointments for this customer only. Filter by **Status**, date range, tea
 
 Empty state: **No results found**.
 
+The new booking uses the same form as [Scheduling an appointment](/docs/appointments/scheduling-an-appointment), with the customer already chosen. Opening an appointment from here works the same as from the main [list](/docs/appointments/listing-appointments).
+
 ## Payments
 
 Available when payments are on your plan. Shows payment rows for this customer with filters for **Type**, **Method**, **Status**, **Appointment**, and date range.

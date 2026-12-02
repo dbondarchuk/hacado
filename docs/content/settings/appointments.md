@@ -120,5 +120,6 @@ Example: Default = **Not allowed**, override at **3 days** = **Allowed** → cli
 ## Related
 
 - [Services and packages](./appointments-services-and-packages) - which Catalog items appear on the booking page
+- [Appointments](/docs/appointments) - the list, scheduling by hand, confirming, rescheduling, and closing bookings
 - [Default schedule](./schedule) - baseline weekly hours
 - [Catalog services](/docs/catalog/services) - per-service overrides for payments, cancellations, and reschedules

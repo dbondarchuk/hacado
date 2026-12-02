@@ -16,7 +16,7 @@ Your morning starting point. See **[Get to know your dashboard](./dashboard)** f
 
 ### Appointments
 
-The full list of every booking. Use filters to find visits by date, service, or status. From here you can also **Schedule appointment** by hand for phone or walk-in clients.
+The full list of every booking. Use filters to find visits by date, service, or status. From here you can also **Schedule appointment** by hand for phone or walk-in clients. See [Listing appointments](/docs/appointments/listing-appointments).
 
 ![Appointments list with filters and portrait sessions](/img/first-steps/appointments-list.png)
 
@@ -28,9 +28,11 @@ Click any appointment to open its detail view. Common actions:
 - **Reschedule** - move the visit to a new time.
 - **Decline** - cancel or reject a booking.
 - **Edit** - update notes or details.
-- **Send message** - email or text the client from Hacado.
+- **Send message** - email the client from Hacado.
 
 Tabs on the detail screen include payments, files, communications, and history - useful when a client calls with a question.
+
+Every screen and button is covered in [Appointments](/docs/appointments): [listing and filtering](/docs/appointments/listing-appointments), [scheduling by hand](/docs/appointments/scheduling-an-appointment), [confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling), and [statuses and notifications](/docs/appointments/statuses-and-notifications).
 
 ## Customers
 

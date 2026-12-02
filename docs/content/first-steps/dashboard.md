@@ -62,6 +62,8 @@ When there are pending requests, use **Review** on that banner to jump to the Pe
 
 ![Pending Appointments tab with requests waiting to confirm or decline](/img/first-steps/dashboard-pending.png)
 
+To close a request with a reason, or to refund a payment while you do, open the appointment. See [Confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling).
+
 If you turn on **Auto-confirm bookings** in payments settings, new bookings skip this list and land as confirmed. You can still open any booking later under **Appointments**.
 
 ## What to do next
