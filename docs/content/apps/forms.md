@@ -19,6 +19,24 @@ Discuss sensitive health or legal wording with your adviser before you publish. 
 
 Discuss how long raw answers linger export cycles deletion rights with counsel **especially for medical style questions**.
 
+## Blocks
+
+Forms adds one block to the page builder, in the **Forms** group of the **Blocks** list. It appears once the app is installed, and it is for pages only, not footers. See **[Blocks from apps](/docs/website/blocks/blocks-from-apps)**.
+
+### Form
+
+The **Form** block shows one of your forms on a page.
+
+| Field | What it changes |
+| --- | --- |
+| **Forms app** | The Forms app that provides the form. |
+| **Form** | The form to show. It appears after you choose the app. You can clear it. |
+| **ID** and **CSS Classes** | See **[Basic properties](/docs/website/pages/basic-properties)**. |
+
+- A new block has no form chosen. On the canvas it says **Select a form to display**. Once you choose one, it shows a preview.
+- It starts as a full-width column, with `1rem` of padding above and below and `1.5rem` on the sides, and a `0.5rem` gap. Change the look with **[Styles](/docs/website/styles)**, such as **[Padding](/docs/website/styles/padding)** and **[Gap](/docs/website/styles/gap)**.
+- If the form cannot be loaded, the block says **Could not load form**.
+
 ## Usage
 
 ### Collect health or preference questions before arrival

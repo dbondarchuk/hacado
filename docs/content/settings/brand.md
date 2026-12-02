@@ -44,7 +44,7 @@ Use the **Brand** tab for what visitors see on your booking website.
 
 ### Visual identity
 
-- **Logo** - click **Select** to pick an image from your assets. Shown in the site header and previews.
+- **Logo** - click **Select** to pick an image from your [assets](/docs/website/assets/picker). Shown in the site header and previews.
 
 ### Website
 

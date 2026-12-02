@@ -21,6 +21,22 @@ Stale logins or cookie issues start with **[Apps troubleshooting](/docs/apps/tro
 
 Discuss data export deletion and marketing consent with your adviser wherever privacy rules matter.
 
+## Blocks
+
+My Cabinet adds one block to the page builder, in the **Booking** group of the **Blocks** list. It appears once the app is installed, and it is for pages only, not footers. See **[Blocks from apps](/docs/website/blocks/blocks-from-apps)**. Use it to put the cabinet on a page of your own instead of the default `/my-cabinet` page.
+
+### My Cabinet
+
+| Field | What it changes |
+| --- | --- |
+| **My Cabinet app** | Which My Cabinet app the block uses. |
+| **Waitlist app** | Optional. Lets a customer join the waitlist from booking inside the cabinet. See **[Waitlist](/docs/apps/waitlist)**. |
+| **Show title** | Shows the heading at the top. On by default. |
+| **Scroll to top on step change** | Scrolls back to the top each time the customer moves to another step. On by default. |
+| **ID** and **CSS Classes** | See **[Basic properties](/docs/website/pages/basic-properties)**. |
+
+Style the block like any other. See **[Styles](/docs/website/styles)**.
+
 ## Usage
 
 ### Let guests reschedule alone inside humane windows.

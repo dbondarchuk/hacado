@@ -14,6 +14,10 @@ const meta: MetaRecord = {
     title: "First steps",
     theme: sectionTheme,
   },
+  avo: {
+    title: "Avo",
+    theme: sectionTheme,
+  },
   catalog: {
     title: "Catalog",
     theme: sectionTheme,

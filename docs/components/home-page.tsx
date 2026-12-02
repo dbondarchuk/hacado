@@ -7,31 +7,51 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const guides = [
   {
-    kicker: "01",
     title: "Getting started",
     body: "Create an account, choose a plan, and finish first-time setup.",
     href: "/docs/getting-started/introduction",
   },
   {
-    kicker: "02",
     title: "First steps",
     body: "A short checklist to go from a fresh workspace to a live booking page.",
     href: "/docs/first-steps",
   },
   {
-    kicker: "03",
+    title: "Avo",
+    body: "Your built-in assistant: what it can do, where to find it, and how to review its changes.",
+    href: "/docs/avo",
+  },
+  {
+    title: "Catalog",
+    body: "Services, add-ons, custom fields, discounts, gift cards, and packages.",
+    href: "/docs/catalog",
+  },
+  {
+    title: "Customers",
+    body: "Customer profiles, booking history, payments, files, and how online bookings are matched.",
+    href: "/docs/customers",
+  },
+  {
     title: "Settings",
     body: "Brand, team, booking rules, customer access, and text messaging.",
     href: "/docs/settings",
   },
   {
-    kicker: "04",
+    title: "Communications",
+    body: "Write the emails and texts your customers get, and check what was sent.",
+    href: "/docs/communications",
+  },
+  {
+    title: "Website",
+    body: "Build pages with blocks and styles, set up headers and footers, use placeholders, and manage your photos and files.",
+    href: "/docs/website",
+  },
+  {
     title: "Apps",
     body: "Calendars, payments, email, texts, and the extra tools on your site.",
     href: "/docs/apps/overview",
   },
   {
-    kicker: "05",
     title: "How-to guides",
     body: "Step-by-step help for tasks like buying a domain and connecting it to Hacado.",
     href: "/docs/how-to-guides",
@@ -77,9 +97,9 @@ export function HomePage() {
             </div>
           </section>
           <section className="guide-grid" aria-label="Documentation sections">
-            {guides.map((guide) => (
+            {guides.map((guide, index) => (
               <Link key={guide.href} href={guide.href} className="guide-card">
-                <span className="guide-kicker">{guide.kicker}</span>
+                <span className="guide-kicker">{String(index + 1).padStart(2, "0")}</span>
                 <h2>{guide.title}</h2>
                 <p>{guide.body}</p>
               </Link>

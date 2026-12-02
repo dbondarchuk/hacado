@@ -4,7 +4,6 @@ import { useModalBlockDefinitions } from "@hacado/builder/editor";
 import { PageInput, SelectInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
-import type { BuilderKeys } from "@hacado/i18n/keys";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
 import { Combobox } from "@hacado/ui/combobox";
 import { Label } from "@hacado/ui/label";
@@ -35,6 +34,7 @@ const isActionProps = (
 export const ButtonConfiguration = deepMemo(
   ({ data, setData, base, onBaseChange }: ConfigurationProps<ButtonProps>) => {
     const t = useI18n("builder");
+    const tAll = useI18n();
     const modals = usePageModals();
     const modalDefinitions = useModalBlockDefinitions();
     const modalLabelsByType = useMemo(
@@ -42,10 +42,10 @@ export const ButtonConfiguration = deepMemo(
         Object.fromEntries(
           modalDefinitions.map((definition) => [
             definition.type,
-            t(definition.displayName as BuilderKeys),
+            tAll(definition.displayName),
           ]),
         ),
-      [modalDefinitions, t],
+      [modalDefinitions, tAll],
     );
 
     const updateProps = useCallback(

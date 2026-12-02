@@ -115,7 +115,7 @@ export const privacySections: LegalSection[] = [
       "Calendar and scheduling data (availability, appointments, busy times synced from connected calendars).",
       "Payment and billing metadata (plan, subscription status, invoices). Card numbers are handled by Polar and/or your connected payment providers (Stripe, Square, PayPal); we do not store full card PANs.",
       "Communications you send through the Service (email and SMS templates, logs of messages sent to your clients, support emails).",
-      "Prompts and content you submit to Hacado AI features (for example page, email, or text-message drafts), and the generated suggestions returned to your workspace.",
+      "Prompts and content you submit to Avo features (for example page, email, or text-message drafts), and the generated suggestions returned to your workspace.",
       "Client records you enter or that your clients submit (profiles, intake forms, booking notes), on your behalf.",
       "Usage data, device and log information, and analytics (including cookies and similar technologies).",
     ],
@@ -207,9 +207,9 @@ export const privacySections: LegalSection[] = [
     links: [{ label: "SMS Privacy and Policy", href: "/sms-policy" }],
   },
   {
-    title: "Artificial intelligence (Hacado AI)",
+    title: "Artificial intelligence (Avo)",
     paragraphs: [
-      "Hacado offers optional AI features in the Service. You can ask Hacado AI to help build or rewrite website pages, email templates, text-message templates, and one-off messages you send from the product. AI is assistive: you review and edit the result before you publish or send.",
+      "Hacado offers optional AI features in the Service. You can ask Avo to help build or rewrite website pages, email templates, text-message templates, and one-off messages you send from the product. AI is assistive: you review and edit the result before you publish or send.",
       "When you use these features, we process the prompt you enter and related workspace context needed to fulfill the request (for example selected blocks, template placeholders, subject lines, or the current draft). We send that information to third-party AI providers so they can generate a response. The output is returned to your workspace for you to accept, edit, or discard.",
       "We use AI processing to provide the feature you requested, to operate and improve the Service (including reliability and abuse prevention), and to enforce our Terms. We do not sell AI prompts or generated content. Do not submit secrets, payment card numbers, government ID numbers, or other sensitive data in AI prompts unless that data is necessary for the draft you are creating and you are allowed to process it.",
       "You remain responsible for content you publish or send after using AI, including accuracy, your clients’ privacy notices, and compliance with anti-spam and telecommunications rules. Generated copy may be imperfect; treat it as a draft.",
@@ -331,7 +331,7 @@ export const termsSections: LegalSection[] = [
   {
     title: "Artificial intelligence features",
     paragraphs: [
-      "Optional Hacado AI features can draft or rewrite website pages, emails, and text messages based on prompts and related content in your workspace. Outputs are suggestions. You must review them before publishing or sending, and you remain responsible for the final content and for complying with law and these Terms.",
+      "Optional Avo features can draft or rewrite website pages, emails, and text messages based on prompts and related content in your workspace. Outputs are suggestions. You must review them before publishing or sending, and you remain responsible for the final content and for complying with law and these Terms.",
       "By using AI features, you authorize us to process your prompts and necessary workspace context with our AI providers as described in the Privacy Policy. Do not use AI features to generate illegal, deceptive, or unsolicited marketing content.",
     ],
     links: [{ label: "Privacy Policy", href: "/privacy" }],

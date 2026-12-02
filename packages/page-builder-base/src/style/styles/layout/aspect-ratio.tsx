@@ -28,7 +28,7 @@ export const aspectRatioStyle = {
   category: "layout",
   icon: ({ className }) => <Proportions className={className} />,
   schema: AspectRatioSchema,
-  defaultValue: "square" as AspectRatioValue,
+  defaultValue: { x: 1, y: 1 } as AspectRatioValue,
   renderToCSS: (value) => {
     if (!value) return null;
     if (typeof value === "string") {
@@ -67,7 +67,7 @@ export const aspectRatioStyle = {
         {/* Combobox with predefined options + custom */}
         <Combobox
           value={
-            isCustom ? "custom" : typeof value === "string" ? value : "square"
+            isCustom ? "custom" : typeof value === "string" ? value : "initial"
           }
           onItemSelect={handlePredefinedChange}
           values={[

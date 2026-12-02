@@ -62,11 +62,14 @@ for (const filePath of files) {
     .trim();
 
   const excerpt = text.slice(0, 220) + (text.length > 220 ? "…" : "");
+  const urlPath = rel.replace(/(^|\/)index$/, "");
 
   pages.push({
     title,
     path: rel,
-    url: `https://docs.hacado.com/docs/${rel}`,
+    url: urlPath
+      ? `https://docs.hacado.com/docs/${urlPath}`
+      : "https://docs.hacado.com/docs",
     excerpt,
   });
 }

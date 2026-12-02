@@ -8150,8 +8150,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/effects/zoom.tsx": {
-    "mtime": 1794953918.7977102,
-    "ast_hash": "7f45e1ee43de37639cb2c5d35cf9a279",
+    "mtime": 1796234926.2766342,
+    "ast_hash": "beeda5a297c1cdf77c92485a0ab6a130",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/layout/align-content.tsx": {
@@ -8165,8 +8165,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/layout/aspect-ratio.tsx": {
-    "mtime": 1794953918.8027291,
-    "ast_hash": "5d461e96d7380b1aaa9e58354de5799e",
+    "mtime": 1796234931.6473033,
+    "ast_hash": "67beec22a0665144440679a41920f52a",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/style/styles/layout/display.tsx": {
@@ -8895,8 +8895,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/button/configuration.tsx": {
-    "mtime": 1794686598.5203857,
-    "ast_hash": "efbe3b0565a3f2f705b11b1ad1df3497",
+    "mtime": 1796233131.9776318,
+    "ast_hash": "6b82059bf30d4a3e38b022ada2f1c590",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/button/editor.tsx": {
@@ -31565,8 +31565,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/content/legal.ts": {
-    "mtime": 1794953918.6643553,
-    "ast_hash": "545198e8db6308d11946f073a7d10aff",
+    "mtime": 1796228581.92937,
+    "ast_hash": "ed8379181d86e4d9ec0f9edddcb809a6",
     "semantic_hash": ""
   },
   "marketing-site/src/content/seoPages.ts": {
@@ -34755,8 +34755,8 @@
     "semantic_hash": ""
   },
   "docs/components/home-page.tsx": {
-    "mtime": 1793809641.457749,
-    "ast_hash": "b1fe6d89505ae569bf5bc35576a42516",
+    "mtime": 1796245951.009361,
+    "ast_hash": "2c55668cd18b9005946801c29d0e9cfd",
     "semantic_hash": ""
   },
   "docs/components/logo.tsx": {
@@ -34770,8 +34770,8 @@
     "semantic_hash": ""
   },
   "docs/content/_meta.ts": {
-    "mtime": 1793812741.6010916,
-    "ast_hash": "094d23c0e75f4f00aae13cf5ef499007",
+    "mtime": 1796228607.3238657,
+    "ast_hash": "757fef2db2d6989cdc5398ee2bccb851",
     "semantic_hash": ""
   },
   "docs/content/apps/_meta.ts": {
@@ -34845,8 +34845,8 @@
     "semantic_hash": ""
   },
   "docs/AGENTS.md": {
-    "mtime": 1793931088.96099,
-    "ast_hash": "d7bf19bff7b3cceb5dfab434f4178218",
+    "mtime": 1796233539.1269944,
+    "ast_hash": "01e8142356e15c3404e0d84c48187cd0",
     "semantic_hash": ""
   },
   "docs/CLAUDE.md": {
@@ -34855,8 +34855,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/blog.md": {
-    "mtime": 1793490075.26028,
-    "ast_hash": "45c734c77e3ae38ecf7825abfccea488",
+    "mtime": 1796236925.299161,
+    "ast_hash": "367d97bf49846c1990a025b942a0754f",
     "semantic_hash": ""
   },
   "docs/content/apps/busy-events.md": {
@@ -34885,13 +34885,13 @@
     "semantic_hash": ""
   },
   "docs/content/apps/forms.md": {
-    "mtime": 1793490075.2645395,
-    "ast_hash": "a57efbcb11c06ade78776138b1befd41",
+    "mtime": 1796236925.299161,
+    "ast_hash": "8cb811addb7a0caf830e761ea913be58",
     "semantic_hash": ""
   },
   "docs/content/apps/gift-card-studio.md": {
-    "mtime": 1793490075.2645395,
-    "ast_hash": "28094f5d03f5ba2bf93742d9376f43e6",
+    "mtime": 1796236925.299161,
+    "ast_hash": "cc493138a0debdb6fd164b7b88da6000",
     "semantic_hash": ""
   },
   "docs/content/apps/google-analytics.md": {
@@ -34910,8 +34910,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/my-cabinet.md": {
-    "mtime": 1793490075.266626,
-    "ast_hash": "4ee28fe69bc41df8ff38630982ceb1bc",
+    "mtime": 1796236925.3001611,
+    "ast_hash": "78b774766d8a236b8450e2991c8d604f",
     "semantic_hash": ""
   },
   "docs/content/apps/outlook.md": {
@@ -34990,8 +34990,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/waitlist.md": {
-    "mtime": 1793490075.274034,
-    "ast_hash": "21ea950689b18adfa6f9a3aed720ad56",
+    "mtime": 1796236925.3001611,
+    "ast_hash": "3449912382984a35689b5cbb0c1c1c91",
     "semantic_hash": ""
   },
   "docs/content/apps/webhooks.md": {
@@ -35010,8 +35010,8 @@
     "semantic_hash": ""
   },
   "docs/content/first-steps/build-your-website.md": {
-    "mtime": 1793490075.3017075,
-    "ast_hash": "58e3b71e24046ec52aa8c1090ebfdd76",
+    "mtime": 1796238303.2288039,
+    "ast_hash": "bdc4e39191ce477354d876281d58ee32",
     "semantic_hash": ""
   },
   "docs/content/first-steps/complete-your-business-profile.md": {
@@ -35820,18 +35820,13 @@
     "semantic_hash": ""
   },
   "docs/content/website/_meta.ts": {
-    "mtime": 1793490075.311708,
-    "ast_hash": "832b281f1b2c73425e4a1ba4cb762f14",
+    "mtime": 1796238297.7405155,
+    "ast_hash": "ac0ee75af6769b7a8199b647b4dd3f63",
     "semantic_hash": ""
   },
   ".cursor/skills/app-docs/SKILL.md": {
     "mtime": 1793931087.4225364,
     "ast_hash": "8e7ff98668d4cf683175a311f1e8d001",
-    "semantic_hash": ""
-  },
-  "docs/content/website/page-builder.md": {
-    "mtime": 1793490075.3127098,
-    "ast_hash": "63350d11a549fb15f26458ff808ab43b",
     "semantic_hash": ""
   },
   "docs/public/img/first-steps/appointments-list.png": {
@@ -36540,8 +36535,8 @@
     "semantic_hash": ""
   },
   "docs/content/customers/working-with-a-customer.md": {
-    "mtime": 1794953918.5899508,
-    "ast_hash": "c3c367dbc35827956fbbb211789d0f3a",
+    "mtime": 1796228575.5133848,
+    "ast_hash": "533cf8d01c610b4740876b4983a7f52f",
     "semantic_hash": ""
   },
   "docs/public/img/catalog/discounts/dates.png": {
@@ -36840,8 +36835,8 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/text-messages.mdx": {
-    "mtime": 1794953918.5899508,
-    "ast_hash": "fd3d06b9aed414cd0db08f266efc938b",
+    "mtime": 1796229049.1190944,
+    "ast_hash": "fa220108ace9e7785c3b7aaffa764ddd",
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/domains/connect-your-own-domain.md": {
@@ -37210,8 +37205,8 @@
     "semantic_hash": ""
   },
   "docs/content/communications/logs.md": {
-    "mtime": 1794953918.588951,
-    "ast_hash": "e063327ca1ef8cbe9628796d03d2c6b3",
+    "mtime": 1796228576.3443327,
+    "ast_hash": "ad2d543bb952592ecd75c0954cb15826",
     "semantic_hash": ""
   },
   "docs/content/communications/templates/emails/blocks/avatar.md": {
@@ -37290,13 +37285,13 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/emails/index.md": {
-    "mtime": 1795717324.8977056,
-    "ast_hash": "18e532d0be75f8265f393499081e6df1",
+    "mtime": 1796229048.3689268,
+    "ast_hash": "b3591fd2ca03d0847485d31bd1b0e217",
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/templates/emails.md": {
-    "mtime": 1794953918.5915034,
-    "ast_hash": "9672588ea215e219a8aa9c003fe7f641",
+    "mtime": 1796228574.2367618,
+    "ast_hash": "0c613f1fd8535a1e11214add50b9afb2",
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/templates/index.md": {
@@ -39470,13 +39465,13 @@
     "semantic_hash": ""
   },
   "docs/public/img/communications/email-ai-menu.png": {
-    "mtime": 1794953918.5934823,
-    "ast_hash": "4d6bbc2e44eadfb47e590f0cbb2af53a",
+    "mtime": 1796228732.0173912,
+    "ast_hash": "6db658ab0dab63178321c5584d32c955",
     "semantic_hash": ""
   },
   "docs/public/img/communications/email-ai-panel.png": {
-    "mtime": 1794953918.5934823,
-    "ast_hash": "8506decb9685911ccdbf4537c44e42bc",
+    "mtime": 1796228760.6017263,
+    "ast_hash": "d56d7918d14bcd137acb6504745ec9a7",
     "semantic_hash": ""
   },
   "docs/public/img/communications/send-email-ai-menu.png": {
@@ -39485,18 +39480,18 @@
     "semantic_hash": ""
   },
   "docs/public/img/communications/send-email-ai-panel.png": {
-    "mtime": 1794953918.5955503,
-    "ast_hash": "769acac13fa18c276e35601d13f8216c",
+    "mtime": 1796228829.5299492,
+    "ast_hash": "a2d41599083caecf6aa37acdd9e4fb8d",
     "semantic_hash": ""
   },
   "docs/public/img/communications/text-ai-panel.png": {
-    "mtime": 1794953918.5955503,
-    "ast_hash": "53fe2e0ee574601badbbd5ff9ffd43b3",
+    "mtime": 1796229040.9624696,
+    "ast_hash": "279195ab4e990b7f6daed76d6ed9f7ec",
     "semantic_hash": ""
   },
   "docs/public/img/communications/text-ai-toolbar.png": {
-    "mtime": 1794953918.596551,
-    "ast_hash": "4ba6caa071408499ade10761fcb97498",
+    "mtime": 1796229023.110753,
+    "ast_hash": "beb5ed5f51b19d2e3f65b2784bf71fb2",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/actions.ts": {
@@ -39985,8 +39980,8 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/scripts/generate-docs-corpus.mjs": {
-    "mtime": 1795807815.9496975,
-    "ast_hash": "0a66e4f7a60315446cf1023aadb13933",
+    "mtime": 1796245858.7385478,
+    "ast_hash": "3c1a237bff251d57220d279900d9454a",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/docs-index.ts": {
@@ -40547,6 +40542,1121 @@
   "packages/utils/src/financial-overview-period.ts": {
     "mtime": 1796164462.1893818,
     "ast_hash": "85db4d80701e0fe36df7c00052b406d5",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/_meta.ts": {
+    "mtime": 1796228606.8097978,
+    "ast_hash": "0184a76eb3feb66475e6341da0831367",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/_meta.ts": {
+    "mtime": 1796237163.3035307,
+    "ast_hash": "6f29508b18baed71418c9038434e6716",
+    "semantic_hash": ""
+  },
+  "docs/content/website/footers/_meta.ts": {
+    "mtime": 1796237150.0085692,
+    "ast_hash": "5ec1d178c0c20c72601f05d17d5394cb",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/_meta.ts": {
+    "mtime": 1796235082.6480823,
+    "ast_hash": "151563fa5e1a881812fdcb42b9a0abb8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/headers/_meta.ts": {
+    "mtime": 1796238297.7405155,
+    "ast_hash": "f30f6c568fa4ffc9e01ae0bac7d97fd9",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/_meta.ts": {
+    "mtime": 1796230539.0964665,
+    "ast_hash": "7a051f9dec3f53dcf719919999cfda31",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/_meta.ts": {
+    "mtime": 1796236161.7656486,
+    "ast_hash": "5e642527e330dfa5bf5e1c39a57ebd0e",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/good-to-know.md": {
+    "mtime": 1796228615.2585888,
+    "ast_hash": "c88b0e6ae14c859a175deda36c8ee0ce",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/in-the-editors.md": {
+    "mtime": 1796229049.588945,
+    "ast_hash": "0c091378151d2531f46b366106d6760c",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/index.md": {
+    "mtime": 1796229366.1668682,
+    "ast_hash": "e8546cb53e08559bfb14e5101999a2c6",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/reviewing-changes.md": {
+    "mtime": 1796228614.2630882,
+    "ast_hash": "ddb0e4a08f4e079616c2a3d77ec9b1f4",
+    "semantic_hash": ""
+  },
+  "docs/content/avo/using-avo.md": {
+    "mtime": 1796228614.7071605,
+    "ast_hash": "66f03fb7448bf642977442ad6d39dd1f",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/accordion-item.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "0e360170d8755357c5e69460efc92dcd",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/accordion.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "cc0d492cdadaae3af443bafde2c1aaff",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/before-after-slider.md": {
+    "mtime": 1796237163.2970426,
+    "ast_hash": "6fbb10d2bb260967170899428de8d001",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/blocks-from-apps.md": {
+    "mtime": 1796236925.3001611,
+    "ast_hash": "0aedfac0cabd62e317e10c9750e6e2b7",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/booking-confirmation-modern.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "fedc3446355e9ff69cef5f73ef51d3f4",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/booking-confirmation-simple.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "a254466129c9b3fa39c76866a0438168",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/booking-form-modern.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "4ddfcab25d8e2cc72570d085116e6f5a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/booking-form-simple.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "bb4c5bb3bc028cfce1dfbc1b74e5a10b",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/browser-carousel.md": {
+    "mtime": 1796237163.302533,
+    "ast_hash": "ea20b505dce9f65260fbf4fb8644c151",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/button.md": {
+    "mtime": 1796237163.2954988,
+    "ast_hash": "97db47d3079da138273034eab967e5d8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/carousel.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "c26fc57a943077f913f689007ec72f0e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/catalog-value.md": {
+    "mtime": 1796237163.2944994,
+    "ast_hash": "df2b0420153e515543d9fac6697546a8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/conditional-container.md": {
+    "mtime": 1796237163.3000183,
+    "ast_hash": "b29b19f9b64feda34475630b2d105b1e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/container.md": {
+    "mtime": 1796237163.2990198,
+    "ast_hash": "0d3b75463dae968922e6717f7527e014",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/custom-html.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "8fe4edd0e5065249e940ec199fb567dd",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/feature-item.md": {
+    "mtime": 1796237163.302533,
+    "ast_hash": "32ed572429555b86a4f552a162d98de1",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/features-showcase.md": {
+    "mtime": 1796237163.302533,
+    "ast_hash": "a18041b7ef18f41bb6f39ef703cc773d",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/fluid-layout.md": {
+    "mtime": 1796237163.2990198,
+    "ast_hash": "2d9eacfa1e26413d5e020a6ecfebc703",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/grid-container.md": {
+    "mtime": 1796237163.2990198,
+    "ast_hash": "7cadf092281bb5e8debaff5f33936c5e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/heading.md": {
+    "mtime": 1796237163.2944994,
+    "ast_hash": "8e9245410fdddbeb24cd230c8080f0f2",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/icon.md": {
+    "mtime": 1796237163.2964995,
+    "ast_hash": "a98ac03bfc9cd191dc24f3e0596bce78",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/image.md": {
+    "mtime": 1796237163.2964995,
+    "ast_hash": "d051aa4712eff64c158961dd3e6d4e4a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/index.md": {
+    "mtime": 1796237163.3035307,
+    "ast_hash": "dbe7e41b880ae130e809b14ad2277d41",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/inline-container.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "a90361609ec92b285dd1683f4ab03f3b",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/inline-text.md": {
+    "mtime": 1796237163.2944994,
+    "ast_hash": "5be5229d577488a41e10823839ba3f81",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/lightbox.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "3dc900ce688f9cfefa1282980a785ee3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/link.md": {
+    "mtime": 1796237163.2954988,
+    "ast_hash": "bfb692b31d23b4c16fdf9bf06a1932d4",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/loop-container.md": {
+    "mtime": 1796237163.3000183,
+    "ast_hash": "892aba64ae083e570c111d4c035357c0",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/modify-appointment-form-modern.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "fce15538f4cb3e5822f2c50fa67e1962",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/modify-appointment-form-simple.md": {
+    "mtime": 1796237163.3015313,
+    "ast_hash": "06512d207fe66211e271b5c162b2ac1c",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/page-hero.md": {
+    "mtime": 1796237163.3000183,
+    "ast_hash": "292d431237c0f5d8117cc49cdaccec78",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/page-layout.md": {
+    "mtime": 1796237163.2980201,
+    "ast_hash": "fc04ac79fb977801f128a9c2352eccfd",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/phrase-cycle.md": {
+    "mtime": 1796237163.2954988,
+    "ast_hash": "c2b3ced675cd09bbd9e1e1c62925be21",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/popup.md": {
+    "mtime": 1796237163.2980201,
+    "ast_hash": "a42503e36b9f4c30454c92d7d933a3d5",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/redirect.md": {
+    "mtime": 1796237163.302533,
+    "ast_hash": "f6ab1cfbd11b3872e324be63a807eafa",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/scrolling-logos.md": {
+    "mtime": 1796237163.302533,
+    "ast_hash": "e85c51a01fccc6a18affe53d03859ccc",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/spacer.md": {
+    "mtime": 1796237163.2980201,
+    "ast_hash": "df014cdc7d33a54bb87cd07d254574fb",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/sticky-banner.md": {
+    "mtime": 1796237163.2980201,
+    "ast_hash": "46436559e323e0ca015b2ef809792eba",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/table.md": {
+    "mtime": 1796237163.3005548,
+    "ast_hash": "bdcce21345e4586fa7d0840fb15cb1a3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/text.md": {
+    "mtime": 1796237163.2944994,
+    "ast_hash": "9b47916e9c6d10424d1fb27622c87374",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/typewriter-text.md": {
+    "mtime": 1796237163.2954988,
+    "ast_hash": "c60c0f366a3e057a13a2dffd69760442",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/video.md": {
+    "mtime": 1796237163.2970426,
+    "ast_hash": "03cddfeb0bfbc2b826a9c01b9faa0c2c",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/working-with-blocks.md": {
+    "mtime": 1796233497.0542004,
+    "ast_hash": "f491f6465134a40325ad00226b277e04",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/youtube-video.md": {
+    "mtime": 1796237163.2970426,
+    "ast_hash": "0b5d4220e5b17b68dfeddade072414f3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/footers/builder.md": {
+    "mtime": 1796237642.2995586,
+    "ast_hash": "79a81e9bc1f4c19aa361aaf8952b02a3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/footers/index.md": {
+    "mtime": 1796238297.746022,
+    "ast_hash": "ec6b12cf767bf36ab532c46a56b7e20b",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/animations.md": {
+    "mtime": 1796235148.5981607,
+    "ast_hash": "e2ce61436581714b8f082a265cac65c3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/hover-effects.md": {
+    "mtime": 1796235244.682667,
+    "ast_hash": "50c1897b16b6fad3bcf302236abcc2a5",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/index.md": {
+    "mtime": 1796235088.8149571,
+    "ast_hash": "7b8def72b5d2a4314a5676bfe4b4971a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/layout-recipes.md": {
+    "mtime": 1796235249.1026754,
+    "ast_hash": "6dcea6871935f2e93f4ecc5ed46e1967",
+    "semantic_hash": ""
+  },
+  "docs/content/website/guides/polished-design.md": {
+    "mtime": 1796235185.322695,
+    "ast_hash": "88679ec42aceb9fa817b000c9b1c19d8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/headers/index.md": {
+    "mtime": 1796238227.937649,
+    "ast_hash": "e8fdff65e4ddc6167e0f4da5368dbfe2",
+    "semantic_hash": ""
+  },
+  "docs/content/website/headers/menu.md": {
+    "mtime": 1796238297.7384763,
+    "ast_hash": "bc02fbd2cbb1f4495c83c7fef8fc93c8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/headers/style.md": {
+    "mtime": 1796238250.5408516,
+    "ast_hash": "045c6477d49abb25f50f6ba590d2d437",
+    "semantic_hash": ""
+  },
+  "docs/content/website/index.md": {
+    "mtime": 1796238303.2268364,
+    "ast_hash": "3843279117ec9cb88ae33dcfe42d85ab",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/basic-properties.md": {
+    "mtime": 1796232205.1091402,
+    "ast_hash": "ac74a308e7332c87db305c49c54df805",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/builder.md": {
+    "mtime": 1796238303.227804,
+    "ast_hash": "e44751297ebf9996f82d6f44863a17d5",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/index.md": {
+    "mtime": 1796231937.3328836,
+    "ast_hash": "feb94104bbf38301f1146113ddef6307",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/settings.md": {
+    "mtime": 1796238303.227804,
+    "ast_hash": "1624d457513b0609c81d3ae5da205f11",
+    "semantic_hash": ""
+  },
+  "docs/content/website/pages/styles.md": {
+    "mtime": 1796235214.7611217,
+    "ast_hash": "4a43cd28eb082725c6c769dcc83b7dc8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/placeholders.md": {
+    "mtime": 1796237635.6845005,
+    "ast_hash": "a629a1c4f5211c1ca09e93975c1c0a80",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/align-content.md": {
+    "mtime": 1796236161.7511368,
+    "ast_hash": "13c831957d840f2526b0e41192ac16ff",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/align-items.md": {
+    "mtime": 1796236161.7501402,
+    "ast_hash": "5b0b21b5ce61726e155be09b647a2c91",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/align-self.md": {
+    "mtime": 1796236161.7511368,
+    "ast_hash": "614b9f5536b8065a640c0017ef037bb1",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/animation.md": {
+    "mtime": 1796236161.7641375,
+    "ast_hash": "974f76af9212cc0e1d8f2d0eaa718090",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/aspect-ratio.md": {
+    "mtime": 1796236161.748619,
+    "ast_hash": "2bd54f50df26605bb9e7b6dfc0697cc3",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/backdrop-filter.md": {
+    "mtime": 1796236161.764643,
+    "ast_hash": "5e31e392408e215b347eab9f58b95a3a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-blend-mode.md": {
+    "mtime": 1796236161.7561367,
+    "ast_hash": "eb31e8d096697aae6e9285b3da33ea09",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-clip.md": {
+    "mtime": 1796236161.7581367,
+    "ast_hash": "37643929f5c03fd9cf1684ecc2b48929",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-color-opacity.md": {
+    "mtime": 1796236161.7551365,
+    "ast_hash": "826d2cd0bd90dfb8228d435036b6897e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-color.md": {
+    "mtime": 1796236161.7551365,
+    "ast_hash": "40915108d56cc46c4d9d05005af45244",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-image.md": {
+    "mtime": 1796236161.7551365,
+    "ast_hash": "bfcfbc81a47ebb5f29fed547c5cf30ba",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-position.md": {
+    "mtime": 1796236161.7551365,
+    "ast_hash": "cbb69879ce9d9730af54a09f4a45e03b",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-repeat.md": {
+    "mtime": 1796236161.7561367,
+    "ast_hash": "453c10d945b7ce70014808b716e07b91",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-size.md": {
+    "mtime": 1796236161.7551365,
+    "ast_hash": "086051b5ba53a1d4a37f19cff4fe5b54",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/background-video.md": {
+    "mtime": 1796236161.7581367,
+    "ast_hash": "ba1ce9dc18811a3b69dacc8ff2ed07ea",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/border-color.md": {
+    "mtime": 1796236161.7601357,
+    "ast_hash": "36238819b3c071266c4b124157e20781",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/border-radius.md": {
+    "mtime": 1796236161.7601357,
+    "ast_hash": "a7f51a64299f85dc3a272290e9f8a2ac",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/border-style.md": {
+    "mtime": 1796236161.7601357,
+    "ast_hash": "984bfeb6cec6358aa9c3403b53a84502",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/border-width.md": {
+    "mtime": 1796236161.75959,
+    "ast_hash": "faf19dec5365524746295513d0fafee6",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/box-shadow.md": {
+    "mtime": 1796236161.7611377,
+    "ast_hash": "e7e3f325bae228559d3c5e7b70d6dcd9",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/color.md": {
+    "mtime": 1796236161.7420814,
+    "ast_hash": "70fec801838571ac571a456d7cd32de7",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/content.md": {
+    "mtime": 1796236161.764643,
+    "ast_hash": "bf22ca09f88d6e35c0fc3acec09ba504",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/cursor.md": {
+    "mtime": 1796236161.7621365,
+    "ast_hash": "c6901adbebc556899efba35ec1d00f91",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/custom-css.md": {
+    "mtime": 1796236161.7654812,
+    "ast_hash": "9f0ac5a22ee83ed0445992116ae362d6",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/display.md": {
+    "mtime": 1796236161.7466178,
+    "ast_hash": "2929abe2175466accee40d0c42467847",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/fill.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "fd00233932d5ca363f7b1af73427961e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/filter.md": {
+    "mtime": 1796236161.764643,
+    "ast_hash": "ba1c2891125a047c1940baefd7fef685",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/flex-basis.md": {
+    "mtime": 1796236161.7611377,
+    "ast_hash": "396f63247334acb7f776788da6106568",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/flex-direction.md": {
+    "mtime": 1796236161.749619,
+    "ast_hash": "ea56a561de083b0e9751cb2bf333cf4e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/flex-grow.md": {
+    "mtime": 1796236161.7511368,
+    "ast_hash": "fb68318e38289cc1184f7c0196d94586",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/flex-shrink.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "5eb859d901dc67d203e66c56931e55f8",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/flex-wrap.md": {
+    "mtime": 1796236161.7501402,
+    "ast_hash": "5243de68daeecb4ef3eeafafdf7a5f5f",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/font-family.md": {
+    "mtime": 1796236161.7420814,
+    "ast_hash": "0c472406a86d293a47163b61c270fbab",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/font-size.md": {
+    "mtime": 1796236161.7430813,
+    "ast_hash": "d89afe07af227d07998ecee5ccccaa80",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/font-style.md": {
+    "mtime": 1796236161.7430813,
+    "ast_hash": "b10b08e59b8ee63985ae0c95f4be79f5",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/font-weight.md": {
+    "mtime": 1796236161.7430813,
+    "ast_hash": "5e9aab543e695b67338c2a8cbe9d0811",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/gap.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "67bccded1fb49654b2e0384c47ee3302",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-auto-flow.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "bb88984d35827306f65ca9333ef778ed",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-column-end.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "5c972790363e8ab9928e237fbaf7b3e1",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-column-start.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "61c2377dd91cc6e1979f37b56e3e4916",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-row-end.md": {
+    "mtime": 1796236161.7532527,
+    "ast_hash": "f326915bb40490dfc09785929039ca76",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-row-start.md": {
+    "mtime": 1796236161.7532527,
+    "ast_hash": "91ea914dbe5981016454acf966939e11",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-template-columns.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "d9ed2d0ab64b7fbb68c2921e92132daf",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/grid-template-rows.md": {
+    "mtime": 1796236161.752137,
+    "ast_hash": "96e42d6f7bd2e78a97bf36367f9cc95d",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/height.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "518cfbd4f9b19433eb0cf114d740b804",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/hide.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "3f79531967715c6664f4d16bfc4bb032",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/index.md": {
+    "mtime": 1796235212.0915997,
+    "ast_hash": "acd755b2b046799bad3fc66b5325d933",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/inset.md": {
+    "mtime": 1796236161.748619,
+    "ast_hash": "d4919f057d5b305b63db5c2eb783661b",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/justify-content.md": {
+    "mtime": 1796236161.7501402,
+    "ast_hash": "91335854801c966dd9858741c13e8ab6",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/justify-items.md": {
+    "mtime": 1796236161.7501402,
+    "ast_hash": "34b31b16150d6a4c917adada983e00d5",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/justify-self.md": {
+    "mtime": 1796236161.7501402,
+    "ast_hash": "fc498a22594f17cb3c4397dc9a80e967",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/letter-spacing.md": {
+    "mtime": 1796236161.7435954,
+    "ast_hash": "04e4bf8cf79468317e9752a2d77f8c8a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/line-height.md": {
+    "mtime": 1796236161.7441075,
+    "ast_hash": "e4fee06a376d7d7b72604ba930c204fa",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/margin.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "4d2bcf73bb9deadc058873c16283049d",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/max-height.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "4c921e664f0d1ae67e60beaae86b7951",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/max-width.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "e481318f0115c91e08c8e1ebb77eb567",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/min-height.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "ebac5cbed3b7fbe4b08470fdea80c970",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/min-width.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "2dab4cee89209a2b3c01698fb8bdafcd",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/object-fit.md": {
+    "mtime": 1796236161.7532527,
+    "ast_hash": "54a2cbaae48b48dacf4ae0bee95b770e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/object-position.md": {
+    "mtime": 1796236161.7532527,
+    "ast_hash": "8fa7d56eee64cf972a4d73d8b3ea20fe",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/opacity.md": {
+    "mtime": 1796236161.7611377,
+    "ast_hash": "6b682cb50a9ba1310fa1e162f8d8df4e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/order.md": {
+    "mtime": 1796236161.7511368,
+    "ast_hash": "8e9b31ee4acc3f04344e07afc085ee02",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/overflow-wrap.md": {
+    "mtime": 1796236161.7456176,
+    "ast_hash": "91474b2fb6422f3c6b8bd19bd852c23a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/overflow.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "b8910343fdb91558eaa1d3beb122b5e7",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/padding.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "b6496da4e61d645dfb1f816caf4851a2",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/pointer-events.md": {
+    "mtime": 1796236161.7621365,
+    "ast_hash": "cf6a8dff5ec0dd5bc5f407360e48be45",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/position.md": {
+    "mtime": 1796236161.748619,
+    "ast_hash": "8d8d8ca2766863ccf6f6fa59bb654813",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/text-align.md": {
+    "mtime": 1796236161.7441075,
+    "ast_hash": "76e6a5ad669b32552779ebd0f9d2b302",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/text-decoration.md": {
+    "mtime": 1796236161.7446463,
+    "ast_hash": "fea75211007983670f315790551ada84",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/text-overflow.md": {
+    "mtime": 1796236161.7446463,
+    "ast_hash": "2c298b4c200d7650efb3100c6e360aa6",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/text-shadow.md": {
+    "mtime": 1796236161.7446463,
+    "ast_hash": "d92c66e35330a66dce7b3c3963204b1e",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/text-transform.md": {
+    "mtime": 1796236161.7446463,
+    "ast_hash": "9c2d22890b6d5d116d051aef5d8de421",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/transform-origin.md": {
+    "mtime": 1796236161.7631366,
+    "ast_hash": "9eadb9193befa49c466fc4f09efc4a11",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/transform.md": {
+    "mtime": 1796236161.7631366,
+    "ast_hash": "9ae6d2bff47e05dae992084edf4fadf9",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/transition.md": {
+    "mtime": 1796236161.7631366,
+    "ast_hash": "8114f2ca40879d89f4c7bb5bcb4a825a",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/user-select.md": {
+    "mtime": 1796236161.7621365,
+    "ast_hash": "d0564064902df59d12e4536f8187c597",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/vertical-align.md": {
+    "mtime": 1796236161.7532527,
+    "ast_hash": "f97049c5bcaa5232ab735a4156803681",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/white-space.md": {
+    "mtime": 1796236161.7446463,
+    "ast_hash": "3b456d8b54994edb08a3c07e4bc71941",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/width.md": {
+    "mtime": 1796236161.7476199,
+    "ast_hash": "cee864868c0ee499b9803e04c4ee23f2",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/word-break.md": {
+    "mtime": 1796236161.7456176,
+    "ast_hash": "42580a2f137d4b3c009f9fcf6b4d0458",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/word-spacing.md": {
+    "mtime": 1796236161.7435954,
+    "ast_hash": "ac9555bd2f7eb1544efbb1c68aeef3dc",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/z-index.md": {
+    "mtime": 1796236161.7541363,
+    "ast_hash": "729c203e086d26df16cb8baa9764057f",
+    "semantic_hash": ""
+  },
+  "docs/content/website/styles/zoom.md": {
+    "mtime": 1796236161.7621365,
+    "ast_hash": "95a7716ced8d3554906a440d56c1ffa3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/avo/ask-avo-button.png": {
+    "mtime": 1796229364.4268868,
+    "ast_hash": "a0316a691c843554309ab4af84f06e47",
+    "semantic_hash": ""
+  },
+  "docs/public/img/avo/ask-avo-message.png": {
+    "mtime": 1796229358.6777956,
+    "ast_hash": "4646bd0abb6c1e23b2209ab432bfd24b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/avo/ask-avo-response.png": {
+    "mtime": 1796229358.6883597,
+    "ast_hash": "266e54378e54b77f4e368fe4a7bcbb26",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/add-modal-menu.png": {
+    "mtime": 1796232875.8448238,
+    "ast_hash": "9d391e8f465682abe17bde2ac581f036",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/add-state-popover.png": {
+    "mtime": 1796234369.3313448,
+    "ast_hash": "5da4994c93feabadbd37847a217bce70",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/add-style-menu.png": {
+    "mtime": 1796234313.6359704,
+    "ast_hash": "35f478ac3c313700f1ed7b58febdb027",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/animation-editor.png": {
+    "mtime": 1796234454.7842555,
+    "ast_hash": "ddf023653152c05e889238fdbc48fe84",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/block-selected-handles.png": {
+    "mtime": 1796233048.4626572,
+    "ast_hash": "ca674abbdac7ac31dd128218e536c449",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/block-toolbar-button.png": {
+    "mtime": 1796233048.6621912,
+    "ast_hash": "8dcfdca82141c0613787a73a06b15f47",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/blocks-search.png": {
+    "mtime": 1796232750.344787,
+    "ast_hash": "05fdc296d4a00f7f48ee884418a87558",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/blocks-sidebar-layout-group.png": {
+    "mtime": 1796232765.914484,
+    "ast_hash": "ae27015a3ad19bbb0a8fd31570e1b990",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/blocks-sidebar.png": {
+    "mtime": 1796232732.1924002,
+    "ast_hash": "1be75f77d281636925f000115bd49f34",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/breakpoints-picker.png": {
+    "mtime": 1796234357.102491,
+    "ast_hash": "ee389221a2fa940fe5a4087d4542b5b9",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/button-action-options.png": {
+    "mtime": 1796233369.1724586,
+    "ast_hash": "f8d3f74883edaa0d137d35d50d32dc4a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/button-modal-picker.png": {
+    "mtime": 1796233384.387899,
+    "ast_hash": "8c0b1a87b1726b4dc921e9c5c0d115e2",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/button-type-options.png": {
+    "mtime": 1796233351.296324,
+    "ast_hash": "576fe21c7068b4121ffab02609e017ab",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/document-structure.png": {
+    "mtime": 1796232850.7923963,
+    "ast_hash": "f00dd63b1f6c9c6604cd9920077fa9c0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-appearance-menu.png": {
+    "mtime": 1796237008.5211797,
+    "ast_hash": "fb30454aa1e32262e15951d08c8aa706",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-blocks-sidebar.png": {
+    "mtime": 1796237068.1886263,
+    "ast_hash": "2ea5e9f9b5a9376c39a019d30f97efa4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-editor.png": {
+    "mtime": 1796237050.55246,
+    "ast_hash": "99a823d73de87d678a29e5947dc410ce",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-list.png": {
+    "mtime": 1796237034.2751007,
+    "ast_hash": "b41ad5a74bfdd5da63166b33a04adce4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-name-field.png": {
+    "mtime": 1796237089.807206,
+    "ast_hash": "9f9e1639d394bd125579ac502cec57d0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-new-empty.png": {
+    "mtime": 1796237089.9983125,
+    "ast_hash": "049234dd55d3497e651fcb2850db1302",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/footers-row-menu.png": {
+    "mtime": 1796237025.7549024,
+    "ast_hash": "e6363d07d47ca3b23560bc0bbbbed60e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/generated-css.png": {
+    "mtime": 1796230508.1424057,
+    "ast_hash": "d350282efe10ed85f8ba9752f9df2a74",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-blur-shadow.png": {
+    "mtime": 1796238066.150789,
+    "ast_hash": "e2c6f3949af25583c959a46dc9049cf1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-custom-logo-text.png": {
+    "mtime": 1796238065.9652994,
+    "ast_hash": "c60a4dcf715e07b6fb395d1c223d9a7e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-editor.png": {
+    "mtime": 1796238040.481208,
+    "ast_hash": "8fc3a4362a50eb8c57b4b2044880b24c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-fix-errors-bar.png": {
+    "mtime": 1796238146.2477486,
+    "ast_hash": "29cd68b0dd4451084b6a22b6ddccb922",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-item-types.png": {
+    "mtime": 1796238099.5153544,
+    "ast_hash": "859b931d6dc1c2574d50c8cf8cc23bad",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-items-tab.png": {
+    "mtime": 1796238083.4946382,
+    "ast_hash": "2d7d4a5635e2d77b6df61af41aa3b5df",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-list.png": {
+    "mtime": 1796238026.3300765,
+    "ast_hash": "52dff8396f216c79956004dcdc77bdb4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-logo-rows.png": {
+    "mtime": 1796238059.6883328,
+    "ast_hash": "e8ccb7586b6c52d1d03e6158142cdf94",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-menu-item.png": {
+    "mtime": 1796238090.5195563,
+    "ast_hash": "b14a2ee2b7607cbeda1196fbacbd966e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-new-form.png": {
+    "mtime": 1796238195.1842172,
+    "ast_hash": "fc4ea02f34d5c5ce21d694a2e8d3d9a7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-overlay-example.png": {
+    "mtime": 1796238177.9751444,
+    "ast_hash": "521a993f492aed6e2c73cd781e2274df",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-position-menu.png": {
+    "mtime": 1796238047.7643888,
+    "ast_hash": "4c236cb6e72c54b58a19174a247211a4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-preview-mobile.png": {
+    "mtime": 1796238122.2193189,
+    "ast_hash": "df6512ff517b5ff8b8b132a61cedaf2f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-preview-scrolled.png": {
+    "mtime": 1796238126.8946128,
+    "ast_hash": "e099e648f720cf3048e02db0d5d1e212",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-row-menu.png": {
+    "mtime": 1796238032.4806805,
+    "ast_hash": "48f3d46ebc8072844406e4438bbf293e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/headers-unsaved-bar.png": {
+    "mtime": 1796238136.4401221,
+    "ast_hash": "df4e8e00d7b1d17be0a76afc7ab59630",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/inspect-basic.png": {
+    "mtime": 1796230508.1248734,
+    "ast_hash": "55d5581fed2adfc2005dc31b2c176938",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/layout-styles.png": {
+    "mtime": 1796230508.1634586,
+    "ast_hash": "334a970798b3db119775deaca3cf00b4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/layouts-sidebar.png": {
+    "mtime": 1796232817.962521,
+    "ast_hash": "b556957606177a49dd49c81fe9d05622",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/modals-row-menu.png": {
+    "mtime": 1796232917.4677632,
+    "ast_hash": "b77132ecd4e5d391ced43120cfd07e97",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/modals-row-with-id.png": {
+    "mtime": 1796232969.2330444,
+    "ast_hash": "5059b2505954053fdd29668bf880d4cc",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/modals-row.png": {
+    "mtime": 1796232901.507854,
+    "ast_hash": "c0246087acc01ca0bd123775213cca2a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/modals-tab.png": {
+    "mtime": 1796232863.8446038,
+    "ast_hash": "b5f6ab18e8d201365cd4f0248ac12c3f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/page-editor.png": {
+    "mtime": 1796230508.0521052,
+    "ast_hash": "92192fae62270ca205d3a468e789fd57",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/page-row-menu.png": {
+    "mtime": 1796230133.189687,
+    "ast_hash": "6334dbbcb27d98bd25d397a9e1836f0a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/page-settings-more.png": {
+    "mtime": 1796230508.1022685,
+    "ast_hash": "f5f3679a6e9f5fc46a3d23d42115ad1b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/page-settings.png": {
+    "mtime": 1796230508.0786738,
+    "ast_hash": "9b3c8cef31f9127c7bcc2599de4b37ba",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/pages-list.png": {
+    "mtime": 1796230133.1791463,
+    "ast_hash": "fdc31f4e08da321d1057359ffb1cac0f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/placeholders-context-footer.png": {
+    "mtime": 1796237530.5727174,
+    "ast_hash": "769690138af9f72175c39ed01f641964",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/placeholders-context-page.png": {
+    "mtime": 1796237588.4274168,
+    "ast_hash": "8743e1245d379f30b3533fa4cca8c385",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/placeholders-preview.png": {
+    "mtime": 1796237510.6996198,
+    "ast_hash": "35fa1d5fa0025667aad0054706d2b90a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/placeholders-raw.png": {
+    "mtime": 1796237510.5214555,
+    "ast_hash": "3d4e8f65d8311910b4990452a33270b1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/placeholders-toolbar-context.png": {
+    "mtime": 1796237535.2676888,
+    "ast_hash": "76882d1e2341ba2771a313348ba4fd3c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/popup-editor.png": {
+    "mtime": 1796232907.3896985,
+    "ast_hash": "97bdd2c4fbdaa08fa914806c6fefa837",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/popup-inspect.png": {
+    "mtime": 1796232949.6585298,
+    "ast_hash": "ef09aaa549a0416c2a44fe70238feb4b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/popup-show-options.png": {
+    "mtime": 1796232958.9682436,
+    "ast_hash": "bec639272f1a2565afef902aa5673cdd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/replace-layout-dialog.png": {
+    "mtime": 1796232812.193039,
+    "ast_hash": "fff3e2086054855f8681ff5e31bd6106",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/state-popover-selected.png": {
+    "mtime": 1796234441.158671,
+    "ast_hash": "c86fde4ce8026cfb5378346d3d757929",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/style-groups-inspect.png": {
+    "mtime": 1796234302.6214912,
+    "ast_hash": "c58aed11cf11f3c9a73c8d4f239f26e3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/templates-sidebar.png": {
+    "mtime": 1796232776.743116,
+    "ast_hash": "c47d5b3cee7b43d57db272ffb7805a2f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/transition-editor.png": {
+    "mtime": 1796234346.2410994,
+    "ast_hash": "715a80eb498561dad4f44931748963ee",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/unsaved-bar.png": {
+    "mtime": 1796232901.8928647,
+    "ast_hash": "536dfdd15367c83d6518291f66881ae7",
     "semantic_hash": ""
   }
 }

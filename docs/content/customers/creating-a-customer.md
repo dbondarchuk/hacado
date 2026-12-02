@@ -34,7 +34,7 @@ As you type, a summary under the page title shows the name, email, and phone so 
 ## Photo
 
 1. Click **Change photo**.
-2. Pick an image from your assets (or upload one in the picker).
+2. Pick an image from your [assets](/docs/website/assets/picker) (or upload one in the picker).
 3. Use **Remove** if you want initials instead of a photo.
 
 ## Custom deposit requirement

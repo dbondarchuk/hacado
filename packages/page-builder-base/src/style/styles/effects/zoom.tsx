@@ -14,10 +14,10 @@ export const zoomStyle = {
   icon: ({ className }) => <ZoomIn className={className} />,
   defaultValue: 100,
   renderToCSS: (value) => {
-    if (value === null || typeof value === "undefined" || value === 1)
+    if (value === null || typeof value === "undefined" || value === 100)
       return null;
 
-    return `zoom: ${value};`;
+    return `zoom: ${(value / 100).toFixed(2)};`;
   },
   component: ({ value, onChange }) => (
     <RawNumberInputWithUnit
