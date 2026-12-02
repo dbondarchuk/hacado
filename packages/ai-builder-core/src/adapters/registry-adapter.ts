@@ -120,9 +120,6 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
         return {
           type: block.type,
           schema: aiSchema.schema,
-          supportedStyles: this.toSupportedStyles(
-            aiSchema.supportedStyleProperties,
-          ),
           defaultValue: block.defaultValue,
           defaultMetadata: block.defaultMetadata,
           allowedIn: block.allowedIn,
@@ -130,6 +127,9 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
           tags: block.tags,
           capabilities: block.capabilities,
           providerName: block.providerName,
+          supportedStyles: this.toSupportedStyles(
+            aiSchema.supportedStyleProperties,
+          ),
         };
       });
   }

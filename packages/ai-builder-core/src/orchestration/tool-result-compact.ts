@@ -1,14 +1,47 @@
 const MAX_TOOL_RESULT_CHARS = 8_000;
+const MAX_BLOCK_SCHEMA_RESULT_CHARS = 24_000;
 
-/** Structural trees must stay intact so the model can propose add-block. */
+/** Structural trees and validation errors must stay intact so the model can self-correct. */
 const UNCOMPACTED_TOOLS = new Set([
   "cloneBlockForInsert",
   "getBlocksByIds",
   "proposeDocumentOperations",
   "proposeDocumentSettings",
+  "validateOperations",
   "askUser",
   "platform_askUser",
 ]);
+
+function compactBlockSchemasPayload(result: unknown[]): string | null {
+  const compacted = result.map((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      return entry;
+    }
+
+    const record = entry as Record<string, unknown>;
+
+    if (!Array.isArray(record.supportedStyles)) return entry;
+
+    return {
+      ...record,
+      supportedStyles: record.supportedStyles.map((style) => {
+        if (style && typeof style === "object" && "name" in style) {
+          return { name: (style as { name: unknown }).name };
+        }
+
+        return style;
+      }),
+    };
+  });
+
+  const compactedRaw = JSON.stringify(compacted);
+
+  if (compactedRaw.length <= MAX_BLOCK_SCHEMA_RESULT_CHARS) {
+    return compactedRaw;
+  }
+
+  return null;
+}
 
 /** Keep tool transcripts from blowing up multi-iteration prompt size. */
 export function compactToolResult(result: unknown, toolName?: string): string {
@@ -19,6 +52,12 @@ export function compactToolResult(result: unknown, toolName?: string): string {
   }
 
   if (raw.length <= MAX_TOOL_RESULT_CHARS) return raw;
+
+  if (toolName === "getBlockSchemas" && Array.isArray(result)) {
+    const compacted = compactBlockSchemasPayload(result);
+
+    if (compacted) return compacted;
+  }
 
   return JSON.stringify({
     truncated: true,

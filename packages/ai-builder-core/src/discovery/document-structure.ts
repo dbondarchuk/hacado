@@ -49,6 +49,21 @@ function findChildren(data: unknown): TEditorBlock[] {
     }
   }
 
+  const props = record.props;
+
+  if (props && typeof props === "object" && !Array.isArray(props)) {
+    for (const slot of Object.values(props as Record<string, unknown>)) {
+      if (
+        slot &&
+        typeof slot === "object" &&
+        !Array.isArray(slot) &&
+        "children" in slot
+      ) {
+        maybePush((slot as { children?: unknown }).children);
+      }
+    }
+  }
+
   return children;
 }
 

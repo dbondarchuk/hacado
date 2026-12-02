@@ -1003,6 +1003,15 @@ async function runPlatformBuilderAgent(input: {
     };
   }
 
+  if (response.status === "failed") {
+    return {
+      status: "error",
+      message:
+        response.text ||
+        "Builder agent could not produce valid document changes.",
+    };
+  }
+
   const settings = {
     ...initialSettings,
     ...response.settingsProposal?.settings,

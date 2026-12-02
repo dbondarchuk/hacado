@@ -659,4 +659,405 @@ describe("orchestrator", () => {
     assert.equal(response.proposal, undefined);
     assert.equal(generateCalls, 0);
   });
+
+  it("feeds structured Zod paths and messages back to AI so it can self-correct a Popup", async () => {
+    const popupSchema = z.object({
+      props: z.object({
+        show: z.enum(["always", "one-time", "on-click"]),
+        overlay: z.enum(["blur", "default"]),
+        title: z.object({ children: z.array(z.any()).max(1) }),
+        content: z.object({ children: z.array(z.any()) }),
+      }),
+    });
+
+    const receivedToolMessages: string[] = [];
+    let callCount = 0;
+
+    registerAIProvider(
+      new MockAIProvider(async (input) => {
+        callCount += 1;
+
+        for (const msg of input.messages) {
+          if (msg.role === "tool" && msg.name === "proposeDocumentOperations") {
+            receivedToolMessages.push(msg.content);
+          }
+        }
+
+        if (callCount === 1) {
+          return {
+            text: "",
+            toolCalls: [
+              {
+                id: "call-bad-popup",
+                name: "proposeDocumentOperations",
+                arguments: {
+                  summary: "Add holiday notice popup",
+                  operations: [
+                    {
+                      type: "add-block",
+                      value: {
+                        parentBlockId: "root",
+                        index: "last",
+                        block: {
+                          id: "popup-holiday",
+                          type: "Popup",
+                          data: {
+                            props: {
+                              show: "once",
+                              overlay: "dark",
+                              title: "Holiday Notice",
+                              content: { children: [] },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          };
+        }
+
+        return {
+          text: "Added a holiday notice popup to the booking page.",
+          toolCalls: [
+            {
+              id: "call-good-popup",
+              name: "proposeDocumentOperations",
+              arguments: {
+                summary: "Add holiday notice popup",
+                operations: [
+                  {
+                    type: "add-block",
+                    value: {
+                      parentBlockId: "root",
+                      index: "last",
+                      block: {
+                        id: "popup-holiday",
+                        type: "Popup",
+                        data: {
+                          props: {
+                            show: "one-time",
+                            overlay: "blur",
+                            title: { children: [] },
+                            content: { children: [] },
+                          },
+                        },
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      }),
+    );
+
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: { children: [] },
+    } as any;
+
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "PageLayout",
+          displayName: "PageLayout",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+        {
+          type: "Popup",
+          displayName: "Popup",
+          category: "layout",
+          schema: popupSchema,
+          allowedIn: { type: ["PageLayout"] },
+        },
+      ],
+    });
+
+    const revision = computeDocumentRevision(document);
+    const response = await runBuilderAIOrchestrator(
+      {
+        builder: "page",
+        document,
+        documentRevision: revision,
+        selection: {
+          builder: "page",
+          documentRevision: revision,
+          selectionType: "document",
+          selectedBlockIds: [],
+          selectedBlockTypes: [],
+        },
+        message: "Add popup to booking page with holiday notice",
+      },
+      {
+        adapter,
+        organizationId: "org-1",
+        providerId: "mock",
+        maxToolIterations: 4,
+        maxCorrections: 2,
+      },
+    );
+
+    assert.equal(response.status, "completed");
+    assert.equal(response.proposal?.operations.length, 1);
+    assert.ok(receivedToolMessages.length >= 1);
+
+    const parsedToolError = JSON.parse(receivedToolMessages[0]!);
+    assert.equal(parsedToolError.validation.valid, false);
+    assert.ok(
+      parsedToolError.errors.some(
+        (e: { path: string; blockType?: string; message: string }) =>
+          e.path.endsWith(".props.show") &&
+          e.blockType === "Popup" &&
+          e.message.includes("one-time"),
+      ),
+    );
+
+    assert.ok(
+      parsedToolError.errors.some((e: { path: string }) =>
+        e.path.endsWith(".props.title"),
+      ),
+    );
+  });
+
+  it("preserves Zod validation errors on final failure instead of generic missing proposal text", async () => {
+    let callCount = 0;
+
+    registerAIProvider(
+      new MockAIProvider(async () => {
+        callCount += 1;
+
+        if (callCount === 1) {
+          return {
+            text: "",
+            toolCalls: [
+              {
+                id: "call-invalid",
+                name: "proposeDocumentOperations",
+                arguments: {
+                  summary: "Bad update",
+                  operations: [
+                    {
+                      type: "set-block-data",
+                      value: {
+                        blockId: "text-1",
+                        data: { props: { text: 123 } },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          };
+        }
+
+        // Retry turn gives up without calling proposeDocumentOperations
+        return { text: "Sorry, I could not fix it.", toolCalls: [] };
+      }),
+    );
+
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "text-1",
+            type: "Text",
+            data: { props: { text: "Hello" } },
+          },
+        ],
+      },
+    } as any;
+
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "PageLayout",
+          displayName: "PageLayout",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+        {
+          type: "Text",
+          displayName: "Text",
+          category: "content",
+          schema: textSchema,
+        },
+      ],
+    });
+
+    const revision = computeDocumentRevision(document);
+    const response = await runBuilderAIOrchestrator(
+      {
+        builder: "page",
+        document,
+        documentRevision: revision,
+        selection: {
+          builder: "page",
+          documentRevision: revision,
+          selectionType: "document",
+          selectedBlockIds: [],
+          selectedBlockTypes: [],
+        },
+        message: "Update the text block",
+      },
+      {
+        adapter,
+        organizationId: "org-1",
+        providerId: "mock",
+        maxToolIterations: 2,
+        maxCorrections: 1,
+      },
+    );
+
+    assert.equal(response.status, "failed");
+    assert.equal(response.proposal, undefined);
+    assert.ok(response.validationIssues?.length);
+    assert.ok(
+      response.validationIssues?.some(
+        (i) => i.path.includes("props.text") && i.blockType === "Text",
+      ),
+    );
+
+    assert.match(response.text, /props\.text/);
+    assert.doesNotMatch(
+      response.text,
+      /couldn't produce valid document changes/i,
+    );
+  });
+
+  it("escalates to fallback model when validation fails on primary model", async () => {
+    setTaskConfiguration("document_editing", {
+      provider: "mock",
+      model: "primary-model",
+      fallback: {
+        provider: "mock",
+        model: "fallback-model",
+      },
+    });
+
+    const modelsUsed: string[] = [];
+
+    registerAIProvider(
+      new MockAIProvider(async (input) => {
+        modelsUsed.push(input.model);
+
+        if (input.model === "primary-model") {
+          return {
+            text: "",
+            toolCalls: [
+              {
+                id: `call-bad-${modelsUsed.length}`,
+                name: "proposeDocumentOperations",
+                arguments: {
+                  summary: "Bad update",
+                  operations: [
+                    {
+                      type: "set-block-data",
+                      value: {
+                        blockId: "text-1",
+                        data: { props: { text: 999 } },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          };
+        }
+
+        return {
+          text: "Updated the text block.",
+          toolCalls: [
+            {
+              id: "call-good",
+              name: "proposeDocumentOperations",
+              arguments: {
+                summary: "Update greeting",
+                operations: [
+                  {
+                    type: "set-block-data",
+                    value: {
+                      blockId: "text-1",
+                      data: { props: { text: "Holiday Hours" } },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      }),
+    );
+
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "text-1",
+            type: "Text",
+            data: { props: { text: "Hello" } },
+          },
+        ],
+      },
+    } as any;
+
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "PageLayout",
+          displayName: "PageLayout",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+        {
+          type: "Text",
+          displayName: "Text",
+          category: "content",
+          schema: textSchema,
+        },
+      ],
+    });
+
+    const revision = computeDocumentRevision(document);
+    const response = await runBuilderAIOrchestrator(
+      {
+        builder: "page",
+        document,
+        documentRevision: revision,
+        selection: {
+          builder: "page",
+          documentRevision: revision,
+          selectionType: "document",
+          selectedBlockIds: [],
+          selectedBlockTypes: [],
+        },
+        message: "Update the text to Holiday Hours",
+      },
+      {
+        adapter,
+        organizationId: "org-1",
+        providerId: "mock",
+        maxToolIterations: 1,
+        maxCorrections: 2,
+      },
+    );
+
+    assert.equal(response.status, "completed");
+    assert.equal(response.model, "fallback-model");
+    assert.ok(modelsUsed.includes("primary-model"));
+    assert.ok(modelsUsed.includes("fallback-model"));
+    assert.equal(response.proposal?.operations.length, 1);
+  });
 });

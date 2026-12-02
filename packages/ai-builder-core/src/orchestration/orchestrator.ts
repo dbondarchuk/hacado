@@ -20,6 +20,7 @@ import type { IServicesContainer } from "@hacado/types/services";
 import { randomUUID } from "node:crypto";
 import type { BuilderAIAdapter } from "../adapters/types";
 import { assembleAIContext } from "../context/assembler";
+import { formatValidationIssue } from "../operations/validate";
 import { toolsForBuilder } from "../tools/definitions";
 import { executeBuilderAITool } from "../tools/executor";
 import type {
@@ -34,6 +35,7 @@ import type {
   DocumentSettingsProposal,
   GenerateResult,
   TokenUsage,
+  ValidationIssue,
 } from "../types";
 import {
   buildContextMessage,
@@ -391,6 +393,11 @@ export async function runBuilderAIOrchestrator(
   /** Last propose attempt (may be invalid) - drives correction / nudge. */
   let lastProposeAttempt: DocumentProposal | undefined;
   let lastSettingsAttempt: DocumentSettingsProposal | undefined;
+  /** Validation failures from the current outer turn. */
+  let turnValidationIssues: ValidationIssue[] = [];
+  /** Preserved across correction retries so final failures never hide Zod errors. */
+  let lastValidationIssues: ValidationIssue[] = [];
+  let lastFailedWarnings: string[] = [];
   let lastModel = "";
   let lastProvider = "";
   let success = false;
@@ -717,8 +724,15 @@ export async function runBuilderAIOrchestrator(
 
                 lastProposeAttempt = next;
 
+                if (next.warnings?.length) {
+                  lastFailedWarnings = next.warnings;
+                }
+
                 if (isValidProposal(next)) {
                   proposal = next;
+                  turnValidationIssues = [];
+                  lastValidationIssues = [];
+                  lastFailedWarnings = [];
                 }
               },
               onSettingsProposal: (next) => {
@@ -726,9 +740,20 @@ export async function runBuilderAIOrchestrator(
 
                 lastSettingsAttempt = next;
 
+                if (next.warnings?.length) {
+                  lastFailedWarnings = next.warnings;
+                }
+
                 if (isValidSettingsProposal(next)) {
                   settingsProposal = next;
                 }
+              },
+              onValidationFailure: (issues) => {
+                if (askUser || pausedForAskUser) return;
+
+                turnValidationIssues = issues;
+                lastValidationIssues = issues;
+                lastFailedWarnings = issues.map(formatValidationIssue);
               },
             },
           );
@@ -761,6 +786,9 @@ export async function runBuilderAIOrchestrator(
               settingsProposal = undefined;
               lastProposeAttempt = undefined;
               lastSettingsAttempt = undefined;
+              turnValidationIssues = [];
+              lastValidationIssues = [];
+              lastFailedWarnings = [];
               pausedForAskUser = true;
             }
 
@@ -870,41 +898,42 @@ export async function runBuilderAIOrchestrator(
         break;
       }
 
-      const failedWarnings = [
+      const turnFailedWarnings = [
         ...(lastProposeAttempt?.warnings ?? []),
         ...(lastSettingsAttempt?.warnings ?? []),
       ];
 
-      if (failedWarnings.length && correctionAttempt < maxCorrections) {
+      const effectiveTurnWarnings = turnFailedWarnings.length
+        ? turnFailedWarnings
+        : turnValidationIssues.map(formatValidationIssue);
+
+      if (effectiveTurnWarnings.length && correctionAttempt < maxCorrections) {
+        const shouldEscalate =
+          !escalate &&
+          Boolean(resolved.fallback) &&
+          (correctionAttempt >= 1 || maxCorrections === 1);
+
+        if (shouldEscalate) {
+          escalate = true;
+          escalations += 1;
+        }
+
         correctionAttempt += 1;
         retries += 1;
+
+        const formattedErrors = effectiveTurnWarnings
+          .slice(0, 12)
+          .map((warning) => `- ${warning}`)
+          .join("\n");
+
         messages.push({
           role: "user",
-          content: `Validation failed:\n${failedWarnings.join("\n")}\nFix the proposal and try again.`,
+          content: `Validation failed with schema errors:\n${formattedErrors}\nFix every error at the paths above (call getBlockSchemas or getStyleSchema if you need the expected shape) and call proposeDocumentOperations again.`,
         });
 
         lastProposeAttempt = undefined;
         lastSettingsAttempt = undefined;
-        continue;
-      }
-
-      if (
-        failedWarnings.length &&
-        !escalate &&
-        resolved.fallback &&
-        correctionAttempt < maxCorrections
-      ) {
-        escalate = true;
-        escalations += 1;
-        correctionAttempt += 1;
-        messages.push({
-          role: "user",
-          content:
-            "Previous attempt failed validation. Escalate and propose corrected changes.",
-        });
-
-        lastProposeAttempt = undefined;
-        lastSettingsAttempt = undefined;
+        turnValidationIssues = [];
         continue;
       }
 
@@ -951,10 +980,14 @@ export async function runBuilderAIOrchestrator(
     const qualityIncomplete = qualityNeedsFix(qualityInput());
     const hasProposal = !qualityIncomplete && (hasOpsProposal || hasSettings);
 
-    const failedWarnings = [
+    const attemptWarnings = [
       ...(lastProposeAttempt?.warnings ?? []),
       ...(lastSettingsAttempt?.warnings ?? []),
     ];
+
+    const failedWarnings = attemptWarnings.length
+      ? attemptWarnings
+      : lastFailedWarnings;
 
     const fallbackDoneSummary =
       settingsProposal?.summary || proposal?.summary
@@ -976,7 +1009,7 @@ export async function runBuilderAIOrchestrator(
         : "Done.";
 
     const failedText = failedWarnings.length
-      ? `I couldn't apply those changes:\n${failedWarnings.slice(0, 4).join("\n")}`
+      ? `I couldn't apply those changes due to validation errors:\n${failedWarnings.slice(0, 6).join("\n")}`
       : missingProposalText;
 
     const text = hasProposal
@@ -1006,6 +1039,8 @@ export async function runBuilderAIOrchestrator(
         hasProposal: Boolean(hasOpsProposal && !qualityIncomplete),
         hasSettings: Boolean(hasSettings),
         askUser: Boolean(askUser),
+        validationIssueCount:
+          status === "failed" ? lastValidationIssues.length : 0,
       },
       "Builder AI orchestrator completed",
     );
@@ -1017,6 +1052,9 @@ export async function runBuilderAIOrchestrator(
       proposal: hasOpsProposal && !qualityIncomplete ? proposal : undefined,
       // Keep settings even if a body create still failed quality.
       settingsProposal: hasSettings ? settingsProposal : undefined,
+      ...(status === "failed" && lastValidationIssues.length
+        ? { validationIssues: lastValidationIssues }
+        : {}),
       usage,
       model: lastModel,
       provider: lastProvider,

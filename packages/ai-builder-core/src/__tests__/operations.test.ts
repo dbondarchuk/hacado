@@ -308,4 +308,285 @@ describe("operations", () => {
     assert.equal(result.ok, true);
     assert.equal(dispatched.length, 1);
   });
+
+  it("reports detailed Zod paths, union details, and color hints for Popup slot trees", () => {
+    const popupSchema = z.object({
+      style: z
+        .object({
+          backgroundColor: z
+            .array(
+              z.object({
+                value: z.string().regex(/^var\(--/, {
+                  message: "builder.pageBuilder.styleInputs.color.unknownType",
+                }),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      props: z.object({
+        show: z.enum(["always", "one-time", "on-click"]),
+        overlay: z.enum(["blur", "default"]),
+        title: z.object({ children: z.array(z.any()).max(1) }),
+        content: z.object({ children: z.array(z.any()) }),
+        buttons: z.object({ children: z.array(z.any()).max(1) }),
+      }),
+    });
+
+    const buttonSchema = z.object({
+      props: z.discriminatedUnion("type", [
+        z.object({
+          type: z.literal("action"),
+          action: z.enum(["close-modal"]),
+          children: z.array(z.any()),
+        }),
+        z.object({
+          type: z.literal("link"),
+          href: z.string(),
+          children: z.array(z.any()),
+        }),
+      ]),
+    });
+
+    const bodyTextSchema = z.object({
+      props: z.object({
+        value: z.union([z.string(), z.array(z.any())]),
+      }),
+    });
+
+    const catalogByType = new Map([
+      [
+        "PageLayout",
+        {
+          type: "PageLayout",
+          displayName: "PageLayout",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+      ],
+      [
+        "Popup",
+        {
+          type: "Popup",
+          displayName: "Popup",
+          category: "layout",
+          schema: popupSchema,
+          allowedIn: { type: ["PageLayout"] },
+        },
+      ],
+      [
+        "Text",
+        {
+          type: "Text",
+          displayName: "Text",
+          category: "content",
+          schema: bodyTextSchema,
+        },
+      ],
+      [
+        "Button",
+        {
+          type: "Button",
+          displayName: "Button",
+          category: "content",
+          schema: buttonSchema,
+        },
+      ],
+    ]);
+
+    const result = validateOperationsAgainstDocument({
+      document,
+      schemas: {
+        PageLayout: z.object({ children: z.array(z.any()) }),
+        Popup: popupSchema,
+        Text: bodyTextSchema,
+        Button: buttonSchema,
+      },
+      catalogByType,
+      operations: [
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "root",
+            index: "last",
+            block: {
+              id: "popup-1",
+              type: "Popup",
+              data: {
+                style: {
+                  backgroundColor: [{ value: "#ffffff" }],
+                },
+                props: {
+                  show: "once",
+                  overlay: "blur",
+                  title: { children: [] },
+                  content: {
+                    children: [
+                      {
+                        id: "text-bad",
+                        type: "Text",
+                        data: { props: { value: 42 } },
+                      },
+                    ],
+                  },
+                  buttons: {
+                    children: [
+                      {
+                        id: "btn-bad",
+                        type: "Button",
+                        data: { props: { type: "close", children: [] } },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    });
+
+    assert.equal(result.valid, false);
+
+    const showIssue = result.issues.find((i) => i.path.endsWith(".props.show"));
+    assert.ok(showIssue);
+    assert.equal(showIssue.blockType, "Popup");
+    assert.equal(showIssue.blockId, "popup-1");
+    assert.match(showIssue.message, /one-time/);
+
+    const colorIssue = result.issues.find((i) =>
+      i.path.includes("style.backgroundColor[0].value"),
+    );
+
+    assert.ok(colorIssue);
+    assert.match(
+      colorIssue.message,
+      /getDesignTokens|var\(--value-card-color\)/,
+    );
+
+    const nestedTextIssue = result.issues.find(
+      (i) => i.blockId === "text-bad" && i.path.endsWith(".props.value"),
+    );
+
+    assert.ok(nestedTextIssue);
+    assert.equal(nestedTextIssue.blockType, "Text");
+    assert.match(nestedTextIssue.message, /expected string.*expected array/i);
+
+    const nestedButtonIssue = result.issues.find(
+      (i) => i.blockId === "btn-bad" && i.path.endsWith(".props.type"),
+    );
+
+    assert.ok(nestedButtonIssue);
+    assert.equal(nestedButtonIssue.blockType, "Button");
+    assert.match(nestedButtonIssue.message, /discriminator/i);
+  });
+
+  it("rejects empty parentBlockId and allowedIn placement violations on add-block", () => {
+    const popupSchema = z.object({
+      props: z.object({ show: z.enum(["always", "one-time", "on-click"]) }),
+    });
+
+    const containerDoc = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "container-1",
+            type: "Container",
+            data: { props: { children: [] } },
+          },
+        ],
+      },
+    } as any;
+
+    const catalogByType = new Map([
+      [
+        "PageLayout",
+        {
+          type: "PageLayout",
+          displayName: "PageLayout",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+      ],
+      [
+        "Container",
+        {
+          type: "Container",
+          displayName: "Container",
+          category: "layout",
+          schema: z.object({ props: z.object({ children: z.array(z.any()) }) }),
+        },
+      ],
+      [
+        "Popup",
+        {
+          type: "Popup",
+          displayName: "Popup",
+          category: "layout",
+          schema: popupSchema,
+          allowedIn: { type: ["PageLayout"] },
+        },
+      ],
+    ]);
+
+    const schemas = {
+      PageLayout: z.object({ children: z.array(z.any()) }),
+      Container: z.object({ props: z.object({ children: z.array(z.any()) }) }),
+      Popup: popupSchema,
+    };
+
+    const emptyParent = validateOperationsAgainstDocument({
+      document: containerDoc,
+      schemas,
+      catalogByType,
+      operations: [
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "",
+            index: "last",
+            block: {
+              id: "popup-1",
+              type: "Popup",
+              data: { props: { show: "one-time" } },
+            },
+          },
+        },
+      ],
+    });
+
+    assert.equal(emptyParent.valid, false);
+    assert.ok(
+      emptyParent.issues.some((i) => i.message.includes("parentBlockId")),
+    );
+
+    const wrongParent = validateOperationsAgainstDocument({
+      document: containerDoc,
+      schemas,
+      catalogByType,
+      operations: [
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "container-1",
+            index: "last",
+            block: {
+              id: "popup-1",
+              type: "Popup",
+              data: { props: { show: "one-time" } },
+            },
+          },
+        },
+      ],
+    });
+
+    assert.equal(wrongParent.valid, false);
+    assert.ok(
+      wrongParent.issues.some((i) =>
+        i.message.includes("Popup cannot be placed inside Container"),
+      ),
+    );
+  });
 });

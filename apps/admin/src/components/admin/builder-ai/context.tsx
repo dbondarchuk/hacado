@@ -1058,6 +1058,13 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
           },
         ]);
 
+        if (response.status === "failed" && !applied) {
+          return {
+            status: "error",
+            message: response.text || t("ai.requestFailed"),
+          };
+        }
+
         return {
           status: "completed",
           text: response.text,

@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as z from "zod";
 import { createRegistryAdapter } from "../adapters";
+import {
+  buildDocumentStructure,
+  findBlockById,
+} from "../discovery/document-structure";
 import { searchBlockCatalog } from "../discovery/search";
 
 const textSchema = z.object({
@@ -207,5 +211,49 @@ describe("block discovery", () => {
     assert.equal(styleSchemas.length, 1);
     assert.equal(styleSchemas[0]?.name, "styleProp0");
     assert.equal(styleSchemas[0]?.description, "CSS padding-like style prop 0");
+  });
+
+  it("discovers blocks nested inside Popup slot props", () => {
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "popup-1",
+            type: "Popup",
+            data: {
+              props: {
+                show: "one-time",
+                title: {
+                  children: [
+                    {
+                      id: "popup-title",
+                      type: "InlineText",
+                      data: { props: { text: "Holiday Notice" } },
+                    },
+                  ],
+                },
+                content: {
+                  children: [
+                    {
+                      id: "popup-body",
+                      type: "Text",
+                      data: { props: { text: "Closed Dec 24-26" } },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+    } as any;
+
+    const structure = buildDocumentStructure(document);
+    assert.ok(structure.some((node) => node.id === "popup-title"));
+    assert.ok(structure.some((node) => node.id === "popup-body"));
+    assert.equal(findBlockById(document, "popup-title")?.type, "InlineText");
+    assert.equal(findBlockById(document, "popup-body")?.type, "Text");
   });
 });
