@@ -146,13 +146,18 @@ export const AddonSelector = React.forwardRef<
           };
         });
 
+    const onValueChangeRef = React.useRef(onValueChange);
+    onValueChangeRef.current = onValueChange;
+
     React.useEffect(() => {
       const selectedAddons = value
         ? addons.filter((addon) => value.includes(addon._id))
         : [];
 
-      onValueChange?.((multi ? selectedAddons : selectedAddons[0]) as any);
-    }, [value, addons, onValueChange, multi]);
+      onValueChangeRef.current?.(
+        (multi ? selectedAddons : selectedAddons[0]) as any,
+      );
+    }, [value, addons, multi]);
 
     return multi ? (
       <MultiSelect

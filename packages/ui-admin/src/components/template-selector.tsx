@@ -81,13 +81,16 @@ export const TemplateSelector = React.forwardRef<
       fn();
     }, [type]);
 
+    const onValueChangeRef = React.useRef(onValueChange);
+    onValueChangeRef.current = onValueChange;
+
     React.useEffect(() => {
-      onValueChange?.(
+      onValueChangeRef.current?.(
         value
           ? templates.find((template) => template._id === value)
           : undefined,
       );
-    }, [value, templates, onValueChange]);
+    }, [value, templates]);
 
     const templateValues = (templates: TemplateListModel[]): IComboboxItem[] =>
       (templates || []).map((template) => {

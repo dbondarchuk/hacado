@@ -3,7 +3,7 @@
 import { useI18n } from "@hacado/i18n/client";
 import type { AskUserInput, AskUserRequest } from "@hacado/types/ai";
 import { Button } from "@hacado/ui/button";
-import { useMemo, useState, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { AiActionLink } from "./action-link";
 import type { AskUserInputChange } from "./ask-user-input-registry";
 import { formatLabeledAskUserValue } from "./format-ask-user-answer";
@@ -107,6 +107,49 @@ function DefaultStructuredField(props: {
   );
 }
 
+const StructuredInputField = memo(function StructuredInputField(props: {
+  input: AskUserInput;
+  value: string;
+  required: boolean;
+  disabled?: boolean;
+  onFieldChange: (name: string, value: string, label?: string) => void;
+  renderInput?: (
+    input: AskUserInput,
+    value: string,
+    onChange: AskUserInputChange,
+    disabled?: boolean,
+  ) => ReactNode;
+}) {
+  const { input, value, required, disabled, onFieldChange, renderInput } =
+    props;
+
+  const handleChange = useCallback<AskUserInputChange>(
+    (nextValue, label) => {
+      onFieldChange(input.name, nextValue, label);
+    },
+    [input.name, onFieldChange],
+  );
+
+  return (
+    <div className="space-y-1">
+      <div className="text-muted-foreground text-[11px] font-medium">
+        {input.label}
+        {required ? <span className="text-destructive ml-0.5">*</span> : null}
+      </div>
+      {renderInput ? (
+        renderInput(input, value, handleChange, disabled)
+      ) : (
+        <DefaultStructuredField
+          input={input}
+          value={value}
+          disabled={disabled}
+          onChange={handleChange}
+        />
+      )}
+    </div>
+  );
+});
+
 export function AiAskUserCard(props: {
   askUser: AskUserRequest;
   onAnswer?: (answer: string) => void;
@@ -171,22 +214,30 @@ export function AiAskUserCard(props: {
     askUser.allowCustomAnswer !== false &&
     (!askUser.options?.length || askUser.allowCustomAnswer === true);
 
-  const bindFieldChange =
-    (name: string): AskUserInputChange =>
-    (value, label) => {
-      setFieldValues((current) => ({ ...current, [name]: value }));
-      setFieldLabels((current) => {
-        const next = { ...current };
+  const handleFieldChange = useCallback(
+    (name: string, value: string, label?: string) => {
+      setFieldValues((current) =>
+        current[name] === value ? current : { ...current, [name]: value },
+      );
 
-        if (label?.trim()) {
-          next[name] = label.trim();
-        } else {
-          delete next[name];
+      setFieldLabels((current) => {
+        const trimmed = label?.trim();
+
+        if (trimmed) {
+          if (current[name] === trimmed) return current;
+
+          return { ...current, [name]: trimmed };
         }
 
+        if (!(name in current)) return current;
+
+        const next = { ...current };
+        delete next[name];
         return next;
       });
-    };
+    },
+    [],
+  );
 
   const visibleInputs = confirmWithDatePicker
     ? dateLikeInputs
@@ -222,7 +273,7 @@ export function AiAskUserCard(props: {
 
     if (suggested) {
       for (const input of dateLikeInputs) {
-        bindFieldChange(input.name)(suggested);
+        handleFieldChange(input.name, suggested);
       }
     }
 
@@ -274,31 +325,17 @@ export function AiAskUserCard(props: {
       ) : null}
       {showStructuredInputs ? (
         <div className="space-y-2">
-          {visibleInputs.map((input) => {
-            const value = fieldValues[input.name] ?? "";
-            const onChange = bindFieldChange(input.name);
-
-            return (
-              <div className="space-y-1" key={input.name}>
-                <div className="text-muted-foreground text-[11px] font-medium">
-                  {input.label}
-                  {confirmWithDatePicker || input.required ? (
-                    <span className="text-destructive ml-0.5">*</span>
-                  ) : null}
-                </div>
-                {props.renderInput ? (
-                  props.renderInput(input, value, onChange, props.disabled)
-                ) : (
-                  <DefaultStructuredField
-                    input={input}
-                    value={value}
-                    disabled={props.disabled}
-                    onChange={onChange}
-                  />
-                )}
-              </div>
-            );
-          })}
+          {visibleInputs.map((input) => (
+            <StructuredInputField
+              key={input.name}
+              input={input}
+              value={fieldValues[input.name] ?? ""}
+              required={Boolean(confirmWithDatePicker || input.required)}
+              disabled={props.disabled}
+              onFieldChange={handleFieldChange}
+              renderInput={props.renderInput}
+            />
+          ))}
           <Button
             type="button"
             size="sm"

@@ -160,9 +160,12 @@ export const AppointmentSelector = React.forwardRef<
       [customerId, locale, timeZone],
     );
 
+    const onValueChangeRef = React.useRef(onValueChange);
+    onValueChangeRef.current = onValueChange;
+
     React.useEffect(() => {
-      onValueChange?.(value ? itemsCache[value] : undefined);
-    }, [value, itemsCache, onValueChange]);
+      onValueChangeRef.current?.(value ? itemsCache[value] : undefined);
+    }, [value, itemsCache]);
 
     return (
       <ComboboxAsync

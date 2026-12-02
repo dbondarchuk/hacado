@@ -123,9 +123,12 @@ export const ServiceSelector = React.forwardRef<
       [value, setItemsCache, t, excludeIds],
     );
 
+    const onValueChangeRef = React.useRef(onValueChange);
+    onValueChangeRef.current = onValueChange;
+
     React.useEffect(() => {
-      onValueChange?.(value ? itemsCache[value] : undefined);
-    }, [value, itemsCache, onValueChange]);
+      onValueChangeRef.current?.(value ? itemsCache[value] : undefined);
+    }, [value, itemsCache]);
 
     return (
       <ComboboxAsync
