@@ -4,7 +4,15 @@ import { useI18n, useLocale } from "@hacado/i18n/client";
 import {
   Appointment,
   isAppointmentCoveredByPackage,
+  isClosedAppointmentStatus,
 } from "@hacado/types/booking";
+import {
+  AppointmentDeclineDialog,
+  AppointmentRescheduleDialog,
+  changeStatus,
+  SubscriptionPastDueDialog,
+} from "@hacado/ui-admin-kit/appointments";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   CustomerName,
   MobileRowCard,
@@ -13,17 +21,34 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { Avatar, AvatarFallback, AvatarImage } from "@hacado/ui/avatar";
 import { Badge, BadgeProps } from "@hacado/ui/badge";
+import { Button } from "@hacado/ui/button";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@hacado/ui/dropdown-menu";
 import { Link } from "@hacado/ui/link";
+import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { durationToTime } from "@hacado/utils/time";
 import {
   CalendarCheck,
+  CalendarCheck2,
   CalendarClock,
+  CalendarCog,
+  CalendarSearch,
   CalendarX,
+  CalendarX2,
+  MoreHorizontal,
   UserX,
   Video,
 } from "lucide-react";
 import { DateTime } from "luxon";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 function StatusBadge({ appointment }: { appointment: Appointment }) {
@@ -101,6 +126,119 @@ function packageLabel(appointment: Appointment, restoredLabel: string) {
   return name;
 }
 
+function AppointmentMobileCardActions({
+  appointment,
+}: {
+  appointment: Appointment;
+}) {
+  const t = useI18n("admin");
+  const router = useRouter();
+  const { user } = useAuth();
+  const canUpdate = canUpdateAppointment(user, appointment.memberId);
+  const isOpen = !isClosedAppointmentStatus(appointment.status);
+
+  const [isDeclineDialogOpen, setIsDeclineDialogOpen] = React.useState(false);
+  const [isRescheduleDialogOpen, setIsRescheduleDialogOpen] =
+    React.useState(false);
+
+  const [isPastDueDialogOpen, setIsPastDueDialogOpen] = React.useState(false);
+  const [isConfirming, setIsConfirming] = React.useState(false);
+
+  if (!canUpdate || !isOpen) {
+    return null;
+  }
+
+  const confirmAppointment = () => {
+    void changeStatus(
+      appointment._id,
+      "confirmed",
+      t,
+      setIsConfirming,
+      router.refresh,
+      undefined,
+      undefined,
+      undefined,
+      () => setIsPastDueDialogOpen(true),
+    );
+  };
+
+  return (
+    <>
+      {isDeclineDialogOpen ? (
+        <AppointmentDeclineDialog
+          appointment={appointment}
+          open
+          onClose={() => setIsDeclineDialogOpen(false)}
+        />
+      ) : null}
+      {isRescheduleDialogOpen ? (
+        <AppointmentRescheduleDialog
+          appointment={appointment}
+          open
+          onOpenChange={(open) => {
+            if (!open) setIsRescheduleDialogOpen(false);
+          }}
+        />
+      ) : null}
+      {isPastDueDialogOpen ? (
+        <SubscriptionPastDueDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setIsPastDueDialogOpen(false);
+          }}
+        />
+      ) : null}
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0"
+            disabled={isConfirming}
+            aria-label={t("common.openMenu")}
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{t("common.buttons.more")}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {appointment.status === "pending" ? (
+            <DropdownMenuItem
+              disabled={isConfirming}
+              onClick={confirmAppointment}
+            >
+              <CalendarCheck2 className="size-4" />
+              {t("appointments.view.confirm")}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onClick={() => setIsRescheduleDialogOpen(true)}>
+            <CalendarSearch className="size-4" />
+            {t("appointments.view.reschedule")}
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <NextLink
+              href={`/dashboard/appointments/${appointment._id}/edit`}
+              className="inline-flex w-full items-center gap-2"
+            >
+              <CalendarCog className="size-4" />
+              {t("appointments.view.edit")}
+            </NextLink>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => setIsDeclineDialogOpen(true)}
+            className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+          >
+            <CalendarX2 className="size-4" />
+            {t("appointments.view.decline")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
+
 export function AppointmentMobileCard({
   data: appointment,
 }: {
@@ -164,6 +302,7 @@ export function AppointmentMobileCard({
                 {t("appointments.table.columns.meetingLink")}
               </Link>
             ) : null}
+            <AppointmentMobileCardActions appointment={appointment} />
             <MobileRowCardChevronLink
               href={`/dashboard/appointments/${appointment._id}`}
               label={appointment.service.name}

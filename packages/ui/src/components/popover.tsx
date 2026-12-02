@@ -5,9 +5,18 @@ import React from "react";
 
 import { cva, VariantProps } from "class-variance-authority";
 import { cn } from "../utils";
+import { useInsideModal } from "./modal-context";
 import { withTooltip } from "./tooltip";
 
-const Popover = PopoverPrimitive.Root;
+const Popover: React.FC<
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Root>
+> = ({ modal, ...props }) => {
+  const insideModal = useInsideModal();
+
+  return <PopoverPrimitive.Root modal={modal ?? insideModal} {...props} />;
+};
+
+Popover.displayName = "Popover";
 
 const PopoverTrigger = withTooltip(PopoverPrimitive.Trigger);
 

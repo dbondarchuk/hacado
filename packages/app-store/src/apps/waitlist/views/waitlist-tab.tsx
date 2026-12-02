@@ -1,12 +1,12 @@
 import { getI18nAsync } from "@hacado/i18n/server";
 import { IConnectedAppProps } from "@hacado/types/apps";
 import { TabEmptyState } from "@hacado/ui-admin-kit/page";
-import { Link } from "@hacado/ui/link";
 import { DateTime } from "luxon";
 import React, { cache, Suspense } from "react";
 import { WaitlistEntry } from "../models";
 import { WaitlistRepositoryService } from "../service/repository-service";
 import { suggestSlotsForWaitlistEntries } from "../suggested-slot";
+import { NewEntryDialog } from "../table/new-entry";
 import {
   WaitlistAdminKeys,
   waitlistAdminNamespace,
@@ -103,16 +103,7 @@ export const WaitlistTab: React.FC<{
       <TabEmptyState
         title={t("tab.allClear")}
         description={t("tab.allClearDescription")}
-        action={
-          <Link
-            href="/dashboard"
-            button
-            variant="default"
-            className="rounded-full px-5"
-          >
-            {t("tab.returnToOverview")}
-          </Link>
-        }
+        action={<NewEntryDialog appId={appId} standalone />}
       />
     );
   }

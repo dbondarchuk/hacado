@@ -1,3 +1,5 @@
+"use client";
+
 import { customersApi } from "@hacado/api-sdk/admin/customers";
 import { useI18n } from "@hacado/i18n/client";
 import { AppointmentAddon, AppointmentOption } from "@hacado/types/booking";

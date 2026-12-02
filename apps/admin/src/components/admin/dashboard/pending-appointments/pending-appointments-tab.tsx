@@ -1,8 +1,8 @@
 import { getServicesContainer, getSession } from "@/app/utils";
+import { ScheduleAppointmentButton } from "@/components/admin/appointments/schedule-appointment-button";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { AppointmentPendingRow } from "@hacado/ui-admin-kit/appointments";
 import { TabEmptyState } from "@hacado/ui-admin-kit/page";
-import { Link } from "@hacado/ui/link";
 import {
   canUpdateAppointments,
   resolveUpdatableAppointmentMemberId,
@@ -36,16 +36,7 @@ export const PendingAppointmentsTab: React.FC = async () => {
       <TabEmptyState
         title={t("dashboard.appointments.allReviewed")}
         description={t("dashboard.appointments.allReviewedDescription")}
-        action={
-          <Link
-            href="/dashboard"
-            button
-            variant="default"
-            className="rounded-full px-5"
-          >
-            {t("dashboard.appointments.returnToOverview")}
-          </Link>
-        }
+        action={<ScheduleAppointmentButton standalone />}
       />
     );
   }

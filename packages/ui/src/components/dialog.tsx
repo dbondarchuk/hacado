@@ -7,6 +7,7 @@ import React from "react";
 import { cva } from "class-variance-authority";
 import { withVariants } from "../cn";
 import { cn } from "../utils";
+import { InsideModalProvider } from "./modal-context";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -73,7 +74,7 @@ const DialogContent = React.forwardRef<
         )}
         {...props}
       >
-        {children}
+        <InsideModalProvider>{children}</InsideModalProvider>
         {!noClose && (
           <DialogPrimitive.Close
             className={cn(

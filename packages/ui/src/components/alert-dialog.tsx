@@ -7,6 +7,7 @@ import { withVariants } from "../cn";
 import { cn } from "../utils";
 import { ButtonVariant, buttonVariants } from "./button";
 import { dialogOverlayVariants } from "./dialog";
+import { InsideModalProvider } from "./modal-context";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -32,7 +33,7 @@ const AlertDialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
     overlayVariant?: React.ComponentProps<typeof AlertDialogOverlay>["variant"];
   }
->(({ className, overlayVariant = "blur", ...props }, ref) => (
+>(({ className, overlayVariant = "blur", children, ...props }, ref) => (
   <AlertDialogPortal>
     <AlertDialogOverlay variant={overlayVariant} />
     <AlertDialogPrimitive.Content
@@ -42,7 +43,9 @@ const AlertDialogContent = React.forwardRef<
         className,
       )}
       {...props}
-    />
+    >
+      <InsideModalProvider>{children}</InsideModalProvider>
+    </AlertDialogPrimitive.Content>
   </AlertDialogPortal>
 ));
 

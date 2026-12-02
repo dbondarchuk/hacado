@@ -4,6 +4,7 @@ import React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "../utils";
+import { InsideModalProvider } from "./modal-context";
 
 const Drawer = ({
   shouldScaleBackground = true,
@@ -64,7 +65,7 @@ const DrawerContent: React.ForwardRefExoticComponent<
       {handle && (
         <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
       )}
-      {children}
+      <InsideModalProvider>{children}</InsideModalProvider>
     </DrawerPrimitive.Content>
   </DrawerPortal>
 ));
