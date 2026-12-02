@@ -10,6 +10,150 @@ import type { ValidationIssue, ValidationResult } from "../types";
 
 const PLATE_HEADING_TYPES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 
+const KNOWN_ERROR_MESSAGE_HINTS: Record<string, string> = {
+  "builder.pageBuilder.styleInputs.color.unknownType":
+    'Invalid color value: use a theme token from getDesignTokens (e.g. "var(--value-card-color)"), HSL string (e.g. "220 14% 96%"), "transparent", or "currentColor"',
+};
+
+export type ZodIssueLike = {
+  path: readonly PropertyKey[];
+  message: string;
+  code?: string;
+  expected?: unknown;
+  received?: unknown;
+  values?: readonly unknown[];
+  options?: readonly unknown[];
+  keys?: readonly string[];
+  discriminator?: string;
+  note?: string;
+  errors?: readonly (readonly ZodIssueLike[])[];
+};
+
+export function formatZodPath(path: readonly PropertyKey[]): string {
+  let out = "";
+
+  for (const segment of path) {
+    if (typeof segment === "number") {
+      out += `[${segment}]`;
+    } else {
+      const key = String(segment);
+      out = out ? `${out}.${key}` : key;
+    }
+  }
+
+  return out;
+}
+
+function joinValidationPath(prefix: string, suffix: string): string {
+  if (!prefix) return suffix;
+  if (!suffix) return prefix;
+  if (suffix.startsWith("[")) return `${prefix}${suffix}`;
+
+  return `${prefix}.${suffix}`;
+}
+
+function summarizeUnionBranch(branch: readonly ZodIssueLike[]): string {
+  const parts: string[] = [];
+
+  for (const sub of branch.slice(0, 2)) {
+    const subPath = formatZodPath(sub.path);
+    const subMessage = formatZodIssueMessage(sub);
+    parts.push(subPath ? `${subPath}: ${subMessage}` : subMessage);
+  }
+
+  return parts.join("; ");
+}
+
+export function formatZodIssueMessage(issue: ZodIssueLike): string {
+  const knownHint = KNOWN_ERROR_MESSAGE_HINTS[issue.message];
+
+  if (knownHint) return knownHint;
+
+  if (issue.code === "invalid_union") {
+    const branchSummaries = Array.isArray(issue.errors)
+      ? [
+          ...new Set(
+            issue.errors
+              .map((branch) => summarizeUnionBranch(branch))
+              .filter(Boolean),
+          ),
+        ].slice(0, 4)
+      : [];
+
+    if (issue.discriminator) {
+      const base = `Invalid discriminator "${issue.discriminator}"${
+        issue.note ? ` (${issue.note})` : ""
+      }`;
+
+      return branchSummaries.length
+        ? `${base} — ${branchSummaries.join(" | ")}`
+        : base;
+    }
+
+    if (branchSummaries.length) {
+      return `Invalid union value — expected one of: ${branchSummaries.join(" | ")}`;
+    }
+  }
+
+  let message = issue.message || "Invalid input";
+
+  const allowedValues = Array.isArray(issue.values)
+    ? issue.values
+    : Array.isArray(issue.options)
+      ? issue.options
+      : undefined;
+
+  if (allowedValues?.length && !message.includes(String(allowedValues[0]))) {
+    const formatted = allowedValues
+      .slice(0, 10)
+      .map((value) => JSON.stringify(value))
+      .join(" | ");
+
+    message = `${message} (expected one of: ${formatted})`;
+  }
+
+  if (
+    issue.code === "unrecognized_keys" &&
+    Array.isArray(issue.keys) &&
+    issue.keys.length &&
+    !message.includes(issue.keys[0]!)
+  ) {
+    message = `${message} (unrecognized keys: ${issue.keys.join(", ")})`;
+  }
+
+  return message;
+}
+
+export function extractZodValidationIssues(
+  zodIssues: readonly ZodIssueLike[],
+  context: {
+    pathPrefix: string;
+    blockId?: string;
+    blockType?: string;
+  },
+): ValidationIssue[] {
+  return zodIssues.map((issue) => ({
+    path: joinValidationPath(context.pathPrefix, formatZodPath(issue.path)),
+    message: formatZodIssueMessage(issue),
+    ...(context.blockId ? { blockId: context.blockId } : {}),
+    ...(context.blockType ? { blockType: context.blockType } : {}),
+    ...(issue.code ? { code: issue.code } : {}),
+  }));
+}
+
+export function formatValidationIssue(issue: ValidationIssue): string {
+  const scope =
+    issue.blockType && issue.blockId
+      ? `[${issue.blockType}#${issue.blockId}] `
+      : issue.blockType
+        ? `[${issue.blockType}] `
+        : "";
+
+  return issue.path
+    ? `${scope}${issue.path}: ${issue.message}`
+    : `${scope}${issue.message}`;
+}
+
 function plateNodesContainHeading(value: unknown): string | null {
   if (!Array.isArray(value)) return null;
 
@@ -34,6 +178,7 @@ function plateNodesContainHeading(value: unknown): string | null {
 /** Page Text is body copy; titles belong in Heading blocks. */
 function assertPageTextComposition(
   block: TEditorBlock,
+  pathPrefix: string,
   issues: ValidationIssue[],
 ) {
   if (block.type !== "Text") return;
@@ -45,8 +190,9 @@ function assertPageTextComposition(
   if (!headingType) return;
 
   issues.push({
-    path: `${block.id}.props.value`,
+    path: joinValidationPath(pathPrefix, "props.value"),
     blockId: block.id,
+    blockType: block.type,
     message: `Text must not use "${headingType}" Plate nodes - use a Heading block for titles (props.level + InlineContainer/InlineText children)`,
   });
 }
@@ -55,6 +201,7 @@ function assertAllowedChild(
   parent: TEditorBlock,
   child: TEditorBlock,
   catalogByType: Map<string, BlockCatalogEntry> | undefined,
+  path: string,
   issues: ValidationIssue[],
 ) {
   const rule = catalogByType?.get(parent.type)?.allowedChildren;
@@ -74,10 +221,125 @@ function assertAllowedChild(
   if (ok) return;
 
   issues.push({
-    path: `${parent.id}.props.children`,
+    path,
     blockId: child.id,
+    blockType: child.type,
     message: `${parent.type} cannot contain ${child.type}. Respect allowedChildren on getBlockSchemas / getBlockRelationships (inline parents need InlineContainer/InlineText, not Text).`,
   });
+}
+
+function assertAllowedInParent(
+  parent: TEditorBlock,
+  child: TEditorBlock,
+  catalogByType: Map<string, BlockCatalogEntry> | undefined,
+  path: string,
+  issues: ValidationIssue[],
+) {
+  const rule = catalogByType?.get(child.type)?.allowedIn;
+
+  if (!rule) return;
+
+  const parentMeta = catalogByType?.get(parent.type);
+  const ok = matchesRule(
+    {
+      type: parent.type,
+      tags: parentMeta?.tags,
+      capabilities: parentMeta?.capabilities,
+    },
+    rule,
+  );
+
+  if (ok) return;
+
+  issues.push({
+    path,
+    blockId: child.id,
+    blockType: child.type,
+    message: `${child.type} cannot be placed inside ${parent.type}. Check allowedIn on getBlockSchemas / getBlockRelationships.`,
+  });
+}
+
+function isEditorBlockLike(value: unknown): value is TEditorBlock {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    "type" in value &&
+    "id" in value &&
+    "data" in value
+  );
+}
+
+function visitNestedBlockChildren(
+  data: Record<string, unknown>,
+  pathPrefix: string,
+  onChild: (
+    child: TEditorBlock,
+    childPath: string,
+    containerPath: string,
+  ) => void,
+) {
+  const visitedArrays = new Set<unknown[]>();
+
+  const visitArray = (value: unknown, arrayPath: string) => {
+    if (!Array.isArray(value) || visitedArrays.has(value)) return;
+
+    visitedArrays.add(value);
+
+    for (const [index, item] of value.entries()) {
+      if (isEditorBlockLike(item)) {
+        onChild(item, `${arrayPath}[${index}]`, arrayPath);
+      }
+    }
+  };
+
+  visitArray(data.children, joinValidationPath(pathPrefix, "children"));
+  visitArray(data.cellBlocks, joinValidationPath(pathPrefix, "cellBlocks"));
+
+  if (Array.isArray(data.cells)) {
+    for (const [cellIndex, cell] of data.cells.entries()) {
+      if (cell && typeof cell === "object") {
+        visitArray(
+          (cell as Record<string, unknown>).children,
+          joinValidationPath(pathPrefix, `cells[${cellIndex}].children`),
+        );
+      }
+    }
+  }
+
+  for (const [key, value] of Object.entries(data)) {
+    if (
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      "children" in value
+    ) {
+      visitArray(
+        (value as { children?: unknown }).children,
+        joinValidationPath(pathPrefix, `${key}.children`),
+      );
+    }
+  }
+
+  const props = data.props;
+
+  if (props && typeof props === "object" && !Array.isArray(props)) {
+    for (const [slotKey, slot] of Object.entries(
+      props as Record<string, unknown>,
+    )) {
+      if (
+        slot &&
+        typeof slot === "object" &&
+        !Array.isArray(slot) &&
+        "children" in slot
+      ) {
+        visitArray(
+          (slot as { children?: unknown }).children,
+          joinValidationPath(pathPrefix, `props.${slotKey}.children`),
+        );
+      }
+    }
+  }
 }
 
 function validateBlockTree(
@@ -85,13 +347,15 @@ function validateBlockTree(
   schemas: BuilderSchema,
   issues: ValidationIssue[],
   catalogByType?: Map<string, BlockCatalogEntry>,
+  pathPrefix = block.id,
 ) {
   const schema = schemas[block.type];
 
   if (!schema) {
     issues.push({
-      path: block.id,
+      path: pathPrefix,
       blockId: block.id,
+      blockType: block.type,
       message: `Unknown block type: ${block.type}`,
     });
 
@@ -101,60 +365,31 @@ function validateBlockTree(
   const parsed = schema.safeParse(block.data);
 
   if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      issues.push({
-        path: `${block.id}.${issue.path.join(".")}`,
+    issues.push(
+      ...extractZodValidationIssues(parsed.error.issues as ZodIssueLike[], {
+        pathPrefix,
         blockId: block.id,
-        message: issue.message,
-      });
-    }
+        blockType: block.type,
+      }),
+    );
   }
 
-  assertPageTextComposition(block, issues);
+  assertPageTextComposition(block, pathPrefix, issues);
 
   const data = block.data as Record<string, unknown> | undefined;
   if (!data) return;
 
-  const visitArray = (value: unknown) => {
-    if (!Array.isArray(value)) return;
-
-    for (const item of value) {
-      if (
-        item &&
-        typeof item === "object" &&
-        "type" in item &&
-        "id" in item &&
-        "data" in item
-      ) {
-        const child = item as TEditorBlock;
-
-        assertAllowedChild(block, child, catalogByType, issues);
-        validateBlockTree(child, schemas, issues, catalogByType);
-      }
-    }
-  };
-
-  visitArray(data.children);
-  visitArray(data.cellBlocks);
-
-  if (Array.isArray(data.cells)) {
-    for (const cell of data.cells) {
-      if (cell && typeof cell === "object") {
-        visitArray((cell as Record<string, unknown>).children);
-      }
-    }
-  }
-
-  for (const value of Object.values(data)) {
-    if (
-      value &&
-      typeof value === "object" &&
-      !Array.isArray(value) &&
-      "children" in value
-    ) {
-      visitArray((value as { children?: unknown }).children);
-    }
-  }
+  visitNestedBlockChildren(data, pathPrefix, (child, childPath, arrayPath) => {
+    assertAllowedChild(block, child, catalogByType, arrayPath, issues);
+    assertAllowedInParent(block, child, catalogByType, arrayPath, issues);
+    validateBlockTree(
+      child,
+      schemas,
+      issues,
+      catalogByType,
+      `${childPath}.data`,
+    );
+  });
 }
 
 export function validateDocument(
@@ -190,7 +425,7 @@ export function validateOperationsAgainstDocument(input: {
 
       if (!block) {
         issues.push({
-          path: `operations[${index}]`,
+          path: `operations[${index}].value.blockId`,
           blockId: operation.value.blockId,
           message: `Block not found: ${operation.value.blockId}`,
         });
@@ -204,6 +439,7 @@ export function validateOperationsAgainstDocument(input: {
         issues.push({
           path: `operations[${index}]`,
           blockId: block.id,
+          blockType: block.type,
           message: `Unknown block type: ${block.type}`,
         });
 
@@ -240,26 +476,70 @@ export function validateOperationsAgainstDocument(input: {
       const parsed = schema.safeParse(merged);
 
       if (!parsed.success) {
-        for (const issue of parsed.error.issues) {
-          issues.push({
-            path: `operations[${index}].${issue.path.join(".")}`,
+        issues.push(
+          ...extractZodValidationIssues(parsed.error.issues as ZodIssueLike[], {
+            pathPrefix: `operations[${index}].value.data`,
             blockId: block.id,
-            message: issue.message,
-          });
-        }
+            blockType: block.type,
+          }),
+        );
+      }
+
+      assertPageTextComposition(
+        { ...block, data: merged },
+        `operations[${index}].value.data`,
+        issues,
+      );
+
+      if (patch && typeof patch === "object") {
+        visitNestedBlockChildren(
+          patch,
+          `operations[${index}].value.data`,
+          (child, childPath, arrayPath) => {
+            assertAllowedChild(
+              block,
+              child,
+              input.catalogByType,
+              arrayPath,
+              issues,
+            );
+
+            assertAllowedInParent(
+              block,
+              child,
+              input.catalogByType,
+              arrayPath,
+              issues,
+            );
+
+            validateBlockTree(
+              child,
+              input.schemas,
+              issues,
+              input.catalogByType,
+              `${childPath}.data`,
+            );
+          },
+        );
       }
     }
 
     if (operation.type === "add-block") {
-      const parent = findBlockById(
-        input.document,
-        operation.value.parentBlockId,
-      );
+      const parentBlockId = operation.value.parentBlockId;
+      const parent = parentBlockId
+        ? findBlockById(input.document, parentBlockId)
+        : null;
 
-      if (!parent && operation.value.parentBlockId) {
+      if (!parentBlockId) {
         issues.push({
-          path: `operations[${index}]`,
-          message: `Parent block not found: ${operation.value.parentBlockId}`,
+          path: `operations[${index}].value.parentBlockId`,
+          message:
+            "add-block requires a non-empty parentBlockId (use a block id from getDocumentStructure, e.g. the PageLayout root id)",
+        });
+      } else if (!parent) {
+        issues.push({
+          path: `operations[${index}].value.parentBlockId`,
+          message: `Parent block not found: ${parentBlockId}`,
         });
       }
 
@@ -267,26 +547,46 @@ export function validateOperationsAgainstDocument(input: {
 
       if (!block || typeof block !== "object") {
         issues.push({
-          path: `operations[${index}]`,
+          path: `operations[${index}].value.block`,
           message: "add-block is missing a block",
         });
       } else {
+        if (parent) {
+          assertAllowedChild(
+            parent,
+            block,
+            input.catalogByType,
+            `operations[${index}].value.parentBlockId`,
+            issues,
+          );
+
+          assertAllowedInParent(
+            parent,
+            block,
+            input.catalogByType,
+            `operations[${index}].value.parentBlockId`,
+            issues,
+          );
+        }
+
         // Nested children use z.any() on container schemas - walk the full tree.
-        validateBlockTree(block, input.schemas, issues, input.catalogByType);
+        validateBlockTree(
+          block,
+          input.schemas,
+          issues,
+          input.catalogByType,
+          `operations[${index}].value.block.data`,
+        );
       }
     }
 
     if (operation.type === "delete-block" || operation.type === "move-block") {
-      const blockId =
-        operation.type === "delete-block"
-          ? operation.value.blockId
-          : operation.value.blockId;
-
+      const blockId = operation.value.blockId;
       const block = findBlockById(input.document, blockId);
 
       if (!block) {
         issues.push({
-          path: `operations[${index}]`,
+          path: `operations[${index}].value.blockId`,
           blockId,
           message: `Block not found: ${blockId}`,
         });

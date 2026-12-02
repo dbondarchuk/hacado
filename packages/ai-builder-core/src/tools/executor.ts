@@ -1,10 +1,7 @@
 import type { ToolResultCache } from "@hacado/ai-core";
 import { withToolCache } from "@hacado/ai-core";
 import { parseAskUserArgs } from "@hacado/ai-tools";
-import type {
-  EditorHistoryEntry,
-  TEditorBlock,
-} from "@hacado/builder/editor-types";
+import type { TEditorBlock } from "@hacado/builder/editor-types";
 import type { BuilderAIAdapter } from "../adapters/types";
 import { summarizeTemplateArgs } from "../context/args-summary";
 import {
@@ -17,11 +14,13 @@ import { searchCatalogFonts } from "../discovery/search";
 import { normalizeEditorOperations } from "../operations/normalize";
 import { computeDocumentRevision } from "../operations/revision";
 import { buildDocumentSettingsProposal } from "../operations/settings";
+import { formatValidationIssue } from "../operations/validate";
 import type {
   BuilderDocumentSettings,
   DocumentProposal,
   DocumentSettingsProposal,
   SelectionContextPayload,
+  ValidationIssue,
   ValidationResult,
 } from "../types";
 
@@ -39,6 +38,7 @@ export type ToolExecutorDeps = {
   }) => Promise<unknown> | unknown;
   onProposal?: (proposal: DocumentProposal) => void;
   onSettingsProposal?: (proposal: DocumentSettingsProposal) => void;
+  onValidationFailure?: (issues: ValidationIssue[]) => void;
 };
 
 export async function executeBuilderAITool(
@@ -254,22 +254,46 @@ async function executeBuilderAIToolInner(
       );
 
       if (normalized.issues.length) {
+        const issues: ValidationIssue[] = normalized.issues.map((message) => ({
+          path: "operations",
+          message,
+        }));
+
+        deps.onValidationFailure?.(issues);
+
         return {
           valid: false,
-          issues: normalized.issues.map((message) => ({
-            path: "operations",
-            message,
-          })),
-          operations: normalized.operations,
-        } satisfies ValidationResult & { operations: EditorHistoryEntry[] };
+          issues,
+          errors: issues,
+          hint: "Fix the listed operation structure errors and call proposeDocumentOperations.",
+        } satisfies ValidationResult & {
+          errors: ValidationIssue[];
+          hint: string;
+        };
       }
+
+      const operations =
+        typeof deps.adapter.hydrateOperations === "function"
+          ? deps.adapter.hydrateOperations(normalized.operations)
+          : normalized.operations;
 
       const validation = await deps.adapter.validateOperations({
         document: deps.document,
-        operations: normalized.operations,
+        operations,
       });
 
-      return { ...validation, operations: normalized.operations };
+      if (!validation.valid) {
+        deps.onValidationFailure?.(validation.issues);
+
+        return {
+          valid: false,
+          issues: validation.issues,
+          errors: validation.issues,
+          hint: "Fix each Zod validation error at its reported path (call getBlockSchemas / getStyleSchema for expected shapes) and call proposeDocumentOperations.",
+        };
+      }
+
+      return { ...validation, operations };
     }
     case "proposeDocumentOperations": {
       const normalized = normalizeEditorOperations(
@@ -281,10 +305,12 @@ async function executeBuilderAIToolInner(
           ? deps.adapter.hydrateOperations(normalized.operations)
           : normalized.operations;
 
-      const normalizationIssues = normalized.issues.map((message) => ({
-        path: "operations",
-        message,
-      }));
+      const normalizationIssues: ValidationIssue[] = normalized.issues.map(
+        (message) => ({
+          path: "operations",
+          message,
+        }),
+      );
 
       let validation: ValidationResult;
 
@@ -314,13 +340,28 @@ async function executeBuilderAIToolInner(
         summary: String(args.summary ?? "Proposed changes"),
         warnings: validation.valid
           ? undefined
-          : validation.issues.map((issue) =>
-              issue.path ? `${issue.path}: ${issue.message}` : issue.message,
-            ),
+          : validation.issues.map(formatValidationIssue),
       };
+
+      if (!validation.valid) {
+        deps.onValidationFailure?.(validation.issues);
+      }
 
       // Always surface the attempt so the orchestrator can correct failures.
       deps.onProposal?.(proposal);
+
+      if (!validation.valid) {
+        return {
+          validation,
+          errors: validation.issues,
+          hint: "Proposal failed schema validation. Fix each Zod error at its reported path and message (call getBlockSchemas / getStyleSchema if you need the expected shape) and call proposeDocumentOperations again.",
+          proposal: {
+            documentRevision: proposal.documentRevision,
+            summary: proposal.summary,
+            warnings: proposal.warnings,
+          },
+        };
+      }
 
       return { validation, proposal };
     }

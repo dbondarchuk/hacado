@@ -153,6 +153,8 @@ export type ValidationIssue = {
   path: string;
   message: string;
   blockId?: string;
+  blockType?: string;
+  code?: string;
 };
 
 export type ValidationResult = {
@@ -242,6 +244,7 @@ export type BuilderAIResponse = {
   askUser?: AskUserRequest;
   proposal?: DocumentProposal;
   settingsProposal?: DocumentSettingsProposal;
+  validationIssues?: ValidationIssue[];
   usage: TokenUsage;
   model: string;
   provider: string;

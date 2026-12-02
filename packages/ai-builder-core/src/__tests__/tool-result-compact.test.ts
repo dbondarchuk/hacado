@@ -30,4 +30,60 @@ describe("compactToolResult", () => {
     assert.equal(JSON.parse(raw).found, true);
     assert.equal(raw.includes("truncated"), false);
   });
+
+  it("compacts verbose supportedStyles in getBlockSchemas without truncating defaultValue", () => {
+    const supportedStyles = Array.from({ length: 85 }, (_, index) => ({
+      name: `styleProp${index}`,
+      description: `Detailed CSS description for style property number ${index}`,
+      category: "layout",
+    }));
+
+    const payload = [
+      {
+        type: "Popup",
+        schema: { type: "object", properties: { props: { type: "object" } } },
+        defaultValue: {
+          props: {
+            show: "always",
+            overlay: "blur",
+            title: { children: [{ type: "InlineText", id: "t1" }] },
+            content: { children: [{ type: "Text", id: "b1" }] },
+          },
+          style: { padding: [{ value: { top: { value: 1.5, unit: "rem" } } }] },
+        },
+        allowedIn: { type: ["PageLayout"] },
+        supportedStyles,
+      },
+    ];
+
+    assert.ok(JSON.stringify(payload).length > 8_000);
+
+    const raw = compactToolResult(payload, "getBlockSchemas");
+    const parsed = JSON.parse(raw);
+
+    assert.ok(Array.isArray(parsed));
+    assert.equal(parsed[0].type, "Popup");
+    assert.equal(parsed[0].defaultValue.props.show, "always");
+    assert.deepEqual(parsed[0].allowedIn, { type: ["PageLayout"] });
+    assert.equal(parsed[0].supportedStyles.length, 85);
+    assert.equal(parsed[0].supportedStyles[0].name, "styleProp0");
+  });
+
+  it("does not truncate validateOperations error responses", () => {
+    const payload = {
+      valid: false,
+      issues: Array.from({ length: 100 }, (_, index) => ({
+        path: `operations[0].value.block.data.props.items[${index}].value`,
+        blockId: `block-${index}`,
+        blockType: "Popup",
+        message: "Expected valid value for field with detailed guidance",
+      })),
+    };
+
+    const raw = compactToolResult(payload, "validateOperations");
+    const parsed = JSON.parse(raw);
+
+    assert.equal(parsed.valid, false);
+    assert.equal(parsed.issues.length, 100);
+  });
 });

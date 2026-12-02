@@ -638,9 +638,16 @@ export function createAvoJobTools(
         const parsed = sendCommunicationRequestSchema.safeParse(nextPayload);
 
         if (!parsed.success) {
+          const issues = parsed.error.issues.map((issue) => ({
+            path: issue.path.join(".") || "payload",
+            message: issue.message,
+            code: issue.code,
+          }));
+
           return {
             error:
-              "Invalid email communication payload. Require channel:email, subject, content (email-builder document from a template or email agent with persist:false), and a valid 24-char customerId or appointmentId (not a labeled name). Do not use plainBody.",
+              "Invalid email communication payload. Fix the validation errors below and retry. Require channel:email, subject, content (email-builder document from a template or email agent with persist:false), and a valid 24-char customerId or appointmentId (not a labeled name). Do not use plainBody.",
+            issues,
           };
         }
 
