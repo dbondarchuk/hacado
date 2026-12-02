@@ -39,7 +39,7 @@ Install and connect calendar-related apps from **[Apps](/docs/apps/overview)** f
 
 | Field                                         | What it does                                                                           | Example                                             |
 | --------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **How far in the future can customers book?** | Maximum weeks ahead clients can pick a slot. Default **8**.                            | Set **6** → only the next 6 weeks are bookable.     |
+| **How far in the future can customers book appointments?** | Maximum weeks ahead clients can pick a slot. Default **8**.                            | Set **6** → only the next 6 weeks are bookable.     |
 | **Minimum time before booking**               | Hours of notice required. Default **0**.                                               | Set **24** → no same-day bookings inside 24 hours.  |
 | **Minimum break time**                        | Minutes of free time required before and after each booking. Default **0**.            | Set **30** → 30-minute buffers around appointments. |
 | **Allowed slot start times**                  | When appointments may start (every hour, every 15 minutes, custom times, and similar). | **Every hour at XX:00, XX:15, XX:30, XX:45**.       |
@@ -65,7 +65,7 @@ Workspace defaults for deposits and tips. Individual [services](/docs/catalog/se
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | **Require deposit**                        | On: clients pay a deposit to book (needs a payments app under Default apps). Can be overridden per customer or service. |
 | **Deposit amount**                         | Appears when deposits are on - percentage of the appointment price. **100** means pay in full up front.                 |
-| **Min appointments to skip deposit**       | Optional. After this many completed visits, deposit is not required unless forced for that customer.                    |
+| **Min amount of appointments to not require deposit** | Optional. Customers who have completed at least this many appointments do not need a deposit, unless a customer or service forces one. |
 | **Minimum amount to require full payment** | If the calculated deposit is below this currency amount, Hacado asks for the **full** price instead.                    |
 | **Tips during booking**                    | **Off**, **On**, or **Only for full payments**. When tips are on, set up to four tip percentage presets.                |
 

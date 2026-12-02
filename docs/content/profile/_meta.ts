@@ -1,0 +1,9 @@
+import type { MetaRecord } from "nextra";
+
+const meta: MetaRecord = {
+  index: "Overview",
+  "editing-your-profile": "Editing your profile",
+  "security-and-sign-in": "Security and sign-in",
+};
+
+export default meta;

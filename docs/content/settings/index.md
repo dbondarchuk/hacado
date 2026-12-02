@@ -15,7 +15,7 @@ Open **Settings** in the side menu, or go to **Dashboard → Settings**. You lan
 | Card                                      | What it is for                                                                              | Guide                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | **Brand**                                 | Business details, logo, website SEO, social links, styling, booking link, billing shortcuts | [Brand](./settings/brand)                     |
-| **Team**                                  | Invite members, roles, and seats. Studio plan only. Free and Solo do not include this page  | [Team](./settings/team)                       |
+| **Team**                                  | Invite members, roles, and seats. Extra seats come with Studio. Free and Solo are single-user | [Team](./settings/team)                       |
 | **Appointments**                          | Booking rules, deposits, cancellations, reschedules                                         | [Appointments](./settings/appointments)       |
 | **Customer access**                       | How customers receive their one-time sign-in code                                           | [Customer access](./settings/customer-access) |
 | **Text messaging**                        | Opt-in texts on booking and waitlist forms. Every plan. Custom templates are Solo and above | [Text messaging](./settings/text-messaging)   |
@@ -39,4 +39,4 @@ Your public booking site starts on a Hacado address such as `https://yourname.ha
 ## Good to know
 
 - Outside tools (Stripe, Zoom, Google Calendar, and similar) live under **[Apps](/docs/apps/overview)**, not inside Brand tabs.
-- Your personal password and profile are under your account menu, not the Settings hub.
+- Your personal password, email, and phone are on your [Profile](/docs/profile), not the Settings hub.

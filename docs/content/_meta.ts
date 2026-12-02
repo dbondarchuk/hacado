@@ -26,12 +26,20 @@ const meta: MetaRecord = {
     title: "Appointments",
     theme: sectionTheme,
   },
+  activity: {
+    title: "Activity",
+    theme: sectionTheme,
+  },
   customers: {
     title: "Customers",
     theme: sectionTheme,
   },
   settings: {
     title: "Settings",
+    theme: sectionTheme,
+  },
+  profile: {
+    title: "Profile",
     theme: sectionTheme,
   },
   communications: {

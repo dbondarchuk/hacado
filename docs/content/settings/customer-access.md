@@ -13,7 +13,7 @@ Open **Settings** in the side menu, then **Customer access**. Or use the **Custo
 ## Email
 
 1. Turn **Email** on to send the code to the customer’s email address.
-2. Choose an **Email template** (required). This is the message that contains the code - for example **Customer OTP Email**.
+2. Optional: pick a **Custom email template** to change the wording of the code email. Leave it empty to use the built-in message.
 
 At least one channel (email or phone) must stay on.
 
@@ -25,7 +25,7 @@ At least one channel (email or phone) must stay on.
 
 ## Save
 
-Click **Save** at the bottom after you change channels or the email template.
+Click **Save** at the bottom after you change channels or the custom template.
 
 ## Related
 

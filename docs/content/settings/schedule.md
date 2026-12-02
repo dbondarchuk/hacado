@@ -34,7 +34,7 @@ A day with no shifts is a day off for the default schedule.
 | **Default schedule** (this page)                                   | Baseline weekly hours.                          |
 | **Schedule provider app** on [Appointments → Main](./appointments) | Optional app that can supply schedule instead.  |
 | **[Weekly schedule](/docs/apps/weekly-schedule)** app              | Week-by-week overrides when hours change often. |
-| **Busy events / calendars**                                        | Block times inside otherwise-open hours.        |
+| **Busy events** and calendar apps                                  | Block times inside otherwise-open hours.        |
 
 ## Related
 
