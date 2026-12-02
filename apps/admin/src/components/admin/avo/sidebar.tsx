@@ -19,7 +19,15 @@ import {
 import { renderAdminAskUserInput } from "@hacado/ui-admin/ai-ask-user-fields";
 import { cn } from "@hacado/ui/cn";
 import { Link2, Sparkles, SquarePen, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { useAvo } from "./context";
 import { AvoProposalCard } from "./proposal-card";
 import { useAvoStore } from "./store";
@@ -209,6 +217,114 @@ function appliedConfirmationText(
   if (!editHref) return base;
 
   return `${base}\n\n[${t("avo.openToReview")}](${editHref})`;
+}
+
+const WIDE_MODAL_LAYER_RATIO = 0.7;
+// Composer dialogs cap around 1400px, so a wide monitor can make that less than
+// 70% of the viewport. Still treat anything clearly larger than a small dialog
+// (max-w-lg) as a dock target.
+const WIDE_MODAL_MIN_PX = 960;
+const SIDE_DOCK_MIN_VIEWPORT = 768;
+
+type AvoModalDock = {
+  host: HTMLElement;
+  mode: "side" | "overlay";
+};
+
+function findWideModalDock(): AvoModalDock | null {
+  const minWidth = window.innerWidth * WIDE_MODAL_LAYER_RATIO;
+  const layers = document.querySelectorAll<HTMLElement>("[data-modal-layer]");
+
+  for (const layer of layers) {
+    const width = layer.getBoundingClientRect().width;
+
+    if (width < minWidth && width < WIDE_MODAL_MIN_PX) {
+      continue;
+    }
+
+    return {
+      host: layer,
+      mode: window.innerWidth < SIDE_DOCK_MIN_VIEWPORT ? "overlay" : "side",
+    };
+  }
+
+  return null;
+}
+
+function isAvoInternalMutation(
+  mutation: MutationRecord,
+  currentHost: HTMLElement | null,
+) {
+  const target = mutation.target;
+
+  if (currentHost?.contains(target) && target !== currentHost) {
+    return true;
+  }
+
+  const element = target instanceof Element ? target : target.parentElement;
+
+  return !!element?.closest("[data-avo-sidebar]");
+}
+
+function useAvoModalDock(active: boolean) {
+  const [dock, setDock] = useState<AvoModalDock | null>(null);
+
+  useLayoutEffect(() => {
+    if (!active) {
+      setDock(null);
+      return;
+    }
+
+    let currentHost: HTMLElement | null = null;
+
+    const apply = (next: AvoModalDock | null) => {
+      if (currentHost && currentHost !== next?.host) {
+        currentHost.removeAttribute("data-avo-docked");
+      }
+
+      if (next) {
+        next.host.dataset.avoDocked = next.mode;
+      }
+
+      currentHost = next?.host ?? null;
+
+      setDock((previous) => {
+        if (previous?.host === next?.host && previous?.mode === next?.mode) {
+          return previous;
+        }
+
+        return next;
+      });
+    };
+
+    const sync = (mutations?: MutationRecord[]) => {
+      if (
+        mutations?.length &&
+        mutations.every((mutation) =>
+          isAvoInternalMutation(mutation, currentHost),
+        )
+      ) {
+        return;
+      }
+
+      apply(findWideModalDock());
+    };
+
+    const onResize = () => sync();
+    const observer = new MutationObserver((mutations) => sync(mutations));
+
+    sync();
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", onResize);
+      currentHost?.removeAttribute("data-avo-docked");
+    };
+  }, [active]);
+
+  return dock;
 }
 
 export function AvoSidebar() {
@@ -815,12 +931,20 @@ export function AvoSidebar() {
     await persistAvoMessages([], freshConversationId).catch(() => undefined);
   }, [loading, setAttachment, setConversationId, setDraft, setMessages]);
 
+  const dock = useAvoModalDock(open);
+
   if (!open) return null;
 
-  return (
+  const sidebar = (
     <aside
+      data-avo-sidebar=""
       className={cn(
-        "border-border/70 bg-background fixed inset-y-0 right-0 z-[50] flex w-[min(100%,380px)] flex-col border-l shadow-lg",
+        "border-border/70 bg-background flex flex-col border-l shadow-lg",
+        dock?.mode === "overlay" &&
+          "pointer-events-auto absolute inset-0 z-[60] w-full",
+        dock?.mode === "side" &&
+          "pointer-events-auto absolute inset-y-0 right-0 z-[60] w-[min(100%,380px)]",
+        !dock && "fixed inset-y-0 right-0 z-[50] w-[min(100%,380px)]",
       )}
     >
       <div className="border-border/70 flex shrink-0 items-center justify-between border-b px-3 py-2">
@@ -1016,4 +1140,10 @@ export function AvoSidebar() {
       </div>
     </aside>
   );
+
+  if (dock) {
+    return createPortal(sidebar, dock.host);
+  }
+
+  return sidebar;
 }

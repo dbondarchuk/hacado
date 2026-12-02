@@ -58,9 +58,11 @@ const DrawerContent: React.ForwardRefExoticComponent<
       ref={ref}
       className={cn(
         "fixed  bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
+        "data-[avo-docked=side]:pr-[min(100%,380px)] [&[data-avo-docked=side]>[data-dialog-close]]:right-[calc(min(100%,380px)+1rem)]",
         className,
       )}
       {...props}
+      data-modal-layer=""
     >
       {handle && (
         <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
