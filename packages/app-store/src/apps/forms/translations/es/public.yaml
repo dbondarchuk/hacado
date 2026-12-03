@@ -1,10 +1,24 @@
 block:
-  customerAccess:
-    label: Tu código de acceso
-    description: Ingrese el código de acceso de su invitación o abra este formulario usando el enlace que posiblemente le hayamos enviado.
-    placeholder: código de acceso
-    readonlyFromLink: Estás enviando como participante invitado.
-    required: Ingrese su código de acceso o use el enlace si le enviaron uno.
+  customerOtp:
+    title: Verifique su identidad
+    descriptionEmailOnly: Ingrese su correo electrónico para recibir un código y desbloquear este formulario.
+    descriptionPhoneOnly: Ingrese su número de teléfono para recibir un código y desbloquear este formulario.
+    descriptionEmailOrPhone: Ingrese su correo electrónico o teléfono para recibir un código y desbloquear este formulario.
+    email: Correo electrónico
+    phone: Teléfono
+    emailPlaceholder: Correo electrónico
+    phonePlaceholder: Teléfono
+    emailInvalid: Por favor, introduce una dirección de correo electrónico válida.
+    phoneInvalid: Por favor ingrese un número de teléfono válido.
+    request: Enviar código
+    requestBlocked: Solicitar nuevo código en {minutes, plural, =0 {{seconds} s} other {#:{seconds}}}
+    hint: Ingresa el código de 6 dígitos que te enviamos
+    verify: Verificar código
+    sent: Si encontramos una coincidencia, enviamos un código.
+    invalid: Código no válido
+    requestError: Algo salió mal. Por favor inténtalo de nuevo.
+    verifyError: La verificación falló. Por favor verifique su código e inténtelo nuevamente.
+    checking: Verificando su acceso…
   formNotFound:
     title: Formulario no disponible
     description: Este formulario ya no está disponible o ha sido archivado.
@@ -18,9 +32,6 @@ block:
       description: Su respuesta ha sido recibida.
 validation:
   fields:
-    customerAccess:
-      required: Ingrese su código de acceso o use el enlace si le enviaron uno.
-      invalid: Código de acceso no válido
     required: Este campo es obligatorio
     minLength: Este campo debe tener al menos {length} caracteres
     maxLength: Este campo debe tener menos de {length} caracteres

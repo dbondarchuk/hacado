@@ -232,7 +232,7 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       labelKey: "builder.ai.tools.loadingTemplateArgs",
     },
     description:
-      "Retrieve Mustache template argument roots/paths and sample preview values for the current document (includes installed-app extras like waitlistEntry when present). Formatted Date/DateTime values are listed once as a root path; use formatting.dateTime keys (sms, short, full, date, time, ...) in Mustache, e.g. {{dateTime.sms}}. Link roots may include websiteUrl, manageLink, bookingUrl, leaveWaitlistUrl, paymentLinkUrl. Other paths are valid query values: ?customerId={{customer._id}} is required for restricted forms. Apply that param when the brief asks for it. Do not treat it as unsupported.",
+      "Retrieve Mustache template argument roots/paths and sample preview values for the current document (includes installed-app extras like waitlistEntry when present). Formatted Date/DateTime values are listed once as a root path; use formatting.dateTime keys (sms, short, full, date, time, ...) in Mustache, e.g. {{dateTime.sms}}. Link roots may include websiteUrl, manageLink, bookingUrl, leaveWaitlistUrl, paymentLinkUrl. Other paths are valid query values. Restricted forms (access.verification = otp) need no customerId query param: customers verify with a one-time code on the page.",
     inputSchema: {
       type: "object",
       properties: {},

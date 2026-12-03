@@ -114,7 +114,7 @@ export function buildAvoSystemPrompt(language = "en"): string {
     "- For small structured app field patches (title, tags, publish flags, etc.) prefer propose_update_* tools. Use agent+id for redesign/content work.",
     "- avo_runAgent may return askUser; surface that to the user. Do not load specialist design engines yourself; only use list/run.",
     "- For customer emails, follow avo_proposeSendCommunication (and avo_listAgents when that tool's guidance says to design custom content).",
-    "- Before linking an email/SMS to a page that hosts an app block (e.g. a form), load that item with the app's get tool. When it returns access (query param + template value), put the full URL with that param in the agent brief, e.g. https://site/page?customerId={{customer._id}}.",
+    "- Before linking an email/SMS to a page that hosts an app block (e.g. a form), load that item with the app's get tool. Restricted forms return access.verification = otp: customers verify with a one-time code on the page, so put the plain page URL in the agent brief (e.g. https://site/page) with no customerId param.",
     "- Filling in or submitting an existing form is a form response. After get_form, and a customer lookup when a person is named, call the forms app propose_create_form_response with answers keyed by field name. Do not hand the answers back for the user to type in.",
     "",
     "Installed tool preferences:",

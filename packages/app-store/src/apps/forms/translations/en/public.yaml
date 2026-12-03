@@ -1,10 +1,24 @@
 block:
-  customerAccess:
-    label: Your access code
-    description: Enter the access code from your invitation, or open this form using the link we might have sent you.
-    placeholder: Access code
-    readonlyFromLink: You're submitting as an invited participant.
-    required: Please enter your access code or use the link if sent you one.
+  customerOtp:
+    title: Verify your identity
+    descriptionEmailOnly: Enter your email to receive a code and unlock this form.
+    descriptionPhoneOnly: Enter your phone number to receive a code and unlock this form.
+    descriptionEmailOrPhone: Enter your email or phone number to receive a code and unlock this form.
+    email: Email
+    phone: Phone
+    emailPlaceholder: Email
+    phonePlaceholder: Phone
+    emailInvalid: Please enter a valid email address.
+    phoneInvalid: Please enter a valid phone number.
+    request: Send code
+    requestBlocked: Request new code in {minutes, plural, =0 {{seconds} s} other {#:{seconds}}}
+    hint: Enter the 6-digit code we sent you
+    verify: Verify code
+    sent: If we found a match, we sent a code
+    invalid: Invalid code
+    requestError: Something went wrong. Please try again.
+    verifyError: Verification failed. Please check your code and try again.
+    checking: Checking your access…
   formNotFound:
     title: Form not available
     description: This form is no longer available or has been archived.
@@ -18,9 +32,6 @@ block:
       description: Your response has been received.
 validation:
   fields:
-    customerAccess:
-      required: Please enter your access code or use the link if sent you one.
-      invalid: Invalid access code
     required: This field is required
     minLength: This field must be at least {length} characters long
     maxLength: This field must be less than {length} characters long

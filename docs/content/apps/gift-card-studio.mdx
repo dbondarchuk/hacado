@@ -1,0 +1,718 @@
+---
+description: Design gift cards, sell them on your website or from the dashboard, and track every card you have sold.
+---
+
+# Gift Card Studio
+
+<PlanRequirement plan="Solo" />
+
+**Gift Card Studio** lets you sell gift cards. You draw the card in a designer, put a purchase form on a page of your website, and customers buy a card that arrives by email. You can also sell a card yourself from the dashboard, for cash, a card machine, or a payment link.
+
+Every card you sell is a real gift card in **Catalog → Gift cards**. Your customer redeems it at checkout like any other card. See [Gift cards](/docs/catalog/gift-cards).
+
+## At a glance
+
+| Question          | Answer                                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minimum plan      | Solo                                                                                                                                                                                               |
+| Belongs to        | Company                                                                                                                                                                                            |
+| Who can add it    | Owner and Admin                                                                                                                                                                                    |
+| Copies            | One                                                                                                                                                                                                |
+| Outside account   | None. Selling online needs a payment app you have already connected: [Stripe](/docs/apps/stripe), [Square](/docs/apps/square), or [PayPal](/docs/apps/paypal)                                      |
+| Scopes            | UI Components, Demo Arguments Provider, Communication Templates Provider, Dashboard Notifier, Quick Link Provider, Command Search Provider, Event Subscriber, AI Tools Provider, AI Agent Provider |
+| Subscribed events | `giftCard.statusChanged`                                                                                                                                                                           |
+| Blocks            | Gift Card Purchase and Gift Card Purchase (Showcase), in the Gift Cards group. See [Blocks](#blocks).                                                                                              |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions) and [Scopes and events](/docs/apps/scopes-and-events).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Gift Card Studio**.
+
+![Gift Card Studio on the store page, with Featured, Company, and Add app](/img/apps/gcs-store.png)
+
+3. Click **Add app**.
+
+**Gift Card Studio** appears in the sidebar. It has the design list, **Purchased Gift Cards**, and **Settings**. The list is empty until you create a design.
+
+![No designs yet, with Create Design](/img/apps/gcs-designs-empty.png)
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+You can design cards and sell them from the dashboard before you connect a payment app. Selling on your website needs one, because the customer pays online.
+
+Connect your payment app and run one small test purchase before you tell customers about the page.
+
+## From first design to first sale
+
+1. [Set the limits](#settings): the smallest and largest amount, and how long a card lasts.
+2. [Create a design](#the-designer). You need at least one.
+3. [Put a purchase block on a page](#selling-on-your-website).
+4. [Sell a card from the dashboard](#selling-from-the-dashboard) when a customer pays you in person or by phone.
+5. Follow every sale in [Purchased Gift Cards](#purchased-gift-cards).
+
+## Settings
+
+Open **Gift Card Studio → Settings**. These rules apply to cards sold on your website and to cards you sell from the dashboard.
+
+![Gift Card Studio settings with the notify switch, two email templates, expiration, and the amount limits](/img/apps/gcs-settings.png)
+
+| Setting                                        | What it does                                                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Notify organization admins on new purchase** | Emails your admins when a customer buys a card on your website. Off until you turn it on.                       |
+| **Custom email template** (first)              | The email to the person who paid. Leave it empty to use the built-in message.                                   |
+| **Custom email template** (second)             | The email to the person the card is for. Leave it empty to use the built-in message.                            |
+| **Expiration**                                 | How long a new card lasts, in years and months. The default is 12 months. It can be from 1 month to 120 months. |
+| **Minimum gift card amount**                   | The smallest amount a card can be sold for. It cannot be lower than `5`. The default is `5`.                    |
+| **Maximum gift card amount**                   | The largest amount a card can be sold for. It cannot be higher than `1,000,000`.                                |
+
+The minimum cannot be higher than the maximum. Each template field has a **Preview email** button.
+
+A card expires at the end of the day, that many months after it is sold. A card sold on Dec 3 with a 12-month expiration lasts until Dec 3 of the next year, 11:59 PM.
+
+Click **Save** in the bar that appears.
+
+## Designs
+
+**Gift Card Studio** opens the design list. Each design is one look for the card: colors, pictures, wording, and where the amount and the code go. Customers pick a design when they buy. You can have as many as you like.
+
+![The design list with three designs, search, the Status filter, Purchased Gift Cards, and Create Design](/img/apps/gcs-designs-list.png)
+
+| Column         | What it shows                                                                   |
+| -------------- | ------------------------------------------------------------------------------- |
+| **Name**       | The design name. Click it to open the designer.                                 |
+| **Status**     | **Active** or **Archived**.                                                     |
+| **Purchases**  | How many cards were sold with this design. Click the number to see those cards. |
+| **Created At** | When you made it.                                                               |
+
+Search finds a design by name. The **Status** filter shows **Active** designs by default. Add **Archived** to see archived ones too.
+
+![The Status filter with Active and Archived](/img/apps/gcs-status-filter.png)
+
+### The row menu
+
+Click the three dots on a row.
+
+![The row menu with Edit, Clone, Purchase, Archive, and Delete](/img/apps/gcs-row-menu.png)
+
+| Action        | What it does                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Edit**      | Opens the designer.                                                                                                                         |
+| **Clone**     | Opens a new design that starts as a copy. Give it a name and save. This is the fastest way to make a birthday version of a design you like. |
+| **Purchase**  | Opens [Manual Purchase](#selling-from-the-dashboard) with this design already chosen.                                                       |
+| **Archive**   | Hides the design from your website. Asks you to confirm.                                                                                    |
+| **Unarchive** | Shows an archived design on your website again.                                                                                             |
+| **Delete**    | Removes the design for good. It is only offered for a design with no purchases.                                                             |
+
+![Confirming that an archived design will be hidden from customers](/img/apps/gcs-archive-dialog.png)
+
+Archived designs stay in the list, and their old purchases stay in **Purchased Gift Cards**. You can still pick an archived design in **Manual Purchase**.
+
+![The design list with the archived designs shown](/img/apps/gcs-designs-archived.png)
+
+A design that has been used for a purchase cannot be deleted. The app says "Cannot delete: gift cards have been purchased with this design." Archive it instead.
+
+### Several at once
+
+Tick the boxes at the start of the rows. A bar appears with **Unarchive**, **Archive**, and **Delete**, and a count of what you selected. Each asks you to confirm.
+
+![The bar for selected designs, with Unarchive, Archive, and Delete](/img/apps/gcs-bulk-bar.png)
+
+## The designer
+
+Click **Create Design**, or open an existing design.
+
+1. Enter a **Name** at the top. It has to be unique, and it can be up to 64 characters.
+2. Build the card in the designer.
+3. Click **Save** in the bar.
+
+Here is a finished design. Everything below describes the parts of this screen.
+
+![The designer with a finished Portrait Session card, the elements on the left, and the properties and layers on the right](/img/apps/gcs-editor-overview.png)
+
+The designer has three areas.
+
+- **The left panel** adds things to the card.
+- **The canvas** in the middle is the card itself.
+- **The right panel** shows the properties of what you selected, and the layers of the whole card.
+
+A new design starts with a blank 1200 × 800 canvas, a faint grid, and an empty **Layers** list.
+
+![A new design with the name field, the blank canvas, and the panels](/img/apps/gcs-editor-blank.png)
+
+### The toolbar
+
+The toolbar runs along the top of the card design.
+
+| Control                                   | What it does                                                                                                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Left panel button                         | Shows or hides the elements panel.                                                                                                              |
+| **Card design** and the gear              | The gear opens [Canvas Settings](#canvas-settings).                                                                                             |
+| Check mark or warning                     | A green check means the card has everything it needs. An orange warning lists what is missing. See [Checking the design](#checking-the-design). |
+| **Undo** and **Redo**                     | Step back and forward through your changes.                                                                                                     |
+| **Zoom Out**, the percentage, **Zoom In** | Changes how big the card looks, from 10% to 500%, in steps of 10%. It does not change the card.                                                 |
+| **Edit** and **Preview**                  | Switch between building and seeing the card as a customer would. See [Preview](#preview).                                                       |
+| Right panel button                        | Shows or hides the properties and layers.                                                                                                       |
+| **Ask Avo**                               | Opens the assistant. See [Ask Avo](#ask-avo).                                                                                                   |
+
+On a small screen the side panels open as sheets titled **Elements** and **Properties & layers**.
+
+### Canvas Settings
+
+Click the gear. These settings are for the whole card.
+
+![Canvas Settings with the theme, the aspect ratio, and the width and height](/img/apps/gcs-canvas-dialog.png)
+
+| Setting          | What it does                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| **Canvas Theme** | **Light** or **Dark**. It sets the base color behind your card.                                     |
+| **Aspect Ratio** | **3:2**, **4:3**, **1:1**, **16:9**, or **Custom**.                                                 |
+| **Width (px)**   | How wide the card is.                                                                               |
+| **Height (px)**  | How tall the card is. It follows the width when you pick a ratio. Pick **Custom** to type your own. |
+
+The dialog shows the current size and theme. Click **Apply**.
+
+![The aspect ratio list](/img/apps/gcs-canvas-aspect.png)
+
+Choose the shape before you place things. Changing it later does not rearrange what you already drew.
+
+### The background
+
+Click an empty part of the canvas so nothing is selected. The right panel shows **Canvas Background**.
+
+![The Background Type list with Transparent, Solid Color, Gradient, and Image](/img/apps/gcs-bg-type.png)
+
+| Type            | What you set                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Transparent** | Nothing. The card shows the canvas theme color.                                                                                 |
+| **Solid Color** | A **Background Color**.                                                                                                         |
+| **Gradient**    | A **Gradient Type** (**Linear** or **Radial**), **Color 1**, **Color 2**, and for a linear gradient an **Angle** from 0 to 360. |
+| **Image**       | An **Image URL**, chosen from your pictures, and an **Image Fit**: **Cover**, **Contain**, or **Fill**.                         |
+
+![The gradient background settings](/img/apps/gcs-bg-gradient.png)
+
+### Adding things to the card
+
+The left panel has everything you can put on the card. Each item you add becomes a **layer**.
+
+| Section            | Item                                | What it is                                                                                                    |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Elements**       | **Add Text**                        | A line of text you write. It starts as "New Text".                                                            |
+| **Elements**       | **Add Image**                       | A picture.                                                                                                    |
+| **Elements**       | **Add Icon**                        | A small symbol.                                                                                               |
+| **Dynamic Fields** | **Add Dynamic Field**               | A place the app fills in for each card: the amount, the code, the names, the message, or the expiration date. |
+| **Shapes**         | **Rectangle**, **Circle**, **Line** | Plain shapes for frames, badges, and dividers.                                                                |
+
+You can also paste a picture from your clipboard. It is uploaded and added to the design.
+
+### Properties every item shares
+
+Click an item. The right panel shows **Properties**. The top part is the same for every item.
+
+![The shared properties: To Front, To Back, Lock, Opacity, X, Y, Width, Height, and Rotation](/img/apps/gcs-prop-common.png)
+
+| Property                     | What it does                                                                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **To Front** and **To Back** | Move the item above or below the others.                                                                                                                              |
+| **Lock**                     | A locked item cannot be moved, resized, rotated, or nudged with the keyboard. Use it for a frame or a background shape you do not want to knock by accident.          |
+| **Opacity**                  | From 0% to 100%. Lower makes it see-through.                                                                                                                          |
+| **X** and **Y**              | The position of the item's top-left corner, in pixels from the top-left of the card.                                                                                  |
+| **Width** and **Height**     | The size, in pixels.                                                                                                                                                  |
+| **Rotation**                 | From 0° to 360°. Dragging the round handle on the canvas also rotates. It snaps to 0°, 90°, 180°, and 270° when you get close. Hold **Alt** to turn the snapping off. |
+
+Below these, **Element specific** shows the settings for that kind of item.
+
+On the canvas you can also drag an item to move it, and drag its corners to resize it. Guide lines appear and the item snaps when it lines up with the card edges or another item.
+
+### Text
+
+![Text properties: Content, Font Family, Font Size, Font Weight, Text Align, and Color](/img/apps/gcs-prop-text.png)
+
+| Property        | What it does                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Content**     | The words. You can also double-click the text on the canvas and type. Press `Ctrl+Enter` or `Esc` to finish.                                                                                                    |
+| **Font Family** | One of 30 fonts, shown in their own style. They include Inter, Roboto, Open Sans, Montserrat, Poppins, Playfair Display, Merriweather, Lora, Cinzel, Dancing Script, Great Vibes, Pacifico, and JetBrains Mono. |
+| **Font Size**   | The size in pixels. The small padlock beside it decides what happens when you resize the box. Unlocked, the text grows and shrinks with the box. Locked, the size stays and only the box changes.               |
+| **Font Weight** | **Light**, **Regular**, **Medium**, **Semi Bold**, or **Bold**.                                                                                                                                                 |
+| **Text Align**  | **Left**, **Center**, or **Right**.                                                                                                                                                                             |
+| **Color**       | The text color.                                                                                                                                                                                                 |
+
+### Image
+
+Use an image for your logo, a photo, or a pattern.
+
+![Image properties with Image URL, Select, and Object Fit](/img/apps/gcs-prop-image.png)
+
+Click **Select** next to **Image URL**. Pick a picture from **Assets**, upload a new one, or search **Unsplash** or **Pexels**.
+
+![The asset picker with the Assets, Unsplash, and Pexels tabs](/img/apps/gcs-image-picker.png)
+
+**Object Fit** says how the picture fills its box: **Contain** shows all of it, **Cover** fills the box and crops the edges, **Fill** stretches it.
+
+Use a picture with a clear background, such as a PNG logo, so it sits well on a colored card.
+
+### Icon
+
+Click the item, then pick an **Icon**. Type in the search box to find one, for example "camera" or "gift". The list shows a few at a time, so keep typing to narrow it down.
+
+![The icon search showing results for camera](/img/apps/gcs-icon-picker.png)
+
+| Property         | What it does                                                                  |
+| ---------------- | ----------------------------------------------------------------------------- |
+| **Icon**         | The symbol.                                                                   |
+| **Color**        | The color of the symbol.                                                      |
+| **Stroke Width** | How thick the lines of the symbol are, from 0.1 to 8. Lower is more delicate. |
+
+### Rectangle and circle
+
+Both are plain shapes.
+
+![Rectangle properties: Fill, Stroke, Stroke Width, and Border Radius](/img/apps/gcs-prop-rectangle.png)
+
+| Property          | What it does                                                          |
+| ----------------- | --------------------------------------------------------------------- |
+| **Fill**          | **None**, **Solid Color**, **Gradient**, or **Image**.                |
+| **Stroke**        | The outline. **None** or **Solid Color**.                             |
+| **Stroke Width**  | How thick the outline is.                                             |
+| **Border Radius** | How round the corners of a rectangle are. A high number makes a pill. |
+
+A rectangle with no fill and a colored stroke makes a frame around the card. A circle with a soft fill makes a badge behind a logo or the amount.
+
+### Line
+
+![Line properties: Fill and Line Thickness](/img/apps/gcs-prop-line.png)
+
+A line has a **Fill** color and a **Line Thickness**. Use it as a divider under the heading. Set the **Height** small and the **Width** wide for a horizontal line. A line has no outline, so there is no **Stroke** setting.
+
+### Dynamic fields
+
+A dynamic field is text the app fills in for every card. Click **Add Dynamic Field** to choose one.
+
+![The Add Dynamic Field list: Gift Card Amount and Gift Card Code are marked Required, then To, From, Message, and Expiration Date](/img/apps/gcs-dynamic-menu.png)
+
+| Field                           | What the customer sees on their card                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Gift Card Amount** (required) | The amount they bought.                                                                           |
+| **Gift Card Code** (required)   | The code your team redeems.                                                                       |
+| **To**                          | The recipient's name. If the buyer did not send the card to someone else, it is the buyer's name. |
+| **From**                        | The buyer's name.                                                                                 |
+| **Message**                     | The note the buyer wrote.                                                                         |
+| **Expiration Date**             | The last day the card works.                                                                      |
+
+On the canvas a dynamic field shows its name in brackets, such as `[AMOUNT]` or `[CODE]`. In **Preview** it shows a sample value.
+
+![Dynamic field properties: the field name with a lock, then the text settings](/img/apps/gcs-prop-dynamic.png)
+
+A dynamic field is styled like text: **Font Family**, **Font Size**, **Font Weight**, **Text Align**, and **Color**. It does not have **Content**, because the app writes the words. Instead it has a **Sample Value** that only changes what you see in Preview. The defaults are `GIFT-2026-ABCD` for the code, `John Doe` for **To**, `Jane Doe` for **From**, and `Happy Birthday!` for the message.
+
+**Expiration Date** also has a **Date format**.
+
+![The Date format list](/img/apps/gcs-date-format.png)
+
+| Format             | Looks like                    |
+| ------------------ | ----------------------------- |
+| `Dec 3, 2026`      | Short month name              |
+| `December 3, 2026` | Full month name               |
+| `12/3/2026`        | Month first, no leading zeros |
+| `12/03/2026`       | Month first                   |
+| `03/12/2026`       | Day first                     |
+| `03.12.2026`       | Day first, with dots          |
+| `2026-12-03`       | Year first                    |
+
+The two required fields cannot be deleted. You can still move them, resize them, and style them.
+
+### Layers
+
+The **Layers** list shows every item on the card. The item at the top is in front.
+
+![The Layers list, with the two required fields marked REQ](/img/apps/gcs-layers.png)
+
+- Click a layer to select it. Hold `Shift`, `Ctrl`, or `Cmd` to select several.
+- The eye shows or hides the layer on the card.
+- The bin deletes it. It is greyed out for the two required fields, which are marked **REQ** and locked.
+- Dynamic fields are marked **[Dynamic]** after their name.
+
+### The right-click menu
+
+Right-click an item on the canvas.
+
+![The right-click menu with Copy, Delete, Bring to Front, and Send to Back](/img/apps/gcs-context-menu.png)
+
+It has **Copy**, **Delete**, **Bring to Front**, and **Send to Back**. With several items selected it also has **Group**. Right-click a group to **Ungroup** it. A group moves, resizes, and rotates as one item.
+
+With several items selected, the right panel says how many you picked and that properties are only available for one item at a time.
+
+### Keyboard shortcuts
+
+| Keys                                   | What they do                       |
+| -------------------------------------- | ---------------------------------- |
+| Arrow keys                             | Move the selected item by 1 pixel. |
+| `Shift` + arrow keys                   | Move it by 10 pixels.              |
+| `Ctrl` + `C`, `Ctrl` + `V`             | Copy and paste.                    |
+| `Ctrl` + `D`                           | Duplicate.                         |
+| `Delete`                               | Delete the selected item.          |
+| `Ctrl` + `Z`                           | Undo.                              |
+| `Ctrl` + `Shift` + `Z` or `Ctrl` + `Y` | Redo.                              |
+
+On a Mac, use `Cmd` instead of `Ctrl`. The list is also shown at the bottom of the canvas.
+
+To select several items, drag a box on an empty part of the canvas, or hold `Shift` and click each one. To move around a zoomed card, hold `Shift` and drag on an empty area, or use the middle mouse button. `Ctrl` and the mouse wheel zoom.
+
+### Checking the design
+
+A card must show the **amount** and the **code**. Without them, a customer would get a card nobody can redeem. The toolbar tells you.
+
+![The warning listing the missing amount and code](/img/apps/gcs-validation-missing.png)
+
+When both are on the card, the check turns green.
+
+![All required fields are present](/img/apps/gcs-validation-ok.png)
+
+If you try to save a design that is missing something, the save bar says "Please fix the errors before saving", and **Save** stays off.
+
+![The save bar with the error message](/img/apps/gcs-save-bar-errors.png)
+
+### Preview
+
+Click **Preview**. The designer shows the card as a customer would get it, with sample values in the dynamic fields, and without the grid, handles, or guides. Click **Edit** to go back.
+
+![A design in Preview with sample values](/img/apps/gcs-preview.png)
+
+The card the customer sees on your website is the same card with their real name, amount, and message.
+
+### Ask Avo
+
+Click **Ask Avo** to open the assistant. Describe the card you want, and Avo builds the layout on the canvas. Applying a draft does not save it. You can keep editing, or undo.
+
+| Quick action           | What it does                            |
+| ---------------------- | --------------------------------------- |
+| **Generate design**    | Makes a new card from your description. |
+| **Refine**             | Improves the design you have.           |
+| **Restyle**            | Changes the look and keeps the content. |
+| **Make premium**       | A more luxurious look.                  |
+| **Make festive**       | A more celebratory look.                |
+| **Simplify**           | Fewer elements, cleaner layout.         |
+| **Custom instruction** | Your own request.                       |
+
+Avo always keeps the **amount** and the **code** on the card.
+
+### Two designs for two moments
+
+These two cards come from the same studio, each built from the same pieces.
+
+![The Birthday Celebration design on a dark blue card with gold lettering](/img/apps/gcs-design-birthday.png)
+
+![The Everyday Thank You design](/img/apps/gcs-design-thankyou.png)
+
+## Selling on your website
+
+A design is not on your website until you place a purchase block on a page. There are two blocks. They sell the same way. The showcase adds a picture of the card beside the form and room for your own words.
+
+### Put a block on a page
+
+1. Open **Pages**, then open a page or click **Add New**.
+2. Open the **Blocks** panel in the page builder.
+3. Search for `gift`. Both blocks are in the **Gift Cards** group.
+
+![The Blocks list searched for gift, with Gift Card Purchase and Gift Card Purchase (Showcase)](/img/apps/gcs-builder-block-list.png)
+
+4. Drag the block onto the page.
+5. Select the block. In **Inspect**, choose the **Gift Card Studio app** if it is not already chosen.
+6. Save the page and publish it.
+
+Add a link to the page from your menu or home page so customers can find it.
+
+### What customers see with one design
+
+When you have one active design, there is nothing to choose, so the form has no **Design** list. The card preview appears right away, under the message, and it follows the amount.
+
+![The purchase block with a single design: the form, then the card preview, and the total](/img/apps/gcs-pub-single.png)
+
+### What customers see with several designs
+
+With two or more active designs, the form starts with a required **Design** list. The preview waits until the customer picks a design and an amount.
+
+![The purchase block with several designs before anything is chosen](/img/apps/gcs-pub-multi-empty.png)
+
+The list shows your active designs by name. Archived designs are not in it.
+
+![The Design list with three designs](/img/apps/gcs-pub-design-select.png)
+
+### The form
+
+| Field                                   | Notes                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Design**                              | Only when there are several designs. Required.                                            |
+| **Amount**                              | Required. It starts at `50`. The buyer types any amount between your minimum and maximum. |
+| **Your Name**, **Email**, **Phone**     | Required. They identify the buyer in your customer list.                                  |
+| **Send this gift card to someone else** | Tick it to show **Recipient Name** and **Recipient Email**, both required.                |
+| **Message**                             | Optional. The note printed on the card and put in the email.                              |
+
+If the buyer wants the card for themselves, they leave the box clear. The card comes to them. The recipient email field also tells them to enter their own email if they do not want it sent to anyone else.
+
+![The form filled in, with the recipient fields](/img/apps/gcs-pub-form-filled.png)
+
+Under the form, **Preview** shows the card. It uses the buyer's amount, the recipient name, the buyer's name, the message, and the real expiration date. The code shows `PREVIEW` until the card is bought.
+
+![The card preview with the amount, names, message, and the Amount row](/img/apps/gcs-pub-preview.png)
+
+**Continue to Payment** stays dimmed until everything required is filled in and valid. A message under the field says what is wrong, for example when the amount is below your minimum or above your maximum.
+
+### Payment and what happens after
+
+1. The customer clicks **Continue to Payment**. The page moves to the **Payment** step, with a **Back** button.
+2. They see the total and the payment form of the payment app you connected: Stripe, Square, or PayPal.
+3. They pay. The page says **Thank you!** and offers **Purchase another gift card**.
+
+Behind the scenes, Hacado:
+
+- finds the buyer in **Customers**, or adds them,
+- creates the gift card in **Catalog → Gift cards** with a code in the form `XXX-XXX-XXX` and your expiration date,
+- records the payment in **Payments**,
+- draws the card and an invoice as PDFs,
+- emails the buyer the card and invoice, and emails the recipient the card when it is for someone else,
+- adds the sale to [Purchased Gift Cards](#purchased-gift-cards) and shows a number on its sidebar item until you open it.
+
+If you turned on **Notify organization admins on new purchase**, your admins get an email too.
+
+### When there are no designs
+
+If every design is archived, the block shows "No public designs found" in place of the form. Unarchive a design to sell again.
+
+![The block when no designs are active](/img/apps/gcs-pub-no-designs.png)
+
+### The showcase block
+
+**Gift Card Purchase (Showcase)** is made for a page whose whole job is to sell gift cards. The card preview sits beside the form, and you can write the headline, the intro, and the reassurance line yourself.
+
+![The showcase block before a design is chosen: your headline and text on the left, the form on the right, and three promises under the preview](/img/apps/gcs-pub-showcase-empty.png)
+
+It also adds **Suggested amounts**: buttons for common amounts. Tapping one fills **Amount**. After the buyer picks a design and an amount, the card appears in place.
+
+![The showcase block with Birthday Celebration chosen, $75 selected, and the card previewed](/img/apps/gcs-pub-showcase.png)
+
+The block starts with sample words, so it looks finished the moment you add it:
+
+| Area              | Starting text                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Title             | "Purchase a Gift Card" and "Buy a gift card for yourself or someone else"                                                                                                |
+| Above the preview | "A thoughtful gift" and "Our gift cards can be used across the entire range. The perfect gift, every time."                                                              |
+| Below the preview | Three short promises with icons: "Instant delivery - Sent by email", "Valid for 12 months - Redeem in-store or online", and "Secure & flexible - Safe to spend your way" |
+
+Change them to your own words. If your expiration is not 12 months, edit the second promise so it matches your [settings](#settings).
+
+#### Shaping the block
+
+Select the block in the page builder. **Inspect** shows its options.
+
+![The showcase block in the page builder, with the headline, intro, and three promises as editable areas](/img/apps/gcs-builder-showcase-canvas.png)
+
+![The Inspect panel: the app, Hide title and description, Hide steps, Preview position, the mobile switch, and the amount presets](/img/apps/gcs-builder-showcase-inspect.png)
+
+Click inside the title, the area above the preview, or the area below it to edit it like any other part of the page. Drag blocks into those areas to add pictures, buttons, or more text.
+
+| Option                                       | What it does                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Preview position**                         | **Left** or **Right** of the form.                                                             |
+| **Amount presets**                           | Up to 5 buttons. Use **Add preset** and the bin. The starting amounts are 25, 50, 75, and 100. |
+| **Show intro text above the form on mobile** | On a phone, the text you wrote above the preview comes first, before the form.                 |
+| **Hide title and description**               | Removes the title area.                                                                        |
+| **Hide steps**                               | Removes the **Details** and **Payment** step marks.                                            |
+
+A preset only shows when it is within the minimum and maximum in your settings. On a narrow screen the card preview moves below the form.
+
+If you have no designs yet, the showcase tells the customer that gift card designs are not available yet.
+
+### A good plan for the page
+
+- One page for gifts, linked from your menu and your booking confirmation.
+- Use the showcase block for that page, and the plain block when you only need a quick form on another page.
+- Give the card a name that makes sense in the **Design** list, such as "Birthday" or "Thank you".
+- Make a purchase yourself with a small amount, then check the email and the card.
+
+## Selling from the dashboard
+
+When a customer asks for a gift card at the desk or on the phone, sell it yourself. There are two ways in:
+
+- **Gift Card Studio → Purchased Gift Cards → Manual Purchase**.
+- A design's row menu, then **Purchase**. The design is already chosen.
+
+![The Manual Gift Card Purchase form with a design, an amount, a customer, Cash, and a recipient](/img/apps/gcs-manual-purchase.png)
+
+| Field                                      | What it does                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Design**                                 | The card to sell. Archived designs are included. Required.                                                    |
+| **Amount**                                 | Required. It must be within your minimum and maximum.                                                         |
+| **Customer**                               | The person paying. Choose someone from your customers or create a new one. Required.                          |
+| **Payment Method**                         | How they paid. See below.                                                                                     |
+| **Send to another recipient**              | Switch it on to enter a **Recipient Name** and **Recipient Email**. Without it, the card is for the customer. |
+| **Message**                                | Optional. Printed on the card. Up to 1024 characters.                                                         |
+| **Send gift card and invoice to customer** | Emails the card and invoice to the customer. On by default.                                                   |
+| **Send gift card to recipient**            | Emails the card to the recipient. Shown only when you switch on **Send to another recipient**. On by default. |
+
+![The bottom of the form: the switches, the live card preview, and the Manual Purchase button](/img/apps/gcs-manual-purchase-bottom.png)
+
+The **Gift Card Preview** updates as you fill in the form, so you can see exactly what the customer will get. Click **Manual Purchase** to sell it.
+
+Hacado shows "Gift card purchase created successfully", and the sale appears at the top of the list.
+
+### The payment method
+
+| Method             | What happens                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| **Cash**           | The payment is recorded as paid now. The card is active straight away.             |
+| **In-person card** | The same, for a card machine you use at the desk.                                  |
+| **Payment link**   | Shown only when a payment app that can make payment links is connected. See below. |
+
+#### Payment link
+
+Use a payment link when the customer will pay later, from their own phone.
+
+1. Choose **Payment link** as the method. If you have more than one payment app, choose which one.
+2. Choose how to deliver it: **Email**, **SMS**, or **Copy**. Email and SMS are only offered when the customer has an email or a phone number. With several, choose which one.
+3. For SMS, if the customer has not agreed to texts yet, a checkbox asks you to confirm that they did. Tick it only when they have. See [Working with a customer](/docs/customers/working-with-a-customer).
+4. Click **Manual Purchase**.
+
+The payment waits as pending, and the card stays inactive. When the customer pays, the card turns active, and Hacado draws it and sends the emails you chose. You do not have to do anything else.
+
+If the link was never paid, you can delete the purchase.
+
+## Purchased Gift Cards
+
+Open **Gift Card Studio → Purchased Gift Cards** to see every card sold with the app, from your website and from the dashboard.
+
+![The purchased gift cards list with the code, downloads, amount, status, payment method, customer, recipient, design, and date](/img/apps/gcs-purchases-list.png)
+
+| Column                                  | What it shows                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| **Gift Card Code**                      | The code. Click it to open the details.                                        |
+| **Gift Card**                           | **Download** the card as a PDF.                                                |
+| **Invoice**                             | **Download** the invoice as a PDF.                                             |
+| **Amount Purchased**                    | What was paid.                                                                 |
+| **Status**                              | **Active** or **Inactive**. An inactive card cannot be used.                   |
+| **Payment Method**                      | How it was paid. Click it to open the payment.                                 |
+| **Payments**                            | How many payments have been made with this card. Click the number to see them. |
+| **Customer**                            | The buyer. Click to open the customer.                                         |
+| **Recipient Name**, **Recipient Email** | Who the card is for.                                                           |
+| **Design**                              | The design used. Click to open it.                                             |
+| **Created**                             | When it was sold.                                                              |
+
+Search by code, customer, or design. Use the **Design** and **Customer** filters to narrow the list.
+
+### The details
+
+Click a code.
+
+![The details of a purchased card: the card, the code, the customer, the amounts, the expiry date, the status, and the message](/img/apps/gcs-purchase-detail.png)
+
+It shows the card as the recipient got it, and the **Gift Card Code**, **Customer**, **Amount Purchased**, **Amount Left**, **Expires At**, **Status**, **Payment Method**, **Payments**, **Recipient**, **Recipient Email**, and **Message**. **Amount Left** goes down every time the card is used.
+
+### The row menu
+
+![The row menu: Mark as inactive, Regenerate gift card, Regenerate invoice, Resend email to customer, Resend email to recipient, and Delete](/img/apps/gcs-purchases-row-menu.png)
+
+| Action                                     | What it does                                                                                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mark as inactive** or **Mark as active** | Turns the card off or on. Use it when a card is lost or you need to pause it. It changes the same gift card in **Catalog → Gift cards**.                 |
+| **Regenerate gift card**                   | Draws the card PDF again. Use it after you change a design.                                                                                              |
+| **Regenerate invoice**                     | Makes the invoice PDF again.                                                                                                                             |
+| **Resend email to customer**               | Sends the card and invoice to the buyer again. Asks you to confirm and shows the email address.                                                          |
+| **Resend email to recipient**              | Sends the card to the recipient again. Asks you to confirm and shows the email address.                                                                  |
+| **Delete**                                 | Removes the record. Only offered when no payment was made with the card and it was not bought online. A payment link that was never paid can be deleted. |
+
+Regenerate and resend are scheduled, so the card or the email arrives a moment later.
+
+The card in **Catalog → Gift cards** is the one your team redeems. See [Gift cards](/docs/catalog/gift-cards) for finding a card by its code and using it on a payment.
+
+## Blocks
+
+Gift Card Studio adds two blocks to the page builder, in the **Gift Cards** group of the **Blocks** list. They appear once the app is installed, and they are for pages only, not footers. See **[Blocks from apps](/docs/website/blocks/blocks-from-apps)**.
+
+### Gift Card Purchase
+
+The purchase flow for a visitor who wants to buy a gift card.
+
+| Field                          | What it changes                                                   |
+| ------------------------------ | ----------------------------------------------------------------- |
+| **Gift Card Studio app**       | The app that sells the cards. It is required.                     |
+| **Hide title and description** | Removes the heading and the text above the form.                  |
+| **Hide steps**                 | Removes the step indicator.                                       |
+| **ID** and **CSS Classes**     | See **[Basic properties](/docs/website/pages/basic-properties)**. |
+
+### Gift Card Purchase (Showcase)
+
+The same purchase flow, with a picture of the card beside it and room for your own words. Use it for a page that sells gift cards.
+
+| Field                                        | What it changes                                                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gift Card Studio app**                     | The app that sells the cards.                                                                                                                      |
+| **Hide title and description**               | Removes the heading and the text above the form.                                                                                                   |
+| **Hide steps**                               | Removes the step indicator.                                                                                                                        |
+| **Preview position**                         | **Left** or **Right**. Which side of the form the card preview sits on. On a narrow screen the preview stays below the form.                       |
+| **Show intro text above the form on mobile** | On a phone, puts your intro text above the form.                                                                                                   |
+| **Amount presets**                           | Quick amounts that buyers can tap, up to `5`. Use **Add preset** and **Remove preset**. With none set, the block uses `25`, `50`, `75`, and `100`. |
+
+It also has three areas of your own content that you edit on the canvas: the **title**, the area **above the preview**, and the area **below the preview**. Select an area, and **Inspect** shows its styles.
+
+### Good to know
+
+- Choose the app first. The block has nothing to sell until it has one.
+- A preset only shows if it is within the minimum and maximum amount in the app's settings.
+- Style the block like any other. See **[Styles](/docs/website/styles)**.
+
+## Your own wording
+
+**Use this when:** The purchase email or the recipient email should sound like you.
+
+**You need:** Gift Card Studio installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email**.
+4. Open **Template** and pick a starter. See [Create a template](/docs/communications/templates/creating-a-template).
+
+| Starter                           | Use it for                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Gift card purchase (to buyer)** | The email to the person who paid                                                            |
+| **Gift card (to recipient)**      | The email to the person the card is for. It includes the code and says the card is attached |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Open Gift Card Studio settings. The first **Custom email template** is the email to the buyer. The second is the email to the recipient. Choose the template you saved.
+
+Leave the field empty to go back to the built-in message.
+
+| Value                               | What it becomes                             |
+| ----------------------------------- | ------------------------------------------- |
+| `customer.name`                     | The buyer's name                            |
+| `giftCard.toName`                   | The recipient's name                        |
+| `giftCard.toEmail`                  | The recipient's email, when one was entered |
+| `giftCard.message`                  | The note from the buyer, when there is one  |
+| `giftCard.amountPurchasedFormatted` | The amount, with your currency              |
+| `giftCard.giftCardCode`             | The code the recipient redeems              |
+| `giftCard.designName`               | The design they bought                      |
+| `config.name`                       | Your business name                          |
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Gift Card Studio**, click **Disconnect app**.
+
+Hacado will not remove it while any card was sold with the app. You will see "Cannot remove Gift Card Studio because purchases created with this app exist". The cards you sold stay valid in **Catalog → Gift cards**, but the app and its purchase records stay until the purchases are gone.
+
+Before you remove it, take the purchase blocks off your pages. A page that still has a block would show an app that is no longer there.
+
+## When something looks wrong
+
+| What you see                                                                                     | What it means                                                                       |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| The warning in the designer lists "Missing required field: Gift Card Amount" or "Gift Card Code" | The card needs both. Add them from **Add Dynamic Field**.                           |
+| The save bar says "Please fix the errors before saving"                                          | Open the warning in the toolbar, add what is missing, then save.                    |
+| "A design with this name already exists"                                                         | Two designs cannot share a name. Choose another one.                                |
+| The page shows "No public designs found"                                                         | Every design is archived. Unarchive one.                                            |
+| **Continue to Payment** is dimmed                                                                | A required field is empty or invalid. Check the phone number first. It is required. |
+| "Cannot remove Gift Card Studio because purchases created with this app exist"                   | You have sold cards with it. See [Removing the App](#removing-the-app).             |
+
+For other problems, read [Apps troubleshooting](/docs/apps/troubleshooting).

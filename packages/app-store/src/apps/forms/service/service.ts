@@ -21,6 +21,10 @@ import {
   IConnectedAppProps,
   IDashboardNotifierApp,
 } from "@hacado/types/apps";
+import {
+  CUSTOMER_SESSION_COOKIE,
+  readCookieValue,
+} from "@hacado/types/customer-auth";
 import { Customer, CustomerSearchField } from "@hacado/types/customers";
 import type { EventSource } from "@hacado/types/events";
 import { customerEventSource, systemEventSource } from "@hacado/types/events";
@@ -298,49 +302,6 @@ export class FormsConnectedApp
       return formDataResult;
     }
 
-    if (
-      slug.length === 2 &&
-      slug[0] === "check" &&
-      slug[1] === "customer-id" &&
-      request.method.toUpperCase() === "POST"
-    ) {
-      logger.debug(
-        { appId: appData._id, slug },
-        "Processing check customer ID request",
-      );
-
-      const data = (await request.json()) as { customerId: string };
-      if (!data.customerId) {
-        logger.warn({ appId: appData._id, slug }, "Customer ID not found");
-        return Response.json(
-          {
-            success: false,
-            code: "customer_id_required",
-            error: "Customer ID is required",
-          },
-          { status: 400 },
-        );
-      }
-
-      const customer = await this.props.services.customersService.getCustomer(
-        data.customerId,
-      );
-
-      if (!customer) {
-        logger.warn(
-          { appId: appData._id, slug, customerId: data.customerId },
-          "Customer not found",
-        );
-      } else {
-        logger.debug(
-          { appId: appData._id, slug, customerId: data.customerId },
-          "Customer found",
-        );
-      }
-
-      return Response.json({ customerFound: !!customer }, { status: 200 });
-    }
-
     logger.warn({ appId: appData._id, slug }, "Unknown app call");
     return Response.json(
       { success: false, code: "unknown_app_call", error: "Unknown app call" },
@@ -418,48 +379,57 @@ export class FormsConnectedApp
     let customer: Customer | null = null;
 
     if (form.requireCustomerId) {
-      const customerIdFromForm = (formData.get("customerId") as string)?.trim();
-      if (!customerIdFromForm) {
+      const sessionToken = readCookieValue(
+        request.headers.get("cookie"),
+        CUSTOMER_SESSION_COOKIE,
+      );
+
+      const session =
+        await this.props.services.customerAuthService.authorizeSession(
+          sessionToken,
+        );
+
+      if (!session || session.organizationId !== appData.organizationId) {
         logger.warn(
           { formId },
-          "Customer identification required but not provided",
+          "Customer verification required but no valid session",
         );
 
         return Response.json(
           {
             success: false,
-            code: "customer_required",
+            code: "customer_verification_required",
             error:
-              "This form is only available to identified participants. Please use the link you received or enter your access code.",
+              "Please verify your email or phone with the code we sent you to submit this form.",
           },
-          { status: 400 },
+          { status: 401 },
         );
       }
 
-      customer =
-        await this.props.services.customersService.getCustomer(
-          customerIdFromForm,
-        );
+      customer = await this.props.services.customersService.getCustomer(
+        session.customerId,
+      );
 
       if (!customer) {
         logger.warn(
-          { formId, customerId: customerIdFromForm },
-          "Customer not found for required form",
+          { formId, customerId: session.customerId },
+          "Verified customer not found for required form",
         );
 
         return Response.json(
           {
             success: false,
-            code: "invalid_customer",
-            error: "Invalid or expired access link. Please request a new link.",
+            code: "customer_verification_required",
+            error:
+              "Please verify your email or phone with the code we sent you to submit this form.",
           },
-          { status: 400 },
+          { status: 401 },
         );
       }
 
       logger.debug(
         { formId, customerId: customer._id },
-        "Customer validated for required form",
+        "Customer verified by OTP session for required form",
       );
     }
 

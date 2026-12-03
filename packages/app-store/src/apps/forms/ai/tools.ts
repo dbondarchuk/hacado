@@ -9,7 +9,7 @@ import {
 } from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import { isValidObjectId } from "@hacado/types/utils";
-import { FORMS_APP_NAME, FORMS_CUSTOMER_ID_QUERY_PARAM } from "../const";
+import { FORMS_APP_NAME } from "../const";
 import {
   CreateFormActionType,
   CreateFormResponseActionType,
@@ -38,9 +38,8 @@ const FORM_SHAPE_HINT = [
 
 function restrictedFormAccess() {
   return {
-    queryParam: FORMS_CUSTOMER_ID_QUERY_PARAM,
-    templateValue: "{{customer._id}}",
-    hint: `Only identified customers can submit this form. Every link to a page that hosts it (email, SMS, reminder template) must append ?${FORMS_CUSTOMER_ID_QUERY_PARAM}={{customer._id}} (use & when the URL already has a query string). Without it the customer is blocked.`,
+    verification: "otp",
+    hint: "Only customers who verify with a one-time code sent to their email or phone can submit this form. Links to the page need no extra query params.",
   };
 }
 
@@ -145,7 +144,7 @@ export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "get_form",
     description:
-      "Load one form by id, including fields, notifications, requireCustomerId, and isArchived (read-only). Restricted forms include access with the query param links must carry.",
+      "Load one form by id, including fields, notifications, requireCustomerId, and isArchived (read-only). Restricted forms include access (verification: otp), meaning customers verify with a code and links need no query param.",
     ui: {
       label: "Loading form…",
       labelKey: "app_forms_admin.ai.tools.loadingForm",

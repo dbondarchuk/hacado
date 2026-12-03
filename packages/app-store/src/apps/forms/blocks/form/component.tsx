@@ -1,6 +1,7 @@
 "use client";
 
 import { appsApi } from "@hacado/api-sdk/client/apps";
+import { customerAuthApi } from "@hacado/api-sdk/client/customer-auth";
 import { useI18n } from "@hacado/i18n/client";
 import {
   BlockStyle,
@@ -8,29 +9,19 @@ import {
 } from "@hacado/page-builder-base/reader";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@hacado/ui/form";
-import { useDebounceCacheFn } from "@hacado/ui/hooks";
-import { Input } from "@hacado/ui/input";
+import { CustomerOtpForm } from "@hacado/ui/customer-otp-form";
+import { Form, FormField } from "@hacado/ui/form";
 import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
 import * as z from "zod";
-import { FORMS_CUSTOMER_ID_QUERY_PARAM } from "../../const";
 import { FormModel } from "../../models";
 import { FormsFieldType } from "../../models/fields";
-import { getFormResponseSchema, zPossiblyOptional } from "../../models/utils";
+import { getFormResponseSchema } from "../../models/utils";
 import {
-  FormsPublicAllKeys,
   FormsPublicKeys as PublicKeys,
   FormsPublicNamespace as PublicNamespace,
   formsPublicNamespace as publicNamespace,
@@ -47,6 +38,8 @@ type FormBlockComponentProps = {
   args?: unknown;
   isEditor?: boolean;
 };
+
+type CustomerVerification = "unknown" | "required" | "verified";
 
 function defaultAnswerValue(
   f: FormModel["fields"][number],
@@ -73,84 +66,39 @@ export const FormBlockComponent = ({
     "idle" | "success" | "error"
   >("idle");
 
-  const [customerIdFromUrl, setCustomerIdFromUrl] = useState<string | null>(
-    null,
-  );
-
   const requireCustomerId = !!form?.requireCustomerId;
+  const [customerVerification, setCustomerVerification] =
+    useState<CustomerVerification>("unknown");
 
-  const checkCustomerIdCorrect = useCallback(
-    async (customerId: string) => {
-      try {
-        if (!customerId) {
-          return false;
-        }
+  useEffect(() => {
+    if (!requireCustomerId || isEditor) return;
 
-        const res = await appsApi.callAppApi<
-          | {
-              customerFound: boolean;
-            }
-          | {
-              success: false;
-              error?: string;
-              message?: string;
-              code?: string;
-            }
-        >({
-          appId,
-          path: `check/customer-id`,
-          method: "POST",
-          body: { customerId },
-          parse: "json",
-        });
+    let active = true;
+    customerAuthApi
+      .checkSession()
+      .then(() => {
+        if (active) setCustomerVerification("verified");
+      })
+      .catch(() => {
+        if (active) setCustomerVerification("required");
+      });
 
-        if (!("customerFound" in res)) {
-          toast.error(t("block.formSubmit.error"));
-          return false;
-        }
+    return () => {
+      active = false;
+    };
+  }, [requireCustomerId, isEditor]);
 
-        return res.customerFound;
-      } catch (error) {
-        console.error(error);
-        toast.error(t("block.formSubmit.error"));
-        return false;
-      }
-    },
-    [appId, t],
-  );
-
-  const checkCustomerIdCorrectFn = useDebounceCacheFn(
-    checkCustomerIdCorrect,
-    300,
-  );
+  const isLocked =
+    requireCustomerId && !isEditor && customerVerification !== "verified";
 
   const formSchema = useMemo(
     () =>
       form
         ? z.object({
-            customerId: zPossiblyOptional(
-              z
-                .string(
-                  "app_forms_public.block.customerAccess.required" satisfies FormsPublicAllKeys,
-                )
-                .min(
-                  1,
-                  "app_forms_public.block.customerAccess.required" satisfies FormsPublicAllKeys,
-                )
-                .refine(
-                  async (customerId) =>
-                    await checkCustomerIdCorrectFn(customerId),
-                  {
-                    message: t("validation.fields.customerAccess.invalid"),
-                  },
-                ),
-              requireCustomerId,
-              "app_forms_public.block.customerAccess.required" satisfies FormsPublicAllKeys,
-            ),
             answers: getFormResponseSchema(form.fields, false),
           })
         : null,
-    [form, requireCustomerId, t],
+    [form],
   );
 
   type FormValues = z.infer<NonNullable<typeof formSchema>>;
@@ -159,7 +107,6 @@ export const FormBlockComponent = ({
     () =>
       form
         ? {
-            customerId: form.requireCustomerId ? "" : undefined,
             answers: form.fields.reduce(
               (acc, f) => {
                 acc[f.name] = defaultAnswerValue(f);
@@ -168,8 +115,8 @@ export const FormBlockComponent = ({
               {} as Record<string, unknown>,
             ),
           }
-        : { answers: {}, customerId: undefined },
-    [form, requireCustomerId],
+        : { answers: {} },
+    [form],
   );
 
   const formHook = useForm<FormValues>({
@@ -181,17 +128,6 @@ export const FormBlockComponent = ({
     reValidateMode: "onChange",
   });
 
-  useEffect(() => {
-    if (!requireCustomerId || typeof window === "undefined") return;
-
-    const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get(FORMS_CUSTOMER_ID_QUERY_PARAM)?.trim();
-    if (fromUrl) {
-      setCustomerIdFromUrl(fromUrl);
-      formHook.setValue("customerId", fromUrl, { shouldValidate: true });
-    }
-  }, [requireCustomerId]);
-
   const onSubmit = async (values: FormValues) => {
     if (!form || !appId || isEditor) return;
 
@@ -201,10 +137,6 @@ export const FormBlockComponent = ({
     formData.append("formId", form._id);
     if (typeof window !== "undefined" && window.location?.href) {
       formData.append("_url", window.location.href);
-    }
-
-    if (requireCustomerId && values.customerId) {
-      formData.append("customerId", values.customerId);
     }
 
     const data: Record<string, unknown> = {};
@@ -236,6 +168,10 @@ export const FormBlockComponent = ({
       });
 
       if (!res.success) {
+        if (res.code === "customer_verification_required") {
+          setCustomerVerification("required");
+        }
+
         const message =
           (res?.error as string) ||
           (res?.message as string) ||
@@ -246,12 +182,7 @@ export const FormBlockComponent = ({
         return;
       }
 
-      formHook.reset(
-        customerIdFromUrl && requireCustomerId
-          ? { ...defaultValues, customerId: customerIdFromUrl }
-          : defaultValues,
-      );
-
+      formHook.reset(defaultValues);
       setSubmitStatus("success");
     } catch {
       toast.error(t("block.formSubmit.error"));
@@ -271,6 +202,79 @@ export const FormBlockComponent = ({
         />
         <div className={cn(className, blockBase?.className)} id={blockBase?.id}>
           <FormNotFoundWarning />
+        </div>
+      </>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <>
+        <BlockStyle
+          name={className}
+          styleDefinitions={styles}
+          styles={style ?? {}}
+        />
+        <div
+          className={cn(
+            "forms-form-wrapper forms-customer-otp",
+            className,
+            blockBase?.className,
+          )}
+          id={blockBase?.id}
+        >
+          {customerVerification === "unknown" ? (
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+              <Spinner className="w-4 h-4" />
+              <span className="sr-only">{t("block.customerOtp.checking")}</span>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <h3 className="forms-customer-otp-title text-lg font-semibold text-center">
+                {t("block.customerOtp.title")}
+              </h3>
+              <CustomerOtpForm
+                getAuthOptions={() => customerAuthApi.getAuthOptions()}
+                requestOtp={({ channel, email, phone }) =>
+                  customerAuthApi.requestOtp(
+                    channel === "phone" ? { phone } : { email },
+                  )
+                }
+                verifyOtp={({ channel, email, phone, otp }) =>
+                  customerAuthApi.verifyOtp(
+                    channel === "phone" ? { phone, otp } : { email, otp },
+                  )
+                }
+                onVerified={() => setCustomerVerification("verified")}
+                labels={{
+                  descriptionEmailOnly: t(
+                    "block.customerOtp.descriptionEmailOnly",
+                  ),
+                  descriptionPhoneOnly: t(
+                    "block.customerOtp.descriptionPhoneOnly",
+                  ),
+                  descriptionEmailOrPhone: t(
+                    "block.customerOtp.descriptionEmailOrPhone",
+                  ),
+                  email: t("block.customerOtp.email"),
+                  phone: t("block.customerOtp.phone"),
+                  emailPlaceholder: t("block.customerOtp.emailPlaceholder"),
+                  phonePlaceholder: t("block.customerOtp.phonePlaceholder"),
+                  emailInvalid: t("block.customerOtp.emailInvalid"),
+                  phoneInvalid: t("block.customerOtp.phoneInvalid"),
+                  request: t("block.customerOtp.request"),
+                  requestBlocked: (values) =>
+                    t("block.customerOtp.requestBlocked", values),
+                  hint: t("block.customerOtp.hint"),
+                  verify: t("block.customerOtp.verify"),
+                  sent: t("block.customerOtp.sent"),
+                  invalid: t("block.customerOtp.invalid"),
+                  requestError: t("block.customerOtp.requestError"),
+                  verifyError: t("block.customerOtp.verifyError"),
+                }}
+              />
+            </div>
+          )}
         </div>
       </>
     );
@@ -297,6 +301,7 @@ export const FormBlockComponent = ({
               className="h-14 w-14 text-green-600 dark:text-green-500 shrink-0"
               aria-hidden
             />
+
             <div className="flex flex-col gap-2">
               <h3 className="forms-form-success-title text-lg font-semibold">
                 {t("block.formSubmit.successScreen.title")}
@@ -311,15 +316,6 @@ export const FormBlockComponent = ({
     );
   }
 
-  const customerId = formHook.watch("customerId");
-
-  const isCustomerIdInvalid = !!formHook.formState.errors.customerId;
-  const shouldDisableFieldsByCustomerId =
-    form.requireCustomerId && (!customerId || isCustomerIdInvalid);
-
-  const isDisabled =
-    formHook.formState.isSubmitting || shouldDisableFieldsByCustomerId;
-
   return (
     <>
       <BlockStyle
@@ -327,6 +323,7 @@ export const FormBlockComponent = ({
         styleDefinitions={styles}
         styles={style ?? {}}
       />
+
       <div
         className={cn("forms-form-wrapper", className, blockBase?.className)}
         id={blockBase?.id}
@@ -336,39 +333,6 @@ export const FormBlockComponent = ({
             onSubmit={formHook.handleSubmit(onSubmit)}
             className="flex flex-col gap-4 forms-form"
           >
-            {requireCustomerId && (
-              <FormField
-                control={formHook.control}
-                name="customerId"
-                render={({ field }) => (
-                  <FormItem className="forms-form-item forms-customer-access-field forms-field-customerId">
-                    <FormLabel className="forms-label forms-customer-access-label forms-field-customerId-label forms-label-required">
-                      {t("block.customerAccess.label")}
-                    </FormLabel>
-                    {customerIdFromUrl ? (
-                      <p className="text-xs text-muted-foreground forms-customer-access-readonly forms-field-customerId-readonly">
-                        {t("block.customerAccess.readonlyFromLink")}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground forms-customer-access-description">
-                        {t("block.customerAccess.description")}
-                      </p>
-                    )}
-                    <FormControl className="forms-form-control forms-customer-access-control">
-                      <Input
-                        {...field}
-                        value={field.value ?? ""}
-                        disabled={formHook.formState.isSubmitting}
-                        readOnly={!!customerIdFromUrl}
-                        className="read-only:text-muted-foreground forms-text-input forms-customer-access-input forms-field-customerId-input"
-                        placeholder={t("block.customerAccess.placeholder")}
-                      />
-                    </FormControl>
-                    <FormMessage className="forms-form-message forms-customer-access-message" />
-                  </FormItem>
-                )}
-              />
-            )}
             {form.fields.map((fieldDef) => {
               const FieldComponent = getPublicFieldComponent(
                 fieldDef.type as FormsFieldType,
@@ -383,7 +347,7 @@ export const FormBlockComponent = ({
                     <FieldComponent
                       field={field}
                       fieldDef={fieldDef as any}
-                      disabled={isDisabled}
+                      disabled={formHook.formState.isSubmitting}
                     />
                   )}
                 />

@@ -1,10 +1,24 @@
 block:
-  customerAccess:
-    label: Votre code d'accès
-    description: Entrez le code d'accès de votre invitation ou ouvrez ce formulaire en utilisant le lien que nous avons pu vous envoyer.
-    placeholder: Code d'accès
-    readonlyFromLink: Vous soumettez en tant que participant invité.
-    required: Veuillez entrer votre code d'accès ou utiliser le lien si vous en avez reçu un.
+  customerOtp:
+    title: Vérifiez votre identité
+    descriptionEmailOnly: Entrez votre email pour recevoir un code et débloquer ce formulaire.
+    descriptionPhoneOnly: Entrez votre numéro de téléphone pour recevoir un code et débloquer ce formulaire.
+    descriptionEmailOrPhone: Entrez votre email ou téléphone pour recevoir un code et débloquer ce formulaire.
+    email: Email
+    phone: Téléphone
+    emailPlaceholder: Email
+    phonePlaceholder: Téléphone
+    emailInvalid: Veuillez saisir une adresse email valide.
+    phoneInvalid: Veuillez saisir un numéro de téléphone valide.
+    request: Envoyer le code
+    requestBlocked: Demander un nouveau code dans {minutes, plural, =0 {{seconds} s} other {#:{seconds}}}
+    hint: Saisissez le code à 6 chiffres que nous vous avons envoyé
+    verify: Vérifier le code
+    sent: Si nous trouvons une correspondance, nous avons envoyé un code.
+    invalid: Code invalide
+    requestError: Une erreur est survenue. Veuillez réessayer.
+    verifyError: La vérification a échoué. Veuillez vérifier votre code et réessayer.
+    checking: Vérification de votre accès…
   formNotFound:
     title: Formulaire non disponible
     description: Ce formulaire n'est plus disponible ou a été archivé.
@@ -18,9 +32,6 @@ block:
       description: Votre réponse a été reçue.
 validation:
   fields:
-    customerAccess:
-      required: Veuillez entrer votre code d'accès ou utiliser le lien si vous en avez reçu un.
-      invalid: Code d'accès invalide
     required: Ce champ est obligatoire
     minLength: Ce champ doit contenir au moins {length} caractères
     maxLength: Ce champ doit contenir moins de {length} caractères.

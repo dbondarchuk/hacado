@@ -204,7 +204,7 @@ form:
       description: Adresse e-mail facultative à laquelle envoyer les notifications. Si elle n'est pas fournie, l'adresse e-mail par défaut sera utilisée
   requireCustomerId:
     label: Restreindre aux participants identifiés
-    description: Autorisez uniquement les soumissions des personnes que vous avez invitées ou qui disposent d'un lien d'accès. Idéal pour les formulaires d'admission, les candidatures ou tout autre formulaire qui ne doit pas être rempli par des visiteurs anonymes.
+    description: Autorisez uniquement les soumissions des clients qui vérifient leur identité avec un code à usage unique envoyé par email ou SMS. Idéal pour les formulaires d'admission, les candidatures ou tout autre formulaire qui ne doit pas être rempli par des visiteurs anonymes.
   name:
     label: Nom du formulaire
     placeholder: Nom du formulaire

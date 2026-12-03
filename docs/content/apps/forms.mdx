@@ -1,12 +1,12 @@
 ---
-description: Build a form, put it on a page, and send a personal link so only that customer can submit.
+description: Build a form, put it on a page, and let only customers who verify with a one-time code submit it.
 ---
 
 # Forms
 
 <PlanRequirement plan="Solo" />
 
-**Forms** collects answers on your website. You build the questions in the dashboard, then place the form on a page. A form can be open to anyone, or limited to a customer you invite with a link.
+**Forms** collects answers on your website. You build the questions in the dashboard, then place the form on a page. A form can be open to anyone, or limited to customers who verify with a one-time code sent to their email or phone.
 
 ## At a glance
 
@@ -102,37 +102,31 @@ Turn this on when the form is not for anonymous visitors. An intake before a fir
 
 ![Restrict to identified participants, turned on](/img/apps/forms-restrict.png)
 
-With it on, the page shows **Your access code**. Until that code matches a customer, the questions stay locked and **Submit** cannot be used.
+With it on, the page hides the questions. It shows **Verify your identity**. The visitor enters the email or phone on their customer record and clicks **Send code**. Hacado sends a 6-digit code. They type that code and click **Verify code**, and the questions open.
 
-![The intake page with no code. The questions cannot be filled.](/img/apps/forms-public-locked.png)
+Which box they see follows [Customer access](/docs/settings/customer-access):
 
-The hint under the label says "Enter the access code from your invitation, or open this form using the link we might have sent you."
+- **Email** only: "Enter your email to receive a code and unlock this form."
+- **Text message** only: "Enter your phone number to receive a code and unlock this form."
+- Both: "Enter your email or phone number to receive a code and unlock this form." They can switch between **Email** and **Phone**.
+
+![The intake page asking for an email code before the questions](/img/apps/forms-public-otp.png)
+
+After **Send code**, the page says "If we found a match, we sent a code." A code that does not match shows "Invalid code", and the questions stay hidden. A customer who already verified in this browser does not need a new code.
+
+Turn the switch off, and save, when anyone may fill the form. The questions are then on the page with no code step.
+
+![The intake questions on the page, with the restriction turned off](/img/apps/forms-public-open.png)
 
 ### The link
 
-The code is the customer's id. You do not look it up or paste it. In an email or text template, write `{{customer._id}}` and Hacado fills in that customer's id when the message is sent.
-
-Put the form on a page first, so it has an address. Then add the code as `customerId` on that address.
-
-1. Take the page path, such as `/first-visit-intake`.
-2. Add `?customerId={{customer._id}}`.
-3. In a reminder or other customer email, start from the site address with `{{websiteUrl}}`.
+You do not add an id to the link. Put the form on a page and link to that page as usual. The customer verifies with the code when they open it.
 
 The link for this intake page is:
 
 ```
-{{websiteUrl}}/first-visit-intake?customerId={{customer._id}}
+{{websiteUrl}}/first-visit-intake
 ```
-
-If the address already has a question mark, use `&` instead of `?`:
-
-```
-{{websiteUrl}}/first-visit-intake?ref=email&customerId={{customer._id}}
-```
-
-A link without `customerId` opens the locked form. A code that is not a customer leaves the questions locked. A matching link fills the code, locks that field, and says "You're submitting as an invited participant."
-
-![Opened from the personal link. The access code is filled and locked, and the questions can be answered. The code itself is left out of this picture.](/img/apps/forms-public-invited.png)
 
 After a successful submit, the page says "Thank you" and "Your response has been received."
 
@@ -156,14 +150,14 @@ Use this when a new client should answer a few questions the day before they com
 8. In that template, add a button or a line with the link:
 
 ```
-{{websiteUrl}}/first-visit-intake?customerId={{customer._id}}
+{{websiteUrl}}/first-visit-intake
 ```
 
 9. Save the reminder.
 
 Only a confirmed appointment gets the reminder. If the send time has already passed when the visit is booked, that reminder is skipped. The details are on [Appointment Reminders](/docs/apps/appointment-reminders#how-a-reminder-is-timed).
 
-Use the same link in any other customer message that has `{{customer._id}}` and `{{websiteUrl}}`, such as a message you send by hand from a template.
+Use the same link in any other customer message that has `{{websiteUrl}}`, such as a message you send by hand from a template.
 
 ## On the website
 
@@ -182,7 +176,7 @@ If the form cannot be loaded, the block says "Could not load form."
 
 The block starts as a full-width column, with space above, below, and at the sides. Change that with [Styles](/docs/website/styles). It can go on a page, not in a footer.
 
-Publish the page. Visitors open your Hacado web address and add the page path, plus `?customerId={{customer._id}}` when the form is restricted.
+Publish the page. Visitors open your website address and add the page path. With **Restrict to identified participants** off, they see the questions, as in the intake above. With it on, they see **Verify your identity** first.
 
 ## Responses
 
@@ -215,7 +209,7 @@ The forms and the responses are deleted. Pages you built stay. A **Form** block 
 
 The **Forms** menu is not in the sidebar until the App is installed. Opening the forms address before that returns you to the dashboard.
 
-On a restricted form, **Submit** stays unavailable until the access code matches a customer. Send the page link with `customerId`, rather than the page alone.
+On a restricted form, the questions stay behind **Verify your identity** until the visitor enters the one-time code. A code that does not match shows "Invalid code". Only that verified customer's response is saved to their record.
 
 ## Related
 

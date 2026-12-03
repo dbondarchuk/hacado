@@ -204,7 +204,7 @@ form:
       description: Optional email address to send notifications to. If not provided, the default email address will be used
   requireCustomerId:
     label: Restrict to identified participants
-    description: Only allow submissions from people you've invited or who have an access link. Ideal for intake forms, applications, or any form that should not be filled by anonymous visitors.
+    description: Only allow submissions from customers who verify with a one-time code sent to their email or phone. Ideal for intake forms, applications, or any form that should not be filled by anonymous visitors.
   name:
     label: Form name
     placeholder: Form name

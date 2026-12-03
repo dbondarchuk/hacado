@@ -1,10 +1,24 @@
 block:
-  customerAccess:
-    label: Ваш код доступу
-    description: Введіть код доступу з запрошення або відкрийте форму за посиланням, яке ми надіслали.
-    placeholder: Код доступу
-    readonlyFromLink: Ви надсилаєте відповідь як запрошений учасник.
-    required: Введіть код доступу або скористайтеся посиланням, якщо ми надіслали вам одне.
+  customerOtp:
+    title: Підтвердьте свою особу
+    descriptionEmailOnly: Введіть email, щоб отримати код і розблокувати цю форму.
+    descriptionPhoneOnly: Введіть номер телефону, щоб отримати код і розблокувати цю форму.
+    descriptionEmailOrPhone: Введіть email або телефон, щоб отримати код і розблокувати цю форму.
+    email: Email
+    phone: Телефон
+    emailPlaceholder: Email
+    phonePlaceholder: Телефон
+    emailInvalid: Будь ласка, введіть дійсну адресу email.
+    phoneInvalid: Будь ласка, введіть дійсний номер телефону.
+    request: Надіслати код
+    requestBlocked: Новий код через {minutes, plural, =0 {{seconds} с} other {#:{seconds}}}
+    hint: Введіть 6-значний код, який ми вам надіслали
+    verify: Підтвердити код
+    sent: Якщо ми знайшли збіг, ми надіслали код
+    invalid: Невірний код
+    requestError: Щось пішло не так. Спробуйте ще раз.
+    verifyError: Підтвердження не вдалося. Перевірте код і спробуйте ще раз.
+    checking: Перевіряємо ваш доступ…
   formNotFound:
     title: Форма недоступна
     description: Ця форма більше недоступна або була архівована.
@@ -18,9 +32,6 @@ block:
       description: Ваша відповідь отримана.
 validation:
   fields:
-    customerAccess:
-      required: Введіть код доступу або скористайтеся посиланням, якщо ми надіслали вам одне.
-      invalid: Невірний код доступу
     required: Це поле обов'язкове
     minLength: Поле повинно містити щонайменше {length} символів
     maxLength: Поле повинно містити менше ніж {length} символів

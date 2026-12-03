@@ -204,7 +204,7 @@ form:
       description: Dirección de correo electrónico opcional a la que enviar notificaciones. Si no se proporciona, se utilizará la dirección de correo electrónico predeterminada.
   requireCustomerId:
     label: Restringir a participantes identificados
-    description: Solo permita envíos de personas que haya invitado o que tengan un enlace de acceso. Ideal para formularios de admisión, solicitudes o cualquier formulario que no deba ser completado por visitantes anónimos.
+    description: Solo permita envíos de clientes que verifiquen su identidad con un código de un solo uso enviado a su correo electrónico o teléfono. Ideal para formularios de admisión, solicitudes o cualquier formulario que no deba ser completado por visitantes anónimos.
   name:
     label: Nombre del formulario
     placeholder: Nombre del formulario

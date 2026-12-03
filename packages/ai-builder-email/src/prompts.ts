@@ -31,7 +31,7 @@ export function buildEmailMechanicsPrompt(): string {
     "- Common core paths: {{fields.name}}, {{service.name}}, {{dateTime.full}}, {{dateTime.date}}, {{member.name}}, {{config.name}}, {{totalPriceFormatted}}, {{websiteUrl}}.",
     "- Links: prefer Mustache vars from getTemplateArgs ({{websiteUrl}}, {{manageLink}}, and any other link roots returned). Do not platform_askUser for those URLs when the vars exist; use {{#manageLink}}…{{/manageLink}} when the link may be optional at send time.",
     "- Button props.url should use those Mustache links (or a documented static URL) - never placeholder.com.",
-    "- Keep URLs from the brief verbatim, including query strings and Mustache values (e.g. ?customerId={{customer._id}} for restricted forms). Never drop access params.",
+    "- Keep URLs from the brief verbatim, including query strings and Mustache values. Never drop query params the brief asks for.",
     "- You are already editing this email template. A button or link change is proposeDocumentOperations on props.url. {{customer._id}} is a valid path even though it is not a URL root. Do not answer that the change has to happen on a reminder or somewhere else.",
     "- Email Text: props.value MUST be Plate nodes array. Heading uses props.text as a plain string (Mustache allowed).",
     "- Settings: on create/design/redesign always getDocumentSettings then proposeDocumentSettings with name (plain admin label) and subject (Mustache when useful; static OK).",
