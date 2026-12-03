@@ -1,6 +1,6 @@
 "use client";
 
-import type { AvoContext } from "@hacado/ai-avo";
+import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
 import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
 import { useI18n } from "@hacado/i18n/client";
 import {
@@ -422,27 +422,33 @@ export function BlogPostAiChrome({
             status: "waiting_for_user",
             askUser: result.askUser,
             text: result.text,
+            proposals: result.relatedProposals,
           };
         }
 
-        let featuredImage: string | undefined;
+        const patched = editorDraftWasPatched(result.proposal);
 
-        if (result.proposal.featuredImageQuery?.trim()) {
-          featuredImage = await resolveBlogStockUrl(
-            result.proposal.featuredImageQuery,
+        if (patched) {
+          let featuredImage: string | undefined;
+
+          if (result.proposal.featuredImageQuery?.trim()) {
+            featuredImage = await resolveBlogStockUrl(
+              result.proposal.featuredImageQuery,
+            );
+          }
+
+          await applyBlogProposalToForm(
+            applyInputRef.current,
+            result.proposal,
+            featuredImage,
           );
         }
-
-        await applyBlogProposalToForm(
-          applyInputRef.current,
-          result.proposal,
-          featuredImage,
-        );
 
         return {
           status: "completed",
           text: result.proposal.summary?.trim() || t("ai.summaryFallback"),
-          applied: true,
+          applied: patched,
+          proposals: result.relatedProposals,
         };
       } catch (error: any) {
         if (

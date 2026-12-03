@@ -1,11 +1,11 @@
 {
   ".husky/_/applypatch-msg": {
-    "mtime": 1796109572.2329166,
+    "mtime": 1796329210.0049632,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/commit-msg": {
-    "mtime": 1796109572.2316222,
+    "mtime": 1796329210.0049632,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
@@ -15,67 +15,67 @@
     "semantic_hash": ""
   },
   ".husky/_/husky.sh": {
-    "mtime": 1796109572.234882,
+    "mtime": 1796329210.0069647,
     "ast_hash": "13871d2ab13e8423790ecb2c01c78c18",
     "semantic_hash": ""
   },
   ".husky/_/post-applypatch": {
-    "mtime": 1796109572.2329166,
+    "mtime": 1796329210.0059648,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-checkout": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0059648,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-commit": {
-    "mtime": 1796109572.2328722,
+    "mtime": 1796329210.0049632,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-merge": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0069647,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-rewrite": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0059648,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-applypatch": {
-    "mtime": 1796109572.2329166,
+    "mtime": 1796329210.0049632,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-auto-gc": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0069647,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-commit": {
-    "mtime": 1796109572.2316222,
+    "mtime": 1796329210.003964,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-merge-commit": {
-    "mtime": 1796109572.2316222,
+    "mtime": 1796329210.003964,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-push": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0069647,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-rebase": {
-    "mtime": 1796109572.2338839,
+    "mtime": 1796329210.0059648,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/prepare-commit-msg": {
-    "mtime": 1796109572.2316222,
+    "mtime": 1796329210.003964,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
@@ -215,8 +215,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/apps/[id]/process/route.ts": {
-    "mtime": 1795017328.36742,
-    "ast_hash": "a67274d4d57c7aa17a93f6c47292e30b",
+    "mtime": 1796328537.059825,
+    "ast_hash": "e428ab5c650eec339e422becb3363651",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/apps/[id]/route.ts": {
@@ -1775,7 +1775,7 @@
     "semantic_hash": ""
   },
   "apps/admin/src/instrumentation.ts": {
-    "mtime": 1794852929.1267772,
+    "mtime": 1796326003.495488,
     "ast_hash": "4c986514c0aceb195742ba336e05d360",
     "semantic_hash": ""
   },
@@ -3075,8 +3075,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/package.json": {
-    "mtime": 1795765434.2312274,
-    "ast_hash": "fc2cadead5c490ded143829349f54ee4",
+    "mtime": 1796319245.3390255,
+    "ast_hash": "ce7dd1d8b01cfe12de41e7dad457823d",
     "semantic_hash": ""
   },
   "packages/app-store/src/app-events/index.ts": {
@@ -3095,8 +3095,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/actions.ts": {
-    "mtime": 1795017287.7521558,
-    "ast_hash": "39ad89495c9950ef5623f97f8cb58b33",
+    "mtime": 1796322041.1808846,
+    "ast_hash": "3fa83cd6abe0f7c140b6ce246ee57634",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/app-events.ts": {
@@ -4145,8 +4145,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/actions.ts": {
-    "mtime": 1793559254.7450895,
-    "ast_hash": "1ad28b93654095ccf7f138c29438ab70",
+    "mtime": 1796322035.6277812,
+    "ast_hash": "ae208bc82f3509b3f0c3f4f5b60aee17",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/app-events.ts": {
@@ -4155,13 +4155,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/app.tsx": {
-    "mtime": 1795726317.0350585,
-    "ast_hash": "a356065350deb6930de8eaf95d447cc3",
+    "mtime": 1796318270.0713933,
+    "ast_hash": "9c66b0ef7c88021e0884f12a6e5c972a",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/blocks/form/component.tsx": {
-    "mtime": 1793739799.0467465,
-    "ast_hash": "2e68a8ef2984190e11d7de53be6e7cfc",
+    "mtime": 1796324630.0316677,
+    "ast_hash": "14d9a1c97ded87155701101cd5e9d187",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/blocks/form/configuration.tsx": {
@@ -4230,8 +4230,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/const.ts": {
-    "mtime": 1786820409.2731738,
-    "ast_hash": "ba4428e96332f4972b65f80b283e7c85",
+    "mtime": 1796324626.4301417,
+    "ast_hash": "c53ad138d6ffd7a02fd6d8434cfe2fb7",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/customer-tab-injector.tsx": {
@@ -4285,8 +4285,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/forms/components/form.tsx": {
-    "mtime": 1794613299.7192488,
-    "ast_hash": "579bfc7c72cb10bbda15f1a17aecc433",
+    "mtime": 1796318461.1109502,
+    "ast_hash": "fa926f5c48bca6df80256599fc921009",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/forms/components/select/select-field-option-card.tsx": {
@@ -4365,8 +4365,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/models/app.ts": {
-    "mtime": 1793559254.7640915,
-    "ast_hash": "244aa97d7c81cf93ec78512ac51dd408",
+    "mtime": 1796318269.4685512,
+    "ast_hash": "91ac749a0771b7d17ef8d6a374080c92",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/models/events.ts": {
@@ -4495,8 +4495,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/service/service.ts": {
-    "mtime": 1796054747.8057146,
-    "ast_hash": "abe53f5b6700ae32e47e4511c4ee049b",
+    "mtime": 1796318461.1109502,
+    "ast_hash": "ca5c17684e5c12baa37a4016d1a324ea",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/index.ts": {
@@ -4510,8 +4510,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/actions.ts": {
-    "mtime": 1795036029.2952476,
-    "ast_hash": "ebc66eccc804fb4852469de03cd2ecd7",
+    "mtime": 1796322044.9244628,
+    "ast_hash": "538a5490ce37598b619ac31a8bd91dab",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/app.tsx": {
@@ -4850,8 +4850,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/service.ts": {
-    "mtime": 1795811714.413456,
-    "ast_hash": "ff357d4cd7bffc2afe85bb84a9ee9d18",
+    "mtime": 1796322126.6960566,
+    "ast_hash": "dd6b1ae6944725193f04b2d2c10b20c3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/utils.ts": {
@@ -6680,8 +6680,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/editor.tsx": {
-    "mtime": 1794684047.2626574,
-    "ast_hash": "456e5f719cc369acb28348cd1f8fb53a",
+    "mtime": 1796325475.5360513,
+    "ast_hash": "b2ea054ad7d0d319e03c85ce82790628",
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/index.tsx": {
@@ -6695,8 +6695,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/preview.tsx": {
-    "mtime": 1793490076.0120275,
-    "ast_hash": "1ff3fc55bd8423299ef805e2cf07f155",
+    "mtime": 1796325464.0959632,
+    "ast_hash": "03cf2216944ae4ade5fddc056e93d9e3",
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/toolbar/builder-toolbar.tsx": {
@@ -13110,8 +13110,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/templates/text-message-builder.tsx": {
-    "mtime": 1796158139.23277,
-    "ast_hash": "23860f42e9ff11bd49d30adfbc3922dd",
+    "mtime": 1796272428.278077,
+    "ast_hash": "1a8d5a7de3a2aaf7a494ad48c16110d9",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/index.ts": {
@@ -13415,8 +13415,8 @@
     "semantic_hash": ""
   },
   "packages/ui/package.json": {
-    "mtime": 1796146574.3426452,
-    "ast_hash": "c00128dcee9549a31a847165726b9093",
+    "mtime": 1796323080.5515597,
+    "ast_hash": "27395a9c62b730dfb574ed24d60da6d4",
     "semantic_hash": ""
   },
   "packages/ui/src/cn/index.ts": {
@@ -13700,8 +13700,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/markdown.tsx": {
-    "mtime": 1773675371.5074987,
-    "ast_hash": "d3469e2e54bcac80ee12bd6293414d7f",
+    "mtime": 1796323082.018794,
+    "ast_hash": "518dadfa70682046789b2215c0234b1c",
     "semantic_hash": ""
   },
   "packages/ui/src/components/masked-input.tsx": {
@@ -13825,8 +13825,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/tabs.tsx": {
-    "mtime": 1796096088.5601017,
-    "ast_hash": "f05325d9c2592512406945a87a477555",
+    "mtime": 1796325456.7506704,
+    "ast_hash": "78417526b81ce4878f9f0865d5da8800",
     "semantic_hash": ""
   },
   "packages/ui/src/components/tag-input.tsx": {
@@ -14225,8 +14225,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/website.ts": {
-    "mtime": 1795719743.7954152,
-    "ast_hash": "a9444abbe4ded464a94b6583359f201e",
+    "mtime": 1796322811.8243246,
+    "ast_hash": "2ecf1d7eb0cc46b94860dbbdee581920",
     "semantic_hash": ""
   },
   "packages/utils/tsconfig.json": {
@@ -14505,8 +14505,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/en/admin.yaml": {
-    "mtime": 1796151059.5185444,
-    "ast_hash": "40286cc7715d9fcb6675c02c60ecbd54",
+    "mtime": 1796329145.1186152,
+    "ast_hash": "f8e37979166e1c182bbd8da69475cb78",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/en/public.yaml": {
@@ -14515,8 +14515,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/uk/admin.yaml": {
-    "mtime": 1796151060.013908,
-    "ast_hash": "0ae598b2bd6f4f24c647e54af7b284e0",
+    "mtime": 1796329146.7807732,
+    "ast_hash": "2da4f73d18f95230e3a64db667e2d58a",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/uk/public.yaml": {
@@ -26840,8 +26840,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/job-processor.ts": {
-    "mtime": 1795720320.239879,
-    "ast_hash": "2c004728efbeaa1a1bdba26342ccc232",
+    "mtime": 1796311111.7876723,
+    "ast_hash": "45548e7889900b88828f084a14ea5784",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/slot-match.test.ts": {
@@ -32435,8 +32435,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/es/admin.yaml": {
-    "mtime": 1796151060.4391978,
-    "ast_hash": "14b4a9f6fc84c945f87c3507ad525f2d",
+    "mtime": 1796329145.6340883,
+    "ast_hash": "712895da3d0368c468b82bee5b0981f6",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/es/public.yaml": {
@@ -32445,8 +32445,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/fr/admin.yaml": {
-    "mtime": 1796151060.8619995,
-    "ast_hash": "eede7c09f105155965ccecdc18081594",
+    "mtime": 1796329146.2349687,
+    "ast_hash": "66796c75be4af2468b6af28214533656",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/fr/public.yaml": {
@@ -34755,8 +34755,8 @@
     "semantic_hash": ""
   },
   "docs/components/home-page.tsx": {
-    "mtime": 1796245951.009361,
-    "ast_hash": "2c55668cd18b9005946801c29d0e9cfd",
+    "mtime": 1796252538.1495166,
+    "ast_hash": "b2d686fd207754d6eecafbaf7f979c4e",
     "semantic_hash": ""
   },
   "docs/components/logo.tsx": {
@@ -34770,13 +34770,13 @@
     "semantic_hash": ""
   },
   "docs/content/_meta.ts": {
-    "mtime": 1796228607.3238657,
-    "ast_hash": "757fef2db2d6989cdc5398ee2bccb851",
+    "mtime": 1796254759.8745859,
+    "ast_hash": "97714b18423328b6cc94baf6f9aed86d",
     "semantic_hash": ""
   },
   "docs/content/apps/_meta.ts": {
-    "mtime": 1793981187.1443472,
-    "ast_hash": "efc5e159289b6afbbb88cf70574f14bb",
+    "mtime": 1796311544.8372278,
+    "ast_hash": "b85b2ccc826dc921271ef4e1b6f3de83",
     "semantic_hash": ""
   },
   "docs/content/first-steps/_meta.ts": {
@@ -34854,14 +34854,9 @@
     "ast_hash": "5c27369b226fcf2be8a6cfe52224e767",
     "semantic_hash": ""
   },
-  "docs/content/apps/blog.md": {
-    "mtime": 1796236925.299161,
-    "ast_hash": "367d97bf49846c1990a025b942a0754f",
-    "semantic_hash": ""
-  },
   "docs/content/apps/busy-events.md": {
-    "mtime": 1793490075.260805,
-    "ast_hash": "56cdb6039cfa48cd07601878aa170f83",
+    "mtime": 1796256719.840786,
+    "ast_hash": "fecdfa08d32628f4ffdf6f2c8aa90a5a",
     "semantic_hash": ""
   },
   "docs/content/apps/caldav.md": {
@@ -34879,19 +34874,14 @@
     "ast_hash": "2e8fc5e0cea5aea71340537f7aec9e88",
     "semantic_hash": ""
   },
-  "docs/content/apps/customer-waitlist-notifications.md": {
-    "mtime": 1795717799.6198103,
-    "ast_hash": "182bedf8f36e3cc33b0c6d5c156ef93d",
-    "semantic_hash": ""
-  },
   "docs/content/apps/forms.md": {
-    "mtime": 1796236925.299161,
-    "ast_hash": "8cb811addb7a0caf830e761ea913be58",
+    "mtime": 1796318388.8604527,
+    "ast_hash": "ab50db1b694793ea8c3ccf98e10dfbec",
     "semantic_hash": ""
   },
   "docs/content/apps/gift-card-studio.md": {
-    "mtime": 1796236925.299161,
-    "ast_hash": "cc493138a0debdb6fd164b7b88da6000",
+    "mtime": 1796311565.9279165,
+    "ast_hash": "7f1fad95329f74f9659032a936a91e7a",
     "semantic_hash": ""
   },
   "docs/content/apps/google-analytics.md": {
@@ -34905,13 +34895,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/ics-feed.md": {
-    "mtime": 1793490075.2661083,
-    "ast_hash": "afbea6dec0b30567aab3648f6b07d410",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/my-cabinet.md": {
-    "mtime": 1796236925.3001611,
-    "ast_hash": "78b774766d8a236b8450e2991c8d604f",
+    "mtime": 1796256992.0163562,
+    "ast_hash": "193ad6b4874cd20c54ca76f1a058155a",
     "semantic_hash": ""
   },
   "docs/content/apps/outlook.md": {
@@ -34920,23 +34905,18 @@
     "semantic_hash": ""
   },
   "docs/content/apps/overview.md": {
-    "mtime": 1793490075.2671702,
-    "ast_hash": "f1ef76d65a606e92b9c5b020e2772423",
+    "mtime": 1796273912.998758,
+    "ast_hash": "00a657523e4f50fc851a241837611d1a",
     "semantic_hash": ""
   },
   "docs/content/apps/payment-links.md": {
-    "mtime": 1795717802.2302077,
-    "ast_hash": "098bd4b473cb21099aace4f4d9737e0c",
+    "mtime": 1796311566.3577774,
+    "ast_hash": "297acc28541992f043cbdcc8b67b1fcd",
     "semantic_hash": ""
   },
   "docs/content/apps/paypal.md": {
     "mtime": 1793490075.268238,
     "ast_hash": "2cca78c9aea5f197b0569be3a5efe4cc",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/platform-sms.md": {
-    "mtime": 1793490075.2687569,
-    "ast_hash": "c9290b4b9f0f0f732d37837fbbf06a61",
     "semantic_hash": ""
   },
   "docs/content/apps/resend.md": {
@@ -34945,8 +34925,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/smart-schedule.md": {
-    "mtime": 1793490075.2692802,
-    "ast_hash": "666ee52c9458aab52241bcb18b6f7fd6",
+    "mtime": 1796256242.6473868,
+    "ast_hash": "275a75c61711f57ff4853047b59a1220",
     "semantic_hash": ""
   },
   "docs/content/apps/smtp.md": {
@@ -34970,28 +34950,13 @@
     "semantic_hash": ""
   },
   "docs/content/apps/text-message-auto-reply.md": {
-    "mtime": 1793490075.2713962,
-    "ast_hash": "d373875efd348ff094223ccb92023113",
+    "mtime": 1796311544.1028085,
+    "ast_hash": "efb33dae37e6038de1df70a04599df78",
     "semantic_hash": ""
   },
   "docs/content/apps/troubleshooting.md": {
     "mtime": 1793490075.272459,
     "ast_hash": "6f9b768068475221768279aa7b9b762f",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/url-busy-events.md": {
-    "mtime": 1793490075.272981,
-    "ast_hash": "862fa8e9dfe4393dbbe14b7be69e1aa7",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/url-schedule-provider.md": {
-    "mtime": 1793490075.2735116,
-    "ast_hash": "aaeaffdeb92428196c24bd1382fff1fe",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/waitlist.md": {
-    "mtime": 1796236925.3001611,
-    "ast_hash": "3449912382984a35689b5cbb0c1c1c91",
     "semantic_hash": ""
   },
   "docs/content/apps/webhooks.md": {
@@ -35000,8 +34965,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/weekly-schedule.md": {
-    "mtime": 1793490075.2745662,
-    "ast_hash": "de8215d8cca551284cba1b680f648823",
+    "mtime": 1796256025.108303,
+    "ast_hash": "59f83468413144d39d9803a33c68b14b",
     "semantic_hash": ""
   },
   "docs/content/apps/zoom.md": {
@@ -35010,8 +34975,8 @@
     "semantic_hash": ""
   },
   "docs/content/first-steps/build-your-website.md": {
-    "mtime": 1796238303.2288039,
-    "ast_hash": "bdc4e39191ce477354d876281d58ee32",
+    "mtime": 1796246348.4287455,
+    "ast_hash": "e526fefae3f66bdd545e3e9a1a96bf58",
     "semantic_hash": ""
   },
   "docs/content/first-steps/complete-your-business-profile.md": {
@@ -35020,8 +34985,8 @@
     "semantic_hash": ""
   },
   "docs/content/first-steps/connect-essentials.md": {
-    "mtime": 1793981187.1513474,
-    "ast_hash": "db40f07f3a603deab5f208f42d02d3d1",
+    "mtime": 1796314575.529102,
+    "ast_hash": "84052979dbf6098b3b76a51f410e00f4",
     "semantic_hash": ""
   },
   "docs/content/first-steps/index.md": {
@@ -35030,8 +34995,8 @@
     "semantic_hash": ""
   },
   "docs/content/first-steps/manage-bookings-and-customers.md": {
-    "mtime": 1793809628.165365,
-    "ast_hash": "76f376f92f4b4500b3f584a0251ef001",
+    "mtime": 1796252544.445756,
+    "ast_hash": "4c3ec5fff9f3c5f3a57d5ace77b7c0d2",
     "semantic_hash": ""
   },
   "docs/content/first-steps/publish-and-share.md": {
@@ -35075,8 +35040,8 @@
     "semantic_hash": ""
   },
   "docs/content/getting-started/workspace-install-wizard.md": {
-    "mtime": 1794953918.5915034,
-    "ast_hash": "ca745ec00765c5dd944fa188fdbb0a34",
+    "mtime": 1796314574.881116,
+    "ast_hash": "ec683c787f56419753d059b293a14f7f",
     "semantic_hash": ""
   },
   "docs/public/img/placeholders/README.md": {
@@ -35820,8 +35785,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/_meta.ts": {
-    "mtime": 1796238297.7405155,
-    "ast_hash": "ac0ee75af6769b7a8199b647b4dd3f63",
+    "mtime": 1796246341.8613563,
+    "ast_hash": "abda4c9967f01739923d9e879eb0a0d7",
     "semantic_hash": ""
   },
   ".cursor/skills/app-docs/SKILL.md": {
@@ -36185,8 +36150,8 @@
     "semantic_hash": ""
   },
   "docs/content/first-steps/dashboard.md": {
-    "mtime": 1794678095.5338805,
-    "ast_hash": "01c62ec1c23d440628202c3f143ab40e",
+    "mtime": 1796252557.8066504,
+    "ast_hash": "6347bb270a8038893075bdc2f0f73d9c",
     "semantic_hash": ""
   },
   "docs/public/img/catalog/addons/create-form.png": {
@@ -36515,8 +36480,8 @@
     "semantic_hash": ""
   },
   "docs/content/customers/creating-a-customer.md": {
-    "mtime": 1793490075.2967072,
-    "ast_hash": "401fa7ed6b4cb72e42ab2a8abf823bf3",
+    "mtime": 1796246354.8018136,
+    "ast_hash": "e6b838a2016704ada74a6c01f3113956",
     "semantic_hash": ""
   },
   "docs/content/customers/how-customers-are-created.md": {
@@ -36535,8 +36500,8 @@
     "semantic_hash": ""
   },
   "docs/content/customers/working-with-a-customer.md": {
-    "mtime": 1796228575.5133848,
-    "ast_hash": "533cf8d01c610b4740876b4983a7f52f",
+    "mtime": 1796252553.328877,
+    "ast_hash": "6f078c1f5585077a2e9d02880b183c75",
     "semantic_hash": ""
   },
   "docs/public/img/catalog/discounts/dates.png": {
@@ -36825,8 +36790,8 @@
     "semantic_hash": ""
   },
   "docs/content/communications/templates/creating-a-template.md": {
-    "mtime": 1795717784.46046,
-    "ast_hash": "3b3d2e1152ac4249a8404f3afe0fc916",
+    "mtime": 1796311547.7736123,
+    "ast_hash": "7811f30603a0dde26359cccefe36ca6c",
     "semantic_hash": ""
   },
   "docs/content/communications/templates/index.md": {
@@ -36855,33 +36820,33 @@
     "semantic_hash": ""
   },
   "docs/content/settings/appointments.md": {
-    "mtime": 1793931089.1544263,
-    "ast_hash": "2cf19557955ac589a909f86ea32f7ef1",
+    "mtime": 1796254571.3537455,
+    "ast_hash": "648a95580249e2334469029fb01aeb78",
     "semantic_hash": ""
   },
   "docs/content/settings/brand.md": {
-    "mtime": 1793931089.0522738,
-    "ast_hash": "26d69d2cd67904d46e4a3cef024f9991",
+    "mtime": 1796246354.1745553,
+    "ast_hash": "beb98c1bbffa99e753304f17b4933229",
     "semantic_hash": ""
   },
   "docs/content/settings/customer-access.md": {
-    "mtime": 1793931089.0195687,
-    "ast_hash": "7ab7cf0f5cb3734f2cd21602b995e979",
+    "mtime": 1796314576.2735665,
+    "ast_hash": "6b290cbce1ce40945aca8eaa694d17c7",
     "semantic_hash": ""
   },
   "docs/content/settings/index.md": {
-    "mtime": 1793931089.0365999,
-    "ast_hash": "5a120d75985877fa529d082ae776a110",
+    "mtime": 1796254760.3711412,
+    "ast_hash": "f7d45d7cfc01a61732d319b0f19468c4",
     "semantic_hash": ""
   },
   "docs/content/settings/schedule.md": {
-    "mtime": 1794953918.5924838,
-    "ast_hash": "e185edb34eb07b2bb39ad44fbc7f8e8f",
+    "mtime": 1796254573.4171624,
+    "ast_hash": "f33c46e7d150722e6077b86cb003e382",
     "semantic_hash": ""
   },
   "docs/content/settings/team.mdx": {
-    "mtime": 1793931089.018054,
-    "ast_hash": "b47909c49011f1daf2a62cdf3d727e7b",
+    "mtime": 1796254577.0228274,
+    "ast_hash": "33ee937a04768e6809130299ff48ba03",
     "semantic_hash": ""
   },
   "docs/content/settings/text-messaging.md": {
@@ -37755,8 +37720,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/text-message-forwarding.md": {
-    "mtime": 1793927372.5344594,
-    "ast_hash": "a5d6271b4e5e2688f6da84308ae4d3bc",
+    "mtime": 1796273912.4614632,
+    "ast_hash": "32a8b51ea9bf84cd28f9871f79fd22e3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/translations/en/admin.yaml": {
@@ -37825,13 +37790,13 @@
     "semantic_hash": ""
   },
   "docs/content/apps/customer-appointment-updates.md": {
-    "mtime": 1795717805.115653,
-    "ast_hash": "1dfc5771fcb068dbbeb9b7368c177b8f",
+    "mtime": 1796311525.769705,
+    "ast_hash": "7f6086249e1360214c8eb421a8eaa6b4",
     "semantic_hash": ""
   },
   "docs/content/apps/my-appointment-notifications.md": {
-    "mtime": 1793981187.1423461,
-    "ast_hash": "811437f1525324e754a1063bcfb91666",
+    "mtime": 1796260361.709957,
+    "ast_hash": "2856690c4a918cb0a128a59777da7ddf",
     "semantic_hash": ""
   },
   "migrations/20261106090200-rename_appointment_notifications_to_appointment_reminders.js": {
@@ -37840,13 +37805,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/actions.ts": {
-    "mtime": 1793981175.390653,
-    "ast_hash": "c767df9efe42224205023093c1cf2b39",
+    "mtime": 1796322038.4179404,
+    "ast_hash": "c3ca5f9d8fcff89e17ab601e9eb5b93e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/app.tsx": {
-    "mtime": 1795726595.6462097,
-    "ast_hash": "7f9deb20b28ce40a74fe959d35cae844",
+    "mtime": 1796319179.3387349,
+    "ast_hash": "60a0c09a0cf29ad272370b3c13f15db3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/const.ts": {
@@ -37860,8 +37825,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/form.tsx": {
-    "mtime": 1795720320.239879,
-    "ast_hash": "9012705d6d5ec6aadc4e28dac0698e13",
+    "mtime": 1796319269.2413838,
+    "ast_hash": "2d026a4744d47def6ad1f4308d58b164",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/job-processor.ts": {
@@ -37900,8 +37865,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/models.ts": {
-    "mtime": 1795716860.0232835,
-    "ast_hash": "83f38eefb1938321e9bfbfbf8d8b362c",
+    "mtime": 1796319312.301719,
+    "ast_hash": "b84b6483602cb007496663cfc73f6c6d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/new-page.tsx": {
@@ -37920,8 +37885,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/service.ts": {
-    "mtime": 1795769692.5031967,
-    "ast_hash": "e3e38d5aa9f4796bf6c2670fa8d7ed28",
+    "mtime": 1796319312.9201756,
+    "ast_hash": "810c6c505257e4266843e74c91b64726",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/table/cell-action.tsx": {
@@ -38015,33 +37980,33 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/utils.ts": {
-    "mtime": 1794702491.0973778,
-    "ast_hash": "1597cc0adf2cbf575d3c021763204179",
+    "mtime": 1796259845.0582697,
+    "ast_hash": "e654b9d4784f60115b1f2226ffcef74e",
     "semantic_hash": ""
   },
   "docs/content/apps/appointment-reminders.md": {
-    "mtime": 1795717808.00504,
-    "ast_hash": "6da8a24b6d803dca9cc3902d9e930757",
+    "mtime": 1796319243.9097848,
+    "ast_hash": "41c9df01271cd90e7c5b60b89a805c67",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/translations/en/admin.yaml": {
-    "mtime": 1796151371.98385,
-    "ast_hash": "bb8000999a835d8ddfbfbbfd494ca918",
+    "mtime": 1796319238.5163908,
+    "ast_hash": "0b165c58d349028eb54e3b3bb4e942ed",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/translations/es/admin.yaml": {
-    "mtime": 1796151374.5429716,
-    "ast_hash": "0e4dc98759eaa6526a63721c56a7e047",
+    "mtime": 1796319239.845537,
+    "ast_hash": "a8788c14ca6ff4eff175e9c3042a8360",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/translations/fr/admin.yaml": {
-    "mtime": 1796151375.0125082,
-    "ast_hash": "1229d8a19860c322bf89fd24e864f777",
+    "mtime": 1796319241.3295653,
+    "ast_hash": "be4fe6b43a017d983b23d864206e70da",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/translations/uk/admin.yaml": {
-    "mtime": 1796151412.1934762,
-    "ast_hash": "82c56d306b869c45e7d4e50017d6453c",
+    "mtime": 1796319242.8316665,
+    "ast_hash": "8f4efc3f5247af5bffa88b8496a2fb70",
     "semantic_hash": ""
   },
   "packages/services/src/events/handlers/push-notification-handler.ts": {
@@ -38615,8 +38580,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/__tests__/hydrate-defaults.test.ts": {
-    "mtime": 1795814727.936434,
-    "ast_hash": "fce0d33aba844372904cbd08fc5603e7",
+    "mtime": 1796323625.2500377,
+    "ast_hash": "4791b18673e8885a5bf08c4e0447cc65",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/__tests__/merge-catalog.test.ts": {
@@ -38675,8 +38640,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/adapters/registry-adapter.ts": {
-    "mtime": 1796182776.9885948,
-    "ast_hash": "9264f662291939aa6673b9d3a7b4225a",
+    "mtime": 1796323611.0439572,
+    "ast_hash": "3c6348bb230e540b4dec84c837484fce",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/adapters/types.ts": {
@@ -38700,8 +38665,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/context/args-summary.ts": {
-    "mtime": 1795804574.6865737,
-    "ast_hash": "31f6be9ba024c3ad442656ca91358064",
+    "mtime": 1796325345.3087687,
+    "ast_hash": "f4482f3ff1bc5c725440209545e78de0",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/context/assembler.ts": {
@@ -38755,8 +38720,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/operations/hydrate-defaults.ts": {
-    "mtime": 1795812959.9941378,
-    "ast_hash": "9487f4e8239ff235393c8bf124d0c98a",
+    "mtime": 1796323606.9017015,
+    "ast_hash": "6f534b7d32b5718dbb53cb1687b091cf",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/operations/index.ts": {
@@ -38780,8 +38745,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/operations/validate.ts": {
-    "mtime": 1796182776.9895945,
-    "ast_hash": "fb5fdd1ba75b98db5f882614825e9bb9",
+    "mtime": 1796323614.532336,
+    "ast_hash": "97c16652566e6db65c2fc7c4125f2cd6",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/orchestration/catalog-context.ts": {
@@ -38795,8 +38760,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/orchestration/orchestrator.ts": {
-    "mtime": 1796182776.9905937,
-    "ast_hash": "2b5b7131b90baff66764c0b8010efa10",
+    "mtime": 1796323614.709907,
+    "ast_hash": "957f50acea6d07c6005c1bcdfbadcf9b",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/orchestration/prompts.ts": {
@@ -38815,8 +38780,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/definitions.ts": {
-    "mtime": 1795977872.379473,
-    "ast_hash": "e32719be50a13b606af9b8d5124e1cde",
+    "mtime": 1796325347.5267787,
+    "ast_hash": "15fff713a70db66c8d76b5c8702fc8cc",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/executor.ts": {
@@ -38870,8 +38835,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-email/src/prompts.ts": {
-    "mtime": 1795804565.7755387,
-    "ast_hash": "062fed3a6cc9a01c698c7f0fcacb1714",
+    "mtime": 1796325348.8934102,
+    "ast_hash": "22a0d216522ea9d043f8a2555225db8a",
     "semantic_hash": ""
   },
   "packages/ai-builder-email/tsconfig.json": {
@@ -38920,8 +38885,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-page/src/prompts.ts": {
-    "mtime": 1795977882.5626948,
-    "ast_hash": "e678f7354ef11c6b81bc27f1fda39c86",
+    "mtime": 1796322782.2265487,
+    "ast_hash": "1e43cde4c98c3a4a71f2a369fbaae33b",
     "semantic_hash": ""
   },
   "packages/ai-builder-page/src/style-catalog.ts": {
@@ -39245,13 +39210,13 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/src/__tests__/ask-user.test.ts": {
-    "mtime": 1796077179.0984569,
-    "ast_hash": "a98c086d83353da67bec2fed42fea59e",
+    "mtime": 1796329497.717028,
+    "ast_hash": "942a96347fd281aefb7cafc24570b78d",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/ask-user.ts": {
-    "mtime": 1796077175.9402852,
-    "ast_hash": "2e76fd24c12a0011338228bef289eaac",
+    "mtime": 1796329489.2914507,
+    "ast_hash": "9d628017c30fc0aca3c4e3df76be8320",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/index.ts": {
@@ -39260,13 +39225,13 @@
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/definitions.ts": {
-    "mtime": 1796163722.906586,
-    "ast_hash": "d95c7a76e0e6077137bdda2aab8dc4e1",
+    "mtime": 1796329490.8476791,
+    "ast_hash": "e61e1c7203b307d8ea09a8c479c2e067",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/platform/execute.ts": {
-    "mtime": 1796164486.8231492,
-    "ast_hash": "3fa3547ed31be17511da2a03b7ebff22",
+    "mtime": 1796322812.541008,
+    "ast_hash": "6906269babc0fdfe8649fd0ee134b940",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/session.ts": {
@@ -39305,8 +39270,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/chrome.tsx": {
-    "mtime": 1795770812.271601,
-    "ast_hash": "56f300a6ecd74bea2c581efe98e785a2",
+    "mtime": 1796322019.6075165,
+    "ast_hash": "5cf9f5640874665e6bea7a0040ac63cb",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/corpus.ts": {
@@ -39325,8 +39290,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/run.ts": {
-    "mtime": 1795040687.1656973,
-    "ast_hash": "cc032f789b968a72f176195d320d01f8",
+    "mtime": 1796326051.2432919,
+    "ast_hash": "aeebc44710294f8ac25b90b0edd126a4",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/schema.ts": {
@@ -39335,8 +39300,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/tools.ts": {
-    "mtime": 1795919499.412544,
-    "ast_hash": "d33c47787149749ee908c8dd3c2ae21d",
+    "mtime": 1796322056.3915634,
+    "ast_hash": "b5b1adf55df670aafd25864cfacd5d02",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/ai-catalog-meta.ts": {
@@ -39375,8 +39340,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/ai/ask-user.ts": {
-    "mtime": 1796077175.4914193,
-    "ast_hash": "4361a86cf95be6b85faf6e6376d5f99c",
+    "mtime": 1796329489.0530274,
+    "ast_hash": "abfbe41ba50bec53c240a74a813553fc",
     "semantic_hash": ""
   },
   "packages/types/src/ai/index.ts": {
@@ -39415,8 +39380,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/ai/ask-user-card.tsx": {
-    "mtime": 1796223529.087034,
-    "ast_hash": "b340e03d4a7a474b5800861b4dbe123a",
+    "mtime": 1796329496.412997,
+    "ast_hash": "1112a602c7925c32db1d02b74d8fcea4",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/ai/chat-shell.tsx": {
@@ -39440,8 +39405,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/ai/message-bubble.tsx": {
-    "mtime": 1795769656.6352127,
-    "ast_hash": "540e707dc6803e5893d2284f914cc598",
+    "mtime": 1796323082.7801588,
+    "ast_hash": "e6cc4085a4e91f483d4e2755139627fd",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/ai/thinking-steps.tsx": {
@@ -39505,8 +39470,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/panel.tsx": {
-    "mtime": 1795769692.5041957,
-    "ast_hash": "1c7a4114be2531d16c9cc3c0f1e0f194",
+    "mtime": 1796322126.1102257,
+    "ast_hash": "2e16aa31f22a2f370b8c6dbd49c385cf",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/prompts.ts": {
@@ -39515,8 +39480,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/run.ts": {
-    "mtime": 1795040461.314088,
-    "ast_hash": "c6475a0782df0cd6d63a8290848422cd",
+    "mtime": 1796326055.29133,
+    "ast_hash": "5efe17575903cb03f25e2b557c552d52",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/schema.ts": {
@@ -39875,13 +39840,13 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/src/index.ts": {
-    "mtime": 1796075828.7517705,
-    "ast_hash": "9bcc143cbd8f30892e0489bedaf7daf4",
+    "mtime": 1796325987.9295032,
+    "ast_hash": "788728beb92e0c3caac6b9555b4218e6",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/job-tools.ts": {
-    "mtime": 1796182776.9865928,
-    "ast_hash": "22f7937193b72dbec0b9a01b6412c09e",
+    "mtime": 1796328303.2371418,
+    "ast_hash": "a7ed7883a3cb3f8fc4323ddb9a4b81c0",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/orchestrator.ts": {
@@ -39890,8 +39855,8 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/src/prompts.ts": {
-    "mtime": 1796163694.0409007,
-    "ast_hash": "b83168df2daa186b1a3855457d3c9c0b",
+    "mtime": 1796329141.9544573,
+    "ast_hash": "3fcdb8a0a724f7dd96d9e5123f30ec6b",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/proposals.ts": {
@@ -39915,8 +39880,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/avo/apply/route.ts": {
-    "mtime": 1795809361.2264683,
-    "ast_hash": "a4dfebc4ea0caa6732c4bd6b17c36a15",
+    "mtime": 1796322009.07619,
+    "ast_hash": "0c21841d6d79c34dd92b3951d4112e8d",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/avo/chat/route.ts": {
@@ -39930,8 +39895,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/context.tsx": {
-    "mtime": 1795769731.4330602,
-    "ast_hash": "0a41aaacf0dd68f60d71bd976b6e3f9f",
+    "mtime": 1796327815.3648028,
+    "ast_hash": "1c3021b5fce56384f4632ef76889fe3d",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/header-button.tsx": {
@@ -39955,8 +39920,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/sidebar.tsx": {
-    "mtime": 1796224594.387876,
-    "ast_hash": "bad82b026ee79c6109f555c2b1748a53",
+    "mtime": 1796322005.9903226,
+    "ast_hash": "19d17e3449a7d0fe151000c03537df44",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/store.ts": {
@@ -39965,8 +39930,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/types.ts": {
-    "mtime": 1795809367.9267004,
-    "ast_hash": "f6a9f4ab7e8bbe58ac0bbb67bc254d4e",
+    "mtime": 1796322003.8854063,
+    "ast_hash": "2fb5ffc4e73a79c34fe660bd9321ba76",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/use-avo-chat.ts": {
@@ -39995,8 +39960,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/ai-ask-user-fields.tsx": {
-    "mtime": 1796077230.118123,
-    "ast_hash": "8c75d083b2b5afedcc2ac12f803529bb",
+    "mtime": 1796329493.926615,
+    "ast_hash": "09ad956c40657bfb0e4ce47470fe2d16",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/open-avo.ts": {
@@ -40020,13 +39985,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/avo-launcher.tsx": {
-    "mtime": 1795770812.271601,
-    "ast_hash": "5c74b625ea281032fde229fda8d2465c",
+    "mtime": 1796322025.7032073,
+    "ast_hash": "7d3c98b7f863b3ff23a630c330b4c64d",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/ai/avo-bridge.ts": {
-    "mtime": 1795769656.6352127,
-    "ast_hash": "197236fa34350a21a23761ade32acc8b",
+    "mtime": 1796322002.6977513,
+    "ast_hash": "faeef81f81d31850189c61fb75d1d2ae",
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/apply-proposal.ts": {
@@ -40035,13 +40000,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/ai/tools.ts": {
-    "mtime": 1795919499.412544,
-    "ast_hash": "6f45d30b5328677a30a60f6c80550001",
+    "mtime": 1796329155.237434,
+    "ast_hash": "65386b28d3203e7c6ea20e52a51aa201",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/tools.ts": {
-    "mtime": 1795919499.412544,
-    "ast_hash": "0e24c33365423c8935e38be41bc71cdb",
+    "mtime": 1796322057.385592,
+    "ast_hash": "bc0c198916dc5962a7cbfe84fc72ddc9",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/ai/tools.ts": {
@@ -40050,8 +40015,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/ai/tools.ts": {
-    "mtime": 1795769692.5031967,
-    "ast_hash": "7d9df07e9705d117536c9326e1bd29cf",
+    "mtime": 1796325355.340488,
+    "ast_hash": "87b1781d0ac997b93ed0be265a9115a4",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/busy-events/ai/tools.ts": {
@@ -40125,8 +40090,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/specialist-agents.ts": {
-    "mtime": 1796182776.9855926,
-    "ast_hash": "a57d5e031226d9c9d66dee8d9985d29f",
+    "mtime": 1796326003.0229573,
+    "ast_hash": "ff24fc26512a85dac67d9947b92e41d0",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/agents.ts": {
@@ -40590,8 +40555,8 @@
     "semantic_hash": ""
   },
   "docs/content/avo/index.md": {
-    "mtime": 1796229366.1668682,
-    "ast_hash": "e8546cb53e08559bfb14e5101999a2c6",
+    "mtime": 1796319244.617383,
+    "ast_hash": "07e9cb98ad064e7e9737bdd2fba6a8bc",
     "semantic_hash": ""
   },
   "docs/content/avo/reviewing-changes.md": {
@@ -40710,8 +40675,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/image.md": {
-    "mtime": 1796237163.2964995,
-    "ast_hash": "d051aa4712eff64c158961dd3e6d4e4a",
+    "mtime": 1796246353.482335,
+    "ast_hash": "61597e52ce12f7bd0d6ea1db64cea6dd",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/index.md": {
@@ -40810,8 +40775,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/video.md": {
-    "mtime": 1796237163.2970426,
-    "ast_hash": "03cddfeb0bfbc2b826a9c01b9faa0c2c",
+    "mtime": 1796246352.7700448,
+    "ast_hash": "c5c4c1876d3dfab2a2bd093fb7fdd98c",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/working-with-blocks.md": {
@@ -40870,13 +40835,13 @@
     "semantic_hash": ""
   },
   "docs/content/website/headers/style.md": {
-    "mtime": 1796238250.5408516,
-    "ast_hash": "045c6477d49abb25f50f6ba590d2d437",
+    "mtime": 1796246352.289117,
+    "ast_hash": "ff6c3f43453cea917ad91d0bf42a53bd",
     "semantic_hash": ""
   },
   "docs/content/website/index.md": {
-    "mtime": 1796238303.2268364,
-    "ast_hash": "3843279117ec9cb88ae33dcfe42d85ab",
+    "mtime": 1796246346.831721,
+    "ast_hash": "dbd29836ec05f332884048cdb2a66486",
     "semantic_hash": ""
   },
   "docs/content/website/pages/basic-properties.md": {
@@ -40905,8 +40870,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/placeholders.md": {
-    "mtime": 1796237635.6845005,
-    "ast_hash": "a629a1c4f5211c1ca09e93975c1c0a80",
+    "mtime": 1796315772.7149007,
+    "ast_hash": "2b57fed414495c182a44fcbd9bc606c4",
     "semantic_hash": ""
   },
   "docs/content/website/styles/align-content.md": {
@@ -41657,6 +41622,1296 @@
   "docs/public/img/website/unsaved-bar.png": {
     "mtime": 1796232901.8928647,
     "ast_hash": "536dfdd15367c83d6518291f66881ae7",
+    "semantic_hash": ""
+  },
+  "docs/content/activity/_meta.ts": {
+    "mtime": 1796254672.15421,
+    "ast_hash": "ef4bafa4d700be09f54c2502b84b72c2",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/_meta.ts": {
+    "mtime": 1796252519.2340941,
+    "ast_hash": "d6867cfc68d4b8339061077f70aab919",
+    "semantic_hash": ""
+  },
+  "docs/content/profile/_meta.ts": {
+    "mtime": 1796254759.7319896,
+    "ast_hash": "8383c19dbca06464720400e39696207c",
+    "semantic_hash": ""
+  },
+  "docs/content/website/assets/_meta.ts": {
+    "mtime": 1796246341.238971,
+    "ast_hash": "6f03cd729a6d1fd5c7158470ee53abcd",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/actions.ts": {
+    "mtime": 1796318188.7588184,
+    "ast_hash": "4a57d9610c4acda9b22368570f212347",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/apply-form-proposal.ts": {
+    "mtime": 1796329144.6580467,
+    "ast_hash": "a3450daaf518b7c759c9d146bafccce8",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/chrome.tsx": {
+    "mtime": 1796322014.241214,
+    "ast_hash": "e515e0776538ea6c823c99eb04a6350f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/events.ts": {
+    "mtime": 1796318184.9766831,
+    "ast_hash": "21fe81757dacdb79be811f24b8af64b1",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/prompts.ts": {
+    "mtime": 1796329143.1483247,
+    "ast_hash": "8dc9d783ef866905a31725f452ec4d1f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/run.ts": {
+    "mtime": 1796326047.391373,
+    "ast_hash": "1e1cc790d0a12e91f2ac973fa75a3b34",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/schema.test.ts": {
+    "mtime": 1796318461.1109502,
+    "ast_hash": "949c2462c63d3a1ef370e6965127e8bc",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/forms/ai/schema.ts": {
+    "mtime": 1796321922.611318,
+    "ast_hash": "69d6e2a9bf6c73962bf615f8d052e2fa",
+    "semantic_hash": ""
+  },
+  "packages/app-store/tmp-dump.ts": {
+    "mtime": 1796316082.400563,
+    "ast_hash": "e7034291ada7b60333eb3d3771c940b5",
+    "semantic_hash": ""
+  },
+  "docs/content/activity/index.md": {
+    "mtime": 1796254650.9016657,
+    "ast_hash": "843400b2c8e5044001c463290ec968d3",
+    "semantic_hash": ""
+  },
+  "docs/content/activity/listing-activity.md": {
+    "mtime": 1796254670.2032204,
+    "ast_hash": "8173495ac055967ac594abe6136c1335",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/confirming-declining-and-canceling.md": {
+    "mtime": 1796252442.4224353,
+    "ast_hash": "34fb8a0b1af610ce61c52fd96ede24d8",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/editing-an-appointment.md": {
+    "mtime": 1796252489.627249,
+    "ast_hash": "54821fbde798547b0dbba85759bade1c",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/index.md": {
+    "mtime": 1796252262.9623892,
+    "ast_hash": "77b64ad924ba1544ee13c3472290d2fa",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/listing-appointments.md": {
+    "mtime": 1796252290.9547007,
+    "ast_hash": "d77d2a0382af6827bd0ffa83107e6ee3",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/rescheduling-an-appointment.md": {
+    "mtime": 1796252465.4891949,
+    "ast_hash": "3bfc554945c554671851fe411f222a6e",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/scheduling-an-appointment.md": {
+    "mtime": 1796252350.0236893,
+    "ast_hash": "0d3d49f1d8004cc32127ad4127e164e4",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/statuses-and-notifications.md": {
+    "mtime": 1796252514.499177,
+    "ast_hash": "b4ca8119f96a82bd5b3b711a62352e43",
+    "semantic_hash": ""
+  },
+  "docs/content/appointments/working-with-an-appointment.md": {
+    "mtime": 1796252400.7919576,
+    "ast_hash": "095809ec98666d520cda0daa48a38390",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/blog.mdx": {
+    "mtime": 1796315761.2859695,
+    "ast_hash": "dc96f34136c7f2a3611414015ff04eb2",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/customer-package-email-notification.mdx": {
+    "mtime": 1796311933.4886081,
+    "ast_hash": "a2bc1ee8ec01215aa924ab87cb27f12f",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/customer-waitlist-notifications.mdx": {
+    "mtime": 1796311589.4778512,
+    "ast_hash": "047964f4b1ae8d75289c1ae17439a475",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/my-cabinet.mdx": {
+    "mtime": 1796314574.311858,
+    "ast_hash": "80cc8623924e383b589a9fa7d7856118",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/plans-and-permissions.md": {
+    "mtime": 1796255927.9497445,
+    "ast_hash": "4c7e8ddd24fd8ace281b812d4f3fc214",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/scopes-and-events.md": {
+    "mtime": 1796255877.1724145,
+    "ast_hash": "5eefe93ceea982c2fbc5ffb1d707731f",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/url-busy-events.mdx": {
+    "mtime": 1796256775.1115954,
+    "ast_hash": "4ecb3a46b1ef8e9631631e701cff5061",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/url-schedule-provider.mdx": {
+    "mtime": 1796256808.062749,
+    "ast_hash": "e076e478291cb74c0f4d7e4299db4673",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/waitlist.mdx": {
+    "mtime": 1796311534.294524,
+    "ast_hash": "fbaf3ccade2375403cf776af3715df0e",
+    "semantic_hash": ""
+  },
+  "docs/content/profile/editing-your-profile.md": {
+    "mtime": 1796254739.9147627,
+    "ast_hash": "efa0e2305d9e9f5999c11cdb97d5e1ad",
+    "semantic_hash": ""
+  },
+  "docs/content/profile/index.md": {
+    "mtime": 1796254721.6914413,
+    "ast_hash": "be40b33e0b2bce3c2f32686c475c6daf",
+    "semantic_hash": ""
+  },
+  "docs/content/profile/security-and-sign-in.md": {
+    "mtime": 1796254755.139224,
+    "ast_hash": "3f2136d4e0c56f7da9899d4bde64412d",
+    "semantic_hash": ""
+  },
+  "docs/content/website/assets/index.md": {
+    "mtime": 1796246307.814051,
+    "ast_hash": "92df37b6119171aa2163ebe426010167",
+    "semantic_hash": ""
+  },
+  "docs/content/website/assets/picker.md": {
+    "mtime": 1796246340.5570512,
+    "ast_hash": "fe8d31397716730ab03d6047fb082a90",
+    "semantic_hash": ""
+  },
+  "docs/content/website/assets/uploading.md": {
+    "mtime": 1796246327.2913067,
+    "ast_hash": "9c9844233f20527fe2021d8a5ffed2d4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/activity-mobile.png": {
+    "mtime": 1796254290.7449265,
+    "ast_hash": "e32bffef1e0bd0eb4ffaa298906179e8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/activity-table-desktop.png": {
+    "mtime": 1796254245.366322,
+    "ast_hash": "9eddfc0ab3a5198c902c7be9d1b38e80",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/filter-date-range.png": {
+    "mtime": 1796254220.0298827,
+    "ast_hash": "c12e624d4436028278d9c650a8872235",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/filter-event-type.png": {
+    "mtime": 1796254210.5825143,
+    "ast_hash": "86cc1fcd9e14b84ebec48e2f60040d40",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/filter-severity.png": {
+    "mtime": 1796254199.6618748,
+    "ast_hash": "097e6e2a454d786292a5a36ec0c8b7da",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/filters-drawer-mobile.png": {
+    "mtime": 1796254301.5735116,
+    "ast_hash": "710f6ea51ce178d42ba7db047d4f4ea9",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/header-feed.png": {
+    "mtime": 1796254236.9754686,
+    "ast_hash": "21726217ad1957f6a13a4dc41ebdf0d6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/activity/search-event-type.png": {
+    "mtime": 1796254268.7680123,
+    "ast_hash": "f69ecb1114ba12e0f1dbcd35a6bd06cb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/appointment-detail-mobile.png": {
+    "mtime": 1796251999.0818977,
+    "ast_hash": "6f64bfaa85b138461394ea93a6120756",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/appointments-list-desktop.png": {
+    "mtime": 1796252120.913203,
+    "ast_hash": "b637f11902b5c1cef9f231cfa938023d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/appointments-list-empty.png": {
+    "mtime": 1796252133.9759526,
+    "ast_hash": "c4e4bd225edfd786194cbb8fbc570b1d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/appointments-list-mobile.png": {
+    "mtime": 1796251959.249697,
+    "ast_hash": "920cc20158c19c27698053242b832a7a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/calendar-canceled-event.png": {
+    "mtime": 1796251802.5015001,
+    "ast_hash": "ff10b3bdb5c2f10af4552bfb0a60a5bd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/cancel-dialog.png": {
+    "mtime": 1796251770.1914408,
+    "ast_hash": "51dac374030c701555db18c7ca9a23a7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/decline-dialog.png": {
+    "mtime": 1796251757.2286105,
+    "ast_hash": "97b7dd6172b483a74f0b477253302d22",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-actions-menu-mobile.png": {
+    "mtime": 1796252008.9564562,
+    "ast_hash": "f9d91db6559084ef52a35cce5279c9a0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-actions-menu-pending.png": {
+    "mtime": 1796251913.2181542,
+    "ast_hash": "d334cfec8c3142531924218f205c3b2a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-actions-menu.png": {
+    "mtime": 1796251394.936411,
+    "ast_hash": "866dde96dda0541b43ee8a4a6c4737b5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-calendar.png": {
+    "mtime": 1796252215.3702626,
+    "ast_hash": "b0a89f8b0ae38c4d9b99619823193161",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-details-tab.png": {
+    "mtime": 1796252214.9620302,
+    "ast_hash": "b712920b69056b8e0d246e1d36acb23e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-header-canceled.png": {
+    "mtime": 1796251802.3119426,
+    "ast_hash": "cf486e76c317860bdb1829b23ca97877",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-header-pending.png": {
+    "mtime": 1796251900.2906086,
+    "ast_hash": "3aa9f3d4a24e011f957239c7d4a5a385",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-header.png": {
+    "mtime": 1796252215.165145,
+    "ast_hash": "8843027ad7472b2ba665dd5b2d8f829a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/detail-note-and-actions.png": {
+    "mtime": 1796252224.4830298,
+    "ast_hash": "81f7c2aaf41d9c56270eb782eb81394e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/edit-appointment.png": {
+    "mtime": 1796251704.5957334,
+    "ast_hash": "bf38cda1e5758e8c9d192366ef041c09",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/edit-notify-switch.png": {
+    "mtime": 1796251726.9044585,
+    "ast_hash": "1988d0f66b19c80fc3a223a8bafdf646",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/files-tab.png": {
+    "mtime": 1796251497.4783354,
+    "ast_hash": "5584ba293cb7cd58ea00e6bc205da057",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/filter-date-range.png": {
+    "mtime": 1796251144.7440872,
+    "ast_hash": "539c404fa27da33b35a9d5d3ad983c09",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/filter-service.png": {
+    "mtime": 1796251124.2702353,
+    "ast_hash": "65a6d89a2be6164c54d1bed70ad9fade",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/filter-status.png": {
+    "mtime": 1796251137.1033309,
+    "ast_hash": "6b7d5397f7a265dd18e8ceb184d9a8bd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/filters-drawer-mobile.png": {
+    "mtime": 1796251973.483845,
+    "ast_hash": "75efa80e0ba0d2a990661446ad2af7c8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/form-confirm-switches.png": {
+    "mtime": 1796251867.2594461,
+    "ast_hash": "cb33c6a6f3d31eb0c14e558e0446c8e3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/form-date-picker.png": {
+    "mtime": 1796251204.632506,
+    "ast_hash": "eac0b9f7eb421d46266994980cb8f2b3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/form-service-menu.png": {
+    "mtime": 1796251189.9016466,
+    "ast_hash": "f0e8ed15b733732ce62521f6f78789d2",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/form-time-list.png": {
+    "mtime": 1796251215.2723637,
+    "ast_hash": "24ea8b160a88b8546df31bc92be1634d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/history-tab.png": {
+    "mtime": 1796251684.776679,
+    "ast_hash": "8a4250352b21b15cc97717af83777a92",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/new-appointment-form-desktop.png": {
+    "mtime": 1796252055.6692088,
+    "ast_hash": "3c1c7b071aafda8da186a9ebee7ef245",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/new-appointment-form-mobile.png": {
+    "mtime": 1796252037.6769,
+    "ast_hash": "24ce47d4d6582f4ba5eacd885897d4a0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/no-show-dialog.png": {
+    "mtime": 1796251781.7469506,
+    "ast_hash": "f0364f28e55e54cdfa692ae506f3035f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payment-summary-canceled.png": {
+    "mtime": 1796251802.6840477,
+    "ast_hash": "11f736a98437b2b5b590a64011ab3d11",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payments-add-dialog.png": {
+    "mtime": 1796251466.1770928,
+    "ast_hash": "b4b889d2a651d8e30b8c8d00a848e53a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payments-row-menu.png": {
+    "mtime": 1796251489.7422924,
+    "ast_hash": "3168edde2833fecf752e7605d23f0ef5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payments-tab-empty.png": {
+    "mtime": 1796251425.4779286,
+    "ast_hash": "8026ce90c347f4af7d940d6e0f80d6dd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payments-tab-with-payment.png": {
+    "mtime": 1796251482.825003,
+    "ast_hash": "8821e567d2b6ec7577df864e81b47ffa",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/payments-type-menu.png": {
+    "mtime": 1796251455.0895865,
+    "ast_hash": "36301812cbc1d0dc98de121601847d08",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/reschedule-confirm.png": {
+    "mtime": 1796251616.9881346,
+    "ast_hash": "4385e7a8dc72f8b3075125ea0dbb3c0e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/reschedule-dialog.png": {
+    "mtime": 1796251586.3854764,
+    "ast_hash": "b7d9f57acc3bd30e8257d60a8260daa1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/schedule-again-form.png": {
+    "mtime": 1796251842.5963538,
+    "ast_hash": "bef52f63b52ff423405aaf4c637db597",
+    "semantic_hash": ""
+  },
+  "docs/public/img/appointments/send-message-dialog.png": {
+    "mtime": 1796251519.062188,
+    "ast_hash": "8c40ac98159c8305bd1e9883a2aae2f8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/app-connection-failed-toast.png": {
+    "mtime": 1796256584.6128423,
+    "ast_hash": "7f547421f02c0c3d9e5c385c1187f2b5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-appointment-count.png": {
+    "mtime": 1796257654.5845363,
+    "ast_hash": "b6dc5e9b88fcd3b5fd38a3211566670b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-channel-required.png": {
+    "mtime": 1796257703.8951392,
+    "ast_hash": "d97ded7e1e3ea4fce60622b363e7b888",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-empty.png": {
+    "mtime": 1796257449.8976884,
+    "ast_hash": "4e2ade9899e0c44a47f70585e2b58fd3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-follow-up-form.png": {
+    "mtime": 1796257630.6551826,
+    "ast_hash": "ed60b7d6870a5dc99672bd4b2af25ced",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-how-to-send.png": {
+    "mtime": 1796257676.1728423,
+    "ast_hash": "9f20e69424ebe2c1d0057a663c4f43ef",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-list.png": {
+    "mtime": 1796257742.0729475,
+    "ast_hash": "6b5e000dce11403222ac8e8df1e3ca19",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-new-form.png": {
+    "mtime": 1796257469.8536289,
+    "ast_hash": "0ec47dbec0e62002c94774495d04da9a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-sidebar.png": {
+    "mtime": 1796257450.0743144,
+    "ast_hash": "6e4c8de7119af53a68d28696838d0423",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-store.png": {
+    "mtime": 1796257431.5249937,
+    "ast_hash": "06f6c33610c7884b8b1aceda9e82fb32",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/appointment-reminders-type-list.png": {
+    "mtime": 1796257565.4475455,
+    "ast_hash": "8a1d444a18389da57b3a6da3d7c2ef66",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/apps-sidebar.png": {
+    "mtime": 1796255685.7889273,
+    "ast_hash": "ee22e6e41f068423658390e8ab62cf04",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-comment-menu.png": {
+    "mtime": 1796315449.5098364,
+    "ast_hash": "c026beb208f4008652acbb45ec8088db",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-comments.png": {
+    "mtime": 1796315421.4536052,
+    "ast_hash": "40418ec599ce9c8919c47a872a6734cc",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-page-title.png": {
+    "mtime": 1796315539.0137217,
+    "ast_hash": "a21b4520fb98ef933715eb9cfcfa32fa",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-post-form.png": {
+    "mtime": 1796315236.5113657,
+    "ast_hash": "eb7e7b5121ec19b9a052e35546b989f0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-posts.png": {
+    "mtime": 1796315215.126274,
+    "ast_hash": "c2cd76ac893c82c4a1969fdd7cbb6a08",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-public-list.png": {
+    "mtime": 1796315274.2722166,
+    "ast_hash": "8ba01cd99ed151f5ab7648410bd1c1f6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-public-post.png": {
+    "mtime": 1796315672.8322895,
+    "ast_hash": "4f5f26999a41e0233c66eb0c0d95f552",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-settings.png": {
+    "mtime": 1796315690.5542033,
+    "ast_hash": "87abfab67b6d0490d9e7ee5a1e54ac4c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/blog-store.png": {
+    "mtime": 1796315037.2720702,
+    "ast_hash": "e34779fea1b65c0b8635e72924d62938",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-add-mobile.png": {
+    "mtime": 1796256448.909198,
+    "ast_hash": "b6c05b1440642107dd0389ebda364a05",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-calendar-source.png": {
+    "mtime": 1796256521.609794,
+    "ast_hash": "f0b401f1ba616896bfdbea1878bd4d83",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-day-mobile.png": {
+    "mtime": 1796256438.3916924,
+    "ast_hash": "e2ee695f8386a4d153a506fc601876be",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-desktop.png": {
+    "mtime": 1796256392.807956,
+    "ast_hash": "12deabf6637fdeae6a6ad0734a42fd63",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-install-targets.png": {
+    "mtime": 1796256288.1564085,
+    "ast_hash": "c431604c314d166fa5b19f13b9d14f2e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-installed-card.png": {
+    "mtime": 1796256472.0628915,
+    "ast_hash": "1b0d578afb57bd0c7c91c5e1fd8ee395",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-mobile.png": {
+    "mtime": 1796256420.911569,
+    "ast_hash": "bcbc810bdc25c1a0f74cb19a8807cceb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-sidebar.png": {
+    "mtime": 1796256387.848752,
+    "ast_hash": "3612b0e42bb8e5d2c31c5702afe44631",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/busy-events-store.png": {
+    "mtime": 1796256278.6356983,
+    "ast_hash": "81eaa1568c47a6f4304ac1b1a7cad521",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/communications-menu-apps.png": {
+    "mtime": 1796260310.356537,
+    "ast_hash": "65d50ee2970f10e0c837a20656f871cb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-channel-required.png": {
+    "mtime": 1796257109.9583342,
+    "ast_hash": "02f8cbf2577ffc7cff252530fb980b68",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-confirmed-card.png": {
+    "mtime": 1796257163.8240552,
+    "ast_hash": "629fede67d201f1b443acd91e6d19b24",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-email-preview.png": {
+    "mtime": 1796257176.680557,
+    "ast_hash": "51355b797c7cacaf5782185fbab4fc51",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-installed-card.png": {
+    "mtime": 1796257264.1873617,
+    "ast_hash": "81a50ec50e092a058f2ab6d5d384e2a2",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-package-and-calendar.png": {
+    "mtime": 1796257202.521951,
+    "ast_hash": "ff1fbc51df970a5c4096dd2402570d4e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-settings-empty.png": {
+    "mtime": 1796257089.0957606,
+    "ast_hash": "c11c1b4926588c717ccc3d49400c170f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-sidebar.png": {
+    "mtime": 1796257093.7843704,
+    "ast_hash": "68b4432fc22004d34e8c583d0dc6ba45",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-appointment-updates-store.png": {
+    "mtime": 1796257057.6512456,
+    "ast_hash": "7f96438776e1310723bc9084353b2661",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-package-email-notification-email.png": {
+    "mtime": 1796311797.7489755,
+    "ast_hash": "4e709e8605ff732f892ab00a02512144",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-package-email-notification-expiring.png": {
+    "mtime": 1796311822.6117444,
+    "ast_hash": "5e72e097bd858a93f56c2f61f42a8168",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-package-email-notification-settings.png": {
+    "mtime": 1796311758.6282165,
+    "ast_hash": "67985945ffada021b23e01f2f7b91474",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-package-email-notification-store.png": {
+    "mtime": 1796311731.6996765,
+    "ast_hash": "48886065bf7e902e165a19e26c090e40",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-package-email-notification-templates.png": {
+    "mtime": 1796311899.9642608,
+    "ast_hash": "95f8e0cc9ebf2ac2b4a43e60d466b777",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-email.png": {
+    "mtime": 1796310539.6504798,
+    "ast_hash": "48befadedb3675af0988951f14fec5fb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-settings.png": {
+    "mtime": 1796310507.684932,
+    "ast_hash": "54c5eda221ff1f5583ee3153e0b1ec6f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-sms-bubble.png": {
+    "mtime": 1796310624.5889232,
+    "ast_hash": "51c173a58aa3659326175769e25871c0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-sms.png": {
+    "mtime": 1796310586.0918882,
+    "ast_hash": "9bc7371e2597ab26f933209408651519",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-store.png": {
+    "mtime": 1796310467.8378987,
+    "ast_hash": "f7b867d5c21e11069c55c1c85f037f89",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/customer-waitlist-notifications-templates.png": {
+    "mtime": 1796310667.5068789,
+    "ast_hash": "39c3bf3907aebcc60bea7fc6ad1b6cc7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/default-apps-desktop.png": {
+    "mtime": 1796255747.062379,
+    "ast_hash": "228ab4d2278289a7afeecb8577e319b3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/default-apps-responder-options.png": {
+    "mtime": 1796260088.6805322,
+    "ast_hash": "643f08ef7ecd63833178b0d9eeece1d1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/default-apps-responder-set.png": {
+    "mtime": 1796260101.326317,
+    "ast_hash": "73df1b8135e2a38e5cb63aaf97265541",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/default-apps-save-bar.png": {
+    "mtime": 1796260101.34288,
+    "ast_hash": "6cc7785224500add4eda344ced210491",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/default-apps-text-messages.png": {
+    "mtime": 1796260080.5110774,
+    "ast_hash": "6b3f0399c84d12734835b6cad06c66ef",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/disconnect-app-dialog.png": {
+    "mtime": 1796255703.3035629,
+    "ast_hash": "455f2d99173c7d2d8ab7b9c56a93acd4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ics-feed-failed.png": {
+    "mtime": 1796256888.048921,
+    "ast_hash": "6f7229491bda7e55e7a34c50acd450e0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ics-feed-form.png": {
+    "mtime": 1796256859.2006917,
+    "ast_hash": "f0bec3cd4e0646dff8b89d6664d8ac98",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ics-feed-installed-card.png": {
+    "mtime": 1796256935.3823383,
+    "ast_hash": "118214ac7437d983d066fc88fb027ccb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ics-feed-link-invalid.png": {
+    "mtime": 1796256867.637843,
+    "ast_hash": "b7ff9f7a463d969c466720271b0ada07",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ics-feed-store.png": {
+    "mtime": 1796256847.9484372,
+    "ast_hash": "302797c910d5a2411e69a2026cae1b27",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/install-targets-dialog.png": {
+    "mtime": 1796255388.441759,
+    "ast_hash": "c1ce302e21dc30cf684f2d03420b272d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/installed-app-card.png": {
+    "mtime": 1796255685.6076784,
+    "ast_hash": "426558b6eb50194a8309cabd71ecd157",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/installed-apps-desktop.png": {
+    "mtime": 1796255685.4296799,
+    "ast_hash": "57a32246f6b1ebfb95748cc870b76ae4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-channel-required.png": {
+    "mtime": 1796260283.2678895,
+    "ast_hash": "9085ce67d33233e4472a1008f6452eec",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-channels.png": {
+    "mtime": 1796260276.042442,
+    "ast_hash": "ba5a1c15a728876607cbcc1787869a61",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-contacts.png": {
+    "mtime": 1796260262.6031775,
+    "ast_hash": "b6872714db5ec1df1e95d530610acd14",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-event-card.png": {
+    "mtime": 1796260269.6162114,
+    "ast_hash": "94cbd43494c8bd7c9c1a7fb7dc266175",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-installed-card.png": {
+    "mtime": 1796260296.8671403,
+    "ast_hash": "ef388cc24487555d40f17a6ab8a73d24",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-other-members.png": {
+    "mtime": 1796260262.6211493,
+    "ast_hash": "2da983662e4bb740a9e20022f75f726e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-appointment-notifications-store.png": {
+    "mtime": 1796260240.6091175,
+    "ast_hash": "8df3ca3da4238abc6d3ef14b2529b5f6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-cabinet-block.png": {
+    "mtime": 1796314373.3145804,
+    "ast_hash": "f709aaa32686e547ee62bbe709273958",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-cabinet-connect.png": {
+    "mtime": 1796314190.7452886,
+    "ast_hash": "4c945dfa2e64a084fc108498e8bd85ab",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-cabinet-settings.png": {
+    "mtime": 1796314524.1174324,
+    "ast_hash": "49346c1819a226c5b95dff6014e8f4f7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-cabinet-sign-in.png": {
+    "mtime": 1796314225.381756,
+    "ast_hash": "97b5d14ec697d2570ee31c06363d8102",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/my-cabinet-store.png": {
+    "mtime": 1796314178.6131823,
+    "ast_hash": "c39de2a824d4091356bab18b4a36ca62",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/schedule-providers-card.png": {
+    "mtime": 1796255973.48281,
+    "ast_hash": "c135a528cc3ba41599e13d8a446b9402",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-break-and-times.png": {
+    "mtime": 1796256160.5327988,
+    "ast_hash": "5c2624efd6047a3adea8f5ec38f4bd2e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-form-filled.png": {
+    "mtime": 1796256103.8863904,
+    "ast_hash": "1c804cbcfc9344abe2fa420cf4499ef4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-form.png": {
+    "mtime": 1796256080.6868,
+    "ast_hash": "c6138284cf7fcd9648699bd554c64ba4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-install-targets.png": {
+    "mtime": 1796256206.0729156,
+    "ast_hash": "0d5560f928d1c6b64d4e25c9f377a58f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-installed-card.png": {
+    "mtime": 1796256134.0848978,
+    "ast_hash": "6a5832183822fcdb03ee2fdbe4cc1113",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-providers.png": {
+    "mtime": 1796256160.3412957,
+    "ast_hash": "16f586dc7bcde50e5aeb0f87a64f0dcd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-service-required.png": {
+    "mtime": 1796256091.4200733,
+    "ast_hash": "556954420b5d28a3762474ae274a54f7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-store.png": {
+    "mtime": 1796256070.6032257,
+    "ast_hash": "59368f521b05208ee7a7174cc3641bd6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/smart-schedule-update-dialog.png": {
+    "mtime": 1796256145.5407114,
+    "ast_hash": "6246b41be190fe4de79b29253262b1f1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/store-app-details.png": {
+    "mtime": 1796255763.6288164,
+    "ast_hash": "27c354e77a8f16f68630f2ba13ca9b03",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/store-desktop.png": {
+    "mtime": 1796255786.6004963,
+    "ast_hash": "9ab159f76bbd3810b1923508c707d1ce",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/subscribed-events-dialog.png": {
+    "mtime": 1796255770.53521,
+    "ast_hash": "4fcd05c94a64e3e8bd2cdcaf5296b56c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-auto-reply-connect-dialog.png": {
+    "mtime": 1796273779.2599874,
+    "ast_hash": "43ee70428198b2aceca7daa4e8e894dd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-auto-reply-installed-card.png": {
+    "mtime": 1796260130.2609057,
+    "ast_hash": "314c714d3e2841a9e527dd5a03b0a539",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-auto-reply-store.png": {
+    "mtime": 1796260109.4961874,
+    "ast_hash": "fa9467a1d154a2368ecbb1f7f0f77a33",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-auto-reply-update-dialog.png": {
+    "mtime": 1796273827.4185355,
+    "ast_hash": "8ecff3e39a5bb83ee431dbf59b69f0dd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-forwarding-connect-dialog.png": {
+    "mtime": 1796260031.1437693,
+    "ast_hash": "62c607f9324ffff83bec0f03dbae0a9e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-forwarding-installed-card.png": {
+    "mtime": 1796260065.0836983,
+    "ast_hash": "f406a0d64d5724ea202a1ea8940105c0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-forwarding-member-selected.png": {
+    "mtime": 1796260046.756816,
+    "ast_hash": "e7bd0687282592af9f0aeb2e95c26b62",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-forwarding-store.png": {
+    "mtime": 1796260018.9830067,
+    "ast_hash": "cce2d68a2c2a2ea55b9a6eb8c7aec966",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/text-message-forwarding-update-dialog.png": {
+    "mtime": 1796260157.3876655,
+    "ast_hash": "3377770852c1a52f5ffaf4088fe1c219",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-busy-events-failed-card.png": {
+    "mtime": 1796256610.3097107,
+    "ast_hash": "4bec6575cff6782dca0dee2df87be200",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-busy-events-failed.png": {
+    "mtime": 1796256584.4226177,
+    "ast_hash": "bd2bbce059279743db87d64ba4b5e9b3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-busy-events-form.png": {
+    "mtime": 1796256554.6221867,
+    "ast_hash": "abb39e582642a336293df7f93627a24e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-busy-events-store.png": {
+    "mtime": 1796256544.794409,
+    "ast_hash": "83a9f747b8a2954945fab68ca37c2347",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-schedule-provider-form.png": {
+    "mtime": 1796256666.747692,
+    "ast_hash": "d88f470d55f1f2b587fa4baeb6921679",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-schedule-provider-store.png": {
+    "mtime": 1796256648.72542,
+    "ast_hash": "bfb6f0a58aebd54e53bd2e34663854c5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/url-schedule-provider-url-invalid.png": {
+    "mtime": 1796256666.553373,
+    "ast_hash": "61cbf865e4a8db4cd9c81a326118fcab",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-add-time.png": {
+    "mtime": 1796276529.5901952,
+    "ast_hash": "57af35ef88699f615349bc95f41ee532",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-app-field.png": {
+    "mtime": 1796276405.9573848,
+    "ast_hash": "96f29f01759658ff145af27ec730914d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-confirmation.png": {
+    "mtime": 1796276612.0965188,
+    "ast_hash": "dd425cdca5a01830d9122eff3150c6e6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-create-appointment.png": {
+    "mtime": 1796277048.495458,
+    "ast_hash": "149431a048b54dc6b94fd61880b1fcd1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-customer-entry.png": {
+    "mtime": 1796276811.9334369,
+    "ast_hash": "8d965ebd652c0a3699381be2d44e6247",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-customer-tab.png": {
+    "mtime": 1796274873.4388676,
+    "ast_hash": "bdd4a767bec58680b5122cc1a8c62af1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-dashboard-afternoon.png": {
+    "mtime": 1796276999.1868742,
+    "ast_hash": "b6a6ccc6c126e2526750982e53e0048e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-dashboard-offers.png": {
+    "mtime": 1796276963.822743,
+    "ast_hash": "06d7c0886d61943a77cae75e156a5bda",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-dashboard-tab.png": {
+    "mtime": 1796274836.9141932,
+    "ast_hash": "2cc7d4b965a6ce4ac07cdcbc3afe77c9",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-dismiss.png": {
+    "mtime": 1796276869.5913808,
+    "ast_hash": "e9e6d9b4dfe953376346df5c823fe26f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-empty.png": {
+    "mtime": 1796275141.6024635,
+    "ast_hash": "887c3a892447d33725fa7a08d2743610",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-entries.png": {
+    "mtime": 1796276835.5809934,
+    "ast_hash": "ef4b56f3fc2f970573e1f1939fabaed6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-join-offer.png": {
+    "mtime": 1796276465.8765457,
+    "ast_hash": "4a7bd6fccaa90bf56824dcc3fb31b0ab",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-new-entry.png": {
+    "mtime": 1796276639.950286,
+    "ast_hash": "072c8463ba9d2397858278ad0146b606",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-public-booking.png": {
+    "mtime": 1796275134.1880703,
+    "ast_hash": "d0d029a50a227286e54a9db1b2472dc8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-row-menu.png": {
+    "mtime": 1796277061.9885464,
+    "ast_hash": "2d3a85d4cb5590709c5ae77a09ed883e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-settings.png": {
+    "mtime": 1796274806.200661,
+    "ast_hash": "92352252dbac38bc68ffd5f75e651b43",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-sidebar.png": {
+    "mtime": 1796274797.8731346,
+    "ast_hash": "7d9886eb883b7a171725644119954fdc",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-store.png": {
+    "mtime": 1796274768.1927288,
+    "ast_hash": "c02d177ef23fc599c8f779d3fa9748e2",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/waitlist-when-choice.png": {
+    "mtime": 1796276567.1582808,
+    "ast_hash": "fd3e9b6bab9457198f3d0dae614b3d1c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-copy-dialog.png": {
+    "mtime": 1796255524.4375129,
+    "ast_hash": "dea32a54b456a010e5fe1641fd596c19",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-day-mobile.png": {
+    "mtime": 1796255635.6315744,
+    "ast_hash": "f3d0df19fe07ba78687675bc91c78409",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-desktop.png": {
+    "mtime": 1796255469.3286803,
+    "ast_hash": "7d6813b37ee513d026da2b8c719154d9",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-holidays-desktop.png": {
+    "mtime": 1796255514.492503,
+    "ast_hash": "ca8012307ab22d81bf6d6b415088031e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-member-desktop.png": {
+    "mtime": 1796255576.6511073,
+    "ast_hash": "53dec95863442048eba4c59fa224cd3c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-member-selector.png": {
+    "mtime": 1796255449.191343,
+    "ast_hash": "fd30f3bc3ce7a8c3727e66c8237faff0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-mobile.png": {
+    "mtime": 1796255615.7035365,
+    "ast_hash": "270610337badf94050bad3aaafa8cfd8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-repeat-dialog.png": {
+    "mtime": 1796255539.5034032,
+    "ast_hash": "9966b3d7473ce3a8ed2e2785564bafcb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-reset-dialog.png": {
+    "mtime": 1796255552.8020422,
+    "ast_hash": "db537dfdc3aa8c050c9b4c2a68a3d2c4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-sidebar.png": {
+    "mtime": 1796255659.0770001,
+    "ast_hash": "d609d9b812351389dd35644d2287c0d8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/weekly-schedule-store.png": {
+    "mtime": 1796256040.538943,
+    "ast_hash": "6c0517edee57ba70c56484da8dd16e2b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/change-email-dialog.png": {
+    "mtime": 1796254370.2592068,
+    "ast_hash": "75e0c39b8384c1a81d77b6f1c4b86d38",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/change-password-dialog.png": {
+    "mtime": 1796254397.325626,
+    "ast_hash": "bd5226883fc0a1a2718114acaa7e2ada",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/change-phone-dialog.png": {
+    "mtime": 1796254386.3686762,
+    "ast_hash": "c5660b592af2478b76781e082abcbf64",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/profile-bio-and-integrations-desktop.png": {
+    "mtime": 1796254406.9484935,
+    "ast_hash": "92970a126159ae2ae2815e40d4c8f73a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/profile-details-desktop.png": {
+    "mtime": 1796254325.3054209,
+    "ast_hash": "8eb4c7f6a9259972ed0316c3d40b4cf0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/profile-mobile.png": {
+    "mtime": 1796254418.2653587,
+    "ast_hash": "acf04ddfd83a9e3b71c967e27a581361",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/profile-security-desktop.png": {
+    "mtime": 1796254355.268506,
+    "ast_hash": "b4c189cd6d18f89f6703dd6ff5c2821a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/profile-security-mobile.png": {
+    "mtime": 1796254435.1958532,
+    "ast_hash": "9a9d5ea0391bf1579de1795c2f50c8f4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-copied-toast.png": {
+    "mtime": 1796246126.9545789,
+    "ast_hash": "af1dbb712e2dc6cb31e6b2576ae92d09",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-delete-confirm.png": {
+    "mtime": 1796246151.5655332,
+    "ast_hash": "88d03c1af7d32e1ad2342a4b4aef4dec",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-edit.png": {
+    "mtime": 1796246136.4277613,
+    "ast_hash": "6de33c862fd9bab4acffde539ab124c7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-empty.png": {
+    "mtime": 1796246229.6177256,
+    "ast_hash": "5eaf0794255a14d12ba10bd64d611919",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-filters-mobile.png": {
+    "mtime": 1796246245.5923638,
+    "ast_hash": "230a9b686c183b464de72682ffa9b924",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-list-mobile.png": {
+    "mtime": 1796246239.7294717,
+    "ast_hash": "e6404d68170a8c0e69963821740f31c6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-list.png": {
+    "mtime": 1796246100.2115104,
+    "ast_hash": "27cdc0f48afdca6cd36cfe5d4a9bee8a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-picker-selected.png": {
+    "mtime": 1796246181.6297712,
+    "ast_hash": "24d9f6378b3872d116bc78ea2d15835b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-picker-unsplash.png": {
+    "mtime": 1796246191.748582,
+    "ast_hash": "cf54ff3ee83584e13672a30345df4f1c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-picker.png": {
+    "mtime": 1796246168.2053025,
+    "ast_hash": "7bd44eecdda4221c316fec7b7587772e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-private-switch.png": {
+    "mtime": 1796246071.4703507,
+    "ast_hash": "99a275854861ef6afdbeac7a8fc73b84",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-row-menu.png": {
+    "mtime": 1796246118.7523184,
+    "ast_hash": "b919c153839a4ef87e65faf38b11109c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-selection-bar.png": {
+    "mtime": 1796246145.3197713,
+    "ast_hash": "19e9326ea1b145b895057190c797a0e1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-upload-form-empty.png": {
+    "mtime": 1796246039.0974889,
+    "ast_hash": "9a8f910e6aee342fec0df979373eb580",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-upload-form.png": {
+    "mtime": 1796246071.2837844,
+    "ast_hash": "160c881bb1694abefa4967173dc65149",
+    "semantic_hash": ""
+  },
+  "docs/public/img/website/assets-visibility-filter.png": {
+    "mtime": 1796246106.9720986,
+    "ast_hash": "1bf43e4e17fa63c11efbde2e5f56dfe3",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/actions.ts": {
+    "mtime": 1796319269.2413838,
+    "ast_hash": "4f47c65ac09c582b0a805273e2b301d1",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/apply-reminder-proposal.ts": {
+    "mtime": 1796319269.2413838,
+    "ast_hash": "4400e43e993fdf67d58e9a1103e24f4f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/chrome.tsx": {
+    "mtime": 1796322016.6317174,
+    "ast_hash": "be3469cfa05294b12911d2a837da752b",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/events.ts": {
+    "mtime": 1796319269.2413838,
+    "ast_hash": "88d87eaa9381e18932d5ebe155e4e29d",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/prompts.ts": {
+    "mtime": 1796328307.0150716,
+    "ast_hash": "4c515b5a44c7ca8246e13978c22d0484",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/run.ts": {
+    "mtime": 1796326036.3337538,
+    "ast_hash": "77e295ed851d97248adc521b4d71d2e2",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/schema.test.ts": {
+    "mtime": 1796319269.2413838,
+    "ast_hash": "b4595392989f7900c2b48dfca4bac3dc",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/appointment-reminders/ai/schema.ts": {
+    "mtime": 1796321950.419241,
+    "ast_hash": "948c9bf1475695464dcaf1740013aa13",
+    "semantic_hash": ""
+  },
+  "packages/ai-avo/src/editor-handoff.test.ts": {
+    "mtime": 1796322080.8534055,
+    "ast_hash": "09292943fe9ceae10aaced0d993d5395",
+    "semantic_hash": ""
+  },
+  "packages/ai-avo/src/editor-handoff.ts": {
+    "mtime": 1796328304.8641894,
+    "ast_hash": "2109eb124bfd5707dc2075040770ba2a",
+    "semantic_hash": ""
+  },
+  "packages/ai-avo/src/request-agents.ts": {
+    "mtime": 1796325987.2602513,
+    "ast_hash": "2312c61c50944b7a01d54267b3278693",
     "semantic_hash": ""
   }
 }

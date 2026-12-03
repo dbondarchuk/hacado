@@ -1,10 +1,23 @@
 import {
+  absorbEditorToolProposals,
+  completedAgentSummary,
+  editorAgentJobTools,
+  editorHandoffIfNoDraft,
+  editorHandoffSummary,
+  withEditorHandoff,
+  type AvoProposal,
+} from "@hacado/ai-avo";
+import {
   getAIProvider,
   resolveModelForTask,
   type AIMessage,
   type AIToolCall,
 } from "@hacado/ai-core";
-import { createAIToolsSession, resolveToolUi } from "@hacado/ai-tools";
+import {
+  collectToolRoutingPreferences,
+  createAIToolsSession,
+  resolveToolUi,
+} from "@hacado/ai-tools";
 import { getLoggerFactory } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import type { ConnectedAppData } from "@hacado/types/apps";
@@ -25,8 +38,17 @@ import { parseBlogAiProposalText } from "./schema";
 const MAX_TOOL_ITERATIONS = 8;
 
 export type BlogAiRunResult =
-  | { status: "completed"; proposal: BlogAiProposal }
-  | { status: "waiting_for_user"; askUser: AskUserRequest; text?: string };
+  | {
+      status: "completed";
+      proposal: BlogAiProposal;
+      relatedProposals?: AvoProposal[];
+    }
+  | {
+      status: "waiting_for_user";
+      askUser: AskUserRequest;
+      text?: string;
+      relatedProposals?: AvoProposal[];
+    };
 
 function isAskUserResult(
   result: unknown,
@@ -109,18 +131,31 @@ export async function runBlogAiGenerate(input: {
     consumer: "blog-ai",
     services: input.services,
     signal: input.signal,
+    jobTools: editorAgentJobTools({
+      signal: input.signal,
+      onEvent: (_event, data) => {
+        if (data && typeof data === "object" && "label" in data) {
+          input.emit(BLOG_AI_SSE_PROGRESS, data);
+        }
+      },
+    }),
+  });
+
+  const handoff = withEditorHandoff({
+    system: buildBlogAiSystemPrompt(),
+    user: buildBlogAiUserPrompt({
+      actionId: input.actionId,
+      instruction: input.instruction,
+      draft: input.draft,
+    }),
+    preferences: collectToolRoutingPreferences(session.definitions),
+    recordId: input.postId,
+    recordName: input.draft.title,
   });
 
   const messages: AIMessage[] = [
-    { role: "system", content: buildBlogAiSystemPrompt() },
-    {
-      role: "user",
-      content: buildBlogAiUserPrompt({
-        actionId: input.actionId,
-        instruction: input.instruction,
-        draft: input.draft,
-      }),
-    },
+    { role: "system", content: handoff.system },
+    { role: "user", content: handoff.user },
   ];
 
   const resolved = resolveModelForTask("copywriting");
@@ -141,6 +176,8 @@ export async function runBlogAiGenerate(input: {
   });
 
   let assistantText = "";
+  let relatedProposals: AvoProposal[] = [];
+  let agentSummary: string | undefined;
 
   try {
     for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration += 1) {
@@ -219,6 +256,11 @@ export async function runBlogAiGenerate(input: {
           };
         }
 
+        relatedProposals = absorbEditorToolProposals(
+          relatedProposals,
+          toolResult,
+        );
+
         input.emit(BLOG_AI_SSE_PROGRESS, {
           phase: "tool",
           tool: toolCall.name,
@@ -244,8 +286,14 @@ export async function runBlogAiGenerate(input: {
             status: "waiting_for_user",
             askUser: toolResult.askUser,
             text: assistantText.trim() || toolResult.askUser.question,
+            relatedProposals: relatedProposals.length
+              ? relatedProposals
+              : undefined,
           };
         }
+
+        agentSummary =
+          completedAgentSummary(toolCall.name, toolResult) ?? agentSummary;
 
         messages.push({
           role: "tool",
@@ -260,12 +308,39 @@ export async function runBlogAiGenerate(input: {
       }
     }
 
+    const handoffTurn = editorHandoffIfNoDraft({
+      text: assistantText,
+      proposals: relatedProposals,
+      agentSummary,
+    });
+
+    if (handoffTurn) {
+      return {
+        status: "completed",
+        proposal: { summary: handoffTurn.summary },
+        relatedProposals: handoffTurn.relatedProposals,
+      };
+    }
+
     input.emit(BLOG_AI_SSE_PROGRESS, {
       phase: "parsing",
       label: "Parsing",
     });
 
-    const proposal = parseBlogAiProposalText(assistantText || "{}");
+    let proposal: BlogAiProposal;
+    try {
+      proposal = parseBlogAiProposalText(assistantText || "{}");
+    } catch (error) {
+      if (relatedProposals.length) {
+        return {
+          status: "completed",
+          proposal: { summary: editorHandoffSummary(assistantText) },
+          relatedProposals,
+        };
+      }
+
+      throw error;
+    }
 
     // Past-tense wrap-up for the chat (not the article topic blurb alone).
     const summary = proposal.summary?.trim();
@@ -284,7 +359,11 @@ export async function runBlogAiGenerate(input: {
       "Blog AI generate completed",
     );
 
-    return { status: "completed", proposal };
+    return {
+      status: "completed",
+      proposal,
+      relatedProposals: relatedProposals.length ? relatedProposals : undefined,
+    };
   } catch (error) {
     logger.error(
       {

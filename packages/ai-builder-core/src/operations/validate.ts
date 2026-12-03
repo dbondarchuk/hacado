@@ -175,11 +175,12 @@ function plateNodesContainHeading(value: unknown): string | null {
   return null;
 }
 
-/** Page Text is body copy; titles belong in Heading blocks. */
+/** Text is body copy; titles belong in Heading blocks. */
 function assertPageTextComposition(
   block: TEditorBlock,
   pathPrefix: string,
   issues: ValidationIssue[],
+  catalogByType?: Map<string, BlockCatalogEntry>,
 ) {
   if (block.type !== "Text") return;
 
@@ -189,11 +190,16 @@ function assertPageTextComposition(
 
   if (!headingType) return;
 
+  const headingHint =
+    catalogByType && !catalogByType.has("InlineContainer")
+      ? "props.text + props.level"
+      : "props.level + InlineContainer/InlineText children";
+
   issues.push({
     path: joinValidationPath(pathPrefix, "props.value"),
     blockId: block.id,
     blockType: block.type,
-    message: `Text must not use "${headingType}" Plate nodes - use a Heading block for titles (props.level + InlineContainer/InlineText children)`,
+    message: `Text must not use "${headingType}" Plate nodes - use a Heading block for titles (${headingHint})`,
   });
 }
 
@@ -374,7 +380,7 @@ function validateBlockTree(
     );
   }
 
-  assertPageTextComposition(block, pathPrefix, issues);
+  assertPageTextComposition(block, pathPrefix, issues, catalogByType);
 
   const data = block.data as Record<string, unknown> | undefined;
   if (!data) return;
@@ -489,6 +495,7 @@ export function validateOperationsAgainstDocument(input: {
         { ...block, data: merged },
         `operations[${index}].value.data`,
         issues,
+        input.catalogByType,
       );
 
       if (patch && typeof patch === "object") {

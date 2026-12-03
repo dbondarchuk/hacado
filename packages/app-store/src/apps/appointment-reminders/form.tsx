@@ -51,6 +51,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useSmsMessagingAccess } from "../../hooks/use-sms-messaging-access";
 import { checkUniqueName, create, update } from "./actions";
+import { AppointmentReminderAiChrome } from "./ai/chrome";
 import { getAppointmentReminderSms } from "./messages";
 import {
   appointmentReminderAppointmentCountType,
@@ -264,6 +265,12 @@ export const AppointmentReminderForm: React.FC<{
           onSubmit={form.handleSubmit(onSubmit)}
           className="w-full space-y-8"
         >
+          <AppointmentReminderAiChrome
+            appId={appId}
+            reminderId={initialData?._id}
+            form={form}
+            disabled={loading}
+          />
           <div className="flex flex-col gap-4 rounded-lg border p-4">
             <p className="text-sm font-medium">{t("form.schedule.label")}</p>
             <div className="grid gap-4 md:grid-cols-2 pt-4 border-t">

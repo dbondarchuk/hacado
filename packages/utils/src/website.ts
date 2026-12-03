@@ -32,6 +32,38 @@ export function toAbsoluteWebsiteUrl(
   return `${base}${path}`;
 }
 
+/** Absolute customer-website URL for a page. `home` and an empty slug are the site root. */
+export function customerPageUrl(
+  websiteUrl: string,
+  slug?: string | null,
+  published = true,
+): string | undefined {
+  if (!published) return undefined;
+
+  const clean = slug?.replace(/^\/+/, "").trim();
+  if (!clean || clean === "home") {
+    try {
+      const url = new URL(websiteUrl.trim());
+      if (url.protocol !== "https:" && url.protocol !== "http:")
+        return undefined;
+
+      if (
+        !url.hostname ||
+        url.hostname === "undefined" ||
+        url.hostname.endsWith(".undefined")
+      ) {
+        return undefined;
+      }
+
+      return `${url.origin}/`;
+    } catch {
+      return undefined;
+    }
+  }
+
+  return publishedPageUrl(websiteUrl, { published: true, slug: clean });
+}
+
 export const publishedPageUrl = (
   websiteUrl: string,
   page?: { published?: boolean; slug?: string | null } | null,

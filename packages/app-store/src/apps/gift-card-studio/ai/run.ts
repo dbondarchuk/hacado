@@ -1,4 +1,13 @@
 import {
+  absorbEditorToolProposals,
+  completedAgentSummary,
+  editorAgentJobTools,
+  editorHandoffIfNoDraft,
+  editorHandoffSummary,
+  withEditorHandoff,
+  type AvoProposal,
+} from "@hacado/ai-avo";
+import {
   BuilderAIError,
   getAIProvider,
   resolveModelForTask,
@@ -7,7 +16,11 @@ import {
   type GenerateInput,
   type GenerateResult,
 } from "@hacado/ai-core";
-import { createAIToolsSession, resolveToolUi } from "@hacado/ai-tools";
+import {
+  collectToolRoutingPreferences,
+  createAIToolsSession,
+  resolveToolUi,
+} from "@hacado/ai-tools";
 import { getLoggerFactory } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import type { ConnectedAppData } from "@hacado/types/apps";
@@ -82,8 +95,22 @@ async function generateWithRetry(input: {
 }
 
 export type GiftCardAiRunResult =
-  | { status: "completed"; proposal: GiftCardAiProposal }
-  | { status: "waiting_for_user"; askUser: AskUserRequest; text?: string };
+  | {
+      status: "completed";
+      proposal: GiftCardAiProposal;
+      relatedProposals?: AvoProposal[];
+    }
+  | {
+      status: "completed";
+      summary: string;
+      relatedProposals: AvoProposal[];
+    }
+  | {
+      status: "waiting_for_user";
+      askUser: AskUserRequest;
+      text?: string;
+      relatedProposals?: AvoProposal[];
+    };
 
 function isAskUserResult(
   result: unknown,
@@ -283,30 +310,41 @@ export async function runGiftCardAiGenerate(input: {
     consumer: "gift-card-ai",
     services: input.services,
     signal: input.signal,
+    jobTools: editorAgentJobTools({
+      signal: input.signal,
+      language,
+      onEvent: (_event, data) => {
+        if (data && typeof data === "object" && "label" in data) {
+          input.emit(GIFT_CARD_AI_SSE_PROGRESS, data);
+        }
+      },
+    }),
+  });
+
+  const handoff = withEditorHandoff({
+    system: buildGiftCardAiSystemPrompt({
+      language,
+      allowCanvasResize,
+      needsDesignName,
+    }),
+    user: buildGiftCardAiUserPrompt({
+      actionId: input.actionId,
+      instruction: input.instruction,
+      context: {
+        ...input.context,
+        needsDesignName,
+      },
+      language,
+      allowCanvasResize,
+    }),
+    preferences: collectToolRoutingPreferences(session.definitions),
+    recordId: input.designId,
+    recordName: input.context.currentName,
   });
 
   const messages: AIMessage[] = [
-    {
-      role: "system",
-      content: buildGiftCardAiSystemPrompt({
-        language,
-        allowCanvasResize,
-        needsDesignName,
-      }),
-    },
-    {
-      role: "user",
-      content: buildGiftCardAiUserPrompt({
-        actionId: input.actionId,
-        instruction: input.instruction,
-        context: {
-          ...input.context,
-          needsDesignName,
-        },
-        language,
-        allowCanvasResize,
-      }),
-    },
+    { role: "system", content: handoff.system },
+    { role: "user", content: handoff.user },
   ];
 
   const resolved = resolveModelForTask("document_generation");
@@ -328,6 +366,8 @@ export async function runGiftCardAiGenerate(input: {
   });
 
   let assistantText = "";
+  let relatedProposals: AvoProposal[] = [];
+  let agentSummary: string | undefined;
 
   try {
     for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration += 1) {
@@ -411,6 +451,11 @@ export async function runGiftCardAiGenerate(input: {
           };
         }
 
+        relatedProposals = absorbEditorToolProposals(
+          relatedProposals,
+          toolResult,
+        );
+
         input.emit(GIFT_CARD_AI_SSE_PROGRESS, {
           phase: "tool",
           tool: toolCall.name,
@@ -436,8 +481,14 @@ export async function runGiftCardAiGenerate(input: {
             status: "waiting_for_user",
             askUser: toolResult.askUser,
             text: assistantText.trim() || toolResult.askUser.question,
+            relatedProposals: relatedProposals.length
+              ? relatedProposals
+              : undefined,
           };
         }
+
+        agentSummary =
+          completedAgentSummary(toolCall.name, toolResult) ?? agentSummary;
 
         messages.push({
           role: "tool",
@@ -452,23 +503,50 @@ export async function runGiftCardAiGenerate(input: {
       }
     }
 
+    const handoffTurn = editorHandoffIfNoDraft({
+      text: assistantText,
+      proposals: relatedProposals,
+      agentSummary,
+    });
+
+    if (handoffTurn) {
+      return {
+        status: "completed",
+        summary: handoffTurn.summary,
+        relatedProposals: handoffTurn.relatedProposals,
+      };
+    }
+
     input.emit(GIFT_CARD_AI_SSE_PROGRESS, {
       phase: "parsing",
       label: "Parsing",
     });
 
-    const parsed = await parseProposalWithRetry({
-      provider,
-      resolved,
-      messages,
-      assistantText,
-      fallbackCanvas: input.context.design.canvas,
-      organizationId: input.appData.organizationId,
-      signal: input.signal,
-      emit: input.emit,
-      logger,
-      actionId: input.actionId,
-    });
+    let parsed: Awaited<ReturnType<typeof parseProposalWithRetry>>;
+    try {
+      parsed = await parseProposalWithRetry({
+        provider,
+        resolved,
+        messages,
+        assistantText,
+        fallbackCanvas: input.context.design.canvas,
+        organizationId: input.appData.organizationId,
+        signal: input.signal,
+        emit: input.emit,
+        logger,
+        actionId: input.actionId,
+      });
+    } catch (error) {
+      if (relatedProposals.length) {
+        return {
+          status: "completed",
+          summary: editorHandoffSummary(assistantText),
+          relatedProposals,
+        };
+      }
+
+      throw error;
+    }
 
     assistantText = parsed.assistantText;
     let proposal = parsed.proposal;
@@ -525,7 +603,11 @@ export async function runGiftCardAiGenerate(input: {
       "Gift card AI generate completed",
     );
 
-    return { status: "completed", proposal };
+    return {
+      status: "completed",
+      proposal,
+      relatedProposals: relatedProposals.length ? relatedProposals : undefined,
+    };
   } catch (error) {
     logger.error(
       {

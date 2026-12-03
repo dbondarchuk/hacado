@@ -80,7 +80,9 @@ export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "propose_create_gift_card_design",
     description:
-      "Propose creating a gift card design (does not save). Requires design object.",
+      "Propose creating a gift card design (does not save). Use this when the user wants a gift card design. Requires design object.",
+    priority: 8,
+    routingHint: "Use when the user wants a gift card design.",
     ui: {
       label: "Preparing new design…",
       labelKey: "app_gift-card-studio_admin.ai.tools.proposingCreateDesign",

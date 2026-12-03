@@ -22,8 +22,8 @@ Avo answers from your appointments, customers, and the rest of your admin. This 
 
 ![Avo listing today's appointments with the time and customer name](/img/avo/ask-avo-response.png)
 
-- Some forms, such as services, packages, customers, and discounts, also offer **Ask Avo** so Avo can help with that form.
-- Some forms, such as services, packages, customers, and discounts, also offer **Ask Avo** so Avo can help with that form.
+- Some forms, such as services, packages, customers, discounts, Forms, and Appointment Reminders, also offer **Ask Avo** so Avo can help with that form.
+- Some forms, such as services, packages, customers, discounts, Forms, and Appointment Reminders, also offer **Ask Avo** so Avo can help with that form.
 - The email and text message editors have their own Avo controls. See **[Email builder](/docs/communications/templates/emails#avo)** and **[Text messages](/docs/communications/templates/text-messages#avo)**.
 
 ## What Avo can help with

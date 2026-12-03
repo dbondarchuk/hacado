@@ -1,5 +1,6 @@
-import { getServicesContainer, getSession } from "@/app/utils";
+import { getActor, getServicesContainer, getSession } from "@/app/utils";
 import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
+import { runWithAvoAgentDeps } from "@hacado/ai-avo";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   APP_PROCESS_SSE_DONE,
@@ -11,6 +12,14 @@ import {
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { encodeSse, wantsEventStream } from "@hacado/utils/sse";
 import { NextRequest, NextResponse } from "next/server";
+
+function isEditorAiRequest(body: unknown): boolean {
+  if (!body || typeof body !== "object") return false;
+
+  const type = (body as { type?: unknown }).type;
+
+  return typeof type === "string" && type.endsWith("-ai-generate");
+}
 
 function toSseErrorPayload(error: unknown): AppProcessSseErrorPayload {
   if (error instanceof ConnectedAppRequestError) {
@@ -51,12 +60,33 @@ export async function POST(
   try {
     const session = await getSession();
     await assertCanAccessConnectedApp(id, session.user);
-    const result = await servicesContainer.connectedAppsService.processRequest(
-      id,
-      body,
-      request,
-      session.user,
-    );
+    const run = () =>
+      servicesContainer.connectedAppsService.processRequest(
+        id,
+        body,
+        request,
+        session.user,
+      );
+
+    let withAgents = <T>(fn: () => T): T => fn();
+
+    if (isEditorAiRequest(body)) {
+      const { createAvoAgentToolDeps } = await import(
+        "@/lib/avo/specialist-agents"
+      );
+
+      const actor = await getActor();
+      const agentDeps = createAvoAgentToolDeps({
+        services: servicesContainer,
+        user: session.user,
+        actor,
+        organizationId: session.user.organizationId,
+      });
+
+      withAgents = (fn) => runWithAvoAgentDeps(agentDeps, fn);
+    }
+
+    const result = await withAgents(run);
 
     if (isAppProcessStream(result)) {
       if (preferSse) {
@@ -69,10 +99,12 @@ export async function POST(
             };
 
             try {
-              const data = await result.run({
-                emit: send,
-                signal: request.signal,
-              });
+              const data = await withAgents(() =>
+                result.run({
+                  emit: send,
+                  signal: request.signal,
+                }),
+              );
 
               if (!request.signal.aborted) {
                 send(APP_PROCESS_SSE_DONE, { data });
@@ -114,10 +146,12 @@ export async function POST(
         });
       }
 
-      const data = await result.run({
-        emit: () => undefined,
-        signal: request.signal,
-      });
+      const data = await withAgents(() =>
+        result.run({
+          emit: () => undefined,
+          signal: request.signal,
+        }),
+      );
 
       logger.debug(
         {

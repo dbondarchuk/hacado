@@ -408,8 +408,10 @@ function TabsContentMotion({
 
 const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, children, value, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content> & {
+    noMotion?: boolean;
+  }
+>(({ className, children, value, noMotion, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
     value={value}
@@ -419,7 +421,11 @@ const TabsContent = React.forwardRef<
     )}
     {...props}
   >
-    <TabsContentMotion value={String(value)}>{children}</TabsContentMotion>
+    {noMotion ? (
+      children
+    ) : (
+      <TabsContentMotion value={String(value)}>{children}</TabsContentMotion>
+    )}
   </TabsPrimitive.Content>
 ));
 

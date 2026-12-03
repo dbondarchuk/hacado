@@ -2,6 +2,7 @@ import { zNonEmptyString, zObjectId, zTaggedUnion } from "@hacado/types/utils";
 import * as z from "zod";
 import {
   formSchemaBase,
+  formsNotificationSchema,
   getFormResponsesQuerySchema,
   getFormsQuerySchema,
   updateFormResponseSchema,
@@ -171,6 +172,20 @@ export type ReassignFormResponsesAction = z.infer<
 export const ReassignFormResponsesActionType =
   "forms-reassign-form-responses" as const;
 
+export const formsAiGenerateActionSchema = z.object({
+  actionId: z.string().min(1),
+  instruction: z.string().max(4000).optional(),
+  formId: zObjectId().optional(),
+  name: z.string().optional(),
+  notifications: formsNotificationSchema.optional(),
+  requireCustomerId: z.boolean().optional(),
+  fields: z.array(z.unknown()).optional(),
+  isArchived: z.boolean().optional(),
+});
+
+export type FormsAiGenerateAction = z.infer<typeof formsAiGenerateActionSchema>;
+export const FormsAiGenerateActionType = "forms-ai-generate" as const;
+
 export const requestActionSchema = zTaggedUnion([
   { type: CreateFormActionType, data: createFormActionSchema },
   { type: UpdateFormActionType, data: updateFormActionSchema },
@@ -207,6 +222,7 @@ export const requestActionSchema = zTaggedUnion([
     type: MarkFormResponsesReadActionType,
     data: markFormResponsesReadActionSchema,
   },
+  { type: FormsAiGenerateActionType, data: formsAiGenerateActionSchema },
 ]);
 
 export type RequestAction = z.infer<typeof requestActionSchema>;

@@ -59,6 +59,23 @@ describe("askUser", () => {
     assert.equal(parsed?.input?.name, "designId");
   });
 
+  it("parses textarea input kind", () => {
+    const parsed = parseAskUserArgs({
+      question: "What should the form say?",
+      reason: "Several optional fields were not provided",
+      required: false,
+      kind: "clarification",
+      input: {
+        kind: "textarea",
+        name: "details",
+        label: "Details",
+      },
+    });
+
+    assert.equal(parsed?.input?.kind, "textarea");
+    assert.equal(parsed?.input?.name, "details");
+  });
+
   it("parses emailTemplate input kind", () => {
     const parsed = parseAskUserArgs({
       question: "Which email template?",

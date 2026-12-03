@@ -88,6 +88,19 @@ function DefaultStructuredField(props: {
     );
   }
 
+  if (input.kind === "textarea") {
+    return (
+      <textarea
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={input.placeholder}
+        disabled={disabled}
+        rows={4}
+        className="border-input bg-background min-w-0 w-full rounded-md border px-2 py-1.5 text-[11px]"
+      />
+    );
+  }
+
   const inputType =
     input.kind === "date"
       ? "date"

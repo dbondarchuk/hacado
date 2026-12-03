@@ -1,5 +1,8 @@
+import { readRelatedProposals } from "@hacado/ai-avo";
 import { appsApi } from "@hacado/api-sdk/admin/apps";
+import type { AskUserRequest } from "@hacado/types/ai";
 import { WithTotal } from "@hacado/types/database";
+import { normalizeFormAiProposal, type FormAiRunResult } from "./ai/schema";
 import {
   CheckFormNameUniqueActionType,
   CreateFormActionType,
@@ -11,6 +14,8 @@ import {
   FormListModel,
   FormModel,
   FormResponseModel,
+  FormsAiGenerateAction,
+  FormsAiGenerateActionType,
   FormUpdateModel,
   GetFormByIdActionType,
   GetFormResponseByIdActionType,
@@ -482,4 +487,92 @@ export async function checkFormNameUnique(
 
     throw error;
   }
+}
+
+export async function generateFormAi(
+  appId: string,
+  input: Omit<FormsAiGenerateAction, never>,
+  options?: {
+    signal?: AbortSignal;
+    onEvent?: (event: string, data: unknown) => void;
+  },
+): Promise<FormAiRunResult> {
+  const logger = loggerFactory("generateFormAi");
+  logger.debug(
+    { appId, actionId: input.actionId },
+    "Generating form AI proposal",
+  );
+
+  try {
+    const raw = await appsApi.processRequestStream(
+      appId,
+      {
+        type: FormsAiGenerateActionType,
+        ...input,
+      },
+      {
+        signal: options?.signal,
+        onEvent: options?.onEvent,
+      },
+    );
+
+    const result = normalizeFormAiRunResult(raw);
+
+    logger.info(
+      { appId, actionId: input.actionId, status: result.status },
+      "Successfully finished form AI generate",
+    );
+
+    return result;
+  } catch (error: any) {
+    logger.error(
+      { appId, error: error?.message || error?.toString() },
+      "Error generating form AI proposal",
+    );
+
+    throw error;
+  }
+}
+
+function normalizeFormAiRunResult(value: unknown): FormAiRunResult {
+  if (
+    value &&
+    typeof value === "object" &&
+    "status" in value &&
+    (value as { status: string }).status === "waiting_for_user" &&
+    "askUser" in value
+  ) {
+    const waiting = value as {
+      askUser: AskUserRequest;
+      text?: unknown;
+    };
+
+    return {
+      status: "waiting_for_user",
+      askUser: waiting.askUser,
+      text: typeof waiting.text === "string" ? waiting.text : undefined,
+      relatedProposals: readRelatedProposals(value),
+    };
+  }
+
+  if (
+    value &&
+    typeof value === "object" &&
+    "status" in value &&
+    (value as { status: string }).status === "completed" &&
+    "proposal" in value
+  ) {
+    return {
+      status: "completed",
+      proposal: normalizeFormAiProposal(
+        (value as { proposal: unknown }).proposal,
+      ),
+      relatedProposals: readRelatedProposals(value),
+    };
+  }
+
+  return {
+    status: "completed",
+    proposal: normalizeFormAiProposal(value),
+  };
 }

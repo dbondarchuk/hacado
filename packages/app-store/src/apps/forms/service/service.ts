@@ -1,6 +1,10 @@
+import { checkRateLimit } from "@hacado/ai-core";
 import { getLocale } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AIAgentDescriptor,
+  AIAgentRunContext,
+  AIAgentRunResult,
   ApiRequest,
   ApiResponse,
   AppAIToolDefinition,
@@ -8,7 +12,9 @@ import {
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppUninstallResult,
+  createAppProcessStream,
   DashboardNotification,
+  IAIAgentProvider,
   IAIToolsProvider,
   ICommandSearchProvider,
   IConnectedApp,
@@ -26,6 +32,9 @@ import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { v4 as uuidv4 } from "uuid";
+import { getFormAiAction } from "../ai/actions";
+import { runFormAiGenerate } from "../ai/run";
+import { validateMergedForm, type FormAiDraftContext } from "../ai/schema";
 import { executeFormsAiTool, FORMS_AI_TOOL_DEFINITIONS } from "../ai/tools";
 import { getEmailTemplate } from "../emails/utils";
 import { FORM_RESPONSE_CREATED_EVENT_TYPE } from "../events";
@@ -47,6 +56,9 @@ import {
   FormAnswer,
   FormModel,
   FormResponseModel,
+  FormsAiGenerateAction,
+  FormsAiGenerateActionType,
+  formSchemaBase,
   FormsFieldType,
   GetFormByIdAction,
   GetFormByIdActionType,
@@ -83,7 +95,8 @@ export class FormsConnectedApp
     IConnectedApp,
     IDashboardNotifierApp,
     ICommandSearchProvider,
-    IAIToolsProvider
+    IAIToolsProvider,
+    IAIAgentProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -183,6 +196,8 @@ export class FormsConnectedApp
         return this.processCheckFormNameUniqueRequest(appData, data);
       case MarkFormResponsesReadActionType:
         return this.processMarkFormResponsesReadRequest(appData, memberId);
+      case FormsAiGenerateActionType:
+        return this.processFormsAiGenerateRequest(appData, data);
       default:
         logger.warn({ type: (data as any).type }, "Unknown forms request type");
         return null;
@@ -1633,5 +1648,308 @@ export class FormsConnectedApp
       appData,
       repositoryService,
     });
+  }
+
+  public async listAgents(
+    _appData: ConnectedAppData,
+  ): Promise<AIAgentDescriptor[]> {
+    return [
+      {
+        id: "create-form",
+        label: "Create or update form",
+        description: [
+          "Draft and save a full form (name, fields, notifications).",
+          "Omit id to create. Pass id (from list_forms or get_form) to rewrite an existing form.",
+          "For small field patches prefer propose_update_form.",
+          "Returns an edit link after save.",
+        ].join(" "),
+        inputSchema: {
+          type: "object",
+          properties: {
+            brief: { type: "string" },
+            id: {
+              type: "string",
+              description: "Existing form id to update. Omit to create.",
+            },
+            name: { type: "string" },
+          },
+          required: ["brief"],
+        },
+      },
+    ];
+  }
+
+  public async runAgent(
+    appData: ConnectedAppData,
+    agentId: string,
+    input: Record<string, unknown>,
+    ctx?: AIAgentRunContext,
+  ): Promise<AIAgentRunResult> {
+    if (agentId !== "create-form") {
+      return { status: "error", message: `Unknown forms agent: ${agentId}` };
+    }
+
+    const brief = typeof input.brief === "string" ? input.brief.trim() : "";
+    if (!brief) {
+      return { status: "error", message: "brief is required" };
+    }
+
+    const existingId = typeof input.id === "string" ? input.id.trim() : "";
+    const nameHint = typeof input.name === "string" ? input.name.trim() : "";
+    const signal = ctx?.signal ?? new AbortController().signal;
+    const emit =
+      ctx?.onEvent ??
+      ((_event: string, _data: unknown) => {
+        /* no-op */
+      });
+
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
+    try {
+      const existing = existingId
+        ? await repositoryService.getFormById(existingId)
+        : null;
+
+      if (existingId && !existing) {
+        return { status: "error", message: `Form not found: ${existingId}` };
+      }
+
+      if (existing?.isArchived) {
+        return {
+          status: "error",
+          message: "Unarchive the form before rewriting it.",
+        };
+      }
+
+      const draft: FormAiDraftContext = existing
+        ? {
+            name: nameHint || existing.name,
+            notifications: existing.notifications,
+            requireCustomerId: existing.requireCustomerId,
+            fields: existing.fields,
+            isArchived: existing.isArchived,
+          }
+        : {
+            ...(nameHint ? { name: nameHint } : {}),
+            notifications: { enabled: true },
+            requireCustomerId: false,
+          };
+
+      const generate = await runFormAiGenerate({
+        appData,
+        services: this.props.services,
+        actionId: existing ? "custom_instruction" : "generate_form",
+        instruction: brief,
+        draft,
+        formId: existing?._id,
+        language: ctx?.language,
+        signal,
+        emit,
+      });
+
+      if (generate.status === "waiting_for_user") {
+        return {
+          status: "waiting_for_user",
+          askUser: generate.askUser,
+          text: generate.text,
+        };
+      }
+
+      const validated = validateMergedForm(draft, generate.proposal);
+      if (!validated.ok) {
+        return { status: "error", message: validated.issues };
+      }
+
+      const uniqueName = await this.ensureUniqueFormName(
+        repositoryService,
+        validated.form.name,
+        existing?._id,
+      );
+
+      if (!uniqueName) {
+        return {
+          status: "error",
+          message: `Form name is already used: ${validated.form.name}`,
+        };
+      }
+
+      const formPayload = {
+        ...validated.form,
+        name: uniqueName,
+      };
+
+      const parsed = formSchemaBase.safeParse(formPayload);
+      if (!parsed.success) {
+        return { status: "error", message: "Generated form is invalid" };
+      }
+
+      if (existing) {
+        const updated = await repositoryService.updateForm(
+          existing._id,
+          parsed.data,
+        );
+
+        if (!updated) {
+          return {
+            status: "error",
+            message: `Failed to update form: ${existing._id}`,
+          };
+        }
+
+        return {
+          status: "completed",
+          id: updated._id,
+          title: updated.name,
+          editHref: `/dashboard/forms/edit?id=${updated._id}`,
+          summary: generate.proposal.summary,
+        };
+      }
+
+      const created = await repositoryService.createForm(parsed.data);
+
+      return {
+        status: "completed",
+        id: created._id,
+        title: created.name,
+        editHref: `/dashboard/forms/edit?id=${created._id}`,
+        summary: generate.proposal.summary,
+      };
+    } catch (error) {
+      return {
+        status: "error",
+        message: error instanceof Error ? error.message : "Failed to save form",
+      };
+    }
+  }
+
+  private async processFormsAiGenerateRequest(
+    appData: ConnectedAppData,
+    data: FormsAiGenerateAction,
+  ) {
+    const logger = this.loggerFactory("processFormsAiGenerateRequest");
+    logger.debug(
+      { appId: appData._id, actionId: data.actionId },
+      "Processing forms AI generate request",
+    );
+
+    const rate = checkRateLimit({
+      key: `forms-ai:${appData.organizationId}`,
+      limit: Number(process.env.AI_RATE_LIMIT ?? 30),
+      windowMs: Number(process.env.AI_RATE_WINDOW_MS ?? 60_000),
+    });
+
+    if (!rate.allowed) {
+      throw new ConnectedAppRequestError(
+        "forms_ai_rate_limited",
+        { resetAt: rate.resetAt },
+        429,
+        "Forms AI rate limit exceeded",
+      );
+    }
+
+    const action = getFormAiAction(data.actionId);
+    if (!action) {
+      throw new ConnectedAppRequestError(
+        "forms_ai_unknown_action",
+        { actionId: data.actionId },
+        400,
+        "Unknown forms AI action",
+      );
+    }
+
+    const instruction =
+      data.instruction?.trim() ||
+      (action.id === "custom_instruction" ? "" : action.message);
+
+    if (!instruction) {
+      throw new ConnectedAppRequestError(
+        "forms_ai_instruction_required",
+        {},
+        400,
+        "Instruction is required",
+      );
+    }
+
+    let language = "en";
+    try {
+      language = await getLocale();
+    } catch {
+      language = "en";
+    }
+
+    return createAppProcessStream(async ({ emit, signal }) => {
+      try {
+        const result = await runFormAiGenerate({
+          appData,
+          services: this.props.services,
+          actionId: action.id,
+          instruction,
+          formId: data.formId,
+          language,
+          draft: {
+            name: data.name,
+            notifications: data.notifications,
+            requireCustomerId: data.requireCustomerId,
+            fields: data.fields,
+            isArchived: data.isArchived,
+          },
+          signal,
+          emit,
+        });
+
+        logger.debug(
+          {
+            appId: appData._id,
+            actionId: data.actionId,
+            status: result.status,
+          },
+          "Forms AI generate finished",
+        );
+
+        return result;
+      } catch (error: any) {
+        if (
+          (error instanceof DOMException && error.name === "AbortError") ||
+          (error instanceof Error && error.name === "AbortError") ||
+          signal.aborted
+        ) {
+          throw error;
+        }
+
+        logger.error(
+          { appId: appData._id, error: error?.message || error?.toString() },
+          "Forms AI generate failed",
+        );
+
+        if (error instanceof ConnectedAppRequestError) {
+          throw error;
+        }
+
+        throw new ConnectedAppRequestError(
+          "forms_ai_generate_failed",
+          {},
+          500,
+          error?.message || "Failed to generate form AI proposal",
+        );
+      }
+    });
+  }
+
+  private async ensureUniqueFormName(
+    repositoryService: FormsRepositoryService,
+    name: string,
+    id?: string,
+  ): Promise<string | null> {
+    const base = name.trim().slice(0, 64) || "New form";
+    if (await repositoryService.checkFormNameUnique(base, id)) return base;
+
+    const suffix = ` ${Date.now().toString(36)}`;
+    const next = `${base.slice(0, Math.max(1, 64 - suffix.length))}${suffix}`;
+    if (await repositoryService.checkFormNameUnique(next, id)) return next;
+
+    return null;
   }
 }

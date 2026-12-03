@@ -857,6 +857,7 @@ export async function runBuilderAIOrchestrator(
         if (
           !proposalReady() &&
           !discoverySpiralNudged &&
+          iteration >= 3 &&
           discoveryToolCalls >= discoveryBudgetBeforeProposeNudge &&
           !(request.builder === "text-message"
             ? isValidSettingsProposal(settingsProposal)

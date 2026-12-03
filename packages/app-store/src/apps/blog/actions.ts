@@ -1,3 +1,4 @@
+import { readRelatedProposals } from "@hacado/ai-avo";
 import { appsApi } from "@hacado/api-sdk/admin/apps";
 import type { AskUserRequest } from "@hacado/types/ai";
 import { WithTotal } from "@hacado/types/database";
@@ -359,6 +360,7 @@ function normalizeBlogAiRunResult(value: unknown): BlogAiRunResult {
       status: "waiting_for_user",
       askUser: waiting.askUser,
       text: typeof waiting.text === "string" ? waiting.text : undefined,
+      relatedProposals: readRelatedProposals(value),
     };
   }
 
@@ -374,6 +376,7 @@ function normalizeBlogAiRunResult(value: unknown): BlogAiRunResult {
       proposal: normalizeBlogAiProposal(
         (value as { proposal: unknown }).proposal,
       ),
+      relatedProposals: readRelatedProposals(value),
     };
   }
 

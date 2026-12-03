@@ -1,4 +1,20 @@
 title: Notificaciones de citas
+ai:
+  open: Preguntar a Avo…
+  summaryFallback: Actualicé el recordatorio.
+  errorGeneric: Algo salió mal al generar. Inténtalo de nuevo.
+  actions:
+    generateReminder: Generar recordatorio
+    remindBefore: Recordar antes
+    followUpAfter: Seguimiento después
+    limitAudience: Limitar audiencia
+    customInstruction: Instrucción personalizada
+  tools:
+    loadingReminders: Cargando recordatorios…
+    loadingReminder: Cargando recordatorio…
+    proposingCreate: Preparando el recordatorio…
+    proposingUpdate: Preparando la actualización…
+    proposingDelete: Preparando la eliminación…
 app:
   displayName: Notificaciones de citas
   description: |-

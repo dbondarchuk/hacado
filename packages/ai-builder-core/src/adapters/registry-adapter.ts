@@ -271,6 +271,7 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
       operations,
       this.defaultsByType,
       this.metadataByType,
+      this.builder,
     );
   }
 

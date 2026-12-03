@@ -144,13 +144,18 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
 
             return latest.getContext?.() ?? latest.context;
           },
-          getAttachable: () => {
-            const latest =
-              bridgeRegistrationsRef.current.get(registration.surface) ??
-              registration;
+          // Form editors use context.summary. Only builders pass getAttachable.
+          ...(typeof registration.getAttachable === "function"
+            ? {
+                getAttachable: () => {
+                  const latest =
+                    bridgeRegistrationsRef.current.get(registration.surface) ??
+                    registration;
 
-            return latest.getAttachable?.() ?? null;
-          },
+                  return latest.getAttachable?.() ?? null;
+                },
+              }
+            : {}),
           ...(registration.runTurn
             ? {
                 runTurn: (

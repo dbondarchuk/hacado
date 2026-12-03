@@ -1,7 +1,15 @@
+import { readRelatedProposals } from "@hacado/ai-avo";
 import { appsApi } from "@hacado/api-sdk/admin/apps";
+import type { AskUserRequest } from "@hacado/types/ai";
 import { WithTotal } from "@hacado/types/database";
 import {
+  normalizeAppointmentReminderAiProposal,
+  type AppointmentReminderAiRunResult,
+} from "./ai/schema";
+import {
   AppointmentReminder,
+  AppointmentRemindersAiGenerateAction,
+  AppointmentRemindersAiGenerateActionType,
   AppointmentRemindersAppData,
   AppointmentReminderUpdateModel,
   GetAppointmentRemindersAction,
@@ -319,3 +327,86 @@ export const update = async (
     throw error;
   }
 };
+
+export async function generateAppointmentReminderAi(
+  appId: string,
+  input: AppointmentRemindersAiGenerateAction,
+  options?: {
+    signal?: AbortSignal;
+    onEvent?: (event: string, data: unknown) => void;
+  },
+): Promise<AppointmentReminderAiRunResult> {
+  const actionLogger = logger("generateAppointmentReminderAi");
+  actionLogger.debug(
+    { appId, actionId: input.actionId },
+    "Generating appointment reminder",
+  );
+
+  try {
+    const raw = await appsApi.processRequestStream(
+      appId,
+      {
+        type: AppointmentRemindersAiGenerateActionType,
+        ...input,
+      } as RequestAction,
+      {
+        signal: options?.signal,
+        onEvent: options?.onEvent,
+      },
+    );
+
+    return normalizeAppointmentReminderAiRunResult(raw);
+  } catch (error) {
+    actionLogger.error(
+      {
+        appId,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Failed to generate appointment reminder",
+    );
+
+    throw error;
+  }
+}
+
+function normalizeAppointmentReminderAiRunResult(
+  value: unknown,
+): AppointmentReminderAiRunResult {
+  if (
+    value &&
+    typeof value === "object" &&
+    "status" in value &&
+    (value as { status: string }).status === "waiting_for_user" &&
+    "askUser" in value
+  ) {
+    const waiting = value as { askUser: AskUserRequest; text?: unknown };
+
+    return {
+      status: "waiting_for_user",
+      askUser: waiting.askUser,
+      text: typeof waiting.text === "string" ? waiting.text : undefined,
+      relatedProposals: readRelatedProposals(value),
+    };
+  }
+
+  if (
+    value &&
+    typeof value === "object" &&
+    "status" in value &&
+    (value as { status: string }).status === "completed" &&
+    "proposal" in value
+  ) {
+    return {
+      status: "completed",
+      proposal: normalizeAppointmentReminderAiProposal(
+        (value as { proposal: unknown }).proposal,
+      ),
+      relatedProposals: readRelatedProposals(value),
+    };
+  }
+
+  return {
+    status: "completed",
+    proposal: normalizeAppointmentReminderAiProposal(value),
+  };
+}

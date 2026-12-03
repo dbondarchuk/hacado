@@ -25,6 +25,7 @@ import { CheckCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
 import * as z from "zod";
+import { FORMS_CUSTOMER_ID_QUERY_PARAM } from "../../const";
 import { FormModel } from "../../models";
 import { FormsFieldType } from "../../models/fields";
 import { getFormResponseSchema, zPossiblyOptional } from "../../models/utils";
@@ -37,8 +38,6 @@ import {
 import { FormNotFoundWarning } from "./form-not-found";
 import { getPublicFieldComponent } from "./public-form-fields";
 import { FormBlockReaderProps, styles } from "./schema";
-
-const CUSTOMER_ID_QUERY_PARAM = "customerId";
 
 type FormBlockComponentProps = {
   form: FormModel | null;
@@ -186,7 +185,7 @@ export const FormBlockComponent = ({
     if (!requireCustomerId || typeof window === "undefined") return;
 
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get(CUSTOMER_ID_QUERY_PARAM)?.trim();
+    const fromUrl = params.get(FORMS_CUSTOMER_ID_QUERY_PARAM)?.trim();
     if (fromUrl) {
       setCustomerIdFromUrl(fromUrl);
       formHook.setValue("customerId", fromUrl, { shouldValidate: true });

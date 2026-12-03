@@ -6,24 +6,16 @@ import {
   getWebsiteUrl,
 } from "@/app/utils";
 import { applyAvoProposal } from "@/lib/avo/apply-proposal";
-import type { AvoApplyResult, AvoContext, AvoProposal } from "@hacado/ai-avo";
+import {
+  proposalFillsOpenEditor,
+  type AvoApplyResult,
+  type AvoContext,
+  type AvoProposal,
+} from "@hacado/ai-avo";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
-
-function proposalPrimarySurface(kind: AvoProposal["kind"]): string {
-  switch (kind) {
-    case "appointment":
-      return "appointment";
-    case "customer":
-      return "customer";
-    case "catalog":
-      return "catalog";
-    default:
-      return "generic";
-  }
-}
 
 const EDITOR_FORM_FILL_SURFACES = new Set([
   "blog",
@@ -32,21 +24,15 @@ const EDITOR_FORM_FILL_SURFACES = new Set([
   "text-message-builder",
   "gift-card-design",
   "page-header",
+  "forms",
+  "appointment-reminders",
 ]);
 
 function matchesFormFillSurface(
   context: AvoContext,
   proposal: AvoProposal,
 ): boolean {
-  if (context.mode !== "create" && context.mode !== "edit") return false;
-
-  const primary = proposalPrimarySurface(proposal.kind);
-
-  if (context.surface === primary) return true;
-
-  if (!EDITOR_FORM_FILL_SURFACES.has(context.surface)) return false;
-
-  return proposal.kind === "generic" || proposal.kind === "catalog";
+  return proposalFillsOpenEditor(context, proposal, EDITOR_FORM_FILL_SURFACES);
 }
 
 export async function POST(request: NextRequest) {

@@ -22,7 +22,7 @@ import {
 import type { IServicesContainer } from "@hacado/types/services";
 import type { StockMediaProviderFilter } from "@hacado/types/stock-media";
 import type { SessionUser } from "@hacado/types/users";
-import { getWebsiteUrl } from "@hacado/utils/website";
+import { customerPageUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { executeAskUser } from "../ask-user";
 import { searchDocs } from "./docs-index";
 import {
@@ -302,13 +302,31 @@ async function executePlatformToolInner(
         publishStatus: publishedOnly ? [true] : undefined,
       });
 
-      const items = result.items.map((page) => ({
-        id: String(page._id),
-        title: page.title,
-        slug: page.slug,
-        href: pageHref(page.slug),
-        published: Boolean(page.published),
-      }));
+      let websiteUrl = "";
+      try {
+        const organization =
+          await services.organizationService.getOrganization();
+
+        if (organization?.slug) websiteUrl = getWebsiteUrl(organization);
+      } catch {
+        websiteUrl = "";
+      }
+
+      const items = result.items.map((page) => {
+        const published = Boolean(page.published);
+        const publicUrl = websiteUrl
+          ? customerPageUrl(websiteUrl, page.slug, published)
+          : undefined;
+
+        return {
+          id: String(page._id),
+          title: page.title,
+          slug: page.slug,
+          href: pageHref(page.slug),
+          ...(publicUrl ? { publicUrl } : {}),
+          published,
+        };
+      });
 
       const paging = paginationMeta({
         total: result.total,
@@ -323,7 +341,7 @@ async function executePlatformToolInner(
         ...paging,
         hint: [
           items.length
-            ? "Use item.href for internal links. Prefer /book for booking CTAs when a book page exists."
+            ? "Use item.href for links inside a page. Use item.publicUrl when telling the user where the page is on their website. Prefer /book for booking CTAs when a book page exists."
             : "No matching pages. Prefer /book for booking CTAs; do not invent slugs.",
           paginationHint(paging.hasMore),
         ]

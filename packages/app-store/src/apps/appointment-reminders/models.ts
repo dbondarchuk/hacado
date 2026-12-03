@@ -475,6 +475,36 @@ export type SetAppDataAction = z.infer<typeof setAppDataActionSchema>;
 
 export const SetAppDataActionType = "set-app-data" as const;
 
+export const appointmentRemindersAiGenerateActionSchema = z.object({
+  actionId: z.string().min(1),
+  instruction: z.string().max(4000).optional(),
+  reminderId: zObjectId().optional(),
+  name: z.string().optional(),
+  timingType: appointmentReminderTypesEnum.optional(),
+  weeks: z.number().optional(),
+  days: z.number().optional(),
+  hours: z.number().optional(),
+  minutes: z.number().optional(),
+  time: z
+    .object({
+      hour: z.number(),
+      minute: z.number(),
+    })
+    .optional(),
+  appointmentCount: appointmentReminderAppointmentCountSchema.optional(),
+  emailEnabled: z.boolean().optional(),
+  textEnabled: z.boolean().optional(),
+  emailTemplateId: z.string().optional(),
+  textTemplateId: z.string().optional(),
+});
+
+export type AppointmentRemindersAiGenerateAction = z.infer<
+  typeof appointmentRemindersAiGenerateActionSchema
+>;
+
+export const AppointmentRemindersAiGenerateActionType =
+  "appointment-reminders-ai-generate" as const;
+
 export const requestActionSchema = zTaggedUnion([
   {
     type: GetAppointmentRemindersActionType,
@@ -502,6 +532,10 @@ export const requestActionSchema = zTaggedUnion([
   },
   { type: GetAppDataActionType },
   { type: SetAppDataActionType, data: setAppDataActionSchema },
+  {
+    type: AppointmentRemindersAiGenerateActionType,
+    data: appointmentRemindersAiGenerateActionSchema,
+  },
 ]);
 
 export type RequestAction = z.infer<typeof requestActionSchema>;

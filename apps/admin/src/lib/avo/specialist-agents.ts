@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { buildDemoTemplateArguments } from "@/app/api/templates/demo-arguments";
 import {
   AVO_SSE_PROGRESS,
   formatAppAgentId,
@@ -54,9 +55,41 @@ import {
 import type { IServicesContainer } from "@hacado/types/services";
 import type { TemplateUpdateModel } from "@hacado/types/templates";
 import type { SessionUser } from "@hacado/types/users";
+import { customerPageUrl, getWebsiteUrl } from "@hacado/utils/website";
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+async function resolveCustomerPageUrl(
+  services: IServicesContainer,
+  slug: string,
+  published: boolean,
+): Promise<string | undefined> {
+  if (!published) return undefined;
+
+  try {
+    const organization = await services.organizationService.getOrganization();
+    if (!organization?.slug) return undefined;
+
+    return customerPageUrl(getWebsiteUrl(organization), slug, true);
+  } catch {
+    return undefined;
+  }
+}
+
+function pageChatSummary(input: {
+  title: string;
+  created: boolean;
+  published: boolean;
+  publicHref?: string;
+}): string {
+  const action = input.created ? "Created" : "Updated";
+  if (input.published && input.publicHref) {
+    return `${action} and published [${input.title}](${input.publicHref}).`;
+  }
+
+  return `${action} “${input.title}”.`;
 }
 
 function parseJsonObject(text: string): unknown {
@@ -923,6 +956,18 @@ async function runPlatformBuilderAgent(input: {
             language,
           );
 
+  const templateArgs =
+    kind === "email" || kind === "text-message"
+      ? await buildDemoTemplateArguments().catch((error) => {
+          logger.warn(
+            { err: error, kind },
+            "Could not load template arguments for builder agent",
+          );
+
+          return undefined;
+        })
+      : undefined;
+
   const response = await runBuilderAIOrchestrator(
     {
       builder: kind,
@@ -938,6 +983,7 @@ async function runPlatformBuilderAgent(input: {
       },
       message: brief,
       actionId,
+      args: templateArgs,
       documentSettings: initialSettings,
     },
     {
@@ -1004,6 +1050,18 @@ async function runPlatformBuilderAgent(input: {
   }
 
   if (response.status === "failed") {
+    logger.warn(
+      {
+        kind,
+        existingId,
+        text: response.text,
+        validationIssues: response.validationIssues?.slice(0, 12),
+        hasProposal: Boolean(response.proposal),
+        hasSettings: Boolean(response.settingsProposal),
+      },
+      "Builder agent failed",
+    );
+
     return {
       status: "error",
       message:
@@ -1247,25 +1305,52 @@ async function runPlatformBuilderAgent(input: {
     if (existingId) {
       await services.pagesService.updatePage(existingId, page, actor);
 
+      const publicHref = await resolveCustomerPageUrl(
+        services,
+        page.slug,
+        page.published,
+      );
+
       return {
         status: "completed",
         id: existingId,
         title: page.title,
         editHref: `/dashboard/pages/${existingId}`,
-        summary: response.proposal?.summary || response.text,
-        data: { slug: page.slug },
+        summary: pageChatSummary({
+          title: page.title,
+          created: false,
+          published: page.published,
+          publicHref,
+        }),
+        data: {
+          slug: page.slug,
+          ...(publicHref ? { publicHref } : {}),
+        },
       };
     }
 
     const created = await services.pagesService.createPage(page, actor);
+    const publicHref = await resolveCustomerPageUrl(
+      services,
+      created.slug,
+      created.published,
+    );
 
     return {
       status: "completed",
       id: created._id,
       title: created.title,
       editHref: `/dashboard/pages/${created._id}`,
-      summary: response.proposal?.summary || response.text,
-      data: { slug: created.slug },
+      summary: pageChatSummary({
+        title: created.title,
+        created: true,
+        published: created.published,
+        publicHref,
+      }),
+      data: {
+        slug: created.slug,
+        ...(publicHref ? { publicHref } : {}),
+      },
     };
   } catch (error) {
     logger.error(

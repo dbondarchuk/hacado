@@ -1,4 +1,20 @@
 title: Appointment Reminders
+ai:
+  open: Ask Avo…
+  summaryFallback: I updated the reminder for you.
+  errorGeneric: Something went wrong while generating. Try again.
+  actions:
+    generateReminder: Generate reminder
+    remindBefore: Remind before
+    followUpAfter: Follow up after
+    limitAudience: Limit audience
+    customInstruction: Custom instruction
+  tools:
+    loadingReminders: Loading appointment reminders…
+    loadingReminder: Loading appointment reminder…
+    proposingCreate: Preparing appointment reminder…
+    proposingUpdate: Preparing reminder update…
+    proposingDelete: Preparing reminder deletion…
 app:
   displayName: Appointment Reminders
   description: |-

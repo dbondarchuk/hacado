@@ -2,6 +2,7 @@ export type AskUserKind = "clarification" | "confirmation" | "preference";
 
 export type AskUserInputKind =
   | "text"
+  | "textarea"
   | "options"
   | "datetime"
   | "date"

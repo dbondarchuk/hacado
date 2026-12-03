@@ -15,6 +15,7 @@ import {
 import type { AvoAgentToolDeps } from "./agents";
 import { getProposalSchemas } from "./proposal-schemas";
 import { MAX_SOFT_OVERFLOW_MINUTES } from "./proposals";
+import { currentAvoAgentDeps } from "./request-agents";
 import { readSyncedPaymentProposal } from "./synced-payment-actions";
 import type { AvoContext, AvoProposal } from "./types";
 
@@ -193,6 +194,140 @@ function filterSuggestedSlots(
       return edgeDistance <= hardMs;
     })
     .map((slot) => slot.toISOString());
+}
+
+export function createAvoAgentJobTools(
+  agentDeps: AvoAgentToolDeps,
+): AIToolsJobTool[] {
+  return [
+    jobTool(
+      {
+        name: "avo_listAgents",
+        description:
+          "List on-demand specialist agents available this turn (platform builders plus installed app agents). Call before avo_runAgent. Prefer an agent whose description matches the user request.",
+        ui: {
+          label: "Listing agents…",
+          labelKey: "avo.tools.listingAgents",
+        },
+        inputSchema: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+      },
+      async () => {
+        const agents = await agentDeps.listAgents();
+
+        return { agents };
+      },
+    ),
+    jobTool(
+      {
+        name: "avo_runAgent",
+        description: [
+          "Run a specialist agent from avo_listAgents (create or generative edit).",
+          "When the user message already states the change, that message is the brief. Do not ask them to restate it.",
+          "Pass agentId exactly as listed (e.g. platform:page, platform:header, app:…:create-post).",
+          "brief is required - put the approved design brief at the top level, not only inside input.",
+          "To edit an existing artifact: resolve id via search/list/get tools, then pass id (top-level or input.id).",
+          "Omit id to create. Optional input fields from the agent inputSchema (e.g. name, persist:false for one-off emails).",
+          "Returns editHref when persisted, or data for compose flows. May return askUser.",
+          "If data.publicHref is set, link the page title to that absolute customer-website URL. editHref is only the admin editor. Do not link a /slug path in chat.",
+          "Prefer propose_update_* for small structured app field patches; use this agent+id for redesign/content work.",
+          "A specialist may call this to hand work to another specialist. Do not say that edit is unavailable.",
+        ].join(" "),
+        ui: {
+          label: "Running specialist…",
+          labelKey: "avo.tools.runningAgent",
+        },
+        inputSchema: {
+          type: "object",
+          properties: {
+            agentId: { type: "string" },
+            brief: {
+              type: "string",
+              description:
+                "Approved design brief for the specialist. Required for platform and app create/edit agents.",
+            },
+            id: {
+              type: "string",
+              description:
+                "Existing artifact id to update. Omit to create. Also accepted inside input.",
+            },
+            input: { type: "object" },
+            title: { type: "string" },
+            slug: { type: "string" },
+            name: { type: "string" },
+          },
+          required: ["agentId", "brief"],
+          additionalProperties: false,
+        },
+      },
+      async (args) => {
+        const agentId = stringArg(args, "agentId");
+
+        if (!agentId) {
+          return { status: "error", message: "agentId is required" };
+        }
+
+        const extra = recordArg(args, "input") ?? {};
+        const title = stringArg(args, "title");
+        const slug = stringArg(args, "slug");
+        const name = stringArg(args, "name");
+        const id = stringArg(args, "id") || stringArg(extra, "id");
+
+        if (title) extra.title = title;
+        if (slug) extra.slug = slug;
+        if (name) extra.name = name;
+        if (id) extra.id = id;
+
+        const brief =
+          stringArg(args, "brief") ||
+          stringArg(extra, "brief") ||
+          stringArg(extra, "description") ||
+          stringArg(extra, "prompt") ||
+          stringArg(extra, "request");
+
+        if (!brief) {
+          return {
+            status: "error",
+            message:
+              'brief is required. Call again with { agentId, brief: "<approved brief>", id?: "<existing id>", input?: {...} }.',
+          };
+        }
+
+        return agentDeps.runAgent({
+          agentId,
+          brief,
+          input: extra,
+        });
+      },
+    ),
+  ];
+}
+
+/** Agent tools for an editor turn, when this request was opened with agent deps. */
+export function editorAgentJobTools(options: {
+  signal?: AbortSignal;
+  language?: string;
+  onEvent?: (event: string, data: unknown) => void;
+}): AIToolsJobTool[] {
+  const deps = currentAvoAgentDeps();
+  if (!deps) return [];
+
+  return createAvoAgentJobTools({
+    listAgents: deps.listAgents,
+    runAgent: (agentInput) =>
+      deps.runAgent({
+        ...agentInput,
+        signal: agentInput.signal ?? options.signal,
+        language: agentInput.language ?? options.language,
+        onEvent: (event, data) => {
+          agentInput.onEvent?.(event, data);
+          options.onEvent?.(event, data);
+        },
+      }),
+  });
 }
 
 export function createAvoJobTools(
@@ -984,109 +1119,7 @@ export function createAvoJobTools(
   ];
 
   if (agentDeps) {
-    tools.push(
-      jobTool(
-        {
-          name: "avo_listAgents",
-          description:
-            "List on-demand specialist agents available this turn (platform builders plus installed app agents). Call before avo_runAgent. Prefer an agent whose description matches the user request.",
-          ui: {
-            label: "Listing agents…",
-            labelKey: "avo.tools.listingAgents",
-          },
-          inputSchema: {
-            type: "object",
-            properties: {},
-            additionalProperties: false,
-          },
-        },
-        async () => {
-          const agents = await agentDeps.listAgents();
-
-          return { agents };
-        },
-      ),
-      jobTool(
-        {
-          name: "avo_runAgent",
-          description: [
-            "Run a specialist agent from avo_listAgents (create or generative edit).",
-            "Call after confirming the brief with the user.",
-            "Pass agentId exactly as listed (e.g. platform:page, platform:header, app:…:create-post).",
-            "brief is required - put the approved design brief at the top level, not only inside input.",
-            "To edit an existing artifact: resolve id via search/list/get tools, then pass id (top-level or input.id).",
-            "Omit id to create. Optional input fields from the agent inputSchema (e.g. name, persist:false for one-off emails).",
-            "Returns editHref when persisted, or data for compose flows. May return askUser.",
-            "Prefer propose_update_* for small structured app field patches; use this agent+id for redesign/content work.",
-          ].join(" "),
-          ui: {
-            label: "Running specialist…",
-            labelKey: "avo.tools.runningAgent",
-          },
-          inputSchema: {
-            type: "object",
-            properties: {
-              agentId: { type: "string" },
-              brief: {
-                type: "string",
-                description:
-                  "Approved design brief for the specialist. Required for platform and app create/edit agents.",
-              },
-              id: {
-                type: "string",
-                description:
-                  "Existing artifact id to update. Omit to create. Also accepted inside input.",
-              },
-              input: { type: "object" },
-              title: { type: "string" },
-              slug: { type: "string" },
-              name: { type: "string" },
-            },
-            required: ["agentId", "brief"],
-            additionalProperties: false,
-          },
-        },
-        async (args) => {
-          const agentId = stringArg(args, "agentId");
-
-          if (!agentId) {
-            return { status: "error", message: "agentId is required" };
-          }
-
-          const extra = recordArg(args, "input") ?? {};
-          const title = stringArg(args, "title");
-          const slug = stringArg(args, "slug");
-          const name = stringArg(args, "name");
-          const id = stringArg(args, "id") || stringArg(extra, "id");
-
-          if (title) extra.title = title;
-          if (slug) extra.slug = slug;
-          if (name) extra.name = name;
-          if (id) extra.id = id;
-
-          const brief =
-            stringArg(args, "brief") ||
-            stringArg(extra, "brief") ||
-            stringArg(extra, "description") ||
-            stringArg(extra, "prompt") ||
-            stringArg(extra, "request");
-
-          if (!brief) {
-            return {
-              status: "error",
-              message:
-                'brief is required. Call again with { agentId, brief: "<approved brief>", id?: "<existing id>", input?: {...} }.',
-            };
-          }
-
-          return agentDeps.runAgent({
-            agentId,
-            brief,
-            input: extra,
-          });
-        },
-      ),
-    );
+    tools.push(...createAvoAgentJobTools(agentDeps));
   }
 
   return tools;

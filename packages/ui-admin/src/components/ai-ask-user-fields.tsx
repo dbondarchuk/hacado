@@ -95,20 +95,45 @@ function AskUserPromoCodeField(props: {
 
 const ENTITY_PLACEHOLDER = "ID or search…";
 
-function TextEntityInput(props: {
+function freeTextPlaceholder(placeholder?: string) {
+  const value = placeholder?.trim();
+  if (!value || /^id or search\b/i.test(value)) return undefined;
+
+  return value;
+}
+
+function AskUserTextInput(props: {
   value: string;
   onChange: AskUserInputChange;
   disabled?: boolean;
   placeholder?: string;
+  multiline?: boolean;
 }) {
+  const placeholder = freeTextPlaceholder(props.placeholder);
+  const className =
+    "border-input bg-background min-w-0 w-full rounded-md border px-2 text-[11px]";
+
+  if (props.multiline) {
+    return (
+      <textarea
+        value={props.value}
+        onChange={(event) => props.onChange(event.target.value)}
+        placeholder={placeholder}
+        disabled={props.disabled}
+        rows={4}
+        className={`${className} py-1.5`}
+      />
+    );
+  }
+
   return (
     <input
       type="text"
       value={props.value}
       onChange={(event) => props.onChange(event.target.value)}
-      placeholder={props.placeholder ?? ENTITY_PLACEHOLDER}
+      placeholder={placeholder}
       disabled={props.disabled}
-      className="border-input bg-background h-7 min-w-0 w-full rounded-md border px-2 text-[11px]"
+      className={`${className} h-7`}
     />
   );
 }
@@ -261,21 +286,23 @@ export function renderAdminAskUserInput(
         />
       );
     case "text":
+    case "textarea":
       return (
-        <TextEntityInput
+        <AskUserTextInput
           value={value}
           onChange={onChange}
           disabled={disabled}
           placeholder={input.placeholder}
+          multiline={input.kind === "textarea"}
         />
       );
     default:
       return (
-        <TextEntityInput
+        <AskUserTextInput
           value={value}
           onChange={onChange}
           disabled={disabled}
-          placeholder={input.placeholder ?? ENTITY_PLACEHOLDER}
+          placeholder={input.placeholder}
         />
       );
   }

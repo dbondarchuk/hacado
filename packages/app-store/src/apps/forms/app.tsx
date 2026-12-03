@@ -19,6 +19,7 @@ export const FormsApp: App<FormsAdminNamespace, FormsAdminKeys> = {
     "quick-link-provider",
     "command-search-provider",
     "ai-tools-provider",
+    "ai-agent-provider",
   ],
   type: "complex",
   target: "company",

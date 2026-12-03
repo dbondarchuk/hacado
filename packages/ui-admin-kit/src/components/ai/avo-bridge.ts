@@ -34,11 +34,17 @@ export type AvoSurfaceBridgeTurnInput = {
 };
 
 export type AvoSurfaceBridgeTurnResult =
-  | { status: "completed"; text: string; applied?: boolean }
+  | {
+      status: "completed";
+      text: string;
+      applied?: boolean;
+      proposals?: AvoProposal[];
+    }
   | {
       status: "waiting_for_user";
       text?: string;
       askUser: AskUserRequest;
+      proposals?: AvoProposal[];
     }
   | { status: "error"; message: string };
 

@@ -470,4 +470,54 @@ describe("hydrate-defaults", () => {
       assert.match(String(operation.value.block.id), /^block-/);
     }
   });
+
+  it("keeps email Heading props.text without injecting page InlineContainer children", () => {
+    const normalized = normalizeAiBlockData(
+      "Heading",
+      {
+        props: {
+          text: "Appointment Reminder",
+          level: "h1",
+        },
+      },
+      { builder: "email" },
+    );
+
+    const props = normalized.props as Record<string, unknown>;
+    assert.equal(props.text, "Appointment Reminder");
+    assert.equal(props.level, "h1");
+    assert.equal("children" in props, false);
+
+    const [operation] = hydrateEditorOperations(
+      [
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "root",
+            index: 0,
+            block: {
+              id: "email-heading-1",
+              type: "Heading",
+              data: {
+                props: { text: "Welcome", level: "h2" },
+              },
+            },
+          },
+        } as any,
+      ],
+      new Map(),
+      undefined,
+      "email",
+    );
+
+    assert.equal(operation.type, "add-block");
+    if (operation.type === "add-block") {
+      const headingProps = (
+        operation.value.block.data as { props: Record<string, unknown> }
+      ).props;
+
+      assert.equal(headingProps.text, "Welcome");
+      assert.equal("children" in headingProps, false);
+    }
+  });
 });

@@ -65,7 +65,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_searchPages",
     description: [
-      "Search organization pages (sitemap-style). Call before writing internal links so href uses real /slug paths.",
+      "Search organization pages (sitemap-style). href is the on-site path for buttons. publicUrl is the absolute customer-website address for chat links.",
       "Returns title, slug, published, plus total/hasMore for pagination.",
       `Supports limit/offset (default ${DEFAULT_SEARCH_LIMIT}, max ${MAX_SEARCH_LIMIT}) and sortBy title|slug|updatedAt|publishDate with sortDesc.`,
     ].join(" "),
@@ -211,6 +211,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       'Call before offering a template for an email. Filter type:["email"] for Avo sends.',
       "Supports limit/offset and sortBy name|updatedAt|type with sortDesc.",
       "If the list is empty or nothing matches the purpose, do not ask the user to pick a template - draft a custom email instead.",
+      "To edit a saved template, pass its id to avo_runAgent (platform:email or platform:text-message).",
     ].join(" "),
     ui: {
       label: "Searching templates…",
@@ -235,6 +236,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       "Load one communication template by id (subject + value/content).",
       "Use after the user picks an email template (askUser emailTemplate) before avo_proposeSendCommunication.",
       "Copy subject and value into the email propose payload as subject and content.",
+      "Templates are editable: to change a saved template (links, copy, layout), call avo_runAgent with platform:email (or platform:text-message) and this id plus the edit brief. Never say template editing is unavailable.",
     ].join(" "),
     ui: {
       label: "Loading template…",
@@ -665,7 +667,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_askUser",
     description:
-      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). If the user should pick a synced in-store payment, use input kind syncedPayment (answer looks like "Label - id"; use the id after the last " - " as syncedPaymentId, or pass a provider capture id as externalId). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. Follow Installed tool preferences and avo_proposeSendCommunication guidance for gift-card and customer-email flows (picker kinds include giftCardDesign and emailTemplate when those tools say so).',
+      'Ask the user a structured question and pause. Use only when a required fact is known only by the user and tools cannot provide it (clarification), when you need explicit permission (confirmation), or for an optional preference. Do not ask for business/document data tools can load. Do not ask what a promo/discount code is or what %/$ it gives - call platform_searchDiscounts first. If the user should pick a promo from the catalog, use input kind promoCode (answer is the code string; may look like "Name - CODE"). If the user should pick a synced in-store payment, use input kind syncedPayment (answer looks like "Label - id"; use the id after the last " - " as syncedPaymentId, or pass a provider capture id as externalId). Do not ask which calendar date relative phrases mean: compute those from the turn clock. For write/propose flows that use a computed relative date, confirm first with kind:confirmation, options Yes (value=ISO datetime) and Select date (value=select_date), allowCustomAnswer:false, plus input kind date/datetime named dateTime. Prefer reasonable defaults for vague taste requests. One concise question. Set required:false for skippable preferences. Never invent placeholder facts instead of asking. Answers for date/datetime inputs are ISO strings in the business timezone. Selector answers may look like "Name - id" (or JSON of those); use the id after the dash for tool calls. Follow Installed tool preferences and avo_proposeSendCommunication guidance for gift-card and customer-email flows (picker kinds include giftCardDesign and emailTemplate when those tools say so). kind emailTemplate only picks a saved template id. A short free-text answer uses kind text. An answer that may run past one line, such as notes or several fields, uses kind textarea. Leave placeholder empty, or use a short answer hint. Never use an id-search placeholder. When the template id is already known, call avo_runAgent instead of asking.',
     ui: {
       label: "Asking you a question…",
       labelKey: "builder.ai.tools.askingUser",
@@ -700,6 +702,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
               type: "string",
               enum: [
                 "text",
+                "textarea",
                 "options",
                 "datetime",
                 "date",
@@ -744,6 +747,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
                 type: "string",
                 enum: [
                   "text",
+                  "textarea",
                   "options",
                   "datetime",
                   "date",

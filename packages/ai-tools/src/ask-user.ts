@@ -14,6 +14,7 @@ const ASK_USER_KINDS = new Set<AskUserKind>([
 
 const ASK_USER_INPUT_KINDS = new Set<AskUserInputKind>([
   "text",
+  "textarea",
   "options",
   "datetime",
   "date",

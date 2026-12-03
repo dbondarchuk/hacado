@@ -1,0 +1,224 @@
+---
+description: Build a form, put it on a page, and send a personal link so only that customer can submit.
+---
+
+# Forms
+
+<PlanRequirement plan="Solo" />
+
+**Forms** collects answers on your website. You build the questions in the dashboard, then place the form on a page. A form can be open to anyone, or limited to a customer you invite with a link.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None |
+| Scopes | UI Components, Customer Tab, Dashboard Notifier, Quick Link Provider, Command Search Provider, AI Tools Provider, AI Agent Provider |
+| Subscribed events | None |
+| Blocks | Form, in the Forms group. See [Blocks](#blocks). |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions) and [Scopes and events](/docs/apps/scopes-and-events).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Forms**.
+
+![Forms on the store page, with Featured, Company, and Add app](/img/apps/forms-store.png)
+
+3. Click **Add app**.
+
+**Forms** appears in the sidebar. It has the form list and **Form Responses**. The list is empty until you create one.
+
+![No forms yet, with Create Form](/img/apps/forms-empty.png)
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+A form is not a page by itself. Visitors only see it where you place the **Form** block.
+
+A form that already has responses cannot be deleted. Archive it instead.
+
+## The form
+
+1. Open **Forms** and click **Create Form**.
+2. Enter a **Form name**. It has to be unique, and it can be up to 64 characters.
+
+![First visit intake, with the name, Avo actions, the fields, and the restrict switch on](/img/apps/forms-editor.png)
+
+**Ask Avo** can draft or revise the form you have open. The quick actions are **Generate form**, **Add fields**, **Rewrite labels**, **Suggest required**, and **Simplify**. Applying a draft does not save it. Click **Save**.
+
+| Switch | What it does |
+| --- | --- |
+| **Enable email notifications** | Emails you when someone submits. Off until you turn it on. |
+| **Email address** | Where that email goes. If you leave it empty, Hacado uses the default address. Shown only when notifications are on. |
+| **Restrict to identified participants** | Only a customer you identify can submit. Covered below. |
+
+3. Add the fields, then save.
+
+The list shows the name, how many responses, the last response, and when the form was created. The empty response line says "No responses yet."
+
+![The forms list with First visit intake](/img/apps/forms-list.png)
+
+The row menu has **Edit Form**, **Clone**, **Archive**, and **Delete Form**.
+
+![The form row menu](/img/apps/forms-row-menu.png)
+
+**Archive** hides the form on the website and stops new responses. **Unarchive** brings it back. An archived form on a page says "Form not available."
+
+### Fields
+
+Click **Add a new item** for each question. Each field has a **Field ID**, a **Field label**, a **Field type**, **Required**, and an optional **Field description**.
+
+![The field type list, open on Name](/img/apps/forms-field-types.png)
+
+**Field ID** is the name answers are stored under. It is not the text people see. Use letters, digits, and underscores, starting with a letter or underscore, from 2 to 64 characters. Keep it stable after people have answered, because later answers stay under that id.
+
+A description, if you write one, is 10 to 256 characters. The label is what the visitor sees, up to 64 characters. Labels and field ids on one form each have to be unique.
+
+| Type | What the visitor gets | Extra settings |
+| --- | --- | --- |
+| **Name** | A name. | None. |
+| **Email** | An email address. | None. |
+| **Phone** | A phone number. | None. |
+| **One line** | A single line of text. | **Minimum length** and **Maximum length**. The maximum starts at 64 and cannot pass 256. |
+| **Multi line** | A longer note. | **Minimum length** and **Maximum length**. The maximum starts at 1024 and cannot pass 4096. |
+| **Checkbox** | One box they must tick when the field is required. | None. |
+| **Select** | One choice from a menu. | At least 2 options, up to 32. Each option is 2 to 256 characters, and options cannot repeat. |
+| **Radio** | One choice, shown as buttons. | The same option rules as **Select**. |
+| **Multi select** | More than one choice. | The same options, plus optional **Minimum selected** and **Maximum selected**. |
+| **File** | A file upload. | **Accepted file types**, such as images, and **Max file size (MB)**, from 1 to 100. It starts at 5. |
+
+**Required** on a choice field means they must pick at least one option.
+
+## Restrict to identified participants
+
+Turn this on when the form is not for anonymous visitors. An intake before a first session is the usual case. A public contact form should leave it off.
+
+![Restrict to identified participants, turned on](/img/apps/forms-restrict.png)
+
+With it on, the page shows **Your access code**. Until that code matches a customer, the questions stay locked and **Submit** cannot be used.
+
+![The intake page with no code. The questions cannot be filled.](/img/apps/forms-public-locked.png)
+
+The hint under the label says "Enter the access code from your invitation, or open this form using the link we might have sent you."
+
+### The link
+
+The code is the customer's id. You do not look it up or paste it. In an email or text template, write `{{customer._id}}` and Hacado fills in that customer's id when the message is sent.
+
+Put the form on a page first, so it has an address. Then add the code as `customerId` on that address.
+
+1. Take the page path, such as `/first-visit-intake`.
+2. Add `?customerId={{customer._id}}`.
+3. In a reminder or other customer email, start from the site address with `{{websiteUrl}}`.
+
+The link for this intake page is:
+
+```
+{{websiteUrl}}/first-visit-intake?customerId={{customer._id}}
+```
+
+If the address already has a question mark, use `&` instead of `?`:
+
+```
+{{websiteUrl}}/first-visit-intake?ref=email&customerId={{customer._id}}
+```
+
+A link without `customerId` opens the locked form. A code that is not a customer leaves the questions locked. A matching link fills the code, locks that field, and says "You're submitting as an invited participant."
+
+![Opened from the personal link. The access code is filled and locked, and the questions can be answered. The code itself is left out of this picture.](/img/apps/forms-public-invited.png)
+
+After a successful submit, the page says "Thank you" and "Your response has been received."
+
+![The thank-you screen after the intake is submitted](/img/apps/forms-public-thanks.png)
+
+The response is stored on that customer. On the customer's page, the **Forms** tab lists their responses.
+
+## A first-visit intake
+
+Use this when a new client should answer a few questions the day before they come, and nobody else should be able to send that form.
+
+**You need:** Forms installed, the form saved with **Restrict to identified participants** on, and the **Form** block on a published page. Appointment Reminders sends the link. See [Appointment Reminders](/docs/apps/appointment-reminders).
+
+1. Create the form. For a portrait studio, that can be what to call them, what the session is for, a note, and a checkbox that you may share a few frames.
+2. Turn on **Restrict to identified participants** and save.
+3. Put the form on a page. The address in this guide is `/first-visit-intake`.
+4. Open **Communications**, then **Appointment Reminders**, and click **Add**.
+5. Set **Type** to **Time before appointment start**, and set **Days** to 1.
+6. Turn on **Specific number of appointments**, choose **Equal to**, and set the number to 1. That sends only when this is the customer's first confirmed visit. A pending or canceled visit does not count.
+7. Turn on **Email**, or **Text message**, and choose a template you wrote.
+8. In that template, add a button or a line with the link:
+
+```
+{{websiteUrl}}/first-visit-intake?customerId={{customer._id}}
+```
+
+9. Save the reminder.
+
+Only a confirmed appointment gets the reminder. If the send time has already passed when the visit is booked, that reminder is skipped. The details are on [Appointment Reminders](/docs/apps/appointment-reminders#how-a-reminder-is-timed).
+
+Use the same link in any other customer message that has `{{customer._id}}` and `{{websiteUrl}}`, such as a message you send by hand from a template.
+
+## On the website
+
+1. Open **Pages** and create a page, or open one you already have.
+2. In **Blocks**, open the **Forms** group and drag **Form** onto the page.
+3. Select the block and open **Inspect**.
+4. Choose **Forms app**, then **Form**.
+
+| Field | What it changes |
+| --- | --- |
+| **Forms app** | Which Forms app provides the form. With one copy, it is filled in when you drag the block. |
+| **Form** | Which form to show. A new block has none. The canvas says "Select a form to display" until you choose one. |
+| **ID** and **CSS Classes** | See [Basic properties](/docs/website/pages/basic-properties). |
+
+If the form cannot be loaded, the block says "Could not load form."
+
+The block starts as a full-width column, with space above, below, and at the sides. Change that with [Styles](/docs/website/styles). It can go on a page, not in a footer.
+
+Publish the page. Visitors open your Hacado web address and add the page path, plus `?customerId={{customer._id}}` when the form is restricted.
+
+## Responses
+
+1. Open **Forms**, then **Form Responses**.
+
+![A submitted intake, with the form name and a short preview of the answers](/img/apps/forms-responses.png)
+
+Filter by **Form**, **Customer**, or a date range. Each row shows the form, a preview of the answers, the customer, and when it was submitted. The empty list says "No responses found."
+
+**New Response** records an answer from the dashboard. A restricted form will not save that answer until a customer is assigned. The notice says "This form only accepts responses from identified participants. A customer must be assigned."
+
+Open a row to view or edit the answers, **Reassign customer**, or **Delete**. **Form Responses** in the sidebar shows how many are still unread.
+
+## Blocks
+
+Forms adds one block, **Form**, in the **Forms** group of the **Blocks** list. It appears once the App is installed. It is for pages, not footers. See [Blocks from Apps](/docs/website/blocks/blocks-from-apps) and [Working with blocks](/docs/website/blocks/working-with-blocks).
+
+The fields are in [On the website](#on-the-website).
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Forms**, click **Disconnect app**.
+
+### What changes afterward
+
+The forms and the responses are deleted. Pages you built stay. A **Form** block on those pages says the form could not be loaded until you remove the block or connect the App again.
+
+## Troubleshooting
+
+The **Forms** menu is not in the sidebar until the App is installed. Opening the forms address before that returns you to the dashboard.
+
+On a restricted form, **Submit** stays unavailable until the access code matches a customer. Send the page link with `customerId`, rather than the page alone.
+
+## Related
+
+- [Appointment Reminders](/docs/apps/appointment-reminders) for the day-before message
+- [Blocks from Apps](/docs/website/blocks/blocks-from-apps)
+- [Using template expressions](/docs/how-to-guides/templates/template-expressions)

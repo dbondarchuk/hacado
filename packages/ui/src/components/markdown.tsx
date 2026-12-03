@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
 import { cn } from "../utils/cn";
 
 export type MarkdownProps = {
@@ -23,7 +24,9 @@ export const Markdown: React.FC<MarkdownProps> = ({
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkBreaks]}>{markdown}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+        {markdown}
+      </ReactMarkdown>
     </div>
   );
 };

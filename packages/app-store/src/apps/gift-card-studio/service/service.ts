@@ -2387,6 +2387,13 @@ export class GiftCardStudioConnectedApp
         };
       }
 
+      if (!("proposal" in generate)) {
+        return {
+          status: "error",
+          message: generate.summary,
+        };
+      }
+
       const proposal = generate.proposal;
       const name = proposal.name?.trim() || currentName || "Gift card design";
 

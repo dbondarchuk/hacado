@@ -107,7 +107,7 @@ Turn on the switch to choose a comparison and a number.
 | **Greater than**             | more than that number.                                              |
 | **Greater than or equal to** | that number or more.                                                |
 
-The count is the customer's **confirmed** appointments, so a pending or canceled visit does not count.
+The count is the customer's **confirmed** appointments, so a pending or canceled visit does not count. **Equal to** 1 is the first confirmed visit. That is the audience for a first-visit intake. See [Forms](/docs/apps/forms#a-first-visit-intake).
 
 #### Choosing channels
 
@@ -118,6 +118,8 @@ Turn on **Email**, **Text message**, or both. A reminder with neither switch on 
 ![The red message when neither channel is on](/img/apps/appointment-reminders-channel-required.png)
 
 Click **Save**. The rule appears in the list.
+
+**Ask Avo** on this form can draft the reminder. The quick actions are **Generate reminder**, **Remind before**, **Follow up after**, and **Limit audience**. **Apply** writes the result into the form. It is not saved until you click **Save**. From the Avo panel elsewhere, you can ask Avo to create, update, or delete a reminder. Those changes are saved when you apply them, as long as this reminder form is not open.
 
 ### Example rules
 

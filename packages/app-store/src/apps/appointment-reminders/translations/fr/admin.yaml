@@ -1,4 +1,20 @@
 title: Notifications de rendez-vous
+ai:
+  open: Demander à Avo…
+  summaryFallback: J'ai mis le rappel à jour.
+  errorGeneric: Une erreur s'est produite pendant la génération. Réessayez.
+  actions:
+    generateReminder: Générer le rappel
+    remindBefore: Rappeler avant
+    followUpAfter: Suivi après
+    limitAudience: Limiter l'audience
+    customInstruction: Instruction personnalisée
+  tools:
+    loadingReminders: Chargement des rappels…
+    loadingReminder: Chargement du rappel…
+    proposingCreate: Préparation du rappel…
+    proposingUpdate: Préparation de la mise à jour…
+    proposingDelete: Préparation de la suppression…
 app:
   displayName: Notifications de rendez-vous
   description: |-

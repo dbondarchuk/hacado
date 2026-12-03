@@ -4,6 +4,7 @@ import type {
 } from "@hacado/builder/editor-types";
 import { generateId } from "@hacado/builder/helpers";
 import { normalizePlateBodyValue } from "@hacado/rte/plate-value";
+import type { BuilderKind } from "../types";
 
 /** Matches page-builder-base `breakpoints` - keep in sync. */
 const VALID_BREAKPOINTS = new Set([
@@ -277,7 +278,9 @@ export function normalizeAiStyleMap(style: unknown): unknown {
 export function normalizeAiBlockData(
   type: string,
   data: Record<string, unknown>,
+  options?: { builder?: BuilderKind },
 ): Record<string, unknown> {
+  const supportsInlineChildren = options?.builder !== "email";
   let next = { ...data };
 
   // style belongs next to props, not inside props
@@ -318,6 +321,7 @@ export function normalizeAiBlockData(
 
     // Page Heading uses InlineContainer/InlineText children, not props.text
     if (
+      supportsInlineChildren &&
       type === "Heading" &&
       typeof props.text === "string" &&
       (!Array.isArray(props.children) || props.children.length === 0)
@@ -350,7 +354,11 @@ export function normalizeAiBlockData(
       delete props.text;
     }
 
-    if (INLINE_CHILD_PARENTS.has(type) && Array.isArray(props.children)) {
+    if (
+      supportsInlineChildren &&
+      INLINE_CHILD_PARENTS.has(type) &&
+      Array.isArray(props.children)
+    ) {
       props.children = rewriteInlineParentChildren(props.children);
     }
 
@@ -368,10 +376,11 @@ function hydrateNestedValue(
   value: unknown,
   defaultsByType: Map<string, unknown>,
   metadataByType?: Map<string, Record<string, unknown>>,
+  builder?: BuilderKind,
 ): unknown {
   if (Array.isArray(value)) {
     return value.map((item) =>
-      hydrateNestedValue(item, defaultsByType, metadataByType),
+      hydrateNestedValue(item, defaultsByType, metadataByType, builder),
     );
   }
 
@@ -380,6 +389,7 @@ function hydrateNestedValue(
       value as TEditorBlock,
       defaultsByType,
       metadataByType,
+      builder,
     );
   }
 
@@ -387,7 +397,7 @@ function hydrateNestedValue(
     return Object.fromEntries(
       Object.entries(value).map(([key, child]) => [
         key,
-        hydrateNestedValue(child, defaultsByType, metadataByType),
+        hydrateNestedValue(child, defaultsByType, metadataByType, builder),
       ]),
     );
   }
@@ -400,9 +410,10 @@ export function hydrateEditorBlock(
   block: TEditorBlock,
   defaultsByType: Map<string, unknown>,
   metadataByType?: Map<string, Record<string, unknown>>,
+  builder?: BuilderKind,
 ): TEditorBlock {
   const rawData = isPlainObject(block.data)
-    ? normalizeAiBlockData(block.type, block.data)
+    ? normalizeAiBlockData(block.type, block.data, { builder })
     : {};
 
   const defaults = defaultsByType.get(block.type);
@@ -426,6 +437,7 @@ export function hydrateEditorBlock(
       mergedData,
       defaultsByType,
       metadataByType,
+      builder,
     ) as TEditorBlock["data"],
   });
 }
@@ -434,6 +446,7 @@ export function hydrateEditorOperations(
   operations: EditorHistoryEntry[],
   defaultsByType: Map<string, unknown>,
   metadataByType?: Map<string, Record<string, unknown>>,
+  builder?: BuilderKind,
 ): EditorHistoryEntry[] {
   return operations.map((operation) => {
     if (operation.type === "add-block") {
@@ -449,6 +462,7 @@ export function hydrateEditorOperations(
             block as TEditorBlock,
             defaultsByType,
             metadataByType,
+            builder,
           ),
         },
       };
@@ -484,6 +498,7 @@ export function hydrateEditorOperations(
             document as TEditorBlock,
             defaultsByType,
             metadataByType,
+            builder,
           ),
         },
       };

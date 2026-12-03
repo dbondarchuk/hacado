@@ -13,7 +13,7 @@ export const Preview = memo(
   }) => {
     const document = useDocument();
     return (
-      <TabsContent value="preview" className="mt-0">
+      <TabsContent value="preview" className="mt-0" noMotion>
         <Reader
           document={document}
           args={args || {}}

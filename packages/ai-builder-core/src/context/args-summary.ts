@@ -297,11 +297,12 @@ function buildFormatting(paths: string[]): TemplateArgsFormatting {
     },
     links: {
       description:
-        "Customer-facing URLs come from getTemplateArgs paths (including installed app extras). Prefer those Mustache vars over inventing or askUser for links. Use optional sections when a link may be absent at send time (e.g. manageLink).",
+        "Customer-facing URLs come from getTemplateArgs paths (including installed app extras). Prefer those Mustache vars over inventing or askUser for links. Use optional sections when a link may be absent at send time (e.g. manageLink). Any other path may be appended as a query value. {{customer._id}} is the customer id. Restricted forms require ?customerId={{customer._id}} on the page URL.",
       examples: [
         "{{websiteUrl}}",
         "{{logoUrl}}",
         "{{#manageLink}}Manage: {{manageLink}}{{/manageLink}}",
+        "{{websiteUrl}}/page?customerId={{customer._id}}",
       ],
     },
   };

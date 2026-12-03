@@ -25,6 +25,7 @@ import React, { useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import * as z from "zod";
 import { checkFormNameUnique, createForm, updateForm } from "../../actions";
+import { FormAiChrome } from "../../ai/chrome";
 import {
   defaultOneLineLength,
   FormUpdateModel,
@@ -177,95 +178,108 @@ export const FormEditForm: React.FC<{
             </div>
           }
         />
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="h-full w-full space-y-8"
+        <FormAiChrome
+          appId={appId}
+          formId={initialData?._id}
+          form={form}
+          isArchived={isArchived}
+          disabled={fieldsDisabled}
         >
-          <div className="grid lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <Sortable
-                title={t("form.fields.title")}
-                invalid={fieldsInvalid}
-                ids={fieldsIds}
-                onSort={sortFields}
-                onAdd={addNewField}
-                disabled={fieldsDisabled}
-              >
-                <div className="flex flex-col gap-4">
-                  {fieldsFields.map((item, index) => {
-                    return (
-                      <FormFieldCard
-                        form={form}
-                        name={`fields.${index}`}
-                        disabled={fieldsDisabled}
-                        item={item}
-                        key={item.id}
-                        remove={() => removeField(index)}
-                      />
-                    );
-                  })}
-                </div>
-              </Sortable>
-            </div>
-            <div className="flex flex-col gap-4">
-              <FormField
-                control={form.control}
-                name="notifications.enabled"
-                render={({ field }) => {
-                  return (
-                    <SwitchCardFormItem
-                      label={t("form.notifications.enabled.label")}
-                      description={t("form.notifications.enabled.description")}
-                      checked={field.value ?? false}
-                      onCheckedChange={field.onChange}
-                      disabled={fieldsDisabled}
-                    >
-                      {notificationsEnabled && (
-                        <FormField
-                          control={form.control}
-                          name="notifications.email"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>
-                                {t("form.notifications.email.label")}
-                              </FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="email"
-                                  disabled={fieldsDisabled}
-                                  {...field}
-                                  value={field.value ?? ""}
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                {t("form.notifications.email.description")}
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      )}
-                    </SwitchCardFormItem>
-                  );
-                }}
-              />
-              <FormField
-                control={form.control}
-                name="requireCustomerId"
-                render={({ field }) => (
-                  <SwitchCardFormItem
-                    label={t("form.requireCustomerId.label")}
-                    description={t("form.requireCustomerId.description")}
-                    checked={field.value ?? false}
-                    onCheckedChange={field.onChange}
+          {({ toolbar }) => (
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="h-full w-full space-y-8"
+            >
+              <div className="grid lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2 flex flex-col gap-4">
+                  {toolbar}
+                  <Sortable
+                    title={t("form.fields.title")}
+                    invalid={fieldsInvalid}
+                    ids={fieldsIds}
+                    onSort={sortFields}
+                    onAdd={addNewField}
                     disabled={fieldsDisabled}
+                  >
+                    <div className="flex flex-col gap-4">
+                      {fieldsFields.map((item, index) => {
+                        return (
+                          <FormFieldCard
+                            form={form}
+                            name={`fields.${index}`}
+                            disabled={fieldsDisabled}
+                            item={item}
+                            key={item.id}
+                            remove={() => removeField(index)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </Sortable>
+                </div>
+                <div className="flex flex-col gap-4">
+                  <FormField
+                    control={form.control}
+                    name="notifications.enabled"
+                    render={({ field }) => {
+                      return (
+                        <SwitchCardFormItem
+                          label={t("form.notifications.enabled.label")}
+                          description={t(
+                            "form.notifications.enabled.description",
+                          )}
+                          checked={field.value ?? false}
+                          onCheckedChange={field.onChange}
+                          disabled={fieldsDisabled}
+                        >
+                          {notificationsEnabled && (
+                            <FormField
+                              control={form.control}
+                              name="notifications.email"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t("form.notifications.email.label")}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type="email"
+                                      disabled={fieldsDisabled}
+                                      {...field}
+                                      value={field.value ?? ""}
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t("form.notifications.email.description")}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          )}
+                        </SwitchCardFormItem>
+                      );
+                    }}
                   />
-                )}
-              />
-            </div>
-          </div>
-          <SaveButton form={form} disabled={fieldsDisabled} />
-        </form>
+                  <FormField
+                    control={form.control}
+                    name="requireCustomerId"
+                    render={({ field }) => (
+                      <SwitchCardFormItem
+                        label={t("form.requireCustomerId.label")}
+                        description={t("form.requireCustomerId.description")}
+                        checked={field.value ?? false}
+                        onCheckedChange={field.onChange}
+                        disabled={fieldsDisabled}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+              <SaveButton form={form} disabled={fieldsDisabled} />
+            </form>
+          )}
+        </FormAiChrome>
       </div>
     </Form>
   );

@@ -586,6 +586,12 @@ export function AvoSidebar() {
                 ? (surfaceResult.text ?? surfaceResult.askUser.question)
                 : surfaceResult.message;
 
+          const surfaceProposals =
+            surfaceResult.status === "completed" ||
+            surfaceResult.status === "waiting_for_user"
+              ? surfaceResult.proposals
+              : undefined;
+
           completedAssistant = {
             id: liveAssistantId,
             role: "assistant",
@@ -600,6 +606,7 @@ export function AvoSidebar() {
                 ? surfaceResult.askUser
                 : undefined,
             askUserAnswered: false,
+            proposals: surfaceProposals?.length ? surfaceProposals : undefined,
             createdAt: liveMessage?.createdAt ?? Date.now(),
           };
         } else {

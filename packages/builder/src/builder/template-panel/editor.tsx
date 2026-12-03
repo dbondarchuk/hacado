@@ -79,6 +79,7 @@ export const Editor = memo(({ selectedView }: { selectedView: string }) => {
       value="editor"
       className={cn("mt-0", !isVisible && "hidden")}
       forceMount
+      noMotion
     >
       {isFocusedModal ? <FocusedModalBar /> : null}
       <OverlayProvider>

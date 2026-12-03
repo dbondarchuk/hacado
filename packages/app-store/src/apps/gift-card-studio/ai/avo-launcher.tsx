@@ -217,6 +217,15 @@ export function GiftCardAvoLauncher(props: {
             status: "waiting_for_user",
             askUser: result.askUser,
             text: result.text,
+            proposals: result.relatedProposals,
+          };
+        }
+
+        if (!("proposal" in result)) {
+          return {
+            status: "completed",
+            text: result.summary || t("designer.ai.summaryFallback"),
+            proposals: result.relatedProposals,
           };
         }
 
@@ -241,6 +250,7 @@ export function GiftCardAvoLauncher(props: {
           text:
             result.proposal.summary?.trim() || t("designer.ai.summaryFallback"),
           applied: true,
+          proposals: result.relatedProposals,
         };
       } catch (error: any) {
         if (

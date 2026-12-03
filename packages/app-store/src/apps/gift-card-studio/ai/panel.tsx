@@ -522,6 +522,30 @@ export function GiftCardAiPanel({
           return;
         }
 
+        if (!("proposal" in result)) {
+          const summary =
+            result.summary.trim() || t("designer.ai.summaryFallback");
+
+          setMessages((current) =>
+            current.map((message) => {
+              if (message.id !== assistantId) return message;
+
+              const finalized = finalizeAssistantSegments(
+                message.segments,
+                summary,
+              );
+
+              return {
+                ...message,
+                content: finalized.content,
+                segments: finalized.segments,
+              };
+            }),
+          );
+
+          return;
+        }
+
         const proposalResult = result.proposal;
         const summary =
           proposalResult.summary?.trim() || t("designer.ai.summaryFallback");

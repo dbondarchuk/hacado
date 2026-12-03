@@ -1,4 +1,20 @@
 title: Сповіщення про запис
+ai:
+  open: Запитати Avo…
+  summaryFallback: Я оновив нагадування.
+  errorGeneric: Під час створення сталася помилка. Спробуйте ще раз.
+  actions:
+    generateReminder: Створити нагадування
+    remindBefore: Нагадати до
+    followUpAfter: Нагадати після
+    limitAudience: Обмежити аудиторію
+    customInstruction: Власна інструкція
+  tools:
+    loadingReminders: Завантаження нагадувань…
+    loadingReminder: Завантаження нагадування…
+    proposingCreate: Підготовка нагадування…
+    proposingUpdate: Підготовка оновлення…
+    proposingDelete: Підготовка видалення…
 app:
   displayName: Сповіщення про запис
   description: |-

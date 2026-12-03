@@ -1,11 +1,19 @@
+import { checkRateLimit } from "@hacado/ai-core";
+import { getLocale } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
+  AIAgentDescriptor,
+  AIAgentRunContext,
+  AIAgentRunResult,
   AppAIToolDefinition,
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppStatusWithText,
   ConnectedAppUninstallResult,
+  createAppProcessStream,
   CustomerAppointmentTextOffer,
+  IAIAgentProvider,
+  IAIToolsProvider,
   ICommunicationTemplatesProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -18,6 +26,12 @@ import { EventEnvelope } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event-dispatch";
+import { getAppointmentReminderAiAction } from "./ai/actions";
+import { runAppointmentReminderAiGenerate } from "./ai/run";
+import {
+  validateMergedAppointmentReminder,
+  type AppointmentReminderAiDraftContext,
+} from "./ai/schema";
 import {
   APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS,
   executeAppointmentRemindersAiTool,
@@ -25,6 +39,8 @@ import {
 import { AppointmentRemindersJobProcessor } from "./job-processor";
 import {
   AppointmentReminder,
+  AppointmentRemindersAiGenerateAction,
+  AppointmentRemindersAiGenerateActionType,
   AppointmentRemindersJobPayload,
   AppointmentReminderUpdateModel,
   RequestAction,
@@ -43,7 +59,9 @@ export default class AppointmentRemindersConnectedApp
     IScheduled,
     IEventSubscriber,
     ICommunicationTemplatesProvider,
-    ICustomerAppointmentTextMessage
+    ICustomerAppointmentTextMessage,
+    IAIToolsProvider,
+    IAIAgentProvider
 {
   protected readonly loggerFactory: LoggerFactory;
   protected readonly repository: AppointmentRemindersRepository;
@@ -182,6 +200,12 @@ export default class AppointmentRemindersConnectedApp
             appData._id,
             data.name,
             data.id,
+          );
+
+        case AppointmentRemindersAiGenerateActionType:
+          return this.processAppointmentRemindersAiGenerateRequest(
+            appData,
+            data,
           );
 
         default: {
@@ -467,5 +491,296 @@ export default class AppointmentRemindersConnectedApp
       appData,
       processRequest: (data, request) => this.processRequest(data, request),
     });
+  }
+
+  public async listAgents(
+    _appData: ConnectedAppData,
+  ): Promise<AIAgentDescriptor[]> {
+    return [
+      {
+        id: "create-reminder",
+        label: "Create or update appointment reminder",
+        description: [
+          "Draft and save a reminder or follow-up (name, timing, channels).",
+          "Omit id to create. Pass id to rewrite an existing reminder.",
+          "For a small field change prefer propose_update_appointment_reminder.",
+          "Do not invent template ids. Omit them to keep the built-in message.",
+          "Returns an edit link after save.",
+        ].join(" "),
+        inputSchema: {
+          type: "object",
+          properties: {
+            brief: { type: "string" },
+            id: {
+              type: "string",
+              description: "Existing reminder id to update. Omit to create.",
+            },
+            name: { type: "string" },
+          },
+          required: ["brief"],
+        },
+      },
+    ];
+  }
+
+  public async runAgent(
+    appData: ConnectedAppData,
+    agentId: string,
+    input: Record<string, unknown>,
+    ctx?: AIAgentRunContext,
+  ): Promise<AIAgentRunResult> {
+    if (agentId !== "create-reminder") {
+      return {
+        status: "error",
+        message: `Unknown appointment reminders agent: ${agentId}`,
+      };
+    }
+
+    const brief = typeof input.brief === "string" ? input.brief.trim() : "";
+    if (!brief) return { status: "error", message: "brief is required" };
+
+    const existingId = typeof input.id === "string" ? input.id.trim() : "";
+    const nameHint = typeof input.name === "string" ? input.name.trim() : "";
+    const signal = ctx?.signal ?? new AbortController().signal;
+    const emit =
+      ctx?.onEvent ??
+      ((_event: string, _data: unknown) => {
+        /* no-op */
+      });
+
+    try {
+      const existing = existingId
+        ? await this.repository.getAppointmentReminder(appData._id, existingId)
+        : null;
+
+      if (existingId && !existing) {
+        return {
+          status: "error",
+          message: `Appointment reminder not found: ${existingId}`,
+        };
+      }
+
+      const draft: AppointmentReminderAiDraftContext = existing
+        ? {
+            name: nameHint || existing.name,
+            type: existing.type,
+            weeks: "weeks" in existing ? existing.weeks : undefined,
+            days: "days" in existing ? existing.days : undefined,
+            hours: "hours" in existing ? existing.hours : undefined,
+            minutes: "minutes" in existing ? existing.minutes : undefined,
+            time: "time" in existing ? existing.time : undefined,
+            appointmentCount: existing.appointmentCount,
+            emailEnabled: existing.emailEnabled,
+            textEnabled: existing.textEnabled,
+            emailTemplateId: existing.emailTemplateId,
+            textTemplateId: existing.textTemplateId,
+          }
+        : {
+            ...(nameHint ? { name: nameHint } : {}),
+            emailEnabled: true,
+            textEnabled: false,
+            appointmentCount: { type: "none" },
+          };
+
+      const generate = await runAppointmentReminderAiGenerate({
+        appData,
+        services: this.props.services,
+        actionId: existing ? "custom_instruction" : "generate_reminder",
+        instruction: brief,
+        draft,
+        reminderId: existing?._id,
+        language: ctx?.language,
+        signal,
+        emit,
+      });
+
+      if (generate.status === "waiting_for_user") {
+        return {
+          status: "waiting_for_user",
+          askUser: generate.askUser,
+          text: generate.text,
+        };
+      }
+
+      const validated = validateMergedAppointmentReminder(
+        draft,
+        generate.proposal,
+      );
+
+      if (!validated.ok) {
+        return { status: "error", message: validated.issues };
+      }
+
+      const uniqueName = await this.ensureUniqueReminderName(
+        appData._id,
+        validated.reminder.name,
+        existing?._id,
+      );
+
+      if (!uniqueName) {
+        return {
+          status: "error",
+          message: `Reminder name is already used: ${validated.reminder.name}`,
+        };
+      }
+
+      const reminder = { ...validated.reminder, name: uniqueName };
+
+      if (existing) {
+        await this.updateAppointmentReminder(appData, existing._id, reminder);
+
+        return {
+          status: "completed",
+          id: existing._id,
+          title: uniqueName,
+          editHref: `/dashboard/communications/appointment-reminders/edit?id=${existing._id}`,
+          summary: generate.proposal.summary,
+        };
+      }
+
+      const created = await this.createAppointmentReminder(appData, reminder);
+
+      return {
+        status: "completed",
+        id: created._id,
+        title: created.name,
+        editHref: `/dashboard/communications/appointment-reminders/edit?id=${created._id}`,
+        summary: generate.proposal.summary,
+      };
+    } catch (error) {
+      return {
+        status: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to save appointment reminder",
+      };
+    }
+  }
+
+  private async processAppointmentRemindersAiGenerateRequest(
+    appData: ConnectedAppData,
+    data: AppointmentRemindersAiGenerateAction,
+  ) {
+    const logger = this.loggerFactory(
+      "processAppointmentRemindersAiGenerateRequest",
+    );
+
+    const rate = checkRateLimit({
+      key: `appointment-reminders-ai:${appData.organizationId}`,
+      limit: Number(process.env.AI_RATE_LIMIT ?? 30),
+      windowMs: Number(process.env.AI_RATE_WINDOW_MS ?? 60_000),
+    });
+
+    if (!rate.allowed) {
+      throw new ConnectedAppRequestError(
+        "appointment_reminders_ai_rate_limited",
+        { resetAt: rate.resetAt },
+        429,
+        "Appointment reminders AI rate limit exceeded",
+      );
+    }
+
+    const action = getAppointmentReminderAiAction(data.actionId);
+    if (!action) {
+      throw new ConnectedAppRequestError(
+        "appointment_reminders_ai_unknown_action",
+        { actionId: data.actionId },
+        400,
+        "Unknown appointment reminders AI action",
+      );
+    }
+
+    const instruction =
+      data.instruction?.trim() ||
+      (action.id === "custom_instruction" ? "" : action.message);
+
+    if (!instruction) {
+      throw new ConnectedAppRequestError(
+        "appointment_reminders_ai_instruction_required",
+        {},
+        400,
+        "Instruction is required",
+      );
+    }
+
+    let language = "en";
+    try {
+      language = await getLocale();
+    } catch {
+      language = "en";
+    }
+
+    return createAppProcessStream(async ({ emit, signal }) => {
+      try {
+        const result = await runAppointmentReminderAiGenerate({
+          appData,
+          services: this.props.services,
+          actionId: action.id,
+          instruction,
+          reminderId: data.reminderId,
+          language,
+          draft: {
+            name: data.name,
+            type: data.timingType,
+            weeks: data.weeks,
+            days: data.days,
+            hours: data.hours,
+            minutes: data.minutes,
+            time: data.time,
+            appointmentCount: data.appointmentCount,
+            emailEnabled: data.emailEnabled,
+            textEnabled: data.textEnabled,
+            emailTemplateId: data.emailTemplateId,
+            textTemplateId: data.textTemplateId,
+          },
+          signal,
+          emit,
+        });
+
+        logger.debug(
+          {
+            appId: appData._id,
+            actionId: data.actionId,
+            status: result.status,
+          },
+          "Appointment reminders AI generate finished",
+        );
+
+        return result;
+      } catch (error: any) {
+        if (
+          (error instanceof DOMException && error.name === "AbortError") ||
+          (error instanceof Error && error.name === "AbortError") ||
+          signal.aborted
+        ) {
+          throw error;
+        }
+
+        if (error instanceof ConnectedAppRequestError) throw error;
+
+        throw new ConnectedAppRequestError(
+          "appointment_reminders_ai_generate_failed",
+          {},
+          500,
+          error?.message || "Failed to generate appointment reminder",
+        );
+      }
+    });
+  }
+
+  private async ensureUniqueReminderName(
+    appId: string,
+    name: string,
+    id?: string,
+  ): Promise<string | null> {
+    const base = name.trim().slice(0, 256) || "Reminder";
+    if (await this.repository.checkUniqueName(appId, base, id)) return base;
+
+    const suffix = ` ${Date.now().toString(36)}`;
+    const next = `${base.slice(0, Math.max(2, 256 - suffix.length))}${suffix}`;
+    if (await this.repository.checkUniqueName(appId, next, id)) return next;
+
+    return null;
   }
 }

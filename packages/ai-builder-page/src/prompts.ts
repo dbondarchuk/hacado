@@ -34,7 +34,7 @@ export function buildPageMechanicsPrompt(
     "- Titles use Heading; body copy uses Text (no heading nodes inside Text). Heading/Button/Link children must be inline only (InlineContainer → InlineText) - never nest Text inside them. Copy nested defaultValue structure from schemas; respect getBlockSchemas.allowedChildren / getBlockRelationships.",
     "- Galleries: compose from catalog blocks (e.g. Lightbox + Grid/Carousel of Image). Before Image src, call platform_searchStockImages with a concrete topic; never invent Unsplash/Pexels CDN URLs. If available is false, keep schema placeholders.",
     "- Video blocks / backgroundVideo styles: call platform_searchStockVideos before setting props.src (and props.poster / poster from item.posterUrl when useful); never invent Pexels CDN URLs. If available is false, keep schema placeholders. Prefer Video for hosted MP4; YouTubeVideo only for YouTube links.",
-    "- Internal links/buttons: call platform_searchPages before inventing hrefs; use returned href/slug.",
+    "- Internal links/buttons: call platform_searchPages before inventing hrefs; use returned href/slug. publicUrl is the customer website for chat only. Do not put publicUrl in a button or link href.",
     "- Service/marketing pages: primary hero CTA must be Book (href /book or matching book page from platform_searchPages). Never make Call/tel: the primary CTA - phone is secondary/contact-only unless the user asks for phone.",
     "- When searchBlocks shows Modern and Simple variants of the same form, prefer Modern.",
     '- Connected apps: call platform_listConnectedApps({ scope: "ui-components" }) when wiring app blocks; set block.metadata from schema defaultMetadata using the matching appId.',

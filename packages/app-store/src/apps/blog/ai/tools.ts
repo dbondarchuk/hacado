@@ -100,7 +100,9 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
     name: "propose_create_blog_post",
     description:
-      "Propose creating a blog post (does not save). Requires post object matching blog post schema.",
+      "Propose creating a blog post (does not save). Use this when the user wants a blog post or article. Requires post object matching blog post schema.",
+    priority: 8,
+    routingHint: "Use when the user wants a blog post or article.",
     ui: {
       label: "Preparing new post…",
       labelKey: "app_blog_admin.ai.tools.proposingCreatePost",
