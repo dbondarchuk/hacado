@@ -1,0 +1,260 @@
+---
+description: Publish posts on your website, shape the list and the post page, and fill the page title from the post.
+---
+
+# Blog
+
+<PlanRequirement plan="Solo" />
+
+**Blog** publishes articles on your website. Visitors open a list of posts, then one post. You write the posts in the dashboard. The pages they appear on are ordinary website pages, so you can change the layout with blocks.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None |
+| Scopes | UI Components, Sitemap Items Provider, Page SEO Arguments Provider, Dashboard Notifier, Quick Link Provider, Command Search Provider, AI Tools Provider, AI Agent Provider |
+| Subscribed events | None |
+| Blocks | The Blog group. See [Blocks](#blocks). |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions) and [Scopes and events](/docs/apps/scopes-and-events).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Blog**.
+
+![Blog on the store page, marked Featured and Company](/img/apps/blog-store.png)
+
+3. Click **Add app**.
+
+Installing opens **Blog** in the sidebar, under your website pages. It has three screens: the posts, **Comments**, and **Settings**. It also publishes two pages, **Blog** and the post page. Those pages are covered below.
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+Comments start off. Until you turn them on, a comment form on the site does nothing useful.
+
+A post set to **Draft** is not on the public list, and its address does not fill the page title.
+
+## Posts
+
+1. Open **Blog** in the sidebar.
+
+![The posts list, with a search box, Create Post, and one draft among published posts](/img/apps/blog-posts.png)
+
+The empty list says "No blog posts found." **Create Post** starts a new one. The title of a row opens it. The row menu has **Clone** and **Delete**.
+
+2. Fill in the post and save.
+
+![A published post, with the title, slug, body, date, author, and tags](/img/apps/blog-post-form.png)
+
+| Field | What it is |
+| --- | --- |
+| **Title** | Required. Up to 256 characters. |
+| **Slug** | Required. Letters, numbers, hyphens, and underscores. It has to be unique. Changing it breaks links you already shared. |
+| **Content** | The body. |
+| **Publication Date** | When the post is from. Newer dates are listed first. |
+| **Status** | **Published** or **Draft**. Only **Published** is on the website. |
+| **Author** | **Organization user**, or **Custom name**. |
+| **Featured image** | Optional. Shown when the page uses the **Blog Post Featured Image** block. |
+| **Tags** | Optional. Each tag is 2 to 64 characters, and each tag on a post is unique. |
+
+**Ask Avo** on this screen can draft or rewrite the post. The quick actions are **Generate post**, **Rewrite body**, **Improve clarity**, **Shorten**, **Expand**, **Suggest title**, **Suggest tags**, **Suggest slug**, **Suggest publish settings**, and **Suggest featured image**. **Apply to form** writes the result into the fields. It does not publish the post until you save.
+
+## Comments
+
+1. Open **Blog**, then **Settings**.
+
+![Comments off, which is how Blog starts. The other two switches stay unavailable until Enable comments is on.](/img/apps/blog-settings.png)
+
+| Switch | What it does |
+| --- | --- |
+| **Enable comments** | Lets visitors comment. Off until you turn it on. |
+| **Require comment moderation** | New comments stay hidden until you approve them. Unavailable until comments are on. |
+| **Email on new comment** | Emails organization admins when someone comments. Unavailable until comments are on. |
+
+2. Turn on **Enable comments**.
+3. Leave **Require comment moderation** on if you want to read a comment before it appears.
+4. Save.
+
+On the post page, the form asks for **Name**, **Email**, and **Comment**, then **Post comment**. With moderation on, the visitor sees "Thank you! Your comment is awaiting moderation." With moderation off, they see "Thank you! Your comment has been published." The form hides after a successful submit until the page is loaded again.
+
+An empty list says "No comments yet. Be the first to comment." If comments are off, the list says "Comments are disabled for this blog."
+
+5. Open **Blog**, then **Comments**.
+
+![Comments waiting for a decision. Filter by post, status, or date.](/img/apps/blog-comments.png)
+
+6. Open the row menu.
+
+![Approve, Reject, or Delete](/img/apps/blog-comment-menu.png)
+
+**Approve** shows the comment on the post. **Reject** keeps it hidden. **Delete** removes it. **Pending** comments are not on the website. **Comments** in the sidebar shows how many are still waiting.
+
+Approved comments sit under the form: the name, the date, then the text.
+
+![The comment form, then two approved comments on the post](/img/apps/blog-public-post.png)
+
+The name and the date sit on one line until you add space between those blocks in **Styles**.
+
+## The pages the App creates
+
+Installing publishes two pages. Open them from **Pages** and edit them like any other page. See [Page settings](/docs/website/pages/settings).
+
+### The list
+
+The list page is titled **Blog**. Its address is `blog`. Visitors open your Hacado web address and add `/blog`.
+
+Each card shows the title as a link, the date, up to five text paragraphs, **Read more**, and the tags. Ten posts are shown at a time. A draft is left out.
+
+![The public list, newest post first, with Read more and the tags](/img/apps/blog-public-list.png)
+
+**Read more** opens that post. A tag filters the list.
+
+### The post
+
+The post page address is `blog/[slug]`. `[slug]` is replaced with the post's slug, so a post whose slug is `what-to-wear` is at `/blog/what-to-wear`.
+
+The page the App creates shows the title, the date, the full body, and the tags. It does not include the author, a reading time, a featured image, or comments. Add those from [Templates](#templates) when you want them. The comment form in the picture above was added that way.
+
+The canvas in the editor uses a sample article, not your posts. **View page** shows the real one.
+
+## Values the post gives the page
+
+On the post page, Blog fills placeholders from the published post the visitor opened. Write them in **Title**, **Description**, or **Keywords**. The post page already uses two of them.
+
+![The post page title set to the post title placeholder](/img/apps/blog-page-title.png)
+
+| Placeholder | What it becomes |
+| --- | --- |
+| `{{postTitle}}` | The post title. |
+| `{{postSlug}}` | The slug. |
+| `{{postTags}}` | The tags, separated by commas. |
+| `{{postAuthor}}` | The author's name. |
+| `{{postDescription}}` | Plain text from the first part of the body. |
+| `{{postFeaturedImage}}` | The featured image address, when the post has one. |
+| `{{featuredImage}}` | The same image, used when the page is shared. |
+
+The browser tab is the page title, then your website name, unless **Do not combine title** is on. The description and keywords combine the same way. See [Page settings](/docs/website/pages/settings).
+
+A featured image set on the page itself wins over the post image when the page is shared.
+
+These values are filled only when the visitor is on a published post, and the page uses this Blog app. A draft, or the list page, leaves them empty. The ordinary page placeholders, such as `{{title}}` and `{{params.slug}}`, still work. See [Placeholders](/docs/website/placeholders).
+
+### Inside a post block
+
+Text and images inside a **Blog Post Container** use a different set. These are for the layout, not for the page title.
+
+| Placeholder | What it becomes |
+| --- | --- |
+| `{{post.title}}` | The post title. |
+| `{{post.featuredImage}}` | The featured image. The featured-image template hides itself when the post has none. |
+| `{{postLink}}` | The post address, with `[slug]` already replaced. |
+
+A loop of `post.tags` gives each tag. The list loops `posts` and names each one `post`.
+
+## Building the pages
+
+Start from the two pages the App created. Then shape them.
+
+1. On the post page, keep `{{postTitle}}` in **Title** and `{{postDescription}}` in **Description**.
+2. On the list, select **Blog Post Content** and leave **Show Short Content** on, with **Max paragraphs** at the length you want for a card. On the post page, turn **Show Short Content** off so the whole article shows.
+3. Set **Post URL** on the **Blog Post Container** to `/blog/[slug]`. It is required, and it must contain `[slug]`.
+4. Open **Templates** and add **Blog Post Featured Image** and **Blog Post Meta** on the post, if you want the picture, the author, the reading time, and the comment count.
+5. Add **Blog Post Comment Form** and **Blog Comments List** on the post page, then turn comments on in **Settings**.
+6. Set **Blog List URL** on **Blog Post Tag** to `/blog` when a tag on the post page should return to the list.
+
+Put the short version on the list and the full version on the post. A card that repeats the whole article makes the list long, and it gives the post page nothing new to offer.
+
+## Blocks
+
+Blog adds blocks to the **Blog** group of the **Blocks** list. They appear once the App is installed. They are for pages, not footers. Drag one, select it, then use **Inspect**. See [Blocks from Apps](/docs/website/blocks/blocks-from-apps) and [Working with blocks](/docs/website/blocks/working-with-blocks).
+
+Nest them:
+
+- A **Blog Posts Container** is the list. Inside it, one **Blog Post Container** is the layout of a single card.
+- Inside the **Blog Post Container**, put the blocks for the parts of the post.
+- A **Blog Comments Container** holds one **Blog Comment Container**, which holds the parts of a comment.
+
+If **Blog App** is empty, the page says "Blog app not configured." A post block on a page that is not a post says "Not in a blog context" or "Blog post not found."
+
+### The list and the card
+
+| Block | What it shows | Fields |
+| --- | --- | --- |
+| **Blog Posts Container** | The posts, one page at a time. | **Blog App**. **Posts per page**, starting at 10. |
+| **Blog Post Container** | One post. The other post blocks go inside it. | **Blog App**. **Post URL**, required, and it must contain `[slug]`. It starts as `/blog/[slug]`. |
+
+### The parts of a post
+
+| Block | What it shows | Fields |
+| --- | --- | --- |
+| **Blog Post Title** | The title. | None. |
+| **Blog Post Content** | The body. | **Show Short Content**. **Max paragraphs**, from 1 to 10. **Text paragraphs only**, which leaves images out of the short version. |
+| **Blog Post Tag** | The tags. | **Blog List URL**. With it, a tag links there and adds the tag to the address. Without it, the tag filters the current page. |
+| **Blog Post Publish Date** | The publication date. | **Date Format**: full, huge, medium, medium with weekday, or short, with or without the time. Or a pattern such as `MMMM d, yyyy`, `MMM d, yyyy`, `dd/MM/yyyy`, `MM/dd/yyyy`, or `yyyy-MM-dd`. |
+| **Blog Post Read Time** | How long the post takes to read. | **Read Time Format**: `{minutes} min read`, `{minutes} min`, or a minutes-read line. **Words per minute**, starting at 200. |
+| **Blog Post Author** | Who wrote it. | **Author Format**: the name, `Published by {name}`, `By {name}`, or `Author: {name}`. If the post has no author, it says "Author not configured." |
+| **Blog Post Comment Count** | How many comments. | **Comment Count Format**. With comments off, it says "Comments disabled." |
+| **Blog Post Navigation Button** | The previous or next post. | **Direction**: **Previous** or **Next**. |
+
+### Comments
+
+| Block | What it shows | Fields |
+| --- | --- | --- |
+| **Blog Post Comment Form** | The form. | **Name field label**, **Name placeholder**, **Email field label**, **Email placeholder**, **Message field label**, **Message placeholder**, **Submit button label**, and **Success message**. |
+| **Blog Comments Container** | The comments, one page at a time. Newest first. | **Comments per page**, starting at 10. |
+| **Blog Comment Container** | One comment. | None. |
+| **Blog Comment Author** | Who wrote it. | None. |
+| **Blog Comment Date** | When it was written. | None. |
+| **Blog Comment Body** | What it says. | None. |
+| **Blog Comment Navigation Button** | The previous or next page of comments. | **Direction**: **Previous** or **Next**. |
+
+Style any of these like any other block. See [Styles](/docs/website/styles).
+
+## Templates
+
+**Templates**, in the same panel as **Blocks**, drops in a ready-made group. Blog's templates are in the **Blog** group. They are for pages, not footers. **Blog App** is filled in when you have one copy.
+
+| Template | What it drops in |
+| --- | --- |
+| **Blog Post Featured Image** | The featured image, linked to the post. Hidden when the post has no image. |
+| **Blog Post Read More Link** | A **Read more** link to the post. |
+| **Blog Post Title Header** | A heading that contains **Blog Post Title**. |
+| **Blog Post Tags** | The tags, one after another. |
+| **Blog Post Meta** | The author, the date, the reading time, and the comment count, separated by a bar. |
+| **Blog Post** | A full post: the title, the body, the comment form, and the tags. |
+| **Blog Posts List** | The list: a linked title, the meta line, the featured image, a short body, **Read more**, the tags, and previous and next. |
+| **Blog Posts List Navigation** | Previous and next for the list. |
+| **Blog Comments List** | The comments, with the author, the date, and the text, plus previous and next. |
+| **Blog Comments List Navigation** | Previous and next for the comments. |
+
+The pages created at install are a smaller version of **Blog Posts List** and **Blog Post**. Use the templates when you want the image, the meta line, or the comments added in one step. After you drop one in, select the pieces and change them in **Inspect**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Blog**, click **Disconnect app**.
+
+### What changes afterward
+
+The posts and the comments are deleted. The two pages stay, because they are ordinary pages. A block that still points at Blog says "Blog app not configured" until you remove it or connect the App again. The header and footer on those pages are not deleted.
+
+## Troubleshooting
+
+The **Blog** menu is not in the sidebar until the App is installed. Opening the posts address before that returns you to the dashboard.
+
+The editor canvas shows a sample article. Your titles, dates, and comments show on **View page**, and on the live site.
+
+## Related
+
+- [Blocks from Apps](/docs/website/blocks/blocks-from-apps)
+- [Page settings](/docs/website/pages/settings)
+- [Placeholders](/docs/website/placeholders)
+- [Working with blocks](/docs/website/blocks/working-with-blocks)

@@ -1,0 +1,145 @@
+---
+description: Email a customer when a package is purchased, used up, cancelled, or about to expire.
+---
+
+# Customer package emails
+
+<PlanRequirement plan="Solo" />
+
+**Customer package email notification** writes to the customer about a package they hold. It can email them when the package is issued, when the credits run out, when it is cancelled, when it expires, and before it expires.
+
+It does not sell the package. Selling, cancelling, and using credits happen in the package itself. This App only sends the email.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None. Emails go out through the sender under [Default apps](/docs/apps/overview). |
+| Scopes | Event Subscriber, Communication Templates Provider, Demo Arguments Provider |
+| Subscribed events | `customerPackage.*` |
+| Blocks | None |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Customer package email notification** and click **Add app**.
+
+![Customer package email notification on the store page](/img/apps/customer-package-email-notification-store.png)
+
+Hacado opens **Communications → Customer package emails**. The purchased, exhausted, cancelled, and expired emails start on. The "about to expire" email starts off.
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+- The customer needs an email address. A package for someone with no email is not mailed.
+- Leave **Custom email template** empty to send the built-in wording.
+- A package with no expiration date never gets the "about to expire" email or the expired email.
+
+## What it sends
+
+The preview uses a sample customer, **John Smith**, and a sample package, **10x Massage**, with 7 of 10 credits left.
+
+| Message | Starts | When it is sent |
+| --- | --- | --- |
+| **Send email when a package is purchased** | On | A package is issued to the customer. |
+| **Send email when a package is exhausted** | On | The last credits are used, by a booking or by lowering the credits to zero. |
+| **Send email when a package is cancelled** | On | An active or pending package is cancelled. |
+| **Send email when a package expires** | On | The expiration date arrives and the package is still active. |
+| **Send email when a package is about to expire** | Off | The lead time before that date, and only if credits are still left. |
+
+Changing the credits or the expiration date does not send an email by itself. Cancelling does. If the "about to expire" moment has already passed, that reminder is not sent late.
+
+## Changing settings
+
+Open **Communications → Customer package emails**. **Update app** on the installed card opens the same page.
+
+![Package emails after install: purchased, exhausted, cancelled, and expired on, about to expire off](/img/apps/customer-package-email-notification-settings.png)
+
+Each card is one email. Turn the switch off and that email stops. The four that start on each have **Custom email template** and **Preview email**.
+
+### The purchase email
+
+1. Leave **Send email when a package is purchased** on.
+2. Leave **Custom email template** empty.
+3. Click **Preview email**.
+
+![The built-in purchase email for 10x Massage, with 7 of 10 credits left](/img/apps/customer-package-email-notification-email.png)
+
+The subject is "Your package purchase -" followed by the package name. The message says the package is ready and how many credits are left. The line under the greeting names the credits and, when the package expires, the expiration date.
+
+The other four built-in emails follow the same shape. Exhausted says the credits are used up. Cancelled says the package was cancelled. Expired says unused credits are no longer available. About to expire names the expiration date and the credits still left.
+
+### Before it expires
+
+Turn on **Send email when a package is about to expire**. **Notify before expiration** is how early that email goes out. It starts at 1 week.
+
+![About to expire turned on, with Notify before expiration set to 1 week](/img/apps/customer-package-email-notification-expiring.png)
+
+The package must have an expiration date, still be active, and still have credits. Saving a new lead time moves the reminder for packages that have not been reminded yet.
+
+Click **Save** after a change. **Discard** drops what you changed since the last save. Those buttons appear once the page is different from the last save.
+
+## Your own wording
+
+**Use this when:** You want the package email to sound like you.
+
+**You need:** The App installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email**.
+4. Open **Template** and pick a starter.
+
+![Email starters for the five package emails](/img/apps/customer-package-email-notification-templates.png)
+
+| Starter | Use it for |
+| --- | --- |
+| **Package purchased** | **Send email when a package is purchased** |
+| **Package exhausted** | **Send email when a package is exhausted** |
+| **Package cancelled** | **Send email when a package is cancelled** |
+| **Package expired** | **Send email when a package expires** |
+| **Package expiring soon** | **Send email when a package is about to expire** |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Return to **Customer package emails** and choose that template in the matching **Custom email template**.
+
+Leave the field empty to go back to the built-in message.
+
+| Value | What it becomes |
+| --- | --- |
+| `customer.name` | The customer's name |
+| `package.name` | The package name |
+| `package.description` | The package description |
+| `package.remainingCredits` | Credits still left |
+| `package.totalCredits` | Credits the package started with |
+| `package.priceFormatted` | The price, with your currency |
+| `package.expiresAt.full` | The expiration date and time, when the package expires |
+| `package.isPurchased` | True on the purchase email |
+| `package.isExhausted` | True on the exhausted email |
+| `package.isCancelled` | True on the cancelled email |
+| `package.isExpired` | True on the expired email |
+| `package.isExpiringSoon` | True on the about-to-expire email |
+| `config.name` | Your business name |
+
+A date such as `package.expiresAt` has the same pieces as an appointment date. See [Using template expressions](/docs/how-to-guides/templates/template-expressions) and [Create a template](/docs/communications/templates/creating-a-template).
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Open **Customer package email notification** and disconnect it.
+
+### What changes afterward
+
+These package emails stop. Packages the customer already holds stay. Templates you saved stay in **Communications → Templates**, but nothing sends them until another App points at them.
+
+## Related
+
+- [Create a template](/docs/communications/templates/creating-a-template)
+- [Plans and permissions](/docs/apps/plans-and-permissions)

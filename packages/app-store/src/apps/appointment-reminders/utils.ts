@@ -47,19 +47,27 @@ export const shiftAppointmentReminderTime = (
   }
 };
 
+export const isFollowUpAppointmentReminderType = (
+  type: AppointmentReminder["type"],
+) => type === "timeAfter" || type === "atTimeAfter";
+
+/**
+ * Reminders count from the appointment's start, and follow-ups count from its end.
+ * `appointment.endAt` is the start plus the booked duration.
+ */
 export const calculateAppointmentReminderTime = (
   appointmentReminder: AppointmentReminder,
   appointment: Appointment,
 ) => {
+  const anchor = isFollowUpAppointmentReminderType(appointmentReminder.type)
+    ? appointment.endAt
+    : appointment.dateTime;
+
   return shiftAppointmentReminderTime(
     appointmentReminder,
-    DateTime.fromJSDate(appointment.dateTime).setZone(appointment.timeZone),
+    DateTime.fromJSDate(anchor).setZone(appointment.timeZone),
   );
 };
-
-export const isFollowUpAppointmentReminderType = (
-  type: AppointmentReminder["type"],
-) => type === "timeAfter" || type === "atTimeAfter";
 
 export const getAppointmentReminderHandledBy = (
   appointmentReminder: Pick<AppointmentReminder, "type" | "name">,

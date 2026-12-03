@@ -4,7 +4,7 @@ description: Choose whether customers get their sign-in code by email, text, or 
 
 # Customer access
 
-**Settings → Customer access** controls how customers receive the one-time code they use to sign in (for example in My account or when verification is required at booking).
+**Settings → Customer access** controls how customers receive the one-time code they use to sign in (for example in [My Cabinet](/docs/apps/my-cabinet) or when verification is required at booking).
 
 Open **Settings** in the side menu, then **Customer access**. Or use the **Customer access** card on the [Settings hub](./settings).
 

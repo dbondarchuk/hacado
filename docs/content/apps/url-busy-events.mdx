@@ -1,0 +1,228 @@
+---
+description: Let your own server tell Hacado when someone is busy, so those times are hidden from your booking page.
+---
+
+# URL busy events
+
+<PlanRequirement plan="Solo" />
+
+**URL busy events** asks a web address that you control, "When is this person busy?", and hides those times from your booking page. Your server answers with a short list of busy periods.
+
+Use it when another system already knows when your people are busy, for example a booking tool, a rota, or a shared calendar that you can reach from code. It needs someone who can build or configure a web address. If all you have is a calendar link, use [ICS feed](/docs/apps/ics-feed) instead.
+
+## At a glance
+
+| Question                 | Answer                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Minimum plan             | Solo                                                                                                       |
+| Belongs to               | Member. Each person connects their own address.                                                            |
+| Who can add or remove it | Coordinator, Admin, and Owner, for their own. Owner and Admin can also manage other people's.             |
+| Copies                   | More than one per person                                                                                   |
+| Outside account needed   | No account, but you need a web address that answers in the right format                                    |
+| Scopes                   | [Calendar Source](/docs/apps/scopes-and-events) (Member)                                                   |
+| Subscribed events        | None                                                                                                       |
+| Blocks for the website   | None                                                                                                       |
+
+## How it works
+
+When Hacado needs to know whether someone is free, it sends a request to your address and reads the answer as a list of busy periods. It asks at that moment, so the answer is always current. Hacado does not store the periods.
+
+1. Hacado builds the address by filling in `{{start}}` and `{{end}}` with the time range it is checking.
+2. It sends the request with the headers you set.
+3. Your server answers with a JSON list of busy periods.
+4. Hacado removes those periods from that person's free times.
+
+Nothing is added to your address automatically. If your server needs the dates, put the placeholders in the address yourself. See [What your server receives](#what-your-server-receives).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Click **Details** on **URL Busy Events**, then click **Add app**.
+
+   ![URL Busy Events on its store page with its labels](/img/apps/url-busy-events-store.png)
+
+3. In the **Connect new app** window, fill in the form and click **Connect with URL Busy Events**.
+
+   ![The Connect new app window for URL Busy Events](/img/apps/url-busy-events-form.png)
+
+4. If Hacado asks **Use this app for these targets?**, leave **Calendar sources** ticked and click **Apply selected**.
+
+Hacado tests the address before it saves anything. If the test passes, the App shows **Connected** with the status **Successfully connected to URL busy events provider**. If it fails, nothing is saved. See [Troubleshooting](#troubleshooting).
+
+### The form
+
+| Field                       | What to enter                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **URL**                     | Required. Up to 2048 characters. Include `{{start}}` and `{{end}}` where your server expects the dates, for example `https://example.com/api/busy-events?start={{start}}&end={{end}}`. |
+| **Headers**                 | Optional. Click **Add Header** for each one. Each header has a **Header Name**, for example `Authorization`, and a **Header Value**, for example `Bearer your-token`.             |
+
+Header names must be unique. Names can be up to 256 characters and values up to 4096. Placeholders also work in header names and values.
+
+Hacado shows **URL is required** or **Please enter a valid URL** under the field when the address is empty or is not a full address, for example when it is missing `https://`. The **Connect with URL Busy Events** button stays grey until the form is valid.
+
+### Good to know
+
+- Treat header values like passwords. They are saved in the App's settings.
+- You can add the App more than once, for example one address for each system you want to read. Hacado asks every source and combines their busy times.
+- Your address must answer `HEAD` requests as well as `GET`. See [Troubleshooting](#troubleshooting).
+
+## Changing settings
+
+Open **Apps → Installed apps**, go to the **Member** tab, find **URL Busy Events**, and click **Update app**. The window shows your saved address and headers. Change them and click **Connect with URL Busy Events** again. Hacado tests the new address before it saves.
+
+If your last attempt failed, the window opens empty, because nothing was saved. Enter everything again.
+
+## What your server receives
+
+Hacado sends a `GET` request to your address. Time values are ISO 8601 in UTC, for example `2026-12-04T00:00:00.000Z`. Values you put into the address are URL encoded. Values in headers are not.
+
+| Placeholder | What it is                                           |
+| ----------- | ---------------------------------------------------- |
+| `{{start}}` | The start of the range Hacado is checking.           |
+| `{{end}}`   | The end of that range.                               |
+
+Hacado also sends `Content-Type: application/json`. A header of your own with the same name replaces it.
+
+### What your server must answer
+
+Answer with status 200 and a JSON **array**. Each item is a busy period.
+
+```json
+[
+  {
+    "startAt": "2026-12-04T17:00:00Z",
+    "endAt": "2026-12-04T18:00:00Z",
+    "title": "Lunch",
+    "uid": "lunch-2026-12-04"
+  }
+]
+```
+
+| Field     | Required | Notes                                                                    |
+| --------- | -------- | ------------------------------------------------------------------------ |
+| `startAt` | Yes      | Start time in ISO 8601.                                                  |
+| `endAt`   | Yes      | End time in ISO 8601. It must be later than `startAt`.                   |
+| `title`   | No       | A label. Hacado uses **Busy** when it is missing.                        |
+| `uid`     | No       | A stable identifier. Hacado makes one up when it is missing.             |
+
+Answer with an empty array, `[]`, when the person is free for the whole range.
+
+If any single item is wrong, for example a missing time or an end before the start, Hacado rejects the **whole** answer.
+
+When you connect, Hacado sends a `HEAD` request to your address, with the start set to now and the end set to a day later. Any answer that is not a success status, for example 404 or 405, fails the connection.
+
+## Usage
+
+### Keep Hacado in sync with another booking system
+
+**Use this when:** Another tool is where your team's real bookings live.
+
+1. Build an address that lists busy periods for a person in a time range, in the format above.
+2. Add the App for that person and enter the address.
+3. Repeat for each person who needs it.
+
+### Protect the address with a secret
+
+**Use this when:** Your server must reject anonymous callers.
+
+1. Click **Add Header** in the form.
+2. Set **Header Name** to `Authorization` and **Header Value** to your token, for example `Bearer your-token`.
+3. Connect.
+
+Replace the token if it leaks, then click **Update app** and enter the new one.
+
+### Give each person their own address
+
+**Use this when:** One server holds everyone's busy times.
+
+Each person adds the App for themselves and uses their own address, for example one with their name in the path. An Owner or Admin can do it for them from the **Member** tab of **Installed apps**.
+
+## Troubleshooting
+
+### Connection failed
+
+**What you might see:** The window shows **Status: Connection failed, Error processing configuration**, and a message at the top says **App connection failed. URL Busy Events failed to connect. Check app settings.** An **Open apps** button comes with it.
+
+![The Connect new app window after a failed connection](/img/apps/url-busy-events-failed.png)
+
+![The message shown when an App fails to connect](/img/apps/app-connection-failed-toast.png)
+
+The card on **Installed apps** also reads **Connection failed**.
+
+![A failed URL Busy Events card](/img/apps/url-busy-events-failed-card.png)
+
+**Try this:**
+
+- Open the address in a browser, or call it from your own tools, with real dates in place of the placeholders.
+- Make sure your server answers `HEAD` requests, not just `GET`. Some frameworks answer `405` to `HEAD`.
+- Check the headers. A wrong token usually gives a `401` or `403`, and that fails the test.
+- Check that the address works from the public internet. An address that only works inside your office network cannot be reached.
+- Click **Update app** and enter everything again. A failed attempt saves nothing.
+
+### The App connects but my times are not hidden
+
+**What you might see:** The App says **Connected**, but busy times still show on your booking page.
+
+**Try this:**
+
+- Open **Profile** and check that **Calendar sources** lists **URL Busy Events**. If it does not, click **+** and add it.
+- Check the answer format. It must be an array of items with `startAt` and `endAt`.
+- If you are a Staff member, ask an Owner to turn on **Allow staff to manage calendar sources** under **Settings → Appointments → Main**.
+- Compare the times in the answer to the booking page. Times are ISO 8601 in UTC, so `Z` or an offset must be present.
+
+### Error fetching busy times from URL
+
+**What you might see:** The App reports **Error fetching busy times from URL**.
+
+**Try this:** Your server answered, but not with a success status. Look at your server's logs at the time of the request. Check that it does not rate-limit Hacado and that the token has not expired.
+
+### Invalid response format from URL
+
+**What you might see:** The App reports **Invalid response format from URL**.
+
+**Try this:**
+
+- Answer with a JSON array, not an object. Wrap a single period in `[` and `]`.
+- Give every item `startAt` and `endAt` in ISO 8601, with the end after the start.
+- Remember one wrong item rejects the whole answer.
+
+### Times will not load, or the booking page shows an error
+
+**What you might see:** The booking page fails to show times for a person.
+
+**Try this:** Hacado does not skip a source that fails. If your server is down or sends a bad answer, Hacado cannot work out that person's free times, and times may not load at all. Fix your server first. To get bookings working again while you do, disconnect the App for that person.
+
+### I cannot add the App
+
+**What you might see:** **Add app** is missing, or the App is not in the Store.
+
+**Try this:** You need to be a Coordinator, Admin, or Owner, and the workspace needs the Solo plan or higher. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**, and go to the **Member** tab.
+2. Find **URL Busy Events** and click **Disconnect app**.
+3. Click **Disconnect**.
+
+![The confirmation before an App is removed](/img/apps/disconnect-app-dialog.png)
+
+You can remove your own. An Owner or Admin can remove anyone's.
+
+### What changes afterward
+
+- Hacado stops calling your address. The times it used to hide are bookable again.
+- Open your **Profile** afterward and check **Calendar sources**. Remove the row if it still lists **URL Busy Events**.
+- Appointments that are already booked stay as they are.
+
+### Outside Hacado
+
+Replace or revoke any token you gave Hacado. Your server stays as it was, and it keeps working for anything else that calls it.
+
+## Related
+
+- [Busy events](/docs/apps/busy-events)
+- [ICS feed](/docs/apps/ics-feed)
+- [URL schedule provider](/docs/apps/url-schedule-provider)
+- [Editing your profile](/docs/profile/editing-your-profile)
+- [Scopes and events](/docs/apps/scopes-and-events)
+- [Plans and permissions](/docs/apps/plans-and-permissions)

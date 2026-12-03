@@ -37,8 +37,12 @@ import { Braces, ClipboardCopy } from "lucide-react";
 import React from "react";
 import { ControllerRenderProps } from "react-hook-form";
 
-/** Desktop shared workspace height: fill available space, capped. */
-export const TEXT_MESSAGE_WORKSPACE_HEIGHT_CLASS = "md:h-full md:max-h-[800px]";
+/**
+ * Side-by-side workspace height. Keyed off the builder width, not the
+ * viewport, so a wide screen with a narrow dialog still stacks.
+ */
+export const TEXT_MESSAGE_WORKSPACE_HEIGHT_CLASS =
+  "@2xl/sms-builder:h-full @2xl/sms-builder:max-h-[800px]";
 
 function SmsPhonePreview({
   text,
@@ -116,150 +120,156 @@ export const TextMessageBuilder: React.FC<{
   const segmentCount = countSmsSegments(previewText);
 
   return (
-    <div
-      className={cn(
-        "flex min-h-0 flex-col gap-4",
-        "md:flex-row md:items-stretch md:gap-6",
-        TEXT_MESSAGE_WORKSPACE_HEIGHT_CLASS,
-      )}
-    >
-      <FormItem className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <FormLabel className="mb-2 shrink-0">
-          {t("templates.textMessageBuilder.content")}
-        </FormLabel>
-        <FormControl className="flex min-h-0 flex-1 flex-col">
-          <TextareaGroup
-            className={cn(
-              "flex min-h-0 flex-col overflow-hidden",
-              // Mobile: prioritize editor height.
-              "h-[min(50vh,360px)] min-h-[260px]",
-              // Desktop: fill shared workspace row.
-              "md:h-auto md:min-h-0 md:flex-1",
-              "[&>div.relative]:flex [&>div.relative]:min-h-0 [&>div.relative]:flex-1 [&>div.relative]:flex-col",
-            )}
-          >
-            {toolbar ? (
-              <TextareaGroupHeader className="min-w-0 shrink-0">
-                {toolbar}
-              </TextareaGroupHeader>
-            ) : null}
-            <ArgumentsAutocomplete
-              args={args}
+    <div className="@container/sms-builder flex h-full min-h-0 w-full min-w-0 flex-1 flex-col">
+      <div
+        className={cn(
+          "flex min-h-0 flex-col gap-4",
+          "@2xl/sms-builder:flex-row @2xl/sms-builder:items-stretch @2xl/sms-builder:gap-6",
+          TEXT_MESSAGE_WORKSPACE_HEIGHT_CLASS,
+        )}
+      >
+        <FormItem className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormLabel className="mb-2 shrink-0">
+            {t("templates.textMessageBuilder.content")}
+          </FormLabel>
+          <FormControl className="flex min-h-0 flex-1 flex-col">
+            <TextareaGroup
               className={cn(
-                textareaGroupControlClassName,
-                "min-h-0 flex-1 resize-none overflow-y-auto md:h-full",
+                "flex min-h-0 flex-col overflow-hidden",
+                // Mobile: prioritize editor height.
+                "h-[min(50vh,360px)] min-h-[260px]",
+                // Wide builder: fill the shared workspace row.
+                "@2xl/sms-builder:h-auto @2xl/sms-builder:min-h-0 @2xl/sms-builder:flex-1",
+                "[&>div.relative]:flex [&>div.relative]:min-h-0 [&>div.relative]:flex-1 [&>div.relative]:flex-col",
               )}
-              value={field.value}
-              onChange={field.onChange}
-            />
-            <TextareaGroupFooter className="shrink-0">
-              <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-none">
-                <span>
-                  {t("templates.textMessageBuilder.characterCount", {
-                    count: previewText.length || 0,
-                  })}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {t("templates.textMessageBuilder.segmentCount", {
-                    count: segmentCount,
-                  })}
-                </span>
-              </div>
-              <Dialog>
-                <TooltipResponsive>
-                  <TooltipResponsiveTrigger>
-                    <DialogTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="size-7 shrink-0"
+            >
+              {toolbar ? (
+                <TextareaGroupHeader className="min-w-0 shrink-0">
+                  {toolbar}
+                </TextareaGroupHeader>
+              ) : null}
+              <ArgumentsAutocomplete
+                args={args}
+                className={cn(
+                  textareaGroupControlClassName,
+                  "min-h-0 flex-1 resize-none overflow-y-auto @2xl/sms-builder:h-full",
+                )}
+                value={field.value}
+                onChange={field.onChange}
+              />
+              <TextareaGroupFooter className="shrink-0">
+                <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-none">
+                  <span>
+                    {t("templates.textMessageBuilder.characterCount", {
+                      count: previewText.length || 0,
+                    })}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {t("templates.textMessageBuilder.segmentCount", {
+                      count: segmentCount,
+                    })}
+                  </span>
+                </div>
+                <Dialog>
+                  <TooltipResponsive>
+                    <TooltipResponsiveTrigger>
+                      <DialogTrigger asChild>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="size-7 shrink-0"
+                        >
+                          <Braces className="size-3.5" />
+                          <span className="sr-only">
+                            {t("templates.textMessageBuilder.viewContext")}
+                          </span>
+                        </Button>
+                      </DialogTrigger>
+                    </TooltipResponsiveTrigger>
+                    <TooltipResponsiveContent side="top">
+                      {t("templates.textMessageBuilder.viewContext")}
+                    </TooltipResponsiveContent>
+                  </TooltipResponsive>
+                  <DialogContent className="md:max-w-3/5">
+                    <DialogTitle>
+                      {t("templates.textMessageBuilder.contextValues")}
+                    </DialogTitle>
+                    <ScrollArea className="max-h-[60vh]">
+                      <JsonView
+                        value={args || {}}
+                        style={
+                          resolvedTheme === "dark" ? darkTheme : lightTheme
+                        }
                       >
-                        <Braces className="size-3.5" />
-                        <span className="sr-only">
-                          {t("templates.textMessageBuilder.viewContext")}
-                        </span>
-                      </Button>
-                    </DialogTrigger>
-                  </TooltipResponsiveTrigger>
-                  <TooltipResponsiveContent side="top">
-                    {t("templates.textMessageBuilder.viewContext")}
-                  </TooltipResponsiveContent>
-                </TooltipResponsive>
-                <DialogContent className="md:max-w-3/5">
-                  <DialogTitle>
-                    {t("templates.textMessageBuilder.contextValues")}
-                  </DialogTitle>
-                  <ScrollArea className="max-h-[60vh]">
-                    <JsonView
-                      value={args || {}}
-                      style={resolvedTheme === "dark" ? darkTheme : lightTheme}
-                    >
-                      <JsonView.Copied
-                        render={(
-                          // @ts-expect-error
-                          { "data-copied": copied, onClick, ...props },
-                          { value, keyName, keys, parentValue },
-                        ) => {
-                          const click = (event: React.MouseEvent) => {
-                            onClick?.(event as any);
-                            const text = (keys || []).join(".");
-                            navigator.clipboard.writeText(text);
-                          };
+                        <JsonView.Copied
+                          render={(
+                            // @ts-expect-error
+                            { "data-copied": copied, onClick, ...props },
+                            { value, keyName, keys, parentValue },
+                          ) => {
+                            const click = (event: React.MouseEvent) => {
+                              onClick?.(event as any);
+                              const text = (keys || []).join(".");
+                              navigator.clipboard.writeText(text);
+                            };
 
-                          return (
-                            <TooltipResponsive>
-                              <TooltipResponsiveTrigger>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="p-0 ml-1"
-                                  onClick={click}
-                                >
-                                  <ClipboardCopy
-                                    className={cn(
-                                      "size-4",
-                                      copied ? "text-green-600" : "",
-                                    )}
-                                  />
-                                </Button>
-                              </TooltipResponsiveTrigger>
-                              <TooltipResponsiveContent>
-                                {copied
-                                  ? t("templates.textMessageBuilder.copied")
-                                  : t("templates.textMessageBuilder.copyPath")}
-                              </TooltipResponsiveContent>
-                            </TooltipResponsive>
-                          );
-                        }}
-                      />
-                    </JsonView>
-                  </ScrollArea>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button type="button" variant="secondary">
-                        {t("templates.textMessageBuilder.close")}
-                      </Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </TextareaGroupFooter>
-          </TextareaGroup>
-        </FormControl>
-        <FormMessage />
-      </FormItem>
+                            return (
+                              <TooltipResponsive>
+                                <TooltipResponsiveTrigger>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="p-0 ml-1"
+                                    onClick={click}
+                                  >
+                                    <ClipboardCopy
+                                      className={cn(
+                                        "size-4",
+                                        copied ? "text-green-600" : "",
+                                      )}
+                                    />
+                                  </Button>
+                                </TooltipResponsiveTrigger>
+                                <TooltipResponsiveContent>
+                                  {copied
+                                    ? t("templates.textMessageBuilder.copied")
+                                    : t(
+                                        "templates.textMessageBuilder.copyPath",
+                                      )}
+                                </TooltipResponsiveContent>
+                              </TooltipResponsive>
+                            );
+                          }}
+                        />
+                      </JsonView>
+                    </ScrollArea>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button type="button" variant="secondary">
+                          {t("templates.textMessageBuilder.close")}
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </TextareaGroupFooter>
+            </TextareaGroup>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
 
-      <div className="h-[300px] w-full shrink-0 md:h-auto md:w-[300px] lg:w-[320px]">
-        <SmsPhonePreview
-          text={previewText}
-          label={t("templates.textMessageBuilder.preview")}
-          emptyLabel={t("templates.textMessageBuilder.emptyPreview")}
-          sentLabel={t("templates.textMessageBuilder.sentMinutesAgo", {
-            count: 2,
-          })}
-        />
+        <div className="h-[300px] w-full shrink-0 @2xl/sms-builder:h-auto @2xl/sms-builder:w-[300px] @3xl/sms-builder:w-[320px]">
+          <SmsPhonePreview
+            text={previewText}
+            label={t("templates.textMessageBuilder.preview")}
+            emptyLabel={t("templates.textMessageBuilder.emptyPreview")}
+            sentLabel={t("templates.textMessageBuilder.sentMinutesAgo", {
+              count: 2,
+            })}
+          />
+        </div>
       </div>
     </div>
   );

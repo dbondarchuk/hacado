@@ -38,13 +38,15 @@ Installed apps can add more rows to the same list. They are not in the core set 
 
 | App | Extra starters |
 | --- | --- |
-| Customer Appointment Updates | New, confirmed, declined, canceled, no-show, and rescheduled appointment emails and texts |
-| Appointment Reminders | Reminder or follow-up email and text |
-| Waitlist | New waitlist entry email |
-| Customer waitlist notifications | Slot opened email, slot opened text, leave-confirmation text |
-| Package email notifications | Purchased, cancelled, expiring soon, expired, exhausted |
-| Gift card studio | Gift card to the buyer, gift card to the recipient |
-| Payment links | Payment link email, payment link text |
+| [Customer Appointment Updates](/docs/apps/customer-appointment-updates#your-own-wording) | New, confirmed, declined, canceled, no-show, and rescheduled appointment emails and texts |
+| [Appointment Reminders](/docs/apps/appointment-reminders#your-own-wording) | Reminder or follow-up email and text |
+| [Waitlist](/docs/apps/waitlist#your-own-wording) | New waitlist entry email |
+| [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications#your-own-wording) | Slot opened email, slot opened text, leave-confirmation text |
+| [Customer package emails](/docs/apps/customer-package-email-notification#your-own-wording) | Purchased, cancelled, expiring soon, expired, exhausted |
+| [Gift Card Studio](/docs/apps/gift-card-studio#your-own-wording) | Gift card to the buyer, gift card to the recipient |
+| [Payment Links](/docs/apps/payment-links#your-own-wording) | Payment link email, payment link text |
+
+Each of those pages lists the values that starter can use.
 
 If a starter you expected is missing, install the app first, then open **Add new template** again.
 

@@ -52,7 +52,7 @@ Install these when they fit your business - not required for launch:
 - [Zoom](/docs/apps/zoom) - for online appointments.
 - [Forms](/docs/apps/forms) - contact or intake forms.
 - [Waitlist](/docs/apps/waitlist) - when you are fully booked.
-- [My account](/docs/apps/my-cabinet) - let clients sign in to manage their own appointments.
+- [My Cabinet](/docs/apps/my-cabinet) - let clients sign in to manage their own appointments. The setup wizard lists this switch as **My account**.
 
 ## After you connect
 

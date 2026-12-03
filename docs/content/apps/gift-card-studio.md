@@ -73,6 +73,38 @@ It also has three areas of your own content that you edit on the canvas: the **t
 
 **Use this when:** Queues spike and handheld codes must stay trustworthy.
 
+## Your own wording
+
+**Use this when:** The purchase email or the recipient email should sound like you.
+
+**You need:** Gift Card Studio installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email**.
+4. Open **Template** and pick a starter. See [Create a template](/docs/communications/templates/creating-a-template).
+
+| Starter | Use it for |
+| --- | --- |
+| **Gift card purchase (to buyer)** | The email to the person who paid |
+| **Gift card (to recipient)** | The email to the person the card is for. It includes the code and says the card is attached |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Open Gift Card Studio settings. The first **Custom email template** is the email to the buyer. The second is the email to the recipient. Choose the template you saved.
+
+Leave the field empty to go back to the built-in message.
+
+| Value | What it becomes |
+| --- | --- |
+| `customer.name` | The buyer's name |
+| `giftCard.toName` | The recipient's name |
+| `giftCard.toEmail` | The recipient's email, when one was entered |
+| `giftCard.message` | The note from the buyer, when there is one |
+| `giftCard.amountPurchasedFormatted` | The amount, with your currency |
+| `giftCard.giftCardCode` | The code the recipient redeems |
+| `giftCard.designName` | The design they bought |
+| `config.name` | Your business name |
+
 ## Removing the App
 
 1. Export purchase ledgers reconcile obligations wait until uninstall is allowed (**product error disappears**).

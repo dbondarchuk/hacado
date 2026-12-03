@@ -107,6 +107,8 @@ On a page, you also get the page's own details.
 | `{{params.slug}}` | The changing part of an address. A page at `blog/[slug]` gets the visitor's post in `params.slug`. |
 | `{{searchParams.promo}}` | The value after `?promo=` in the address. Any name after `?` works the same way. |
 
+On a Blog post page, the post also fills `{{postTitle}}`, `{{postDescription}}`, and the other values in [Blog](/docs/apps/blog#values-the-post-gives-the-page).
+
 On your live site, the page also has `page`, which holds the same details as `{{page.title}}`, and `isPage`. In the builder, the context list is a sample.
 
 When someone has just booked, the page they land on also has `appointment`, with the booking in it. In the builder, `appointment` is sample data. See **[Booking Confirmation](/docs/website/blocks/booking-confirmation-simple)**.

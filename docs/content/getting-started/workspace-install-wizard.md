@@ -94,7 +94,7 @@ Further down, **Optional apps** are switches. They start off. Turn one on only i
 - **Appointment Reminders** sends a reminder before the visit, and can also send a follow-up after.
 - **Waitlist** lets clients ask to be told when a full time opens up.
 - **Blog**, **Forms**, and **Gift Card Studio** add those tools to your site.
-- **My account** lets clients sign in to see and change their own bookings.
+- **My account** lets clients sign in to see and change their own bookings. After setup, this is the [My Cabinet](/docs/apps/my-cabinet) app.
 
 Click **Continue**. You can change all of this later under **Dashboard → Apps**. See [Apps](/docs/apps/overview).
 

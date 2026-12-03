@@ -705,40 +705,12 @@ export class CustomerWaitlistNotificationsJobProcessor {
     }
 
     if (isSmsEnabled(config.slotOpenedSmsEnabled) && entry.phone) {
-      let smsBody: string | undefined;
-      const allowCustom = (
-        await this.props.services.textMessageConfigurationService.getSmsMessagingAccess()
-      ).allowCustomTemplates;
-
-      if (isPlatformSmsCountry(entry.phone)) {
-        const builtIn = template(
-          getWaitlistSmsBodies(args.config.language).slotOpened,
-          args,
-          true,
-        );
-
-        const stored =
-          allowCustom && config.slotOpenedSmsTemplateId
-            ? await this.props.services.templatesService.getTemplate(
-                config.slotOpenedSmsTemplateId,
-              )
-            : null;
-
-        smsBody =
-          stored?.type === "text-message"
-            ? templateSafeWithError(stored.value, args, true)
-            : allowCustom
-              ? builtIn
-              : appendSharedPoolSuffix(builtIn);
-      } else if (allowCustom && config.slotOpenedSmsTemplateId) {
-        const stored = await this.props.services.templatesService.getTemplate(
-          config.slotOpenedSmsTemplateId,
-        );
-
-        if (stored?.type === "text-message") {
-          smsBody = templateSafeWithError(stored.value, args, true);
-        }
-      }
+      const smsBody = await this.resolveWaitlistSmsBody({
+        phone: entry.phone,
+        builtInSource: getWaitlistSmsBodies(args.config.language).slotOpened,
+        templateId: config.slotOpenedSmsTemplateId,
+        args,
+      });
 
       if (smsBody) {
         logger.debug(
@@ -819,40 +791,12 @@ export class CustomerWaitlistNotificationsJobProcessor {
       "Sending leave confirm SMS notification",
     );
 
-    let smsBody: string | undefined;
-    const allowCustom = (
-      await this.props.services.textMessageConfigurationService.getSmsMessagingAccess()
-    ).allowCustomTemplates;
-
-    if (isPlatformSmsCountry(entry.phone)) {
-      const builtIn = template(
-        getWaitlistSmsBodies(args.config.language).leaveConfirm,
-        args,
-        true,
-      );
-
-      const stored =
-        allowCustom && config.leaveWaitlistSmsTemplateId
-          ? await this.props.services.templatesService.getTemplate(
-              config.leaveWaitlistSmsTemplateId,
-            )
-          : null;
-
-      smsBody =
-        stored?.type === "text-message"
-          ? templateSafeWithError(stored.value, args, true)
-          : allowCustom
-            ? builtIn
-            : appendSharedPoolSuffix(builtIn);
-    } else if (allowCustom && config.leaveWaitlistSmsTemplateId) {
-      const stored = await this.props.services.templatesService.getTemplate(
-        config.leaveWaitlistSmsTemplateId,
-      );
-
-      if (stored?.type === "text-message") {
-        smsBody = templateSafeWithError(stored.value, args, true);
-      }
-    }
+    const smsBody = await this.resolveWaitlistSmsBody({
+      phone: entry.phone,
+      builtInSource: getWaitlistSmsBodies(args.config.language).leaveConfirm,
+      templateId: config.leaveWaitlistSmsTemplateId,
+      args,
+    });
 
     if (!smsBody) {
       return;
@@ -875,6 +819,37 @@ export class CustomerWaitlistNotificationsJobProcessor {
     logger.debug(
       { appId: appData._id, entryId: entry._id },
       "Sent leave confirm SMS notification",
+    );
+  }
+
+  private async resolveWaitlistSmsBody(input: {
+    phone: string;
+    builtInSource: string;
+    templateId?: string;
+    args: Record<string, any>;
+  }): Promise<string> {
+    const allowCustom = (
+      await this.props.services.textMessageConfigurationService.getSmsMessagingAccess()
+    ).allowCustomTemplates;
+
+    const builtIn = template(input.builtInSource, input.args, true);
+    const stored =
+      allowCustom && input.templateId
+        ? await this.props.services.templatesService.getTemplate(
+            input.templateId,
+          )
+        : null;
+
+    const customBody =
+      stored?.type === "text-message"
+        ? templateSafeWithError(stored.value, input.args, true)
+        : undefined;
+
+    return (
+      customBody ??
+      (isPlatformSmsCountry(input.phone) && !allowCustom
+        ? appendSharedPoolSuffix(builtIn)
+        : builtIn)
     );
   }
 

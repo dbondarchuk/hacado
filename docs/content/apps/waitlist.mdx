@@ -1,0 +1,282 @@
+---
+description: Let people ask for an opening when nothing on the calendar fits, and see those requests in the dashboard.
+---
+
+# Waitlist
+
+<PlanRequirement plan="Solo" />
+
+Waitlist collects requests from people who want a time you do not have open yet. You see those requests on their own page, on the dashboard, and on the customer. The App also replaces the booking forms in the page builder so the public booking page can offer the waitlist.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None |
+| Scopes | Dashboard Tab, Customer Tab, Quick Link Provider, Dashboard Notifier, Command Search Provider, UI Components, Waitlist, Event Subscriber, Communication Templates Provider, Demo Arguments Provider, AI Tools Provider |
+| Subscribed events | `waitlist.*`, `appointment.created` |
+| Blocks | Booking with waitlist (Simple and Modern), Waitlist (Simple and Modern). See [Blocks](#blocks). |
+
+A Coordinator or Staff member can open the waitlist if they can read appointments. They cannot add or disconnect the App. See [Plans and permissions](/docs/apps/plans-and-permissions) and [Scopes and events](/docs/apps/scopes-and-events).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Waitlist** and click **Details**.
+
+![Waitlist on the store page, with the scopes it adds](/img/apps/waitlist-store.png)
+
+3. Click **Add app**.
+4. Choose the two emails, then click **Update Waitlist**.
+
+**Email assigned team member** starts on. When a request names a team member, that person gets an email. **Email coordinators and above** starts off. Turn it on if coordinators, admins, and the owner should also get that email.
+
+The same two switches are on the waitlist page later. See [Changing settings](#changing-settings).
+
+5. Hacado opens **Waitlist**, under **Appointments**.
+
+![Waitlist under Appointments in the sidebar](/img/apps/waitlist-sidebar.png)
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+- You can install Waitlist once.
+- A booking form that was already on a page does not offer the waitlist until you select this App on that block. Dragging a new booking form fills that in for you. See [Blocks](#blocks).
+- Emails and texts that tell a customer a slot opened are a separate App, [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications).
+
+## Where the waitlist lives
+
+### The Waitlist page
+
+Open **Appointments**, then **Waitlist**.
+
+The list starts on **Status: Active**. You can also filter by customer, service, team member, and a date range, or search by name.
+
+![The Waitlist page with no requests yet](/img/apps/waitlist-empty.png)
+
+After people join, each row shows the service, the customer, the team member, and the times they asked for. **Date and time** is a preference. It is not a booking yet.
+
+![Three requests: an afternoon, the next opening, and mornings plus evenings](/img/apps/waitlist-entries.png)
+
+Read the **Date and time** column this way:
+
+- **As soon as possible** means the next opening that is long enough. It can be any part of the day. Sam Patel's Family Session is this kind of request.
+- A date plus a part of the day means only that part of that day. Alex Lee asked for Friday, December 11, in the afternoon.
+- Several days can share the same parts of the day. Jordan Hale asked for December 4, 5, and 6, mornings and evenings. **View all** shows the rest of the dates and the note.
+
+A request is **Active**, **Dismissed**, or **Expired**.
+
+### Add a request yourself
+
+**Use this when:** someone called or wrote to you, and you want them on the list without sending them to the booking page.
+
+1. Open **Appointments**, then **Waitlist**.
+2. Click **New entry**.
+3. Choose the **Customer** and the **Service**. **Duration** fills in from the service. Change the hours and minutes if this visit is a different length.
+4. Under **When**, leave **As soon as possible**, or choose **Dates**.
+5. Add a **Note** if you need one, then click **Create**.
+
+![New waitlist entry, set to the next opening](/img/apps/waitlist-new-entry.png)
+
+**Dates** uses the same time bands as the public form.
+
+1. Click **Add Time**.
+2. Pick one day, or a start day and an end day.
+3. Check the parts of the day that work, then click **Add Time**.
+
+![Add Time, with morning and evening checked for a range of days](/img/apps/waitlist-add-time.png)
+
+The three parts of the day:
+
+- **Morning (before 12:00 PM)** is anything that starts before noon.
+- **Afternoon (12:00 PM - 4:00 PM)** is from noon until 4:00 PM.
+- **Evening (after 4:00 PM)** is 4:00 PM and later. A 4:00 PM opening counts as evening.
+
+A range is stored as one chip, such as "Dec 4, 2026 - Dec 8, 2026 (5 dates)", with the bands you checked. Click **Add Time** again for a different range. You can add up to 30 dates.
+
+### From the customer
+
+1. Open **Customers** and open the customer.
+2. Open the **Waitlist** tab.
+3. Click **New entry**.
+
+The customer is already chosen, and that field stays locked. There is no customer filter and no **Settings** button on this tab. **When** works the same way: **As soon as possible**, or **Dates** with **Add Time**.
+
+![Alex Lee's Waitlist tab, with an afternoon request](/img/apps/waitlist-customer-entry.png)
+
+Before anyone has asked, the tab is empty.
+
+![The Waitlist tab on a customer, before any request](/img/apps/waitlist-customer-tab.png)
+
+### Work with a request
+
+On the row, **Create appointment** starts the appointment. The **...** menu has the same action, plus **Send message** and **Dismiss**.
+
+![The row menu: Create appointment, Send message, and Dismiss](/img/apps/waitlist-row-menu.png)
+
+**Send message** opens a message to that customer.
+
+**Dismiss** asks you to confirm. The request leaves the active list. Switch **Status** to **Dismissed** to see it again. Select several rows to **Dismiss selected**.
+
+![Confirm before dismissing a waitlist request](/img/apps/waitlist-dismiss.png)
+
+**Create appointment** opens **New appointment** with the service, customer, length, and price filled in. You still choose the time. Nothing is booked until you schedule it.
+
+### The dashboard
+
+**Dashboard** gains a **Waitlist** tab. The count on the tab is how many requests are active. Before anyone is waiting, the tab says there are no active requests. **New entry** is on this tab too.
+
+![The Waitlist tab on the dashboard, with no one waiting](/img/apps/waitlist-dashboard-tab.png)
+
+When requests are active, each card shows the times they asked for and up to three **Offer** buttons. An offer is an opening on your calendar that fits that request and is long enough for the service. The button is named with the day and time, such as **Offer Fri, Dec 4 · 10:30 AM**.
+
+![Offers for a morning-and-evening request, and for a request that can take the next opening](/img/apps/waitlist-dashboard-offers.png)
+
+Match the buttons to the preference:
+
+- **As soon as possible** can be offered any part of the day. Sam Patel's Family Session is offered a morning and two afternoon times.
+- A dated request is only offered times inside the bands they picked. Jordan Hale asked for mornings and evenings on December 4–6, so the offers are 10:30 AM, 11:00 AM, and 4:00 PM.
+- An afternoon-only day gets an afternoon offer only. Alex Lee's Friday, December 11 request has one button, **Offer Fri, Dec 11 · 2:30 PM**.
+
+![An afternoon-only request, with one afternoon offer](/img/apps/waitlist-dashboard-afternoon.png)
+
+1. Click the **Offer** button for the time you want to give them.
+2. Check **New appointment**. The service, the customer, and that time are already filled in. The calendar shows the block on that day.
+3. Click **Schedule appointment** when you mean to book it. **Discard** leaves the waitlist request as it is.
+
+![Offering Friday, December 11 at 2:30 PM opens the appointment on that time](/img/apps/waitlist-create-appointment.png)
+
+**Create appointment** on the same card opens that form without a time chosen. **Send message** and **Dismiss** are on the card too.
+
+A **Waitlist** shortcut also sits with the other dashboard shortcuts.
+
+## Changing settings
+
+1. Open **Appointments**, then **Waitlist**.
+2. Click **Settings**.
+3. Set the two email switches.
+4. Click **Update Waitlist**.
+
+![Email the assigned team member, and optionally coordinators and above](/img/apps/waitlist-settings.png)
+
+These emails go to your team when a request arrives. They are not the message the customer gets.
+
+## Your own wording
+
+The customer email is not sent from this page. [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications) sends it, and that is where you pick the template. This App adds the starter.
+
+**Use this when:** The "we received your request" email should sound like you.
+
+**You need:** Waitlist installed, so the starter appears in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email**.
+4. Open **Template** and pick **New waitlist entry email**.
+
+5. Name the template and edit the wording. Click **Save**.
+6. Open **Communications → Customer waitlist**, turn on **Send email on waitlist sign up**, and choose that template.
+
+Leave the field empty to go back to the built-in message. The opened-time messages, and their values, are on [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications#your-own-wording).
+
+| Value | What it becomes |
+| --- | --- |
+| `waitlistEntry.name` | The name on the request |
+| `waitlistEntry.email` | Their email |
+| `waitlistEntry.phone` | Their phone |
+| `waitlistEntry.note` | The note they wrote, when there is one |
+| `waitlistEntry.service.name` | The service they asked for |
+| `waitlistEntry.member.name` | The team member |
+| `waitlistEntry.member.jobTitle` | Their job title, when they have one |
+| `waitlistEntry.dates` | The days they picked. Each day has `date`, `isMorning`, `isAfternoon`, `isEvening`, and `isAllDay` |
+| `config.name` | Your business name |
+
+How to insert them is in [Create a template](/docs/communications/templates/creating-a-template).
+
+## Blocks
+
+Waitlist takes over the booking forms in the page builder and adds two forms that are only a waitlist.
+
+| Block | Use it when |
+| --- | --- |
+| **Booking with waitlist (Simple)** | The visitor books as usual, and can ask for a different time from the date step. |
+| **Booking with waitlist (Modern)** | The same, with the modern booking layout. |
+| **Waitlist (Simple)** | The page is only a waitlist request. |
+| **Waitlist (Modern)** | The same, with the modern layout. |
+
+All four are in the **Booking** group. They can go on a page, not in the footer. See [Blocks from Apps](/docs/website/blocks/blocks-from-apps).
+
+### It replaces the original booking forms
+
+After you install Waitlist, **Booking form (Simple)** and **Booking form (Modern)** are no longer in the Blocks list. In their place you get **Booking with waitlist (Simple)** and **Booking with waitlist (Modern)**.
+
+A booking form that is already on a page stays a booking form. It does not grow a waitlist until you point it at this App.
+
+### Select the Waitlist app
+
+Every one of these blocks has **Waitlist app** under **Inspect**. The waitlist only shows when that field is this App.
+
+- Drag **Booking with waitlist** or **Waitlist** onto a page. **Waitlist app** is filled in for you.
+- For a booking form that was already on the page, select the block, open **Inspect**, and choose **Waitlist** under **Waitlist app**. The helper text says the App is required for the waitlist flow. Save the page.
+
+![Inspect, with Waitlist chosen for the booking form](/img/apps/waitlist-app-field.png)
+
+Until you do that, the public date step has no way to join. On a waitlist-only block, the visitor sees that the waitlist app is not set.
+
+### What the visitor does
+
+1. Open your booking page. On the public site, that is the page whose address ends in the page URL, such as `book`.
+
+![The booking form on the public page, on the service step](/img/apps/waitlist-public-booking.png)
+
+2. Choose a service and continue to **Date & Time**.
+3. If nothing fits, the date step says "Can't find a suitable time?" Click **Join Waitlist Instead**.
+
+![The date step, with Join Waitlist Instead](/img/apps/waitlist-join-offer.png)
+
+4. Enter a name, email, and phone. Under **When**, **As soon as possible** is the next opening. **Desired date and time** is for particular days.
+
+![Desired date and time, with one range of mornings and evenings](/img/apps/waitlist-when-choice.png)
+
+5. Click **Add Time**. Pick the days, then check the parts of the day. **Morning** is before 12:00 PM, **Afternoon** is 12:00 PM to 4:00 PM, and **Evening** is after 4:00 PM. A 4:00 PM start counts as evening. Click **Add Time** to keep that range, and again if another range needs different bands.
+
+![Add Time, morning and evening checked, afternoon left off](/img/apps/waitlist-add-time.png)
+
+6. Add a note if you want, then click **Continue**. The page confirms with "Your request has been received!"
+
+![The confirmation after joining the waitlist](/img/apps/waitlist-confirmation.png)
+
+The new row shows under **Appointments → Waitlist**, on the dashboard **Waitlist** tab, and on that customer's **Waitlist** tab.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Open **Waitlist** and disconnect it.
+
+### What changes afterward
+
+The **Waitlist** page, the dashboard tab, the customer tab, and the waitlist blocks all go away. Booking forms in the page builder go back to **Booking form (Simple)** and **Booking form (Modern)**.
+
+Disconnecting deletes this App's waitlist requests. It does not delete customers or appointments you already created from those requests.
+
+## Troubleshooting
+
+### The booking page has no way to join the waitlist
+
+The block's **Waitlist app** field is empty. Select the booking block, open **Inspect**, choose **Waitlist app**, and save the page. A block you drag in after installing the App already has this set.
+
+### Nobody on the team got an email
+
+Open **Settings** on the Waitlist page. **Email assigned team member** only sends when the request names a team member. **Email coordinators and above** is off until you turn it on.
+
+## Related
+
+- [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications)
+- [Blocks from Apps](/docs/website/blocks/blocks-from-apps)
+- [Scopes and events](/docs/apps/scopes-and-events)
+- [Plans and permissions](/docs/apps/plans-and-permissions)

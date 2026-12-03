@@ -45,6 +45,36 @@ On a pending payment-link row (payment card or Financials » Payments):
 
 The customer opens `/payment?id=…`, completes verification if required, optionally adds a tip (if enabled), and pays with your default processor. The same payment row becomes **paid**. Tip is stored on that row as `tipAmount` (included in `amount`), not as a separate tip payment - cash tips can still be recorded separately.
 
+## Your own wording
+
+**Use this when:** You want the payment request to sound like you, or you want the text to include the pay link.
+
+**You need:** Payment Links installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email** or **Text message**.
+4. Open **Template** and pick a starter. See [Create a template](/docs/communications/templates/creating-a-template).
+
+| Starter | Use it for |
+| --- | --- |
+| **Payment link** | The payment email. It already includes the pay link |
+| **Payment link SMS** | The payment text. The built-in text names the amount and does not include the pay link |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Open the Payment Links settings. Choose the email under **Email template**, or the text under **Custom text template**.
+
+Leave the field empty to go back to the built-in message.
+
+| Value | What it becomes |
+| --- | --- |
+| `customer.name` | The customer's name |
+| `customerName` | The name in a text. Empty when there is no name, so the greeting can be left out |
+| `config.name` | Your business name |
+| `payment.amountFormatted` | The amount, with your currency |
+| `payment.description` | The payment description, when there is one |
+| `paymentLinkUrl` | The link the customer pays on |
+
 ## Good to know
 
 - Processor-native payment links (Stripe Payment Links, etc.) are not used in this version; checkout is Hacado-hosted.

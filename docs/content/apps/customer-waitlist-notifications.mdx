@@ -1,0 +1,194 @@
+---
+description: Email or text a customer when they join the waitlist, and offer them a matching opening when one frees up.
+---
+
+# Customer waitlist notifications
+
+<PlanRequirement plan="Solo" />
+
+**Customer waitlist notifications** writes to the customer. When someone joins the waitlist, it can send a "we received this" email. When a time that fits their request opens, it can email them, text them, or both, so they can book that time or leave the list.
+
+It does nothing useful without **[Waitlist](/docs/apps/waitlist)**. Waitlist is what collects the request and stores the dates and times of day. This App only sends the messages. Emails to your team, such as the assigned team member, stay on the Waitlist settings.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None. Emails and texts go out through the senders under [Default apps](/docs/apps/overview). |
+| Scopes | Event Subscriber, Scheduled, Communication Templates Provider, Demo Arguments Provider, Customer Waitlist Text Message |
+| Subscribed events | `waitlist.entry.created`, `appointment.*`, `schedule.changed`, `member.profileUpdated` |
+| Blocks | None |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+Install **[Waitlist](/docs/apps/waitlist)** first. Without it, there is no list to notify.
+
+1. Open **Apps**, then **Store**.
+2. Open **Customer Waitlist Notifications** and click **Add app**.
+
+![Customer Waitlist Notifications on the store page](/img/apps/customer-waitlist-notifications-store.png)
+
+Hacado connects it and opens **Communications → Customer waitlist**. Slot offers start on. The sign-up email starts off. **Booking page** is set to the page whose address ends in `book`, when that page exists. The cooldown is 3 hours, and the person who is offered a time has 15 minutes before the next person is offered the same opening.
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+- Texts need a text message sender under **Apps → Default apps**, and text messaging switched on under [Text messaging](/docs/settings/text-messaging).
+- On the shared Hacado number, a text ends with "Sent via Hacado" and "Txt STOP to unsubscribe".
+- Leave the custom text empty to send the built-in wording to any phone number.
+- Replying **REMOVE** to the opened-time text is handled here. [Text message auto reply](/docs/apps/text-message-auto-reply) and [Text message forwarding](/docs/apps/text-message-forwarding) answer only when this App does not.
+
+## What it sends
+
+Each message uses Hacado's wording until you pick one of your own templates. The preview on the settings page uses a sample customer, **John Smith**, and a sample service, **Demo service**.
+
+| Message | Starts | Built-in wording |
+| --- | --- | --- |
+| **Send email on waitlist sign up** | Off | Subject "Thank you for joining the waitlist!" It names the business, the service, and the team member, and says you will write when a time opens. |
+| **Send email when a slot opens** | On | The subject is "A time opened for" followed by the service name. The email names the part of the day, the service, the team member, and the time, with **Book this time** and **Leave waitlist**. |
+| **Text when a slot opens** | Off | The business name, then "Hi" and the customer's name, then "there is an opening for" the service and the time. |
+| **Text when they leave** | Off, and required if slot texts are on | The business name, then "Hi" and the customer's name, then "you were removed from the waitlist for" the service. |
+
+### The opened-time email
+
+1. Turn on **Send email when a slot opens**.
+2. Leave **Custom email template** empty.
+3. Click **Preview email**.
+
+![The built-in opened-time email, with Book this time and Leave waitlist](/img/apps/customer-waitlist-notifications-email.png)
+
+**Book this time** opens the **Booking page** you selected, on the offered time. When they finish booking, that waitlist request is dismissed. **Leave waitlist** takes them off that request and shows "You have been removed from the waitlist."
+
+"(and other times too)" is added when more than one matching start is free inside the same opening.
+
+### The opened-time text
+
+Turn on **Text when a slot opens**. The line under **Custom text template** is the built-in text.
+
+![The built-in opened-time text and the leave confirmation, under the text switches](/img/apps/customer-waitlist-notifications-sms.png)
+
+The customer reads it as a normal text.
+
+![The built-in opened-time text as the customer reads it](/img/apps/customer-waitlist-notifications-sms-bubble.png)
+
+The built-in text names the business, the service, and the time. It does not include the book link. The book link and the leave link are in the email. To put a link or the leave keyword in the text, use your own template. See [Your own wording](#your-own-wording).
+
+## Changing settings
+
+Open **Communications → Customer waitlist**. **Update app** on the installed card opens the same page.
+
+![Customer waitlist settings after install: sign-up email off, slot email on, texts off, 3-hour cooldown, 15-minute window](/img/apps/customer-waitlist-notifications-settings.png)
+
+| Setting | What it does |
+| --- | --- |
+| **Send email on waitlist sign up** | Emails the customer when their request is saved. Off until you turn it on. |
+| **Notify when a desired slot opens** | Turns the whole offer on or off. Off means a freed time is not offered to anyone. |
+| **Send email when a slot opens** | Sends the opened-time email. Pick this, the text, or both. |
+| **Text when a slot opens** | Sends the opened-time text to the phone on the request. |
+| **Text when they leave** | Sends the confirmation after they leave from the link or by texting the keyword. Required when slot texts are on. |
+| **Custom email template** and **Custom text template** | Optional. Empty keeps the built-in wording. |
+| **Booking page** | The page **Book this time** opens. Required while offers are on. |
+| **Cooldown between offers** | How long to wait before the same request can be offered a different opening. Default is 3 hours. The shortest is 15 minutes. |
+| **Exclusive access window** | How long the current person has before the next person is offered the same opening. Default is 15 minutes. **0** offers the next person immediately. |
+| **SMS leave keyword** | Shown when slot texts are on. Default is **REMOVE**. Any case works. The customer replies to the opened-time text with this word to leave that request. |
+
+Click **Save**. **Discard** drops what you changed since the last save.
+
+## Your own wording
+
+**Use this when:** You want the text to include the book link, or you want the email to sound like you.
+
+**You need:** The App installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email** or **Text message**.
+4. Open **Template** and pick a starter.
+
+![Text message starters, including the two waitlist texts](/img/apps/customer-waitlist-notifications-templates.png)
+
+The starters from this App, and from Waitlist, are:
+
+| Starter | Use it for |
+| --- | --- |
+| **New waitlist entry email** | **Send email on waitlist sign up**. This starter comes from Waitlist. Its values are on [Waitlist](/docs/apps/waitlist#your-own-wording). |
+| **Waitlist slot opened email** | **Send email when a slot opens**. |
+| **Waitlist slot opened text message** | **Text when a slot opens**. It already says to reply with the leave keyword. |
+| **Waitlist leave confirmation text message** | **Text when they leave**. |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Return to **Customer waitlist** and choose that template in the matching **Custom** field.
+
+Leave the field empty to go back to the built-in message.
+
+The opened-time starters already branch on the part of the day. These are the values you can use:
+
+| Value | What it becomes |
+| --- | --- |
+| `waitlistEntry.name` | The customer's name |
+| `waitlistEntry.service.name` | The service they asked for |
+| `waitlistEntry.member.name` | The team member |
+| `slotDateTime.full` | The offered date and time |
+| `isMorning`, `isAfternoon`, `isEvening` | True for before 12:00 PM, 12:00 PM to 4:00 PM, and 4:00 PM and later |
+| `hasOtherTimes` | True when another matching start is free in the same opening |
+| `bookingUrl` | The link that opens the booking page on that time |
+| `leaveWaitlistUrl` | The link that takes them off this request |
+| `smsRemoveKeyword` | The leave keyword, **REMOVE** unless you changed it |
+| `config.name` | Your business name |
+
+How to insert them is in [Text message templates](/docs/communications/templates/text-messages) and [Create a template](/docs/communications/templates/creating-a-template).
+
+## How an opening is chosen
+
+An offer starts when a time becomes free for the team member on the request. That happens when:
+
+- An appointment is declined, canceled, or marked as a no-show. The time that appointment held is the opening.
+- An appointment is moved. The old time is the opening.
+- Working hours change, or a team member's connected calendars change. Hacado looks through upcoming openings that fit an active request.
+
+Joining the waitlist does not, by itself, offer a time that is already open. The sign-up email is the only message at that moment, and only if you turned it on.
+
+The appointment that freed the time does not have to be the same service. The offer is for the service on the waitlist request, with that same team member, and only if the visit fits inside the opening.
+
+Hacado then picks a start inside that opening:
+
+- **As soon as possible** can be any part of the day.
+- A chosen date is offered only on that date, and only in the bands they checked. **Morning** is before 12:00 PM, **Afternoon** is 12:00 PM to 4:00 PM, and **Evening** is 4:00 PM and later.
+- The start has to be one the customer could still book.
+- A start already offered to that request, or already offered to that customer with that team member, is skipped.
+- The earliest start that is left is the one in the message.
+
+## Who gets it, and when
+
+Active requests for that team member are taken oldest first.
+
+1. Skip a request that was offered something inside the cooldown. The default cooldown is 3 hours.
+2. Send the email, the text, or both, for the start chosen above.
+3. If **Exclusive access window** is more than 0, wait that long, then offer the next person the same opening if it is still free. At 0, the next person is offered right away.
+4. The opened-time text goes out once for that request. A later opening can still send the email, after the cooldown, for a start they have not already been offered.
+
+They book from **Book this time** in the email. That books their own service at the offered time and dismisses the request. They leave from **Leave waitlist**, or by replying to the opened-time text with the keyword. Either way, **Text when they leave** confirms it when that switch is on.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Open **Customer Waitlist Notifications** and disconnect it.
+
+### What changes afterward
+
+Sign-up emails and opened-time offers from this App stop. **Waitlist** stays, including the list, the public join button, and the team emails in Waitlist settings. Customers and appointments already created stay. Templates you saved stay in **Communications → Templates**, but nothing sends them until another App points at them.
+
+## Related
+
+- [Waitlist](/docs/apps/waitlist)
+- [Create a template](/docs/communications/templates/creating-a-template)
+- [Text message templates](/docs/communications/templates/text-messages)
+- [Text messaging](/docs/settings/text-messaging)
+- [Plans and permissions](/docs/apps/plans-and-permissions)

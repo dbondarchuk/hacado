@@ -1,0 +1,232 @@
+---
+description: Let your own server decide each person's working hours, day by day, instead of a schedule you set inside Hacado.
+---
+
+# URL schedule provider
+
+<PlanRequirement plan="Solo" />
+
+**URL schedule provider** asks a web address that you control, "When does this person work on these days?", and uses the answer as the working hours on your booking page. Your server answers with hours for each date.
+
+Use it when another system already owns your rota, for example HR software, a franchise head office, or your own staff planner, and you want your booking page to follow it. It needs someone who can build or configure a web address. If you only need to change hours for a few weeks by hand, use [Weekly schedule](/docs/apps/weekly-schedule) instead.
+
+## At a glance
+
+| Question                 | Answer                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Minimum plan             | Solo                                                                                                    |
+| Belongs to               | Company. One connection serves the whole team.                                                          |
+| Who can add or remove it | Owner and Admin                                                                                         |
+| Copies                   | More than one is allowed, but only one App can be your Schedule provider app                            |
+| Outside account needed   | No account, but you need a web address that answers in the right format                                 |
+| Scopes                   | [Schedule Provider](/docs/apps/scopes-and-events) (Company)                                             |
+| Subscribed events        | None                                                                                                    |
+| Blocks for the website   | None                                                                                                    |
+
+## How it works
+
+When Hacado needs a person's working hours, it asks your address for a range of dates. For each date your server returns, the hours you send **replace** your default schedule for that day. For every date your server leaves out, Hacado falls back to your [default schedule](/docs/settings/schedule).
+
+1. Hacado builds the address by filling in `{{memberId}}`, `{{email}}`, `{{start}}`, and `{{end}}`.
+2. It sends the request with the headers you set.
+3. Your server answers with hours for each date, as JSON.
+4. Hacado uses those hours for that person on those dates.
+
+Hacado asks once for each person, so your server can give each person different hours. It asks at the moment it needs the hours, and does not store the answer.
+
+Hours you send are used as they are. If your server sends an empty list for a date, that person is closed that day. This is also how you send a day off.
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Click **Details** on **URL Schedule Provider**, then click **Add app**.
+
+   ![URL Schedule Provider on its store page with its labels](/img/apps/url-schedule-provider-store.png)
+
+3. In the **Connect new app** window, fill in the form and click **Connect with URL Schedule Provider**.
+
+   ![The Connect new app window for URL Schedule Provider](/img/apps/url-schedule-provider-form.png)
+
+4. When Hacado asks **Use this app for these targets?**, leave **Schedule provider** ticked and click **Apply selected**.
+
+Hacado tests the address before it saves anything. If the test passes, the App shows **Connected** with the status **Successfully connected to URL schedule provider**. If it fails, nothing is saved. See [Troubleshooting](#troubleshooting).
+
+### The form
+
+| Field       | What to enter                                                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **URL**     | Required. Up to 2048 characters. Include the placeholders where your server needs them, for example `https://example.com/schedule/{{memberId}}?start={{start}}&end={{end}}`.                                    |
+| **Headers** | Optional. Click **Add Header** for each one. Each header has a **Header Name**, for example `Authorization`, and a **Header Value**, for example `Bearer your-token`. Header names must be unique.                |
+
+Hacado shows **Please enter a valid URL** under the field when the address is not a full address, for example when it is missing `https://`. The **Connect with URL Schedule Provider** button stays grey until the form is valid.
+
+![The URL field after an address without https://](/img/apps/url-schedule-provider-url-invalid.png)
+
+Header names can be up to 256 characters and values up to 4096. Placeholders also work in header names and values.
+
+### Good to know
+
+- The App does nothing until it is your **Schedule provider app**. If you clicked **Not now** in the prompt, choose it under **Settings → Appointments → Main**. Only one App can be the schedule provider at a time, so choosing this one replaces [Weekly schedule](/docs/apps/weekly-schedule) there.
+- Treat header values like passwords. They are saved in the App's settings.
+- Your address must answer `HEAD` requests as well as `GET`. See [Troubleshooting](#troubleshooting).
+
+## Changing settings
+
+Open **Apps → Installed apps**, go to the **Company** tab, find **URL Schedule Provider**, and click **Update app**. The window shows the form. Change the address or headers and click **Connect with URL Schedule Provider** again. Hacado tests the new address before it saves.
+
+If your last attempt failed, the window opens empty, because nothing was saved. Enter everything again.
+
+## What your server receives
+
+Hacado sends a `GET` request to your address.
+
+| Placeholder    | What it is                                                                 |
+| -------------- | -------------------------------------------------------------------------- |
+| `{{memberId}}` | The identifier of the team member whose hours Hacado is asking for.        |
+| `{{email}}`    | That team member's email address.                                          |
+| `{{start}}`    | The start of the range, in ISO 8601 and UTC, for example `2026-12-01T00:00:00.000Z`. |
+| `{{end}}`      | The end of the range, in the same format.                                  |
+
+Values you put into the address are URL encoded. Values in headers are not. Hacado also sends `Content-Type: application/json`. A header of your own with the same name replaces it.
+
+### What your server must answer
+
+Answer with status 200 and a JSON **object**. Each key is a date in `YYYY-MM-DD` form, and each value is a list of shifts for that date.
+
+```json
+{
+  "2026-12-07": [
+    { "start": "09:00", "end": "13:00" },
+    { "start": "14:00", "end": "18:00" }
+  ],
+  "2026-12-08": [{ "start": "08:00", "end": "16:00" }],
+  "2026-12-09": []
+}
+```
+
+| Part               | Notes                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Date key           | Must be exactly `YYYY-MM-DD`. For example `2026-12-07`, not `2026-12-7` or `12/07/2026`.                    |
+| Value              | A list. Use `[]` for a day that person does not work.                                                       |
+| `start` and `end`  | 24-hour time as `HH:mm`, from `00:00` to `23:59`. They are your workspace's local time, not UTC.            |
+
+In the example, Hacado uses two shifts on 7 December, one shift on 8 December, and treats 9 December as closed. Every other date in the range uses your default schedule.
+
+If any single date or shift is wrong, for example a bad date key or a time like `9am`, Hacado rejects the **whole** answer.
+
+When you connect, Hacado sends a `HEAD` request to your address as the person who is adding the App, with the start set to now and the end set to a week later. Any answer that is not a success status, for example 404 or 405, fails the connection.
+
+## Usage
+
+### Follow a rota kept in another system
+
+**Use this when:** Your staff planner is the source of truth for who works when.
+
+1. Build an address that returns hours for a person and a date range, in the format above.
+2. Add the App and enter the address with `{{memberId}}` or `{{email}}` in it.
+3. Open **Settings → Appointments → Main** and set **Schedule provider app** to **URL Schedule Provider**.
+4. Open your booking page and check a few days against your planner.
+
+### Protect the address with a secret
+
+**Use this when:** Your server must reject anonymous callers.
+
+1. Click **Add Header** in the form.
+2. Set **Header Name** to `Authorization` and **Header Value** to your token, for example `Bearer your-token`.
+3. Connect.
+
+Replace the token if it leaks, then click **Update app** and enter the new one.
+
+### Close one person for a day
+
+**Use this when:** Your system knows someone is away.
+
+Have your server return an empty list for that person and that date, for example `"2026-12-09": []`. Other people keep their hours.
+
+## Troubleshooting
+
+### Connection failed
+
+**What you might see:** The window shows **Status: Connection failed, Error processing configuration**, and a message at the top says **App connection failed. URL Schedule Provider failed to connect. Check app settings.** The card on **Installed apps** reads **Connection failed**.
+
+**Try this:**
+
+- Open the address in a browser, or call it from your own tools, with real values in place of the placeholders.
+- Make sure your server answers `HEAD` requests, not just `GET`. Some frameworks answer `405` to `HEAD`.
+- Check the headers. A wrong token usually gives a `401` or `403`, and that fails the test.
+- Check that the address works from the public internet. An address that only works inside your office network cannot be reached.
+- Click **Update app** and enter everything again. A failed attempt saves nothing.
+
+### The App connects but my hours do not change
+
+**What you might see:** The App says **Connected**, but the booking page still follows your default schedule.
+
+**Try this:**
+
+- Open **Settings → Appointments → Main** and check that **Schedule provider app** says **URL Schedule Provider**.
+- Check the answer format. The keys must be dates in `YYYY-MM-DD` form and the values lists of shifts.
+- Check the dates. Hacado only changes the dates your server returns. Other dates use your default schedule.
+
+### Hours are an hour out
+
+**What you might see:** Shifts start earlier or later than you sent.
+
+**Try this:** Send `start` and `end` in your workspace's local time, not UTC. Also check the time zone under **Settings → Brand**. See [Brand settings](/docs/settings/brand).
+
+### Error fetching schedule from URL
+
+**What you might see:** The App reports **Error fetching schedule from URL**.
+
+**Try this:** Your server answered, but not with a success status. Look at your server's logs at the time of the request. Check that it does not rate-limit Hacado and that the token has not expired. Check that it knows the `{{memberId}}` or `{{email}}` Hacado sends.
+
+### Invalid response format from URL
+
+**What you might see:** The App reports **Invalid response format from URL**.
+
+**Try this:**
+
+- Answer with a JSON object, not an array.
+- Write every date key as `YYYY-MM-DD`.
+- Give every shift a `start` and `end` as `HH:mm`.
+- Remember one wrong date or shift rejects the whole answer.
+
+### Times will not load, or the booking page shows an error
+
+**What you might see:** The booking page fails to show times.
+
+**Try this:** If your server is down or sends a bad answer, Hacado cannot work out working hours and times may not load at all. Fix your server first. To get bookings working again while you do, open **Settings → Appointments → Main** and clear **Schedule provider app**.
+
+### I cannot add the App
+
+**What you might see:** **Add app** is missing, or the App is not in the Store.
+
+**Try this:** You need to be an Owner or Admin, and the workspace needs the Solo plan or higher. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Find **URL Schedule Provider** and click **Disconnect app**.
+3. Click **Disconnect**.
+
+![The confirmation before an App is removed](/img/apps/disconnect-app-dialog.png)
+
+Only an Owner or Admin can remove it.
+
+### What changes afterward
+
+- Hacado stops calling your address. Every person's hours come from your default schedule again.
+- Open **Settings → Appointments → Main** afterward and check that **Schedule provider app** is empty or set to the App you want.
+- Appointments that are already booked stay as they are.
+
+### Outside Hacado
+
+Replace or revoke any token you gave Hacado. Your server stays as it was, and it keeps working for anything else that calls it.
+
+## Related
+
+- [Weekly schedule](/docs/apps/weekly-schedule)
+- [URL busy events](/docs/apps/url-busy-events)
+- [Default schedule](/docs/settings/schedule)
+- [Appointment settings](/docs/settings/appointments)
+- [Scopes and events](/docs/apps/scopes-and-events)
+- [Plans and permissions](/docs/apps/plans-and-permissions)
