@@ -21,6 +21,7 @@ export function CustomHtmlMount({ html, className, id }: CustomHtmlMountProps) {
       for (const attr of [...old.attributes]) {
         next.setAttribute(attr.name, attr.value);
       }
+
       next.text = old.textContent ?? "";
       old.replaceWith(next);
     });

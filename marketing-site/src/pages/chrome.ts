@@ -238,6 +238,7 @@ const footerColumns = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Photo credits", href: "/photo-credits" },
       { label: "Support", href: "/support" },
       { label: "Contact", href: "/contact" },
       { label: "Docs", href: DOCS_URL },

@@ -1,13 +1,5 @@
 /** Features hub + feature detail pages. */
 import {
-  featuredFeatures,
-  featureGroups,
-  features,
-  TEMPLATE_PREVIEWS_URL,
-  SIGNUP_URL,
-} from "../content/site";
-import { marketingVideos } from "../content/videos";
-import {
   accordion,
   builderAiSection,
   button,
@@ -16,12 +8,10 @@ import {
   container,
   ctaBand,
   ctaButtonWidth,
-  featuresShowcase,
   gap,
   grid,
   heading,
   imageCarousel,
-  marketingFeatureItem,
   pageDoc,
   pageHero,
   section,
@@ -32,8 +22,14 @@ import {
   sv,
   templatesBrowseSection,
   text,
-  videoSection,
+  wrapWithLightbox,
 } from "../blocks";
+import {
+  featureGroups,
+  features,
+  SIGNUP_URL,
+  TEMPLATE_PREVIEWS_URL,
+} from "../content/site";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function featuresHubPage() {
@@ -42,7 +38,7 @@ export function featuresHubPage() {
     slug: "features",
     headerName: HERO_HEADER_NAME,
     description:
-      "Website builder with Avo to build pages, calendar, appointment ops, activity history, payments, messages Avo can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
+      "Website builder, calendar, appointments, payments, client messages, gift cards, add-ons, discounts, packages, staff and client records. Avo can write your pages and messages.",
     keywords: keywords(
       "features",
       "scheduling",
@@ -53,16 +49,10 @@ export function featuresHubPage() {
     children: [
       pageHero({
         eyebrow: "Features",
-        title: "Everything that used to be four subscriptions",
-        body: "Website builder with Avo to build pages, calendar, appointment ops, activity history, payments, messages Avo can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
-        image: "/assets/generated/hero-workspace.png",
+        title: "A website, a calendar, payments and reminders in one place",
+        body: "Website builder, calendar, appointments, payments, client messages, gift cards, add-ons, discounts, packages, staff and client records. Avo can write your pages and messages.",
+        image: "/assets/photos/features-hub-calendar-desk.jpg",
         overlay: true,
-      }),
-      videoSection({
-        src: marketingVideos.laptopDashboard,
-        eyebrow: "Product tour",
-        title: "Built for the way you already work",
-        body: "A calm admin for the book, and a public site clients open from Instagram.",
       }),
       ...featureGroups.flatMap((g) => [
         section([
@@ -118,7 +108,6 @@ export function featurePage(f: (typeof features)[number]) {
         title: f.title,
         body: f.description,
         image: f.gallery[0],
-        video: f.heroVideo,
         overlay: true,
         buttons: isWebsiteBuilder
           ? [
@@ -130,7 +119,7 @@ export function featurePage(f: (typeof features)[number]) {
                 { width: ctaButtonWidth },
               ),
               button(
-                "Start accepting bookings",
+                "Create your booking page",
                 SIGNUP_URL,
                 "outline",
                 C.primaryFg,
@@ -197,10 +186,12 @@ export function featurePage(f: (typeof features)[number]) {
               }),
               container(
                 [
-                  imageCarousel(
-                    f.gallery.length ? f.gallery : [f.image],
-                    f.title,
-                  ),
+                  wrapWithLightbox([
+                    imageCarousel(
+                      f.gallery.length ? f.gallery : [f.image],
+                      f.title,
+                    ),
+                  ]),
                 ],
                 {
                   flexGrow: sv(1),
@@ -256,5 +247,3 @@ export function featurePage(f: (typeof features)[number]) {
     ],
   });
 }
-
-

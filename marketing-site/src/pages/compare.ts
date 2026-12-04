@@ -7,7 +7,6 @@ import {
   competitorRows,
   otherTools,
 } from "../content/site";
-import { marketingVideos } from "../content/videos";
 import {
   accordion,
   banner,
@@ -60,7 +59,6 @@ import {
   testimonialCard,
   text,
   texts,
-  videoSection,
 } from "../blocks";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
@@ -92,15 +90,16 @@ export function compareHubPage() {
         eyebrow: compareHub.heroEyebrow,
         title: compareHub.heroTitle,
         body: compareHub.heroBody,
-        image: "/assets/generated/hero-workspace.png",
+        image: "/assets/photos/compare-hub-business-review.jpg",
         overlay: true,
       }),
-      videoSection({
-        src: marketingVideos.phoneScroll,
-        eyebrow: "Own the book",
-        title: "Leave the marketplace. Keep the clients.",
-        body: "Compare Hacado to the tools people search when they want their own brand back.",
-      }),
+      section([
+        sectionIntro({
+          eyebrow: "Own the book",
+          title: "Leave the marketplace. Keep the clients.",
+          body: "Compare Hacado to the tools people search when they want their own brand back.",
+        }),
+      ]),
       section([
         comparisonTable({
           cornerHeader: "Capability",
@@ -209,7 +208,7 @@ export function comparePage(c: (typeof comparePages)[number]) {
       section([
         sectionIntro({
           title: `Is Hacado a good ${c.competitor} alternative?`,
-          body: `Straight answers for people comparing Hacado vs ${c.competitor}.`,
+          body: `Short answers to common questions about Hacado and ${c.competitor}.`,
         }),
         accordion(c.faqs),
         faqJsonLd(c.faqs),

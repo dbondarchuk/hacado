@@ -22,16 +22,16 @@ export const useCases: UseCase[] = [
     persona: "Solo nail techs",
     cluster: "beauty",
     summary:
-      "Stop booking from Instagram DMs. Your page takes deposits, fills, gift cards, and the next set - while you are still at the table.",
+      "Booking from Instagram DMs gets old. Your page can take a deposit, book a fill, sell a gift card and book the next set while you're still at the table.",
     problem:
       "DMs, screenshots of your grid, and “are you free Saturday?” eat the time you should spend on sets. No-shows still happen because nothing was paid. Fills drift because nobody got a reminder at week two.",
     outcome:
       "Clients pick gel vs acrylic, add art, pay a deposit, and get an SMS the day before. Gift cards sell on the site for birthdays. You keep the relationship - not a marketplace sending them to the next studio.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     gallery: [
       "/assets/photos/nails-closeup.jpg",
-      "/assets/photos/nails-studio.jpg",
-      "/assets/generated/mock-booking-site.png",
+      "/assets/photos/manicure-lamp.jpg",
+      "/assets/photos/admin-booking-site.png",
     ],
     bullets: [
       "Service menu with add-ons (art, paraffin, soak-off)",
@@ -112,9 +112,9 @@ export const useCases: UseCase[] = [
       "You are mid-foil when the phone rings. Voicemail fills up. Chair renters cannot share the salon’s booking tool, so clients still text you personally. Color appointments are long; a no-show wrecks the day.",
     outcome:
       "Your own branded page, your hours, your add-ons. Clients book a cut + gloss in one visit. Personal calendar sync keeps days off blocked. You look like a studio even if you rent a chair.",
-    image: "/assets/generated/usecase-hair.png",
+    image: "/assets/photos/hair-cape.jpg",
     gallery: [
-      "/assets/photos/hair-salon.jpg",
+      "/assets/photos/brick-salon.jpg",
       "/assets/photos/hair-cut.jpg",
       "/assets/photos/barber.jpg",
     ],
@@ -197,11 +197,11 @@ export const useCases: UseCase[] = [
       "Flash interest, consults, and “how much for a sleeve?” live in three apps. Deposits are awkward to chase. Aftercare is a copied paste. Guest spots scramble a second calendar.",
     outcome:
       "A consult slot with a deposit, a portfolio on your site, and an SMS after the session. Guest-spot days are just another busy block or a second set of hours. You own the client list.",
-    image: "/assets/generated/usecase-tattoo.png",
+    image: "/assets/photos/tattoo-parlor.jpg",
     gallery: [
-      "/assets/photos/tattoo-flash.jpg",
-      "/assets/generated/usecase-tattoo.png",
-      "/assets/generated/mock-gift-checkout.png",
+      "/assets/photos/flash-sheets.jpg",
+      "/assets/photos/tattoo-parlor.jpg",
+      "/assets/photos/tattoo-artist-at-work.jpg",
     ],
     bullets: [
       "Consult vs session as separate services",
@@ -221,7 +221,7 @@ export const useCases: UseCase[] = [
         body: "Galleries and about pages sit next to booking. People who found you on Instagram land somewhere that looks like a studio, not a scheduler widget. Gift cards work for people who want to gift a session without picking the design.",
       },
       {
-        title: "Aftercare should not depend on you remembering",
+        title: "Send aftercare instructions automatically",
         body: "A follow-up template goes out after the appointment. Intake forms collect what you need before they sit down. Auto-matched customers mean sitting two and sitting five are the same person in the book.",
       },
     ],
@@ -279,11 +279,11 @@ export const useCases: UseCase[] = [
       "Classic vs volume, fills vs full sets - clients guess. Your books close and you still get DMs. No-shows wreck a lash day. Patch-test notes live in a camera roll.",
     outcome:
       "Clear services, a waitlist, and reminders timed to the fill cycle. They rebook before they leave, or from the SMS later. Intake sits on the customer, not in your photos.",
-    image: "/assets/generated/usecase-lash.png",
+    image: "/assets/photos/lash-studio.jpg",
     gallery: [
-      "/assets/photos/makeup-lashes.jpg",
-      "/assets/photos/brow-beauty.jpg",
-      "/assets/generated/usecase-lash.png",
+      "/assets/photos/lash-artist.jpg",
+      "/assets/photos/brow-threading.jpg",
+      "/assets/photos/lash-studio.jpg",
     ],
     bullets: [
       "Classic, volume, hybrid, and fill as distinct services",
@@ -303,7 +303,7 @@ export const useCases: UseCase[] = [
         body: "Forms collect patch-test notes, adhesive sensitivities, and aftercare acknowledgements. If they already booked before, auto-match attaches the answers to the same customer.",
       },
       {
-        title: "Sell the next three fills now",
+        title: "Sell fills as a package",
         body: "Prepaid packages turn a loyal fill client into credit on the books. Gift cards cover first-time full sets as presents. A weekday discount can be limited to classic fills so you are not marking down volume Saturdays.",
       },
     ],
@@ -361,11 +361,11 @@ export const useCases: UseCase[] = [
       "Front desk is the bottleneck. Each specialist has different hours. Clients want “anyone free” or a favorite. Personal phones become the reminder system. New hires mean another login nobody set up.",
     outcome:
       "Studio plan: seats, per-person calendars, shared waitlist and SMS. Eligible staff on each service. Your site still looks like one brand. Extra seats from $4/month when the roster grows.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     gallery: [
-      "/assets/generated/usecase-salon.png",
-      "/assets/photos/hair-salon.jpg",
-      "/assets/photos/nails-studio.jpg",
+      "/assets/photos/salon-daylight.jpg",
+      "/assets/photos/brick-salon.jpg",
+      "/assets/photos/manicure-lamp.jpg",
     ],
     bullets: [
       "5 team members included on Studio",
@@ -441,15 +441,15 @@ export const useCases: UseCase[] = [
     persona: "Calendly is for meetings. Hacado is for businesses.",
     cluster: "other",
     summary:
-      "Calendly schedules meetings. You run a practice - deposits, packages, SMS, a real site, and video that creates itself.",
+      "Calendly books meetings. You run a practice, and Hacado adds deposits, packages, text reminders, a website and video links.",
     problem:
       "A Calendly link is not a business. You still need a website, invoices, Zoom copy-paste, and something that looks like your practice. Discovery calls no-show. Packages of sessions live in a spreadsheet.",
     outcome:
       "Automatic Zoom, Meet, or Teams, a branded site, and payment to confirm the session. Session packages and seasonal offers sit on the same page as the book button.",
-    image: "/assets/generated/usecase-coach.png",
+    image: "/assets/photos/coach-video.jpg",
     gallery: [
-      "/assets/photos/coach-laptop.jpg",
-      "/assets/generated/usecase-coach.png",
+      "/assets/photos/laptop-chair.jpg",
+      "/assets/photos/coach-video.jpg",
       "/assets/logos/zoom.svg",
     ],
     bullets: [
@@ -531,11 +531,11 @@ export const useCases: UseCase[] = [
       "Parents message at 10pm. Recurring lessons collide with your other job. You do not want a heavy salon product, but Calendly does not look like a teaching practice and does not take lesson packages cleanly.",
     outcome:
       "Hours online, email confirmations, reschedule rules. Lesson types with real durations. Grow into payments and prepaid lesson packs when invoicing gets old. ICS import keeps a school timetable off the book.",
-    image: "/assets/generated/usecase-tutor.png",
+    image: "/assets/photos/study-session.jpg",
     gallery: [
-      "/assets/generated/usecase-tutor.png",
-      "/assets/photos/desk-calendar.jpg",
-      "/assets/photos/coach-laptop.jpg",
+      "/assets/photos/study-session.jpg",
+      "/assets/photos/desk-planner.jpg",
+      "/assets/photos/laptop-chair.jpg",
     ],
     bullets: [
       "Lesson types with different lengths (30 / 45 / 60)",
@@ -617,11 +617,11 @@ export const useCases: UseCase[] = [
       "Your Calendly is full of tire-kickers. Proposals live in email. There is no branded page for referrals. Zoom links are still manual. You look like a meeting tool, not a firm.",
     outcome:
       "A public site with services, deposits on intros, packages for retainers-as-sessions, automatic video, and SMS the day before. Clients book business with you - not a free calendar slot.",
-    image: "/assets/photos/coach-laptop.jpg",
+    image: "/assets/photos/laptop-chair.jpg",
     gallery: [
-      "/assets/photos/coach-laptop.jpg",
-      "/assets/generated/usecase-coach.png",
-      "/assets/generated/mock-booking-site.png",
+      "/assets/photos/laptop-chair.jpg",
+      "/assets/photos/coach-video.jpg",
+      "/assets/photos/admin-booking-site.png",
     ],
     bullets: [
       "Discovery vs delivery as separate services",
@@ -690,11 +690,11 @@ export const useCases: UseCase[] = [
       "Clients text to reschedule. Session packs live in Notes. The gym’s app is not your brand. A free Calendly link trains people to treat your time like a lobby meeting.",
     outcome:
       "Service menu for intro, 1:1, and partner sessions. Prepaid packages. Deposits. SMS before the block. Your site - even if you train on someone else’s floor.",
-    image: "/assets/photos/coach-laptop.jpg",
+    image: "/assets/photos/laptop-chair.jpg",
     gallery: [
-      "/assets/photos/coach-laptop.jpg",
-      "/assets/generated/mock-sms-phone.png",
-      "/assets/photos/phone-booking.jpg",
+      "/assets/photos/laptop-chair.jpg",
+      "/assets/photos/hand-phone.jpg",
+      "/assets/photos/phone-outdoors.jpg",
     ],
     bullets: [
       "Intro assess vs ongoing sessions",
@@ -757,11 +757,11 @@ export const useCases: UseCase[] = [
       "Inquiries flood DMs. Mini-session days become a spreadsheet. Calendly cannot sell a package of looks or take a deposit that protects the kit day.",
     outcome:
       "Service types for mini, portrait, event. Deposits. A site with portfolio pages. Clients pick a slot that already has a price.",
-    image: "/assets/generated/hero-workspace.png",
+    image: "/assets/photos/photographers-studio-session.jpg",
     gallery: [
-      "/assets/generated/hero-workspace.png",
-      "/assets/generated/mock-booking-site.png",
-      "/assets/photos/phone-booking.jpg",
+      "/assets/photos/photographers-studio-session.jpg",
+      "/assets/photos/admin-booking-site.png",
+      "/assets/photos/phone-outdoors.jpg",
     ],
     bullets: [
       "Mini-session blocks with real duration",
@@ -819,16 +819,16 @@ export const useCases: UseCase[] = [
     persona: "Private practice booking",
     cluster: "other",
     summary:
-      "A calm branded book with reminders and clear policies - without a marketplace listing your practice next to competitors.",
+      "A branded booking page with client reminders and clear policies, and no marketplace showing your practice next to competitors.",
     problem:
       "Phone tag fills the week. No-shows hurt. Directory sites share your clients. A naked scheduler looks unprofessional for clinical or wellness work.",
     outcome:
       "Intake-friendly booking on your site, email and SMS reminders, cancel windows you set, and a client list that stays in your workspace - not a marketplace.",
-    image: "/assets/photos/brow-beauty.jpg",
+    image: "/assets/photos/spa-treatment.jpg",
     gallery: [
-      "/assets/photos/brow-beauty.jpg",
-      "/assets/photos/desk-calendar.jpg",
-      "/assets/generated/mock-booking-site.png",
+      "/assets/photos/spa-treatment.jpg",
+      "/assets/photos/desk-planner.jpg",
+      "/assets/photos/admin-booking-site.png",
     ],
     bullets: [
       "Session types with honest durations",
@@ -891,11 +891,11 @@ export const useCases: UseCase[] = [
       "Every inquiry starts in DMs. You paste a Calendly link that looks like every other freelancer. Getting paid is a separate Venmo chase. No portfolio next to the book button.",
     outcome:
       "Services with prices, deposits, optional packages, a branded page, and automatic video when the session is remote.",
-    image: "/assets/generated/usecase-newbiz.png",
+    image: "/assets/photos/freelancers-hero-consult.jpg",
     gallery: [
-      "/assets/generated/usecase-newbiz.png",
-      "/assets/photos/desk-calendar.jpg",
-      "/assets/generated/mock-gift-checkout.png",
+      "/assets/photos/freelancers-hero-consult.jpg",
+      "/assets/photos/freelancers-cafe-laptop.jpg",
+      "/assets/photos/web-payment-checkout.png",
     ],
     bullets: [
       "Priced session types on a real site",
@@ -955,11 +955,11 @@ export const useCases: UseCase[] = [
       "You were going to buy Squarespace, then Calendly, then a texting app. Launch slips another month. You might be a studio, a practice, a tutor, or a consultant - the stack is the same mess.",
     outcome:
       "A live booking website on yourbusiness.hacado.me the same afternoon. Add a custom domain, payments, gift cards, and team seats when the book actually needs them - not on day one.",
-    image: "/assets/generated/usecase-newbiz.png",
+    image: "/assets/photos/shop-open.jpg",
     gallery: [
-      "/assets/generated/usecase-newbiz.png",
-      "/assets/generated/hero-workspace.png",
-      "/assets/photos/phone-booking.jpg",
+      "/assets/photos/shop-open.jpg",
+      "/assets/photos/new-businesses-shop-owner.jpg",
+      "/assets/photos/phone-outdoors.jpg",
     ],
     bullets: [
       "No separate hosting or theme shop",

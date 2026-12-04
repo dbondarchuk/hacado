@@ -117,26 +117,42 @@ type EntranceBlock = {
 /** Copied from page-builder `entranceAnimation`. Reveal once, on first view. */
 export function entranceAnimation(
   delay = 0,
-  duration = 1.7,
+  duration = 0.7,
 ): Record<string, unknown> {
-  const snappedDelay = Math.round(delay * 10) / 10;
-  const snappedDuration = Math.round(duration * 10) / 10;
   return {
-    animation: [
+    transition: [
       {
         value: {
-          name: "reveal",
-          duration: snappedDuration,
-          iterationCount: 1,
-          direction: "normal",
-          timingFunction: "ease",
-          fillMode: "both",
-          delay: snappedDelay,
+          properties: ["opacity", "transform"],
+          timingFunction: "ease-in-out",
+          duration,
+        },
+      },
+    ],
+    opacity: [
+      { value: 0 },
+      {
+        value: 100,
+        state: [{ state: "firstTimeInView", target: { type: "self" } }],
+      },
+    ],
+    transform: [
+      {
+        value: {
+          functions: [
+            { function: "translateY", values: [{ value: 10, unit: "px" }] },
+          ],
+        },
+      },
+      {
+        value: {
+          functions: [
+            { function: "translateY", values: [{ value: 0, unit: "px" }] },
+          ],
         },
         state: [{ state: "firstTimeInView", target: { type: "self" } }],
       },
     ],
-    opacity: [{ value: 0 }],
   };
 }
 

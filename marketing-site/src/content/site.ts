@@ -12,15 +12,15 @@ export const GITHUB_ISSUES_URL =
 export const site = {
   name: "Hacado",
   tagline:
-    "Hacado gives independent beauty & wellness businesses a beautiful booking website without the ugly software.",
+    "Hacado is a booking website builder for independent beauty and wellness studios and solo pros.",
   heroEyebrow: "Your booking website. Your brand. Your clients.",
   heroTitleBefore: "A beautiful booking website for",
   typewriter: ["nails", "hair", "lashes", "tattoo", "wellness"],
   heroBody:
-    "Stop stitching a marketplace listing to a calendar link. Hacado is a branded booking website, calendar, deposits, reminders, and gift cards in one admin - built for independent beauty and wellness studios that want to own the client, not rent them.",
+    "Hacado gives your studio its own booking website, with a calendar, deposits, client reminders and gift cards behind it. There's no marketplace in the middle, so the client list stays yours.",
   heroNote: "Free plan available · No marketplace · Cancel anytime",
   banner:
-    "Independent beauty & wellness: a beautiful booking website without the ugly software.",
+    "Hacado is a booking website builder for independent beauty and wellness studios and solo pros.",
 };
 
 export type NavChild = { label: string; href: string };
@@ -100,20 +100,20 @@ export const audienceCards = [
   {
     href: "/use-cases/coaches",
     title: "Coaches & consultants",
-    image: "/assets/photos/coach-laptop.jpg",
+    image: "/assets/photos/laptop-chair.jpg",
     caption: "Video, a real site, session packages",
   },
   {
     href: "/use-cases/salons-clinics",
     title: "Teams & clinics",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     caption: "Several calendars, one brand",
   },
   {
     href: "/use-cases/new-businesses",
     title: "Starting from zero",
-    image: "/assets/generated/usecase-newbiz.png",
-    caption: "A live book without a vendor stack",
+    image: "/assets/photos/shop-open.jpg",
+    caption: "One tool instead of a pile of apps",
   },
 ];
 
@@ -131,7 +131,7 @@ export const aboutAudiences = [
   {
     href: "/use-cases/coaches",
     title: "Coaches and consultants",
-    body: "Calendly is for meetings. Hacado is for businesses: pages, deposits, Zoom or Meet, and packages on your domain.",
+    body: "Calendly books meetings. Hacado runs a small business: your own pages, deposits, Zoom or Meet links and packages on your domain.",
   },
   {
     href: "/use-cases/tutors-freelancers",
@@ -141,12 +141,12 @@ export const aboutAudiences = [
   {
     href: "/features/team",
     title: "Small teams",
-    body: "Studio seats, roles, and a calendar per person - without buying a marketplace or a 40-feature salon suite on week one.",
+    body: "Studio seats, roles and a calendar for each person, without paying for a marketplace or a big salon suite before you need one.",
   },
   {
     href: "/use-cases/new-businesses",
     title: "Anyone opening a book from zero",
-    body: "Hosting, scheduling, and email in one admin. Payments, gift cards, and extra people when the calendar actually fills.",
+    body: "Hosting, scheduling and email are in one place. Add payments, gift cards and teammates when you need them.",
   },
 ];
 
@@ -154,20 +154,26 @@ export const browserSlides = [
   {
     id: "booking",
     label: "Booking site",
-    src: "/assets/generated/mock-booking-site.png",
-    address: "vivid.hacado.me",
+    src: "/assets/photos/admin-booking-site.png",
+    address: "yourbusiness.hacado.me",
   },
   {
     id: "calendar",
     label: "Calendar",
-    src: "/assets/generated/mock-admin-calendar.png",
+    src: "/assets/photos/admin-calendar.png",
     address: "app.hacado.com/calendar",
+  },
+  {
+    id: "payments",
+    label: "Payments",
+    src: "/assets/photos/web-payment-checkout.png",
+    address: "yourbusiness.hacado.me/book",
   },
   {
     id: "gifts",
     label: "Gift cards",
-    src: "/assets/generated/mock-gift-checkout.png",
-    address: "vivid.hacado.me/gift-cards",
+    src: "/assets/photos/admin-gift-card-designer.png",
+    address: "yourbusiness.hacado.me/gift-cards",
   },
 ];
 
@@ -191,8 +197,8 @@ export const stepsHome = [
   },
   {
     n: "02",
-    title: "Make it yours",
-    body: "Choose colors, add your logo, write a welcome message. Drag and drop - or ask Avo to build the page.",
+    title: "Set up your look",
+    body: "Pick colors, add your logo and write a welcome message. Edit by drag and drop, or ask Avo to build the page.",
   },
   {
     n: "03",
@@ -203,7 +209,7 @@ export const stepsHome = [
 
 export const testimonial = {
   quote:
-    "I used to lose Saturday slots to DMs that never paid. Now clients book the gel set, leave a deposit, and I get a reminder the night before - same as they do.",
+    "I used to lose Saturday slots to DMs that never paid. Now clients book the gel set, leave a deposit, and get a reminder the night before.",
   name: "Olesia Bondarchuk",
   role: "Nail artist, VIVID Nail Studio",
   image: "/assets/logos/vivid.png",
@@ -255,7 +261,7 @@ export const plans: Plan[] = [
     price: "$29",
     priceYearly: "$348",
     period: "/ month",
-    footnote: "Billed monthly. Cancel anytime.",
+    footnote: "$29 a month.",
     badge: "Recommended",
     cta: "Subscribe to Solo",
     featured: true,
@@ -283,7 +289,7 @@ export const plans: Plan[] = [
     price: "$59",
     priceYearly: "$708",
     period: "/ month",
-    footnote: "Billed monthly. Extra seats from $4/month.",
+    footnote: "$59 a month, includes 5 seats. Extra seats are $4 a month.",
     badge: "Good for business",
     cta: "Subscribe to Studio",
     includes: "Everything in Solo, plus:",
@@ -484,7 +490,7 @@ export const compareHub = {
     "hacado vs fresha",
   ],
   heroEyebrow: "Compare alternatives",
-  heroTitle: "Keep your bookings. Keep your clients. Keep your brand.",
+  heroTitle: "Here's how Hacado compares.",
   heroBody:
     "Marketplaces rent you demand and share your customers. Meeting tools give you a link, not a business. Hacado is the opposite: an independent booking website for beauty and wellness studios that already have Instagram, Google, and word of mouth.",
 };
@@ -505,10 +511,9 @@ export const comparePages: ComparePage[] = [
       "leave fresha",
     ],
     heroEyebrow: "Fresha alternative",
-    heroTitle:
-      "Leaving Fresha? Keep your bookings. Keep your clients. Keep your brand.",
+    heroTitle: "Leaving Fresha? Here's how Hacado compares.",
     lede: "Hacado gives independent beauty businesses their own branded booking website without putting them inside a marketplace. That matters because marketplaces are a huge part of Fresha’s pitch - discovery that also puts “similar nearby” next to you. Hacado’s philosophy is the opposite: your clients belong to you.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     alternativeSlugs: [
       "fresha-alternative",
       "alternatives/fresha",
@@ -560,7 +565,7 @@ export const comparePages: ComparePage[] = [
       },
     ],
     cta: {
-      title: "Keep your bookings. Keep your clients. Keep your brand.",
+      title: "Here's how Hacado compares.",
       body: "Start free. Publish your site. Send the new URL - not another marketplace profile.",
     },
   },
@@ -579,10 +584,9 @@ export const comparePages: ComparePage[] = [
       "leave booksy",
     ],
     heroEyebrow: "Booksy alternative",
-    heroTitle:
-      "Leaving Booksy? Keep your bookings. Keep your clients. Keep your brand.",
+    heroTitle: "Leaving Booksy? Here's how Hacado compares.",
     lede: "Booksy’s pitch is discovery inside an app marketplace. That also means shared customers, Booksy-branded booking, and competitors one tap away. Hacado is for studios that already get demand from Instagram and Google and want an independent website - not another listing that rents the relationship.",
-    image: "/assets/photos/nails-studio.jpg",
+    image: "/assets/photos/manicure-lamp.jpg",
     alternativeSlugs: [
       "booksy-alternative",
       "alternatives/booksy",
@@ -594,7 +598,7 @@ export const comparePages: ComparePage[] = [
         hacadoTitle: "Independent website",
         otherTitle: "Marketplace",
         hacado:
-          "White-label pages, gallery, policies, gift cards, your domain. Zero directory. You bring the demand; we convert it.",
+          "Your own booking pages, a gallery, your policies, gift cards and your own domain. There's no directory. Your clients come from Instagram, Google and word of mouth, and Hacado takes the booking.",
         other:
           "A marketplace profile and in-app book flow. Clients see Booksy as much as they see you. App-store discovery is the growth engine - and the reason your next client might book the chair next door.",
       },
@@ -632,8 +636,8 @@ export const comparePages: ComparePage[] = [
       },
     ],
     cta: {
-      title: "Your clients belong to you",
-      body: "Leave the directory. Open a branded book on Hacado.",
+      title: "Your clients are yours",
+      body: "Open a booking site with your own branding on Hacado.",
     },
   },
   {
@@ -651,10 +655,9 @@ export const comparePages: ComparePage[] = [
       "leave vagaro",
     ],
     heroEyebrow: "Vagaro alternative",
-    heroTitle:
-      "Leaving Vagaro? Keep your bookings. Keep your clients. Keep your brand.",
-    lede: "Vagaro is a heavy salon suite with marketplace discovery. Independent nail, hair, and lash businesses often want something simpler: a beautiful booking website that is theirs - not a directory that shares customers and a product surface that feels like enterprise software. Hacado is that site.",
-    image: "/assets/generated/usecase-salon.png",
+    heroTitle: "Leaving Vagaro? Here's how Hacado compares.",
+    lede: "Vagaro is a large salon suite with its own marketplace. If you're an independent nail, hair or lash pro, you may want something smaller: your own booking website, without a directory that shares your clients.",
+    image: "/assets/photos/salon-daylight.jpg",
     alternativeSlugs: [
       "vagaro-alternative",
       "alternatives/vagaro",
@@ -728,7 +731,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Square Appointments alternative",
     heroTitle: "A real booking website without locking every dollar to Square",
     lede: "Square Appointments is fine if you already live inside Square POS. What it is not: a multi-page studio website you can grow. And the book is married to Square payments. Hacado gives you a branded site - and you can still take Square, or Stripe, or PayPal.",
-    image: "/assets/generated/mock-gift-checkout.png",
+    image: "/assets/photos/web-payment-checkout.png",
     alternativeSlugs: [
       "square-appointments-alternative",
       "square-alternative",
@@ -798,7 +801,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Calendly alternative",
     heroTitle: "Calendly is for meetings. Hacado is for businesses.",
     lede: "Calendly is excellent at round-robin meeting links. If you sell packages, take deposits, text reminders, run a waitlist, or need a real website with your domain - you already outgrew a scheduler. Hacado is the booking business stack: payments, forms, gift cards, cabinet, SMS, staff, and pages.",
-    image: "/assets/generated/usecase-coach.png",
+    image: "/assets/photos/coach-video.jpg",
     alternativeSlugs: [
       "calendly-alternative",
       "alternatives/calendly",
@@ -880,7 +883,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Acuity alternative",
     heroTitle: "An Acuity alternative with the website already included",
     lede: "Acuity is strong scheduling next to Squarespace. If you are buying two products to look finished - a site and a scheduler - Hacado keeps both in one login: pages, calendar, deposits, SMS, gift cards.",
-    image: "/assets/generated/hero-workspace.png",
+    image: "/assets/photos/compare-acuity-laptop-website.jpg",
     alternativeSlugs: [
       "acuity-alternative",
       "acuity-scheduling-alternative",
@@ -946,9 +949,10 @@ export const comparePages: ComparePage[] = [
       "leave glossgenius",
     ],
     heroEyebrow: "GlossGenius alternative",
-    heroTitle: "A GlossGenius alternative built around your website - not their app",
+    heroTitle:
+      "A GlossGenius alternative built around your website - not their app",
     lede: "GlossGenius is popular with US independents who want payments and booking in one beauty-focused app. Hacado is for studios that want the public face to be their own site: multi-page brand, custom domain, gift cards, and a book that still connects the processors you choose.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     alternativeSlugs: [
       "glossgenius-alternative",
       "alternatives/glossgenius",
@@ -966,19 +970,23 @@ export const comparePages: ComparePage[] = [
       {
         title: "Website depth",
         hacado: "Multi-page builder you grow into - not only a booking skin.",
-        other: "Strong booking and payments; the marketing site is thinner than a studio site.",
+        other:
+          "Strong booking and payments; the marketing site is thinner than a studio site.",
       },
       {
         title: "Who it is for",
-        hacado: "Independents who already fill the book from Instagram and Google.",
+        hacado:
+          "Independents who already fill the book from Instagram and Google.",
         other: "Beauty pros who want a beauty-native mobile-first booking app.",
       },
       {
         title: "Best fit",
         hacadoTitle: "When Hacado wins",
         otherTitle: "When GlossGenius still wins",
-        hacado: "You want the site to match the work and own the URL clients bookmark.",
-        other: "You prefer their mobile-first beauty workflow and do not need a deeper site.",
+        hacado:
+          "You want the site to match the work and own the URL clients bookmark.",
+        other:
+          "You prefer their mobile-first beauty workflow and do not need a deeper site.",
       },
     ],
     faqs: [
@@ -1015,9 +1023,10 @@ export const comparePages: ComparePage[] = [
       "leave boulevard",
     ],
     heroEyebrow: "Boulevard alternative",
-    heroTitle: "A Boulevard alternative when you want a studio site - not a suite",
-    lede: "Boulevard targets modern, often multi-location salon brands with a full ops stack. Independent nail, hair, and lash businesses usually need something lighter: a beautiful booking website, deposits, reminders, and a team calendar - without buying enterprise salon software on week one.",
-    image: "/assets/generated/usecase-salon.png",
+    heroTitle:
+      "A Boulevard alternative when you want a studio site - not a suite",
+    lede: "Boulevard is built for larger salon brands, often with several locations. If you're a solo pro or a small studio, you may not need that much software yet.",
+    image: "/assets/photos/salon-daylight.jpg",
     alternativeSlugs: [
       "boulevard-alternative",
       "alternatives/boulevard",
@@ -1026,17 +1035,20 @@ export const comparePages: ComparePage[] = [
     points: [
       {
         title: "Product weight",
-        hacado: "Booking website + calendar + payments sized for independents and small teams.",
+        hacado:
+          "Booking website + calendar + payments sized for independents and small teams.",
         other: "Modern salon suite breadth aimed at multi-location brands.",
       },
       {
         title: "Independent website",
         hacado: "Your brand, pages, and domain from day one.",
-        other: "Strong salon ops; the site is part of a larger enterprise surface.",
+        other:
+          "Strong salon ops; the site is part of a larger enterprise surface.",
       },
       {
         title: "Team",
-        hacado: "Studio seats and per-person calendars when you grow past solo.",
+        hacado:
+          "Studio seats and per-person calendars when you grow past solo.",
         other: "Built for larger front-desk and multi-location workflows.",
       },
       {
@@ -1044,7 +1056,8 @@ export const comparePages: ComparePage[] = [
         hacadoTitle: "When Hacado wins",
         otherTitle: "When Boulevard still wins",
         hacado: "One chair or a small floor that already has Instagram demand.",
-        other: "Several locations, retail, and suite-grade salon ops in one vendor.",
+        other:
+          "Several locations, retail, and suite-grade salon ops in one vendor.",
       },
     ],
     faqs: [
@@ -1083,7 +1096,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "StyleSeat alternative",
     heroTitle: "Leave StyleSeat. Keep the clients. Keep the brand.",
     lede: "StyleSeat mixes booking with marketplace-style discovery for beauty pros. That can fill the book - and it can send the next client to someone nearby. Hacado is for stylists and studios that already have demand and want an independent website instead of another discovery listing.",
-    image: "/assets/photos/nails-studio.jpg",
+    image: "/assets/photos/manicure-lamp.jpg",
     alternativeSlugs: [
       "styleseat-alternative",
       "alternatives/styleseat",
@@ -1096,7 +1109,7 @@ export const comparePages: ComparePage[] = [
         hacadoTitle: "Independent website",
         otherTitle: "Marketplace",
         hacado:
-          "White-label pages, gallery, policies, gift cards, your domain. No directory. Instagram and Google stay the funnel.",
+          "Your own booking pages, a gallery, your policies, gift cards and your own domain. There's no directory. Your clients come from Instagram, Google and word of mouth, and Hacado takes the booking.",
         other:
           "Booking sits next to a discovery brand clients already know. Finding you, and finding someone nearby, is part of the product.",
       },
@@ -1110,7 +1123,8 @@ export const comparePages: ComparePage[] = [
         hacadoTitle: "When Hacado wins",
         otherTitle: "When StyleSeat still wins",
         hacado: "You already fill Saturdays from your own audience.",
-        other: "StyleSeat discovery is still your primary source of new clients.",
+        other:
+          "StyleSeat discovery is still your primary source of new clients.",
       },
     ],
     faqs: [
@@ -1149,7 +1163,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Goldie alternative",
     heroTitle: "A Goldie alternative with a real website behind the book",
     lede: "Goldie is a sleek booking app many barbers and beauty independents share from Instagram. Hacado keeps the easy book - and adds a multi-page website, gift cards, packages, and SMS so the public face is your brand, not only an app link.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     alternativeSlugs: [
       "goldie-alternative",
       "alternatives/goldie",
@@ -1170,8 +1184,10 @@ export const comparePages: ComparePage[] = [
         title: "Best fit",
         hacadoTitle: "When Hacado wins",
         otherTitle: "When Goldie still wins",
-        hacado: "You want Instagram to land on a site that looks like the shop.",
-        other: "A lightweight app link is enough and you do not need deeper pages.",
+        hacado:
+          "You want Instagram to land on a site that looks like the shop.",
+        other:
+          "A lightweight app link is enough and you do not need deeper pages.",
       },
     ],
     faqs: [
@@ -1210,7 +1226,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Squire alternative",
     heroTitle: "A Squire alternative when the shop wants its own website",
     lede: "Squire is built around barbershop booking and payments. Shops that already fill chairs from Instagram and walk-ins often want a lighter branded site - services, team calendars, deposits, reminders - without committing to a barber-specific suite forever.",
-    image: "/assets/photos/desk-calendar.jpg",
+    image: "/assets/photos/desk-planner.jpg",
     alternativeSlugs: [
       "squire-alternative",
       "alternatives/squire",
@@ -1219,7 +1235,8 @@ export const comparePages: ComparePage[] = [
     points: [
       {
         title: "Vertical focus",
-        hacado: "Beauty and wellness booking website - barbers included, not locked to one trade.",
+        hacado:
+          "Beauty and wellness booking website - barbers included, not locked to one trade.",
         other: "Barbershop-native product surface and payments.",
       },
       {
@@ -1231,7 +1248,8 @@ export const comparePages: ComparePage[] = [
         title: "Best fit",
         hacadoTitle: "When Hacado wins",
         otherTitle: "When Squire still wins",
-        hacado: "You want one branded site for the shop and a choice of processors.",
+        hacado:
+          "You want one branded site for the shop and a choice of processors.",
         other: "You want barber-specific suite features end-to-end.",
       },
     ],
@@ -1271,7 +1289,7 @@ export const comparePages: ComparePage[] = [
     heroEyebrow: "Mindbody alternative",
     heroTitle: "Leave Mindbody. Keep the clients. Skip the marketplace.",
     lede: "Mindbody is a large wellness marketplace and ops platform. Studios that already have demand often want out of directory economics and into a site they own. Hacado is a branded booking website for beauty and wellness - calendar, deposits, SMS, gift cards - without listing you next to every studio in town.",
-    image: "/assets/generated/usecase-coach.png",
+    image: "/assets/photos/coach-video.jpg",
     alternativeSlugs: [
       "mindbody-alternative",
       "alternatives/mindbody",
@@ -1290,13 +1308,15 @@ export const comparePages: ComparePage[] = [
       {
         title: "Product weight",
         hacado: "Studio-sized booking website stack.",
-        other: "Enterprise wellness breadth - powerful and heavier than a small studio needs.",
+        other:
+          "Enterprise wellness breadth - powerful and heavier than a small studio needs.",
       },
       {
         title: "Best fit",
         hacadoTitle: "When Hacado wins",
         otherTitle: "When Mindbody still wins",
-        hacado: "You have Instagram and Google demand and want to own the book.",
+        hacado:
+          "You have Instagram and Google demand and want to own the book.",
         other: "You still rely on Mindbody marketplace for most new clients.",
       },
     ],
@@ -1355,11 +1375,11 @@ export const homeFaqs = [
   },
   {
     q: "Will ChatGPT find my business?",
-    a: "Hacado can publish a plain-language summary of your pages, services, and team for ChatGPT and similar assistants, plus structured details that help Google understand your site. Turn those apps on in the store - nothing technical to install. That is separate from Avo, which builds your pages and messages.",
+    a: "Hacado can publish a short summary of your pages, services and team that ChatGPT and similar assistants can read, plus details that help Google understand your site. Turn it on from the app store. There's nothing to install. This is separate from Avo, which builds your pages and messages.",
   },
   {
     q: "Is this only for beauty?",
-    a: "Beauty and wellness are the center - nails, hair, tattoo, lash, studios. Coaches, consultants, and other client businesses use the same booking website stack.",
+    a: "No. We built it for beauty and wellness studios first, but coaches, consultants and other appointment-based businesses use the same site.",
   },
   {
     q: "Can I sell gift cards and packages?",
@@ -1375,18 +1395,18 @@ export const homeFaqs = [
   },
   {
     q: "How do I cancel?",
-    a: "Anytime from the Polar billing portal in settings. No long-term contract.",
+    a: "Any time, from billing in your settings. There's no contract.",
   },
 ];
 
 export const pricingFaqs = [
   {
     q: "What do Solo and Studio cost?",
-    a: "Solo is $29/month ($348 if billed annually). Studio is $59/month ($708 annually) and includes 5 team members. Extra Studio seats start at $4/month.",
+    a: "Solo is $29 a month, which comes to $348 a year. Studio is $59 a month ($708 a year) and includes 5 team members. Extra seats start at $4 a month.",
   },
   {
     q: "Can I change plans later?",
-    a: "Yes. Upgrade, downgrade, or cancel from the Polar customer portal in brand settings. Extra Studio seats start at $4/month.",
+    a: "Yes. You can upgrade, downgrade or cancel from the billing portal in your brand settings. Extra Studio seats start at $4 a month.",
   },
   {
     q: "What happens if I hit 15 appointments on Free?",

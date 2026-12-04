@@ -405,9 +405,10 @@ export const PageForm: React.FC<{
       keywords,
       featuredImage: featuredImage ?? null,
       published,
-      publishDate: publishDate
-        ? new Date(publishDate).toISOString()
-        : undefined,
+      publishDate:
+        publishDate && !!new Date(publishDate).valueOf()
+          ? new Date(publishDate).toISOString()
+          : undefined,
       language: language ?? null,
       tags,
       doNotCombine,

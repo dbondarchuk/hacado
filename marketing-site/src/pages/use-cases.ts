@@ -1,6 +1,5 @@
 /** Use-case hub + detail pages. */
 import { useCases } from "../content/useCases";
-import { marketingVideos } from "../content/videos";
 import {
   accordion,
   banner,
@@ -53,7 +52,6 @@ import {
   testimonialCard,
   text,
   texts,
-  videoSection,
 } from "../blocks";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
@@ -80,17 +78,18 @@ export function useCasesHubPage() {
     children: [
       pageHero({
         eyebrow: "Use cases",
-        title: "Built for people who sell time",
-        body: "Studios and chairs, coaches and clinics, tutors, teams, and businesses opening a book from zero. The first customer was a nail studio - the product is not limited to one trade.",
-        image: "/assets/generated/usecase-coach.png",
+        title: "Hacado works for anyone who sells appointments",
+        body: "Studios and chairs, coaches and clinics, tutors, teams, and businesses opening a book from zero. The first customer was a nail studio. The product is not limited to one trade.",
+        image: "/assets/photos/use-cases-hub-hero.jpg",
         overlay: true,
       }),
-      videoSection({
-        src: marketingVideos.salonLaptop,
-        eyebrow: "Studios",
-        title: "The book lives next to the chair",
-        body: "Salon desks, solo chairs, and clinic floors - one branded site for the people who sell time.",
-      }),
+      section([
+        sectionIntro({
+          eyebrow: "Studios",
+          title: "The booking page sits next to your work",
+          body: "Salon desks, solo chairs, and clinic floors. One branded site for people who book appointments.",
+        }),
+      ]),
       section([
         sectionIntro({
           eyebrow: "Beauty & personal care",
@@ -131,7 +130,7 @@ export function useCasePage(u: (typeof useCases)[number]) {
           [
             container(
               [
-                heading("h2", "The mess", {
+                heading("h2", "Before", {
                   fontSize: sv({ value: 1.875, unit: "rem" }),
                 }),
                 text(u.problem, { color: sv(C.mutedFg) }),

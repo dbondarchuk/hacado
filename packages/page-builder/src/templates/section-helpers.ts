@@ -429,21 +429,56 @@ export function entranceAnimation(
   delay = 0,
   duration = 0.7,
 ): Record<string, unknown> {
-  // AnimationSchema requires delay/duration as multiples of 0.1.
-  const snappedDelay = Math.round(delay * 10) / 10;
-  const snappedDuration = Math.round(duration * 10) / 10;
+  // // AnimationSchema requires delay/duration as multiples of 0.1.
+  // const snappedDelay = Math.round(delay * 10) / 10;
+  // const snappedDuration = Math.round(duration * 10) / 10;
 
+  // return {
+  //   animation: [
+  //     {
+  //       value: {
+  //         name: "reveal" satisfies EntranceAnimationName,
+  //         duration: snappedDuration,
+  //         iterationCount: 1,
+  //         direction: "normal",
+  //         timingFunction: "ease",
+  //         fillMode: "both",
+  //         delay: snappedDelay,
+  //       },
+  //       state: [{ state: "firstTimeInView", target: { type: "self" } }],
+  //     },
+  //   ],
+  // };
   return {
-    animation: [
+    transition: [
       {
         value: {
-          name: "reveal" satisfies EntranceAnimationName,
-          duration: snappedDuration,
-          iterationCount: 1,
-          direction: "normal",
-          timingFunction: "ease",
-          fillMode: "both",
-          delay: snappedDelay,
+          properties: ["opacity", "transform"],
+          timingFunction: "ease-in-out",
+          duration,
+        },
+      },
+    ],
+    opacity: [
+      { value: 0 },
+      {
+        value: 100,
+        state: [{ state: "firstTimeInView", target: { type: "self" } }],
+      },
+    ],
+    transform: [
+      {
+        value: {
+          functions: [
+            { function: "translateY", values: [{ value: 10, unit: "px" }] },
+          ],
+        },
+      },
+      {
+        value: {
+          functions: [
+            { function: "translateY", values: [{ value: 0, unit: "px" }] },
+          ],
         },
         state: [{ state: "firstTimeInView", target: { type: "self" } }],
       },

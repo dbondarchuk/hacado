@@ -1,7 +1,7 @@
 /** Video and media blocks. */
 import { assetUrl, bid, block, C, gap, pad, radius, size, sv } from "./core";
-import { container, image, inlineText, text } from "./primitives";
 import { section, sectionIntro } from "./layout";
+import { container, image, inlineText, text } from "./primitives";
 
 export function video(
   src: string,
@@ -114,7 +114,6 @@ export function videoSection(opts: {
   );
 }
 
-
 /** One image at a time, centered, auto-advancing, no arrows. */
 export function imageCarousel(images: string[], alt: string) {
   return block("Carousel", {
@@ -159,6 +158,19 @@ export function lightbox(images: string[], alt: string) {
       children: images.map((src) =>
         image(src, alt, { height: size(14), objectFit: sv("cover") }),
       ),
+    },
+  });
+}
+
+export function wrapWithLightbox(children: unknown[]) {
+  return block("Lightbox", {
+    props: {
+      overlay: "default",
+      showAltAsDescription: true,
+      navigation: true,
+      loop: true,
+      autoPlay: null,
+      children,
     },
   });
 }

@@ -12,6 +12,7 @@ import { homePage } from "./home";
 import { seoLandingPage, seoLandingRedirectPages } from "./seo";
 import {
   aboutPage,
+  photoCreditsPage,
   contactPage,
   integrationsPage,
   notFoundPage,
@@ -53,6 +54,7 @@ export function buildPages() {
     pricingPage(),
     integrationsPage(),
     aboutPage(),
+    photoCreditsPage(),
     supportPage(),
     contactPage(),
     privacyPage(),

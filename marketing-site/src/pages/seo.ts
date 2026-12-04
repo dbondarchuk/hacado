@@ -55,7 +55,6 @@ import {
   testimonialCard,
   text,
   texts,
-  videoSection,
 } from "../blocks";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 import { faqJsonLd } from "./compare";

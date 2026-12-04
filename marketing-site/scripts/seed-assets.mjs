@@ -50,7 +50,7 @@ const MIME_BY_EXT = {
  * - `/assets/generated/hero.png` → `public/marketing/generated/hero.png`
  * - `/assets/photos/...`, `/assets/logos/...` → under `public/marketing/`
  *
- * @param {string} sourcePath e.g. /assets/generated/hero-workspace.png
+ * @param {string} sourcePath e.g. /assets/photos/admin-calendar.png
  */
 export function marketingAssetFilename(sourcePath) {
   const normalized = sourcePath

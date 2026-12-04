@@ -48,28 +48,18 @@ Pages sit in `PageLayout` with `fullWidth: true`.
 
 ## Image credits
 
-**Generated (this prototype):** `public/assets/generated/*` - product UI mocks and editorial heroes (cream / sage / ochre).
-
 **Unsplash (downloaded, not hotlinked):**
 
 | File                | Typical subject        | Unsplash photo id / query        |
 | ------------------- | ---------------------- | -------------------------------- |
 | `nails-closeup.jpg` | Nail polish / manicure | photo-1604654894610-df63bc536371 |
-| `nails-studio.jpg`  | Nail studio            | photo-1632345031435-8727f6897d53 |
-| `hair-salon.jpg`    | Salon interior         | photo-1560066984-138dadb4c035    |
 | `hair-cut.jpg`      | Hair styling           | photo-1522337360788-8b13dee7a37e |
 | `barber.jpg`        | Barber                 | photo-1503951914875-452162b0f3f1 |
-| `tattoo-flash.jpg`  | Tattoo / flash         | photo-1612198188060-c7c2a3b66eae |
-| `makeup-lashes.jpg` | Makeup / lashes        | photo-1487412720507-e7ab37603c6f |
-| `brow-beauty.jpg`   | Beauty close-up        | photo-1516975080664-ed2fc6a32937 |
-| `coach-laptop.jpg`  | Professional at laptop | photo-1551836022-d5d88e9218df    |
-| `phone-booking.jpg` | Phone                  | photo-1512941937669-90a1b58e7e9c |
-| `desk-calendar.jpg` | Calendar / desk        | photo-1506784983877-45594efa4cbe |
 
 Unsplash license allows commercial use; credit photographers on the production site.
 
 **Logos:** copied from `apps/web/public/logos` (Google Calendar, Outlook, Zoom, Meet, Teams, PayPal, Stripe, Square). CalDAV, ICS, SMTP, Webhooks, and Textbelt marks are authored SVGs in this prototype. Hacado mark from `apps/admin/public/logo.svg`.
 
-**SVGs (authored):** `waves.svg`, `check.svg`, `dash.svg`, `blob-card.svg`, `avatar.svg`. Testimonial portrait is the SVG avatar - not a likeness of Olesia Bondarchuk.
+**SVGs (authored):** `check.svg`, `dash.svg`.
 
 **Competitor marks:** wordmark/text cards only. Official logos were not copied.

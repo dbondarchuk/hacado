@@ -1,5 +1,3 @@
-import { marketingVideos } from "./videos";
-
 export type FeatureIcon =
   | "calendar"
   | "globe"
@@ -26,12 +24,12 @@ export const featureGroups: {
   {
     id: "core",
     title: "Run the book",
-    body: "A public site (with Avo to build pages), a calendar that tells the truth, day-to-day appointment ops, an activity timeline, payments, reminders and messages Avo can write for you, and a funnel that shows where bookings stall.",
+    body: "A booking website, calendar, payments, client reminders, gift cards, and tools for your team and clients. Avo can write your pages and messages.",
   },
   {
     id: "grow",
     title: "Sell more than a single visit",
-    body: "Gift cards people actually want to buy, optional add-ons that raise the ticket, seasonal discounts you can aim, and prepaid packages that keep the calendar full.",
+    body: "Gift cards, add-ons, discounts and packages are built in. Add-ons raise the price of a visit, discounts can be limited to certain services and dates, and packages let clients prepay for several visits.",
   },
   {
     id: "people",
@@ -48,8 +46,6 @@ export type Feature = {
   description: string;
   image: string;
   gallery: string[];
-  /** Optional muted loop behind the page hero (with image as poster). */
-  heroVideo?: string;
   icon: FeatureIcon;
   group: FeatureGroupId;
   featured?: boolean;
@@ -64,16 +60,18 @@ export type Feature = {
 export const features: Feature[] = [
   {
     slug: "scheduling",
-    title: "Smart scheduling",
+    title: "Scheduling",
     eyebrow: "Availability",
     summary: "Hours, buffers, and time zones that stop double-bookings.",
     description:
       "Set weekly hours, block busy times, and let clients pick a slot that actually works. Waitlist fills cancellations instead of leaving holes in your day. Policies for cancel and reschedule live next to the calendar, not in a DM thread.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-calendar.png",
     gallery: [
-      "/assets/generated/mock-admin-calendar.png",
-      "/assets/photos/desk-calendar.jpg",
-      "/assets/photos/phone-booking.jpg",
+      "/assets/photos/admin-calendar.png",
+      "/assets/photos/admin-weekly-schedule.png",
+      "/assets/photos/admin-booking-rules.png",
+      "/assets/photos/admin-cancel-policy.png",
+      "/assets/photos/admin-waitlist.png",
     ],
     icon: "calendar",
     group: "core",
@@ -158,7 +156,7 @@ export const features: Feature[] = [
       },
     ],
     cta: {
-      title: "Open a book that tells the truth",
+      title: "Keep your calendar free of double-bookings",
       body: "Start on Free. Upgrade when you need waitlist, unlimited services, or payments.",
     },
   },
@@ -170,13 +168,12 @@ export const features: Feature[] = [
       "You run the visit. Clients can reschedule themselves. Pending or auto-confirm - your rule.",
     description:
       "Every booking is a record you can confirm, move, edit, decline, cancel, or mark no-show. New requests can wait for your approval or confirm themselves. Clients sign into the cabinet to reschedule or cancel inside the windows you set - so Saturday changes do not live in Instagram DMs.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-appointments-list.png",
     gallery: [
-      "/assets/generated/mock-admin-calendar.png",
-      "/assets/photos/phone-booking.jpg",
-      "/assets/photos/desk-calendar.jpg",
+      "/assets/photos/admin-appointments-list.png",
+      "/assets/photos/admin-appointment-details.png",
+      "/assets/photos/admin-appointment-history.png",
     ],
-    heroVideo: marketingVideos.laptopDashboard,
     icon: "clipboard",
     group: "core",
     featured: true,
@@ -261,11 +258,10 @@ export const features: Feature[] = [
       "A searchable timeline of what happened - kept 30, 90, or 365 days depending on plan.",
     description:
       "Bookings, payments, team changes, gift card sales, and app installs land on one feed in the admin. Search it, filter by who did it, and jump to the record. Everyday events stay for the window on your plan. Payments, permissions, and other important records never expire.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-activity.png",
     gallery: [
-      "/assets/generated/mock-admin-calendar.png",
-      "/assets/photos/desk-calendar.jpg",
-      "/assets/photos/phone-booking.jpg",
+      "/assets/photos/admin-activity.png",
+      "/assets/photos/admin-activity-2.png",
     ],
     icon: "activity",
     group: "core",
@@ -341,11 +337,11 @@ export const features: Feature[] = [
       "A full booking website - templates, drag and drop, or describe a page and let Avo build it.",
     description:
       "Pick a ready-made look for nails, hair, lashes, spas, coaches, and more - or drag and drop your own pages for services, portfolio, FAQ, gift cards, and booking. Prefer to talk it through? Ask Avo to build the page - Avo writes layout and copy into the editor, and you keep editing until it feels like yours. Use yourbusiness.hacado.me for free, or connect your own domain on Solo. Clients see you, not a marketplace - and your site can be ready for ChatGPT and clearer Google results without a developer.",
-    image: "/assets/generated/mock-booking-site.png",
+    image: "/assets/photos/admin-page-builder.png",
     gallery: [
-      "/assets/generated/hero-workspace.png",
-      "/assets/generated/mock-booking-site.png",
-      "/assets/photos/nails-studio.jpg",
+      "/assets/photos/admin-page-builder.png",
+      "/assets/photos/admin-booking-site.png",
+      "/assets/photos/admin-page-builder-book.png",
     ],
     icon: "globe",
     group: "core",
@@ -370,7 +366,7 @@ export const features: Feature[] = [
         body: "Ask Avo for a services page, gallery, FAQ, or home layout in plain language. Avo writes the blocks and copy into the builder. Keep chatting to rearrange, rewrite, or swap images - or grab the drag handles. Drag and drop never goes away; Avo is how you get a real page built without starting from empty.",
       },
       {
-        title: "The site is the product, not a wrapper",
+        title: "Your site is more than a booking link",
         body: "Most schedulers give you a link. Hacado gives you pages: about, portfolio, pricing, policies, a blog if you want one, and a book button that stays on-brand. That is why people replace Calendly, Squarespace, or Fresha with a Hacado website, and why a new business can launch without buying a separate host.",
       },
       {
@@ -455,11 +451,10 @@ export const features: Feature[] = [
       "See how people who start a booking convert - or where they stop - including waitlist.",
     description:
       "When someone opens your book, Hacado follows the session: services, availability, payment, forms, then a finish. Finish can be an appointment or a waitlist join. If they leave mid-flow, you see the last step - so you know whether the leak is empty Saturdays, checkout, or the intake form.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-booking-tracking.png",
     gallery: [
-      "/assets/generated/mock-booking-site.png",
-      "/assets/photos/phone-booking.jpg",
-      "/assets/generated/hero-workspace.png",
+      "/assets/photos/admin-booking-tracking.png",
+      "/assets/photos/admin-booking-tracking-2.png",
     ],
     icon: "chart",
     group: "core",
@@ -536,14 +531,15 @@ export const features: Feature[] = [
     title: "Payments",
     eyebrow: "Get paid",
     summary:
-      "Deposits, full pay, refunds, and payment links - Stripe, Square, or PayPal.",
+      "Take a deposit or full payment when clients book. To charge for something later, send a payment link, like an invoice, through the same Stripe, Square or PayPal account.",
     description:
-      "Take a deposit so no-shows hurt less. Charge in full when the visit should be prepaid. Send a payment link by email or text when the balance is still open. Track in-store card payments next to online ones. Financials stay in one dashboard on Solo - you pick the processor you already trust.",
-    image: "/assets/generated/mock-gift-checkout.png",
+      "Take a deposit so no-shows hurt less. Charge in full when the visit should be prepaid. Send a payment link by email or text when the balance is still open. It works like an invoice and pays through the same Stripe, Square or PayPal account. Track in-store card payments next to online ones. Financials stay in one dashboard on Solo. You pick the processor you already trust.",
+    image: "/assets/photos/admin-payments.png",
     gallery: [
-      "/assets/generated/mock-gift-checkout.png",
-      "/assets/logos/stripe.svg",
-      "/assets/photos/desk-calendar.jpg",
+      "/assets/photos/admin-payments.png",
+      "/assets/photos/web-payment-checkout.png",
+      "/assets/photos/admin-appointment-payment.png",
+      "/assets/photos/admin-synced-payments.png",
     ],
     icon: "card",
     group: "core",
@@ -555,7 +551,7 @@ export const features: Feature[] = [
       "Skip deposits for returning clients after N completed visits",
       "Override the rule per customer when someone burns you - or when they never do",
       "Partial refunds when a visit changes",
-      "Sync in-store Square payments back to the appointment",
+      "Sync in-store Square/Stripe/PayPal payments back to the appointment",
       "Gift cards and packages checkout on the same processors",
       "Default processor if you connect more than one",
     ],
@@ -575,7 +571,7 @@ export const features: Feature[] = [
       },
       {
         title: "In-store and online in one history",
-        body: "If you already tap cards on Square, Hacado can attach those payments to the visit so you are not reconciling two dashboards. Auto-matched records can wait for staff review when the match is not obvious.",
+        body: "If you already tap cards on Square/Stripe/Paypal, Hacado can attach those payments to the visit so you are not reconciling two dashboards. Auto-matched records can wait for staff review when the match is not obvious.",
       },
       {
         title: "You stay the merchant",
@@ -640,14 +636,14 @@ export const features: Feature[] = [
     title: "Email & SMS",
     eyebrow: "Reduce no-shows",
     summary:
-      "Reminders that cut no-shows - write them yourself, or ask Avo to write them.",
+      "Client reminders by email or text. Write them yourself, or ask Avo for a draft.",
     description:
       "Branded emails and SMS before the appointment, aftercare after. Ask Avo to write a template or a one-off message - Avo builds the email or SMS with placeholders for time and service, and you keep editing in your voice before you send. Resend or SMTP lets mail come from your domain. SMS credits are included on Solo and Studio; Free can buy credits separately.",
-    image: "/assets/generated/mock-sms-phone.png",
+    image: "/assets/photos/admin-reminders.png",
     gallery: [
-      "/assets/generated/mock-sms-phone.png",
-      "/assets/photos/phone-booking.jpg",
-      "/assets/photos/makeup-lashes.jpg",
+      "/assets/photos/admin-reminders.png",
+      "/assets/photos/admin-email-editor.png",
+      "/assets/photos/admin-appointment-messages.png",
     ],
     icon: "bell",
     group: "core",
@@ -662,7 +658,7 @@ export const features: Feature[] = [
       "Resend or SMTP so mail can come from your domain",
       "Auto-replies for common inbound questions",
     ],
-    detailHeadline: "Your phone can stay in the drawer",
+    detailHeadline: "Clients get reminders without you texting them",
     sections: [
       {
         title: "Write it once, send it on a schedule",
@@ -673,7 +669,7 @@ export const features: Feature[] = [
         body: "Describe the reminder or aftercare note you need. Avo writes the email layout or SMS copy with the same placeholders you already use for time, service, and links. Keep editing until it sounds like you, then save the template or send from communications - same logs and credits as hand-written messages.",
       },
       {
-        title: "Email from you, not a no-reply void",
+        title: "Email that comes from your own domain",
         body: "Connect Resend or SMTP so clients see mail from your domain. Hacado email sending still works if you are not ready.",
       },
       {
@@ -734,7 +730,7 @@ export const features: Feature[] = [
       },
     ],
     cta: {
-      title: "Reminders that do not live in your notes app",
+      title: "Client reminders that go out on their own",
       body: "Email on every plan. SMS credits on Solo and Studio, or buy extra.",
     },
   },
@@ -746,11 +742,10 @@ export const features: Feature[] = [
       "Google, Outlook, Apple Calendar, CalDAV, Zoom, Meet, and Teams - plus ICS import for busy time.",
     description:
       "Two-way calendar sync keeps personal life off your booking page. Import an ICS feed when another system only publishes a subscribe link. For coaches and consults, Zoom, Google Meet, or Microsoft Teams links are created automatically.",
-    image: "/assets/generated/usecase-coach.png",
+    image: "/assets/photos/admin-calendar-video-apps.png",
     gallery: [
-      "/assets/logos/google_calendar.svg",
-      "/assets/logos/zoom.svg",
-      "/assets/generated/usecase-coach.png",
+      "/assets/photos/admin-calendar-video-apps.png",
+      "/assets/photos/admin-calendar-apps.png",
     ],
     icon: "video",
     group: "core",
@@ -829,11 +824,11 @@ export const features: Feature[] = [
     summary: "Design the card, sell it on your website, redeem it in the book.",
     description:
       "Gift Card Studio is a designer, not a PDF voucher. You pick the look, the amounts, and the copy. Clients buy on your site with Stripe, Square, or PayPal. Staff redeem from the same workspace - holiday rush included.",
-    image: "/assets/generated/mock-gift-studio.png",
+    image: "/assets/photos/admin-gift-card-designer.png",
     gallery: [
-      "/assets/generated/mock-gift-studio.png",
-      "/assets/generated/mock-gift-checkout.png",
-      "/assets/photos/nails-closeup.jpg",
+      "/assets/photos/admin-gift-card-designer.png",
+      "/assets/photos/web-gift-card-checkout.png",
+      "/assets/photos/web-gift-card-redeem.png",
     ],
     icon: "gift",
     group: "grow",
@@ -927,11 +922,11 @@ export const features: Feature[] = [
       "Seasonal codes, date windows, and rules for where a deal actually applies.",
     description:
       "Run a slow-season sale, a holiday code, or a first-visit offer without rewriting prices by hand. You control when the discount is valid, which appointment dates it covers, which services or packages it can touch, and how many times it can be used.",
-    image: "/assets/generated/hero-workspace.png",
+    image: "/assets/photos/admin-discounts.png",
     gallery: [
-      "/assets/generated/hero-workspace.png",
-      "/assets/generated/mock-booking-site.png",
-      "/assets/photos/desk-calendar.jpg",
+      "/assets/photos/admin-discounts.png",
+      "/assets/photos/admin-discount-edit.png",
+      "/assets/photos/web-discount-redeem.png",
     ],
     icon: "percent",
     group: "grow",
@@ -1011,11 +1006,11 @@ export const features: Feature[] = [
     summary: "Sell prepaid session bundles and track remaining visits.",
     description:
       "A package is a bundle people buy once and book against later - ten massages, five fills, a coaching block. Set the service, how many sessions, how long credits last, and who on the team can honour them. Sell on the website or issue a package at the desk.",
-    image: "/assets/generated/mock-gift-checkout.png",
+    image: "/assets/photos/admin-packages.png",
     gallery: [
-      "/assets/generated/mock-gift-checkout.png",
-      "/assets/generated/usecase-salon.png",
-      "/assets/photos/coach-laptop.jpg",
+      "/assets/photos/admin-packages.png",
+      "/assets/photos/admin-sold-packages.png",
+      "/assets/photos/web-package-redeem.png",
     ],
     icon: "package",
     group: "grow",
@@ -1092,11 +1087,11 @@ export const features: Feature[] = [
       "Optional extras at booking - gel removal, a beard trim, a check-in between sessions.",
     description:
       "An add-on is a priced extra attached to a service: paraffin, nail art, deep conditioning, a take-home plan. Clients multi-select what they want after picking the visit. Duration and price stack onto the appointment. Staff overrides keep one stylist’s beard trim from looking like another’s.",
-    image: "/assets/generated/mock-booking-site.png",
+    image: "/assets/photos/admin-addons.png",
     gallery: [
-      "/assets/generated/mock-booking-site.png",
-      "/assets/photos/nails-closeup.jpg",
-      "/assets/photos/hair-salon.jpg",
+      "/assets/photos/admin-addons.png",
+      "/assets/photos/admin-addon-edit.png",
+      "/assets/photos/web-booking-addons.png",
     ],
     icon: "plus",
     group: "grow",
@@ -1177,14 +1172,14 @@ export const features: Feature[] = [
     title: "Staff management",
     eyebrow: "Studio",
     summary:
-      "Seats, roles, and a calendar per person - clients pick a favorite or next available.",
+      "Every person on your team gets a seat, a role and their own calendar. Clients can pick someone or take the next opening.",
     description:
       "Studio is for more than one person on the book. Invite members, spend the five included seats, add more from $4/month, and give each person hours that match their chair. The public site stays one brand; the calendar is not a shared Google spreadsheet.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/admin-team.png",
     gallery: [
-      "/assets/generated/usecase-salon.png",
-      "/assets/photos/hair-salon.jpg",
-      "/assets/photos/nails-studio.jpg",
+      "/assets/photos/admin-team.png",
+      "/assets/photos/admin-member-profile.png",
+      "/assets/photos/admin-weekly-schedule-member.png",
     ],
     icon: "users",
     group: "people",
@@ -1269,11 +1264,10 @@ export const features: Feature[] = [
       "Auto-match people by email or phone. Track visits and purchases - and sync the list to your phone with CardDAV.",
     description:
       "When someone books, Hacado looks up email and phone and attaches the visit to an existing customer instead of creating a twin. You get appointment history, files, communications, gift cards, and packages on that profile - plus payments that can auto-match to the visit. CardDAV pushes the same contacts onto a phone or desktop address book so inbound calls show a name, not a mystery number.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-customers.png",
     gallery: [
-      "/assets/generated/mock-admin-calendar.png",
-      "/assets/photos/phone-booking.jpg",
-      "/assets/photos/coach-laptop.jpg",
+      "/assets/photos/admin-customers.png",
+      "/assets/photos/admin-customer-appointments.png",
     ],
     icon: "user",
     group: "people",

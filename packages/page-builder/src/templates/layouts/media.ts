@@ -4,11 +4,13 @@ import type { PackMediaLibrary, WebsitePackId } from "./types";
 const u = (id: string, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
+const localPhoto = (file: string) => `/pages/templates/photos/${file}`;
+
 export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
   salon: {
-    generic: u("photo-1560066984-138dadb4c035"),
+    generic: localPhoto("demo-salon-interior.jpg"),
     before: u("photo-1522337360788-8b13dee7a37e"),
-    after: u("photo-1560066984-138dadb4c035"),
+    after: localPhoto("demo-salon-interior.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -46,7 +48,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   tattoo: {
-    generic: u("photo-1611501275019-9b5cda994e8d"),
+    generic: localPhoto("demo-tattoo.jpg"),
     before: u("photo-1542727365-19732a80dcfd"),
     after: u("photo-1611501275019-9b5cda994e8d"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
@@ -86,7 +88,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   spa: {
-    generic: u("photo-1540555700478-4be289fbecef"),
+    generic: localPhoto("demo-spa.jpg"),
     logos: TEMPLATE_LOGOS.slice(1, 9).map((l) => ({ ...l })),
     items: [
       {
@@ -200,7 +202,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   photography: {
-    generic: u("photo-1554048612-b6a482bc67e5"),
+    generic: localPhoto("demo-photography.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -430,9 +432,9 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   lash: {
-    generic: u("photo-1583001931096-959e9a1a6223"),
+    generic: localPhoto("demo-lash-room.jpg"),
     before: u("photo-1616394584738-fc6e612e71b9"),
-    after: u("photo-1583001931096-959e9a1a6223"),
+    after: localPhoto("demo-lash-room.jpg"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
     items: [
       {
@@ -470,9 +472,9 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   salon_b: {
-    generic: u("photo-1560066984-138dadb4c035"),
+    generic: localPhoto("demo-salon-interior.jpg"),
     before: u("photo-1562322140-8baeececf3df"),
-    after: u("photo-1560066984-138dadb4c035"),
+    after: localPhoto("demo-salon-interior.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -510,7 +512,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   tattoo_b: {
-    generic: u("photo-1542727365-19732a80dcfd"),
+    generic: localPhoto("demo-tattoo.jpg"),
     before: u("photo-1542051841857-5f90071e7989"),
     after: u("photo-1611501275019-9b5cda994e8d"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
@@ -666,7 +668,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   photography_b: {
-    generic: u("photo-1492691527719-9d1e07e534b4"),
+    generic: localPhoto("demo-photography.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -896,9 +898,9 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   lash_b: {
-    generic: u("photo-1522335789203-aabd1fc54bc9"),
+    generic: localPhoto("demo-lash-bc.jpg"),
     before: u("photo-1616394584738-fc6e612e71b9"),
-    after: u("photo-1522335789203-aabd1fc54bc9"),
+    after: localPhoto("demo-lash-bc.jpg"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
     items: [
       {
@@ -976,7 +978,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   tattoo_c: {
-    generic: u("photo-1611501275019-9b5cda994e8d"),
+    generic: localPhoto("demo-tattoo.jpg"),
     before: u("photo-1542051841857-5f90071e7989"),
     after: u("photo-1611501275019-9b5cda994e8d"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
@@ -1016,7 +1018,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   spa_c: {
-    generic: u("photo-1540555700478-4be289fbecef"),
+    generic: localPhoto("demo-spa.jpg"),
     logos: TEMPLATE_LOGOS.slice(1, 9).map((l) => ({ ...l })),
     items: [
       {
@@ -1132,7 +1134,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   photography_c: {
-    generic: u("photo-1492691527719-9d1e07e534b4"),
+    generic: localPhoto("demo-photography.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -1364,9 +1366,9 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   lash_c: {
-    generic: u("photo-1512496015851-a90fb38ba796"),
+    generic: localPhoto("demo-lash-bc.jpg"),
     before: u("photo-1616394584738-fc6e612e71b9"),
-    after: u("photo-1512496015851-a90fb38ba796"),
+    after: localPhoto("demo-lash-bc.jpg"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
     items: [
       {
@@ -1404,11 +1406,11 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   salon_d: {
-    generic: u("photo-1522338140262-f46f5913618a"),
+    generic: localPhoto("demo-salon-cut.jpg"),
     video:
       "https://cdn.coverr.co/videos/coverr-hairdresser-cutting-hair-4065/1080p.mp4",
     before: u("photo-1516975080664-ed2fc6a32937"),
-    after: u("photo-1522338140262-f46f5913618a"),
+    after: localPhoto("demo-salon-cut.jpg"),
     logos: TEMPLATE_LOGOS.slice(0, 8).map((l) => ({ ...l })),
     items: [
       {
@@ -1446,7 +1448,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   tattoo_d: {
-    generic: u("photo-1611501275019-9b5cda994e8d"),
+    generic: localPhoto("demo-tattoo.jpg"),
     video:
       "https://cdn.coverr.co/videos/coverr-hairdresser-cutting-hair-4065/1080p.mp4",
     before: u("photo-1542727365-19732a80dcfd"),
@@ -1488,7 +1490,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   spa_d: {
-    generic: u("photo-1540555700478-4be289fbecef"),
+    generic: localPhoto("demo-spa.jpg"),
     video:
       "https://cdn.coverr.co/videos/coverr-woman-getting-a-facial-treatment-5585/1080p.mp4",
     logos: TEMPLATE_LOGOS.slice(1, 9).map((l) => ({ ...l })),
@@ -1608,7 +1610,7 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   photography_d: {
-    generic: u("photo-1492691527719-9d1e07e534b4"),
+    generic: localPhoto("demo-photography.jpg"),
     video:
       "https://cdn.coverr.co/videos/coverr-a-man-working-on-a-laptop-5633/1080p.mp4",
     before: u("photo-1516035069371-29a1b244cc32"),
@@ -1854,9 +1856,9 @@ export const PACK_MEDIA: Record<WebsitePackId, PackMediaLibrary> = {
     ],
   },
   lash_d: {
-    generic: u("photo-1583001931096-959e9a1a6223"),
+    generic: localPhoto("demo-lash-room.jpg"),
     before: u("photo-1616394584738-fc6e612e71b9"),
-    after: u("photo-1583001931096-959e9a1a6223"),
+    after: localPhoto("demo-lash-room.jpg"),
     logos: TEMPLATE_LOGOS.slice(2, 10).map((l) => ({ ...l })),
     items: [
       {

@@ -190,7 +190,7 @@ export function ctaButtons(
   opts: { includeLogin?: boolean } = {},
 ) {
   const start = button(
-    "Start accepting bookings",
+    "Create your booking page",
     SIGNUP_URL,
     "brand",
     undefined,

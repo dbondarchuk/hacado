@@ -38,7 +38,7 @@ export const categoryHubPages: SeoLandingPage[] = [
     heroTitle: "A booking website for salons that looks like your floor",
     heroBody:
       "Clients pick a stylist or the next opening, pay a deposit, and get an SMS the day before - on a site that is your brand, not a marketplace listing.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     bullets: [
       "Multi-page site with your domain on Solo",
       "Per-person calendars on Studio",
@@ -92,7 +92,7 @@ export const categoryHubPages: SeoLandingPage[] = [
     heroTitle: "Online booking for nail salons that stops the DM chaos",
     heroBody:
       "Gel vs acrylic, fills vs full sets, art as add-ons - clients book and deposit on your site while you are still at the table.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     bullets: [
       "Service menu with add-ons and durations",
       "Deposits so the chair stays booked",
@@ -146,7 +146,7 @@ export const categoryHubPages: SeoLandingPage[] = [
     heroTitle: "A booking system without a marketplace sharing your clients",
     heroBody:
       "Discovery apps rent you demand and list you next to competitors. Hacado runs the book on your brand - Instagram and Google stay the funnel.",
-    image: "/assets/generated/hero-workspace.png",
+    image: "/assets/photos/no-marketplace-owner-tablet.jpg",
     bullets: [
       "No client directory",
       "No marketplace commission",
@@ -207,7 +207,7 @@ export const categoryHubPages: SeoLandingPage[] = [
       "Salon software you pay for with a plan - not a cut of every client",
     heroBody:
       "Marketplace platforms earn when discovery sends bookings. Hacado does not run a client directory. You pay Solo or Studio; the list stays yours.",
-    image: "/assets/photos/nails-studio.jpg",
+    image: "/assets/photos/manicure-lamp.jpg",
     bullets: [
       "Subscription pricing - see /pricing",
       "No client-directory cut",
@@ -268,7 +268,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       "Migrate from Fresha without losing the clients you already have",
     heroBody:
       "Publish your Hacado site, recreate services and hours, then send your URL instead of the marketplace profile. Marketplace discovery stops; your brand takes over.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     alternativeSlugs: ["leave-fresha", "switch-from-fresha"],
     sections: [
       {
@@ -311,7 +311,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       },
     ],
     cta: {
-      title: "Keep your bookings. Keep your brand.",
+      title: "Here's how Hacado compares.",
       body: "Start free. Publish the site. Then change the bio.",
     },
   },
@@ -331,7 +331,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
     heroTitle: "Migrate from Booksy and put the book on your own website",
     heroBody:
       "Booksy’s app marketplace can fill the chair - and share attention with nearby listings. Hacado is the cutover for studios ready to own the URL.",
-    image: "/assets/photos/nails-studio.jpg",
+    image: "/assets/photos/manicure-lamp.jpg",
     alternativeSlugs: ["leave-booksy", "switch-from-booksy"],
     sections: [
       {
@@ -367,8 +367,8 @@ export const migrationGuidePages: SeoLandingPage[] = [
       },
     ],
     cta: {
-      title: "Your clients belong to you",
-      body: "Leave the directory. Open a branded book on Hacado.",
+      title: "Your clients are yours",
+      body: "Open a booking site with your own branding on Hacado.",
     },
   },
   {
@@ -388,7 +388,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       "How to leave a booking marketplace without stranding your clients",
     heroBody:
       "Whether you are on Fresha, Booksy, StyleSeat, or Mindbody, the cutover pattern is the same: stand up your site, move regulars, then change the public links.",
-    image: "/assets/generated/hero-workspace.png",
+    image: "/assets/photos/marketplace-switch-notebook.jpg",
     sections: [
       {
         title: "Stand up the destination first",
@@ -447,7 +447,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
     heroTitle: "Import clients into Hacado and keep the relationships",
     heroBody:
       "Your list is the reason to leave a marketplace. Bring people into your workspace, then send one booking URL that looks like you.",
-    image: "/assets/photos/phone-booking.jpg",
+    image: "/assets/photos/phone-outdoors.jpg",
     alternativeSlugs: ["import-clients-from-fresha"],
     sections: [
       {
@@ -506,7 +506,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "Deposits for nail techs so the chair stays booked",
     heroBody:
       "Ask for a card before someone takes a Saturday set. Combine deposits with SMS reminders and a clear cancellation window on your site.",
-    image: "/assets/generated/usecase-nails.png",
+    image: "/assets/photos/manicure-towel.jpg",
     bullets: [
       "Deposit or full pay at booking",
       "Stripe, Square, or PayPal",
@@ -552,7 +552,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "Deposits for stylists when the appointment runs long",
     heroBody:
       "Color, cuts, and barber blocks eat the afternoon. A deposit on your site beats a vague “see you Saturday” in the DMs.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     sections: [
       {
         title: "Honest availability",
@@ -589,7 +589,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "Gift cards for salons and lash techs on your own site",
     heroBody:
       "Friends buy for birthdays without you handwriting a voucher. Design and sell gift cards on the same brand as the book.",
-    image: "/assets/generated/mock-gift-checkout.png",
+    image: "/assets/photos/web-gift-card-checkout.png",
     sections: [
       {
         title: "Between appointments",
@@ -626,7 +626,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "SMS reminders for beauty businesses that hate no-shows",
     heroBody:
       "Email alone is not enough for fills and color appointments. Hacado sends SMS from your booking stack - with credits on Solo and Studio.",
-    image: "/assets/photos/phone-booking.jpg",
+    image: "/assets/photos/phone-outdoors.jpg",
     sections: [
       {
         title: "The day-before text",
@@ -666,7 +666,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "Staff booking for salons without a marketplace suite",
     heroBody:
       "Studio seats and per-person calendars under one public brand. Hiring should not mean buying a new marketplace.",
-    image: "/assets/generated/usecase-salon.png",
+    image: "/assets/photos/salon-daylight.jpg",
     sections: [
       {
         title: "One site. Several books.",
@@ -706,7 +706,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     heroTitle: "A booking website with Stripe - and a real brand behind it",
     heroBody:
       "Connect Stripe for deposits and checkout, or use Square or PayPal. The site is yours; the processor is a choice.",
-    image: "/assets/generated/mock-gift-checkout.png",
+    image: "/assets/photos/web-payment-checkout.png",
     sections: [
       {
         title: "Website first. Processor optional.",
@@ -749,7 +749,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "A booking website that stays honest with Google Calendar",
     heroBody:
       "Hacado appointments land on the Google calendar you choose. Existing Google events block public booking so clients never see a slot you cannot take.",
-    image: "/assets/generated/mock-admin-calendar.png",
+    image: "/assets/photos/admin-calendar.png",
     sections: [
       {
         title: "Two-way sync",
@@ -795,7 +795,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "Booking on your website. Busy time from Outlook.",
     heroBody:
       "Staff who live in Outlook keep Exchange as the system of record. Hacado syncs appointments and respects Outlook busy time on the public book.",
-    image: "/assets/photos/desk-calendar.jpg",
+    image: "/assets/photos/desk-planner.jpg",
     sections: [
       {
         title: "Microsoft 365 and Exchange",
@@ -838,7 +838,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "Stripe for appointments on a site you own",
     heroBody:
       "Connect Stripe for deposits, balances, gift cards, and packages. Prefer Square or PayPal? Those connect too.",
-    image: "/assets/generated/mock-gift-checkout.png",
+    image: "/assets/photos/web-payment-checkout.png",
     sections: [
       {
         title: "Deposits that stick",
@@ -878,7 +878,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "Zoom on the booking - not copied after the fact",
     heroBody:
       "When Zoom is connected and the service is online, Hacado attaches meeting details to the appointment. Reschedules refresh the link.",
-    image: "/assets/generated/usecase-coach.png",
+    image: "/assets/photos/coach-video.jpg",
     sections: [
       {
         title: "Built for client work",
@@ -915,7 +915,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "Email and SMS notifications that sound like your studio",
     heroBody:
       "Confirmations and reminders go out from your booking stack. Email via Resend; SMS credits on paid plans so beauty fills get a text, not only an inbox.",
-    image: "/assets/photos/phone-booking.jpg",
+    image: "/assets/photos/phone-outdoors.jpg",
     sections: [
       {
         title: "Resend for email",
@@ -952,7 +952,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "GA4 on your booking website - without pasting a snippet",
     heroBody:
       "Connect Google Analytics 4 from the app store. Hacado injects the tag on your public site and sends visitor conversions - bookings, waitlist joins, gift cards, packages, and form submits - into GA4.",
-    image: "/assets/generated/mock-booking-site.png",
+    image: "/assets/photos/admin-booking-site.png",
     sections: [
       {
         title: "Tag without Appearance → Scripts",

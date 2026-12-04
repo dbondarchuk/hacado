@@ -1,4 +1,42 @@
 /** Pricing, integrations, company, legal, 404. */
+import {
+  accordion,
+  bulletRow,
+  button,
+  C,
+  cardLink,
+  comparisonTable,
+  container,
+  creamCard,
+  ctaBand,
+  DOCS_URL,
+  featuresShowcase,
+  formsForm,
+  gap,
+  GITHUB_ISSUES_URL,
+  grid,
+  heading,
+  icon,
+  image,
+  inlineText,
+  integrationFeatureItem,
+  link,
+  pad,
+  pageDoc,
+  pageHero,
+  planCard,
+  radius,
+  redirect,
+  relatedLinks,
+  section,
+  sectionIntro,
+  size,
+  SIGNUP_URL as START,
+  SUPPORT_EMAIL,
+  sv,
+  text,
+  texts,
+} from "../blocks";
 import { integrationGroups } from "../content/integrations";
 import {
   privacySections,
@@ -14,64 +52,8 @@ import {
   planComparisonRows,
   plans,
   pricingFaqs,
-  SIGNIN_URL,
-  SIGNUP_URL,
-  site,
 } from "../content/site";
-import {
-  accordion,
-  banner,
-  bid,
-  bulletRow,
-  button,
-  C,
-  cardLink,
-  comparePointCard,
-  comparisonTable,
-  container,
-  creamCard,
-  cookieAcknowledgmentBanner,
-  ctaBand,
-  ctaButtonWidth,
-  customHtml,
-  DOCS_URL,
-  featuresShowcase,
-  formsForm,
-  gap,
-  GITHUB_ISSUES_URL,
-  grid,
-  heading,
-  homeHero,
-  icon,
-  image,
-  inlineText,
-  integrationFeatureItem,
-  lightbox,
-  link,
-  marketingFeatureItem,
-  pad,
-  pageDoc,
-  pageHero,
-  planCard,
-  radius,
-  relatedLinks,
-  redirect,
-  section,
-  sectionIntro,
-  size,
-  spacer,
-  SIGNUP_URL as START,
-  statCell,
-  step,
-  SUPPORT_EMAIL,
-  sv,
-  templatesBrowseSection,
-  testimonialCard,
-  text,
-  texts,
-  videoSection,
-} from "../blocks";
-import { HERO_HEADER_NAME, MAIN_HEADER_NAME, keywords } from "./shared";
+import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function pricingPage() {
   return pageDoc({
@@ -79,14 +61,14 @@ export function pricingPage() {
     slug: "pricing",
     headerName: HERO_HEADER_NAME,
     description:
-      "Every plan includes your branded page. Solo is $29/month. Studio is $59/month, with extra seats from $4.",
+      "Every plan includes your own branded booking page. Start free, and move up when you need payments or a team.",
     keywords: keywords("pricing", "free", "solo", "studio"),
     children: [
       pageHero({
         eyebrow: "Pricing",
-        title: "Every plan includes your branded page",
-        body: "Pick the size that fits. Change whenever you like. Solo is $29/month. Studio is $59/month, with extra seats from $4.",
-        image: "/assets/photos/desk-calendar.jpg",
+        title: "Every plan includes your own branded booking page",
+        body: "Start free, move up when you need payments or a team. You can change plans whenever you like.",
+        image: "/assets/photos/desk-planner.jpg",
         overlay: true,
       }),
       section([
@@ -125,8 +107,8 @@ export function pricingPage() {
       ]),
       section([sectionIntro({ title: "Billing FAQ" }), accordion(pricingFaqs)]),
       ctaBand(
-        "Cancel anytime",
-        "No long-term contract, no hidden fees. Manage the plan in your Polar customer portal.",
+        "You can cancel at any time",
+        "There's no contract. Card fees go to Stripe, Square or PayPal, and Hacado has no commission.",
       ),
     ],
   });
@@ -152,7 +134,7 @@ export function integrationsPage() {
         eyebrow: "Integrations",
         title: "Calendars, video, money, and analytics - already connected",
         body: "Turn on only what you need from the app store. Click a card for what it does, why you would use it, and how to connect. ICS is an import for busy time - not an export of your book.",
-        image: "/assets/generated/mock-admin-calendar.png",
+        image: "/assets/photos/admin-calendar.png",
         overlay: true,
       }),
       ...integrationGroups.map((g) =>
@@ -170,12 +152,24 @@ export function integrationsPage() {
           body: "More detail on the connections people ask about most.",
         }),
         relatedLinks([
-          { label: "Google Calendar booking website", href: "/integrations/google-calendar" },
-          { label: "Outlook / Microsoft 365 booking", href: "/integrations/outlook" },
+          {
+            label: "Google Calendar booking website",
+            href: "/integrations/google-calendar",
+          },
+          {
+            label: "Outlook / Microsoft 365 booking",
+            href: "/integrations/outlook",
+          },
           { label: "Stripe for appointments", href: "/integrations/stripe" },
           { label: "Zoom on your booking site", href: "/integrations/zoom" },
-          { label: "SMS & email notifications", href: "/integrations/sms-notifications" },
-          { label: "Google Analytics 4", href: "/integrations/google-analytics" },
+          {
+            label: "SMS & email notifications",
+            href: "/integrations/sms-notifications",
+          },
+          {
+            label: "Google Analytics 4",
+            href: "/integrations/google-analytics",
+          },
         ]),
       ]),
       ctaBand(
@@ -191,21 +185,35 @@ export function aboutPage() {
     title: "About",
     slug: "about",
     headerName: HERO_HEADER_NAME,
-    description:
-      "Hacado exists so you do not have to duct-tape a website, a scheduler, a payment link, and a reminder app.",
+    description: "Booking software for people who sell their time.",
     keywords: keywords("about", "story"),
     children: [
       pageHero({
         eyebrow: "About",
-        title: "A booking operating system for people who sell time",
-        body: "Hacado exists so you do not have to duct-tape a website, a scheduler, a payment link, and a reminder app - whether you run a studio, a practice, lessons, or a small team.",
-        image: "/assets/generated/usecase-salon.png",
+        title: "Booking software for people who sell their time",
+        body: "I built Hacado so you don't have to patch together a website, a scheduler, a way to get paid and a reminder app. It works for studios, solo practices, lessons and small teams.",
+        image: "/assets/photos/salon-daylight.jpg",
         overlay: true,
       }),
       section([
         grid(
           [
-            image("/assets/photos/nails-studio.jpg", "Studio origin"),
+            container(
+              [
+                image(
+                  "/assets/photos/manicure-lamp.jpg",
+                  "A manicure in a small studio",
+                ),
+                text(
+                  "A typical manicure. This is not a photo of our first studio.",
+                  {
+                    color: sv(C.mutedFg),
+                    fontSize: size(0.8125),
+                  },
+                ),
+              ],
+              { gap: sv({ value: 0.5, unit: "rem" }) },
+            ),
             container(
               [
                 inlineText("Why we started", {
@@ -222,7 +230,7 @@ export function aboutPage() {
                   [
                     "I started Hacado because my wife opened her own nail studio and needed a website, a booking system, and tools she could actually shape - not a generic link and a pile of apps.",
                     "It grew from a very small project that simply took her calendar and showed available times to people. Then the business asked for more, so the product did too: deposits when people started not showing up; a website builder when there was real content to publish; cancellation and reschedule flows - policies, refunds, deposit forfeiture - when people started canceling and moving appointments.",
-                    "That origin is a studio. The product is not a beauty-only tool. Anyone who sells time hits the same problems: a public page, a truthful calendar, reminders, money rules, and a client list you actually own.",
+                    "Hacado started in a nail studio, but anyone who sells time has the same problems: a public page, a calendar that's right, reminders for clients, rules for money, and a client list that's actually yours.",
                   ],
                   { color: sv(C.mutedFg) },
                 ),
@@ -237,7 +245,7 @@ export function aboutPage() {
       section([
         sectionIntro({
           title: "Who we build for",
-          body: "The first customer was a nail studio. We still care deeply about chairs and fills. We also build for coaches, clinics, tutors, multi-person teams, and people launching without a website. If the work is appointments, Hacado is in scope.",
+          body: "Our first customer was a nail studio, and chairs and fills are still what I think about most. Coaches, clinics, tutors, teams and people starting without a website use it too. If your work runs on appointments, it should fit.",
         }),
         grid(
           aboutAudiences.map((a, i) =>
@@ -291,7 +299,7 @@ export function supportPage() {
         eyebrow: "Support",
         title: "Support",
         body: "Hacado is built for busy teams who depend on scheduling every day. You deserve a dependable way to reach us when something blocks you. Below you’ll find our hours, targets for first responses, and the channels we monitor.",
-        image: "/assets/photos/desk-calendar.jpg",
+        image: "/assets/photos/desk-planner.jpg",
         overlay: true,
       }),
       section([
@@ -362,7 +370,7 @@ export function contactPage() {
         eyebrow: "Contact",
         title: "Send us a message",
         body: "Product, billing, or account questions - fill out the form and we'll reply by email.",
-        image: "/assets/photos/phone-booking.jpg",
+        image: "/assets/photos/phone-outdoors.jpg",
         overlay: true,
       }),
       section(
@@ -446,6 +454,132 @@ function legalArticle(updated: string, sections: LegalSection[]) {
   ]);
 }
 
+const photoCredits: { label: string; href: string }[] = [
+  {
+    label: "Photo by Giorgio Trovato on Unsplash",
+    href: "https://unsplash.com/@giorgiotrovato?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Stefan Lehner on Unsplash",
+    href: "https://unsplash.com/@st_lehner?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Helena Lopes on Unsplash",
+    href: "https://unsplash.com/@helenalopesph?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Vitaly Gariev on Unsplash",
+    href: "https://unsplash.com/@silverkblack?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Land O'Lakes, Inc. on Unsplash",
+    href: "https://unsplash.com/@landolakesinc?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Motoki Tonn on Unsplash",
+    href: "https://unsplash.com/@motoki?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by UX Indonesia on Unsplash",
+    href: "https://unsplash.com/@uxindo?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Swello on Unsplash",
+    href: "https://unsplash.com/@getswello?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Paul Hanaoka on Unsplash",
+    href: "https://unsplash.com/@plhnk?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Brooke Cagle on Unsplash",
+    href: "https://unsplash.com/@brookecagle?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Pedro Nogueira on Unsplash",
+    href: "https://unsplash.com/@pdronog?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Rune Enstad on Unsplash",
+    href: "https://unsplash.com/@runejohs?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Victor Sirbu on Unsplash",
+    href: "https://unsplash.com/@victorsirbu04?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Ionela Mat on Unsplash",
+    href: "https://unsplash.com/@ionelaaaaa?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Benyamin Bohlouli on Unsplash",
+    href: "https://unsplash.com/@benyamin_bohlouli?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Bradley Andrews on Unsplash",
+    href: "https://unsplash.com/@bradleyandroos?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Cherosi on Unsplash",
+    href: "https://unsplash.com/@cherosi?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Louix Hunter on Pexels",
+    href: "https://www.pexels.com/photo/33637444/",
+  },
+  {
+    label: "Photo by Gustavo Fring on Pexels",
+    href: "https://www.pexels.com/photo/7446924/",
+  },
+  {
+    label: "Photo by Mayara Caroline Mombelli on Pexels",
+    href: "https://www.pexels.com/photo/37023014/",
+  },
+  {
+    label: "Photo by Yan Krukau on Pexels",
+    href: "https://www.pexels.com/photo/5793972/",
+  },
+  {
+    label: "Photo by Ivan S on Pexels",
+    href: "https://www.pexels.com/photo/7394260/",
+  },
+  {
+    label: "Photo by Banda é o Gera on Pexels",
+    href: "https://www.pexels.com/photo/29391092/",
+  },
+];
+
+export function photoCreditsPage() {
+  return pageDoc({
+    title: "Photo credits",
+    slug: "photo-credits",
+    headerName: HERO_HEADER_NAME,
+    description:
+      "Photographers for the lifestyle photos on this site. Product screenshots are Hacado.",
+    keywords: keywords("photo credits", "unsplash", "pexels"),
+    children: [
+      pageHero({
+        eyebrow: "Credits",
+        title: "Photo credits",
+        body: "Lifestyle photos are used under the Unsplash and Pexels licenses. Booking, calendar, and gift-card pictures are Hacado screenshots.",
+      }),
+      section([
+        container(
+          [
+            link(
+              "Unsplash",
+              "https://unsplash.com/?utm_source=hacado&utm_medium=referral",
+            ),
+            link("Pexels", "https://www.pexels.com/license/"),
+            ...photoCredits.map((credit) => link(credit.label, credit.href)),
+          ],
+          { gap: sv({ value: 0.5, unit: "rem" }) },
+        ),
+      ]),
+    ],
+  });
+}
+
 export function privacyPage() {
   return pageDoc({
     title: "Privacy Policy",
@@ -526,5 +660,3 @@ export function revenueToolsRedirect() {
     children: [redirect("/features/gift-cards", true)],
   });
 }
-
-
