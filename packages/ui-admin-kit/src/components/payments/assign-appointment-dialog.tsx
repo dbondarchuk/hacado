@@ -19,7 +19,6 @@ import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import { CalendarDateRangePicker } from "@hacado/ui/date-range-picker";
 import { Input } from "@hacado/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@hacado/ui/radio-group";
 import {
   ResponsiveDialog as Dialog,
@@ -39,9 +38,10 @@ import {
   TableHeader,
   TableRow,
 } from "@hacado/ui/table";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Settings2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { DateTime } from "luxon";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ResponsiveFilterBar } from "../data-table";
 
 const PAGE_SIZE = 10;
 const DEFAULT_SORT: Sort = [{ id: "createdAt", desc: true }];
@@ -52,6 +52,22 @@ const REFERENCE_DATE_SORT: Sort = [
 const DEFAULT_STATUS = appointmentsSearchParams.status.defaultValue;
 const DATE_COLUMN_CLASS = "w-44 whitespace-nowrap";
 const RELATIVE_COLUMN_CLASS = "w-40 whitespace-nowrap";
+
+function isSameRange(left?: DateRange, right?: DateRange) {
+  const time = (value?: Date) => (value ? new Date(value).getTime() : null);
+
+  return (
+    time(left?.start) === time(right?.start) &&
+    time(left?.end) === time(right?.end)
+  );
+}
+
+function isDefaultStatus(status: AppointmentStatus[]) {
+  return (
+    status.length === DEFAULT_STATUS.length &&
+    DEFAULT_STATUS.every((value) => status.includes(value))
+  );
+}
 
 function getDefaultRange(referenceDate: Date, timeZone: string): DateRange {
   const center = DateTime.fromJSDate(new Date(referenceDate), {
@@ -180,6 +196,32 @@ export const AssignAppointmentDialog = ({
     [],
   );
 
+  const defaultRange = useMemo(
+    () =>
+      referenceDate ? getDefaultRange(referenceDate, timeZone) : undefined,
+    [referenceDate, timeZone],
+  );
+
+  const resetFilters = useCallback(() => {
+    setSearch("");
+    setDebouncedSearch("");
+    setRange(defaultRange);
+    setStatusFilterState(DEFAULT_STATUS);
+    setCustomerId(lockedCustomerId);
+  }, [defaultRange, lockedCustomerId]);
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+
+    if (!lockCustomer && customerId) count += 1;
+
+    if (!isSameRange(range, defaultRange)) count += 1;
+
+    if (!isDefaultStatus(statusFilter)) count += 1;
+
+    return count;
+  }, [lockCustomer, customerId, range, defaultRange, statusFilter]);
+
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
     return () => clearTimeout(timer);
@@ -257,16 +299,13 @@ export const AssignAppointmentDialog = ({
       return;
     }
 
-    setRange(
-      referenceDate ? getDefaultRange(referenceDate, timeZone) : undefined,
-    );
-
+    setRange(defaultRange);
     setStatusFilterState(DEFAULT_STATUS);
     setCustomerId(lockedCustomerId);
     setSort(referenceDate ? REFERENCE_DATE_SORT : DEFAULT_SORT);
     setPage(0);
     setSelected(undefined);
-  }, [open, referenceDate, timeZone, lockedCustomerId]);
+  }, [open, defaultRange, referenceDate, lockedCustomerId]);
 
   const toggleSort = (id: string) => {
     setSort((current) => {
@@ -332,23 +371,20 @@ export const AssignAppointmentDialog = ({
   const additionalFilters = (
     <>
       {!lockCustomer && (
-        <div className="grid min-w-0 md:max-w-sm">
-          <CustomerSelector
-            value={customerId}
-            allowClear
-            onItemSelect={(value) => setCustomerId(value)}
-            className="w-full"
-          />
-        </div>
-      )}
-      <div className="grid min-w-0 md:max-w-sm">
-        <CalendarDateRangePicker
-          range={range}
-          onChange={setRange}
-          timeZone={timeZone}
-          className="md:w-auto md:min-w-56"
+        <CustomerSelector
+          value={customerId}
+          allowClear
+          onItemSelect={(value) => setCustomerId(value)}
+          className="w-full md:w-56"
         />
-      </div>
+      )}
+      <CalendarDateRangePicker
+        range={range}
+        onChange={setRange}
+        timeZone={timeZone}
+        size="sm"
+        className="w-full md:w-auto"
+      />
       <DataTableFilterBox
         filterKey="status"
         title={t("appointments.table.filters.status")}
@@ -372,30 +408,23 @@ export const AssignAppointmentDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2">
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("syncedPayments.assignDialog.searchPlaceholder")}
-            className="min-w-0 flex-1"
-          />
-          <Popover>
-            <PopoverTrigger
-              tooltip={t("common.labels.filters")}
-              asChild
-              className="md:hidden"
-            >
-              <Button variant="outline">
-                <Settings2 size={16} />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="flex flex-col gap-2">
-              {additionalFilters}
-            </PopoverContent>
-          </Popover>
-          <div className="hidden md:flex flex-row items-center gap-2">
-            {additionalFilters}
+        <div className="flex min-w-0 w-full flex-nowrap items-center gap-2">
+          <div className="min-w-36 flex-1">
+            <Input
+              h="sm"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("syncedPayments.assignDialog.searchPlaceholder")}
+              className="w-full min-w-0"
+            />
           </div>
+          <ResponsiveFilterBar
+            drawerTitle={t("common.labels.filters")}
+            onReset={resetFilters}
+            activeCount={activeFilterCount}
+          >
+            {additionalFilters}
+          </ResponsiveFilterBar>
         </div>
 
         <ScrollArea className="max-h-[calc(100vh-350px)] rounded-md border border-border">

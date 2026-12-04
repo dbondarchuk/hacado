@@ -375,7 +375,7 @@ const ResponsiveDialogContent = React.forwardRef<
             <div className="shrink-0 space-y-1.5">{header}</div>
           ) : null}
           {body.length > 0 ? (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
               {body}
             </div>
           ) : null}

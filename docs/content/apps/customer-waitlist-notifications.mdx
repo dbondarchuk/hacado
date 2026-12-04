@@ -176,6 +176,90 @@ Active requests for that team member are taken oldest first.
 
 They book from **Book this time** in the email. That books their own service at the offered time and dismisses the request. They leave from **Leave waitlist**, or by replying to the opened-time text with the keyword. Either way, **Text when they leave** confirms it when that switch is on.
 
+## Usage
+
+### Offer a freed time to the next person in line
+
+**Use this when:** Your waitlist fills up and you want the next customer to hear about an opening without you calling them.
+
+**You need:** **[Waitlist](/docs/apps/waitlist)** installed, a **Booking page** selected, and **Notify when a desired slot opens** on, with email, text, or both turned on.
+
+1. Turn on **Send email when a slot opens**, or **Text when a slot opens**, or both.
+2. Pick the **Booking page** that **Book this time** should open.
+3. Click **Save**.
+
+When a matching time frees up, the oldest request that fits gets the message first. The next request waits for the exclusive access window before it is offered the same time.
+
+### Confirm to people as they join
+
+**Use this when:** You want a customer to know the moment their request is saved, and that you will write when a time opens.
+
+**You need:** The same as above, with Waitlist installed.
+
+1. Turn on **Send email on waitlist sign up**.
+2. Leave **Custom email template** empty to use the built-in wording, or choose one of your own.
+3. Click **Save**.
+
+### Let customers leave by text
+
+**Use this when:** Customers are more likely to reply to a text than to click a link.
+
+**You need:** Text messaging on under **[Text messaging](/docs/settings/text-messaging)**, and a text message sender under **Apps → Default apps**.
+
+1. Turn on **Text when a slot opens**.
+2. Turn on **Text when they leave**. Hacado requires it when slot texts are on, so the customer gets a confirmation.
+3. Keep **REMOVE** in **SMS leave keyword**, or type another word. Any case works.
+4. Click **Save**.
+
+## Troubleshooting
+
+### Customers do not get the opened-time email
+
+**What you might see:** A time opens, but a request that should match does not get an email.
+
+**Try this:**
+
+- Check that **Notify when a desired slot opens** and **Send email when a slot opens** are both on.
+- Check that the request has an email address. Hacado skips a request without one.
+- Check that the request is next in line. Offers go to the oldest active request first, and the next person waits for the exclusive access window to end.
+- Check that the request was not offered something in the cooldown. The default is 3 hours.
+- Check that the visit fits inside the opening. A service longer than the open time is skipped.
+- Check that Waitlist is still installed. Without it there is no list to offer from.
+
+### Texts do not go out
+
+**What you might see:** The text switches are on, but no text reaches the customer.
+
+**Try this:**
+
+- Check that text messaging is on under **[Text messaging](/docs/settings/text-messaging)**.
+- Check that **Apps → Default apps** has a text message sender selected.
+- Check that the request has a phone number.
+
+### Saving says "Select a booking page"
+
+**What you might see:** You cannot save while an offer is on.
+
+**Try this:** Choose the page under **Booking page**. It is required while **Notify when a desired slot opens** is on.
+
+### Saving says "Turn this on when slot-opened texts are on"
+
+**What you might see:** **Text when they leave** is off, and Hacado will not save.
+
+**Try this:** Turn on **Text when they leave**. The customer needs the confirmation when slot texts are on.
+
+### A customer replying to the text does nothing
+
+**What you might see:** The customer replies, and they are still on the list.
+
+**Try this:** The reply must be the leave keyword shown in **SMS leave keyword**, in any case, and sent to the number that received the text. Check the keyword on this page, then ask the customer to reply again.
+
+### The card shows "Error processing configuration"
+
+**What you might see:** The status on the Installed apps card is red after you save.
+
+**Try this:** Click **Update app**, check each switch and required field, and click **Save** again. If it stays red, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
 ## Removing the App
 
 1. Open **Apps**, then **Installed apps**.

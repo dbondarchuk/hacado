@@ -3,6 +3,7 @@ import type { MetaRecord } from "nextra";
 const meta: MetaRecord = {
   index: "Website",
   pages: "Pages",
+  "search-engines": "Search engines and sitemap.xml",
   headers: "Headers",
   footers: "Footers",
   placeholders: "Placeholders",

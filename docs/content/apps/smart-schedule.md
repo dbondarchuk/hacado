@@ -19,7 +19,7 @@ Smart Schedule does not change your working hours, your breaks, or your services
 | Who can add or remove it | Owner and Admin                                                                                |
 | Who can change settings  | Owner and Admin                                                                                |
 | Copies                   | More than one is allowed, but only one can be your Availability provider app, so one is enough |
-| Outside account needed   | No                                                                                             |
+| Outside account          | None                                                                                           |
 | Scopes                   | [Availability Provider](/docs/apps/scopes-and-events) (Company)                                |
 | Subscribed events        | None                                                                                           |
 | Blocks for the website   | None                                                                                           |
@@ -38,9 +38,9 @@ Smart Schedule keeps the best-scoring times in each stretch and hides the rest. 
 
 These parts are always on and have no switch:
 
-- Low-scoring times are hidden.
+- Low-scoring times are hidden. In each gap, Hacado keeps the times that score close to the best one in that gap.
 - Large leftover gaps count against a time.
-- A time with no chance of a follow-up booking after it counts slightly less.
+- With **Maximize appointments for a specific service** on, a time that leaves no room for that service on either side counts a little less.
 
 The settings below change how the scoring works.
 
@@ -93,10 +93,10 @@ The new choices apply to the times clients see from then on. Appointments that a
 
 | Setting                                    | What it does                                                                                                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Allow skipping break**                   | By default a time must leave your **Minimum break time** before and after it, unless it sits at the start or end of the day. With this on, Hacado may also offer times that squeeze in without the full break.                    |
-| **Prefer back-to-back appointments**       | Gives a higher score to times that start right after an appointment or end right before one. Your day fills in one block instead of leaving gaps between bookings.                                                                  |
-| **Prefer later starts and earlier ends**   | Pushes bookings toward the middle of the day. The unused time lands at the very start and the very end of your shift, where it is easy to ignore, instead of in small pieces between appointments.                                  |
-| **Allow smart slot start times**           | Normally only times from **Allowed slot start times** are offered. With this on, Hacado can also offer times on a finer rhythm (5, 10, 15, 20 or 30 minutes) when that fits a gap better. Times on your normal rhythm still score higher. |
+| **Allow skipping break**                   | By default a start time needs your **Minimum break time** free before it, unless it is the first start of the day. With this on, Hacado may also offer times that squeeze in without the full break.                               |
+| **Prefer back-to-back appointments**       | Gives a higher score to times that sit right against another appointment, within your **Minimum break time**. Your day fills in one block instead of leaving gaps between bookings. The first and last times of the day do not get this bonus. |
+| **Prefer later starts and earlier ends**   | Pushes bookings toward the middle of the day. The open time lands at the very start and the very end of each shift, where it is easy to ignore, instead of in small pieces between appointments.                                  |
+| **Allow smart slot start times**           | Normally only times from **Allowed slot start times** are offered. With this on, Hacado can also offer starts on a finer step that divides your rhythm evenly. With **Every hour**, that means 5, 10, 15, 20, or 30 minutes. With **Every 15 minutes**, only 5-minute starts. Times on your normal rhythm still score higher. |
 | **Maximize appointments for a specific service** | Prefers start times after which the most bookings of one service still fit in the day. Pick the service in **Preferred service**.                                                                                          |
 | **Preferred service**                      | Appears when the option above is on, and is required. Only services with a fixed length are useful here.                                                                                                                              |
 
@@ -124,7 +124,7 @@ The list shows every service with its length and price. Choose one with a fixed 
 2. Turn on **Prefer later starts and earlier ends** if you also want the edges of the day to stay tight.
 3. Click **Update Smart Schedule**.
 
-Open your booking page and look at a day that already has an appointment. The times right before and right after that appointment are the ones that stay.
+Open your booking page and look at a day that already has an appointment. The times that sit right against that appointment score highest, so they are the most likely to stay.
 
 ### Protect breaks, but not at any price
 
@@ -163,7 +163,7 @@ Turn on **Allow smart slot start times**. Hacado can then offer times such as ha
 
 **Try this:**
 
-- Check that the length of the service fits in the free time **plus** your **Minimum break time**.
+- Check that the length of the service fits in the free time **plus** your **Minimum break time** before the start.
 - Turn on **Allow skipping break**.
 - Open **Settings → Appointments → Main** and check **Minimum break time**, **Minimum time before booking**, and **How far in the future can customers book appointments?**. See [Appointment settings](/docs/settings/appointments).
 - Check the [schedule](/docs/settings/schedule) and [Weekly schedule](/docs/apps/weekly-schedule) for that day.
@@ -188,7 +188,7 @@ Turn on **Allow smart slot start times**. Hacado can then offer times such as ha
 
 ### The card says Error processing Smart Schedule configuration request
 
-**What you might see:** The status on the Installed apps card is red.
+**What you might see:** The status on the Installed apps card shows an error instead of **Successfully configured Smart Schedule**.
 
 **Try this:** Click **Update app** and save again. If it keeps happening, see **[Apps troubleshooting](/docs/apps/troubleshooting)**.
 

@@ -24690,8 +24690,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/assign-appointment-dialog.tsx": {
-    "mtime": 1796158139.23277,
-    "ast_hash": "230d87b15ba30bbef4868320e2d30284",
+    "mtime": 1796340159.4732814,
+    "ast_hash": "ce26b5d9a9bd7b4772a41fb6417f5890",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/edit-synced-payment-amounts-dialog.tsx": {
@@ -34869,16 +34869,6 @@
     "ast_hash": "af6ccf03f6adb730a3034114509f86b7",
     "semantic_hash": ""
   },
-  "docs/content/apps/carddav.md": {
-    "mtime": 1793490075.2623725,
-    "ast_hash": "2e8fc5e0cea5aea71340537f7aec9e88",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/gift-card-studio.md": {
-    "mtime": 1796311565.9279165,
-    "ast_hash": "7f1fad95329f74f9659032a936a91e7a",
-    "semantic_hash": ""
-  },
   "docs/content/apps/google-analytics.md": {
     "mtime": 1793931089.18749,
     "ast_hash": "b243463e19924f00b526bf67fd1c6bc2",
@@ -34952,11 +34942,6 @@
   "docs/content/apps/troubleshooting.md": {
     "mtime": 1793490075.272459,
     "ast_hash": "6f9b768068475221768279aa7b9b762f",
-    "semantic_hash": ""
-  },
-  "docs/content/apps/webhooks.md": {
-    "mtime": 1793490075.274034,
-    "ast_hash": "5654760ba7ef6b6ece4978c3dbf8ce98",
     "semantic_hash": ""
   },
   "docs/content/apps/weekly-schedule.md": {
@@ -40430,8 +40415,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/responsive-dialog.tsx": {
-    "mtime": 1796224468.8638794,
-    "ast_hash": "2f2377a77c59a2276fa98f82d033223b",
+    "mtime": 1796343346.9809625,
+    "ast_hash": "772bfb06ed51b15882d18d2d08688b9a",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/pages/footers/table/page-footer-mobile-card.tsx": {
@@ -41790,8 +41775,8 @@
     "semantic_hash": ""
   },
   "docs/content/profile/security-and-sign-in.md": {
-    "mtime": 1796254755.139224,
-    "ast_hash": "3f2136d4e0c56f7da9899d4bde64412d",
+    "mtime": 1796336979.0235047,
+    "ast_hash": "0f9799c6aa305c2cc5c94eee9d59514b",
     "semantic_hash": ""
   },
   "docs/content/website/assets/index.md": {
@@ -42910,8 +42895,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/forms.mdx": {
-    "mtime": 1796333219.9407022,
-    "ast_hash": "00af7313f0181bb229ea301bd7ef1088",
+    "mtime": 1796333689.0097342,
+    "ast_hash": "ae03617e64913fe7b8e93bff7415abfc",
     "semantic_hash": ""
   },
   "docs/public/img/apps/forms-editor.png": {
@@ -42934,16 +42919,6 @@
     "ast_hash": "3a170973ff09f4e1b08266b1929486b7",
     "semantic_hash": ""
   },
-  "docs/public/img/apps/forms-public-invited.png": {
-    "mtime": 1796332132.1659439,
-    "ast_hash": "4ef89fa1524a5372303bd1c89dfe52b0",
-    "semantic_hash": ""
-  },
-  "docs/public/img/apps/forms-public-locked.png": {
-    "mtime": 1796332108.3523388,
-    "ast_hash": "958dd683794e019e55bac6d9a429b2b8",
-    "semantic_hash": ""
-  },
   "docs/public/img/apps/forms-public-thanks.png": {
     "mtime": 1796332156.9747133,
     "ast_hash": "05629c5d4fab9ecefb3bf871120576a1",
@@ -42955,8 +42930,8 @@
     "semantic_hash": ""
   },
   "docs/public/img/apps/forms-restrict.png": {
-    "mtime": 1796332007.3738925,
-    "ast_hash": "d4c87e55d9cb9c642e26bdc4d84c7c10",
+    "mtime": 1796333653.4171586,
+    "ast_hash": "ede8628128df633cdc65a83fb6eda98f",
     "semantic_hash": ""
   },
   "docs/public/img/apps/forms-row-menu.png": {
@@ -42967,6 +42942,396 @@
   "docs/public/img/apps/forms-store.png": {
     "mtime": 1796331881.2004368,
     "ast_hash": "2fda1420332cf477a790bb9014b7966f",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/carddav.mdx": {
+    "mtime": 1796340000.8377433,
+    "ast_hash": "910981be5e1ad6d53139143a4d0c7b1c",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/gift-card-studio.mdx": {
+    "mtime": 1796336556.97145,
+    "ast_hash": "3d8e0230c749bf5ce1064650fbc2f4a3",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/webhooks.mdx": {
+    "mtime": 1796337754.9220226,
+    "ast_hash": "37852d9aa762c1500b533539ad5a1044",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-details.png": {
+    "mtime": 1796339757.3458633,
+    "ast_hash": "de2757143938c8a054cdf2c32211d282",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-disconnect.png": {
+    "mtime": 1796339955.3729641,
+    "ast_hash": "e4b839de7fe8e6e596fd19c52a2bfb99",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-enable.png": {
+    "mtime": 1796339730.8430843,
+    "ast_hash": "ec4c5d9ec72eca4ab8bef5d2d3ad93aa",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-installed-card.png": {
+    "mtime": 1796339904.1373746,
+    "ast_hash": "d5471e46df86764cfb43b68c7e93e183",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-ios-add-account.png": {
+    "mtime": 1796339924.0078478,
+    "ast_hash": "0cedeb75cdc5943d6cf5a6f3a3bdf5fb",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-ios-contacts.png": {
+    "mtime": 1796339923.962075,
+    "ast_hash": "9d89760586799307201728ebd9f40e6f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-ios-fields.png": {
+    "mtime": 1796339923.9182343,
+    "ast_hash": "1ff51acb0dc2018e6ce0d3cba9bd20a3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/carddav-store.png": {
+    "mtime": 1796339728.4023998,
+    "ast_hash": "511fe85164aa8c94ee61e401d3488edf",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/forms-public-open.png": {
+    "mtime": 1796333606.596634,
+    "ast_hash": "901df791ccc62c11bf372d41fa950e0c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/forms-public-otp.png": {
+    "mtime": 1796333579.624847,
+    "ast_hash": "b9e3b415d8354c5a51665d2294dabf95",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-archive-dialog.png": {
+    "mtime": 1796334921.6597738,
+    "ast_hash": "50ad6ad30b15baaabb42b33ee296c682",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-bg-gradient.png": {
+    "mtime": 1796334118.3663373,
+    "ast_hash": "ae4bff035eae861554a828c9b989f74c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-bg-type.png": {
+    "mtime": 1796334083.5283651,
+    "ast_hash": "3a5bec3f91140cf6d563b39741014603",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-builder-block-list.png": {
+    "mtime": 1796335717.8639264,
+    "ast_hash": "e60b58aad1054e04357d8d94c202c81a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-builder-showcase-canvas.png": {
+    "mtime": 1796335998.863894,
+    "ast_hash": "05489b604a85f125b2c90b0fd43f271a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-builder-showcase-inspect.png": {
+    "mtime": 1796336039.5575123,
+    "ast_hash": "7dbb3543fb197d6edbe00286b609a410",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-bulk-bar.png": {
+    "mtime": 1796334912.5717564,
+    "ast_hash": "77c38cdf59d1534cfdbcbcdbd5b1f47c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-canvas-aspect.png": {
+    "mtime": 1796334072.1400492,
+    "ast_hash": "1c34fe411a534304d2d0f261c3b398e5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-canvas-dialog.png": {
+    "mtime": 1796334065.362744,
+    "ast_hash": "b2c652fe138770038cb6f10e0235b53b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-context-menu.png": {
+    "mtime": 1796334528.2673602,
+    "ast_hash": "0503fb252e6704856ef77143e211d75d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-date-format.png": {
+    "mtime": 1796334588.1843762,
+    "ast_hash": "a99718decdb669cbd7e39f95121a617d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-design-birthday.png": {
+    "mtime": 1796334718.9043825,
+    "ast_hash": "f2834ea10011792feae4291c48dd5743",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-design-thankyou.png": {
+    "mtime": 1796334797.541757,
+    "ast_hash": "b6d03dea962038e429166f96ae88daac",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-designs-archived.png": {
+    "mtime": 1796335035.3539326,
+    "ast_hash": "4121ab655916df831f9807accde44da1",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-designs-empty.png": {
+    "mtime": 1796334030.301044,
+    "ast_hash": "95028e5278a1633b9f1112c9ba14e07c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-designs-list.png": {
+    "mtime": 1796334891.9554937,
+    "ast_hash": "c8556307f21bb84f8565791583cb7c20",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-dynamic-menu.png": {
+    "mtime": 1796334298.780473,
+    "ast_hash": "d49f061c9b5c83c4538496d50f8b4391",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-editor-blank.png": {
+    "mtime": 1796334058.8967333,
+    "ast_hash": "5e648203c08d4cbd5bdeb70e56c45c51",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-editor-overview.png": {
+    "mtime": 1796334842.992135,
+    "ast_hash": "d6b2c6b66cd374473b5769b92d664efe",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-icon-picker.png": {
+    "mtime": 1796334251.7338984,
+    "ast_hash": "57b148d92f80122b0b80aa92097cec52",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-image-picker.png": {
+    "mtime": 1796334414.720595,
+    "ast_hash": "049f0c1662acf3fe0d5495b8176752ad",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-layers.png": {
+    "mtime": 1796334467.340432,
+    "ast_hash": "de566ca578d79709047d6a682a4a4bdd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-manual-purchase-bottom.png": {
+    "mtime": 1796335550.9065537,
+    "ast_hash": "140eea916f7e0c61b82dab5a25730ce8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-manual-purchase.png": {
+    "mtime": 1796335538.2426157,
+    "ast_hash": "af767f879ef02863b1ad2ac5968bf212",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-preview.png": {
+    "mtime": 1796334542.518484,
+    "ast_hash": "7f09f5291324de91b593cf89d0b50cc6",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-common.png": {
+    "mtime": 1796334216.8892822,
+    "ast_hash": "75c9753866ee2abf39a2672ce1682a0e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-dynamic.png": {
+    "mtime": 1796334321.6077578,
+    "ast_hash": "96b8fc1517d34318821143c215cfae88",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-image.png": {
+    "mtime": 1796334455.1672394,
+    "ast_hash": "4186de92c25bba6fd047c59f60fc2017",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-line.png": {
+    "mtime": 1796334287.8699782,
+    "ast_hash": "488f5fb2d711c0be16765c9ce543a04e",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-rectangle.png": {
+    "mtime": 1796334188.4125838,
+    "ast_hash": "b7268b6ebf576c5e3d5c9e556f17db38",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-prop-text.png": {
+    "mtime": 1796334222.7056322,
+    "ast_hash": "34542cf2ecf1a827ca84c4672a3d96bf",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-design-select.png": {
+    "mtime": 1796335191.7577999,
+    "ast_hash": "463354189574a2d84c72ada8e48d40f5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-form-filled.png": {
+    "mtime": 1796335229.272528,
+    "ast_hash": "bb6e505ae3a3e72bf992624e5a813a5f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-multi-empty.png": {
+    "mtime": 1796335235.4080443,
+    "ast_hash": "6b5b94c95f02c5aeb412a8fc0026493d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-no-designs.png": {
+    "mtime": 1796335420.9258764,
+    "ast_hash": "3c537d8dde89d69165b59f43ffc2c772",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-preview.png": {
+    "mtime": 1796335229.4584293,
+    "ast_hash": "34be2a00641fd2e81bb150fc5a986b1b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-showcase-empty.png": {
+    "mtime": 1796335944.8198934,
+    "ast_hash": "cdc90b3a4abdf7ff661abb0b83c1c19f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-showcase.png": {
+    "mtime": 1796335969.6633556,
+    "ast_hash": "40e032a5d811aee9fc78a0c7db9def5d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-pub-single.png": {
+    "mtime": 1796335354.9523134,
+    "ast_hash": "0a0e0bddb4b273ba05feee601d92a7e7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-purchase-detail.png": {
+    "mtime": 1796335595.4382842,
+    "ast_hash": "52eeb6c44d28b679af8084459c1a0e75",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-purchases-list.png": {
+    "mtime": 1796335580.6262138,
+    "ast_hash": "52eed4726eda455bd311a11f9ca6c149",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-purchases-row-menu.png": {
+    "mtime": 1796335608.1285155,
+    "ast_hash": "5d2490a198263e9b5a148648c6abcfe8",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-row-menu.png": {
+    "mtime": 1796334632.0557241,
+    "ast_hash": "f38cb35e45c7462c4e72756aabfe0241",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-save-bar-errors.png": {
+    "mtime": 1796334871.858332,
+    "ast_hash": "aec8d05143fbbec23d5fa6e327ce8fa0",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-settings.png": {
+    "mtime": 1796334012.730116,
+    "ast_hash": "8c68c7ba772022d16f4392094f66878c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-status-filter.png": {
+    "mtime": 1796334901.3886867,
+    "ast_hash": "880d8fb67970c4741154c0294be57917",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-store.png": {
+    "mtime": 1796333964.2202797,
+    "ast_hash": "c7e48b2c52f5833c7626765e2c87f2c3",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-validation-missing.png": {
+    "mtime": 1796334871.6912282,
+    "ast_hash": "aa5edeadbe6bb8827066a563c6021a23",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/gcs-validation-ok.png": {
+    "mtime": 1796334567.009625,
+    "ast_hash": "7f7374d3f1993b4c9059165f65cb5229",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-event-picker.png": {
+    "mtime": 1796337207.100172,
+    "ast_hash": "e2e207ebb0b63989626c5050c74ac3b4",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-failed-card.png": {
+    "mtime": 1796337589.7960253,
+    "ast_hash": "d049574cf8db57af7cb1aea597d2e10b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-form-empty.png": {
+    "mtime": 1796337178.531272,
+    "ast_hash": "51d38d495cd837b07b72607643062568",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-form-filled.png": {
+    "mtime": 1796337224.7111542,
+    "ast_hash": "69686bc12b20bbce7fd8a88f278acedf",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-installed-card.png": {
+    "mtime": 1796337259.473516,
+    "ast_hash": "502497b3052cfd1e190993cfd0d18f91",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-invalid-url.png": {
+    "mtime": 1796337513.4388673,
+    "ast_hash": "407bdbfb4301ffe1302b6d275fefaab5",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-received-appointment-created.png": {
+    "mtime": 1796337406.0456529,
+    "ast_hash": "5e716a372144b6e8e576d9ea5100fb45",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-received-customer-created.png": {
+    "mtime": 1796337334.7813914,
+    "ast_hash": "42e9928a92df6d03316fdb3737e5718d",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-received-headers.png": {
+    "mtime": 1796337339.00363,
+    "ast_hash": "1ac968cd96a05f784349db4dd5ff2449",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-received-status-changed.png": {
+    "mtime": 1796337473.4012482,
+    "ast_hash": "a905d1f8f2be36433a9336b1e4c8c834",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-store.png": {
+    "mtime": 1796337632.8835456,
+    "ast_hash": "37b8b5a21a302672c63365d6566e3aec",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-subscribed-events.png": {
+    "mtime": 1796337164.4118226,
+    "ast_hash": "065aaee11764d9aeddc783aff0f0d5f7",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/webhooks-update-form.png": {
+    "mtime": 1796337506.7343655,
+    "ast_hash": "67829c639215e565b701a53c6ed7476f",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/notifications-ios-add-to-home-screen.png": {
+    "mtime": 1796336948.4861164,
+    "ast_hash": "5d9aeb788a8b10d912d930595bf8ed05",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/notifications-ios-banner.png": {
+    "mtime": 1796336942.7281344,
+    "ast_hash": "23c3f13a902e0c93d4e3d8b66f0c01bd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/profile/notifications-ios-card.png": {
+    "mtime": 1796336958.256729,
+    "ast_hash": "b8ed7b210f6c3eddbdec365a32bc52e1",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,237 @@
+---
+description: Put your Hacado client list in your phone's contacts, so you see a client's name when they call or text.
+---
+
+# CardDAV contacts
+
+<PlanRequirement plan="Solo" />
+
+**CardDAV Contacts** puts your Hacado clients into the Contacts app on your phone. When a client calls or texts, you see their name instead of a number. You can also search for a client on your phone and call them straight from the result.
+
+It works as a live, read-only copy. New clients show up on their own. Changes you make on the phone do not go back to Hacado.
+
+This is different from **[CalDAV](/docs/apps/caldav)**. CalDAV is for calendars. CardDAV is for contact cards.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Member. Each person connects their own. |
+| Who can add it | Any role: Owner, Admin, Coordinator, or Staff |
+| Copies | One per person |
+| Outside account | None. Hacado gives you the address, user name, and password. |
+| Scopes | None |
+| Subscribed events | None |
+| Works on | iPhone (built in), Android (with a free app), and any program that supports CardDAV |
+
+Because it belongs to a member, it is listed under the **Member** tab of **Installed apps**, not the Company tab. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## How it works
+
+Hacado keeps a private address book called **Customers**. It holds every client in your workspace. Your phone signs in to that address book with three details Hacado gives you and then keeps its own copy up to date.
+
+- **Read only.** The phone can read clients. It cannot add, change, or delete them. Hacado turns away anything that tries to write.
+- **Everyone, not just yours.** The address book holds all of your clients, not only the ones you personally serve.
+- **One login per person.** Each team member installs the app for themselves and gets their own details. Removing one person's login does not affect anyone else.
+
+### What each client card contains
+
+| On the phone | Where it comes from in Hacado |
+| --- | --- |
+| Name | The client's **Name** |
+| Email | The client's **Email**, plus every address under **Also known as** |
+| Phone | The client's **Phone**, plus every number under **Also known as** |
+| Birthday | **Date of birth**, when you have filled it in |
+| Note | The client's **Notes**, when there are any |
+| Link | A link back to that client in your Hacado dashboard |
+
+Photos are not sent. See [Working with a customer](/docs/customers/working-with-a-customer) for where these fields live.
+
+Here is a card the way a phone receives it. Names and numbers here are made up.
+
+```text
+BEGIN:VCARD
+VERSION:3.0
+UID:6b11eea0…
+FN:Taylor Brooks
+N:Brooks;Taylor;;;
+EMAIL;TYPE=INTERNET:taylor.brooks@example.com
+TEL;TYPE=CELL:+1 555 010 0100
+URL:https://your-hacado-address/dashboard/customers/6b11eea0…
+REV:20261203T231730Z
+END:VCARD
+```
+
+You never need to read this. It is here so you know what a phone or an IT person will see.
+
+## Adding the App
+
+1. Open **Apps**, then **App Store**.
+2. Open **CardDAV Contacts**. The page shows a **Member** label.
+
+![CardDAV Contacts on the store page](/img/apps/carddav-store.png)
+
+3. Click **Add app**.
+4. Click **Enable CardDAV Contacts**.
+
+![Enable CardDAV Contacts](/img/apps/carddav-enable.png)
+
+The same window then shows the three details your phone needs. Keep it open, or come back to it later from **Installed apps**.
+
+![The CardDAV address, user name, and password](/img/apps/carddav-details.png)
+
+| Field | What it is |
+| --- | --- |
+| **CardDAV URL** | The web address of your private address book. It is unique to you. |
+| **Username** | Your Hacado web address name. It is the same for the whole team. |
+| **Password** | A random code that belongs to your login. |
+
+Each field has a copy button on the right. Click it, then paste into your phone. The status line under the button reads **Status: Connected, CardDAV server is ready.**
+
+You do not have to click **Update CardDAV Contacts**. The app is already on. Click **Close** when you are done.
+
+If setup fails, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
+### See it later
+
+Open **Apps**, then **Installed apps**, and switch to the **Member** tab. The CardDAV card shows **Connected** and the address your phone uses. Click **Update app** to open the same details again.
+
+![CardDAV on the Installed apps page](/img/apps/carddav-installed-card.png)
+
+### Change the password
+
+Click the small icon to the left of the **Password** field. Hacado makes a new password and shows **Password regenerated successfully**.
+
+The change takes effect at once. The old password stops working straight away, so every phone using it will stop syncing until you enter the new one.
+
+Do this when a phone is lost, when someone leaves the team, or whenever you think the details were shared by mistake.
+
+## Add the account to your iPhone
+
+You need the three details from the app open on a computer or in a message you can copy from. These steps work on any iPhone with a recent version of iOS.
+
+1. Open **Settings** on your iPhone.
+2. Scroll down, tap **Apps**, then tap **Contacts**.
+3. Tap **Contacts Accounts**.
+
+![Contacts settings on iPhone](/img/apps/carddav-ios-contacts.png)
+
+4. Tap **Add Account**.
+5. Tap **Other** at the bottom of the list.
+6. Tap **Add CardDAV Account**.
+
+![Choosing CardDAV Account on iPhone](/img/apps/carddav-ios-add-account.png)
+
+7. In **Server**, paste the **CardDAV URL**.
+8. In **User Name**, paste the **Username**.
+9. In **Password**, paste the **Password**.
+10. In **Description**, type a name you will recognise, such as `Clients`.
+
+![The CardDAV fields on iPhone](/img/apps/carddav-ios-fields.png)
+
+11. Tap **Next** in the top right corner. The iPhone checks the details.
+12. When it finishes, tap **Save**.
+
+Your clients appear in the **Contacts** app within a few seconds. From then on the list keeps itself up to date.
+
+On some iPhones the screens read slightly differently. If the menu does not show **Apps**, look for **Contacts** directly in **Settings**.
+
+## Add the account to an Android phone
+
+Android has no built-in CardDAV, so you install a free app first. **DAVx⁵** is a common choice. It comes from the Google Play Store and is not made by Hacado, so its screens may differ a little from these steps.
+
+1. Install **DAVx⁵** from the Google Play Store.
+2. Open the app and tap the **+** button to add an account.
+3. Choose **Login with URL and user name**.
+4. In **Base URL**, paste the **CardDAV URL**.
+5. In **User name**, paste the **Username**.
+6. In **Password**, paste the **Password**.
+7. Tap the arrow or **Next**.
+8. When DAVx⁵ finds the **Customers** address book, select it and tap the sync icon.
+9. Open your phone's **Contacts** app. Your clients are there.
+
+DAVx⁵ then keeps your contacts in step on a schedule. You can also start a sync by hand from inside the app.
+
+## Other programs
+
+Any program that can add a CardDAV address book works the same way. Use the **CardDAV URL** as the server address, and the **Username** and **Password** for sign-in. Examples are the contacts app on a Mac, or Thunderbird.
+
+### Good to know
+
+- **Everyone with these details can read all your clients.** That includes names, emails, phone numbers, birthdays, and the private notes you wrote on each client. Share them only with devices you trust, and never in a public chat.
+- **Nothing flows back.** If you fix a spelling on the phone, the client in Hacado stays the same. Make changes in Hacado.
+- **New clients appear on their own.** Changes to a client who is already on the phone can take longer to show. If a correction does not appear, remove the account from the phone and add it again.
+- **A phone does not need a Hacado login.** Only the three details matter. That is why the password is worth protecting.
+- **Large lists.** When a program browses the address book, Hacado shows the first 1,000 clients. A program that asks for all contacts at once gets everyone.
+- **One person, one login.** The app is installed once per person. If a teammate wants it, they install their own copy under their own sign-in.
+
+## Usage
+
+### See who is calling before you answer
+
+**Use this when:** A client calls from a number that is not in your phone.
+
+**You need:** The account added on the phone you answer calls on.
+
+When the client calls, their name shows on the screen instead of a number. The same applies to text messages. You can answer by name, and you do not have to look anyone up first.
+
+### Find and call a client from your phone
+
+**Use this when:** You are away from the dashboard and need to ring a client back.
+
+**You need:** The account added on your phone.
+
+Open **Contacts** and type the first letters of the name. The number is already there. Tap it to call or text.
+
+### Give the whole team the same address book
+
+**Use this when:** Several people use their own phones for client messages.
+
+**You need:** Each person has the app installed on their own **Apps** page.
+
+Each person adds the app themselves and connects their own phone. Everyone then sees the same client list, and nobody has to share contacts by hand.
+
+### Cut off a lost phone
+
+**Use this when:** A phone with your clients on it goes missing.
+
+**You need:** Access to the **Apps** page.
+
+Change the password as described in [Change the password](#change-the-password). The lost phone can no longer refresh the list. Clients already copied to the phone stay there until the account is removed, so also ask whoever has the phone to remove it, or wipe it.
+
+## Troubleshooting
+
+These are the failures you may see.
+
+**The phone says the account or password is wrong.** The details are checked exactly. Copy them again with the copy buttons instead of typing. The **Username** is the web address name, not your email. If you changed the password after adding the account, the phone still holds the old one. The old password gets a refusal straight away, so enter the new one in the account settings on the phone.
+
+**It worked, then stopped.** Someone changed the password or disconnected the app. Open **Apps**, **Installed apps**, then the **Member** tab. If the card is gone, add the app again and re-enter the new details on the phone. If it is there, open **Update app**, copy the current password, and enter it on the phone.
+
+**The clients are missing.** Give the phone a minute, then open **Contacts** and make sure the new account is switched on in **Contacts Accounts**. On Android, tap the sync icon in DAVx⁵.
+
+**A new client does not show yet.** The phone decides when to refresh. On Android, start a sync in DAVx⁵. On an iPhone, wait a little or reopen **Contacts**.
+
+If none of this helps, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Switch to the **Member** tab.
+3. On **CardDAV Contacts**, click **Disconnect app**.
+
+![Confirm disconnecting CardDAV](/img/apps/carddav-disconnect.png)
+
+4. Click **Disconnect** to confirm.
+5. On each phone that used the account, open **Settings**, **Apps**, **Contacts**, **Contacts Accounts**, tap the account, and delete it. On Android, remove the account in DAVx⁵.
+
+### What changes afterward
+
+The address stops working at once, so no phone can refresh the list. Contacts that already reached a phone stay there until you remove the account from it. Removing the account takes those contacts off the phone. Your clients in Hacado are not touched.
+
+## Related
+
+- [CalDAV calendar](/docs/apps/caldav)
+- [Working with a customer](/docs/customers/working-with-a-customer)
+- [Plans and permissions](/docs/apps/plans-and-permissions)
+- [Apps troubleshooting](/docs/apps/troubleshooting)

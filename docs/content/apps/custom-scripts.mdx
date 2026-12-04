@@ -1,0 +1,176 @@
+---
+description: Add your own JavaScript to the header or footer of your website, on every page or only the pages you pick.
+---
+
+# Custom scripts
+
+<PlanRequirement plan="Solo" />
+
+**Custom Scripts** adds JavaScript you supply to your public website. Use it for a chat widget, a booking pixel, or any other script a tool gives you. Each script can sit in the header or the footer, load from an address or from code you paste, and run on every page or only the pages you choose.
+
+For Google Analytics, use [Google Analytics](/docs/apps/google-analytics) instead of pasting that snippet here.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | None. A script you add may talk to the company that provided it. |
+| Scopes | [Script Provider](/docs/apps/scopes-and-events) |
+| Subscribed events | None |
+| Blocks | None |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Custom Scripts**.
+
+![Custom Scripts on the store page](/img/apps/custom-scripts-store.png)
+
+3. Click **Add app**.
+
+Hacado connects it and opens **Custom Scripts**. The list starts empty. Nothing is added to your website until you add a script and click **Save**.
+
+![Custom Scripts with no scripts yet](/img/apps/custom-scripts-empty.png)
+
+The Installed apps card shows **Connected**, with **Status: Connected, Installed**. **Update app** opens this same page. The breadcrumb is **Apps → Custom Scripts**.
+
+![Custom Scripts on Installed apps](/img/apps/custom-scripts-installed.png)
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+- A script runs only while this App stays on your plan and stays connected. Below Solo, saved scripts are kept but not added to the site.
+- **Save** is off until every required field is valid. The bar reads **Please fix the errors before saving**.
+- **Discard** drops everything you changed since the last save.
+- Drag the handle on the left of a card to change the order. Scripts run in that order.
+
+## A script
+
+Click **Add script**. Hacado adds a card named **Script 1**, then **Script 2**, and so on. The card starts expanded.
+
+![A new script, set to load a remote file in the header on every page](/img/apps/custom-scripts-card.png)
+
+| Setting | What it does |
+| --- | --- |
+| **Name** | Required, and unique among your scripts. Up to 128 characters. This is the label you see. It is not shown on the website. |
+| **Enabled** | On by default. Turn it off to keep the script without adding it to the site. |
+| **Run on every page navigation** | Off by default. Leave it off and the script runs on a full page load. Turn it on for a page-view counter or anything that must run again when a visitor moves between pages without a full refresh. |
+| **Placement** | **Header** or **Footer**. Header runs earlier. Footer runs after the page content. |
+| **Source** | **Remote** loads a file from an address. **Inline** runs code you paste. |
+| **URL** | Remote only. The full address of the file, starting with `https://`. |
+| **Loading** | Remote only. **Defer** waits until the page is parsed. **Async** runs as soon as the file has downloaded. Defer is the start value. |
+| **Pages** | Empty means every page, shown as **All pages**. Add pages to limit the script to those pages. |
+
+### Code you paste
+
+Set **Source** to **Inline**. The **URL** and **Loading** fields are replaced by **Script**.
+
+![The Script box for code you paste](/img/apps/custom-scripts-inline.png)
+
+Paste the code the tool gave you. The box cannot be saved empty.
+
+### Limit it to some pages
+
+**Pages** starts at **All pages**. Click **Add page**, choose a page, and click **Select**.
+
+![Choosing the pages a script runs on](/img/apps/custom-scripts-pages.png)
+
+The page replaces **All pages**. Add more than one if the script should run on several pages. Click the **×** on a page to drop it. With no pages left, the script returns to every page.
+
+![A script limited to the About page](/img/apps/custom-scripts-page-limit.png)
+
+Click **Save**. Until you save, the bar stays on **Unsaved** and the website is unchanged. After a save it confirms **Your changes were saved.**
+
+![Unsaved changes, with Discard and Save](/img/apps/custom-scripts-save.png)
+
+### Remove one script
+
+Click the trash icon on the card. Hacado asks you to confirm.
+
+![Confirming removal of one script](/img/apps/custom-scripts-remove.png)
+
+**Remove** takes the card off the list. The website changes when you click **Save**. **Cancel** leaves the card.
+
+## Usage
+
+### Add a chat widget
+
+**Use this when:** A chat or scheduling tool gives you one address to paste.
+
+**You need:** The App installed.
+
+1. Click **Add script**.
+2. Name it, for example `Chat`.
+3. Leave **Source** on **Remote** and paste the address into **URL**.
+4. Leave **Placement** on **Header** unless the tool says to use the footer.
+5. Click **Save**.
+
+### Count a page view on every page
+
+**Use this when:** The tool must run again as a visitor moves from page to page, not only on the first load.
+
+**You need:** The App installed.
+
+1. Add the script as above.
+2. Turn on **Run on every page navigation**.
+3. Click **Save**.
+
+Leave this off for a script that should run once per full load.
+
+### Run a script only on the booking page
+
+**Use this when:** The tool should load on one page, such as booking, and nowhere else.
+
+**You need:** The App installed.
+
+1. Add the script.
+2. Under **Pages**, click **Add page** and choose the booking page.
+3. Click **Save**.
+
+## Troubleshooting
+
+### Save stays off and the URL is marked Invalid URL
+
+**What you might see:** You click **Save** and the **URL** field turns red with **Invalid URL**. **Save** then stays off, and the bar says **Please fix the errors before saving**.
+
+**Try this:** The address must be a full URL, starting with `https://`. The grey text `https://example.com/script.js` is a hint, not a value. An empty box fails the same way. Paste the address the tool gave you.
+
+### Two scripts will not save
+
+**What you might see:** The form will not save after you add another script.
+
+**Try this:** Each **Name** has to be different. Rename one of them. A name also cannot be empty, and it cannot be longer than 128 characters.
+
+### The script does not appear on the site
+
+**What you might see:** You added a script, and the public page does not run it.
+
+**Try this:**
+
+- Click **Save**. A card you have not saved is not on the site.
+- Check **Enabled** is on.
+- If **Pages** lists specific pages, open one of those pages. Other pages do not get the script.
+- Reload the public page with a full refresh. With **Run on every page navigation** off, moving between pages inside the site does not run it again.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Custom Scripts**, click **Disconnect app**, then **Disconnect**.
+
+### What changes afterward
+
+Every script stops being added to your website at once. The list of scripts is deleted with the App. A company whose script was already running may still hold whatever that script sent them. Removing the App does not delete that.
+
+## Related
+
+- [Google Analytics](/docs/apps/google-analytics)
+- [Automatic Structured Data](/docs/apps/automatic-structured-data)
+- [Scopes and events](/docs/apps/scopes-and-events)
+- [Plans and permissions](/docs/apps/plans-and-permissions)

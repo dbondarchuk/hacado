@@ -52,3 +52,4 @@ Turn a box on to use only this page's value.
 
 - [Page builder](./builder)
 - [Working with pages](/docs/website/pages)
+- [Search engines and sitemap.xml](/docs/website/search-engines)

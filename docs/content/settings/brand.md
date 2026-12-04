@@ -61,6 +61,8 @@ Use the **Brand** tab for what visitors see on your booking website.
 | **Meta description** | Short description for search engines.                                  |
 | **Keywords**         | Words that help search engines understand your site. Add them as tags. |
 
+Search engines also read your site's list of pages. See **[Search engines and sitemap.xml](/docs/website/search-engines)**.
+
 ### Your Hacado address
 
 This card shows the public URL of your booking site and your organization slug.

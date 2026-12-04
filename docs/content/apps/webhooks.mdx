@@ -1,0 +1,385 @@
+---
+description: Send a message to your own web address every time something happens in Hacado, such as a new booking, a new customer, or a payment, and learn how to test it with webhook.site.
+---
+
+# Webhooks
+
+<PlanRequirement plan="Solo" />
+
+**Webhooks** tells Hacado to call a web address that you control whenever something you pick happens, such as a new booking, a cancelled appointment, a new customer, or a payment. Each call carries the details of what happened, so your own system can react: save a row in a spreadsheet, post in a chat, update an accounting tool, or start an automation.
+
+Someone comfortable with websites or automation tools needs to build the receiving side. This page gives you everything they need, and shows how you can watch a webhook arrive in a few minutes using the free [webhook.site](https://webhook.site/) test page, without writing any code.
+
+## At a glance
+
+| Question          | Answer                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Minimum plan      | Solo                                                                                        |
+| Belongs to        | Company                                                                                     |
+| Who can add it    | Owner and Admin                                                                             |
+| Copies            | More than one. Each copy has its own web address, secret, and events                        |
+| Outside account   | None to connect. You need a web address that can receive requests, or a tool that gives you one |
+| Scopes            | Event Subscriber                                                                            |
+| Subscribed events | `*`, which means every event. Only the events you pick on the form are sent                 |
+
+A Coordinator or Staff member cannot add or disconnect it. See [Plans and permissions](/docs/apps/plans-and-permissions) and [Scopes and events](/docs/apps/scopes-and-events).
+
+## How it works
+
+1. Something happens in Hacado, for example you schedule an appointment.
+2. Hacado checks every Webhooks entry you added. If the event is on that entry's list, Hacado sends a `POST` request to its web address.
+3. Your system answers with a success code, such as `200`.
+
+The request usually arrives within a few seconds. It is sent once. Hacado does not try again if your system is down or answers with an error, and it does not keep a list of past deliveries. Keep this in mind when you decide what to build on top of it.
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Webhooks**.
+
+![Webhooks on the store page, with Company, Event Subscriber, and Add app](/img/apps/webhooks-store.png)
+
+3. Click **Subscribed events** if you want to see what the App listens for. It shows a single pattern, `*`, because Webhooks listens to everything and then sends only what you choose.
+
+![The event patterns Webhooks listens for](/img/apps/webhooks-subscribed-events.png)
+
+4. Click **Add app**.
+
+The **Connect new app** window opens.
+
+![The empty Webhooks form with Webhook URL, Webhook Secret, and Event Types](/img/apps/webhooks-form-empty.png)
+
+5. Fill in the form. The next section explains every field.
+6. Click **Connect with Webhooks**. A message says **Your app was successfully connected**.
+
+If setup fails, read [Apps troubleshooting](/docs/apps/troubleshooting).
+
+![The Webhooks card on Installed apps showing Connected](/img/apps/webhooks-installed-card.png)
+
+### Good to know
+
+Hacado does not test the address when you save. A wrong address saves without a warning, and you only find out when the first event fails. Always send a test event, as shown in [Try it with webhook.site](#try-it-with-webhooksite).
+
+## The form
+
+| Field                          | What to enter                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Webhook URL** (required)     | The full web address that receives the events, for example `https://your-server.com/webhook`. It must be a valid address and at most 2048 characters. |
+| **Webhook Secret** (optional)  | A password you make up, up to 256 characters. When it is filled in, every request is signed so your system can prove it came from Hacado. See [Check the signature](#check-the-signature). |
+| **Event Types** (required)     | Which events should be sent. Pick at least one.                                                                                                   |
+
+Use an address that starts with `https://`. Hacado does not stop you from using a plain `http://` address, but the details of your customers would travel unprotected.
+
+### Picking events
+
+Click **Select events** to open a searchable list. Click an event to add it. It appears as a tag under the field. Click the **×** on a tag to remove it.
+
+![The list of events with a search box](/img/apps/webhooks-event-picker.png)
+
+Pick only what your system needs. Every extra event is more traffic for your server and more personal details leaving Hacado.
+
+![The form filled in with a URL, a secret, and three events](/img/apps/webhooks-form-filled.png)
+
+### If the address is not valid
+
+If the address is not a proper web address, a red message says **Please enter a valid URL** and **Connect with Webhooks** stays grey.
+
+![The invalid address message under Webhook URL](/img/apps/webhooks-invalid-url.png)
+
+The other messages you can meet are **Please select at least one event type** and **Webhook secret must be at most 256 characters long**.
+
+## Which events you can pick
+
+The list is sorted alphabetically. Each event name has two parts: what it is about, then what happened. The main groups are below.
+
+| Group                      | Events                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Appointments               | `appointment.created`, `appointment.rescheduled` (the appointment was edited, including its time), `appointment.slotRescheduled` (only the time or length changed), `appointment.statusChanged` |
+| Customers                  | `customer.created`, `customer.updated`, `customer.deleted`                                                                                                |
+| Payments                   | `payment.created`, `payment.updated`, `payment.deleted`, `payment.refunded`, `payment-intent.paid`                                                         |
+| Payments inbox             | `syncedPayment.ingested`, `.confirmed`, `.rejected`, `.assigned`, `.unassigned`, `.unrecorded`, `.ignored`, `.amountsUpdated`                              |
+| Gift cards                 | `giftCard.created`, `giftCard.updated`, `giftCard.statusChanged`, `giftCard.deleted`                                                                       |
+| Packages                   | `appointmentPackage.created`, `.updated`, `.deleted`, and `customerPackage.issued`, `.redeemed`, `.restored`, `.adjusted`, `.exhausted`, `.cancelled`, `.expired` |
+| Catalog                    | `appointmentOption.*`, `addon.*`, `field.*`, `discount.*` (created, updated, deleted), and `discount.applied`                                              |
+| Website                    | `page.*`, `pageHeader.*`, `pageFooter.*` (created, updated, deleted)                                                                                       |
+| Team                       | `member.created`, `member.deactivated`, `member.reactivated`, `member.roleChanged`, `member.profileUpdated`, `invitation.created`, `invitation.canceled`   |
+| Workspace                  | `settings.updated`, `schedule.changed`, `asset.*`, `template.*`, `organization.domainChanged`, `subscription.statusChanged`                                |
+| Apps                       | `app.installed`, `app.uninstalled`, `app.connected`, `app.failed`                                                                                          |
+| Messages and billing       | `communication.failed`, `billing.smsCreditsLow`, `billing.smsCreditsExhausted`, `billing.smsTopupPurchased`, `smsVerification.*`                           |
+| Booking page               | `booking.tracking.step`, sent when a visitor reaches a step of the booking form                                                                                  |
+
+Events from other Apps appear in the list only while that App is added to your workspace. For example, you see `form.response.created` after you add [Forms](/docs/apps/forms), `waitlist.entry.created` after you add [Waitlist](/docs/apps/waitlist), `gift-card-studio.purchase.created` after you add [Gift Card Studio](/docs/apps/gift-card-studio), and `blog.post.created` after you add [Blog](/docs/apps/blog).
+
+### Good to know
+
+If you add an App after you set up Webhooks, open **Update app** on Webhooks and pick its events then. They are not added for you.
+
+## What Hacado sends
+
+Every request is an HTTP `POST` with a JSON body.
+
+### Headers
+
+| Header                | Value                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `Content-Type`        | `application/json`                                                                            |
+| `X-Webhook-Event`     | The event name, for example `appointment.created`. Handy for routing without reading the body. |
+| `X-Webhook-Signature` | Only when you entered a secret. The text `sha256=` followed by the signature.                  |
+
+![The headers a webhook arrives with, including the event name and the signature](/img/apps/webhooks-received-headers.png)
+
+### Body
+
+Every event has the same outer shape. Only `payload` changes.
+
+| Field            | What it holds                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | A unique ID for this one event. Use it to ignore the same event if it ever reaches you twice.                                         |
+| `type`           | The event name, the same as the `X-Webhook-Event` header.                                                                             |
+| `organizationId` | The ID of your Hacado workspace.                                                                                                      |
+| `payload`        | The details of what happened. Its fields depend on the event.                                                                         |
+| `createdAt`      | When the event happened, in UTC.                                                                                                      |
+| `source`         | Who caused it. `actor` is `member` (someone on your team, with their `actorId`), `customer`, `visitor` (someone on your website), or `system` (Hacado itself, for example a reminder job). |
+
+A new customer looks like this:
+
+![A customer.created webhook body](/img/apps/webhooks-received-customer-created.png)
+
+A new appointment starts like this. The appointment includes the service, the customer, and the team member, so one message has everything your system needs:
+
+![The first part of an appointment.created webhook body](/img/apps/webhooks-received-appointment-created.png)
+
+When an appointment changes status, the body carries the appointment plus `newStatus`, `oldStatus`, and `doNotNotifyCustomer`:
+
+![The end of an appointment.statusChanged webhook body](/img/apps/webhooks-received-status-changed.png)
+
+### What the payload holds for the main events
+
+| Event                            | Fields in `payload`                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------- |
+| `appointment.created`            | `appointment`, `confirmed`                                                             |
+| `appointment.statusChanged`      | `appointment`, `newStatus`, `oldStatus`, `doNotNotifyCustomer`                         |
+| `appointment.rescheduled`        | `updatedAppointment`, `dateTime`, `totalDuration`, `previousDateTime`, `previousTotalDuration`, `doNotNotifyCustomer` |
+| `appointment.slotRescheduled`    | `appointment`, `newTime`, `newDuration`, `oldTime`, `oldDuration`, `doNotNotifyCustomer` |
+| `customer.created`               | `customer`                                                                             |
+| `customer.updated`               | `customer`, `update` (what changed)                                                    |
+| `customer.deleted`               | `customers` (a list)                                                                   |
+| `payment.created`, `payment.deleted` | `payment`                                                                          |
+| `payment.updated`                | `payment`, `update`                                                                    |
+| `payment.refunded`               | `payment`, `amount`                                                                    |
+| `giftCard.created`               | `giftCard`                                                                             |
+| `giftCard.statusChanged`         | `ids`, `status`                                                                        |
+| `customerPackage.issued`         | `customerPackage`                                                                      |
+
+Look at a real delivery to see every field. [Try it with webhook.site](#try-it-with-webhooksite) shows how.
+
+### Good to know
+
+- **Personal details travel with the message.** An appointment includes the customer's name, email, and phone. It also includes the details of the team member who has it, including their email and phone. Collect and keep only what your automation truly needs, and follow your local privacy rules.
+- Dates and times are in UTC, written like `2026-12-03T22:35:00.000Z`. The appointment's own `timeZone` tells you the time zone of your business.
+- Fields can be added over time. Ignore fields you do not recognize instead of rejecting the message.
+
+## Try it with webhook.site
+
+[webhook.site](https://webhook.site/) is a free page that gives you a web address and shows every request sent to it, live. It is the quickest way to see exactly what Hacado sends before anyone writes code.
+
+**Use this when:** You want to see a real webhook, show your developer what to expect, or check that your events are picked correctly.
+
+**You need:** A browser and the Webhooks form. No sign-up on webhook.site.
+
+### Before you start
+
+- Anyone who has your webhook.site address can read what arrives there. Use it only with test data, such as a made-up customer. Do not point it at your real customers.
+- The free address lasts about a week and keeps the last 50 requests.
+- When you finish, delete the address on webhook.site and change or remove the Webhooks entry in Hacado.
+
+### Steps
+
+1. Open [webhook.site](https://webhook.site/) in a new tab. The page creates **Your unique URL** at once. It looks like `https://webhook.site/` followed by a long ID. Copy that address.
+2. In Hacado, open **Apps**, then **Store**, then **Webhooks**, and click **Add app**.
+3. Paste the address into **Webhook URL**.
+4. In **Webhook Secret (Optional)**, type any test password, for example `my-test-secret`. This lets you see the signature too.
+5. Click **Select events** and add `customer.created`, `appointment.created`, and `appointment.statusChanged`.
+6. Click **Connect with Webhooks**.
+7. Make something happen. Open **Customers**, click **Add New**, fill in a made-up customer such as Taylor Brooks, and click **Save**. See [Creating a customer](/docs/customers/creating-a-customer).
+8. Switch back to the webhook.site tab. Within a few seconds a new line appears on the left with the word `POST`.
+9. Click it. The right side shows the headers and the body. Under the headers, click **Show more** to see all of them.
+
+You will see `x-webhook-event: customer.created` and an `x-webhook-signature` in the headers, and the new customer in the body. They look like the pictures in [What Hacado sends](#what-hacado-sends).
+
+10. Now schedule an appointment for that customer. A second `POST` arrives with `appointment.created`.
+11. Open the appointment, open its **⋯** menu, and choose **Decline**. Turn on **Do not notify customer** so no message goes out, then click **Decline**. A third `POST` arrives with `appointment.statusChanged`, showing `oldStatus` `confirmed` and `newStatus` `declined`.
+
+Each action produced exactly one request. Open the other events in the list the same way to see their bodies.
+
+### See a failure
+
+Webhook.site can answer with an error on purpose. Add a status code to the end of your address, for example `https://webhook.site/your-unique-id/500`, and save it in **Update app**. Then make another event happen. See [When a delivery fails](#when-a-delivery-fails) for what Hacado shows.
+
+## Check the signature
+
+When you enter a secret, Hacado signs every request. The signature proves two things: the request came from Hacado, and nobody changed it on the way. Always check it before you trust a request.
+
+Hacado builds the signature this way:
+
+1. Take the exact text of the request body, as it arrived.
+2. Compute an HMAC with SHA-256 over that text, using your secret as the key.
+3. Write the result as lowercase hex and put `sha256=` in front.
+4. Send it in the `X-Webhook-Signature` header.
+
+To check it, your system repeats steps 1 to 3 and compares the result with the header. If they differ, reject the request.
+
+Here is an example in Node.js with Express:
+
+```js
+import crypto from "node:crypto";
+import express from "express";
+
+const app = express();
+
+// Keep the body as raw bytes. The signature covers the exact text received.
+app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
+  const expected =
+    "sha256=" +
+    crypto
+      .createHmac("sha256", process.env.WEBHOOK_SECRET)
+      .update(req.body)
+      .digest("hex");
+
+  const received = req.get("X-Webhook-Signature") ?? "";
+
+  const valid =
+    received.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+
+  if (!valid) {
+    return res.sendStatus(401);
+  }
+
+  // Answer first, then do the slow work.
+  res.sendStatus(200);
+
+  const event = JSON.parse(req.body.toString("utf8"));
+  console.log(event.type, event.id);
+});
+
+app.listen(3000);
+```
+
+### Good to know
+
+- Check the signature against the raw body. If your tool turns the body into an object and back into text first, the spacing changes and the check fails.
+- Compare with a constant-time function, as the example does, not with `===`.
+- Keep the secret in a safe place such as an environment variable. Never put it in a web page.
+- Without a secret the header is not sent, and anyone who learns your address can send you fake events.
+
+## Changing settings
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Webhooks**, click **Update app**.
+
+![The Update app window with the secret hidden and the events as tags](/img/apps/webhooks-update-form.png)
+
+The window shows what you saved. You can change the address and the events. The secret shows as dots and cannot be edited until you click **Edit secret**.
+
+| To do this                       | Do this                                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Keep the secret                  | Leave the dots alone and save.                                                                            |
+| Change the secret                | Click **Edit secret**, type the new secret, and save. Give the new secret to your developer at the same time. |
+| Stop signing requests            | Click **Edit secret**, clear the field, and save. Requests are then sent without a signature.             |
+| Send a different set of events   | Add or remove tags in **Event Types** and save.                                                           |
+| Move to a new address            | Replace **Webhook URL** and save.                                                                         |
+
+Click **Connect with Webhooks** to save. The change applies to the next event.
+
+### Send to more than one address
+
+You can add **Webhooks** more than once. Go back to **Apps**, then **Store**, open **Webhooks**, and click **Add app** again. Each entry has its own address, secret, and events. If two entries pick the same event, each address gets its own copy.
+
+This is useful when different tools need different events, or when your developer wants a separate test address next to the live one.
+
+## When a delivery fails
+
+If your address answers with anything other than a success code (`200` to `299`), Hacado marks that Webhooks entry as failed. Its card on **Installed apps** shows **Connection failed** and the reason, for example **Webhook request failed: 500 Internal Server Error**.
+
+![The Webhooks card showing Connection failed and a 500 error](/img/apps/webhooks-failed-card.png)
+
+Three things to know:
+
+- **The event is not sent again.** Hacado tries once. Your system has to catch up another way, for example by looking at the customer or appointment list in Hacado.
+- **The failed mark stays until you save again.** A later delivery that works does not clear it. Open **Update app** and click **Connect with Webhooks** once your system is fixed, and the card returns to **Connected**.
+- **If your address cannot be reached at all**, for example the server is off or the name does not exist, nothing is shown on the card. The event is simply lost. Test with a real event after any change to your server.
+
+## Usage
+
+### Push each booking into an internal database or spreadsheet
+
+**Use this when:** You keep your reporting outside Hacado.
+
+**You need:** A web address that saves what it receives, or an automation tool that does.
+
+1. Add **Webhooks** and pick `appointment.created`, `appointment.statusChanged`, and `appointment.rescheduled`.
+2. In your system, add a row when `appointment.created` arrives. Use `payload.appointment._id` as the key.
+3. Update the same row when `appointment.statusChanged` or `appointment.rescheduled` arrives for that `_id`.
+
+### Hand off to automation tools your company approves
+
+**Use this when:** Zapier, Make, or a similar tool is allowed by your company policy and has been reviewed for security.
+
+**You need:** The tool's "catch a webhook" web address.
+
+1. In the tool, create a flow that starts with a catch-a-webhook step and copy its address.
+2. Add **Webhooks** in Hacado with that address and the events the flow needs.
+3. Send a test event, then finish the flow in the tool using the fields it captured.
+
+### Send your own email or chat message from your server
+
+**Use this when:** You want a note in Slack, a text message, or an email that you control.
+
+**You need:** A web address that can send your message.
+
+1. Add **Webhooks** and pick `customer.created` or `form.response.created`.
+2. When the event arrives, read the `type` and the details you need, then send your message.
+3. Answer `200` right away. Do the sending afterward.
+
+### Keep a second system in step with new customers
+
+**Use this when:** Another tool needs every new contact.
+
+**You need:** The other system's way to add a contact.
+
+1. Add **Webhooks** and pick `customer.created` and `customer.updated`.
+2. Create or update the contact using `payload.customer`.
+3. Use `payload.customer._id` to find the same contact next time.
+
+## Troubleshooting
+
+| What you see                                                    | What to try                                                                                                                                                      |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Please enter a valid URL**, and the button stays grey         | The address needs `https://` at the start and the whole web address. Copy it from your tool instead of typing it.                                                |
+| **Connect with Webhooks** stays grey with a valid address       | **Event Types** is empty. Pick at least one event.                                                                                                               |
+| The card says **Connection failed** with a code                 | Your address answered with an error. Open the address in your tool's logs and fix the cause. Then click **Update app** and **Connect with Webhooks** to clear the mark. |
+| Nothing arrives and the card says **Connected**                 | Check that the event is on the list in **Update app**. Wait up to a minute. Check the address for typos, and that your server is online and open to the internet. |
+| An event you expect is missing from the list                    | Events from other Apps only show while that App is added. Add the App, then open **Update app** on Webhooks.                                                     |
+| The signature never matches                                     | Check the body exactly as received, not after your tool parsed it. Make sure the secret has no extra spaces. If you changed the secret, update it on your side too. |
+| The same event reaches you twice                                | You probably have two Webhooks entries with the same event. Open **Apps**, then **Installed apps**, and check. You can also ignore a repeat of an `id` you have already handled. |
+| webhook.site stopped showing requests                           | A free address keeps 50 requests and lasts about a week. Open webhook.site and create a new address, then update the Webhook URL in Hacado.                      |
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On **Webhooks**, click **Disconnect app**.
+3. Change the secret in your own system, if you used one, and close any firewall opening that only existed for Hacado.
+
+If you added Webhooks more than once, disconnect each entry you no longer need.
+
+### What changes afterward
+
+Hacado stops calling your address at once. Events that happen after you disconnect are not saved and are not sent later. Anything in your own system that waited for these messages stops updating until you replace it, for example by exporting from Hacado instead.
+
+## Related
+
+- [Scopes and events](/docs/apps/scopes-and-events)
+- [Plans and permissions](/docs/apps/plans-and-permissions)
+- [Apps troubleshooting](/docs/apps/troubleshooting)
+- [Activity](/docs/activity)

@@ -130,6 +130,78 @@ Leave the field empty to go back to the built-in message.
 
 A date such as `package.expiresAt` has the same pieces as an appointment date. See [Using template expressions](/docs/how-to-guides/templates/template-expressions) and [Create a template](/docs/communications/templates/creating-a-template).
 
+## Usage
+
+### Tell a customer their package is ready
+
+**Use this when:** A customer buys a package and you want them to know how many credits they have.
+
+**You need:** The App installed, with **Send email when a package is purchased** on.
+
+1. Leave **Send email when a package is purchased** on.
+2. Leave **Custom email template** empty, or choose one of your own from **Communications → Templates**.
+
+The email goes out when the package is issued. It shows the credits left and, when the package has one, the expiration date.
+
+### Warn a customer before the package expires
+
+**Use this when:** Clients often forget packages, and you want a reminder while credits are still left.
+
+**You need:** The package has an expiration date, and **Send email when a package is about to expire** is on.
+
+1. Turn on **Send email when a package is about to expire**.
+2. Set **Notify before expiration**. It starts at 1 week.
+3. Click **Save**.
+
+### Let a customer know their credits are used up
+
+**Use this when:** You want a clear end to a package, so the customer does not wonder about the last visit.
+
+**You need:** **Send email when a package is exhausted** on. It starts on.
+
+Leave it on. The email goes out when the last credit is used, whether a booking used it or you lowered the credits to zero.
+
+## Troubleshooting
+
+### The customer did not get the email
+
+**What you might see:** A package was issued or changed, and no email arrived.
+
+**Try this:**
+
+- Check that the customer has an email address on their profile. Hacado does not send a package email to a customer without one.
+- Check that the switch for that email is on. Each email has its own switch.
+- Check that the package is still active. A cancelled or finished package does not send the reminder.
+- Check your spam folder. The message comes from the sender under **Apps → Default apps**.
+
+### The about-to-expire reminder did not go out
+
+**What you might see:** The package is close to its expiration date, and no reminder arrived.
+
+**Try this:**
+
+- Check that the package has an expiration date. A package with no expiry never gets this reminder.
+- Check that it still has credits left. Hacado does not send the reminder once the credits are used up.
+- Check the lead time under **Notify before expiration**. If that moment has already passed, the reminder is not sent late.
+
+### The expired email never arrived
+
+**What you might see:** A package passed its date, and no expired email went out.
+
+**Try this:** Check that the package has an expiration date. A package with no expiry never sends the expired email.
+
+### Saving says "Choose how long before expiration to send the reminder"
+
+**What you might see:** You cannot save the about-to-expire email.
+
+**Try this:** Enter a lead time under **Notify before expiration**. Pick the time before a package expires that you want the reminder to go out.
+
+### The card shows "Error sending customer package email"
+
+**What you might see:** The status on the Installed apps card is red after a package email fails.
+
+**Try this:** Check **Apps → Default apps** for the email sender. Then click **Update app**, check the page, and click **Save**. If it stays red, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
 ## Removing the App
 
 1. Open **Apps**, then **Installed apps**.
