@@ -1,10 +1,9 @@
 /** Section chrome and page wrappers. */
-import { bid, block, C, gap, pad, size, sv } from "./core";
+import { bid, block, C, gap, pad, rise, size, sv, withClass } from "./core";
 import {
   container,
   heading,
   icon,
-  inlineContainer,
   inlineText,
   text,
 } from "./primitives";
@@ -32,14 +31,10 @@ export function section(
 }
 
 export function badge(label: string) {
-  return inlineContainer([inlineText(label, { fontWeight: sv("600") })], {
-    display: sv("inline-flex"),
-    padding: pad(0.4, 1, 0.4, 1),
-    backgroundColor: sv(C.primary),
-    color: sv(C.primaryFg),
-    borderRadius: sv({ value: 1.25, unit: "rem" }),
+  return inlineText(label, {
     fontSize: size(0.875),
-    width: [{ value: "max-content" }],
+    fontWeight: sv("500"),
+    color: sv(C.mutedFg),
   });
 }
 
@@ -53,12 +48,9 @@ export function sectionIntro(opts: {
   if (opts.eyebrow) {
     children.push(
       inlineText(opts.eyebrow, {
-        fontFamily: sv("TERTIARY"),
-        fontSize: size(0.6875),
+        fontSize: size(0.875),
         fontWeight: sv("500"),
         color: sv(C.mutedFg),
-        textTransform: sv("uppercase"),
-        letterSpacing: sv({ value: 0.08, unit: "em" }),
       }),
     );
   }
@@ -69,17 +61,22 @@ export function sectionIntro(opts: {
         { value: { value: 2.75, unit: "rem" }, breakpoint: ["md"] },
       ],
       fontWeight: sv("500"),
+      letterSpacing: sv({ value: -0.035, unit: "rem" }),
+      lineHeight: sv({ value: 1.08, unit: "" }),
     }),
   );
   if (opts.body) {
     children.push(text(opts.body, { color: sv(C.mutedFg) }));
   }
-  return container(children, {
-    alignItems: sv("flex-start"),
-    gap: gap(0.75),
-    padding: pad(0, 0, 1.5, 0),
-    maxWidth: size(40, "rem"),
-  });
+  return withClass(
+    container(children, {
+      alignItems: sv("flex-start"),
+      gap: gap(0.75),
+      padding: pad(0, 0, 1.5, 0),
+      maxWidth: size(40, "rem"),
+    }),
+    rise(),
+  );
 }
 
 
@@ -124,18 +121,6 @@ export function customHtml(
   });
 }
 
-/** Four-point star from the editorial closing band, pinned to the upper right. */
-export function ctaSpark() {
-  return customHtml(
-    `<div class="final-orbit" aria-hidden="true"><svg viewBox="0 0 100 100" width="50" height="50" fill="currentColor"><path d="M50 2 58 42 98 50 58 58 50 98 42 58 2 50 42 42Z"/></svg></div><style>.final-orbit{position:absolute;right:14%;top:22%;color:#a4b19c;transform:rotate(25deg);line-height:0;pointer-events:none;}</style>`,
-    {
-      width: size(0),
-      height: size(0),
-      overflow: sv("visible"),
-    },
-  );
-}
-
 /** Forms app block - requires the Forms connected app on the org. */
 export function formsForm(opts: {
   formId: string;
@@ -159,12 +144,36 @@ export function formsForm(opts: {
   );
 }
 
+/** Scroll-in motion for `.m-rise` blocks. Time-based if view timelines are unsupported. */
+function motionStyles() {
+  return customHtml(
+    `<style>
+@keyframes m-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.m-rise{animation:m-rise .7s cubic-bezier(.22,1,.36,1) both;animation-timeline:view();animation-range:entry 0% cover 30%}
+.m-rise-d1{animation-range:entry 5% cover 35%}
+.m-rise-d2{animation-range:entry 10% cover 40%}
+.m-rise-d3{animation-range:entry 14% cover 44%}
+.m-rise-d4{animation-range:entry 18% cover 48%}
+.m-rise-d5{animation-range:entry 22% cover 52%}
+.m-rise-d6{animation-range:entry 26% cover 56%}
+@media (prefers-reduced-motion:reduce){
+  .m-rise{animation:none;opacity:1;translate:none}
+}
+</style>`,
+    {
+      height: size(0),
+      overflow: sv("hidden"),
+      padding: pad(0, 0, 0, 0),
+    },
+  );
+}
+
 export function pageContent(children: unknown[]) {
   return {
     data: {
       fontFamily: "PRIMARY",
       fullWidth: true,
-      children,
+      children: [motionStyles(), ...children],
     },
     id: bid(),
     type: "PageLayout",

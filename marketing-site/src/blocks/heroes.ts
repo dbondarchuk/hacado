@@ -20,18 +20,16 @@ import {
   grid,
   heading,
   image,
-  inlineContainer,
-  inlineText,
   text,
 } from "./primitives";
-import { badge, ctaSpark, section } from "./layout";
+import { badge, section } from "./layout";
 import { browserCarousel } from "./media";
 import { statementList } from "./widgets";
 
 function typewriter(phrases: string[], style: Record<string, unknown> = {}) {
   return block("TypewriterText", {
     style: {
-      fontFamily: sv("SECONDARY"),
+      fontFamily: sv("PRIMARY"),
       fontSize: heroHeadingFontSize,
       color: sv(C.primary),
       ...style,
@@ -333,7 +331,6 @@ export function homeHero(opts: {
 export function ctaBand(title: string, body: string) {
   return container(
     [
-      ctaSpark(),
       container(
         [
           heading("h2", title, {
@@ -546,37 +543,21 @@ export function builderAiSection(
       container(
         [
           badge(eyebrow),
-          heading(
-            "h2",
-            titleLead,
-            {
-              fontSize: [
-                { value: { value: 2.25, unit: "rem" } },
-                { value: { value: 3, unit: "rem" }, breakpoint: ["md"] },
-              ],
-              fontWeight: sv("500"),
-              letterSpacing: sv({ value: -0.04, unit: "rem" }),
-              textAlign: sv("center"),
-              maxWidth: size(36, "rem"),
-              width: size(100, "%"),
-            },
-            [
-              inlineText(titleEm, {
-                fontStyle: sv("italic"),
-                color: sv(C.foreground),
-              }),
+          heading("h2", `${titleLead} ${titleEm}`, {
+            fontSize: [
+              { value: { value: 2.15, unit: "rem" } },
+              { value: { value: 2.75, unit: "rem" }, breakpoint: ["md"] },
             ],
-            {
-              display: sv("flex"),
-              flexDirection: sv("column"),
-              alignItems: sv("center"),
-              width: size(100, "%"),
-            },
-          ),
+            fontWeight: sv("500"),
+            letterSpacing: sv({ value: -0.04, unit: "rem" }),
+            textAlign: sv("center"),
+            maxWidth: size(22, "rem"),
+            lineHeight: sv({ value: 1.08, unit: "" }),
+          }),
           text(body, {
             textAlign: sv("center"),
             maxWidth: size(40, "rem"),
-            color: sv(C.accentFg),
+            color: sv(C.mutedFg),
             lineHeight: sv({ value: 1.65, unit: "" }),
           }),
           container([statementList(bullets)], {
@@ -607,8 +588,8 @@ export function builderAiSection(
               breakpoint: ["md"],
             },
           ],
-          backgroundColor: sv(C.accent),
-          borderRadius: radius(16),
+          backgroundColor: sv(C.muted),
+          borderRadius: radius(20),
           width: size(100, "%"),
         },
       ),

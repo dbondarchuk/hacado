@@ -8,7 +8,7 @@
  *   - marketing images as org assets (S3 + assets collection), rewriting
  *     `/assets/...` source paths to `/assets/public/svg/...` or
  *     `/assets/public/marketing/...`
- *   - organization styling (Manrope, Playfair Display, DM Mono, editorial colors)
+ *   - organization styling (Manrope, Playfair Display, Geist, marketing colors)
  *   - organization brand logo and favicon (public/marketing/logo.svg)
  *   - invalidates Redis page-route cache (`org:pages:routes:{orgId}`) and
  *     styling and brand cache (`org:config:{orgId}:styling|brand`) so new
@@ -93,7 +93,7 @@ const MARKETING_COLORS = [
 const MARKETING_FONTS = {
   primary: "Manrope",
   secondary: "Playfair Display",
-  tertiary: "DM Mono",
+  tertiary: "Geist",
 };
 
 /** @param {string} filePath */
@@ -494,7 +494,7 @@ async function upsertMarketingStyling(db, organizationId) {
     await col.insertOne({ key: "styling", organizationId, value });
   }
   console.log(
-    "Styling aligned: Manrope / Playfair Display / DM Mono, ink primary with cream button text.",
+    "Styling aligned: Manrope / Playfair Display / Geist, ink primary with cream button text.",
   );
 }
 

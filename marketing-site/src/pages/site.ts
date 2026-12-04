@@ -209,11 +209,9 @@ export function aboutPage() {
             container(
               [
                 inlineText("Why we started", {
-                  fontWeight: sv("600"),
-                  fontSize: sv({ value: 0.875, unit: "rem" }),
-                  color: sv(C.brand),
-                  textTransform: sv("uppercase"),
-                  letterSpacing: sv({ value: 0.025, unit: "rem" }),
+                  fontWeight: sv("500"),
+                  fontSize: size(0.875),
+                  color: sv(C.mutedFg),
                 }),
                 heading("h2", "It began with one nail studio", {
                   fontSize: sv({ value: 1.875, unit: "rem" }),

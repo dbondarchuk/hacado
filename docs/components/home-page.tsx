@@ -83,10 +83,7 @@ export function HomePage() {
         </header>
         <main>
           <section className="hero">
-            <p className="eyebrow">Product documentation</p>
-            <h1>
-              Guides for your <em>booking website.</em>
-            </h1>
+            <h1>Guides for your booking website.</h1>
             <p className="lede">
               Hacado is an all-in-one booking platform: accept appointments,
               automate notifications, process payments, and build a complete
@@ -102,9 +99,8 @@ export function HomePage() {
             </div>
           </section>
           <section className="guide-grid" aria-label="Documentation sections">
-            {guides.map((guide, index) => (
+            {guides.map((guide) => (
               <Link key={guide.href} href={guide.href} className="guide-card">
-                <span className="guide-kicker">{String(index + 1).padStart(2, "0")}</span>
                 <h2>{guide.title}</h2>
                 <p>{guide.body}</p>
               </Link>

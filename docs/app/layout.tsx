@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Mono, Manrope, Playfair_Display } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { Head } from "nextra/components";
 import type { ReactNode } from "react";
 import "nextra-theme-docs/style.css";
@@ -10,15 +10,8 @@ const manrope = Manrope({
   variable: "--font-sans",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin", "cyrillic"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
-
-const dmMono = DM_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
   variable: "--font-mono",
 });
 
@@ -45,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${playfair.variable} ${dmMono.variable}`}
+      className={`${manrope.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <Head

@@ -97,3 +97,21 @@ export function radius(px = 16) {
 }
 
 export const emptyPad = pad(0, 0, 0, 0);
+
+/** Attach an HTML class to a block. Readers merge `base.className`. */
+export function withClass<T>(node: T, className?: string) {
+  if (!className) return node;
+  const target = node as T & { base?: { id?: string; className?: string } };
+  const prev = target.base?.className;
+  target.base = {
+    ...target.base,
+    className: prev ? `${prev} ${className}` : className,
+  };
+  return target;
+}
+
+/** Fade and rise as the block enters the viewport. Index staggers a row. */
+export function rise(index = 0) {
+  const step = Math.max(0, Math.min(6, Math.floor(index)));
+  return step === 0 ? "m-rise" : `m-rise m-rise-d${step}`;
+}

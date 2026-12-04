@@ -53,8 +53,9 @@ export function heading(
       ],
     },
     style: {
-      fontFamily: sv("SECONDARY"),
-      fontWeight: sv(level === "h1" ? "500" : "400"),
+      fontFamily: sv("PRIMARY"),
+      fontWeight: sv("500"),
+      letterSpacing: sv({ value: -0.035, unit: "rem" }),
       textAlign: sv("left"),
       ...style,
     },
@@ -189,15 +190,15 @@ export function button(
             ? C.background
             : "transparent",
       ),
-      padding: pad(0.75, 1.5, 0.75, 1.5),
-      borderRadius: radius(999),
+      padding: pad(0.7, 1.05, 0.7, 1.15),
+      borderRadius: radius(10),
       borderStyle:
         variant === "outline" || variant === "brand" ? sv("solid") : undefined,
       borderWidth:
         variant === "outline" || variant === "brand" ? size(1, "px") : undefined,
       borderColor:
         variant === "outline" || variant === "brand" ? sv(C.border) : undefined,
-      fontWeight: sv("600"),
+      fontWeight: sv("500"),
       fontSize: size(0.875),
       textAlign: sv("center"),
       ...style,
@@ -234,7 +235,7 @@ export function actionButton(
         variant === "outline" || variant === "brand" ? size(1, "px") : undefined,
       borderColor:
         variant === "outline" || variant === "brand" ? sv(C.border) : undefined,
-      fontWeight: sv("600"),
+      fontWeight: sv("500"),
       fontSize: size(0.875),
       textAlign: sv("center"),
       flexShrink: sv("0"),

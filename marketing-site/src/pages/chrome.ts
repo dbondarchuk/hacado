@@ -29,7 +29,7 @@ function brandLogoText() {
       content: [
         {
           text: "hacado",
-          marks: { fontFamily: "var(--font-secondary-value)" },
+          marks: { fontFamily: "var(--font-tertiary-value)" },
         },
       ],
     },
@@ -128,7 +128,7 @@ function buildMenu(opts?: { overlay?: boolean }) {
       url: SIGNUP_URL,
       variant: "primary" as const,
       size: "default" as const,
-      className: "rounded-full px-4 py-2 text-xs font-semibold",
+      className: "rounded-[10px] px-3.5 py-2 text-sm font-medium",
       showOnMobileHeader: true,
     },
   ];
@@ -265,12 +265,9 @@ export function buildFooter() {
     container(
       [
         inlineText(col.title, {
-          fontFamily: sv("TERTIARY"),
-          fontSize: size(0.6875),
-          fontWeight: sv("500"),
-          textTransform: sv("uppercase"),
-          letterSpacing: sv({ value: 0.08, unit: "em" }),
-          color: sv(C.mutedFg),
+          fontSize: size(0.8125),
+          fontWeight: sv("600"),
+          color: sv(C.foreground),
         }),
         ...col.links.map((l) =>
           link(l.label, l.href, { fontSize: size(0.75) }),

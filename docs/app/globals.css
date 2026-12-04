@@ -51,9 +51,9 @@ h3,
 article h1,
 article h2,
 article h3 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   color: var(--foreground);
 }
 
@@ -93,6 +93,7 @@ a {
 
 .brand-name,
 .brand-word {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 1.05rem;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -130,13 +131,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.65rem 1.1rem;
-  border-radius: var(--radius);
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
   border: 1px solid transparent;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -163,12 +164,11 @@ a {
 .eyebrow,
 .guide-kicker {
   margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-foreground);
+  letter-spacing: -0.01em;
+  color: var(--muted-foreground);
 }
 
 .home {
@@ -219,27 +219,18 @@ a {
 }
 
 .hero {
-  padding: 5.5rem 1.5rem 3.5rem;
-  background: radial-gradient(
-      ellipse at top left,
-      var(--accent),
-      transparent 46%
-    ),
-    var(--muted);
+  padding: 4.5rem 1.5rem 3rem;
+  background: var(--background);
 }
 
 .hero h1,
 .not-found h1 {
-  max-width: 14ch;
+  max-width: 18ch;
   margin: 0.75rem 0 0;
-  font-size: clamp(3rem, 6vw, 5.25rem);
-  line-height: 0.96;
+  font-size: clamp(2.4rem, 5vw, 3.5rem);
+  line-height: 1.05;
   font-weight: 500;
-}
-
-.hero h1 em {
-  font-style: italic;
-  font-weight: 500;
+  letter-spacing: -0.045em;
 }
 
 .lede,
@@ -272,7 +263,7 @@ a {
   gap: 0.65rem;
   padding: 1.35rem 1.4rem 1.5rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 16px;
   background: var(--card);
   color: inherit;
   text-decoration: none;
@@ -285,8 +276,9 @@ a {
 
 .guide-card h2 {
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.1;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .guide-card p {
@@ -369,12 +361,11 @@ article img {
 
 .plan-requirement-label {
   margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-foreground);
+  letter-spacing: -0.01em;
+  color: var(--muted-foreground);
 }
 
 .plan-requirement-body {

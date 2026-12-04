@@ -64,11 +64,12 @@ export function homePage() {
     note: site.heroNote,
     industries: site.typewriter,
     signupUrl: SIGNUP_URL,
-    integrations: trustNames.flatMap((name) =>
-      integrations.some((item) => item.name === name) ? [name] : [],
-    ),
+    integrations: trustNames.flatMap((name) => {
+      const item = integrations.find((entry) => entry.name === name);
+      return item ? [item] : [];
+    }),
     integrationsHref: "/integrations",
-    audienceKicker: "05 / Built around you",
+    audienceKicker: "Who it's for",
     audienceTitleLead: "Independent beauty",
     audienceTitleEm: "& wellness first.",
     audienceBody:
@@ -78,7 +79,7 @@ export function homePage() {
       title: card.title,
       body: card.caption,
     })),
-    featuresKicker: "01 / Product",
+    featuresKicker: "Product",
     featuresTitleLead: "What Hacado",
     featuresTitleEm: "can do.",
     featuresBody: featureGroups.find((group) => group.id === "core")?.body,
@@ -89,7 +90,7 @@ export function homePage() {
       body: feature.summary,
     })),
     templates: {
-      kicker: "02 / Templates",
+      kicker: "Templates",
       titleLead: "Try the website",
       titleEm: "before you sign up.",
       body: "Open full demos for nails, hair, spas, and more. Click through pages the way your clients will - then start free with a look you like.",
@@ -127,10 +128,10 @@ export function homePage() {
       ],
     },
     ai: {
-      kicker: "03 / AI",
+      kicker: "AI",
       titleLead: "Describe the page.",
-      titleEm: "AI builds it.",
-      body: "Chat builds website pages, email templates, and SMS in your admin - it writes into the editor, and you keep editing. Drag and drop still works when you want full control.",
+      titleEm: "Avo builds it.",
+      body: "Ask Avo in chat for a website page, an email, or an SMS. Avo writes it into the editor, and you keep editing. Drag and drop still works when you want full control.",
       bullets: [
         {
           href: "/features/website-builder",
@@ -149,21 +150,21 @@ export function homePage() {
         },
       ],
       signupUrl: SIGNUP_URL,
-      signupLabel: "Try AI on Free",
+      signupLabel: "Try Avo on Free",
       secondaryLinks: [
         { href: "/features/website-builder", label: "Website builder" },
         { href: "/features/notifications", label: "Email & SMS" },
       ],
     },
-    stepsKicker: "04 / How it works",
+    stepsKicker: "How it works",
     stepsTitleLead: "Live",
     stepsTitleEm: "in minutes.",
     steps: stepsHome,
-    storiesKicker: "06 / Stories",
+    storiesKicker: "Customers",
     storiesTitleLead: "What our",
     storiesTitleEm: "customers say.",
     testimonial,
-    compareKicker: "07 / Compare",
+    compareKicker: "Compare",
     compareTitleLead: "Keep your clients.",
     compareTitleEm: "Skip the marketplace.",
     compareBody:
@@ -176,7 +177,7 @@ export function homePage() {
       highlightCol: 0,
       checkmarks: true,
     }),
-    pricingKicker: "08 / Pricing",
+    pricingKicker: "Pricing",
     pricingTitleLead: "Start free.",
     pricingTitleEm: "Grow when the book fills.",
     plans: plans.map((plan) => ({
@@ -184,11 +185,11 @@ export function homePage() {
       href: SIGNUP_URL,
     })),
     pricingDetailsHref: "/pricing",
-    faqKicker: "09 / Questions",
+    faqKicker: "FAQ",
     faqTitleLead: "Questions,",
     faqTitleEm: "answered.",
     faqs: homeFaqs,
-    ctaKicker: "10 / Your next chapter",
+    ctaKicker: "Get started",
     ctaTitleLead: "Ready to run bookings",
     ctaTitleEm: "on your own site?",
     ctaBody:

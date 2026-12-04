@@ -3,6 +3,7 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { cn } from "@hacado/ui/cn";
+import { CustomHtmlMount } from "./mount";
 import { CustomHTMLReaderProps } from "./schema";
 import { styles } from "./styles";
 import { getDefaults } from "./styles.default";
@@ -21,10 +22,10 @@ export const CustomHTML = ({ props, style, block }: CustomHTMLReaderProps) => {
         styles={style}
         defaults={defaults}
       />
-      <div
+      <CustomHtmlMount
         className={cn(className, base?.className)}
         id={base?.id}
-        dangerouslySetInnerHTML={{ __html: props?.html ?? "" }}
+        html={props?.html ?? ""}
       />
     </>
   );

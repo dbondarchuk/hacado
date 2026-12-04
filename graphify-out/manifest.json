@@ -9065,8 +9065,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/custom-html/reader.tsx": {
-    "mtime": 1793490076.18007,
-    "ast_hash": "ab2dafa6cd7a419d59d7a0bbfba2622b",
+    "mtime": 1796353801.4006622,
+    "ast_hash": "0bcdb92e7770ab7982096087d0630955",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/custom-html/schema.ts": {
@@ -30915,618 +30915,618 @@
     "semantic_hash": ""
   },
   "marketing-site/scripts/seed.mjs": {
-    "mtime": 1796075123.516668,
-    "ast_hash": "7501c8d8fbedb99021d48e0a79e720fe",
+    "mtime": 1796350592.899111,
+    "ast_hash": "576710a4ef850352fdf490f41bd55767",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/footer.json": {
-    "mtime": 1794953735.4856408,
-    "ast_hash": "c907e5930faf3828357f9b7e1f0d1a6a",
+    "mtime": 1796353963.6152663,
+    "ast_hash": "63587938c9e5ef3f170e26714ee1ae41",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/header-hero-header.json": {
-    "mtime": 1794953735.4846761,
-    "ast_hash": "ba7d808c28ca9a379e75ff4aa6f4cb56",
+    "mtime": 1796353963.613266,
+    "ast_hash": "ee69b32c3e3f32b5c7daca56ee8b009b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/header.json": {
-    "mtime": 1794953735.4846761,
-    "ast_hash": "d716363e72462b8268b741995c92796e",
+    "mtime": 1796353963.613266,
+    "ast_hash": "cdd11b45659d7140f67114063ba7c9c9",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/index.json": {
-    "mtime": 1794953735.6720457,
+    "mtime": 1796353963.7744431,
     "ast_hash": "60c963639e38521120d0b42531cf0c30",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/404.json": {
-    "mtime": 1794953735.6710448,
-    "ast_hash": "d081bfb8d7706c486ca38c739783b522",
+    "mtime": 1796353963.7734427,
+    "ast_hash": "2462245f243283f19c89a3df717a4ee9",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/about.json": {
-    "mtime": 1794953735.6650035,
-    "ast_hash": "1a6500f4624d5ac8320e4ab3433ee763",
+    "mtime": 1796353963.7674155,
+    "ast_hash": "65a8fcacba69104e75e3187054878ecc",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/acuity-alternative.json": {
-    "mtime": 1794953735.6218574,
-    "ast_hash": "31a72dad0a0fa10cbf79a89b41dc5590",
+    "mtime": 1796353963.728766,
+    "ast_hash": "7bf47486fddfeb8a3fa7bb838660cf16",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/acuity-scheduling-alternative.json": {
-    "mtime": 1794953735.6218574,
-    "ast_hash": "f4e38bb37ba2138a5982ddb3ca4acb9b",
+    "mtime": 1796353963.728766,
+    "ast_hash": "86e8dba0698b3264db52d073a374b988",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/acuity.json": {
-    "mtime": 1794953735.6228564,
-    "ast_hash": "c91a3576803934f81ea677753d7348d9",
+    "mtime": 1796353963.728766,
+    "ast_hash": "111531ef28b766cdbbe6f8f40dd2c244",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/booksy.json": {
-    "mtime": 1794953735.6188571,
-    "ast_hash": "4e30b5693e035cfc49a73b176eb12f84",
+    "mtime": 1796353963.7237666,
+    "ast_hash": "9fbfcd362a067473be6be3597e9bc66b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/boulevard.json": {
-    "mtime": 1794953735.6238568,
-    "ast_hash": "563a802ef4636e0c75313f4569f301ac",
+    "mtime": 1796353963.7307663,
+    "ast_hash": "29603d60fd9628b5cec0f4f10a4539b7",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/calendly.json": {
-    "mtime": 1794953735.6218574,
-    "ast_hash": "322910da750f16394774a7c0d89bd411",
+    "mtime": 1796353963.7277653,
+    "ast_hash": "c89de565ee7e16c333c9fc617d6b2e19",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/fresha.json": {
-    "mtime": 1794953735.617877,
-    "ast_hash": "bf8db0e217d64f5580d043ad404690b5",
+    "mtime": 1796353963.7227664,
+    "ast_hash": "6ce9bcebcd17d9d933d11bfc286b581c",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/glossgenius.json": {
-    "mtime": 1794953735.6228564,
-    "ast_hash": "f372576b02e8d8fb8b5459b34a2fcff5",
+    "mtime": 1796353963.7297924,
+    "ast_hash": "010a4ac5619f5a8f735be45b71885f65",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/goldie.json": {
-    "mtime": 1794953735.6248572,
-    "ast_hash": "3cad3625dfa085017e079154c7c2b65c",
+    "mtime": 1796353963.7327666,
+    "ast_hash": "65802a98f1f9e2f9d1e56747c220a46b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/mindbody.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "a8975f21a63a5e79736c73975a1515b4",
+    "mtime": 1796353963.7347655,
+    "ast_hash": "cfbc4e29f234c26b462ff0afb75f34f8",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/square-appointments.json": {
-    "mtime": 1794953735.6208575,
-    "ast_hash": "34a7e5f6c5037cc9d0000a5f9adb5e0c",
+    "mtime": 1796353963.726766,
+    "ast_hash": "8c8be0dd1d3e58e412dba4a53b457fea",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/squire.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "c117e8f9e5078547b9171159c4f81bf8",
+    "mtime": 1796353963.7337663,
+    "ast_hash": "5449c7eeb2b0083f5b235e03d5ca16a5",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/styleseat.json": {
-    "mtime": 1794953735.6238568,
-    "ast_hash": "80eff145b1033e8990ed313f94b96a5f",
+    "mtime": 1796353963.7317662,
+    "ast_hash": "11cc70da936aa51eec6e7b49788a9b61",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/alternatives/vagaro.json": {
-    "mtime": 1794953735.6198573,
-    "ast_hash": "c95e433df5d3b0e7958f64429296fda1",
+    "mtime": 1796353963.7247653,
+    "ast_hash": "25ada36d0aafd051a892c68343f9bd39",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-booksy-alternative.json": {
-    "mtime": 1794953735.6188571,
-    "ast_hash": "b4e81eb561c351bd4dd2bda58f07b8d3",
+    "mtime": 1796353963.7247653,
+    "ast_hash": "b858df6732715a5147645a7af50c9a3f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-boulevard-alternative.json": {
-    "mtime": 1794953735.6238568,
-    "ast_hash": "4ced991acb2b0231dfd8d6717712580c",
+    "mtime": 1796353963.7307663,
+    "ast_hash": "9c42fcb1f92db501ded100956da6c4e1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-calendly-alternative.json": {
-    "mtime": 1794953735.6218574,
-    "ast_hash": "9b50081664533298655760d4c222b3c9",
+    "mtime": 1796353963.7277653,
+    "ast_hash": "400c4b78eb239a31175bae019f4ea16d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-fresha-alternative.json": {
-    "mtime": 1794953735.617877,
-    "ast_hash": "b83d36b897b230975b9b947b1dde210c",
+    "mtime": 1796353963.7237666,
+    "ast_hash": "638b50038c2e100771475a422367e64f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-glossgenius-alternative.json": {
-    "mtime": 1794953735.6228564,
-    "ast_hash": "97386ee76001f64d69774d38688b3d0a",
+    "mtime": 1796353963.7297924,
+    "ast_hash": "fc5d7cf14c2a6ab0d25a1bc641084cd5",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-goldie-alternative.json": {
-    "mtime": 1794953735.6248572,
-    "ast_hash": "18e25b48ecc5331ff3c241ba3fe5bb98",
+    "mtime": 1796353963.7327666,
+    "ast_hash": "4079d9554bf2cbea46125488d7878608",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-mindbody-alternative.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "f14ab46a7fca394fe0c835c60e98d042",
+    "mtime": 1796353963.7347655,
+    "ast_hash": "bc98d4cbf5f798760f1102b13876f035",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-squire-alternative.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "2833c70a32f69dfc81593264e81181e4",
+    "mtime": 1796353963.7337663,
+    "ast_hash": "f03d96587458b68e0b6a55cb77426acf",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-styleseat-alternative.json": {
-    "mtime": 1794953735.6248572,
-    "ast_hash": "b85f40e53dea1810455b60345a2089ab",
+    "mtime": 1796353963.7317662,
+    "ast_hash": "981992b1fe9c9e8278f5c1cbbb0f76b1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/best-vagaro-alternative.json": {
-    "mtime": 1794953735.6198573,
-    "ast_hash": "de717f792a073158b01c0db669f1c748",
+    "mtime": 1796353963.7257662,
+    "ast_hash": "e36b63a267a9d548627ddf1cf8574a51",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/booking-system-without-marketplace.json": {
-    "mtime": 1794953735.6312919,
-    "ast_hash": "7c3a2755b05d77a729e2c79e88dd9ef7",
+    "mtime": 1796353963.737282,
+    "ast_hash": "6269e540777d76b103900391d16eb85a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/booking-website-for-salons.json": {
-    "mtime": 1794953735.6282127,
-    "ast_hash": "7b8870f51733b99d4d9b04cf14ddce51",
+    "mtime": 1796353963.7362804,
+    "ast_hash": "906b54090ca2929f2123edc5c8f0b4d9",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/booking-website-with-stripe.json": {
-    "mtime": 1794953735.6463778,
-    "ast_hash": "600762889ef60a52d61b582f0b01f9c9",
+    "mtime": 1796353963.7488375,
+    "ast_hash": "f23cbd24c300a2436a510a5263e92c76",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/booksy-alternative.json": {
-    "mtime": 1794953735.617877,
-    "ast_hash": "cedd57d7ebda191ee7a536c8819f360e",
+    "mtime": 1796353963.7237666,
+    "ast_hash": "01aac3966fd8a2296bdb687dee92268d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/boulevard-alternative.json": {
-    "mtime": 1794953735.6238568,
-    "ast_hash": "fdc779f53c81bcf9714b5a92e2739e87",
+    "mtime": 1796353963.7307663,
+    "ast_hash": "1d240771d2affd0f47fd16852490b3cf",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/calendly-alternative.json": {
-    "mtime": 1794953735.6208575,
-    "ast_hash": "9f89e37870c08f7119b2bedf9fbabc8e",
+    "mtime": 1796353963.7277653,
+    "ast_hash": "8ef55e2d94ee5e8bb555ee33a9572522",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare.json": {
-    "mtime": 1794953735.5939193,
-    "ast_hash": "07ae672b74a2c23f77650a6892482859",
+    "mtime": 1796353963.7032142,
+    "ast_hash": "ecbc04aec76e474f97467b3c58ed91a2",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/acuity.json": {
-    "mtime": 1794953735.6078205,
-    "ast_hash": "1190c1292dc6bc941624e86185094de5",
+    "mtime": 1796353963.7141795,
+    "ast_hash": "716f330daaf6d5cf7c1c7e074f133971",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/booksy.json": {
-    "mtime": 1794953735.599818,
-    "ast_hash": "856b707a877fe050a062aefcc46101c4",
+    "mtime": 1796353963.707816,
+    "ast_hash": "9a52786a48b16de587f89d21f21d6837",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/boulevard.json": {
-    "mtime": 1794953735.6113403,
-    "ast_hash": "a797c0154566a13f17958247465341c9",
+    "mtime": 1796353963.7167206,
+    "ast_hash": "d73c0903c1fc906c6628f7362d49d98b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/calendly.json": {
-    "mtime": 1794953735.606305,
-    "ast_hash": "24169c12a7cec48973ed0b30cf28c302",
+    "mtime": 1796353963.713179,
+    "ast_hash": "12f961f230d123b5df2ab28226f94495",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/fresha.json": {
-    "mtime": 1794953735.5972552,
-    "ast_hash": "c9e7b9bcc2c52a217bcb128cff8b6407",
+    "mtime": 1796353963.7042577,
+    "ast_hash": "ccc0c02e302b80e80049d64adb9b3b6f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/glossgenius.json": {
-    "mtime": 1794953735.6098228,
-    "ast_hash": "414c23ba240185d04f2bf1cef470f914",
+    "mtime": 1796353963.71518,
+    "ast_hash": "0eccb81753338fe6c42dd54d2d4b1d19",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/goldie.json": {
-    "mtime": 1794953735.6133409,
-    "ast_hash": "fe5a18cb6f25e1c35ba29acdae907a2b",
+    "mtime": 1796353963.7186992,
+    "ast_hash": "6d114af1103bd8c57772c7a8440fd451",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/mindbody.json": {
-    "mtime": 1794953735.6173434,
-    "ast_hash": "1d8a5e6df8cf61de82f3f107080061ea",
+    "mtime": 1796353963.7217894,
+    "ast_hash": "367e50ef9674f0a7ab248b77a09d7920",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/square-appointments.json": {
-    "mtime": 1794953735.6043043,
-    "ast_hash": "7602b8bf3c0c1b5fe6042c1f285f2dba",
+    "mtime": 1796353963.711181,
+    "ast_hash": "59c82f198f881df4b0b8668ffb0d242f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/squire.json": {
-    "mtime": 1794953735.6153398,
-    "ast_hash": "a6e93c929d89ae273ac962591a90c9ef",
+    "mtime": 1796353963.7206993,
+    "ast_hash": "602b321cbda098b696d2a122324cd56b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/styleseat.json": {
-    "mtime": 1794953735.6123402,
-    "ast_hash": "e031a529691740b2009832be0f00d05f",
+    "mtime": 1796353963.7176998,
+    "ast_hash": "71628f11d313d93b0a26c17b372ac007",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/compare/vagaro.json": {
-    "mtime": 1794953735.6017892,
-    "ast_hash": "d441d4fc5b5111cc8d407b90db0a8cd2",
+    "mtime": 1796353963.709198,
+    "ast_hash": "1a2542d7207f78f7a0980adba89a6ec1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/contact.json": {
-    "mtime": 1794953735.6665473,
-    "ast_hash": "864f949c71c19104478b8a9d306976e6",
+    "mtime": 1796353963.7689672,
+    "ast_hash": "5356d061d983e338706b9588f6e66c62",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/deposits-for-nail-techs.json": {
-    "mtime": 1794953735.641881,
-    "ast_hash": "c656b0c8b1dbc40ba71442fb30faec7c",
+    "mtime": 1796353963.7443182,
+    "ast_hash": "a80bc7a07b34a5eb7ccbc366610f441b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/deposits-for-stylists.json": {
-    "mtime": 1794953735.6428616,
-    "ast_hash": "d13d2a70e0990edb09bc39d7162712f1",
+    "mtime": 1796353963.745864,
+    "ast_hash": "22a22924c10fd6fece6b487dc2ceac07",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features.json": {
-    "mtime": 1794953735.495247,
-    "ast_hash": "dbb7e81c0a240a855f3c0bcd65d47f5d",
+    "mtime": 1796353963.622396,
+    "ast_hash": "c45f79bfc5761178d98d107c4719dd7b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/activity.json": {
-    "mtime": 1794953735.5143678,
-    "ast_hash": "4d2bbd4cca40912f682ea6a6670d4c5c",
+    "mtime": 1796353963.6335258,
+    "ast_hash": "6ef86d5b202e9f18b576c5034d230492",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/add-ons.json": {
-    "mtime": 1794953735.5463653,
-    "ast_hash": "a93098322288baa21e4711ca2cd11b8e",
+    "mtime": 1796353963.6578784,
+    "ast_hash": "cf6aa12163f5cba8a587a80880b13963",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/appointments.json": {
-    "mtime": 1794953735.505849,
-    "ast_hash": "5c1d764715bdeb34e6c227e6bd817c79",
+    "mtime": 1796353963.6285245,
+    "ast_hash": "dbcd9d74dd2982581b6c04d95df75ab6",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/booking-tracking.json": {
-    "mtime": 1794953735.521421,
-    "ast_hash": "0c464791c979d6e471add9153d4f973c",
+    "mtime": 1796353963.6433275,
+    "ast_hash": "cde233d7a1116057dc2f12a0e5587c94",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/calendars-video.json": {
-    "mtime": 1794953735.5328069,
-    "ast_hash": "8ee4245161b611b8f3377ed276eb4c2c",
+    "mtime": 1796353963.6498826,
+    "ast_hash": "3e9f5f1037df0676fab87e4ee9c42194",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/clients.json": {
-    "mtime": 1794953735.55247,
-    "ast_hash": "f32a6e43489d637618f4c4c4784bfeb4",
+    "mtime": 1796353963.6633995,
+    "ast_hash": "5c06a453da278b8733dacb57d59078ef",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/discounts.json": {
-    "mtime": 1794953735.5398765,
-    "ast_hash": "a601bac8d901d0d83040c2f76c7f4f2c",
+    "mtime": 1796353963.6534007,
+    "ast_hash": "d2e6a22373abdccd1ab399c5d6a840ac",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/gift-cards.json": {
-    "mtime": 1794953735.536329,
-    "ast_hash": "90889d60b859d4d8f7c1ee13748976f9",
+    "mtime": 1796353963.6514206,
+    "ast_hash": "093bf1a7e26219e2682b589d96fb2c7f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/notifications.json": {
-    "mtime": 1794953735.5294638,
-    "ast_hash": "6a5c73721c075329e3d06082471d538a",
+    "mtime": 1796353963.6479013,
+    "ast_hash": "bc11fe7bb48708800fe30710d4fe49d8",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/packages.json": {
-    "mtime": 1794953735.5428438,
-    "ast_hash": "c840257d22db0e1ca3d21a774b0adc6e",
+    "mtime": 1796353963.6558785,
+    "ast_hash": "91728d40b19c33684300452988b0802f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/payments.json": {
-    "mtime": 1794953735.5255356,
-    "ast_hash": "cea96021f23fb785ba623c8e4a8a18be",
+    "mtime": 1796353963.6453643,
+    "ast_hash": "0911f3afe509acc91f51cc1731bc6fd1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/revenue-tools.json": {
-    "mtime": 1794953735.4962163,
-    "ast_hash": "5b953556a851cf8b7e895f3c7c26522e",
+    "mtime": 1796353963.6238997,
+    "ast_hash": "17116d0704e09d91fc5675bd0ba25ff9",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/scheduling.json": {
-    "mtime": 1794953735.502317,
-    "ast_hash": "58f83a6af660334180534a1f8ca5536e",
+    "mtime": 1796353963.6264906,
+    "ast_hash": "a0af0daa2062256e3cacf99902c64849",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/team.json": {
-    "mtime": 1794953735.5489328,
-    "ast_hash": "8bfd553d58956aced7268fc678d83137",
+    "mtime": 1796353963.6604302,
+    "ast_hash": "978dac32c85fc1da8107bd206d33178b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/features/website-builder.json": {
-    "mtime": 1794953735.5184422,
-    "ast_hash": "e0ccf1ffbcc18f074b462bdbb7bb0876",
+    "mtime": 1796353963.6365247,
+    "ast_hash": "6138dd06f5c2c53f9da8702b07fa7aa9",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/fresha-alternative.json": {
-    "mtime": 1794953735.6173434,
-    "ast_hash": "d9c6f5e09eccd93c2a0d39b233ff3738",
+    "mtime": 1796353963.7227664,
+    "ast_hash": "45c10edbf21628954524bea972a5398a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/gift-cards-for-salons.json": {
-    "mtime": 1794953735.6438625,
-    "ast_hash": "24b66e009c734a184c0a7310debfffb0",
+    "mtime": 1796353963.746837,
+    "ast_hash": "f0487807ba561b803b809fbf9f54958f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/gloss-genius-alternative.json": {
-    "mtime": 1794953735.6228564,
-    "ast_hash": "b762b0ab41dfca010a9c26f863d77b3b",
+    "mtime": 1796353963.7297924,
+    "ast_hash": "0a52e0b2069ee4e00a535ea6ad733037",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/glossgenius-alternative.json": {
-    "mtime": 1794953735.6228564,
-    "ast_hash": "472b4107f51cefc88e936aeceb323e0a",
+    "mtime": 1796353963.728766,
+    "ast_hash": "d27567358bbd44964d46d0d05bb75452",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/goldie-alternative.json": {
-    "mtime": 1794953735.6248572,
-    "ast_hash": "8f5de63df729fdf02ac6ea6151f670b6",
+    "mtime": 1796353963.7327666,
+    "ast_hash": "c5214a2f7f3858a7e54c09a52965df08",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/home.json": {
-    "mtime": 1794953735.492687,
-    "ast_hash": "e735ce0ff15fa04c5690d41fd5ac7721",
+    "mtime": 1796353963.6213965,
+    "ast_hash": "0cce1bb2fe656ae99bd614e8a450dddb",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/how-to-leave-a-booking-marketplace.json": {
-    "mtime": 1794953735.6383736,
-    "ast_hash": "fa46368d16f7540d584e2c1bcd6b3182",
+    "mtime": 1796353963.7423456,
+    "ast_hash": "663fa9cbd0f813f1e5f0469a2af6b4e2",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/import-clients-from-fresha.json": {
-    "mtime": 1794953735.6554084,
-    "ast_hash": "795c9f228fe55dc174f5f8acdbc9421c",
+    "mtime": 1796353963.7558744,
+    "ast_hash": "bb4a814a20b91fa20a278dd09f7de325",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/import-clients-into-hacado.json": {
-    "mtime": 1794953735.64035,
-    "ast_hash": "949e3968148a39092bb561abe31d7c5b",
+    "mtime": 1796353963.7443182,
+    "ast_hash": "0e6087382e45823db344c3e303eae06a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations.json": {
-    "mtime": 1794953735.664004,
-    "ast_hash": "e32626cbffaf09423c5f46ac5383fa55",
+    "mtime": 1796353963.7664154,
+    "ast_hash": "e6f2779e5517c64d79ff3bb5e89df99c",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/google-analytics.json": {
-    "mtime": 1794953735.6534092,
-    "ast_hash": "99fb7c4e54f8433612f5972c59ad51bf",
+    "mtime": 1796353963.7543542,
+    "ast_hash": "ab0bcb78b71d4d3d484a4d7cfe5d131d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/google-calendar.json": {
-    "mtime": 1794953735.6473794,
-    "ast_hash": "74fc63a16d1267bfad0746ca85c8b590",
+    "mtime": 1796353963.7498367,
+    "ast_hash": "e1c57f287e80e15beaa2beb1144c5bc7",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/outlook.json": {
-    "mtime": 1794953735.6489024,
-    "ast_hash": "a71d4e215cd6c3362c1ff20bc170768c",
+    "mtime": 1796353963.750836,
+    "ast_hash": "7ff8cc3f4a0c899549cc7abd78561a66",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/sms-notifications.json": {
-    "mtime": 1794953735.651893,
-    "ast_hash": "42e58d242b70e3d991eafb177eca0009",
+    "mtime": 1796353963.7533543,
+    "ast_hash": "d3ed9ab45275085d4d92ec5d0a782fc4",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/stripe.json": {
-    "mtime": 1794953735.649896,
-    "ast_hash": "0575606f7abb907b8c0e3679c94c3352",
+    "mtime": 1796353963.7513554,
+    "ast_hash": "2a3ed726f6e9579601f8b8d94acf829d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/integrations/zoom.json": {
-    "mtime": 1794953735.650891,
-    "ast_hash": "0776e653f831685c9c6c593dfcd433f1",
+    "mtime": 1796353963.7523537,
+    "ast_hash": "dfef73fc816a7ae809f93aed6088c272",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/leave-booksy.json": {
-    "mtime": 1794953735.6544075,
-    "ast_hash": "d5cc47e911be5e3d0105bd8dde93ade8",
+    "mtime": 1796353963.7549036,
+    "ast_hash": "6924171bd5da86acdb24b666a810dbc5",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/leave-fresha.json": {
-    "mtime": 1794953735.6534092,
-    "ast_hash": "d392315e9295577ce5e317a43e3137eb",
+    "mtime": 1796353963.7549036,
+    "ast_hash": "c443f79ff581746df2920968c54073ce",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/leave-vagaro.json": {
-    "mtime": 1794953735.6198573,
-    "ast_hash": "926fc82ed8bf0e845660b4f8d495266f",
+    "mtime": 1796353963.7257662,
+    "ast_hash": "08d26a2078c54386d4194d12fef3efbd",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/migrate-from-booksy.json": {
-    "mtime": 1794953735.63683,
-    "ast_hash": "6ae7a8d45ef88e59af7b687972cabe3c",
+    "mtime": 1796353963.7423255,
+    "ast_hash": "52718654b468e890851e439a2aab2d68",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/migrate-from-fresha.json": {
-    "mtime": 1794953735.634831,
-    "ast_hash": "0d736a65b8f34c5c9ed820afe657de95",
+    "mtime": 1796353963.7407992,
+    "ast_hash": "582a238291e2d8d7d868074b64e21b35",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/mindbody-alternative.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "7605282b80b4d39ba1654cbfb3a584c4",
+    "mtime": 1796353963.7337663,
+    "ast_hash": "c682ea4991a9c568d418558150970a2a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/online-booking-for-nail-salons.json": {
-    "mtime": 1794953735.6302922,
-    "ast_hash": "a4ea5a051bd8b2419b048085b6bade81",
+    "mtime": 1796353963.737282,
+    "ast_hash": "e63198fd669a0e82e59b5ba128e2c67b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/pricing.json": {
-    "mtime": 1794953735.6579385,
-    "ast_hash": "7dd67ec75aa6137ef7b871a6397775df",
+    "mtime": 1796353963.7578726,
+    "ast_hash": "107b50829fe529fc28b4b3e31bd7d348",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/privacy.json": {
-    "mtime": 1794953735.668537,
-    "ast_hash": "1572e060fb29959daebaeccc7dba46bd",
+    "mtime": 1796353963.7709298,
+    "ast_hash": "f58f214013fc3adc89e75d9354294dce",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/salon-software-no-commission.json": {
-    "mtime": 1794953735.632857,
-    "ast_hash": "7fcc769c0942e229ae59a918ac4703a2",
+    "mtime": 1796353963.7388248,
+    "ast_hash": "6da2f189459d13190a499199126aca0a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/sms-reminders-for-beauty.json": {
-    "mtime": 1794953735.6438625,
-    "ast_hash": "8ca43185d28a90fa5fde370da7eb87f5",
+    "mtime": 1796353963.746837,
+    "ast_hash": "f1105934f8fa0f706acde42093c9e335",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/square-alternative.json": {
-    "mtime": 1794953735.6208575,
-    "ast_hash": "7e63f1b0019f564a4ed6e1a6ff06adc2",
+    "mtime": 1796353963.726766,
+    "ast_hash": "e0de7549c5bc9691843390b677b7f93f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/square-appointments-alternative.json": {
-    "mtime": 1794953735.6198573,
-    "ast_hash": "bb3430bc1e6c87aff01abd5f8d8da732",
+    "mtime": 1796353963.726766,
+    "ast_hash": "fd9c7e67cb125402a803c57de0b64d71",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/squire-alternative.json": {
-    "mtime": 1794953735.6258564,
-    "ast_hash": "736811171cb3d690d932a2dbda40c838",
+    "mtime": 1796353963.7327666,
+    "ast_hash": "b0822d49866027824fbd2332049d188b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/staff-booking-for-salons.json": {
-    "mtime": 1794953735.6448653,
-    "ast_hash": "5e8c5bbe46f6e7f449711b6da6cb3b32",
+    "mtime": 1796353963.7478359,
+    "ast_hash": "c37706e40b93ee4797da98b28115d4a1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/style-seat-alternative.json": {
-    "mtime": 1794953735.6248572,
-    "ast_hash": "434004691f1f45361eca79310d5d4d15",
+    "mtime": 1796353963.7317662,
+    "ast_hash": "0c36f2d1321501d2bed3e3c42eeb1723",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/styleseat-alternative.json": {
-    "mtime": 1794953735.6238568,
-    "ast_hash": "ae8b11f24ddbdcd6e04c89669a895ee7",
+    "mtime": 1796353963.7307663,
+    "ast_hash": "d276efe470b534b9c8b2c675a507351d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/support.json": {
-    "mtime": 1794953735.66601,
-    "ast_hash": "aa40dba75a71e10d8a4043ccf93c6c21",
+    "mtime": 1796353963.768415,
+    "ast_hash": "8ce6e6387d0f08042db5898f1e31d35b",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/switch-from-booksy.json": {
-    "mtime": 1794953735.6544075,
-    "ast_hash": "48d7c27dfd013d116308882983fa2c2a",
+    "mtime": 1796353963.7558744,
+    "ast_hash": "be40fa7385dd7c354e0ec6575878639a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/switch-from-fresha.json": {
-    "mtime": 1794953735.6544075,
-    "ast_hash": "9103c0fa03ee395bc6cf1ee442b55eed",
+    "mtime": 1796353963.7549036,
+    "ast_hash": "5c7dac9920c8fae5c5c5e0f05cf99b88",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/terms.json": {
-    "mtime": 1794953735.6700714,
-    "ast_hash": "1c2540563488b42b6a054ff1505ccaad",
+    "mtime": 1796353963.7724726,
+    "ast_hash": "5be3d009a32bded321bba0d6ef505c22",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases.json": {
-    "mtime": 1794953735.5544279,
-    "ast_hash": "e1387875395812975647a7269a653d8f",
+    "mtime": 1796353963.665879,
+    "ast_hash": "97aa66cc5b02448d9fa6299bb5b0896c",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/coaches.json": {
-    "mtime": 1794953735.575839,
-    "ast_hash": "654bc5da6d1052f5fc20e352605cc218",
+    "mtime": 1796353963.6851861,
+    "ast_hash": "b30889f3fc910615d491c94a3b7008b6",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/consultants.json": {
-    "mtime": 1794953735.5803628,
-    "ast_hash": "f0d530bc17f5da677e3d4e4531cb403d",
+    "mtime": 1796353963.688869,
+    "ast_hash": "4a231e7e25bc8a859b1512c99c049baf",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/freelancers.json": {
-    "mtime": 1794953735.5899138,
-    "ast_hash": "b05a3cd64637c3b6ed3bc55d1081a633",
+    "mtime": 1796353963.6989603,
+    "ast_hash": "28d049c1b945df6dd7ac2201519082b1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/hair-stylists.json": {
-    "mtime": 1794953735.5609462,
-    "ast_hash": "b62518e1274e84b2aff08d2588cc583f",
+    "mtime": 1796353963.6734805,
+    "ast_hash": "7ee3db451f3f756e5d75f7f5b8e1f0ef",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/lash-and-brow.json": {
-    "mtime": 1794953735.5688095,
-    "ast_hash": "29c44cdb566dc4637230045f83fb78b5",
+    "mtime": 1796353963.6799066,
+    "ast_hash": "7111d4b4acbc056267635b4d3b3a7b5a",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/nail-artists.json": {
-    "mtime": 1794953735.5579424,
-    "ast_hash": "22bf49e1d02e2ac32bf4d85c52185353",
+    "mtime": 1796353963.6685455,
+    "ast_hash": "7416a473fbf607c837b6b5cca92040f0",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/new-businesses.json": {
-    "mtime": 1794953735.5909164,
-    "ast_hash": "ea1861b10e4fa17be09c1b0c0ec47cd1",
+    "mtime": 1796353963.7005374,
+    "ast_hash": "0d5212451dcdff2a7a43879f8f740edc",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/personal-trainers.json": {
-    "mtime": 1794953735.5828853,
-    "ast_hash": "a008cffa0725c06917f75b88c34f29e4",
+    "mtime": 1796353963.6920087,
+    "ast_hash": "b33605b946e79e8252eb7e0ff68f8a05",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/photographers.json": {
-    "mtime": 1794953735.5853958,
-    "ast_hash": "dc78775adef4b1cb8ddc81a7059bc16b",
+    "mtime": 1796353963.694786,
+    "ast_hash": "17f36f3ce2a8fce3684cf5e3848b487d",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/salons-clinics.json": {
-    "mtime": 1794953735.5723243,
-    "ast_hash": "4bc0e368d29c299507fe22c861da853b",
+    "mtime": 1796353963.6825442,
+    "ast_hash": "2bcaed1ef5b3b264bcbcc2ccf3ff3b0f",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/tattoo-artists.json": {
-    "mtime": 1794953735.5659847,
-    "ast_hash": "71de6665014e40d0800b3c70b36c8e10",
+    "mtime": 1796353963.67672,
+    "ast_hash": "f80f68dc0446481a770beea74909b753",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/therapists.json": {
-    "mtime": 1794953735.5879304,
-    "ast_hash": "f1388153d1c8652ab6b49dcf042d1b19",
+    "mtime": 1796353963.6968706,
+    "ast_hash": "1821cd1dd83a1837d50f32d4d9b50db1",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/use-cases/tutors-freelancers.json": {
-    "mtime": 1794953735.5783503,
-    "ast_hash": "4068224f4dc7af24e2e614e595c162b3",
+    "mtime": 1796353963.6873028,
+    "ast_hash": "1c2e03ba9e723291bf4a284d998fcd36",
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/vagaro-alternative.json": {
-    "mtime": 1794953735.6188571,
-    "ast_hash": "414e76abcfc50ac91f82e4da6b13947f",
+    "mtime": 1796353963.7247653,
+    "ast_hash": "d18cee8b9d25a7fed67bf656dad2fc0a",
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/core.ts": {
-    "mtime": 1796075124.4198637,
-    "ast_hash": "004f4d881db8f3e56ccf866542937d51",
+    "mtime": 1796351501.3012412,
+    "ast_hash": "160421bc7cc54f15ab9a5eee2b85e7df",
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/heroes.ts": {
-    "mtime": 1794953918.6627836,
-    "ast_hash": "487181e32889b88164018fecc51c725e",
+    "mtime": 1796349497.3859785,
+    "ast_hash": "94e8f63d27428ea9864d8ef8ea7f0563",
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/index.ts": {
@@ -31535,8 +31535,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/layout.ts": {
-    "mtime": 1792608571.8656886,
-    "ast_hash": "149ba135eca28b3f9d1cd86764a78b56",
+    "mtime": 1796351538.300524,
+    "ast_hash": "547a45c043c9367011b78a20cb21d329",
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/media.ts": {
@@ -31545,13 +31545,13 @@
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/primitives.ts": {
-    "mtime": 1792608571.873778,
-    "ast_hash": "ae7da1a7d12d576eff75adc8e4c17654",
+    "mtime": 1796349378.5945835,
+    "ast_hash": "7b1dbe43ef502e228cb8b416bc0aa398",
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/widgets.ts": {
-    "mtime": 1792608571.8782823,
-    "ast_hash": "61fabcdce2e9e09b94e855bcd5e4b4b2",
+    "mtime": 1796351538.0901072,
+    "ast_hash": "87a3c4651304e19162305abd200cd647",
     "semantic_hash": ""
   },
   "marketing-site/src/content/features.ts": {
@@ -31590,8 +31590,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/pages/chrome.ts": {
-    "mtime": 1793490075.6097903,
-    "ast_hash": "1a91be7401cc9c07956a7f11e411d24c",
+    "mtime": 1796350314.8295774,
+    "ast_hash": "d4fcdfdaf0dfe87d0c7e664211fbccb3",
     "semantic_hash": ""
   },
   "marketing-site/src/pages/compare.ts": {
@@ -31605,8 +31605,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/pages/home.ts": {
-    "mtime": 1794953918.6678455,
-    "ast_hash": "1d97ca4f1734a1707cbea262a57d542d",
+    "mtime": 1796351068.970847,
+    "ast_hash": "828cae3581eb9ce9b886dbaae25e600e",
     "semantic_hash": ""
   },
   "marketing-site/src/pages/index.ts": {
@@ -31625,8 +31625,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/pages/site.ts": {
-    "mtime": 1793490075.6107893,
-    "ast_hash": "95769f728c96d13fc4b3b4678992a30f",
+    "mtime": 1796349510.0326614,
+    "ast_hash": "ade2476047829676e71d13e32df8b24b",
     "semantic_hash": ""
   },
   "marketing-site/src/pages/use-cases.ts": {
@@ -33445,8 +33445,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/blocks/editorial.ts": {
-    "mtime": 1794953918.6617827,
-    "ast_hash": "5a5b5649fdf0343946f6c3deb8d9c893",
+    "mtime": 1796353956.6666799,
+    "ast_hash": "352c37ebda4fc7c1317fb385fb8c03cc",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/phrase-cycle/configuration.tsx": {
@@ -33730,8 +33730,8 @@
     "semantic_hash": ""
   },
   "marketing-site/scripts/structure/pages/sms-policy.json": {
-    "mtime": 1794953735.6710448,
-    "ast_hash": "8df6126e965cc01509d6f5a90e055b22",
+    "mtime": 1796353963.7734427,
+    "ast_hash": "a99ab10829fb36281bd28b4cab44d1bd",
     "semantic_hash": ""
   },
   "marketing-site/public/assets/templates/nails-set.png": {
@@ -34770,13 +34770,13 @@
     "semantic_hash": ""
   },
   "docs/content/_meta.ts": {
-    "mtime": 1796254759.8745859,
+    "mtime": 1796346706.6669426,
     "ast_hash": "97714b18423328b6cc94baf6f9aed86d",
     "semantic_hash": ""
   },
   "docs/content/apps/_meta.ts": {
-    "mtime": 1796311544.8372278,
-    "ast_hash": "b85b2ccc826dc921271ef4e1b6f3de83",
+    "mtime": 1796345189.9196439,
+    "ast_hash": "209fdf7ede9dda0ea5845a121ca20453",
     "semantic_hash": ""
   },
   "docs/content/first-steps/_meta.ts": {
@@ -34910,8 +34910,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/smart-schedule.md": {
-    "mtime": 1796256242.6473868,
-    "ast_hash": "275a75c61711f57ff4853047b59a1220",
+    "mtime": 1796343920.7195208,
+    "ast_hash": "7f79d929424045c7815b21476ab2bb24",
     "semantic_hash": ""
   },
   "docs/content/apps/smtp.md": {
@@ -35765,8 +35765,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/_meta.ts": {
-    "mtime": 1796246341.8613563,
-    "ast_hash": "abda4c9967f01739923d9e879eb0a0d7",
+    "mtime": 1796346897.9557562,
+    "ast_hash": "482006038229885be3bff1ce2848b86d",
     "semantic_hash": ""
   },
   ".cursor/skills/app-docs/SKILL.md": {
@@ -36745,7 +36745,7 @@
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/_meta.ts": {
-    "mtime": 1793822687.7909474,
+    "mtime": 1796346897.9557562,
     "ast_hash": "12bf2e7fcee10106fd4b9beac7f1576d",
     "semantic_hash": ""
   },
@@ -36790,7 +36790,7 @@
     "semantic_hash": ""
   },
   "docs/content/how-to-guides/index.md": {
-    "mtime": 1793931089.1198273,
+    "mtime": 1796346898.300038,
     "ast_hash": "e65c58990ac8ebf8f3ca5944b013ab7c",
     "semantic_hash": ""
   },
@@ -36805,8 +36805,8 @@
     "semantic_hash": ""
   },
   "docs/content/settings/brand.md": {
-    "mtime": 1796246354.1745553,
-    "ast_hash": "beb98c1bbffa99e753304f17b4933229",
+    "mtime": 1796345930.9110868,
+    "ast_hash": "66f345a87f55948c611311dd35c8e86b",
     "semantic_hash": ""
   },
   "docs/content/settings/customer-access.md": {
@@ -40615,7 +40615,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/container.md": {
-    "mtime": 1796237163.2990198,
+    "mtime": 1796346893.510068,
     "ast_hash": "0d3b75463dae968922e6717f7527e014",
     "semantic_hash": ""
   },
@@ -40700,7 +40700,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/page-hero.md": {
-    "mtime": 1796237163.3000183,
+    "mtime": 1796346893.5120692,
     "ast_hash": "292d431237c0f5d8117cc49cdaccec78",
     "semantic_hash": ""
   },
@@ -40780,27 +40780,27 @@
     "semantic_hash": ""
   },
   "docs/content/website/guides/animations.md": {
-    "mtime": 1796235148.5981607,
+    "mtime": 1796346893.5500069,
     "ast_hash": "e2ce61436581714b8f082a265cac65c3",
     "semantic_hash": ""
   },
   "docs/content/website/guides/hover-effects.md": {
-    "mtime": 1796235244.682667,
+    "mtime": 1796346893.6047678,
     "ast_hash": "50c1897b16b6fad3bcf302236abcc2a5",
     "semantic_hash": ""
   },
   "docs/content/website/guides/index.md": {
-    "mtime": 1796235088.8149571,
+    "mtime": 1796346893.652541,
     "ast_hash": "7b8def72b5d2a4314a5676bfe4b4971a",
     "semantic_hash": ""
   },
   "docs/content/website/guides/layout-recipes.md": {
-    "mtime": 1796235249.1026754,
+    "mtime": 1796346893.7501707,
     "ast_hash": "6dcea6871935f2e93f4ecc5ed46e1967",
     "semantic_hash": ""
   },
   "docs/content/website/guides/polished-design.md": {
-    "mtime": 1796235185.322695,
+    "mtime": 1796346893.7587912,
     "ast_hash": "88679ec42aceb9fa817b000c9b1c19d8",
     "semantic_hash": ""
   },
@@ -40820,7 +40820,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/index.md": {
-    "mtime": 1796246346.831721,
+    "mtime": 1796346893.7854743,
     "ast_hash": "dbd29836ec05f332884048cdb2a66486",
     "semantic_hash": ""
   },
@@ -40840,12 +40840,12 @@
     "semantic_hash": ""
   },
   "docs/content/website/pages/settings.md": {
-    "mtime": 1796238303.227804,
-    "ast_hash": "1624d457513b0609c81d3ae5da205f11",
+    "mtime": 1796345931.4349682,
+    "ast_hash": "02c665012d7781c34592032d24245fcc",
     "semantic_hash": ""
   },
   "docs/content/website/pages/styles.md": {
-    "mtime": 1796235214.7611217,
+    "mtime": 1796346893.7613952,
     "ast_hash": "4a43cd28eb082725c6c769dcc83b7dc8",
     "semantic_hash": ""
   },
@@ -40860,7 +40860,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/align-items.md": {
-    "mtime": 1796236161.7501402,
+    "mtime": 1796346893.7634726,
     "ast_hash": "5b0b21b5ce61726e155be09b647a2c91",
     "semantic_hash": ""
   },
@@ -40870,12 +40870,12 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/animation.md": {
-    "mtime": 1796236161.7641375,
+    "mtime": 1796346893.7639904,
     "ast_hash": "974f76af9212cc0e1d8f2d0eaa718090",
     "semantic_hash": ""
   },
   "docs/content/website/styles/aspect-ratio.md": {
-    "mtime": 1796236161.748619,
+    "mtime": 1796346893.7644963,
     "ast_hash": "2bd54f50df26605bb9e7b6dfc0697cc3",
     "semantic_hash": ""
   },
@@ -40900,7 +40900,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/background-color.md": {
-    "mtime": 1796236161.7551365,
+    "mtime": 1796346893.765058,
     "ast_hash": "40915108d56cc46c4d9d05005af45244",
     "semantic_hash": ""
   },
@@ -40920,7 +40920,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/background-size.md": {
-    "mtime": 1796236161.7551365,
+    "mtime": 1796346893.7655952,
     "ast_hash": "086051b5ba53a1d4a37f19cff4fe5b54",
     "semantic_hash": ""
   },
@@ -40930,12 +40930,12 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/border-color.md": {
-    "mtime": 1796236161.7601357,
+    "mtime": 1796346893.7665749,
     "ast_hash": "36238819b3c071266c4b124157e20781",
     "semantic_hash": ""
   },
   "docs/content/website/styles/border-radius.md": {
-    "mtime": 1796236161.7601357,
+    "mtime": 1796346893.7665749,
     "ast_hash": "a7f51a64299f85dc3a272290e9f8a2ac",
     "semantic_hash": ""
   },
@@ -40945,17 +40945,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/border-width.md": {
-    "mtime": 1796236161.75959,
+    "mtime": 1796346893.7675743,
     "ast_hash": "faf19dec5365524746295513d0fafee6",
     "semantic_hash": ""
   },
   "docs/content/website/styles/box-shadow.md": {
-    "mtime": 1796236161.7611377,
+    "mtime": 1796346893.7675743,
     "ast_hash": "e7e3f325bae228559d3c5e7b70d6dcd9",
     "semantic_hash": ""
   },
   "docs/content/website/styles/color.md": {
-    "mtime": 1796236161.7420814,
+    "mtime": 1796346893.768772,
     "ast_hash": "70fec801838571ac571a456d7cd32de7",
     "semantic_hash": ""
   },
@@ -40965,7 +40965,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/cursor.md": {
-    "mtime": 1796236161.7621365,
+    "mtime": 1796346893.768772,
     "ast_hash": "c6901adbebc556899efba35ec1d00f91",
     "semantic_hash": ""
   },
@@ -40975,7 +40975,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/display.md": {
-    "mtime": 1796236161.7466178,
+    "mtime": 1796346893.7697437,
     "ast_hash": "2929abe2175466accee40d0c42467847",
     "semantic_hash": ""
   },
@@ -40985,17 +40985,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/filter.md": {
-    "mtime": 1796236161.764643,
+    "mtime": 1796346893.7697437,
     "ast_hash": "ba1c2891125a047c1940baefd7fef685",
     "semantic_hash": ""
   },
   "docs/content/website/styles/flex-basis.md": {
-    "mtime": 1796236161.7611377,
+    "mtime": 1796346893.7707431,
     "ast_hash": "396f63247334acb7f776788da6106568",
     "semantic_hash": ""
   },
   "docs/content/website/styles/flex-direction.md": {
-    "mtime": 1796236161.749619,
+    "mtime": 1796346893.7707431,
     "ast_hash": "ea56a561de083b0e9751cb2bf333cf4e",
     "semantic_hash": ""
   },
@@ -41010,17 +41010,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/flex-wrap.md": {
-    "mtime": 1796236161.7501402,
+    "mtime": 1796346893.7717438,
     "ast_hash": "5243de68daeecb4ef3eeafafdf7a5f5f",
     "semantic_hash": ""
   },
   "docs/content/website/styles/font-family.md": {
-    "mtime": 1796236161.7420814,
+    "mtime": 1796346893.7717438,
     "ast_hash": "0c472406a86d293a47163b61c270fbab",
     "semantic_hash": ""
   },
   "docs/content/website/styles/font-size.md": {
-    "mtime": 1796236161.7430813,
+    "mtime": 1796346893.7727442,
     "ast_hash": "d89afe07af227d07998ecee5ccccaa80",
     "semantic_hash": ""
   },
@@ -41030,12 +41030,12 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/font-weight.md": {
-    "mtime": 1796236161.7430813,
+    "mtime": 1796346893.7727442,
     "ast_hash": "5e9aab543e695b67338c2a8cbe9d0811",
     "semantic_hash": ""
   },
   "docs/content/website/styles/gap.md": {
-    "mtime": 1796236161.7541363,
+    "mtime": 1796346893.773745,
     "ast_hash": "67bccded1fb49654b2e0384c47ee3302",
     "semantic_hash": ""
   },
@@ -41065,7 +41065,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/grid-template-columns.md": {
-    "mtime": 1796236161.752137,
+    "mtime": 1796346893.7747452,
     "ast_hash": "d9ed2d0ab64b7fbb68c2921e92132daf",
     "semantic_hash": ""
   },
@@ -41085,7 +41085,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/index.md": {
-    "mtime": 1796235212.0915997,
+    "mtime": 1796346893.7759938,
     "ast_hash": "acd755b2b046799bad3fc66b5325d933",
     "semantic_hash": ""
   },
@@ -41095,7 +41095,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/justify-content.md": {
-    "mtime": 1796236161.7501402,
+    "mtime": 1796346893.7759938,
     "ast_hash": "91335854801c966dd9858741c13e8ab6",
     "semantic_hash": ""
   },
@@ -41110,17 +41110,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/letter-spacing.md": {
-    "mtime": 1796236161.7435954,
+    "mtime": 1796346893.7769346,
     "ast_hash": "04e4bf8cf79468317e9752a2d77f8c8a",
     "semantic_hash": ""
   },
   "docs/content/website/styles/line-height.md": {
-    "mtime": 1796236161.7441075,
+    "mtime": 1796346893.7769346,
     "ast_hash": "e4fee06a376d7d7b72604ba930c204fa",
     "semantic_hash": ""
   },
   "docs/content/website/styles/margin.md": {
-    "mtime": 1796236161.7541363,
+    "mtime": 1796346893.777933,
     "ast_hash": "4d2bcf73bb9deadc058873c16283049d",
     "semantic_hash": ""
   },
@@ -41130,12 +41130,12 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/max-width.md": {
-    "mtime": 1796236161.7476199,
+    "mtime": 1796346893.777933,
     "ast_hash": "e481318f0115c91e08c8e1ebb77eb567",
     "semantic_hash": ""
   },
   "docs/content/website/styles/min-height.md": {
-    "mtime": 1796236161.7476199,
+    "mtime": 1796346893.777933,
     "ast_hash": "ebac5cbed3b7fbe4b08470fdea80c970",
     "semantic_hash": ""
   },
@@ -41145,7 +41145,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/object-fit.md": {
-    "mtime": 1796236161.7532527,
+    "mtime": 1796346893.7789326,
     "ast_hash": "54a2cbaae48b48dacf4ae0bee95b770e",
     "semantic_hash": ""
   },
@@ -41155,7 +41155,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/opacity.md": {
-    "mtime": 1796236161.7611377,
+    "mtime": 1796346893.7789326,
     "ast_hash": "6b682cb50a9ba1310fa1e162f8d8df4e",
     "semantic_hash": ""
   },
@@ -41175,7 +41175,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/padding.md": {
-    "mtime": 1796236161.7541363,
+    "mtime": 1796346893.7799332,
     "ast_hash": "b6496da4e61d645dfb1f816caf4851a2",
     "semantic_hash": ""
   },
@@ -41185,17 +41185,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/position.md": {
-    "mtime": 1796236161.748619,
+    "mtime": 1796346893.7799332,
     "ast_hash": "8d8d8ca2766863ccf6f6fa59bb654813",
     "semantic_hash": ""
   },
   "docs/content/website/styles/text-align.md": {
-    "mtime": 1796236161.7441075,
+    "mtime": 1796346893.7809336,
     "ast_hash": "76e6a5ad669b32552779ebd0f9d2b302",
     "semantic_hash": ""
   },
   "docs/content/website/styles/text-decoration.md": {
-    "mtime": 1796236161.7446463,
+    "mtime": 1796346893.7809336,
     "ast_hash": "fea75211007983670f315790551ada84",
     "semantic_hash": ""
   },
@@ -41205,7 +41205,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/text-shadow.md": {
-    "mtime": 1796236161.7446463,
+    "mtime": 1796346893.7809336,
     "ast_hash": "d92c66e35330a66dce7b3c3963204b1e",
     "semantic_hash": ""
   },
@@ -41215,17 +41215,17 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/transform-origin.md": {
-    "mtime": 1796236161.7631366,
+    "mtime": 1796346893.7819343,
     "ast_hash": "9eadb9193befa49c466fc4f09efc4a11",
     "semantic_hash": ""
   },
   "docs/content/website/styles/transform.md": {
-    "mtime": 1796236161.7631366,
+    "mtime": 1796346893.7819343,
     "ast_hash": "9ae6d2bff47e05dae992084edf4fadf9",
     "semantic_hash": ""
   },
   "docs/content/website/styles/transition.md": {
-    "mtime": 1796236161.7631366,
+    "mtime": 1796346893.7829347,
     "ast_hash": "8114f2ca40879d89f4c7bb5bcb4a825a",
     "semantic_hash": ""
   },
@@ -41260,7 +41260,7 @@
     "semantic_hash": ""
   },
   "docs/content/website/styles/z-index.md": {
-    "mtime": 1796236161.7541363,
+    "mtime": 1796346893.7839344,
     "ast_hash": "729c203e086d26df16cb8baa9764057f",
     "semantic_hash": ""
   },
@@ -41725,13 +41725,13 @@
     "semantic_hash": ""
   },
   "docs/content/apps/customer-package-email-notification.mdx": {
-    "mtime": 1796332462.0571158,
-    "ast_hash": "b9338a3995941323d5e963ac6a45f059",
+    "mtime": 1796344402.8868098,
+    "ast_hash": "548f4fb3cb8e407a00d91011f4b1b2a2",
     "semantic_hash": ""
   },
   "docs/content/apps/customer-waitlist-notifications.mdx": {
-    "mtime": 1796332462.480787,
-    "ast_hash": "e5583563a1e6c850136af51134e4e8b5",
+    "mtime": 1796344398.4551666,
+    "ast_hash": "2cda48452e3aed18c94038f04fe52c1b",
     "semantic_hash": ""
   },
   "docs/content/apps/my-cabinet.mdx": {
@@ -43332,6 +43332,101 @@
   "docs/public/img/profile/notifications-ios-card.png": {
     "mtime": 1796336958.256729,
     "ast_hash": "b8ed7b210f6c3eddbdec365a32bc52e1",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/automatic-ai-discovery.md": {
+    "mtime": 1796345222.7674396,
+    "ast_hash": "924135cca5dce8adbeb1b2c6c125fcdc",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/automatic-structured-data.md": {
+    "mtime": 1796345205.047095,
+    "ast_hash": "7cc01de947a4ecda5e1c14121af531de",
+    "semantic_hash": ""
+  },
+  "docs/content/apps/custom-scripts.mdx": {
+    "mtime": 1796345269.4808238,
+    "ast_hash": "bbf0d5b61fd9dc0d96314acc5aa92daf",
+    "semantic_hash": ""
+  },
+  "docs/content/website/search-engines.md": {
+    "mtime": 1796345930.1342552,
+    "ast_hash": "ad6e1f72a2e98f3d2f0e5d169d311e18",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/ai-discovery-store.png": {
+    "mtime": 1796344865.5126243,
+    "ast_hash": "c3e965403bea363b464f8c06865c9501",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-card.png": {
+    "mtime": 1796344934.51871,
+    "ast_hash": "cabb584400bcc81f3a5c221364ddd08a",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-empty.png": {
+    "mtime": 1796344918.680039,
+    "ast_hash": "049076e007134e18e0ed3ead5eb577ef",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-inline.png": {
+    "mtime": 1796344989.9458349,
+    "ast_hash": "27d0aad6308f99a982041d5a4ea56651",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-installed.png": {
+    "mtime": 1796345128.0970504,
+    "ast_hash": "229fec16928c3cc912533ff4a3dbf396",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-page-limit.png": {
+    "mtime": 1796345086.3863308,
+    "ast_hash": "be5abea43e2aafe067e0c0262e5511b2",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-pages.png": {
+    "mtime": 1796345008.7144692,
+    "ast_hash": "5b5759b6eb832741c9ee50242e317d33",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-remove.png": {
+    "mtime": 1796345038.4577796,
+    "ast_hash": "87ac973c18e330cf7ec85aee66c443dd",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-save.png": {
+    "mtime": 1796345264.656345,
+    "ast_hash": "dc74bba01b9cac188a756f2c73b2c6ad",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-store.png": {
+    "mtime": 1796344886.493514,
+    "ast_hash": "7c55aa47b63ed83d4808eb07fcbc61d9",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/custom-scripts-url-error.png": {
+    "mtime": 1796344955.230357,
+    "ast_hash": "f3c693d5aced036f4ac2e2bf74e3618b",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/structured-data-connect.png": {
+    "mtime": 1796344841.8559494,
+    "ast_hash": "4c646c961368d6008b5271a64bd70635",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/structured-data-installed.png": {
+    "mtime": 1796344830.6323936,
+    "ast_hash": "aaf5c743060e7c0dc0e0e22c2448a01c",
+    "semantic_hash": ""
+  },
+  "docs/public/img/apps/structured-data-store.png": {
+    "mtime": 1796344829.8413389,
+    "ast_hash": "4803560b8845a4a79b5fbcf284203254",
+    "semantic_hash": ""
+  },
+  "packages/page-builder/src/blocks/custom-html/mount.tsx": {
+    "mtime": 1796353799.896649,
+    "ast_hash": "b5b20d766093a0567ad76bafe00dda3e",
     "semantic_hash": ""
   }
 }
