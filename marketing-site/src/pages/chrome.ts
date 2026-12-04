@@ -252,7 +252,10 @@ export function buildFooter() {
   const year = new Date().getFullYear();
   const brandCol = container(
     [
-      heading("h3", "hacado", { fontSize: sv({ value: 1.25, unit: "rem" }) }),
+      heading("h3", "hacado", {
+        fontSize: sv({ value: 1.25, unit: "rem" }),
+        fontFamily: sv("var(--font-tertiary-value)"),
+      }),
       text(site.tagline, {
         color: sv(C.mutedFg),
         fontSize: sv({ value: 0.875, unit: "rem" }),

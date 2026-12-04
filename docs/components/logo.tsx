@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export function LogoMark() {
   return (
     <span className="brand">
@@ -13,13 +11,5 @@ export function LogoMark() {
       <span className="brand-divider" aria-hidden="true" />
       <span className="brand-word">Docs</span>
     </span>
-  );
-}
-
-export function Logo() {
-  return (
-    <Link href="/" className="brand-link" aria-label="Hacado Docs home">
-      <LogoMark />
-    </Link>
   );
 }

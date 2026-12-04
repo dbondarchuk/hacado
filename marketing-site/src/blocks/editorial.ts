@@ -1,6 +1,6 @@
 /** Home page composed like a product story, using the site color tokens. */
 import { browserSlides } from "../content/site";
-import { block, C, gap, pad, radius, rise, size, sv, withClass } from "./core";
+import { block, C, gap, pad, radius, size, sv, withEntrance } from "./core";
 import { browserCarousel } from "./media";
 import {
   button,
@@ -87,17 +87,21 @@ function displayTitle(
 }
 
 function centeredCopy(children: unknown[]) {
-  return withClass(container(children, {
+  return container(children, {
     alignItems: sv("center"),
     textAlign: sv("center"),
     gap: gap(1),
     maxWidth: size(40, "rem"),
     width: size(100, "%"),
     margin: autoMargin,
-  }), rise());
+  });
 }
 
-function pageWidth(children: unknown[], id?: string, style: Record<string, unknown> = {}) {
+function pageWidth(
+  children: unknown[],
+  id?: string,
+  style: Record<string, unknown> = {},
+) {
   return withId(
     container(children, {
       maxWidth: size(72, "rem"),
@@ -206,58 +210,65 @@ export type EditorialHomeInput = {
 };
 
 function homeHero(input: EditorialHomeInput) {
-  return withId(
-    block("PageHero", {
-      style: {
-        padding: [
-          ...pad(4.5, 1.25, 1.5, 1.25),
-          {
-            value: {
-              top: { value: 6.5, unit: "rem" },
-              right: { value: 1.5, unit: "rem" },
-              bottom: { value: 1.5, unit: "rem" },
-              left: { value: 1.5, unit: "rem" },
+  return withEntrance(
+    withId(
+      block("PageHero", {
+        style: {
+          padding: [
+            ...pad(4.5, 1.25, 1.5, 1.25),
+            {
+              value: {
+                top: { value: 6.5, unit: "rem" },
+                right: { value: 1.5, unit: "rem" },
+                bottom: { value: 1.5, unit: "rem" },
+                left: { value: 1.5, unit: "rem" },
+              },
+              breakpoint: ["md"],
             },
-            breakpoint: ["md"],
-          },
-        ],
-        display: sv("flex"),
-        flexDirection: sv("column"),
-        alignItems: sv("center"),
-        backgroundColor: sv(C.background),
-        width: size(100, "%"),
-      },
-      props: {
-        title: {
-          children: [
-            centeredCopy([
-              displayTitle("h1", input.titleLead, input.titleEm, heroTitleSize),
-              text(input.body, {
-                color: sv(C.mutedFg),
-                fontSize: size(1.05),
-                lineHeight: sv({ value: 1.55, unit: "" }),
-                textAlign: sv("center"),
-                maxWidth: size(38, "rem"),
-              }),
-              button("Create my booking site →", input.signupUrl, "primary"),
-              inlineText(input.note, {
-                fontSize: size(0.8125),
-                color: sv(C.mutedFg),
-                textAlign: sv("center"),
-              }),
-            ]),
           ],
+          display: sv("flex"),
+          flexDirection: sv("column"),
+          alignItems: sv("center"),
+          backgroundColor: sv(C.background),
+          width: size(100, "%"),
         },
-        subtitle: { children: [] },
-        buttons: { children: [] },
-      },
-    }),
-    "top",
+        props: {
+          title: {
+            children: [
+              centeredCopy([
+                displayTitle(
+                  "h1",
+                  input.titleLead,
+                  input.titleEm,
+                  heroTitleSize,
+                ),
+                text(input.body, {
+                  color: sv(C.mutedFg),
+                  fontSize: size(1.05),
+                  lineHeight: sv({ value: 1.55, unit: "" }),
+                  textAlign: sv("center"),
+                  maxWidth: size(38, "rem"),
+                }),
+                button("Create my booking site →", input.signupUrl, "primary"),
+                inlineText(input.note, {
+                  fontSize: size(0.8125),
+                  color: sv(C.mutedFg),
+                  textAlign: sv("center"),
+                }),
+              ]),
+            ],
+          },
+          subtitle: { children: [] },
+          buttons: { children: [] },
+        },
+      }),
+      "top",
+    ),
   );
 }
 
 function productFrame(child: unknown) {
-  return withClass(container([child], {
+  return container([child], {
     width: size(100, "%"),
     maxWidth: size(72, "rem"),
     margin: autoMargin,
@@ -269,41 +280,40 @@ function productFrame(child: unknown) {
     borderRadius: radius(22),
     boxShadow: frameShadow(),
     overflow: sv("hidden"),
-  }), rise(1));
+  });
 }
 
 function demo(input: EditorialHomeInput) {
-  return container(
-    [
-      productFrame(browserCarousel(browserSlides)),
-      stepRail(input.steps),
-    ],
-    {
-      width: size(100, "%"),
-      maxWidth: size(72, "rem"),
-      margin: autoMargin,
-      padding: [
-        ...pad(0.5, 1.25, 2.5, 1.25),
-        {
-          value: {
-            top: { value: 0.5, unit: "rem" },
-            right: { value: 1.5, unit: "rem" },
-            bottom: { value: 3, unit: "rem" },
-            left: { value: 1.5, unit: "rem" },
+  return withEntrance(
+    container(
+      [productFrame(browserCarousel(browserSlides)), stepRail(input.steps)],
+      {
+        width: size(100, "%"),
+        maxWidth: size(72, "rem"),
+        margin: autoMargin,
+        padding: [
+          ...pad(0.5, 1.25, 2.5, 1.25),
+          {
+            value: {
+              top: { value: 0.5, unit: "rem" },
+              right: { value: 1.5, unit: "rem" },
+              bottom: { value: 3, unit: "rem" },
+              left: { value: 1.5, unit: "rem" },
+            },
+            breakpoint: ["md"],
           },
-          breakpoint: ["md"],
-        },
-      ],
-      gap: gap(1.25),
-    },
+        ],
+        gap: gap(1.25),
+      },
+    ),
   );
 }
 
 function stepRail(steps: EditorialHomeInput["steps"]) {
   return withId(
     grid(
-      steps.map((item, index) =>
-        withClass(container(
+      steps.map((item) =>
+        container(
           [
             inlineText(item.n, {
               fontSize: size(0.75),
@@ -338,7 +348,7 @@ function stepRail(steps: EditorialHomeInput["steps"]) {
             ],
             height: size(100, "%"),
           },
-        ), rise(index)),
+        ),
       ),
       "1fr 1fr 1fr",
       {
@@ -395,38 +405,40 @@ function trustMark(item: { name: string; src: string }) {
 }
 
 function trust(input: EditorialHomeInput) {
-  return withClass(container(
-    [
-      inlineContainer(
-        [
-          inlineText("Works with", {
-            fontSize: size(0.875),
-            color: sv(C.mutedFg),
-          }),
-          ...input.integrations.map((item) => trustMark(item)),
-          link("All integrations", input.integrationsHref, {
-            fontSize: size(0.875),
-            color: sv(C.foreground),
-            textDecoration: sv("underline"),
-          }),
-        ],
-        {
-          gap: gap(0.5),
-          flexWrap: sv("wrap"),
-          justifyContent: sv("center"),
-        },
-      ),
-    ],
-    {
-      width: size(100, "%"),
-      alignItems: sv("center"),
-      padding: pad(0.25, 1.25, 1.5, 1.25),
-    },
-  ), rise());
+  return withEntrance(
+    container(
+      [
+        inlineContainer(
+          [
+            inlineText("Works with", {
+              fontSize: size(0.875),
+              color: sv(C.mutedFg),
+            }),
+            ...input.integrations.map((item) => trustMark(item)),
+            link("All integrations", input.integrationsHref, {
+              fontSize: size(0.875),
+              color: sv(C.foreground),
+              textDecoration: sv("underline"),
+            }),
+          ],
+          {
+            gap: gap(0.5),
+            flexWrap: sv("wrap"),
+            justifyContent: sv("center"),
+          },
+        ),
+      ],
+      {
+        width: size(100, "%"),
+        alignItems: sv("center"),
+        padding: pad(0.25, 1.25, 1.5, 1.25),
+      },
+    ),
+  );
 }
 
 function lane(title: string, items: EditorialBits[], index = 0) {
-  return withClass(container(
+  return container(
     [
       heading("h3", title, {
         fontSize: size(1.35),
@@ -498,127 +510,131 @@ function lane(title: string, items: EditorialBits[], index = 0) {
       width: size(100, "%"),
       ...tilt(index),
     },
-  ), rise(index));
+  );
 }
 
 function featureSuite(input: EditorialHomeInput) {
   const mid = Math.ceil(input.features.length / 2);
-  return pageWidth(
-    [
-      centeredCopy([
-        displayTitle(
-          "h2",
-          input.featuresTitleLead,
-          input.featuresTitleEm,
-          titleSize,
-        ),
-        ...(input.featuresBody
-          ? [
-              text(input.featuresBody, {
-                color: sv(C.mutedFg),
-                fontSize: size(1.02),
-                lineHeight: sv({ value: 1.55, unit: "" }),
-                textAlign: sv("center"),
-              }),
-            ]
-          : []),
-        link("All features", "/features", {
-          color: sv(C.foreground),
-          textDecoration: sv("underline"),
-          fontSize: size(0.95),
-        }),
-      ]),
-      grid(
-        [
-          lane("Clients book here", input.features.slice(0, mid), 0),
-          lane("You run the book", input.features.slice(mid), 1),
-        ],
-        "1fr 1fr",
-        {
-          gap: gap(0.75),
-          width: size(100, "%"),
-          alignItems: sv("stretch"),
-          gridTemplateColumns: [
-            { value: "1fr" },
-            { value: "1fr 1fr", breakpoint: ["md"] },
+  return withEntrance(
+    pageWidth(
+      [
+        centeredCopy([
+          displayTitle(
+            "h2",
+            input.featuresTitleLead,
+            input.featuresTitleEm,
+            titleSize,
+          ),
+          ...(input.featuresBody
+            ? [
+                text(input.featuresBody, {
+                  color: sv(C.mutedFg),
+                  fontSize: size(1.02),
+                  lineHeight: sv({ value: 1.55, unit: "" }),
+                  textAlign: sv("center"),
+                }),
+              ]
+            : []),
+          link("All features", "/features", {
+            color: sv(C.foreground),
+            textDecoration: sv("underline"),
+            fontSize: size(0.95),
+          }),
+        ]),
+        grid(
+          [
+            lane("Clients book here", input.features.slice(0, mid), 0),
+            lane("You run the book", input.features.slice(mid), 1),
           ],
-        },
-      ),
-    ],
-    "product",
+          "1fr 1fr",
+          {
+            gap: gap(0.75),
+            width: size(100, "%"),
+            alignItems: sv("stretch"),
+            gridTemplateColumns: [
+              { value: "1fr" },
+              { value: "1fr 1fr", breakpoint: ["md"] },
+            ],
+          },
+        ),
+      ],
+      "product",
+    ),
   );
 }
 
 function templateShowcase(input: EditorialHomeInput) {
   const templates = input.templates;
-  return pageWidth([
-    centeredCopy([
-      displayTitle("h2", templates.titleLead, templates.titleEm, titleSize),
-      text(templates.body, {
-        color: sv(C.mutedFg),
-        fontSize: size(1.02),
-        lineHeight: sv({ value: 1.55, unit: "" }),
-        textAlign: sv("center"),
-      }),
-      link(templates.cta, templates.href, {
-        color: sv(C.foreground),
-        textDecoration: sv("underline"),
-        fontSize: size(0.95),
-      }),
-    ]),
-    block("Carousel", {
-      style: {
-        width: size(100, "%"),
-        carouselChildrenItemsPerSlide: [{ value: 1 }],
-        flexBasis: [
-          {
-            value: 62,
-            state: [
-              {
-                state: "default" as const,
-                target: {
-                  type: "selector" as const,
-                  data: {
-                    stateType: "selector" as const,
-                    selector: ".carousel-item.carousel-item",
+  return withEntrance(
+    pageWidth([
+      centeredCopy([
+        displayTitle("h2", templates.titleLead, templates.titleEm, titleSize),
+        text(templates.body, {
+          color: sv(C.mutedFg),
+          fontSize: size(1.02),
+          lineHeight: sv({ value: 1.55, unit: "" }),
+          textAlign: sv("center"),
+        }),
+        link(templates.cta, templates.href, {
+          color: sv(C.foreground),
+          textDecoration: sv("underline"),
+          fontSize: size(0.95),
+        }),
+      ]),
+      block("Carousel", {
+        style: {
+          width: size(100, "%"),
+          carouselChildrenItemsPerSlide: [{ value: 1 }],
+          flexBasis: [
+            {
+              value: 62,
+              state: [
+                {
+                  state: "default" as const,
+                  target: {
+                    type: "selector" as const,
+                    data: {
+                      stateType: "selector" as const,
+                      selector: ".carousel-item.carousel-item",
+                    },
                   },
                 },
-              },
-            ],
-          },
-        ],
-      },
-      props: {
-        orientation: "horizontal",
-        navigation: false,
-        loop: true,
-        scale: true,
-        autoPlay: 4,
-        align: "center",
-        startIndex: Math.floor((templates.images.length - 1) / 2),
-        children: templates.images.map((shot) =>
-          image(
-            shot.src,
-            shot.alt,
-            {
-              height: [
-                { value: { value: 15, unit: "rem" } },
-                { value: { value: 20, unit: "rem" }, breakpoint: ["md"] },
               ],
-              objectFit: sv("cover"),
-              objectPosition: [{ value: { x: 50, y: 0 } }],
-              borderRadius: radius(16),
-              borderStyle: sv("solid"),
-              borderWidth: size(1, "px"),
-              borderColor: sv(C.border),
-              width: size(100, "%"),
             },
-            templates.href,
+          ],
+        },
+        props: {
+          orientation: "horizontal",
+          navigation: false,
+          loop: true,
+          scale: true,
+          autoPlay: 4,
+          align: "center",
+          startIndex: Math.floor((templates.images.length - 1) / 2),
+          children: templates.images.map((shot) =>
+            image(
+              shot.src,
+              shot.alt,
+              {
+                height: [
+                  { value: { value: 15, unit: "rem" } },
+                  { value: { value: 20, unit: "rem" }, breakpoint: ["md"] },
+                ],
+                objectFit: sv("cover"),
+                objectPosition: [{ value: { x: 0, y: 0 } }],
+                borderRadius: radius(16),
+                borderStyle: sv("solid"),
+                borderWidth: size(1, "px"),
+                borderColor: sv(C.border),
+                width: size(100, "%"),
+              },
+              templates.href,
+            ),
           ),
-        ),
-      },
-    }),
-  ]);
+        },
+      }),
+    ]),
+  );
 }
 
 function servicesCard() {
@@ -824,13 +840,10 @@ function liveAvoChat(lines: { who: "You" | "Avo"; text: string }[]) {
 })();
 </script>`;
 
-  return withClass(
-    block("CustomHTML", {
-      props: { html },
-      style: { width: size(100, "%") },
-    }),
-    rise(),
-  );
+  return block("CustomHTML", {
+    props: { html },
+    style: { width: size(100, "%") },
+  });
 }
 
 function aiBand(input: EditorialHomeInput) {
@@ -860,124 +873,151 @@ function aiBand(input: EditorialHomeInput) {
       text: "Four clients. I drafted a short note for each. Nothing is sent yet.",
     },
   ];
-  return withId(
-    container(
-      [
-        pageWidth(
-          [
-            centeredCopy([
-              displayTitle("h2", ai.titleLead, ai.titleEm, titleSize),
-              text(ai.body, {
-                color: sv(C.mutedFg),
-                fontSize: size(1.02),
-                lineHeight: sv({ value: 1.55, unit: "" }),
-                textAlign: sv("center"),
+  return withEntrance(
+    withId(
+      container(
+        [
+          pageWidth(
+            [
+              centeredCopy([
+                displayTitle("h2", ai.titleLead, ai.titleEm, titleSize),
+                text(ai.body, {
+                  color: sv(C.mutedFg),
+                  fontSize: size(1.02),
+                  lineHeight: sv({ value: 1.55, unit: "" }),
+                  textAlign: sv("center"),
+                }),
+              ]),
+              container([liveAvoChat(lines)], {
+                width: size(100, "%"),
+                maxWidth: size(23.75, "rem"),
+                margin: autoMargin,
               }),
-            ]),
-            container([liveAvoChat(lines)], {
-              width: size(100, "%"),
-              maxWidth: size(23.75, "rem"),
-              margin: autoMargin,
-            }),
-            container(
-              [
-                button(ai.signupLabel, ai.signupUrl, "primary"),
-                ...ai.secondaryLinks.map((item) =>
-                  link(item.label, item.href, {
-                    color: sv(C.foreground),
-                    textDecoration: sv("underline"),
-                    fontSize: size(0.95),
+              container(
+                [
+                  button(ai.signupLabel, ai.signupUrl, "primary", undefined, {
+                    flexShrink: sv(0),
                   }),
-                ),
-              ],
-              {
-                display: sv("flex"),
-                flexDirection: sv("row"),
-                flexWrap: sv("wrap"),
-                justifyContent: sv("center"),
-                alignItems: sv("center"),
-                gap: gap(1),
-              },
-            ),
-          ],
-          undefined,
-          { padding: pad(0, 0, 0, 0), backgroundColor: sv("transparent") },
-        ),
-      ],
-      {
-        backgroundColor: sv(C.muted),
-        width: size(100, "%"),
-        padding: sectionPad,
-      },
+                  container(
+                    ai.secondaryLinks.map((item) =>
+                      link(item.label, item.href, {
+                        color: sv(C.foreground),
+                        textDecoration: sv("underline"),
+                        fontSize: size(0.95),
+                      }),
+                    ),
+                    {
+                      display: sv("flex"),
+                      flexDirection: sv("row"),
+                      flexWrap: sv("wrap"),
+                      justifyContent: sv("center"),
+                      alignItems: sv("center"),
+                      gap: gap(0.75, "rem"),
+                      flexGrow: sv(0),
+                      flexShrink: sv(0),
+                      maxWidth: size(100, "%"),
+                      minWidth: [
+                        { value: { value: 100, unit: "%" } },
+                        {
+                          value: { value: 24, unit: "rem" },
+                          breakpoint: ["md"],
+                        },
+                      ],
+                    },
+                  ),
+                ],
+                {
+                  display: sv("flex"),
+                  flexDirection: sv("row"),
+                  flexWrap: sv("wrap"),
+                  justifyContent: sv("center"),
+                  alignItems: sv("center"),
+                  gap: gap(1),
+                  width: size(100, "%"),
+                },
+              ),
+            ],
+            undefined,
+            { padding: pad(0, 0, 0, 0), backgroundColor: sv("transparent") },
+          ),
+        ],
+        {
+          backgroundColor: sv(C.muted),
+          width: size(100, "%"),
+          padding: sectionPad,
+        },
+      ),
+      "ai",
     ),
-    "ai",
   );
 }
 
 function audienceList(input: EditorialHomeInput) {
-  return pageWidth(
-    [
-      centeredCopy([
-        displayTitle(
-          "h2",
-          input.audienceTitleLead,
-          input.audienceTitleEm,
-          titleSize,
-        ),
-        text(input.audienceBody, {
-          color: sv(C.mutedFg),
-          fontSize: size(1.02),
-          lineHeight: sv({ value: 1.55, unit: "" }),
-          textAlign: sv("center"),
-        }),
-      ]),
-      container(
-        input.audiences.map((item, index) => {
-          const external = /^https?:\/\//.test(item.href);
-          return withClass(block("Link", {
-            props: {
-              url: item.href,
-              target: external ? "_blank" : "_self",
-              children: [
-                inlineText(item.title, {
-                  fontSize: size(1.05),
-                  fontWeight: sv("500"),
-                }),
-                text(item.body, {
-                  color: sv(C.mutedFg),
-                  fontSize: size(0.9),
-                  lineHeight: sv({ value: 1.45, unit: "" }),
-                }),
-              ],
-            },
-            style: {
-              display: sv("flex"),
-              flexDirection: sv("column"),
-              gap: gap(0.25),
-              padding: pad(1, 0, 1, 0),
-              borderStyle: sv("solid"),
-              borderColor: sv(C.border),
-              borderWidth: [
-                {
-                  value: {
-                    top: { value: index === 0 ? 1 : 0, unit: "px" },
-                    right: { value: 0, unit: "px" },
-                    bottom: { value: 1, unit: "px" },
-                    left: { value: 0, unit: "px" },
+  return withEntrance(
+    pageWidth(
+      [
+        centeredCopy([
+          displayTitle(
+            "h2",
+            input.audienceTitleLead,
+            input.audienceTitleEm,
+            titleSize,
+          ),
+          text(input.audienceBody, {
+            color: sv(C.mutedFg),
+            fontSize: size(1.02),
+            lineHeight: sv({ value: 1.55, unit: "" }),
+            textAlign: sv("center"),
+          }),
+        ]),
+        container(
+          input.audiences.map((item, index) => {
+            const external = /^https?:\/\//.test(item.href);
+            return block("Link", {
+              props: {
+                url: item.href,
+                target: external ? "_blank" : "_self",
+                children: [
+                  inlineText(item.title, {
+                    fontSize: size(1.05),
+                    fontWeight: sv("500"),
+                  }),
+                  text(item.body, {
+                    color: sv(C.mutedFg),
+                    fontSize: size(0.9),
+                    lineHeight: sv({ value: 1.45, unit: "" }),
+                  }),
+                ],
+              },
+              style: {
+                display: sv("flex"),
+                flexDirection: sv("column"),
+                gap: gap(0.25),
+                padding: pad(1, 0, 1, 0),
+                borderStyle: sv("solid"),
+                borderColor: sv(C.border),
+                borderWidth: [
+                  {
+                    value: {
+                      top: { value: index === 0 ? 1 : 0, unit: "px" },
+                      right: { value: 0, unit: "px" },
+                      bottom: { value: 1, unit: "px" },
+                      left: { value: 0, unit: "px" },
+                    },
                   },
-                },
-              ],
-              textDecoration: sv("none"),
-              color: sv(C.foreground),
-              width: size(100, "%"),
-              ...tilt(index),
-            },
-          }), rise(index % 6));
-        }),
-        { gap: gap(0), width: size(100, "%"), maxWidth: size(40, "rem") },
-      ),
-    ],
-    "use-cases",
+                ],
+                textDecoration: sv("none"),
+                color: sv(C.foreground),
+                width: size(100, "%"),
+                ...tilt(index),
+              },
+            });
+          }),
+          { gap: gap(0), width: size(100, "%"), maxWidth: size(40, "rem") },
+        ),
+      ],
+      "use-cases",
+    ),
   );
 }
 
@@ -989,26 +1029,28 @@ function quote(input: EditorialHomeInput) {
         textDecoration: sv("underline"),
       })
     : inlineText(input.testimonial.name, { fontWeight: sv("500") });
-  return pageWidth([
-    centeredCopy([
-      heading("h2", input.testimonial.quote, {
-        fontSize: [
-          { value: { value: 1.45, unit: "rem" } },
-          { value: { value: 1.85, unit: "rem" }, breakpoint: ["md"] },
-        ],
-        fontWeight: sv("500"),
-        letterSpacing: sv({ value: -0.03, unit: "rem" }),
-        lineHeight: sv({ value: 1.25, unit: "" }),
-        textAlign: sv("center"),
-        maxWidth: size(36, "rem"),
-      }),
-      name,
-      inlineText(input.testimonial.role, {
-        fontSize: size(0.875),
-        color: sv(C.mutedFg),
-      }),
+  return withEntrance(
+    pageWidth([
+      centeredCopy([
+        heading("h2", input.testimonial.quote, {
+          fontSize: [
+            { value: { value: 1.45, unit: "rem" } },
+            { value: { value: 1.85, unit: "rem" }, breakpoint: ["md"] },
+          ],
+          fontWeight: sv("500"),
+          letterSpacing: sv({ value: -0.03, unit: "rem" }),
+          lineHeight: sv({ value: 1.25, unit: "" }),
+          textAlign: sv("center"),
+          maxWidth: size(36, "rem"),
+        }),
+        name,
+        inlineText(input.testimonial.role, {
+          fontSize: size(0.875),
+          color: sv(C.mutedFg),
+        }),
+      ]),
     ]),
-  ]);
+  );
 }
 
 function planCard(plan: EditorialHomeInput["plans"][number]) {
@@ -1054,48 +1096,48 @@ function planCard(plan: EditorialHomeInput["plans"][number]) {
       ),
       { gap: gap(0.4), flexGrow: sv(1) },
     ),
-    button(plan.cta, plan.href, plan.featured ? "primary" : "outline", undefined, {
-      width: size(100, "%"),
-    }),
+    button(
+      plan.cta,
+      plan.href,
+      plan.featured ? "primary" : "outline",
+      undefined,
+      {
+        width: size(100, "%"),
+      },
+    ),
   );
   const index = [...plan.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  return withClass(
-    container(children, {
-      gap: gap(0.7),
-      padding: pad(1.25, 1.25, 1.25, 1.25),
-      backgroundColor: sv(C.card),
-      borderStyle: sv("solid"),
-      borderWidth: size(plan.featured ? 2 : 1, "px"),
-      borderColor: sv(plan.featured ? C.primary : C.border),
-      borderRadius: radius(16),
-      height: size(100, "%"),
-      alignItems: sv("flex-start"),
-      textAlign: sv("left"),
-      ...tilt(index),
-    }),
-    rise(index % 4),
-  );
+  return container(children, {
+    gap: gap(0.7),
+    padding: pad(1.25, 1.25, 1.25, 1.25),
+    backgroundColor: sv(C.card),
+    borderStyle: sv("solid"),
+    borderWidth: size(plan.featured ? 2 : 1, "px"),
+    borderColor: sv(plan.featured ? C.primary : C.border),
+    borderRadius: radius(16),
+    height: size(100, "%"),
+    alignItems: sv("flex-start"),
+    textAlign: sv("left"),
+    ...tilt(index),
+  });
 }
 
 function closing(input: EditorialHomeInput) {
-  return withId(
-    pageWidth([
-      centeredCopy([
-        displayTitle(
-          "h2",
-          input.ctaTitleLead,
-          input.ctaTitleEm,
-          titleSize,
-        ),
-        text(input.ctaBody, {
-          color: sv(C.mutedFg),
-          fontSize: size(1.02),
-          textAlign: sv("center"),
-        }),
-        button(`${input.ctaLabel} →`, input.signupUrl, "primary"),
+  return withEntrance(
+    withId(
+      pageWidth([
+        centeredCopy([
+          displayTitle("h2", input.ctaTitleLead, input.ctaTitleEm, titleSize),
+          text(input.ctaBody, {
+            color: sv(C.mutedFg),
+            fontSize: size(1.02),
+            textAlign: sv("center"),
+          }),
+          button(`${input.ctaLabel} →`, input.signupUrl, "primary"),
+        ]),
       ]),
-    ]),
-    "start",
+      "start",
+    ),
   );
 }
 
@@ -1109,75 +1151,81 @@ export function buildEditorialHome(input: EditorialHomeInput) {
     templateShowcase(input),
     audienceList(input),
     quote(input),
-    pageWidth(
-      [
-        centeredCopy([
-          displayTitle(
-            "h2",
-            input.compareTitleLead,
-            input.compareTitleEm,
-            titleSize,
-          ),
-          text(input.compareBody, {
-            color: sv(C.mutedFg),
-            fontSize: size(1.02),
-            lineHeight: sv({ value: 1.55, unit: "" }),
-            textAlign: sv("center"),
-          }),
-          link("Full comparison", input.compareHref, {
-            color: sv(C.foreground),
-            textDecoration: sv("underline"),
-            fontSize: size(0.95),
-          }),
-        ]),
-        input.compareTable,
-      ],
-      "compare",
-      { alignItems: sv("stretch") },
+    withEntrance(
+      pageWidth(
+        [
+          centeredCopy([
+            displayTitle(
+              "h2",
+              input.compareTitleLead,
+              input.compareTitleEm,
+              titleSize,
+            ),
+            text(input.compareBody, {
+              color: sv(C.mutedFg),
+              fontSize: size(1.02),
+              lineHeight: sv({ value: 1.55, unit: "" }),
+              textAlign: sv("center"),
+            }),
+            link("Full comparison", input.compareHref, {
+              color: sv(C.foreground),
+              textDecoration: sv("underline"),
+              fontSize: size(0.95),
+            }),
+          ]),
+          input.compareTable,
+        ],
+        "compare",
+        { alignItems: sv("stretch") },
+      ),
     ),
   ];
 
   const after = [
-    pageWidth(
-      [
-        centeredCopy([
-          displayTitle(
-            "h2",
-            input.pricingTitleLead,
-            input.pricingTitleEm,
-            titleSize,
+    withEntrance(
+      pageWidth(
+        [
+          centeredCopy([
+            displayTitle(
+              "h2",
+              input.pricingTitleLead,
+              input.pricingTitleEm,
+              titleSize,
+            ),
+            link("See plan details", input.pricingDetailsHref, {
+              color: sv(C.foreground),
+              textDecoration: sv("underline"),
+              fontSize: size(0.95),
+            }),
+          ]),
+          grid(
+            input.plans.map((plan) => planCard(plan)),
+            "repeat(3, minmax(0, 1fr))",
+            {
+              gap: gap(0.75),
+              width: size(100, "%"),
+              alignItems: sv("stretch"),
+              gridTemplateColumns: [
+                { value: "1fr" },
+                { value: "repeat(3, minmax(0, 1fr))", breakpoint: ["lg"] },
+              ],
+            },
           ),
-          link("See plan details", input.pricingDetailsHref, {
-            color: sv(C.foreground),
-            textDecoration: sv("underline"),
-            fontSize: size(0.95),
-          }),
-        ]),
-        grid(
-          input.plans.map((plan) => planCard(plan)),
-          "repeat(3, minmax(0, 1fr))",
-          {
-            gap: gap(0.75),
-            width: size(100, "%"),
-            alignItems: sv("stretch"),
-            gridTemplateColumns: [
-              { value: "1fr" },
-              { value: "repeat(3, minmax(0, 1fr))", breakpoint: ["lg"] },
-            ],
-          },
-        ),
-      ],
-      "pricing",
+        ],
+        "pricing",
+      ),
     ),
-    pageWidth(
-      [
-        centeredCopy([
-          displayTitle("h2", input.faqTitleLead, input.faqTitleEm, titleSize),
-        ]),
-        accordion(input.faqs),
-      ],
-      "questions",
-      { alignItems: sv("stretch") },
+    withEntrance(
+      pageWidth(
+        [
+          centeredCopy([
+            displayTitle("h2", input.faqTitleLead, input.faqTitleEm, titleSize),
+          ]),
+          accordion(input.faqs),
+        ],
+        "questions",
+        { alignItems: sv("stretch") },
+      ),
     ),
     closing(input),
   ];

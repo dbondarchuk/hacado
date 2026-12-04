@@ -35,6 +35,7 @@ export const CarouselReader = ({
         orientation={props.orientation ?? undefined}
         autoPlay={props.autoPlay ? props.autoPlay * 1000 : undefined}
         id={base?.id}
+        className="w-full"
       >
         <CarouselContent className={cn(className, base?.className)}>
           {children.map((child) => (

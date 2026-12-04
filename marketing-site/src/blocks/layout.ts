@@ -1,5 +1,5 @@
 /** Section chrome and page wrappers. */
-import { bid, block, C, gap, pad, rise, size, sv, withClass } from "./core";
+import { bid, block, C, gap, pad, radius, size, sv, withEntrance } from "./core";
 import {
   container,
   heading,
@@ -16,7 +16,7 @@ export function section(
   children: unknown[],
   style: Record<string, unknown> = {},
 ) {
-  return container(children, {
+  return withEntrance(container(children, {
     padding: pad(2, 1.5, 2, 1.5),
     maxWidth: size(72, "rem"),
     margin: sv({
@@ -27,14 +27,28 @@ export function section(
     }),
     gap: gap(0.5),
     ...style,
-  });
+  }));
 }
 
 export function badge(label: string) {
-  return inlineText(label, {
-    fontSize: size(0.875),
-    fontWeight: sv("500"),
-    color: sv(C.mutedFg),
+  return block("InlineContainer", {
+    style: {
+      padding: pad(0.28, 0.7, 0.28, 0.7),
+      display: sv("inline-flex"),
+      alignItems: sv("center"),
+      backgroundColor: sv(C.accent),
+      borderRadius: radius(999),
+      width: [{ value: "max-content" }],
+    },
+    props: {
+      children: [
+        inlineText(label, {
+          fontSize: size(0.75),
+          fontWeight: sv("500"),
+          color: sv(C.accentFg),
+        }),
+      ],
+    },
   });
 }
 
@@ -68,15 +82,12 @@ export function sectionIntro(opts: {
   if (opts.body) {
     children.push(text(opts.body, { color: sv(C.mutedFg) }));
   }
-  return withClass(
-    container(children, {
-      alignItems: sv("flex-start"),
-      gap: gap(0.75),
-      padding: pad(0, 0, 1.5, 0),
-      maxWidth: size(40, "rem"),
-    }),
-    rise(),
-  );
+  return container(children, {
+    alignItems: sv("flex-start"),
+    gap: gap(0.75),
+    padding: pad(0, 0, 1.5, 0),
+    maxWidth: size(40, "rem"),
+  });
 }
 
 
@@ -144,36 +155,12 @@ export function formsForm(opts: {
   );
 }
 
-/** Scroll-in motion for `.m-rise` blocks. Time-based if view timelines are unsupported. */
-function motionStyles() {
-  return customHtml(
-    `<style>
-@keyframes m-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
-.m-rise{animation:m-rise .7s cubic-bezier(.22,1,.36,1) both;animation-timeline:view();animation-range:entry 0% cover 30%}
-.m-rise-d1{animation-range:entry 5% cover 35%}
-.m-rise-d2{animation-range:entry 10% cover 40%}
-.m-rise-d3{animation-range:entry 14% cover 44%}
-.m-rise-d4{animation-range:entry 18% cover 48%}
-.m-rise-d5{animation-range:entry 22% cover 52%}
-.m-rise-d6{animation-range:entry 26% cover 56%}
-@media (prefers-reduced-motion:reduce){
-  .m-rise{animation:none;opacity:1;translate:none}
-}
-</style>`,
-    {
-      height: size(0),
-      overflow: sv("hidden"),
-      padding: pad(0, 0, 0, 0),
-    },
-  );
-}
-
 export function pageContent(children: unknown[]) {
   return {
     data: {
       fontFamily: "PRIMARY",
       fullWidth: true,
-      children: [motionStyles(), ...children],
+      children,
     },
     id: bid(),
     type: "PageLayout",

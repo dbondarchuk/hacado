@@ -4,8 +4,7 @@ export const SIGNUP_URL = "https://app.hacado.com/auth/signup";
 export const SIGNIN_URL = "https://app.hacado.com/auth/signin";
 export const DOCS_URL = "https://docs.hacado.com";
 /** Public gallery of full-site template demos (admin app). */
-export const TEMPLATE_PREVIEWS_URL =
-  "https://app.hacado.com/template-previews";
+export const TEMPLATE_PREVIEWS_URL = "https://app.hacado.com/template-previews";
 export const SUPPORT_EMAIL = "support@hacado.com";
 export const GITHUB_ISSUES_URL =
   "https://github.com/dbondarchuk/hacado/issues/new";
@@ -53,10 +52,11 @@ export function block(
   type: string,
   data: Record<string, unknown>,
   metadata?: Record<string, unknown>,
+  id?: string,
 ) {
   return metadata
-    ? { type, id: bid(), data, metadata }
-    : { type, id: bid(), data };
+    ? { type, id: id ?? bid(), data, metadata }
+    : { type, id: id ?? bid(), data };
 }
 
 export function sv(value: unknown, extra: Record<string, unknown> = {}) {
@@ -110,8 +110,46 @@ export function withClass<T>(node: T, className?: string) {
   return target;
 }
 
-/** Fade and rise as the block enters the viewport. Index staggers a row. */
-export function rise(index = 0) {
-  const step = Math.max(0, Math.min(6, Math.floor(index)));
-  return step === 0 ? "m-rise" : `m-rise m-rise-d${step}`;
+type EntranceBlock = {
+  data?: { style?: Record<string, unknown> };
+};
+
+/** Copied from page-builder `entranceAnimation`. Reveal once, on first view. */
+export function entranceAnimation(
+  delay = 0,
+  duration = 1.7,
+): Record<string, unknown> {
+  const snappedDelay = Math.round(delay * 10) / 10;
+  const snappedDuration = Math.round(duration * 10) / 10;
+  return {
+    animation: [
+      {
+        value: {
+          name: "reveal",
+          duration: snappedDuration,
+          iterationCount: 1,
+          direction: "normal",
+          timingFunction: "ease",
+          fillMode: "both",
+          delay: snappedDelay,
+        },
+        state: [{ state: "firstTimeInView", target: { type: "self" } }],
+      },
+    ],
+    opacity: [{ value: 0 }],
+  };
+}
+
+/** Copied from page-builder `withEntrance`. */
+export function withEntrance<T extends EntranceBlock>(block: T, delay = 0): T {
+  if (!block.data) return block;
+
+  block.data = {
+    ...block.data,
+    style: {
+      ...block.data.style,
+      ...entranceAnimation(delay),
+    },
+  };
+  return block;
 }

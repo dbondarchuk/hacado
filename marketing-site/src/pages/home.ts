@@ -128,25 +128,30 @@ export function homePage() {
       ],
     },
     ai: {
-      kicker: "AI",
+      kicker: "Avo",
       titleLead: "Describe the page.",
       titleEm: "Avo builds it.",
-      body: "Ask Avo in chat for a website page, an email, or an SMS. Avo writes it into the editor, and you keep editing. Drag and drop still works when you want full control.",
+      body: "Ask Avo in chat for a website page, an email, an SMS, or a gift card. Avo writes it into the editor, and you keep editing. Drag and drop still works when you want full control.",
       bullets: [
         {
           href: "/features/website-builder",
           title: "Website pages",
-          body: "Ask for a services page, gallery, or FAQ - AI builds it, then you tweak layout and copy.",
+          body: "Ask for a services page, gallery, or FAQ. Avo builds it, then you tweak layout and copy.",
         },
         {
           href: "/features/notifications",
           title: "Email templates",
-          body: "AI writes confirmations, reminders, and aftercare with the placeholders you already use.",
+          body: "Avo writes confirmations, reminders, and aftercare with the placeholders you already use.",
         },
         {
           href: "/features/notifications",
           title: "SMS and one-off messages",
-          body: "AI writes texts and outbound sends from communications - no blank box to stare at.",
+          body: "Avo writes texts and outbound sends from communications - no blank box to stare at.",
+        },
+        {
+          href: "/features/gift-cards",
+          title: "Gift cards",
+          body: "Describe the card. Avo lays it out in Gift Card Studio, and you save it when it looks right.",
         },
       ],
       signupUrl: SIGNUP_URL,
@@ -154,6 +159,7 @@ export function homePage() {
       secondaryLinks: [
         { href: "/features/website-builder", label: "Website builder" },
         { href: "/features/notifications", label: "Email & SMS" },
+        { href: "/features/gift-cards", label: "Gift cards" },
       ],
     },
     stepsKicker: "How it works",

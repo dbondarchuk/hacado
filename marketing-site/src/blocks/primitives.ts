@@ -1,7 +1,6 @@
 /** Text, layout, and button primitives. */
 import {
   assetUrl,
-  bid,
   block,
   C,
   emptyPad,
@@ -195,7 +194,9 @@ export function button(
       borderStyle:
         variant === "outline" || variant === "brand" ? sv("solid") : undefined,
       borderWidth:
-        variant === "outline" || variant === "brand" ? size(1, "px") : undefined,
+        variant === "outline" || variant === "brand"
+          ? size(1, "px")
+          : undefined,
       borderColor:
         variant === "outline" || variant === "brand" ? sv(C.border) : undefined,
       fontWeight: sv("500"),
@@ -232,7 +233,9 @@ export function actionButton(
       borderStyle:
         variant === "outline" || variant === "brand" ? sv("solid") : undefined,
       borderWidth:
-        variant === "outline" || variant === "brand" ? size(1, "px") : undefined,
+        variant === "outline" || variant === "brand"
+          ? size(1, "px")
+          : undefined,
       borderColor:
         variant === "outline" || variant === "brand" ? sv(C.border) : undefined,
       fontWeight: sv("500"),
@@ -258,74 +261,79 @@ export function cookieAcknowledgmentBanner(
     "We use cookies and similar technologies to run the site and understand how visitors use it.";
   const buttonLabel = opts.buttonLabel ?? "Got it";
 
-  return block("StickyBanner", {
-    style: {
-      width: size(100, "%"),
-      backgroundColor: sv(C.background),
-      boxShadow: [
-        {
-          value: {
-            x: 0,
-            y: 8,
-            blur: 0,
-            spread: 0,
-            color: C.foreground,
-            inset: false,
-          },
-        },
-      ],
-      padding: pad(0, 0, 0, 0),
-    },
-    props: {
-      show: "one-time",
-      position: "bottom",
-      showCloseButton: true,
-      content: {
-        children: [
-          container(
-            [
-              container(
-                [
-                  text(message, {
-                    fontSize: size(0.875),
-                    fontWeight: sv("500"),
-                    color: sv(C.foreground),
-                  }),
-                  link("Privacy policy", "/privacy", {
-                    fontSize: size(0.875),
-                    fontWeight: sv("600"),
-                    color: sv(C.foreground),
-                    textDecoration: sv("underline"),
-                  }),
-                ],
-                {
-                  gap: gap(0.35),
-                  flexGrow: sv(1),
-                  width: size(100, "%"),
-                },
-              ),
-              actionButton(buttonLabel, "close-current-banner", "primary"),
-            ],
-            {
-              display: sv("flex"),
-              flexDirection: [
-                { value: "column" },
-                { value: "row", breakpoint: ["sm"] },
-              ],
-              alignItems: [
-                { value: "stretch" },
-                { value: "center", breakpoint: ["sm"] },
-              ],
-              justifyContent: sv("space-between"),
-              gap: gap(1),
-              width: size(100, "%"),
-              padding: pad(1, 1.5, 1, 1.5),
+  return block(
+    "StickyBanner",
+    {
+      style: {
+        width: size(100, "%"),
+        backgroundColor: sv(C.background),
+        boxShadow: [
+          {
+            value: {
+              x: 0,
+              y: 8,
+              blur: 0,
+              spread: 0,
+              color: C.foreground,
+              inset: false,
             },
-          ),
+          },
         ],
+        padding: pad(0, 0, 0, 0),
+      },
+      props: {
+        show: "one-time",
+        position: "bottom",
+        showCloseButton: true,
+        content: {
+          children: [
+            container(
+              [
+                container(
+                  [
+                    text(message, {
+                      fontSize: size(0.875),
+                      fontWeight: sv("500"),
+                      color: sv(C.foreground),
+                    }),
+                    link("Privacy policy", "/privacy", {
+                      fontSize: size(0.875),
+                      fontWeight: sv("600"),
+                      color: sv(C.foreground),
+                      textDecoration: sv("underline"),
+                    }),
+                  ],
+                  {
+                    gap: gap(0.35),
+                    flexGrow: sv(1),
+                    width: size(100, "%"),
+                  },
+                ),
+                actionButton(buttonLabel, "close-current-banner", "primary"),
+              ],
+              {
+                display: sv("flex"),
+                flexDirection: [
+                  { value: "column" },
+                  { value: "row", breakpoint: ["sm"] },
+                ],
+                alignItems: [
+                  { value: "stretch" },
+                  { value: "center", breakpoint: ["sm"] },
+                ],
+                justifyContent: sv("space-between"),
+                gap: gap(1),
+                width: size(100, "%"),
+                padding: pad(1, 1.5, 1, 1.5),
+              },
+            ),
+          ],
+        },
       },
     },
-  });
+    undefined,
+    "cookie-acknowledgment-banner",
+  );
 }
 
 export function link(

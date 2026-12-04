@@ -13,6 +13,7 @@ import {
   radius,
   size,
   sv,
+  withEntrance,
 } from "./core";
 import {
   button,
@@ -77,7 +78,7 @@ export function pageHero(opts: {
   const overlayOpacity = opts.overlay ? 80 : 20;
   const poster = opts.poster ?? opts.image;
 
-  return block("PageHero", {
+  return withEntrance(block("PageHero", {
     style: {
       // Media heroes sit under a fixed overlay header - give mobile more top inset.
       padding: hasMedia
@@ -172,7 +173,7 @@ export function pageHero(opts: {
           : [],
       },
     },
-  });
+  }));
 }
 
 /** Full width on mobile; hug content from sm up. */
@@ -329,7 +330,7 @@ export function homeHero(opts: {
 
 
 export function ctaBand(title: string, body: string) {
-  return container(
+  return withEntrance(container(
     [
       container(
         [
@@ -379,7 +380,7 @@ export function ctaBand(title: string, body: string) {
       alignItems: sv("center"),
       width: size(100, "%"),
     },
-  );
+  ));
 }
 
 /** Prominent CTA to the public website template gallery. */
@@ -526,12 +527,12 @@ export function builderAiSection(
     ctaLabel?: string;
   } = {},
 ) {
-  const eyebrow = opts.eyebrow ?? "AI";
+  const eyebrow = opts.eyebrow ?? "Avo";
   const titleLead = opts.titleLead ?? "Describe the page.";
-  const titleEm = opts.titleEm ?? "AI builds it.";
+  const titleEm = opts.titleEm ?? "Avo builds it.";
   const body =
     opts.body ??
-    "Tell the builder what you need - a services page, gallery, FAQ, or a full home layout. AI writes the blocks and copy into the editor. Keep editing by chat or drag and drop until it feels like your studio.";
+    "Tell Avo what you need - a services page, gallery, FAQ, or a full home layout. Avo writes the blocks and copy into the editor. Keep editing by chat or drag and drop until it feels like your studio.";
   const bullets = opts.bullets ?? [
     "Build or rewrite whole pages from a short description",
     "Change layout, headlines, and images by chatting in the builder",
@@ -565,7 +566,7 @@ export function builderAiSection(
             maxWidth: size(36, "rem"),
           }),
           button(
-            opts.ctaLabel ?? "Try AI on Free",
+            opts.ctaLabel ?? "Try Avo on Free",
             SIGNUP_URL,
             "primary",
             undefined,

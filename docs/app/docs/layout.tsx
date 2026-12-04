@@ -1,18 +1,7 @@
-import { LogoMark } from "@/components/logo";
-import { Footer, Layout, Navbar } from "nextra-theme-docs";
+import { docsNavbar, docsNextThemes } from "@/components/docs-navbar";
+import { Footer, Layout } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import type { ReactNode } from "react";
-
-const navbar = (
-  <Navbar logo={<LogoMark />}>
-    <a className="nav-text-link" href="https://hacado.com">
-      Website
-    </a>
-    <a className="nav-text-link" href="https://app.hacado.com/auth/signin">
-      Log in
-    </a>
-  </Navbar>
-);
 
 const footer = (
   <Footer>
@@ -35,18 +24,13 @@ const footer = (
 export default async function DocsLayout({ children }: { children: ReactNode }) {
   return (
     <Layout
-      navbar={navbar}
+      navbar={docsNavbar}
       pageMap={await getPageMap("/docs")}
       footer={footer}
       editLink={null}
       feedback={{ content: null }}
       sidebar={{ defaultOpen: true }}
-      nextThemes={{
-        attribute: "class",
-        defaultTheme: "system",
-        disableTransitionOnChange: true,
-        storageKey: "theme",
-      }}
+      nextThemes={docsNextThemes}
     >
       {children}
     </Layout>

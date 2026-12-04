@@ -42,19 +42,19 @@ export function featuresHubPage() {
     slug: "features",
     headerName: HERO_HEADER_NAME,
     description:
-      "Website builder with AI that builds pages, calendar, appointment ops, activity history, payments, messages AI can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
+      "Website builder with Avo to build pages, calendar, appointment ops, activity history, payments, messages Avo can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
     keywords: keywords(
       "features",
       "scheduling",
       "payments",
       "website builder",
-      "AI builder",
+      "Avo",
     ),
     children: [
       pageHero({
         eyebrow: "Features",
         title: "Everything that used to be four subscriptions",
-        body: "Website builder with AI that builds pages, calendar, appointment ops, activity history, payments, messages AI can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
+        body: "Website builder with Avo to build pages, calendar, appointment ops, activity history, payments, messages Avo can write, gift cards, add-ons, discounts, packages, staff, clients, and a booking funnel - in one admin.",
         image: "/assets/generated/hero-workspace.png",
         overlay: true,
       }),
@@ -146,6 +146,35 @@ export function featurePage(f: (typeof features)[number]) {
               body: "Walk through ready-made booking sites for your industry. Open a demo, click home, booking, and services like a client would, then start free when you are ready.",
             }),
             builderAiSection(),
+          ]
+        : []),
+      ...(f.slug === "gift-cards"
+        ? [
+            builderAiSection({
+              titleLead: "Describe the card.",
+              titleEm: "Avo designs it.",
+              body: "In Gift Card Studio, ask Avo for a birthday card, a holiday look, or a quieter studio credit. Avo builds the layout on the canvas. You keep editing, and nothing is saved until you say so. Amount and code stay on the card.",
+              bullets: [
+                "Generate a design from a short description",
+                "Refine, restyle, or simplify the card you already have",
+                "Amount and code stay on every draft",
+              ],
+              ctaLabel: "Start on Solo",
+            }),
+          ]
+        : []),
+      ...(f.slug === "notifications"
+        ? [
+            builderAiSection({
+              titleLead: "Describe the message.",
+              titleEm: "Avo writes it.",
+              body: "Ask Avo for a confirmation, a night-before reminder, or aftercare. Avo writes the email or the text with your placeholders for time, service, and links. You keep editing before anything sends.",
+              bullets: [
+                "Draft confirmations, reminders, and aftercare",
+                "Keep the placeholders you already use",
+                "Edit in your voice, then save or send",
+              ],
+            }),
           ]
         : []),
       section(
