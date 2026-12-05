@@ -81,10 +81,31 @@ Open **...** on a matched card for more actions:
 
 ## Unmatched payments
 
-An **Unmatched** card has an amount and time, but no appointment.
+An **Unmatched** card has an amount and time, but no appointment. Use **Assign** when you know which visit the charge belongs to.
 
-1. Click **Assign** to search for a visit and attach the charge.
-2. Or open **...** and choose **Record** to save it to a customer **without** an appointment (types **Payment** or **Other**), so it still appears in financials.
+![Unmatched card with Assign](/img/payments/synced-unmatched-assign.png)
+
+### Assign to an appointment
+
+1. Click **Assign** on the unmatched card.
+2. In **Assign to appointment**, find the visit:
+   - Search by customer, service, or email.
+   - Or pick a customer from **Select customer**.
+   - Narrow with the date range and **Status** (defaults to **Confirmed** and **Pending**).
+3. Use the **From payment** column to see how close each visit is to the charge time (for example **At payment time**, **1 hour before**). The list sorts by that closeness first.
+4. Select the radio button on the correct row.
+5. Click **Assign payment**.
+
+![Assign to appointment dialog with a visit selected](/img/payments/synced-assign-dialog.png)
+
+The card becomes **Matched**. Check payment and tip with **Edit amounts** if needed, then **Confirm** like any other matched item. **Reassign** on a matched card opens the same dialog if you picked the wrong visit.
+
+### Record or ignore instead
+
+If the charge should not sit on a booking:
+
+1. Open **...** on the unmatched card.
+2. Choose **Record** to save it to a customer **without** an appointment (types **Payment** or **Other**), so it still appears in financials.
 3. Or choose **Ignore** to clear it from the review queue.
 
 ![Unmatched card menu with Record and Ignore](/img/payments/synced-unmatched-actions.png)

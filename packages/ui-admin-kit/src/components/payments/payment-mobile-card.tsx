@@ -76,10 +76,13 @@ export function PaymentMobileCard({
   const hasAppointment =
     !hideAppointment && !!(payment.serviceName && payment.appointmentId);
 
-  const { onlyRefund } = getPaymentCellActionFlags(payment, {
+  const { onlyRefund, hasActions } = getPaymentCellActionFlags(payment, {
     hideViewAppointment: true,
     canManageSynced,
   });
+
+  const footerTypeLabel = hasAppointment && typeLabel ? typeLabel : null;
+  const showFooter = !!footerTypeLabel || onlyRefund || hasActions;
 
   return (
     <MobileRowCard
@@ -112,22 +115,24 @@ export function PaymentMobileCard({
         </Badge>
       }
       footer={
-        <>
-          <div className="min-w-0 flex-1 break-words text-sm text-muted-foreground">
-            {hasAppointment && typeLabel ? (
-              <span className="truncate">{typeLabel}</span>
+        showFooter ? (
+          <>
+            <div className="min-w-0 flex-1 break-words text-sm text-muted-foreground">
+              {footerTypeLabel ? (
+                <span className="truncate">{footerTypeLabel}</span>
+              ) : null}
+            </div>
+            {onlyRefund ? (
+              <PaymentRefundDialog payment={payment}>
+                <Button variant="destructive" size="sm" className="shrink-0">
+                  {t("payment.card.refund")}
+                </Button>
+              </PaymentRefundDialog>
+            ) : hasActions ? (
+              <PaymentCellAction payment={payment} hideViewAppointment />
             ) : null}
-          </div>
-          {onlyRefund ? (
-            <PaymentRefundDialog payment={payment}>
-              <Button variant="destructive" size="sm" className="shrink-0">
-                {t("payment.card.refund")}
-              </Button>
-            </PaymentRefundDialog>
-          ) : (
-            <PaymentCellAction payment={payment} hideViewAppointment />
-          )}
-        </>
+          </>
+        ) : undefined
       }
     >
       <MobileRowCardDetail label={t("paymentsList.columns.amount")}>

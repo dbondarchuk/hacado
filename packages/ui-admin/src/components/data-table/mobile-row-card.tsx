@@ -76,7 +76,10 @@ export function MobileRowCard({
   return (
     <div
       className={cn(
-        "flex h-full min-w-0 w-full flex-col overflow-hidden rounded-xl border bg-background",
+        // No h-full: inside a height-constrained flex column, percentage height +
+        // overflow-hidden lets flex shrink cards below content and creates an
+        // inner scrollbar. Size to content instead.
+        "flex min-w-0 w-full flex-col rounded-xl border bg-background",
         className,
       )}
     >
@@ -92,14 +95,12 @@ export function MobileRowCard({
         ) : null}
       </div>
       {children ? (
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden px-4 py-3 text-sm text-muted-foreground">
+        <div className="flex min-w-0 flex-col gap-1.5 px-4 py-3 text-sm text-muted-foreground">
           {children}
         </div>
-      ) : footer ? (
-        <div className="flex-1" />
       ) : null}
       {footer ? (
-        <div className="mt-auto flex min-w-0 shrink-0 items-center justify-between gap-2 border-t px-4 py-3">
+        <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 border-t px-4 py-3">
           {footer}
         </div>
       ) : null}
