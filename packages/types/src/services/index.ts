@@ -18,6 +18,7 @@ export type * from "./pages.service";
 export type * from "./payments.service";
 export type * from "./push-notifications.service";
 export type * from "./schedule.service";
+export type * from "./sensitive-action.service";
 export type * from "./short-links.service";
 export type * from "./sms-consent.service";
 export type * from "./synced-payments.service";

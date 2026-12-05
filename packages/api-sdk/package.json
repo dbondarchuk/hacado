@@ -12,9 +12,9 @@
   "main": "./src/index.ts",
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.3",
     "@types/react-big-calendar": "^1.8.10",
-    "@types/react-dom": "19.2.4",
+    "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
     "@hacado/eslint-config": "*",
     "@hacado/tailwind-config": "*",

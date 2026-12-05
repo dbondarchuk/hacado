@@ -11,6 +11,10 @@ import {
 } from "@hacado/types/apps";
 import { parseIcsCalendar } from "@ts-ics/schema-zod";
 import { DateTime } from "luxon";
+import {
+  readProcessStringField,
+  requireAppUrlChangeGrant,
+} from "../../lib/require-app-url-change-grant";
 import { IcsLinkCalendarSource, icsLinkCalendarSourceSchema } from "./models";
 import {
   IcsAdminAllKeys,
@@ -28,6 +32,17 @@ export default class IcsConnectedApp
       "IcsConnectedApp",
       props.organizationId,
     );
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData<IcsLinkCalendarSource>,
+    data: unknown,
+  ) {
+    return requireAppUrlChangeGrant({
+      appId: appData._id,
+      previousUrl: appData.data?.link,
+      nextUrl: readProcessStringField(data, "link"),
+    });
   }
 
   public async processRequest(

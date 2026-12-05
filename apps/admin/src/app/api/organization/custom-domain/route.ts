@@ -3,6 +3,10 @@ import {
   getOrganizationIdAndSlug,
   getServicesContainer,
 } from "@/app/utils";
+import {
+  assertAndConsumeCritical,
+  sensitiveErrorResponse,
+} from "@/lib/auth/sensitive-action";
 import { organizationDomainSchema } from "@hacado/api-sdk/admin/schemas/organization";
 import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
@@ -60,11 +64,20 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    await assertAndConsumeCritical({
+      action: "domain-change",
+      resourceId: data.domain,
+    });
+
     await servicesContainer.organizationService.setDomain(
       data.domain,
       await getActor(),
     );
   } catch (error) {
+    const sensitiveResponse = sensitiveErrorResponse(error);
+
+    if (sensitiveResponse) return sensitiveResponse;
+
     if (error instanceof Error && error.name === "domain_already_in_use") {
       logger.warn({ customDomain: data.domain }, "Domain is already in use");
       return NextResponse.json(
@@ -89,12 +102,24 @@ export async function DELETE() {
     "DELETE",
   );
 
-  const servicesContainer = await getServicesContainer();
-  await servicesContainer.organizationService.setDomain(
-    undefined,
-    await getActor(),
-  );
+  try {
+    await assertAndConsumeCritical({
+      action: "domain-change",
+    });
 
-  logger.debug("Custom domain removed");
-  return NextResponse.json(okStatus, { status: 200 });
+    const servicesContainer = await getServicesContainer();
+    await servicesContainer.organizationService.setDomain(
+      undefined,
+      await getActor(),
+    );
+
+    logger.debug("Custom domain removed");
+    return NextResponse.json(okStatus, { status: 200 });
+  } catch (error) {
+    const sensitiveResponse = sensitiveErrorResponse(error);
+
+    if (sensitiveResponse) return sensitiveResponse;
+
+    throw error;
+  }
 }

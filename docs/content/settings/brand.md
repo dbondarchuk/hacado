@@ -72,6 +72,7 @@ This card shows the public URL of your booking site and your organization slug.
 - Use the **copy** button next to the website URL to share your booking link.
 - **Connect custom domain** opens the wizard to use a name you buy yourself (for example `www.yourbusiness.com`). Full beginner walkthrough: **[Connect your own domain](/docs/how-to-guides/domains/connect-your-own-domain)**.
 - Custom domains need a plan that includes them (Solo or higher). If you see an upgrade message, open billing from the General tab.
+- Connecting or disconnecting a custom domain may open **Confirm it's you** and ask for your **password** or a **verification code**. See [Confirm it's you](/docs/profile/confirm-its-you).
 - **Update slug** is listed as coming soon.
 
 ## Social

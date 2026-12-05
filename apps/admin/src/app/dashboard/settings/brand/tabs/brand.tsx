@@ -1,10 +1,16 @@
 "use client";
 
 import { LanguageOptions } from "@/constants/texts";
+import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { organizationApi } from "@hacado/api-sdk/admin/organization";
 import { AdminApiError } from "@hacado/api-sdk/admin/utils";
 import { languages, useI18n } from "@hacado/i18n/client";
+import type {
+  CriticalAction,
+  SensitiveLevel,
+} from "@hacado/types/auth/sensitive-action";
 import { zNonEmptyString } from "@hacado/types/utils";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
 import { AssetSelectorInput } from "@hacado/ui-admin/asset-selector-input";
 import { Button } from "@hacado/ui/button";
 import {
@@ -37,7 +43,7 @@ import {
   ResponsiveDialogTitle as DialogTitle,
   ResponsiveDialogTrigger as DialogTrigger,
 } from "@hacado/ui/responsive-dialog";
-import { toast, toastPromise } from "@hacado/ui/sonner";
+import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { TagInput } from "@hacado/ui/tag-input";
 import { Textarea } from "@hacado/ui/textarea";
@@ -108,6 +114,8 @@ export const BrandTab: React.FC<{
   const t = useI18n("admin");
   const { copyToClipboard } = useClipboard();
   const router = useRouter();
+  const { requireSensitiveAction } = useSensitiveAction();
+
   const logo = form.watch("brand.logo");
   const title = form.watch("brand.title");
   const [open, setOpen] = useState(false);
@@ -144,6 +152,19 @@ export const BrandTab: React.FC<{
       setOpen(false);
       router.refresh();
     } catch (error) {
+      if (error instanceof appsApi.NeedsReauthError) {
+        requireSensitiveAction(
+          {
+            level: (error.level as SensitiveLevel) || "critical",
+            action: (error.action as CriticalAction) || "domain-change",
+            resourceId: error.resourceId || data.domain,
+          },
+          () => void onSubmitDomain(data),
+        );
+
+        return;
+      }
+
       if (error instanceof AdminApiError) {
         try {
           const body = (await error.response.clone().json()) as {
@@ -200,17 +221,24 @@ export const BrandTab: React.FC<{
   const onDisconnectDomain = async () => {
     try {
       setDisconnecting(true);
-      await toastPromise(
-        (async () => {
-          return organizationApi.deleteCustomDomain();
-        })(),
-        {
-          success: t("settings.brand.form.toasts.changesSaved"),
-          error: t("settings.brand.form.toasts.requestError"),
-        },
-      );
-
+      await organizationApi.deleteCustomDomain();
+      toast.success(t("settings.brand.form.toasts.changesSaved"));
       router.refresh();
+    } catch (error) {
+      if (error instanceof appsApi.NeedsReauthError) {
+        requireSensitiveAction(
+          {
+            level: (error.level as SensitiveLevel) || "critical",
+            action: (error.action as CriticalAction) || "domain-change",
+            resourceId: error.resourceId,
+          },
+          () => void onDisconnectDomain(),
+        );
+
+        return;
+      }
+
+      toast.error(t("settings.brand.form.toasts.requestError"));
     } finally {
       setDisconnecting(false);
     }

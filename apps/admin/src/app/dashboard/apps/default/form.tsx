@@ -5,6 +5,7 @@ import {
   DefaultAppsConfiguration,
   defaultAppsConfigurationSchema,
 } from "@hacado/types/configuration/apps";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
 import { AppSelector } from "@hacado/ui-admin/app-selector";
 import { SaveButton } from "@hacado/ui-admin/save-button";
 import {
@@ -16,7 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@hacado/ui/form";
-import { toastPromise } from "@hacado/ui/sonner";
+import { toast } from "@hacado/ui/sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -27,6 +28,8 @@ export const DefaultAppsConfigurationForm: React.FC<{
   values: DefaultAppsConfiguration;
 }> = ({ values }) => {
   const t = useI18n("admin");
+  const { requireSensitiveAction } = useSensitiveAction();
+
   const form = useForm<DefaultAppsConfiguration>({
     resolver: zodResolver(defaultAppsConfigurationSchema),
     mode: "all",
@@ -39,14 +42,31 @@ export const DefaultAppsConfigurationForm: React.FC<{
   const onSubmit = async (data: DefaultAppsConfiguration) => {
     try {
       setLoading(true);
-      await toastPromise(updateDefaultAppsConfiguration(data), {
-        success: t("apps.defaultAppsForm.toasts.changesSaved"),
-        error: t("apps.defaultAppsForm.toasts.requestError"),
-      });
+      const result = await updateDefaultAppsConfiguration(data);
 
+      if (!result.success) {
+        if (result.code === "needs_reauth") {
+          requireSensitiveAction(
+            {
+              level: result.level,
+              action: result.action,
+              resourceId: result.resourceId,
+            },
+            () => void onSubmit(data),
+          );
+
+          return;
+        }
+
+        toast.error(t("apps.defaultAppsForm.toasts.requestError"));
+        return;
+      }
+
+      toast.success(t("apps.defaultAppsForm.toasts.changesSaved"));
       router.refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
+      toast.error(t("apps.defaultAppsForm.toasts.requestError"));
     } finally {
       setLoading(false);
     }

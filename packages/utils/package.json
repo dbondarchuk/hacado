@@ -17,6 +17,7 @@
     "./appointment-event-dispatch": "./src/appointment-event-dispatch.ts",
     "./assets": "./src/assets.ts",
     "./cancellation-policy": "./src/cancellation-policy.ts",
+    "./client-ip": "./src/client-ip.ts",
     "./colors": "./src/colors.ts",
     "./csv": "./src/csv.ts",
     "./currency": "./src/currency.ts",
@@ -46,6 +47,7 @@
     "./resolved-i18n-text": "./src/resolved-i18n-text.ts",
     "./schedule-exception": "./src/schedule-exception.ts",
     "./schedule-resolve": "./src/schedule-resolve.ts",
+    "./sensitive-action-authz": "./src/sensitive-action-authz.ts",
     "./server": "./src/server/index.ts",
     "./server/custom-domain-dns": "./src/server/custom-domain-dns.ts",
     "./server/encryption": "./src/server/encryption.ts",
@@ -84,11 +86,11 @@
     "mime-type": "^5.0.0",
     "mustache": "^4.2.0",
     "raw-body": "2.4.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "uuid": "^10.0.0"
   },
   "peerDependencies": {
-    "next": "16.3.0"
+    "next": "16.5.0"
   }
 }

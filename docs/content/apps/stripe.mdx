@@ -76,7 +76,7 @@ Open **Apps → Installed apps** and click **Update app** on the Stripe card. Th
 
 | Control | What it does |
 | --- | --- |
-| **Connect Stripe** or **Reconnect Stripe** | Opens Stripe and stores the account connection. |
+| **Connect Stripe** or **Reconnect Stripe** | Opens Stripe and stores the account connection. **Reconnect Stripe** may ask you to [Confirm it's you](/docs/profile/confirm-its-you) with your password or a verification code. |
 | **Sync in-person card payments** | Starts **on**. A successful in-person Stripe card charge is imported and matched to an appointment. Turn it off to leave those charges only in Stripe. |
 | **Match window (minutes)** | Shown while sync is on. How far the appointment end may be from the charge time and still count as the same visit. Enter hours and minutes. A new connection starts at 2 hours. |
 | **Save sync settings** | Stores the switch and the window. Hacado confirms with **Stripe in-store sync settings saved**. |
@@ -124,6 +124,10 @@ The client pays on the Hacado payment step. Stripe is the processor. Apple Pay a
 1. Open **Apps**, then **Installed apps**.
 2. Click **Disconnect app** on the Stripe card.
 3. Confirm **Disconnect**.
+
+### Confirm it's you
+
+Hacado may open **Confirm it's you** and ask for your **password** or a **verification code** before the disconnect finishes. See [Confirm it's you](/docs/profile/confirm-its-you).
 
 This is refused when any payment in Hacado was created with this App.
 

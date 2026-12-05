@@ -11,6 +11,10 @@ import {
 } from "@hacado/types/apps";
 import { DateTime } from "luxon";
 import {
+  readProcessStringField,
+  requireAppUrlChangeGrant,
+} from "../../lib/require-app-url-change-grant";
+import {
   UrlBusyEventsConfiguration,
   urlBusyEventsConfigurationSchema,
 } from "./models";
@@ -36,6 +40,17 @@ export default class UrlBusyEventsConnectedApp
       "UrlBusyEventsConnectedApp",
       props.organizationId,
     );
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData<UrlBusyEventsConfiguration>,
+    data: unknown,
+  ) {
+    return requireAppUrlChangeGrant({
+      appId: appData._id,
+      previousUrl: appData.data?.url,
+      nextUrl: readProcessStringField(data, "url"),
+    });
   }
 
   public async processRequest(

@@ -175,3 +175,6 @@ export const SMS_VERIFICATION_SUCCEEDED_EVENT_TYPE =
   "smsVerification.succeeded" as const;
 
 export const COMMUNICATION_FAILED_EVENT_TYPE = "communication.failed" as const;
+
+export const SENSITIVE_GRANT_REQUESTED_EVENT_TYPE =
+  "auth.sensitive-grant.requested" as const;

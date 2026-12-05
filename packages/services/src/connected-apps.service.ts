@@ -17,6 +17,7 @@ import {
   IConnectedAppWithWebhook,
   IOAuthConnectedApp,
   IPublicEventContextProvider,
+  type ProcessCriticalGrantRequirement,
 } from "@hacado/types/apps";
 import {
   BookingProviderScope,
@@ -689,6 +690,22 @@ export class ConnectedAppsService
     logger.debug({ appId, slug }, "Returning external app call response");
 
     return result;
+  }
+
+  public async getProcessCriticalGrant(
+    appId: string,
+    data: unknown,
+  ): Promise<ProcessCriticalGrantRequirement | null> {
+    const app = await this.getApp(appId);
+    const service = AvailableAppServices[app.name](
+      this.getAppServiceProps(appId),
+    );
+
+    if (!service.getRequiredCriticalGrantForProcess) {
+      return null;
+    }
+
+    return service.getRequiredCriticalGrantForProcess(app, data);
   }
 
   public async processRequest(

@@ -56,6 +56,25 @@ export const columns: ColumnDef<ActivityListItem>[] = [
     sortingFn: tableSortNoopFunction,
   },
   {
+    id: "ip",
+    header: tableSortHeader("activity.table.columns.ip", "default", "admin"),
+    cell: ({ row }) => {
+      const ip =
+        row.original.source &&
+        "ip" in row.original.source &&
+        typeof row.original.source.ip === "string"
+          ? row.original.source.ip
+          : null;
+
+      return (
+        <span className="font-mono text-xs text-muted-foreground">
+          {ip || "—"}
+        </span>
+      );
+    },
+    sortingFn: tableSortNoopFunction,
+  },
+  {
     accessorKey: "eventType",
     id: "eventType",
     header: tableSortHeader(

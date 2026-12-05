@@ -3,6 +3,7 @@ import {
   SHORT_CODE_ALPHABET,
   ShortLinksService,
 } from "@hacado/services/short-links";
+import { getClientIpFromNodeRequest } from "@hacado/utils/client-ip";
 import { getAdminUrl } from "@hacado/utils/website";
 import dotenv from "dotenv";
 import http from "http";
@@ -82,7 +83,11 @@ async function startServer(): Promise<void> {
     try {
       const parsedUrl = new URL(req.url || "", `http://${req.headers.host}`);
       const pathname = parsedUrl.pathname.replace(/\/+$/, "") || "/";
-      logger.debug({ pathname }, "Incoming request");
+      const { ip, header: ipHeader } = getClientIpFromNodeRequest(req, {
+        trustNormalizedHeader: false,
+      });
+
+      logger.info({ pathname, ip, ipHeader }, "Incoming request");
 
       if (pathname === "/health") {
         res.writeHead(200, { "Content-Type": "application/json" });

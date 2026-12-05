@@ -1,3 +1,4 @@
+export * from "../auth/sensitive-action-dialog";
 export * from "./add-update-payment-dialog";
 export * from "./assign-appointment-dialog";
 export * from "./edit-synced-payment-amounts-dialog";

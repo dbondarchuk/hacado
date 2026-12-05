@@ -1,11 +1,13 @@
 import { getBaseLoggerFactory } from "@hacado/logger";
+import { getClientIp } from "@hacado/utils/client-ip";
 import { NextFetchEvent, NextRequest } from "next/server";
 import { MiddlewareProxy } from "./types";
 
 export const withLogger: MiddlewareProxy = (next) => {
   return async (request: NextRequest, event: NextFetchEvent) => {
-    if (/^(\/_next\/static|\/favicon.ico)/.test(request.nextUrl.pathname))
+    if (/^(\/_next\/static|\/favicon.ico)/.test(request.nextUrl.pathname)) {
       return next(request, event);
+    }
 
     const correlationId = crypto.randomUUID();
 
@@ -13,32 +15,34 @@ export const withLogger: MiddlewareProxy = (next) => {
     const sessionId = originalSessionId?.value || crypto.randomUUID();
     request.headers.append("x-correlation-id", correlationId);
     request.headers.append("x-session-id", sessionId);
+    request.headers.append("x-request-url", request.url);
+    request.headers.append("x-request-method", request.method);
 
-    const logger = getBaseLoggerFactory({ correlationId });
+    const { ip, header: ipHeader } = getClientIp(request.headers, {
+      trustNormalizedHeader: false,
+    });
 
-    logger.debug(
-      { requestUrl: request.url, requestMethod: request.method, correlationId },
+    if (ip) {
+      request.headers.set("x-client-ip", ip);
+    }
+
+    const logger = getBaseLoggerFactory({
+      correlationId,
+      url: request.url,
+      method: request.method,
+    });
+
+    logger.info(
+      {
+        requestUrl: request.url,
+        requestMethod: request.method,
+        pathname: request.nextUrl.pathname,
+        correlationId,
+        ip,
+        ipHeader,
+      },
       "Incoming request",
     );
-
-    // const start = performance.now();
-    // const response = next(request, event);
-
-    // after(() => {
-    //   const end = performance.now();
-    //   const diff = end - start;
-
-    //   logger.info(
-    //     {
-    //       url: request.url,
-    //       method: request.method,
-    //       //   status: response.status,
-    //       correlationId,
-    //       time: `${diff.toFixed(4)}µs`,
-    //     },
-    //     "Response"
-    //   );
-    // });
 
     const result = await next(request, event);
     if (!originalSessionId) {

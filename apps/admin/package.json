@@ -36,11 +36,11 @@
     "@hacado/utils": "*",
     "@marsidev/react-turnstile": "^1.6.0",
     "@mdx-js/react": "^3.0.1",
-    "@polar-sh/better-auth": "^1.8.3",
-    "@polar-sh/sdk": "^0.47.0",
+    "@polar-sh/better-auth": "^1.8.4",
+    "@polar-sh/sdk": "^0.47.1",
     "@visulima/disposable-email-domains": "^1.1.0",
     "@vvo/tzdb": "^6.142.0",
-    "better-auth": "^1.6.5",
+    "better-auth": "1.7.29",
     "class-variance-authority": "^0.7.1",
     "copy-text-to-clipboard": "^3.2.0",
     "dotenv": "^16.4.5",
@@ -52,7 +52,7 @@
     "luxon": "^3.5.0",
     "mdx-bundler": "^10.0.2",
     "mongodb": "^7.5.0",
-    "next": "16.3.0",
+    "next": "16.5.0",
     "next-logger": "^5.0.1",
     "next-navigation-guard": "^0.2.0",
     "nextjs-toploader": "^1.6.12",
@@ -61,12 +61,12 @@
     "pino-http": "^10.5.0",
     "html-to-image": "^1.11.13",
     "qrcode.react": "^4.2.0",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-window": "^1.8.10",
     "rehype-pretty-code": "^0.14.0",
     "rehype-starry-night": "^2.2.0",
     "sanitize-filepath": "^0.0.6",
-    "sharp": "^0.32.6",
+    "sharp": "^0.35.6",
     "shiki": "^1.24.2"
   },
   "devDependencies": {
@@ -76,7 +76,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/color": "^4.2.0",
     "@types/node": "^20",
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.3",
     "@types/react-file-icon": "^1.0.4",
     "eslint": "^9.34.0",
     "playwright": "^1.55.0",
@@ -89,7 +89,7 @@
     "yaml": "^2.7.0"
   },
   "resolutions": {
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
   }
 }

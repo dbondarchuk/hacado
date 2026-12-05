@@ -12,6 +12,7 @@ import {
   TextBeltWebhookService,
 } from "@hacado/services/text-message";
 import { systemEventSource } from "@hacado/types/events";
+import { getClientIpFromNodeRequest } from "@hacado/utils/client-ip";
 import dotenv from "dotenv";
 import http, { IncomingMessage, ServerResponse } from "http";
 import { URL } from "url";
@@ -240,11 +241,17 @@ async function startServer(): Promise<void> {
       const parsedUrl = new URL(req.url || "", `http://${req.headers.host}`);
       const pathname = parsedUrl.pathname;
 
-      logger.debug(
+      const { ip, header: ipHeader } = getClientIpFromNodeRequest(req, {
+        trustNormalizedHeader: false,
+      });
+
+      logger.info(
         {
           method: req.method,
           pathname,
           url: req.url,
+          ip,
+          ipHeader,
         },
         "Incoming request",
       );

@@ -32,24 +32,24 @@
     "luxon": "^3.5.0",
     "mdx-bundler": "^10.0.2",
     "mongodb": "^7.5.0",
-    "next": "16.3.0",
+    "next": "16.5.0",
     "next-logger": "^5.0.1",
     "next-navigation-guard": "^0.2.0",
     "nextjs-toploader": "^1.6.12",
     "npm": "^10.8.2",
     "p-limit": "^6.2.0",
     "pino-http": "^10.5.0",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-window": "^1.8.10",
     "rehype-pretty-code": "^0.14.0",
     "rehype-starry-night": "^2.2.0",
-    "sharp": "^0.32.6",
+    "sharp": "^0.35.6",
     "shiki": "^1.24.2"
   },
   "devDependencies": {
     "@types/color": "^4.2.0",
     "@types/node": "^20",
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.3",
     "@types/react-file-icon": "^1.0.4",
     "@hacado/eslint-config": "*",
     "@hacado/tailwind-config": "*",
@@ -62,7 +62,7 @@
     "typescript": "6.0.2"
   },
   "resolutions": {
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
   }
 }

@@ -3,6 +3,11 @@
 import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { AdminApiError } from "@hacado/api-sdk/admin/utils";
 import { useI18n, useLocale } from "@hacado/i18n/client";
+import type {
+  CriticalAction,
+  SensitiveLevel,
+} from "@hacado/types/auth/sensitive-action";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
 import { resolvedI18nText } from "@hacado/ui-admin/hooks";
 import {
   AlertDialog,
@@ -37,6 +42,7 @@ export const DeleteAppButton: React.FC<DeleteAppButtonProps> = ({
   const timeZone = useTimeZone();
   const currency = useCurrency();
   const locale = useLocale();
+  const { requireSensitiveAction } = useSensitiveAction();
 
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -49,9 +55,23 @@ export const DeleteAppButton: React.FC<DeleteAppButtonProps> = ({
       toast.success(t("common.disconnect.toast.success"));
       setIsDialogOpen(false);
       router.refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      if (error.status === 405 && error instanceof AdminApiError) {
+
+      if (error instanceof appsApi.NeedsReauthError) {
+        requireSensitiveAction(
+          {
+            level: (error.level as SensitiveLevel) || "critical",
+            action: (error.action as CriticalAction) || "app-disconnect",
+            resourceId: error.resourceId || appId,
+          },
+          () => void disconnectApp(),
+        );
+
+        return;
+      }
+
+      if (error instanceof AdminApiError && error.status === 405) {
         const result = await error.response.json();
         let errorMessage = t(
           "common.disconnect.toast.error.defaultDescription",
@@ -101,7 +121,7 @@ export const DeleteAppButton: React.FC<DeleteAppButtonProps> = ({
           <Button
             disabled={isLoading}
             variant="destructive"
-            onClick={disconnectApp}
+            onClick={() => void disconnectApp()}
             className="flex flex-row gap-1 items-center"
           >
             {isLoading ? <Spinner /> : <Unplug />}{" "}

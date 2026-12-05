@@ -10,6 +10,7 @@ import {
   defaultAppToInstallScopes,
 } from "@hacado/types/configuration/apps";
 import type { SessionUser } from "@hacado/types/users";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -31,7 +32,7 @@ import {
   ResponsiveDialogTitle as DialogTitle,
   ResponsiveDialogTrigger as DialogTrigger,
 } from "@hacado/ui/responsive-dialog";
-import { toast, toastPromise } from "@hacado/ui/sonner";
+import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { filterInstallDefaultScopesForUser } from "@hacado/utils/app-access";
 import { useRouter } from "next/navigation";
@@ -90,6 +91,7 @@ export const AddOrUpdateAppButton: React.FC<AddOrUpdateAppButtonProps> = ({
   >([]);
 
   const [settingDefault, setSettingDefault] = React.useState(false);
+  const { requireSensitiveAction } = useSensitiveAction();
 
   const defaultScopes = useMemo(() => {
     const currentApp = AvailableApps[appType];
@@ -168,19 +170,38 @@ export const AddOrUpdateAppButton: React.FC<AddOrUpdateAppButtonProps> = ({
   const onSetDefault = async () => {
     if (!pendingDefaultPrompt) return;
 
+    const prompt = pendingDefaultPrompt;
+
     try {
       setSettingDefault(true);
-      await toastPromise(
-        setDefaultAppByScope(pendingDefaultPrompt.appId, selectedScopes),
-        {
-          success: t("common.installTargetsPrompt.toasts.setSuccess"),
-          error: t("common.installTargetsPrompt.toasts.setError"),
-        },
-      );
-    } finally {
-      setSettingDefault(false);
+      const result = await setDefaultAppByScope(prompt.appId, selectedScopes);
+
+      if (!result.success) {
+        if (result.code === "needs_reauth") {
+          requireSensitiveAction(
+            {
+              level: result.level,
+              action: result.action,
+              resourceId: result.resourceId || prompt.appId,
+            },
+            () => void onSetDefault(),
+          );
+
+          return;
+        }
+
+        toast.error(t("common.installTargetsPrompt.toasts.setError"));
+        return;
+      }
+
+      toast.success(t("common.installTargetsPrompt.toasts.setSuccess"));
       setPendingDefaultPrompt(null);
       closeDialog(true);
+    } catch (error) {
+      console.error(error);
+      toast.error(t("common.installTargetsPrompt.toasts.setError"));
+    } finally {
+      setSettingDefault(false);
     }
   };
 

@@ -28,6 +28,7 @@ export * from "./payments.service";
 export * from "./push-notifications.service";
 export * from "./s3-assets-storage";
 export * from "./schedule.service";
+export * from "./sensitive-action.service";
 export * from "./short-links";
 export * from "./synced-payments.service";
 export * from "./team.service";

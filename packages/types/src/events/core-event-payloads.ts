@@ -1,5 +1,10 @@
 import type { Asset, AssetEntity, AssetUpdate } from "../assets";
 import type {
+  CriticalAction,
+  ElevatedScope,
+  SensitiveLevel,
+} from "../auth/sensitive-action";
+import type {
   BillingPlanTier,
   OrganizationSubscriptionStatus,
 } from "../billing";
@@ -105,6 +110,7 @@ import {
   PAYMENT_REFUNDED_EVENT_TYPE,
   PAYMENT_UPDATED_EVENT_TYPE,
   SCHEDULE_CHANGED_EVENT_TYPE,
+  SENSITIVE_GRANT_REQUESTED_EVENT_TYPE,
   SETTINGS_UPDATED_EVENT_TYPE,
   SMS_CREDITS_EXHAUSTED_EVENT_TYPE,
   SMS_CREDITS_LOW_EVENT_TYPE,
@@ -344,6 +350,15 @@ export type AppFailedPayload = {
   memberId: string;
 };
 
+export type SensitiveGrantRequestedPayload = {
+  level: SensitiveLevel;
+  action?: CriticalAction;
+  scope?: ElevatedScope;
+  resourceId?: string;
+  actorName: string;
+  actorEmail: string;
+};
+
 export type OrganizationDomainChangedPayload = {
   previousDomain: string | null;
   newDomain: string | null;
@@ -517,6 +532,7 @@ export type CoreEventPayloadByType = {
   [APP_UNINSTALLED_EVENT_TYPE]: AppUninstalledPayload;
   [APP_CONNECTED_EVENT_TYPE]: AppConnectedPayload;
   [APP_FAILED_EVENT_TYPE]: AppFailedPayload;
+  [SENSITIVE_GRANT_REQUESTED_EVENT_TYPE]: SensitiveGrantRequestedPayload;
   [ORGANIZATION_DOMAIN_CHANGED_EVENT_TYPE]: OrganizationDomainChangedPayload;
   [TEMPLATE_CREATED_EVENT_TYPE]: TemplateCreatedPayload;
   [TEMPLATE_UPDATED_EVENT_TYPE]: TemplateUpdatedPayload;

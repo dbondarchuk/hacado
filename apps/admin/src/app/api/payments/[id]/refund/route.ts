@@ -1,4 +1,8 @@
 import { getActor, getServicesContainer } from "@/app/utils";
+import {
+  assertElevatedRefund,
+  sensitiveErrorResponse,
+} from "@/lib/auth/sensitive-action";
 import { refundPaymentSchema } from "@hacado/api-sdk/admin/schemas/payments";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,6 +12,17 @@ export async function POST(
   { params }: RouteContext<"/api/payments/[id]/refund">,
 ) {
   const logger = getLoggerFactory("AdminAPI/payment-refund")("POST");
+
+  try {
+    await assertElevatedRefund();
+  } catch (error) {
+    const response = sensitiveErrorResponse(error);
+
+    if (response) return response;
+
+    throw error;
+  }
+
   const servicesContainer = await getServicesContainer();
   const actor = await getActor();
   const { id: paymentId } = await params;
@@ -20,7 +35,7 @@ export async function POST(
     return NextResponse.json({ success: false, error }, { status: 400 });
   }
 
-  const { amount } = data;
+  const { amount, idempotencyKey } = data;
 
   logger.debug(
     {
@@ -28,6 +43,7 @@ export async function POST(
       method: request.method,
       paymentId,
       amount,
+      idempotencyKey,
     },
     "Processing payment refund request",
   );

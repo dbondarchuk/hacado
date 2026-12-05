@@ -1,7 +1,14 @@
 import { AllKeys } from "@hacado/i18n";
+import type { CriticalAction } from "../auth/sensitive-action";
 import type { SessionUser } from "../users/session-user";
 import { ConnectedAppData, ConnectedAppResponse } from "./connected-app.data";
 import { IConnectedAppProps } from "./connected-app.props";
+
+/** Returned by apps that need a critical grant before a given process body runs. */
+export type ProcessCriticalGrantRequirement = {
+  action: CriticalAction;
+  resourceId?: string;
+};
 
 export interface ApiRequest extends Request {
   // query: Partial<{
@@ -38,6 +45,15 @@ export interface IConnectedApp<TData = any, TToken = any> {
   processAppData?: (
     appData: NonNullable<ConnectedAppData<TData, TToken>["data"]>,
   ) => Promise<NonNullable<ConnectedAppData<TData, TToken>["data"]>>;
+  /**
+   * When set, the admin process route asserts/consumes this critical grant
+   * before calling `processRequest`. Return null for non-sensitive actions
+   * (e.g. CalDAV fetchCalendars).
+   */
+  getRequiredCriticalGrantForProcess?: (
+    appData: ConnectedAppData<TData, TToken>,
+    data: unknown,
+  ) => ProcessCriticalGrantRequirement | null;
   processRequest?: (
     appData: ConnectedAppData<TData, TToken>,
     data: any,

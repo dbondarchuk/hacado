@@ -1,5 +1,6 @@
 import { getLoggerFactory } from "@hacado/logger";
 import { resolveOrganizationByHostname } from "@hacado/services/organization-hostname-cache";
+import { getClientIpFromNodeRequest } from "@hacado/utils/client-ip";
 import dotenv from "dotenv";
 import http from "http";
 import { URL } from "url";
@@ -50,7 +51,11 @@ async function startServer(): Promise<void> {
       const pathname = parsedUrl.pathname;
       const domain = parsedUrl.searchParams.get("domain");
 
-      logger.debug({ pathname, domain }, "Incoming request");
+      const { ip, header: ipHeader } = getClientIpFromNodeRequest(req, {
+        trustNormalizedHeader: false,
+      });
+
+      logger.info({ pathname, domain, ip, ipHeader }, "Incoming request");
 
       if (pathname === "/health" || pathname === "/health/") {
         res.writeHead(200, { "Content-Type": "application/json" });

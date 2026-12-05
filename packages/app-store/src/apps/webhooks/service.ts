@@ -14,6 +14,10 @@ import { EventEnvelope } from "@hacado/types/events";
 import { decrypt, encrypt } from "@hacado/utils/server";
 import crypto from "crypto";
 import {
+  readProcessStringField,
+  requireAppUrlChangeGrant,
+} from "../../lib/require-app-url-change-grant";
+import {
   LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE,
   MASKED_SECRET,
   WebhookEventType,
@@ -61,6 +65,17 @@ export class WebhooksConnectedApp implements IConnectedApp, IEventSubscriber {
     return {
       eventTypes: await getWebhookSelectableEventTypes(this.props),
     };
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData<WebhooksConfiguration>,
+    data: unknown,
+  ) {
+    return requireAppUrlChangeGrant({
+      appId: appData._id,
+      previousUrl: appData.data?.url,
+      nextUrl: readProcessStringField(data, "url"),
+    });
   }
 
   public async processRequest(

@@ -27,6 +27,7 @@ import { Spinner } from "@hacado/ui/spinner";
 import { formatAmount } from "@hacado/utils/currency";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
+import { useSensitiveAction } from "../auth/sensitive-action-dialog";
 import { getPaymentMethod } from "./payment-method-display";
 
 export function canRefundPayment(payment: Payment | PaymentSummary): boolean {
@@ -70,6 +71,13 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
 
   const [internalOpen, setInternalOpen] = useState(false);
   const [isRefundInProgress, setIsRefundInProgress] = useState(false);
+  // Stable for retries (e.g. after needs_reauth); refreshed when the dialog opens.
+  // useId() is too short for refundPaymentSchema (min 8).
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
+
+  const { requireSensitiveAction } = useSensitiveAction();
 
   const isOpen = controlledOpen ?? internalOpen;
   const setIsOpen = controlledOnOpenChange ?? setInternalOpen;
@@ -110,6 +118,7 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
       setIsOpen(open);
       if (open) {
         setAmount(payment.amount - totalRefunded);
+        setIdempotencyKey(crypto.randomUUID());
       }
     },
     [setIsOpen, payment.amount, totalRefunded],
@@ -130,7 +139,17 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
         const result = await paymentsApi.refundPayment(
           payment._id,
           refundAmount,
+          { idempotencyKey },
         );
+
+        if (!result.success && result.code === "needs_reauth") {
+          setIsRefundInProgress(false);
+          requireSensitiveAction({ level: "elevated", scope: "refund" }, () =>
+            refund(refundAmount),
+          );
+
+          return;
+        }
 
         if (!result.success) {
           throw new Error(`Refund has failed: ${result.error}`);
@@ -160,6 +179,8 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
       onSuccess,
       setIsOpen,
       router,
+      idempotencyKey,
+      requireSensitiveAction,
     ],
   );
 

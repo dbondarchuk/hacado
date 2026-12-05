@@ -24,6 +24,7 @@ import type { IPagesService } from "./pages.service";
 import type { IPaymentsService } from "./payments.service";
 import type { IPushNotificationsService } from "./push-notifications.service";
 import type { IScheduleService } from "./schedule.service";
+import type { ISensitiveActionService } from "./sensitive-action.service";
 import type { IShortLinksService } from "./short-links.service";
 import type { ISmsConsentService } from "./sms-consent.service";
 import type { ISyncedPaymentsService } from "./synced-payments.service";
@@ -61,5 +62,6 @@ export type IServicesContainer = {
   smsConsentService: ISmsConsentService;
   textMessageConfigurationService: ITextMessageConfigurationService;
   stockMediaProvider: IStockMediaProvider;
+  sensitiveActionService: ISensitiveActionService;
   redisClient: Redis;
 };

@@ -14,6 +14,9 @@ export const PaypalApp: App<PaypalAdminNamespace, PaypalAdminKeys> = {
   Logo: ({ className }) => <PaypalLogo className={className} />,
   isFeatured: true,
   minimumPlanTier: BillingPlanTier.Solo,
+  sensitiveGrants: {
+    disconnect: "app-disconnect",
+  },
   description: {
     text: "app_paypal_admin.app.description",
   },

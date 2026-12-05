@@ -45,7 +45,7 @@
     "@types/applepayjs": "^14.0.9",
     "@types/nodemailer": "^6.4.15",
     "@types/pdfkit": "^0.17.5",
-    "@types/react": "19.2.18",
+    "@types/react": "19.3.3",
     "tsx": "^4.7.0",
     "typescript": "6.0.2"
   },
@@ -83,7 +83,7 @@
     "nodemailer": "^6.9.14",
     "p-limit": "^6.2.0",
     "pdfkit": "^0.17.2",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-square-web-payments-sdk": "^3.3.0",
     "resend": "6.19.0",
     "satori": "^0.25.0",
