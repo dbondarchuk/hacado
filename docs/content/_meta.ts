@@ -34,6 +34,10 @@ const meta: MetaRecord = {
     title: "Customers",
     theme: sectionTheme,
   },
+  payments: {
+    title: "Payments",
+    theme: sectionTheme,
+  },
   settings: {
     title: "Settings",
     theme: sectionTheme,

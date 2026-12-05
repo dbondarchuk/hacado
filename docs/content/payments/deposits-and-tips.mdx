@@ -1,0 +1,76 @@
+---
+description: Require a deposit at booking, set deposit size and exceptions, and choose when customers can tip online.
+---
+
+# Deposits and tips
+
+<PlanRequirement plan="Solo" />
+
+Workspace deposit and tip rules live under **Settings → Appointments**, on the **Payments** tab. Individual [services](/docs/catalog/services/creating-a-new-service) and customers can override the deposit. Cancellation and reschedule refund rules are on the neighbouring tabs; see [Appointment settings](/docs/settings/appointments).
+
+For advice on percentages and fee amounts, see [How to choose deposit, cancellation, and reschedule amounts](/docs/how-to-guides/choose-deposit-cancellation-reschedule-amounts).
+
+## Before you start
+
+- Connect a payment processor and set it as the default. See [Setting up payments](./setting-up-payments).
+- Without a processor, turning on **Require deposit** still shows in settings, but clients cannot complete a booking that needs to charge.
+
+## Open the Payments tab
+
+1. Open **Settings**, then **Appointments**.
+2. Click the **Payments** tab.
+
+![Payments tab with Require deposit on, 50 percent deposit, loyalty skip, and tips for full payments](/img/payments/deposits-settings.png)
+
+## Require a deposit
+
+1. Turn on **Require deposit**.
+2. Set **Deposit amount** as a percentage of the appointment price. **100** means pay in full up front.
+3. Optionally set **Min amount of appointments to not require deposit**. Customers who have completed at least that many visits skip the deposit, unless a customer or service forces one.
+4. Optionally set **Minimum amount to require full payment**. If the calculated deposit is below this currency amount, Hacado asks for the **full** price instead of a small deposit.
+5. Save the settings page.
+
+| Setting | What it does |
+| --- | --- |
+| **Require deposit** | On: clients pay a deposit to book. Can be overridden per customer or service. |
+| **Deposit amount** | Percentage of the appointment price. |
+| **Min amount of appointments to not require deposit** | Optional loyalty skip after enough completed visits. |
+| **Minimum amount to require full payment** | Floor under which a tiny deposit becomes a full payment instead. |
+
+When a deposit is paid, it appears on **Financials → Payments** with type **Deposit**, and it reduces the appointment balance. The rest can be collected later. See [Recording payments](./recording-payments).
+
+### Good to know
+
+- A service can force or skip a deposit even when the workspace default is different.
+- A customer record can also override the deposit.
+- Cancellation policies can forfeit, partially refund, or fully refund a deposit. Configure that on **Settings → Appointments → Cancellations**.
+
+## Tips during booking
+
+Under **Tips during booking**, choose:
+
+| Choice | When tips appear |
+| --- | --- |
+| **Off** | No tip step at online booking checkout. |
+| **On** | Customers can tip whenever they pay online during booking. |
+| **Only for full payments** | Tips only when they are paying the full price, not a partial deposit. |
+
+When tips are on, you can add up to four percentage presets on the same tab. Customers still see **No tip** and **Custom**.
+
+Tips taken with an online charge are stored on that same payment (included in the amount), not as a separate tip row. You can still record a cash tip later as type **Tips**. See [Recording payments](./recording-payments).
+
+## What the customer sees
+
+On the booking site, after they pick a time, checkout shows the deposit or full amount your rules require. They pay with the default payment processor. If payment fails, the booking does not complete.
+
+![Public booking payment step asking for a 50 percent deposit](/img/payments/public-booking-deposit.png)
+
+Failed and abandoned payment steps also show up in [Financial overview](./financial-overview) under booking completion tracking.
+
+## Related
+
+- [Appointment settings](/docs/settings/appointments)
+- [Creating a new service](/docs/catalog/services/creating-a-new-service)
+- [Setting up payments](./setting-up-payments)
+- [Recording payments](./recording-payments)
+- [How to choose deposit, cancellation, and reschedule amounts](/docs/how-to-guides/choose-deposit-cancellation-reschedule-amounts)

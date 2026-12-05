@@ -1,0 +1,102 @@
+---
+description: Send Hacado email through your Resend account, from an address on a domain you have verified there.
+---
+
+# Resend
+
+<PlanRequirement plan="Solo" />
+
+**Resend** sends the workspace's email through your Resend account. You sign in with Resend, then tell Hacado the address and the name clients should see. The address has to be on a domain that is already verified in Resend.
+
+You can connect more than one Resend account. Each copy has its own sender address. Only the copy you pick as **Email sender** is the one that sends.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add or remove it | Owner and Admin |
+| Copies | More than one |
+| Outside account | A Resend account, and a verified domain for the sender address |
+| Scopes | [Email](/docs/apps/scopes-and-events), [Needs attention provider](/docs/apps/scopes-and-events) |
+| Subscribed events | None |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. In Resend, verify the domain you will send from. Hacado cannot verify the domain for you.
+2. Open **Apps**, then **Store**.
+3. Open **Resend** and click **Add app**.
+4. Click **Connect with Resend**. A Resend window opens. Allow pop-ups if it does not. Approve access. Hacado asks only for permission to send email.
+5. After Resend accepts the connection, the same window asks for the sender. The App stays unfinished until you save these.
+
+| Field | Required | What to enter |
+| --- | --- | --- |
+| **Sender email** | Yes | An address on a domain verified in that Resend account. The empty field hints at `hello@yourdomain.com`. |
+| **Sender name** | No | The name shown next to the address. Up to 256 characters. |
+
+6. Click **Save sender settings**. Success reads **Sender settings saved**. Until then the status is **Requires sender settings**, and **Needs attention** on the Dashboard shows **Finish Resend setup**.
+7. When Hacado asks **Use this app for these targets?**, leave **Email sending** ticked if this copy should send the workspace's mail, and click **Apply selected**.
+
+You can also choose the sender later under **Apps → Default apps → Email sender**. **Use default email sender** goes back to Hacado's own mail. See [Default apps](/docs/apps/overview).
+
+### Good to know
+
+- Sign-in and the sender address are separate. **Reconnect Resend** replaces the Resend account. **Save sender settings** only changes the From line.
+- If Resend sign-in fails, the window can still open on the sender fields when a previous token exists. Fix the address, or reconnect if the account itself is wrong.
+- A calendar invitation on a Hacado email is attached as an `.ics` file. If that file cannot be built, sending stops with **Failed to parse iCal event**.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app**. You can also open it from **Needs attention → Finish Resend setup → Configure** while the sender is missing.
+
+| Control | What it does |
+| --- | --- |
+| **Connect with Resend** or **Reconnect Resend** | Opens Resend and stores a new sign-in. |
+| **Sender email** | The From address. It must be valid, and it must be on a domain Resend has verified for this account. |
+| **Sender name** | Optional display name. The message is sent as `Name <address>` when you set one. |
+| **Save sender settings** | Stores the From line. It does not sign in again. |
+
+## Usage
+
+### Send from your own domain without running a mail server
+
+**Use this when:** You want the From line to be your domain, and you already verify that domain in Resend.
+
+**You need:** This App connected, **Sender email** saved, and this copy chosen as **Email sender**.
+
+If you would rather give Hacado a host, port, and password, use [SMTP](/docs/apps/smtp). A Microsoft mailbox can also send through [Outlook](/docs/apps/outlook).
+
+### Keep a second Resend account ready
+
+**Use this when:** You have two Resend accounts, or two sender addresses, and you want to switch without connecting from scratch.
+
+**You need:** A second copy of the App, with its own sender settings. Change **Email sender** under **Default apps** when you want the other one to send.
+
+## Troubleshooting
+
+**Needs attention says Finish Resend setup.** Resend sign-in worked, and **Sender email** was never saved. Open the App and click **Save sender settings**.
+
+**The status says Sender email is not configured or Requires sender settings.** Same gap. Mail will not go out through this copy until the address is saved.
+
+**The status says OAuth PKCE verifier is missing.** The sign-in was interrupted. Click **Connect with Resend** and finish it in one pass.
+
+**The status says Refresh token is not set or OAuth authentication error.** The Resend sign-in did not stick. Reconnect.
+
+**The status says Error sending email via Resend.** The address is not on a verified domain, or Resend refused the message. Check the domain in Resend, then save the sender address again.
+
+**Mail still comes from Hacado.** This copy is not the **Email sender** under **Default apps**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Resend card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- That Resend account stops sending Hacado mail. If it was the **Email sender**, pick another one or use **Use default email sender**.
+- The Dashboard item **Finish Resend setup** disappears with the App.
+- Revoke Hacado in the Resend account if that account should no longer list this connection. The verified domain stays in Resend.

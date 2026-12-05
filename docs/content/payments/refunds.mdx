@@ -1,0 +1,87 @@
+---
+description: Refund online payments from Hacado, understand processor fees, and know that Hacado does not take an extra percentage.
+---
+
+# Refunds
+
+<PlanRequirement plan="Solo" />
+
+Refund an online payment from the payments list or from the appointment. Hacado asks Stripe, Square, or PayPal to send the money back. Gift card payments return balance to the card.
+
+You can also refund when you [decline, cancel, or record a no-show](/docs/appointments/confirming-declining-and-canceling#refunding-payments). That path refunds selected payments and closes the appointment in one step.
+
+## Fees, and what Hacado charges
+
+- **Hacado does not take a percentage of each charge.** You pay your plan. Card and wallet fees belong to the processor.
+- When PayPal, Stripe, or Square reports a processing fee, Hacado stores it on the payment. On **Financials → Overview**, **Total Payments** is what customers paid; **Net Payments** is after those fees.
+- On a refund, **Refund fees** controls whether the fee portion is included in how much you can send back.
+
+You do not need to invent fee rows by hand. Online and synced charges bring fees from the processor when the provider sends them.
+
+## Refund a payment
+
+**Use this when:** You need to return part or all of a paid online or gift card payment.
+
+**You need:** A payment in **Paid** status (or already partly refunded, with amount left).
+
+1. Open **Financials → Payments**, or open the appointment's **Payments** tab.
+2. Open **...** on the payment (or click **Refund** on the appointment payment card) and start the refund.
+
+![Confirm Refund for a $96 PayPal deposit, with Refund fees off and max $92.64](/img/payments/refund-dialog.png)
+
+3. Check the **Original Amount** and **Total Refunded**.
+4. Set the **Refund Amount**. You can use currency or percent.
+5. If the payment has fees, decide on **Refund fees**:
+
+| Refund fees | What the max refund is |
+| --- | --- |
+| Off | The paid amount minus stored fees. Example: $96.00 paid, $3.36 fees → max **$92.64**. |
+| On | Up to the full original amount, including the fee portion. Example: max **$96.00**. |
+
+![Confirm Refund with Refund fees checked and max raised to $96.00](/img/payments/refund-dialog-fees-checked.png)
+
+6. Click **Confirm refund**. This cannot be undone from Hacado. The processor still has to accept the refund.
+
+When it succeeds, the payment shows as refunded (or partly refunded), and activity records the refund.
+
+### Good to know
+
+- Leaving **Refund fees** off is common when the processor keeps the original processing fee and you only return what the customer is owed net of that fee. Your processor's own rules still apply.
+- Turning **Refund fees** on raises the amount you *may* refund in Hacado. Whether the processor returns the fee portion to you is between you and Stripe, Square, or PayPal.
+- Cash and manual card rows are not refunded through a processor. Correct them with **Update** or **Delete**, or record a separate adjustment.
+- Pending payment links are cancelled, not refunded. See [Payment Links](/docs/apps/payment-links).
+
+## Refund while declining or canceling
+
+When a pending request has a paid deposit (or any refundable online payment), the decline / cancel / no-show dialog can refund in the same step:
+
+1. Open the appointment and click **Decline**, **Cancel**, or **Record no-show**.
+2. Under **Refund payments**, switch on **Refund this payment** for each charge to return.
+3. Adjust **Refund amount** and **Refund fees** if needed.
+4. Click the red button that includes the refund (for example **Decline and refund payment for $96.00**).
+
+Closing the appointment never returns money by itself. See [Confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling#refunding-payments).
+
+## Troubleshooting
+
+### Confirm refund fails
+
+**What you might see:** A toast that the refund failed, with a browser or processor detail.
+
+**Try this:** Open the payment in Stripe, Square, or PayPal and check whether that charge still allows refunds. Confirm the payment App credentials are still valid (for PayPal, Client ID and secret). Retry from Hacado after the processor is ready. The money movement follows the processor.
+
+### Refund is missing from the menu
+
+**What you might see:** Only **View appointment**, or no **Refund** item.
+
+**Try this:** The payment may already be fully refunded, still pending, cancelled, or a method Hacado cannot refund (for example a plain cash row). Check the status and method columns.
+
+## Related
+
+- [Browsing payments](./browsing-payments)
+- [Payments on appointments and customers](./payments-on-appointments-and-customers)
+- [Confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling)
+- [Stripe](/docs/apps/stripe)
+- [Square](/docs/apps/square)
+- [PayPal](/docs/apps/paypal)
+- [Financial overview](./financial-overview)

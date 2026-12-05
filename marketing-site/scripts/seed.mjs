@@ -20,6 +20,12 @@
  *   node scripts/seed.mjs <slug> --env-file=../.env --yes --generate
  *   node scripts/seed.mjs <slug> --mongo-url=... --db-name=...
  *
+ * Assets:
+ *   --force-assets    Re-upload every asset to the configured S3 bucket and
+ *                     recreate its assets record, ignoring the DB hash reuse
+ *                     check. Use when records exist but objects landed in the
+ *                     wrong bucket (run with the correct S3_BUCKET).
+ *
  * Env file:
  *   --env-file=path   load this file (override). Also loads repo /.env and
  *                     apps/admin/.env.local when present.
@@ -122,6 +128,7 @@ function loadEnvIfPresent(dir) {
  *   dbName: string | null,
  *   skipGenerate: boolean,
  *   generate: boolean,
+ *   forceAssets: boolean,
  *   yes: boolean,
  *   envFile: string | null,
  *   s3Region: string | null,
@@ -157,6 +164,7 @@ function parseArgs(argv) {
     dbName: null,
     skipGenerate: false,
     generate: false,
+    forceAssets: false,
     yes: false,
     envFile: null,
     s3Region: null,
@@ -179,6 +187,10 @@ function parseArgs(argv) {
     }
     if (a === "--generate") {
       out.generate = true;
+      continue;
+    }
+    if (a === "--force-assets") {
+      out.forceAssets = true;
       continue;
     }
     if (a === "--yes" || a === "-y") {
@@ -806,15 +818,23 @@ async function main() {
       await upsertMarketingStyling(db, organizationId);
 
       console.log("Uploading / resolving marketing assets…");
+      if (opts.forceAssets) {
+        console.log(
+          `Force-assets: re-uploading every asset to bucket "${s3Config.bucket}" and recreating its assets record…`,
+        );
+      }
+
       const rewritten = await uploadAndRewriteStructure(
         db,
         organizationId,
         s3,
         s3Config,
         structure,
+        { forceAssets: opts.forceAssets },
       );
+
       console.log(
-        `Assets: ${rewritten.uploaded} uploaded, ${rewritten.updated} updated, ${rewritten.reused} reused.`,
+        `Assets: ${rewritten.uploaded} uploaded, ${rewritten.updated} updated, ${rewritten.reused} reused, ${rewritten.forced} forced.`,
       );
 
       const brandLogo = await uploadOrgAsset(
@@ -825,7 +845,9 @@ async function main() {
         BRAND_LOGO_FILE,
         BRAND_LOGO_ASSET,
         "Marketing logo",
+        { force: opts.forceAssets },
       );
+
       console.log(`  ${brandLogo.action} logo → ${brandLogo.url}`);
       await upsertMarketingBrand(db, organizationId, brandLogo.url);
 

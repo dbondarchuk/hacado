@@ -1,0 +1,69 @@
+---
+description: Read estimated revenue, total and net payments, appointment counts, and booking completion on the Financials overview.
+---
+
+# Financial overview
+
+<PlanRequirement plan="Solo" />
+
+**Financials → Overview** summarises money and booking activity for a date range. Use it to see what was earned, what was collected, what fees took, and where customers drop off during booking.
+
+## Open the overview
+
+1. Open **Financials**, then **Overview**.
+2. Pick a date range (this month, last month, custom, and similar).
+3. Choose how charts group time: **Daily**, **Weekly**, or **Monthly**.
+
+## Metric cards
+
+![Estimated Revenue, Total Payments, Net Payments, and appointment counts](/img/payments/overview-metrics.png)
+
+| Metric | Meaning |
+| --- | --- |
+| **Estimated Revenue** | Value of appointments in range (your pricing view of the book). |
+| **Total Payments** | What customers paid in range. |
+| **Net Payments** | Payments after processor fees stored on those charges. |
+| **Active Appointments** | Open visits in range. |
+| **Canceled Appointments** / **No-shows** | Closed visits in those statuses. |
+
+The gap between **Total Payments** and **Net Payments** is the fees Hacado recorded from Stripe, Square, or PayPal. Hacado itself does not add a marketplace percentage on top. See [Refunds](./refunds).
+
+## Charts
+
+![Revenue and Payments chart over the selected month](/img/payments/overview-revenue-chart.png)
+
+Further down the page you get:
+
+- **Revenue and Payments** over time
+- **Appointment Status** distribution
+- **Services** mix
+- **New vs Returning Customers**
+- Recent payments and payment methods, when the page shows those blocks
+
+## Booking completion tracking
+
+Scroll to **Booking Completion Tracking** to see how far customers get through the booking flow.
+
+![Booking completion cards, funnel steps, and abandonment charts](/img/payments/overview-booking-tracking.png)
+
+| Card | Meaning |
+| --- | --- |
+| **Total Started Bookings** | Sessions that began booking. |
+| **Converted** | Sessions that became a booking (or other conversion the funnel tracks). |
+| **Abandoned** | Sessions that stopped before converting. |
+| **Conversion Rate** / **Abandonment Rate** | Shares of started sessions. |
+
+**Reached by Step** and **Abandonment by Step** show where people stall. Steps include service and time selection, form fill, **Payment**, **Payment Succeeded**, and **Payment Failed**. A sharp drop at **Payment** often means deposit or checkout friction. See [Deposits and tips](./deposits-and-tips) and [Setting up payments](./setting-up-payments).
+
+### Good to know
+
+- Overview numbers follow the selected range. Change the range before comparing months.
+- Pending and cancelled payment links do not count as paid revenue.
+- For row-level detail, open [Browsing payments](./browsing-payments). For in-store charges waiting on you, open [Synced payments](./synced-payments).
+
+## Related
+
+- [Browsing payments](./browsing-payments)
+- [Refunds](./refunds)
+- [Synced payments](./synced-payments)
+- [Deposits and tips](./deposits-and-tips)

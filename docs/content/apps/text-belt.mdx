@@ -1,0 +1,97 @@
+---
+description: Send text messages through your Textbelt account, using the API key and the credit on that account.
+---
+
+# Textbelt SMS
+
+<PlanRequirement plan="Solo" />
+
+**Textbelt SMS** sends the workspace's text messages through Textbelt. You paste a Textbelt API key. Hacado checks that the key has credit left, then uses that account whenever this App is the text message sender.
+
+A reply from a client is handed to your **Text message responder**, when you have set one. This App does not write the reply itself.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company. You can connect more than one key. |
+| Who can add or remove it | Owner and Admin |
+| Copies | More than one |
+| Outside account | A Textbelt API key with credit remaining |
+| Scopes | [Text message](/docs/apps/scopes-and-events) |
+| Subscribed events | None. Replies arrive on a webhook this App gives Textbelt. |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. In Textbelt, copy the API key for the account that should send. The key needs credit. A key with nothing left is rejected.
+2. Open **Apps**, then **Store**.
+3. Open **Textbelt SMS** and click **Add app**.
+4. Paste the key into **API key**. The field is hidden as you type. It is required, and it can be at most 256 characters.
+5. Click **Connect with Textbelt SMS**.
+
+Hacado asks Textbelt how much credit is left. When the check works, the status includes **Remaining quota is** followed by that number, and the connection succeeds. A bad key or a failed check shows **Failed to fetch url** or **Failed to get remaining quota or quota is zero**.
+
+6. When Hacado asks **Use this app for these targets?**, leave **Text message sending** ticked if this key should send the workspace's texts, and click **Apply selected**.
+
+You can also choose it later under **Apps → Default apps → Text message sender**. **Use default text message sender** uses Hacado's own sender. See [Default apps](/docs/apps/overview).
+
+### Good to know
+
+- Credit lives in Textbelt, not in Hacado. Buying more credit is done in the Textbelt account.
+- After a message is sent, if fewer than 100 credits remain, Hacado notifies you. The message itself has already gone out.
+- Replies only go somewhere when a **Text message responder** is set under **Default apps**. See [Text message auto reply](/docs/apps/text-message-auto-reply). If the responder you picked cannot answer texts, this App fails with **Provided app does not exist or does not support responding to text messages**.
+- A second copy is a second key. Only the copy selected as **Text message sender** sends.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app**.
+
+| Control | What it does |
+| --- | --- |
+| **API key** | Replaces the Textbelt key. Hidden as you type. |
+| **Connect with Textbelt SMS** | Checks the key and the remaining credit, then saves. |
+
+There is no credit field to edit. The number in the status is what Textbelt reported at the last check.
+
+## Usage
+
+### Send appointment and client texts through Textbelt
+
+**Use this when:** Texts from Hacado should use Textbelt credit instead of Hacado's own sender.
+
+**You need:** This App connected with credit left, and chosen as **Text message sender**.
+
+Apps that send texts, such as [Appointment Reminders](/docs/apps/appointment-reminders) and [Customer Appointment Updates](/docs/apps/customer-appointment-updates), use whatever sender is selected. They do not each store a Textbelt key.
+
+### Answer a text the client sends back
+
+**Use this when:** Someone replies to a message that went out through Textbelt.
+
+**You need:** A responder under **Apps → Default apps → Text message responder**. Textbelt delivers the reply to Hacado, and the responder decides what to send back. With no responder, the reply is received and no answer is sent.
+
+## Troubleshooting
+
+**The status says Failed to get remaining quota or quota is zero.** The key was accepted as far as the check could go, and Textbelt reported no credit. Add credit in Textbelt, then connect again.
+
+**The status says Failed to fetch url.** Textbelt did not answer the credit check. Try the key again. If it keeps failing, confirm the key in the Textbelt account.
+
+**The status says Failed to send SMS.** A later message was refused. Credit may have run out after the App was connected, or Textbelt rejected the number.
+
+**The status says Provided app does not exist or does not support responding to text messages.** **Text message responder** points at an App that is gone or cannot answer. Pick [Text message auto reply](/docs/apps/text-message-auto-reply) or another responder, or clear the responder.
+
+**Texts still do not use Textbelt.** This copy is not the **Text message sender** under **Default apps**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Textbelt SMS card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- Hacado stops sending through that key. Pick another **Text message sender**, or **Use default text message sender**.
+- Replies for that connection stop arriving.
+- The key still works in Textbelt until you delete it there. Unused credit stays in the Textbelt account.

@@ -1,0 +1,54 @@
+---
+description: Connect Stripe, Square, or PayPal, set the default payment processor, and get ready to take deposits and balances.
+---
+
+# Setting up payments
+
+<PlanRequirement plan="Solo" />
+
+Before clients can pay online, connect a payment app and set it as the workspace default. Until that is done, booking cannot collect a deposit, and payment links have nothing to charge through.
+
+Payments features (including **Financials**) need **Solo or higher**.
+
+## Before you start
+
+- Choose a processor: [Stripe](/docs/apps/stripe), [Square](/docs/apps/square), or [PayPal](/docs/apps/paypal). Each guide covers the account you need and how to connect it.
+- Hacado does not take a cut of each charge. You pay the plan price. Stripe, Square, and PayPal charge their usual processing fees.
+
+## Connect a payment app
+
+1. Open **Apps**, then **Store**.
+2. Open **Stripe**, **Square**, or **PayPal**, and finish that App's connect steps.
+3. When Hacado asks **Use this app for these targets?**, leave **Payments processing** ticked if this should be the app clients pay with, then click **Apply selected**.
+
+You can connect more than one processor. Only one is the default at a time.
+
+## Set the default payment processor
+
+1. Open **Apps**, then **Default apps**.
+2. Under **Payment processor**, choose the connected app clients should pay with.
+3. Save if Hacado shows a save bar.
+
+![Default apps with PayPal set as the payment processor](/img/payments/default-payment-processor.png)
+
+The default is what checkout, deposits, and [Payment Links](/docs/apps/payment-links) use unless a flow picks another app.
+
+### Good to know
+
+- Without a default payment processor, installing Payment Links stops with a message to set one first.
+- Changing the default does not move old payments. Past charges stay on the processor that took them.
+- In-person sync (Stripe, PayPal, or Square card charges that appear in **Payments inbox**) is turned on inside that App's settings, not on Default apps. See [Synced payments](./synced-payments).
+
+## What to do next
+
+1. Turn on deposits if you want money at booking. See [Deposits and tips](./deposits-and-tips).
+2. Book a test visit, or open an appointment and [record a payment](./recording-payments).
+3. Open **Financials → Payments** to confirm the charge appears. See [Browsing payments](./browsing-payments).
+
+## Related
+
+- [Stripe](/docs/apps/stripe)
+- [Square](/docs/apps/square)
+- [PayPal](/docs/apps/paypal)
+- [Payment Links](/docs/apps/payment-links)
+- [Apps overview](/docs/apps/overview)

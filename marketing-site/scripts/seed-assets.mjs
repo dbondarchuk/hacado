@@ -179,6 +179,9 @@ export async function validateS3Connection(client, bucket) {
 /**
  * Upload one file as an org asset under `public/`. Reuses when hash matches;
  * promotes legacy (non-`public/`) records to the public key.
+ * With `force`, always re-uploads to the configured bucket and recreates
+ * the assets record, even when the DB already has a matching hash - use
+ * when a record exists but its object landed in the wrong bucket.
  *
  * @param {import('mongodb').Db} db
  * @param {string} organizationId
@@ -187,7 +190,8 @@ export async function validateS3Connection(client, bucket) {
  * @param {string} filePath
  * @param {string} filename asset key, e.g. public/marketing/logo.svg
  * @param {string} [description]
- * @returns {Promise<{ url: string, action: "uploaded" | "updated" | "reused" }>}
+ * @param {{ force?: boolean }} [options]
+ * @returns {Promise<{ url: string, action: "uploaded" | "updated" | "reused" | "forced" }>}
  */
 export async function uploadOrgAsset(
   db,
@@ -197,6 +201,7 @@ export async function uploadOrgAsset(
   filePath,
   filename,
   description = "Marketing site",
+  options = {},
 ) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Missing file for /assets/${filename}: ${filePath}`);
@@ -207,7 +212,7 @@ export async function uploadOrgAsset(
   const assets = db.collection(ASSETS_COLLECTION);
   const now = new Date();
   const legacy = legacyAssetFilename(filename);
-  const byName = await assets.findOne({
+  const byNameQuery = {
     organizationId,
     $or: [
       { filename },
@@ -219,14 +224,35 @@ export async function uploadOrgAsset(
           ]
         : []),
     ],
-  });
-
+  };
+  const byName = await assets.findOne(byNameQuery);
+  const force = options.force === true;
   const alreadyPublic = byName?.filename === filename;
-  if (byName && byName.hash === hash && alreadyPublic) {
+  if (!force && byName && byName.hash === hash && alreadyPublic) {
     return { url: `/assets/${filename}`, action: "reused" };
   }
 
   await putObject(client, config, organizationId, filename, body, mimeType);
+
+  if (force && byName) {
+    if (!alreadyPublic && byName.filename && byName.filename !== filename) {
+      await deleteObject(client, config, organizationId, byName.filename);
+    }
+
+    await assets.deleteMany(byNameQuery);
+    await assets.insertOne({
+      _id: new ObjectId().toString(),
+      organizationId,
+      filename,
+      mimeType,
+      size: body.length,
+      hash,
+      uploadedAt: now,
+      description,
+      ...(legacy ? { legacyFilenames: [legacy] } : {}),
+    });
+    return { url: `/assets/${filename}`, action: "forced" };
+  }
 
   if (byName) {
     /** @type {Record<string, unknown>} */
@@ -314,7 +340,8 @@ async function deleteObject(client, config, organizationId, filename) {
  * @param {S3Client} client
  * @param {S3Config} config
  * @param {{ header?: unknown, headers?: unknown[], footer: unknown, pages: unknown[] }} structure
- * @returns {Promise<{ header: unknown, headers: unknown[], footer: unknown, pages: unknown[], uploaded: number, reused: number, updated: number }>}
+ * @param {{ forceAssets?: boolean }} [options]
+ * @returns {Promise<{ header: unknown, headers: unknown[], footer: unknown, pages: unknown[], uploaded: number, reused: number, updated: number, forced: number }>}
  */
 export async function uploadAndRewriteStructure(
   db,
@@ -322,6 +349,7 @@ export async function uploadAndRewriteStructure(
   client,
   config,
   structure,
+  options = {},
 ) {
   const paths = new Set();
   collectAssetPaths(structure, paths);
@@ -331,6 +359,7 @@ export async function uploadAndRewriteStructure(
   let uploaded = 0;
   let reused = 0;
   let updated = 0;
+  let forced = 0;
 
   const sorted = [...paths].sort();
   for (const sourcePath of sorted) {
@@ -341,10 +370,13 @@ export async function uploadAndRewriteStructure(
       config,
       resolvePublicFile(sourcePath),
       marketingAssetFilename(sourcePath),
+      "Marketing site",
+      { force: options.forceAssets === true },
     );
     pathMap.set(sourcePath, result.url);
     if (result.action === "reused") reused += 1;
     else if (result.action === "updated") updated += 1;
+    else if (result.action === "forced") forced += 1;
     else uploaded += 1;
     console.log(`  ${result.action} ${sourcePath} → ${result.url}`);
   }
@@ -364,6 +396,7 @@ export async function uploadAndRewriteStructure(
     uploaded,
     reused,
     updated,
+    forced,
   };
 }
 

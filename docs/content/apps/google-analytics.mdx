@@ -1,0 +1,113 @@
+---
+description: Load Google Analytics 4 on your public site and send bookings, leads, and purchases to the data stream you pick.
+---
+
+# Google Analytics
+
+<PlanRequirement plan="Solo" />
+
+**Google Analytics** connects the workspace to a Google Analytics 4 property. Hacado loads that property's tag on your public website, and it sends a conversion when a visitor books, joins the waitlist, buys a gift card, buys a package, or submits a form.
+
+Actions you take yourself in the admin are not sent. A booking you enter for a client does not become a purchase in Analytics.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add or remove it | Owner and Admin |
+| Copies | One |
+| Outside account | A Google account that can edit the GA4 property |
+| Scopes | [Script provider](/docs/apps/scopes-and-events), [Event subscriber](/docs/apps/scopes-and-events), [Public event context provider](/docs/apps/scopes-and-events), [Needs attention provider](/docs/apps/scopes-and-events) |
+| Subscribed events | `appointment.created`, `waitlist.entry.created`, `gift-card-studio.purchase.created`, `customerPackage.issued`, `form.response.created` |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## What is sent
+
+Hacado only sends an event that started on the public site. The Google event name is the one Analytics already uses for that kind of action.
+
+| In Hacado | Who it must be | Google event |
+| --- | --- | --- |
+| A new appointment | The client booked it | **purchase**, with the service name and the appointment total |
+| A waitlist join | A client or a site visitor | **generate_lead**, marked as a waitlist lead |
+| A gift card bought on the site | The client | **purchase**, with the design name and the amount |
+| A package bought on the site | The client | **purchase**, with the package name and the price |
+| A form submission | A client or a site visitor | **generate_lead**, marked as a form lead |
+
+The tag on the public pages is what records ordinary page views. You do not paste a snippet yourself.
+
+Hacado creates a Measurement Protocol secret on the data stream you select, so the conversions above can be sent from the server and still line up with the visit when the browser id is available.
+
+## Adding the App
+
+1. In Google Analytics, use a GA4 property that has a web data stream for this site.
+2. Open **Apps**, then **Store**.
+3. Open **Google Analytics** and click **Add app**. The Store shows **Already installed** once one copy exists.
+4. Click **Connect with Google Analytics**. A Google window opens. Allow pop-ups if it does not.
+5. Sign in with a Google account that can edit the property, and approve every permission. A missing permission fails with **App was not given required scopes**.
+6. Under **Select data stream**, pick the stream. Each row is the property name, the stream name, and the measurement id in parentheses.
+7. Choosing a stream saves immediately. Hacado shows **Your changes were saved.** The App stays on **Select a data stream to finish setup** until you do.
+
+Until a stream is saved, **Needs attention** shows **Finish Google Analytics setup**. Open it and click **Configure**, or use **Update app**.
+
+### Good to know
+
+- Sign-in alone does not start tracking. The stream choice is the step that turns the tag and the conversions on.
+- The account you use must be allowed to create a Measurement Protocol secret on that stream. If Google refuses, the status is **Failed to create Measurement Protocol secret** and the stream is not finished.
+- One workspace has one Google Analytics connection. To point at a different property, change the stream, or reconnect with another Google account and pick again.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app**.
+
+| Control | What it does |
+| --- | --- |
+| **Select data stream** | The GA4 web stream this site reports to. The list is every stream the signed-in account can see. Changing it saves immediately and creates a secret on the new stream. |
+| **Connect with Google Analytics** or **Reconnect Google Analytics** | Signs in again. Use it when the stream list fails to load. |
+
+## Usage
+
+### Count visits on the public website
+
+**Use this when:** You want GA4 page views without adding the tag under your site scripts.
+
+**You need:** The App connected and a data stream selected. The tag is then on the public pages.
+
+[Custom scripts](/docs/apps/custom-scripts) is a different App. Use it when you need a tag that is not this GA4 stream.
+
+### See bookings and site sales as conversions
+
+**Use this when:** A client booking, a waitlist join, a gift card sale, a package sale, or a form submission should show in the property.
+
+**You need:** The stream selected, and the action to happen on the public site. The same action entered by your team is skipped.
+
+Gift card and package events exist only when those Apps are in use. See [Gift Card Studio](/docs/apps/gift-card-studio) and the package pages under Catalog.
+
+## Troubleshooting
+
+**Needs attention says Finish Google Analytics setup.** Google sign-in worked and no stream is selected. Open the App and choose one.
+
+**The status says Failed to retrieve data stream list.** Hacado could not list streams for that Google account. Reconnect with an account that can see the property.
+
+**The status says App was not given required scopes.** A permission was left off. Reconnect and approve every permission.
+
+**The status says Failed to create Measurement Protocol secret or Failed to set data stream.** The account cannot change that stream. Pick a stream you can edit, or reconnect with a Google account that can.
+
+**Page views appear, and bookings you typed in yourself do not.** That is expected. Only a client's own booking, purchase, waitlist join, or form submission is sent.
+
+**The Store button says Already installed.** Open the existing card and click **Update app**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Google Analytics card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- The public site stops loading this tag, and Hacado stops sending conversions.
+- **Finish Google Analytics setup** disappears from **Needs attention**.
+- Data already in the GA4 property stays there.
+- The Measurement Protocol secret Hacado created stays on the stream until you delete it in Google Analytics. You can also revoke Hacado on the Google account.

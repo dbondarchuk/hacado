@@ -1,0 +1,275 @@
+---
+description: Send customers a hosted payment link by email, text, or copy, and track it with the rest of your payments.
+---
+
+# Payment Links
+
+<PlanRequirement plan="Solo" />
+
+**Payment Links** lets you ask a customer to pay online at any time, without a checkout at booking. You create a payment for an appointment, a customer balance, a gift card, or a custom amount. Hacado builds a hosted payment page for it. You send that page to the customer by email, by text, or by copying the link. The customer opens it, can be asked to confirm who they are, and pays with your default payment app.
+
+Use it for a balance that comes up after the visit, a deposit that was missed, or any amount you want to collect without taking a card over the phone.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add it | Owner and Admin |
+| Copies | One |
+| Outside account | Your payment app. Connect Stripe, Square, or PayPal under **Default apps** first. |
+| Also needs | A default email sender. A default text message sender if you send links by text. |
+| Scopes | Payment Link, Public Page Provider, Communication Templates Provider, Demo Arguments Provider, Event Subscriber |
+| Subscribed events | Payment paid |
+| Blocks | None |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions) for who can change apps.
+
+## Adding the App
+
+Set a default payment app first. Open **Apps**, then **Default apps**, and choose a **Payment processor**. Without one, the install form stops with "Set a default payment app in Apps → Default apps before connecting Payment Links."
+
+1. Open **Apps**, then **Store**.
+
+![Payment Links on the store page](/img/apps/payment-links-store.png)
+
+2. Open **Payment Links** and click **Connect Payment Links**.
+
+![The Connect button for Payment Links](/img/apps/payment-links-connect-dialog.png)
+
+3. Set the options in the form. The defaults are **No verification**, text messages off, tips off, and no link expiry. Click **Update Payment Links** to save.
+
+![The settings form after install, with verification, the email template, text messages, link expiry, and tips](/img/apps/payment-links-settings-top.png)
+
+When Hacado connects the app, the card shows **Connected** and the status **Successfully set up Payment Links**.
+
+![The installed Payment Links card, showing Connected](/img/apps/payment-links-installed.png)
+
+### Good to know
+
+- Install picks your site's header and footer for the payment page, so it looks like the rest of your site. You can change both in the settings.
+- Built-in email and text wording is used until you pick a custom template.
+- Only one Payment Links app can be installed per workspace.
+- Tips and text messages are off until you turn them on.
+- Processor-native payment links (such as Stripe Payment Links) are not used. The payment page is hosted by Hacado and paid through your default payment app.
+
+## Usage
+
+### Collect a payment with a link
+
+**Use this when:** A customer owes a balance, a deposit, or another amount, and you want them to pay online.
+
+**You need:** Payment Links installed, and a default payment app connected.
+
+1. Open the appointment and click **Collect payment · $224.00** on the **Details** tab. You can also open the **Payments** tab and click **Add payment**.
+
+![The Collect payment button on the appointment details](/img/apps/payment-links-collect-payment.png)
+
+2. Set **Method** to **Payment link**.
+
+![The Method menu with Payment link selected](/img/apps/payment-links-method-menu.png)
+
+3. Choose how to send the link: **Email**, **SMS**, or **Copy link**.
+
+![The Send via menu with Email, SMS, and Copy link](/img/apps/payment-links-send-via-menu.png)
+
+4. Enter the **Amount**, choose a **Type** (Payment, Deposit, Reschedule fee, Cancellation fee, Tips, or Other), and add a **Description**. The customer sees the description on the payment page.
+
+![The payment form, with Method, Amount, Type, and Description filled in](/img/apps/payment-links-add-form.png)
+
+5. Click **Add new**. Hacado creates a payment with the status **Pending** and sends the link, or copies it if you chose **Copy link**.
+
+![The new payment in the list, with the status Pending](/img/apps/payment-links-pending-payment.png)
+
+### Send the link by text
+
+**Use this when:** The customer is more likely to read a text than an email.
+
+**You need:** Text messaging switched on under **[Text messaging](/docs/settings/text-messaging)**, and a text message sender under **Apps → Default apps**. In the Payment Links settings, turn on **Send text message**.
+
+![The Send text message switch turned on, with the built-in text shown under Custom text template](/img/apps/payment-links-sms-setting.png)
+
+The customer reads the built-in text as a normal text message. The built-in text names your business, greets the customer by name, and says there is a payment link. It does not include the link itself. To put the link in the text, use your own template. See [Your own wording](#your-own-wording).
+
+![The built-in payment text as the customer reads it](/img/apps/payment-links-sms-bubble.png)
+
+### Manage a pending link
+
+**Use this when:** The customer lost the link, did not get it, or no longer needs to pay it.
+
+**You need:** A payment in the **Pending** state.
+
+1. Open the menu on the pending row (the **...** button) and choose an action under **Actions**.
+
+![The Actions menu on a pending payment, with Show QR code, Copy link, Resend, and Cancel link](/img/apps/payment-links-row-menu.png)
+
+- **Show QR code** opens **Payment link QR code**. Copy the image or download it, and the customer can scan it to open the page.
+
+![The Payment link QR code dialog, with Copy and Download](/img/apps/payment-links-qr-code.png)
+
+- **Copy link** copies the public link to paste into a message of your own.
+- **Resend** sends the link again by email or text.
+- **Cancel link** cancels the payment. The row stays in the list with the status **Cancelled**. See [Cancelled and expired links](#cancelled-and-expired-links).
+
+### Customer verifies and pays
+
+**Use this when:** The customer opens the link you sent and wants to pay.
+
+**You need:** Nothing on your side. If you turned on verification, the customer needs the email address or phone number the payment is linked to, or access to that inbox.
+
+1. The customer opens the link. If verification is on, the page asks them to **Verify your details**.
+
+![The verification step, with Email or Phone and Continue](/img/apps/payment-links-customer-verify.png)
+
+If they enter a different email or phone, the page shows **Verification failed. Please try again.**
+
+![The verification step after a wrong email, with Verification failed](/img/apps/payment-links-customer-verify-error.png)
+
+With **One-time code (OTP)**, the customer enters their email, clicks **Send code**, and types the 6-digit code.
+
+![The one-time code step, asking for an email and showing Send code](/img/apps/payment-links-customer-otp.png)
+
+2. If tips are on, the customer sees **Add a tip**, with **No tip**, your percentage presets, and **Custom**.
+
+![The tip choices, with No tip and percentage presets](/img/apps/payment-links-customer-tip.png)
+
+![A custom tip amount entered on the payment page](/img/apps/payment-links-customer-tip-custom.png)
+
+3. The customer reviews the **Amount**, **Description**, **Tip**, and **Total**, then pays with the payment methods your processor offers.
+
+![The Complete your payment page, with the amount, the description, and the pay buttons](/img/apps/payment-links-customer-pay.png)
+
+When the customer pays, the row becomes **Paid**. The tip is stored on that same payment, included in the amount. It is not a separate payment. If the customer opens the link again, they see **Payment complete**.
+
+### Cancelled and expired links
+
+**Use this when:** You no longer want the customer to pay this link, or the link has passed its expiry date.
+
+**You need:** A pending payment. Expiry only applies if you set **Link expiry (days)** in the settings.
+
+- **Cancelled:** The row shows the badge **Cancelled**. A customer who opens the link sees **Payment cancelled**, with the message "This payment link is no longer available."
+
+![The cancelled payment in the list, with the Cancelled badge](/img/apps/payment-links-cancelled.png)
+
+![The customer page for a cancelled link, with Payment cancelled](/img/apps/payment-links-customer-cancelled.png)
+
+- **Expired:** After the number of days you set, the link shows **Payment link expired**, with "This payment link has expired. Please contact the business for a new link." To let the customer pay, collect a new payment and send that link.
+
+A cancelled or expired payment never counts as paid. It does not add to balances or revenue.
+
+## Your own wording
+
+**Use this when:** You want the email or the text to sound like you, or you want the text to include the payment link.
+
+**You need:** Payment Links installed, so its starters appear in the template list.
+
+1. Open **Communications → Templates**.
+2. Click **Add new template**.
+3. Set **Type** to **Email** or **Text message**.
+4. Open **Template** and pick a starter.
+
+![Add new template, with the Payment link SMS starter selected](/img/apps/payment-links-sms-starter.png)
+
+| Starter | Use it for |
+| --- | --- |
+| **Payment link** | The payment email. It already has the **Pay now** button and the payment link. |
+| **Payment link SMS** | The payment text. It names the amount, and you can add the link with `paymentLinkUrl`. |
+
+5. Name the template and edit the wording. Click **Save**.
+6. Open the Payment Links settings. Choose the email under **Email template**, or the text under **Custom text template**.
+
+Leave the field empty to go back to the built-in message.
+
+The built-in email looks like this:
+
+![The built-in payment request email, with the Pay now button](/img/apps/payment-links-email.png)
+
+These are the values you can use:
+
+| Value | What it becomes |
+| --- | --- |
+| `customer.name` | The customer's name |
+| `customerName` | The name in a text. Empty when there is no name, so the greeting can be left out |
+| `config.name` | Your business name |
+| `payment.amountFormatted` | The amount, with your currency |
+| `payment.description` | The payment description, when there is one |
+| `paymentLinkUrl` | The link the customer pays on |
+
+How to insert them is in [Text message templates](/docs/communications/templates/text-messages) and [Create a template](/docs/communications/templates/creating-a-template).
+
+## Changing settings
+
+Open **Apps**, then **Installed apps**. Click **Update app** on the Payment Links card. It opens the same settings form you saw when you installed the App.
+
+| Setting | What it does |
+| --- | --- |
+| **Verification** | **No verification** lets anyone with the link pay. **Match email or phone** asks the customer to enter the email or phone on the payment. **One-time code (OTP)** asks them to confirm a code sent to their email. |
+| **Email template** | Optional. Empty uses the built-in email. |
+| **Send text message** | Sends the payment link by text. Off until you turn it on. |
+| **Custom text template** | Optional. Shown when **Send text message** is on. Empty uses the built-in text. |
+| **Link expiry (days)** | Optional. Links expire after this many days, from 1 to 365. Empty means they do not expire. |
+| **Enable tips** | Lets the customer add a tip on the payment page. |
+| **Tip presets** | Up to four percentages, from 1 to 100, shown to the customer. **No tip** and **Custom** are always shown. |
+| **Page header** and **Page footer** | Optional. The header and footer shown on the payment page. |
+| **Email staff when paid** | Emails the person who created the link, and the team member on the appointment, when the customer pays. |
+| **Email coordinators and above** | Also emails coordinators, admins, and the owner when a link is paid. |
+
+Click **Update Payment Links** to save.
+
+![Verification, the email template, and the text message switch in the settings](/img/apps/payment-links-verification-menu.png)
+
+![Link expiry set to 7 days, and tips turned on with 10, 15, and 20 percent presets](/img/apps/payment-links-expiry-and-tips.png)
+
+![Both staff notifications turned on, with the Default Header and Default Footer selected](/img/apps/payment-links-notifications-header-footer.png)
+
+![The bottom of the settings form, with the Update Payment Links button](/img/apps/payment-links-settings-bottom.png)
+
+When a customer pays, Hacado emails the staff you chose under **Email staff when paid** and **Email coordinators and above**. The subject starts with **Payment received** and includes the amount and the customer's name.
+
+## Troubleshooting
+
+### Install stops with "Set a default payment app"
+
+**What you might see:** The **Connect Payment Links** button is disabled, or the form shows "Set a default payment app in Apps → Default apps before connecting Payment Links."
+
+**Try this:** Open **Apps**, then **Default apps**. Choose a **Payment processor** and connect it. Then return to **Payment Links** and connect it again.
+
+### The customer sees "Verification failed. Please try again."
+
+**What you might see:** The customer enters an email or phone that does not match the payment, and the page shows this message.
+
+**Try this:** Ask the customer to enter the email or phone the payment was sent to. If they are sure it is right, check the contact on the customer's record, then resend the link.
+
+### The customer does not get a text
+
+**What you might see:** A payment is pending, but the customer never receives a text.
+
+**Try this:**
+
+- Check that **Send text message** is on in the Payment Links settings.
+- Check that text messaging is on under **[Text messaging](/docs/settings/text-messaging)**.
+- Check that **Apps → Default apps** has a text message sender selected.
+- Check that the customer has a phone number on their record.
+
+### Cancel link says "There was a problem with your request"
+
+**What you might see:** You click **Cancel link** on a row that is already cancelled, or a row that is already paid.
+
+**Try this:** Only a pending link can be cancelled. Check the status in the list. A cancelled or paid payment does not need cancelling.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Open **Payment Links** and disconnect it.
+
+### What changes afterward
+
+Payments already created stay in your payment list with their status. Templates you saved stay in **Communications → Templates**, but nothing sends them until another App uses them.
+
+## Related
+
+- [Plans and permissions](/docs/apps/plans-and-permissions)
+- [Text messaging](/docs/settings/text-messaging)
+- [Create a template](/docs/communications/templates/creating-a-template)
+- [Text message templates](/docs/communications/templates/text-messages)

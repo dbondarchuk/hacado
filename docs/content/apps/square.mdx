@@ -1,0 +1,132 @@
+---
+description: Take card and wallet payments through your Square account, using the account's main location, and optionally import in-person Square charges.
+---
+
+# Square
+
+<PlanRequirement plan="Solo" />
+
+**Square** connects the workspace to a Square seller account. Clients can pay when they book with the cards and Google Pay that account supports. The charge runs in Square, at the account's main location. Refunds you start in Hacado for a Square payment are sent to Square.
+
+You can also import in-person Square card charges and match them to an appointment that ended near the same time.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company. You can connect more than one Square account. |
+| Who can add or remove it | Owner and Admin |
+| Copies | More than one |
+| Outside account | A Square seller account that has at least one location |
+| Scopes | [Payments](/docs/apps/scopes-and-events) |
+| Subscribed events | `organization.domainChanged` |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Square** and click **Add app**.
+3. Click **Connect Square**. A Square window opens. Allow pop-ups if it does not.
+4. Sign in to the seller account and approve access. If you deny it, Hacado shows **Square access was denied**.
+5. Hacado uses the account's main location. If the account has no location, connection fails with **No Square locations were found for this account**.
+6. When the App is connected, look at the in-person settings. They start with **Sync in-person card payments** on and a match window of 2 hours. Turn the switch off if you do not take cards in person through Square, then click **Save sync settings**.
+7. When Hacado asks **Use this app for these targets?**, leave **Payments processing** ticked if this should be the processor clients pay with, and click **Apply selected**.
+
+If more than one payment App is connected, choose the one that charges under **Apps → Default apps → Payment processor**. See [Default apps](/docs/apps/overview).
+
+### Good to know
+
+- There is no location picker and no catalog mapping. Hacado charges the main location on the Square account.
+- **Reconnect Square** replaces the saved access. Do this after you add the first location, if the first try failed because none existed.
+- What you can sell, and in which country, is decided by Square. Hacado does not turn a Square account on in a country Square does not support.
+
+## Apple Pay and Google Pay
+
+There is **no Apple Pay or Google Pay switch in Hacado** for Square. Once Square is connected and set as the **Payment processor**, Hacado shows those wallets on the payment step automatically whenever Square and the client's device allow them.
+
+### What you do
+
+1. Connect Square and set it as **Payment processor** under **Apps → Default apps** (if more than one payment App is installed).
+2. Nothing else is required in Hacado for the wallets. Domain registration for Apple Pay is **automatic**: when the App connects (and when your Hacado web address changes), Hacado registers that address with Square and serves the domain association file for you. You do not upload a file by hand.
+3. Keep the Square seller account in good standing. Square decides which cards and wallets are available for that account and country.
+
+If domain registration fails, the App status says **Could not register Apple Pay domain**. Card checkout can still work.
+
+### When clients see Apple Pay
+
+Apple Pay appears on the Hacado payment step only when **all** of these are true:
+
+- This Square connection is the workspace **Payment processor**
+- Square accepts Apple Pay for the account
+- The booking site is on HTTPS (Hacado sites are)
+- The client is on a device and browser that support Apple Pay on the web (typically **Safari on Mac**, or **Safari / supported browsers on iPhone and iPad**)
+- The client has at least one card set up in **Apple Wallet** / Apple Pay on that device
+
+If any of those is missing, the payment step still shows the normal card fields. There is no separate Apple Pay control to turn on in Hacado.
+
+### When clients see Google Pay
+
+Google Pay appears automatically when Square offers it and the client is in a Google Pay–capable browser (commonly **Chrome**) with a Google account that can pay. Otherwise they use the card form.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app** on the Square card. The in-person settings appear after the account is connected.
+
+| Control | What it does |
+| --- | --- |
+| **Connect Square** or **Reconnect Square** | Opens Square and stores the account connection. |
+| **Sync in-person card payments** | Starts **on**. An in-person Square card payment is imported and matched to an appointment. Turn it off to leave those charges only in Square. |
+| **Match window (minutes)** | Shown while sync is on. How far the appointment end may be from the payment time and still count as the same visit. Enter hours and minutes. A new connection starts at 2 hours. |
+| **Save sync settings** | Stores the switch and the window. Hacado confirms with **Square in-store sync settings saved**. |
+
+## Usage
+
+### Take payment online through Square
+
+**Use this when:** The client should pay by card, or by Apple Pay or Google Pay where Square offers them, at booking or when you collect a payment.
+
+**You need:** This App connected, a Square location on the account, and this App selected as **Payment processor** when another payment App is also connected.
+
+Apple Pay and Google Pay show automatically when available; see [Apple Pay and Google Pay](#apple-pay-and-google-pay). A charge Square cannot complete stays unpaid. The App can show **Square could not process the payment** or **Square payment did not complete**.
+
+### Refund a Square payment
+
+**Use this when:** You refund a payment in Hacado that was taken through this Square connection.
+
+**You need:** The payment to be one Square can refund. Hacado sends the refund to Square. If Square refuses it, Hacado shows the failure and the payment is unchanged.
+
+### Attach a card taken in person to the appointment
+
+**Use this when:** You charged a card in Square at the visit, and the appointment in Hacado should show that payment.
+
+**You need:** **Sync in-person card payments** on, and a match window that still covers the gap between the appointment end and the charge.
+
+## Troubleshooting
+
+**The status says No Square locations were found for this account.** Create a location in Square, then click **Reconnect Square**.
+
+**The status says Square access was denied, Square returned an OAuth error, or Could not refresh the Square access token.** The sign-in was cancelled or can no longer be renewed. Reconnect and approve access.
+
+**Checkout fails while the App looks connected.** Clear any alert in the Square seller account, and confirm **Payment processor** is this connection. See [Apps troubleshooting](/docs/apps/troubleshooting).
+
+**The status says Could not register Apple Pay domain.** Square did not accept your web address for Apple Pay. Card checkout can still work. Confirm the public site address is final, then reconnect Square or change the domain again so Hacado retries registration.
+
+**Apple Pay or Google Pay never appears at checkout.** Confirm this Square App is the **Payment processor** and the client meets the device rules in [Apple Pay and Google Pay](#apple-pay-and-google-pay). Opening the booking page in a browser that does not support that wallet will only show the card form.
+
+**Disconnect is refused.** Hacado shows **Cannot remove Square because payments created with this app exist**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Square card.
+3. Confirm **Disconnect**.
+
+This is refused when any payment in Hacado was created with this App.
+
+### What changes afterward
+
+- New charges no longer go to this Square account. Pick another **Payment processor**, or **Disable payments**, if checkout should keep working.
+- In-person sync from this account stops.
+- Payments already taken stay in Square, including anything still open there such as a dispute or a payout.

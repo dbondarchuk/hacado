@@ -1,0 +1,115 @@
+---
+description: Create a Zoom link for a virtual appointment, move or delete that meeting when the appointment changes, and treat Zoom meetings as busy time.
+---
+
+# Zoom
+
+<PlanRequirement plan="Solo" />
+
+**Zoom** connects one person's Zoom account. When that person is booked for a virtual appointment, Hacado creates a scheduled Zoom meeting and stores the join link. If the appointment moves, the Zoom meeting moves with it. If the appointment becomes **Declined**, **Canceled**, or **No-show**, Hacado deletes the Zoom meeting.
+
+Zoom meetings on that account can also block bookable time, when you add this App as a calendar source.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Member. Each person connects their own Zoom account. |
+| Who can add or remove it | Any role: Owner, Admin, Coordinator, or Staff |
+| Copies | More than one per person |
+| Outside account | A Zoom account that is allowed to create scheduled meetings |
+| Scopes | [Meeting URL provider](/docs/apps/scopes-and-events), [Calendar source](/docs/apps/scopes-and-events), [Event subscriber](/docs/apps/scopes-and-events) |
+| Subscribed events | `appointment.*` |
+
+It is listed under the **Member** tab of **Installed apps**. See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## What Hacado does with the Zoom account
+
+| Job | When it happens |
+| --- | --- |
+| Create a scheduled meeting | A virtual appointment needs a link and this App is your meeting app. The link, meeting id, and password are stored on the appointment. |
+| Move the meeting | The appointment is rescheduled, and it already has a Zoom meeting from this App. |
+| Delete the meeting | The appointment becomes **Declined**, **Canceled**, or **No-show**. **Pending** and **Confirmed** are left alone. |
+| Read busy time | This App is one of your calendar sources. Hacado treats your Zoom meetings in the requested range as busy. |
+
+Hacado only changes a Zoom meeting it created for that appointment. A meeting you made yourself in Zoom is not moved or deleted when an appointment changes. It can still block time if this App is a calendar source.
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Zoom** and click **Add app**.
+3. Click **Connect with Zoom**. A Zoom sign-in window opens. Allow pop-ups if it does not.
+4. Sign in and approve the request. If Zoom does not finish, the App can stay on **Pending authorization** or fail with **App was not authorized properly**.
+5. When Hacado asks **Use this app for these targets?**, tick the jobs you want and click **Apply selected**.
+
+| Target | Tick it when |
+| --- | --- |
+| **Meeting URL provider** | Your virtual appointments should get a Zoom link. You can also set this later as **Meeting app** on your profile. |
+| **Calendar sources** | Your existing Zoom meetings should block bookable time. |
+
+A Zoom admin can have to approve the app before a member of that Zoom account can connect. Finish that approval, then connect again. See [Apps troubleshooting](/docs/apps/troubleshooting).
+
+### Good to know
+
+- The Zoom account must be allowed to create scheduled meetings. If Zoom refuses, the appointment is left without a link and the App can show **Error getting meeting URL from Zoom**.
+- **Reconnect Zoom** replaces the saved sign-in. Use it when the status says **Refresh token is not set** or **Invalid credentials**.
+- Each person who hosts virtual appointments needs their own Zoom connection and their own **Meeting app**. One owner's Zoom account does not create links for the rest of the team.
+
+## Changing settings
+
+Open **Apps → Installed apps**, on the **Member** tab, and click **Update app**.
+
+The window offers **Reconnect Zoom**. There is no meeting-settings form. Waiting room, passwords, and recording follow the Zoom account.
+
+## Usage
+
+### Give a client a Zoom link
+
+**Use this when:** The visit is online and the client should join in Zoom.
+
+**You need:**
+
+- This App set as your **Meeting app** on your profile. See [Editing your profile](/docs/profile/editing-your-profile#meeting-url-provider).
+- The service turned on as a **Virtual appointment**. See [Creating a new service](/docs/catalog/services/creating-a-new-service#virtual-appointment).
+
+The link is created for that appointment. It is not a personal standing link.
+
+### Move or cancel the Zoom meeting with the appointment
+
+**Use this when:** You reschedule, decline, cancel, or mark a no-show, and the Zoom meeting should follow.
+
+**You need:** The appointment was given its link by this App. Hacado skips appointments whose meeting is not a Zoom meeting from this connection.
+
+A reschedule that Zoom rejects leaves the App as **Connection failed** with **Error rescheduling Zoom meeting**. Reconnect, then change the appointment again.
+
+### Stop offering times when you are already in a Zoom meeting
+
+**Use this when:** A Zoom meeting that is not a Hacado booking should still block the booking page.
+
+**You need:** This App added under **Calendar sources** on your profile. See [Editing your profile](/docs/profile/editing-your-profile#calendar-sources).
+
+## Troubleshooting
+
+**The status says App was not authorized properly, Invalid credentials, or Refresh token is not set.** The Zoom sign-in did not stick. Click **Reconnect Zoom** and finish every Zoom screen.
+
+**The status says Error getting meeting URL from Zoom.** Zoom refused to create the meeting. Check that the account can schedule meetings, then book the virtual appointment again.
+
+**The status says Error rescheduling Zoom meeting or Error deleting Zoom meeting.** Hacado could not change a meeting it had created. Reconnect. If the meeting was already deleted in Zoom, the appointment in Hacado is unchanged.
+
+**The status says Error getting busy times from Zoom.** Hacado could not list meetings. Reconnect, and confirm this copy is still a calendar source only if you want that blocking.
+
+**A virtual appointment has no link.** Your profile **Meeting app** is empty, the service is not virtual, or Zoom refused the meeting. Each staff member on that service needs a meeting app of their own.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. On the **Member** tab, click **Disconnect app** on this Zoom card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- New virtual appointments no longer get a Zoom link from this copy. Choose another **Meeting app** if those services should stay online.
+- Hacado stops moving or deleting Zoom meetings for later appointment changes.
+- Busy time from this Zoom account stops.
+- Meetings already created in Zoom stay there until someone deletes them in Zoom. Remove Hacado from the Zoom account's apps if you also want Zoom to forget the connection.

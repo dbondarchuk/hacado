@@ -79,6 +79,8 @@ The customer's payments stay on the **Payments** tab. Closing an appointment doe
 
 ## Refunding payments
 
+You can also refund from **Financials → Payments** or the appointment **Payments** tab without closing the visit. See [Refunds](/docs/payments/refunds).
+
 When the appointment has payments that can be refunded, the dialog adds a **Refund payments** section under the reason. Each paid payment gets its own card.
 
 A payment can be refunded here when it was paid through a connected payment app, or synced from one, and it is still **Paid** or only partly refunded. Cash and other payments you added by hand aren't listed. Give that money back yourself, then update or remove the payment on the **Payments** tab. See [Working with an appointment](./working-with-an-appointment#payments).

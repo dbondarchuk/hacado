@@ -72,13 +72,15 @@ The new booking uses the same form as [Scheduling an appointment](/docs/appointm
 
 ## Payments
 
-Available when payments are on your plan. Shows payment rows for this customer with filters for **Type**, **Method**, **Status**, **Appointment**, and date range.
+Available on **Solo or higher**. Shows payment rows for this customer with filters for **Type**, **Method**, **Status**, **Appointment**, and date range.
 
 ![Customer Payments tab with paid cash and card rows](/img/customers/tab-payments.png)
 
 1. Click **Add payment** in the header to record a payment for this customer.
 2. Click **Export to CSV** in the header when you need a spreadsheet of the current filters.
 3. Open a row to see payment detail when results exist.
+
+More context: [Payments on appointments and customers](/docs/payments/payments-on-appointments-and-customers) and [Recording payments](/docs/payments/recording-payments).
 
 If nothing matches the filters, the table shows **No results found**.
 

@@ -1,0 +1,105 @@
+---
+description: Review in-store card charges synced from Stripe, PayPal, or Square, understand matching, and confirm, assign, record, or ignore them.
+---
+
+# Synced payments
+
+<PlanRequirement plan="Solo" />
+
+Some payment apps can import **in-store card charges** into Hacado. Hacado tries to match each charge to an appointment, then waits for you in **Financials → Payments inbox**.
+
+Today this is driven by processor settings such as:
+
+- Stripe's **Sync in-person card payments**
+- PayPal's **Sync in-person card payments**
+- Square's equivalent in-person sync
+
+Connecting the app alone is not enough; turn sync on in that App's settings. See [Stripe](/docs/apps/stripe), [PayPal](/docs/apps/paypal), and [Square](/docs/apps/square).
+
+![Payments inbox with matched PayPal charges and Approve all matched payments](/img/payments/payments-inbox.png)
+
+## Before you start
+
+- Connect Stripe, PayPal, or Square with in-person sync enabled.
+- Appointments should exist near the time of the charge. Matching looks at **confirmed** and **pending** visits with a remaining balance.
+
+## Open the inbox
+
+1. Open **Financials**, then **Payments inbox**.
+2. Keep **Needs review** selected to see items waiting on you. Switch to **All** to include confirmed, rejected, and ignored history.
+3. Sort with **Newest first** or another sort option, and optionally set a date range.
+
+Each card shows the provider, status, transaction time, payment and tip split, and the matched appointment when there is one.
+
+## How matching works
+
+Hacado scores appointments inside a **match window** around the charge time (the window is set in the payment App, often in hours and minutes, up to 24 hours). Default search behaviour uses about two hours when the App does not override it.
+
+For each candidate appointment with a remaining balance:
+
+| Reason you may see | Meaning |
+| --- | --- |
+| **Amount matches the remaining balance** | The charge equals what the appointment still owes. |
+| **Partial payment toward the balance** | The charge is less than the remaining balance. |
+| **Balance plus a tip** | The charge is more than the balance; the extra is treated as a tip. |
+
+Time closeness and amount closeness are combined into a match score. The best suggestions are kept. A clear winner becomes **Matched**. If nothing fits, the card is **Unmatched**.
+
+### Limitations
+
+- Only appointments with a **remaining balance** are considered. A fully paid visit is skipped.
+- Only **pending** and **confirmed** appointments in the time window are considered.
+- Online checkout charges are not the same as in-store sync. Sync is for terminal / in-person imports the provider sends.
+- Matching is automatic, but **confirming** is still your step. Matched does not mean finished.
+- Tips can come from the provider's own tip split, or from an overpayment against the balance.
+- If several visits look similar, you may need to **Reassign** or **Assign** by hand.
+
+## Matched payments
+
+A **Matched** card already points at an appointment and customer.
+
+1. Check the appointment, time, payment amount, and tip.
+2. Click **Edit amounts** if the split between payment and tip is wrong.
+
+![Edit amounts, with payment type, payment amount, tip, and total](/img/payments/synced-edit-amounts.png)
+
+3. Click **Confirm** to approve that one match.
+4. Or click **Approve all matched payments** to confirm every matched item currently in the review queue. Unmatched items are not affected.
+
+Open **...** on a matched card for more actions:
+
+![Matched card menu with Reassign, Unassign, Reject, and Ignore](/img/payments/synced-matched-actions.png)
+
+| Action | What it does |
+| --- | --- |
+| **Confirm** | Accept the match. The payment stays on the appointment. |
+| **Edit amounts** | Change payment type, payment amount, and tip. Total must still equal the charged amount. |
+| **Reassign** | Pick a different appointment. |
+| **Unassign** | Remove the appointment link and send it back toward review as unmatched. |
+| **Reject** | Reject the match and remove the payment rows that were created for it. |
+| **Ignore** | Dismiss the charge without assigning it. |
+
+## Unmatched payments
+
+An **Unmatched** card has an amount and time, but no appointment.
+
+1. Click **Assign** to search for a visit and attach the charge.
+2. Or open **...** and choose **Record** to save it to a customer **without** an appointment (types **Payment** or **Other**), so it still appears in financials.
+3. Or choose **Ignore** to clear it from the review queue.
+
+![Unmatched card menu with Record and Ignore](/img/payments/synced-unmatched-actions.png)
+
+### Good to know
+
+- Assigned and recorded payments show up on **Financials → Payments** like other rows. Synced ones often keep a **Synced payment** label.
+- Ignoring does not refund the customer at the processor. It only stops Hacado asking you about that import.
+- Rejecting a bad match removes the Hacado payment rows that came from that match. Fix the appointment balance afterward if needed.
+
+## Related
+
+- [Stripe](/docs/apps/stripe)
+- [PayPal](/docs/apps/paypal)
+- [Square](/docs/apps/square)
+- [Browsing payments](./browsing-payments)
+- [Recording payments](./recording-payments)
+- [Financial overview](./financial-overview)

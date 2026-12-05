@@ -1,0 +1,94 @@
+---
+description: Send Hacado email through your own SMTP server, from an address you choose.
+---
+
+# SMTP
+
+<PlanRequirement plan="Solo" />
+
+**SMTP** sends the workspace's email through a mail server you control. Confirmations, reminders, and other Hacado mail then come from the **Sender email** you enter, instead of from Hacado's own sender.
+
+Only one SMTP connection is allowed for the workspace. To use a different server, update this one or remove it and add it again.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add or remove it | Owner and Admin |
+| Copies | One |
+| Outside account | SMTP host, port, and the mailbox sign-in your provider documents |
+| Scopes | [Email](/docs/apps/scopes-and-events) |
+| Subscribed events | None |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. From your mail host, copy the SMTP host, the port, and whether the connection uses SSL. If the host wants a username and password, copy those too. Many hosts call the password an app password.
+2. Open **Apps**, then **Store**.
+3. Open **SMTP** and click **Add app**. The Store shows **Already installed** once one copy exists.
+4. Fill in the form.
+
+| Field | Required | What to enter |
+| --- | --- | --- |
+| **SMTP Host** | Yes | The server name, such as the host your provider lists. Up to 256 characters. |
+| **SMTP port** | Yes | A whole number from 1 to 99999. The empty field shows `465` as a hint. Use the port your host documents, not the hint, when they differ. |
+| **SMTP SSL** | Yes | **Enabled** or **Disabled**. A new connection starts on **Disabled**. Turn it on when the host says to use SSL. |
+| **Sender email** | Yes | The address clients see as the sender. It must be a valid email address. |
+| **SMTP authentication user** | No | The username for the server. Up to 256 characters. Leave it empty when the host does not use a separate username. |
+| **SMTP authentication password** | No | The password or app password. It is hidden as you type. Up to 256 characters. |
+
+5. Click **Connect with SMTP**. Hacado checks the connection before it saves. Success reads **Successfully connected to server**. A server that refuses the details reads **Failed to connect**.
+6. When Hacado asks **Use this app for these targets?**, leave **Email sending** ticked and click **Apply selected**. You can also choose it later under **Apps → Default apps → Email sender**.
+
+Mail is not sent through this App until it is the **Email sender**. **Use default email sender** on that screen goes back to Hacado's own mail. See [Default apps](/docs/apps/overview).
+
+### Good to know
+
+- There is no separate test-message button. The connection check runs when you click **Connect with SMTP** or **Update SMTP**.
+- When a Hacado email includes a calendar invitation, this App attaches it as an `.ics` file. If that file cannot be built, sending stops with **Failed to parse iCal event**.
+- The host's own rules still apply. A mailbox that blocks app sign-in, or a domain without the DNS records the host asks for, can accept the connection and still refuse a later message.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app**. Change any field and click **Update SMTP**. The connection is checked again.
+
+The password field is the current saved value's replacement. Enter it again when you change the host or the user, if the host requires it.
+
+## Usage
+
+### Send from your own address
+
+**Use this when:** Clients should see your address in the From line.
+
+**You need:** This App connected, **Sender email** set to that address, and SMTP chosen as **Email sender** under **Default apps**.
+
+### Send through a host you already pay for
+
+**Use this when:** The business already has Google Workspace, Microsoft 365, or another host that publishes SMTP settings.
+
+**You need:** The host's SMTP host, port, SSL choice, and a sign-in the host allows for apps. Outlook's own App can send as that mailbox without SMTP. See [Outlook](/docs/apps/outlook). Resend is the other sender App. See [Resend](/docs/apps/resend).
+
+## Troubleshooting
+
+**The status says Failed to connect.** The host, port, SSL switch, username, or password does not match what the server expects. Copy them again from the host. **Disabled** is the usual miss when the host requires SSL on port 465.
+
+**The status says Error sending email via SMTP.** The connection was saved, but a later message was refused. Check the mailbox limits and that **Sender email** is an address that server is allowed to use.
+
+**The Store button says Already installed.** The workspace already has SMTP. Open the existing card and click **Update app**.
+
+**Mail still comes from Hacado.** This App is connected but it is not the **Email sender**. Open **Apps → Default apps** and choose it.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the SMTP card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- Hacado stops sending through that server. Pick another **Email sender**, or **Use default email sender**, or outbound mail has nowhere to go.
+- The stored host, username, and password for this connection are removed.
+- Delete any mailbox password you created only for Hacado, at the mail host, once you no longer need it.

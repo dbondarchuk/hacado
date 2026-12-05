@@ -1,0 +1,71 @@
+---
+description: Collect a balance on an appointment, or record cash, card, gift card, and payment-link charges by hand.
+---
+
+# Recording payments
+
+<PlanRequirement plan="Solo" />
+
+You can take money from an appointment, or open **Financials → Payments** and add a payment that is not tied to a visit yet. Online deposits from booking create themselves. This page is for everything you record yourself.
+
+## Collect from an appointment
+
+**Use this when:** The visit has a balance, a deposit was missed, or you want to send a [payment link](/docs/apps/payment-links).
+
+1. Open the appointment.
+2. On **Details**, click **Collect payment**, or open the **Payments** tab and click **Add payment**.
+3. Choose a **Method**, amount, and type, then confirm.
+
+![Appointment Payments tab with a paid PayPal deposit and Add payment](/img/payments/appointment-payments-tab.png)
+
+Methods depend on what you have connected:
+
+| Method | What happens |
+| --- | --- |
+| **Cash** | You record that the customer paid in cash. Nothing is charged online. |
+| **Card** | You record an in-person card payment you already took on a terminal. This does not charge a card through Hacado. |
+| **Gift card** | Applies balance from a sold gift card. |
+| **Payment link** | Creates a pending link and sends it by email or SMS, or copies the URL. See [Payment Links](/docs/apps/payment-links). |
+
+For the full appointment layout, see [Working with an appointment](/docs/appointments/working-with-an-appointment) and [Payments on appointments and customers](./payments-on-appointments-and-customers).
+
+## Add a payment from Financials
+
+**Use this when:** You took cash or a card away from the appointment screen, or you need a payment on a customer without opening a visit first.
+
+1. Open **Financials**, then **Payments**.
+2. Click **Add payment**.
+
+![Add payment, with Method open on Cash, Card, Gift card, and Payment link](/img/payments/add-payment-dialog.png)
+
+3. Choose **Method**.
+4. Pick the **Customer**. **Assign appointment** becomes available after a customer is selected, when you want the payment on a visit.
+5. Enter the **Amount**.
+6. Choose a **Type**: Payment, Deposit, Reschedule fee, Cancellation fee, Tips, or Other.
+7. Set **Paid at**, and optionally a **Description**.
+8. Click **Add new**.
+
+The new row appears on the payments list with status **Paid** (or **Pending** for a payment link until the customer pays).
+
+### Good to know
+
+- **Card** here means "I already took this on a reader." For charges that sync automatically from Stripe, PayPal, or Square, use [Synced payments](./synced-payments) instead of typing them by hand.
+- Tips recorded as their own row use type **Tips**. Tips included on an online charge stay on that payment's amount.
+- Manual cash and card rows do not create processor fees. Fees appear when Stripe, Square, or PayPal reports them on an online or synced charge.
+
+## Update or delete a recorded payment
+
+On a cash, card, or other editable row, open the **...** menu:
+
+- **Update** changes the amount, type, description, or paid-at time.
+- **Delete** removes the record. Use this for a mistake, not for money you already returned through the processor. Returning online money is a [refund](./refunds).
+
+Online PayPal, Stripe, and Square payments usually offer **Refund** and **View appointment**, not a free-form edit of the charged amount.
+
+## Related
+
+- [Browsing payments](./browsing-payments)
+- [Payment Links](/docs/apps/payment-links)
+- [Synced payments](./synced-payments)
+- [Working with an appointment](/docs/appointments/working-with-an-appointment)
+- [Payments on appointments and customers](./payments-on-appointments-and-customers)

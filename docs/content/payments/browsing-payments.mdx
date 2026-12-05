@@ -1,0 +1,56 @@
+---
+description: Find, filter, open, and export every payment across appointments and customers.
+---
+
+# Browsing payments
+
+<PlanRequirement plan="Solo" />
+
+**Financials → Payments** is the full list of recorded payments: deposits, balances, tips, fees, payment links, gift cards, and synced in-store charges.
+
+![Payments list with filters, amounts, methods, and statuses](/img/payments/payments-list.png)
+
+## Open the list
+
+1. Open **Financials**, then **Payments**.
+2. Use the search box to find a customer or appointment name.
+3. Narrow the list with **Type**, **Method**, **Status**, **Customer**, **Appointment**, and the date range.
+
+| Column | What it shows |
+| --- | --- |
+| **Date** | When the payment was paid (or created, for pending links). |
+| **Amount** | The payment amount. |
+| **Type** | Deposit, payment, synced payment, tips, fees, or a custom description. |
+| **Method** | Cash, Card, PayPal, Stripe, Square, Gift card, Payment Links, and similar. |
+| **Customer** | Who paid. Opens the customer. |
+| **Appointment** | The visit, when there is one. |
+| **Status** | Paid, Pending, Cancelled, Refunded, and related states. |
+
+Click a date cell when the UI opens payment details for that row. Use **Export to CSV** when you need a spreadsheet. Large exports stop at the limit shown in the error if there are too many rows.
+
+## Row actions
+
+Open **...** on a row. What you see depends on the payment:
+
+![Row menu on a paid PayPal deposit, with View appointment and Refund](/img/payments/payment-row-menu.png)
+
+| Action | When it appears |
+| --- | --- |
+| **View appointment** | The payment is tied to a visit. |
+| **Refund** | The payment can be refunded through its processor or gift card. See [Refunds](./refunds). |
+| **Update** / **Delete** | Manual in-store rows you recorded yourself. |
+| **Manage synced payment** | The row came from an in-store sync. Opens the synced payment tools. See [Synced payments](./synced-payments). |
+
+### Good to know
+
+- Pending and cancelled payment links stay in the list. They do not count toward balances or revenue until paid. See [Payment Links](/docs/apps/payment-links).
+- Synced in-store payments often show type **Synced payment** and method **Card** until you confirm them in the inbox.
+- **Net** figures on exports subtract fees and refunds. The overview's **Net Payments** does the same for the selected date range.
+
+## Related
+
+- [Recording payments](./recording-payments)
+- [Refunds](./refunds)
+- [Synced payments](./synced-payments)
+- [Financial overview](./financial-overview)
+- [Payments on appointments and customers](./payments-on-appointments-and-customers)

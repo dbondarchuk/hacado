@@ -1,0 +1,134 @@
+---
+description: Take card and wallet payments through your Stripe account, and optionally import in-person Stripe charges onto matching appointments.
+---
+
+# Stripe
+
+<PlanRequirement plan="Solo" />
+
+**Stripe** connects the workspace to a Stripe account with Stripe Connect. Clients can pay when they book, and when you collect a payment in Hacado, using the cards and wallets that Stripe account has turned on. Refunds you start in Hacado for a Stripe payment are sent to Stripe.
+
+You can also import in-person Stripe card charges and match them to an appointment that ended near the same time.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company. One connection can serve the whole workspace, and you can connect more than one Stripe account. |
+| Who can add or remove it | Owner and Admin |
+| Copies | More than one |
+| Outside account | A Stripe account you can authorize with Stripe Connect |
+| Scopes | [Payments](/docs/apps/scopes-and-events) |
+| Subscribed events | `organization.domainChanged` |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Stripe** and click **Add app**.
+3. Click **Connect Stripe**. A Stripe window opens. Allow pop-ups if it does not.
+4. Sign in or create the Stripe account, and approve access. If you deny it, Hacado shows **Stripe access was denied**. If Stripe does not return the tokens Hacado needs, the status is **Stripe did not return the required tokens**.
+5. When the window shows the App as connected, look at the in-person settings. They start with **Sync in-person card payments** on and a match window of 2 hours. Turn the switch off if you do not take cards in person through Stripe, then click **Save sync settings**. The window stays open after sign-in so you can do this before you close it.
+6. When Hacado asks **Use this app for these targets?**, leave **Payments processing** ticked if this should be the processor clients pay with, and click **Apply selected**.
+
+If more than one payment App is connected, the one that actually charges is **Payment processor** under **Apps → Default apps**. See [Default apps](/docs/apps/overview).
+
+Stripe still has to finish its own checks before live charges work. A connected App in Hacado does not override a Stripe banner that says the account cannot charge yet.
+
+### Good to know
+
+- **Reconnect Stripe** starts the Stripe window again and replaces the saved access.
+- Payouts, disputes, and the payment methods you offer are controlled in Stripe. Hacado sends the charge and records the result.
+
+## Apple Pay and Google Pay
+
+There is **no Apple Pay or Google Pay switch in Hacado** for Stripe. Once Stripe is connected and set as the **Payment processor**, Hacado offers those wallets automatically in the payment form whenever Stripe and the client's device allow them.
+
+### What you do
+
+1. Connect Stripe and set it as **Payment processor** under **Apps → Default apps** (if more than one payment App is installed).
+2. In the [Stripe Dashboard](https://dashboard.stripe.com/), open **Settings → Payment methods** and confirm **Apple Pay** and **Google Pay** are on for the account. Stripe usually enables them by default; turn them on if they were switched off.
+3. Nothing else is required in Hacado. When the App connects (and whenever your Hacado web address changes), Hacado registers that address with Stripe for Apple Pay and serves the domain association file for you. You do not upload a file by hand.
+
+If domain registration fails, the App status says **Could not register Apple Pay domain with Stripe**. Card checkout can still work. Fix or finish the web address, then reconnect or wait for the next domain update.
+
+### When clients see Apple Pay
+
+Apple Pay appears on the Hacado payment step only when **all** of these are true:
+
+- This Stripe connection is the workspace **Payment processor**
+- Apple Pay is enabled on the Stripe account
+- The booking site is on HTTPS (Hacado sites are)
+- The client is on a device and browser that support Apple Pay on the web (typically **Safari on Mac**, or **Safari / supported browsers on iPhone and iPad**)
+- The client has at least one card set up in **Apple Wallet** / Apple Pay on that device
+
+If any of those is missing, the payment step still shows the normal card fields. There is no separate Apple Pay button to turn on in Hacado.
+
+### When clients see Google Pay
+
+Google Pay appears automatically when Stripe has it enabled and the client is in a Google Pay–capable browser (commonly **Chrome**) with a Google account that can pay. Otherwise they use the card form.
+
+## Changing settings
+
+Open **Apps → Installed apps** and click **Update app** on the Stripe card. The in-person settings appear only after the status is **Connected**.
+
+| Control | What it does |
+| --- | --- |
+| **Connect Stripe** or **Reconnect Stripe** | Opens Stripe and stores the account connection. |
+| **Sync in-person card payments** | Starts **on**. A successful in-person Stripe card charge is imported and matched to an appointment. Turn it off to leave those charges only in Stripe. |
+| **Match window (minutes)** | Shown while sync is on. How far the appointment end may be from the charge time and still count as the same visit. Enter hours and minutes. A new connection starts at 2 hours. |
+| **Save sync settings** | Stores the switch and the window. Hacado confirms with **Stripe in-store sync settings saved**. |
+
+Leave the switch on only if you take cards in person through Stripe and want those charges on the appointment. A charge that is further from the appointment end than the match window is not attached.
+
+## Usage
+
+### Take payment when a client books or you collect it
+
+**Use this when:** The client should pay by card or by a wallet Stripe has enabled for the account.
+
+**You need:** This App connected, Stripe able to take live charges, and this App selected as **Payment processor** when another payment App is also connected.
+
+The client pays on the Hacado payment step. Stripe is the processor. Apple Pay and Google Pay show automatically when available; see [Apple Pay and Google Pay](#apple-pay-and-google-pay). A charge Stripe cannot complete stays unpaid in Hacado, and the App can show **Stripe could not process the payment** or **Stripe payment did not complete**.
+
+### Refund a Stripe payment
+
+**Use this when:** You refund a payment in Hacado that was taken through this Stripe connection.
+
+**You need:** The payment to be one Stripe can refund. Hacado asks Stripe to create the refund. If Stripe cannot refund that payment, the refund stops and Hacado reports the failure. The money movement still follows Stripe, including fees and timing.
+
+### Attach a card taken in person to the appointment
+
+**Use this when:** You charged a card with Stripe at the visit, outside the Hacado checkout, and the appointment should show that payment.
+
+**You need:** **Sync in-person card payments** on, and a match window wide enough that the charge time still lines up with the appointment end.
+
+## Troubleshooting
+
+**The status says Stripe access was denied or Stripe returned an OAuth error.** The Stripe window was cancelled or Stripe rejected the request. Click **Reconnect Stripe** and approve access.
+
+**The status says Could not refresh the Stripe access token.** The saved connection can no longer be renewed. Reconnect.
+
+**Checkout fails while the App looks connected.** Open Stripe and clear any account alert. Then confirm **Payment processor** under **Default apps** is this Stripe connection. See [Apps troubleshooting](/docs/apps/troubleshooting).
+
+**The status says Could not register Apple Pay domain with Stripe.** Stripe did not accept your web address for Apple Pay. Card checkout can still work. Confirm the public site address is final, then reconnect Stripe or change the domain again so Hacado retries registration.
+
+**Apple Pay or Google Pay never appears at checkout.** Confirm this Stripe App is the **Payment processor**, the wallet is on under Stripe **Payment methods**, and the client meets the device rules in [Apple Pay and Google Pay](#apple-pay-and-google-pay). Opening the booking page in a browser that does not support that wallet (for example Apple Pay outside Safari on many Macs) will only show the card form.
+
+**Disconnect is refused.** Hacado shows **Cannot remove Stripe because payments created with this app exist**. Payments already taken through this connection have to stay tied to it, so this copy cannot be removed.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Stripe card.
+3. Confirm **Disconnect**.
+
+This is refused when any payment in Hacado was created with this App.
+
+### What changes afterward
+
+- New charges no longer go to this Stripe account. Pick another **Payment processor** under **Default apps**, or turn payments off with **Disable payments**, if you still need a working checkout.
+- In-person sync from this account stops.
+- Charges, refunds, and payouts that already happened stay in Stripe.

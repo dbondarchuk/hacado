@@ -117,7 +117,7 @@ Click the **...** at the end of a payment. **Update** reopens the form. **Delete
 
 ![Payment menu with Update and Delete](/img/appointments/payments-row-menu.png)
 
-Card payments that customers make on your site, and payments synced from a connected payment app, show on this tab too. You can refund those when you close the appointment. See [Confirming, declining, and canceling](./confirming-declining-and-canceling#refunding-payments).
+Card payments that customers make on your site, and payments synced from a connected payment app, show on this tab too. You can refund those when you close the appointment. See [Confirming, declining, and canceling](./confirming-declining-and-canceling#refunding-payments). For the full Payments section (deposits, Financials, fees), see [Payments](/docs/payments) and [Payments on appointments and customers](/docs/payments/payments-on-appointments-and-customers).
 
 ## Files
 
