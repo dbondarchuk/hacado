@@ -200,6 +200,10 @@ Back under **Settings → Brand → Your Hacado address**:
 - **Disconnect custom domain** removes the mapping inside Hacado. It does **not** cancel or delete the domain at the registrar - you still own the name until you let it expire or transfer it.
 - To use a different hostname, disconnect (if needed), update DNS for the new name, and run **Connect** again.
 
+### Confirm it's you
+
+Connecting or disconnecting a custom domain may open **Confirm it's you** and ask for your **password** or a **verification code** before the change finishes. See [Confirm it's you](/docs/profile/confirm-its-you).
+
 ## Troubleshooting
 
 | Problem                                               | What to try                                                                                                       |
@@ -213,5 +217,6 @@ Back under **Settings → Brand → Your Hacado address**:
 ## Related
 
 - [Brand settings](/docs/settings/brand) - where Connect custom domain lives
+- [Confirm it's you](/docs/profile/confirm-its-you) - password or code before domain changes
 - [Settings overview](/docs/settings)
 - [Publish and share](/docs/first-steps/publish-and-share) - sharing your booking link before you own a domain

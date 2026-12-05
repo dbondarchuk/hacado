@@ -339,6 +339,12 @@ platformEvents:
     canceled:
       title: Скасовано запрошення до команди
       description: "{email} · {role}"
+  auth:
+    sensitiveGrantRequested:
+      title: Запитано чутливу перевірку
+      description: "{actorName} ({actorEmail}) запитав {level} доступ для {purpose} · {resourceId}"
+      pushTitle: Запитано підвищену перевірку
+      pushBody: "{actorName} запитав перевірку для {purpose}"
   subscription:
     statusChanged:
       title: Зміна статусу підписки
@@ -1334,6 +1340,7 @@ activity:
       createdAt: Дата
       severity: Важливість
       actor: Актор
+      ip: IP
       eventType: Тип події
       title: Заголовок
       description: Опис
@@ -3726,6 +3733,38 @@ auth:
   email: Електронна пошта
   password: Пароль
   email_or_password_incorrect: Email або пароль неправильний
+  rateLimited: Забагато спроб входу. Зачекайте кілька хвилин і спробуйте знову.
+  emails:
+    sensitiveGrantRequested:
+      subject: Сповіщення безпеки — запитано критичну перевірку
+      preview: Хтось запитав критичну перевірку в {organizationName}
+      title: Запитано критичну перевірку
+      body: |-
+        У **{organizationName}** запитано критичну повторну автентифікацію.
+
+        - Хто: {actorName} ({actorEmail})
+        - Мета: {purpose}
+        - Ресурс: {resourceId}
+
+        Якщо це несподівано, негайно перегляньте активність і захистіть обліковий запис.
+      button: Відкрити активність
+      handledBy: "Запитано критичну перевірку: {purpose}"
+  sensitiveAction:
+    title: Підтвердіть, що це ви
+    description: Для захисту облікового запису потрібна додаткова перевірка.
+    passwordLabel: Пароль
+    otpLabel: Код підтвердження
+    otpHint: Ми надішлемо код на {email}.
+    sendCode: Надіслати код
+    confirm: Підтвердити
+    cancel: Скасувати
+    toasts:
+      loadFailed: Не вдалося почати перевірку. Спробуйте ще раз.
+      otpSent: Код підтвердження надіслано
+      otpSendFailed: Не вдалося надіслати код
+      otpCooldown: Зачекайте, перш ніж запитувати новий код
+      invalidCredentials: Невірний пароль або код
+      confirmFailed: Перевірка не вдалася. Спробуйте ще раз.
   verification:
     notVerified: Ваша електронна адреса не підтверджена. Введіть код, який ми надіслали на email.
     resendVerificationEmail: Надіслати код повторно

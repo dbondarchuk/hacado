@@ -18,6 +18,7 @@ export type RefundPayments = z.infer<typeof refundPaymentsSchema>;
 
 export const refundPaymentSchema = z.object({
   amount: z.number("Amount is required").min(0.01, "Amount is required"),
+  idempotencyKey: z.string().min(8).max(128).optional(),
 });
 
 export type RefundPayment = z.infer<typeof refundPaymentSchema>;

@@ -60,6 +60,10 @@ Open **Apps → Installed apps**, on the **Member** tab, and click **Update app*
 
 The same four fields are shown. Change the address or the sign-in, click **Fetch**, pick the calendar, and connect again. A calendar name that the server does not have fails with **Calendar "…" was not found**.
 
+### Confirm it's you
+
+Setting or changing **CalDAV Server** may open **Confirm it's you** and ask for your **password** or a **verification code**. Updating only the username, password, or calendar name does not. See [Confirm it's you](/docs/profile/confirm-its-you).
+
 ## Usage
 
 ### Block time from a calendar you host yourself

@@ -18,6 +18,7 @@ import {
   customScriptsConfigurationSchema,
   RequestAction,
   requestActionSchema,
+  SetConfigurationActionType,
 } from "./models";
 import {
   CustomScriptsAdminAllKeys,
@@ -75,6 +76,25 @@ export class CustomScriptsConnectedApp
     });
 
     logger.info({ appId: appData._id }, "Custom Scripts installed");
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData,
+    data: unknown,
+  ) {
+    const type =
+      data && typeof data === "object" && "type" in data
+        ? (data as { type?: unknown }).type
+        : undefined;
+
+    if (type !== SetConfigurationActionType) {
+      return null;
+    }
+
+    return {
+      action: "app-url-change" as const,
+      resourceId: appData._id,
+    };
   }
 
   public async processRequest(

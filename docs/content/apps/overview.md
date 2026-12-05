@@ -58,6 +58,8 @@ The Store only shows Apps your plan and role allow. See [Plans and permissions](
 
 Click the **×** next to a setting to go back to the default.
 
+Changing or clearing **Payment processor** may open **Confirm it's you** and ask for your **password** or a **verification code**. See [Confirm it's you](/docs/profile/confirm-its-you).
+
 ## Add an App
 
 1. Open **Apps**, then **Store**.
@@ -84,6 +86,8 @@ When the App has its own screen, Hacado opens it as soon as the App is added.
 ![The confirmation shown before an App is removed](/img/apps/disconnect-app-dialog.png)
 
 Removing an App cannot be undone, and it may stop things that relied on it. Each App guide says exactly what changes. Only an Owner or Admin can remove a Company App.
+
+Disconnecting a payment App (Stripe, Square, or PayPal) may ask you to confirm with your **password** or a **verification code**. See [Confirm it's you](/docs/profile/confirm-its-you).
 
 ## How each App guide is organized
 

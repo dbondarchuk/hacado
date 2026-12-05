@@ -88,6 +88,13 @@ class PaypalConnectedApp
     };
   }
 
+  public getRequiredCriticalGrantForProcess(appData: ConnectedAppData) {
+    return {
+      action: "payment-credentials-change" as const,
+      resourceId: appData._id,
+    };
+  }
+
   public async processRequest(
     appData: ConnectedAppData,
     request: PaypalConfiguration,

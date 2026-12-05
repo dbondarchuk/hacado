@@ -1,5 +1,11 @@
 import { getActor, getServicesContainer, getSession } from "@/app/utils";
 import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
+import { notifyOwnersAdminsPaymentDestinationChange } from "@/lib/auth/payment-destination-alert";
+import {
+  assertAndConsumeCritical,
+  getSensitiveSessionContext,
+  sensitiveErrorResponse,
+} from "@/lib/auth/sensitive-action";
 import { runWithAvoAgentDeps } from "@hacado/ai-avo";
 import { getLoggerFactory } from "@hacado/logger";
 import {
@@ -59,7 +65,20 @@ export async function POST(
 
   try {
     const session = await getSession();
-    await assertCanAccessConnectedApp(id, session.user);
+    const app = await assertCanAccessConnectedApp(id, session.user);
+    const critical =
+      await servicesContainer.connectedAppsService.getProcessCriticalGrant(
+        id,
+        body,
+      );
+
+    if (critical) {
+      await assertAndConsumeCritical({
+        action: critical.action,
+        resourceId: critical.resourceId || id,
+      });
+    }
+
     const run = () =>
       servicesContainer.connectedAppsService.processRequest(
         id,
@@ -87,6 +106,26 @@ export async function POST(
     }
 
     const result = await withAgents(run);
+
+    if (critical && critical.action === "payment-credentials-change") {
+      try {
+        const ctx = await getSensitiveSessionContext();
+        await notifyOwnersAdminsPaymentDestinationChange({
+          organizationId: ctx.organizationId,
+          organizationName: session.user.organizationName,
+          action: critical.action,
+          appName: app.name,
+          actorName: session.user.name,
+          actorEmail: session.user.email,
+          ip: ctx.ip,
+        });
+      } catch (notifyError) {
+        logger.warn(
+          { err: notifyError, appId: id },
+          "Failed to send payment destination alert",
+        );
+      }
+    }
 
     if (isAppProcessStream(result)) {
       if (preferSse) {
@@ -174,6 +213,10 @@ export async function POST(
 
     return NextResponse.json(result ?? null);
   } catch (error: any) {
+    const sensitiveResponse = sensitiveErrorResponse(error);
+
+    if (sensitiveResponse) return sensitiveResponse;
+
     if (error?.status === 403) {
       return NextResponse.json(
         { success: false, error: "Forbidden", code: "forbidden" },

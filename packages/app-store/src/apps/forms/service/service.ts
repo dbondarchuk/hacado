@@ -30,6 +30,7 @@ import type { EventSource } from "@hacado/types/events";
 import { customerEventSource, systemEventSource } from "@hacado/types/events";
 import { SessionUser } from "@hacado/types/users";
 import { fileNameToMimeType } from "@hacado/utils/assets";
+import { getClientIp as resolveClientIp } from "@hacado/utils/client-ip";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { buildAssetUrl } from "@hacado/utils/file";
 import { getArguments } from "@hacado/utils/get-arguments";
@@ -709,17 +710,7 @@ export class FormsConnectedApp
   }
 
   private getClientIp(request: ApiRequest): string | null {
-    const forwarded = request.headers.get("x-forwarded-for");
-    if (forwarded) {
-      const first = forwarded.split(",")[0]?.trim();
-      if (first) return first;
-    }
-
-    return (
-      request.headers.get("x-real-ip") ??
-      request.headers.get("cf-connecting-ip") ??
-      null
-    );
+    return resolveClientIp(request.headers).ip;
   }
 
   private async processCreateFormRequest(

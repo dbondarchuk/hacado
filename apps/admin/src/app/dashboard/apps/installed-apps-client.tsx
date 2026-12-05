@@ -96,6 +96,15 @@ export const InstalledAppsClient: React.FC<InstalledAppsClientProps> = ({
         <div className="order-2 min-w-0 flex-1 sm:order-3">
           <Input
             h="sm"
+            name="installed-apps-search"
+            type="search"
+            role="searchbox"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            data-1p-ignore
+            data-lpignore="true"
+            data-form-type="other"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {

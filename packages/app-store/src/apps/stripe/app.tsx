@@ -16,6 +16,10 @@ export const StripeApp: App<StripeAdminNamespace, StripeAdminKeys> = {
   Logo: ({ className }) => <StripeLogo className={className} />,
   isFeatured: true,
   minimumPlanTier: BillingPlanTier.Solo,
+  sensitiveGrants: {
+    disconnect: "app-disconnect",
+    loginUrl: "payment-reconnect",
+  },
   description: {
     text: "app_stripe_admin.app.description",
   },

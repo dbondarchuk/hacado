@@ -10,6 +10,11 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { getLoggerFactory } from "@hacado/logger";
 import { ConnectedAppStatusWithText } from "@hacado/types/apps";
 import {
+  SensitiveActionError,
+  type CriticalAction,
+  type SensitiveLevel,
+} from "@hacado/types/auth/sensitive-action";
+import {
   BookingProviderScope,
   bookingProviderScopes,
   CalendarSourceScope,
@@ -29,6 +34,17 @@ import {
   filterConnectedAppsForInstallQuota,
   filterInstallDefaultScopesForUser,
 } from "@hacado/utils/app-access";
+
+export type SetDefaultAppByScopeResult =
+  | { success: true }
+  | { success: false; code: "forbidden" | "error"; error?: string }
+  | {
+      success: false;
+      code: "needs_reauth";
+      level: SensitiveLevel;
+      action: CriticalAction;
+      resourceId?: string;
+    };
 
 const logger = getLoggerFactory("AppStoreActions");
 
@@ -210,7 +226,7 @@ const DEFAULT_SCOPE_TO_CONFIG_FIELD: Partial<
 export const setDefaultAppByScope = async (
   appId: string,
   scopes: DefaultAppToInstallScope[],
-) => {
+): Promise<SetDefaultAppByScopeResult> => {
   const actionLogger = logger("setDefaultAppByScope");
   const [servicesContainer, actor, session] = await Promise.all([
     getServicesContainer(),
@@ -219,7 +235,7 @@ export const setDefaultAppByScope = async (
   ]);
 
   if (!session?.user) {
-    throw new Error("Unauthorized");
+    return { success: false, code: "error", error: "Unauthorized" };
   }
 
   const uniqueScopes = filterInstallDefaultScopesForUser(
@@ -367,6 +383,45 @@ export const setDefaultAppByScope = async (
       if (!field) continue;
 
       nextDefaultApps[field] = appId;
+    }
+
+    if (
+      defaultScopes.includes("payment") &&
+      currentDefaultApps?.paymentAppId !== nextDefaultApps.paymentAppId
+    ) {
+      const { assertAndConsumeCritical } = await import(
+        "@/lib/auth/sensitive-action"
+      );
+
+      const { canManageCriticalIntegrations } = await import(
+        "@hacado/utils/sensitive-action-authz"
+      );
+
+      if (!canManageCriticalIntegrations(session.user as SessionUser)) {
+        return { success: false, code: "forbidden" };
+      }
+
+      try {
+        await assertAndConsumeCritical({
+          action: "payment-default-change",
+          resourceId: appId,
+        });
+      } catch (error) {
+        if (
+          error instanceof SensitiveActionError &&
+          error.code === "needs_reauth"
+        ) {
+          return {
+            success: false,
+            code: "needs_reauth",
+            level: "critical",
+            action: "payment-default-change",
+            resourceId: appId,
+          };
+        }
+
+        throw error;
+      }
     }
 
     await servicesContainer.configurationService.setConfiguration(

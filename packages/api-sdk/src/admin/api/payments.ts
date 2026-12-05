@@ -13,7 +13,7 @@ import {
   PaymentsSearchParams,
   paymentsSearchParamsSerializer,
 } from "../search-params/payments";
-import { BASE_ADMIN_API_URL, fetchAdminApi } from "./utils";
+import { AdminApiError, BASE_ADMIN_API_URL, fetchAdminApi } from "./utils";
 
 export type ListPaymentsParams = PaymentsSearchParams;
 
@@ -172,26 +172,63 @@ export const refundPayments = async (refunds: RefundPayments) => {
   return result;
 };
 
-export const refundPayment = async (id: string, amount: number) => {
-  console.debug("Refunding payment", { id, amount });
+export const refundPayment = async (
+  id: string,
+  amount: number,
+  options?: { idempotencyKey?: string },
+) => {
+  console.debug("Refunding payment", { id, amount, options });
 
-  const response = await fetchAdminApi(`/payments/${id}/refund`, {
-    method: "POST",
-    body: JSON.stringify({ amount }),
-  });
+  try {
+    const response = await fetchAdminApi(`/payments/${id}/refund`, {
+      method: "POST",
+      body: JSON.stringify({
+        amount,
+        idempotencyKey: options?.idempotencyKey,
+      }),
+    });
 
-  const result = await response.json<{
-    success: boolean;
-    payment: Payment;
-    error: string;
-  }>();
+    const result = await response.json<{
+      success: boolean;
+      payment: Payment;
+      error: string;
+      code?: string;
+      level?: string;
+      scope?: string;
+    }>();
 
-  console.debug("Payment refunded successfully", {
-    success: result.success,
-    error: result.error,
-  });
+    console.debug("Payment refunded successfully", {
+      success: result.success,
+      error: result.error,
+      code: result.code,
+    });
 
-  return result;
+    return result;
+  } catch (error) {
+    if (error instanceof AdminApiError) {
+      const body = (await error.response.json().catch(() => null)) as {
+        success?: boolean;
+        payment?: Payment;
+        error?: string;
+        code?: string;
+        level?: string;
+        scope?: string;
+      } | null;
+
+      if (body) {
+        return {
+          success: false as const,
+          payment: body.payment as Payment,
+          error: body.error || error.message,
+          code: body.code,
+          level: body.level,
+          scope: body.scope,
+        };
+      }
+    }
+
+    throw error;
+  }
 };
 
 export const listPaymentLinkApps = async () => {

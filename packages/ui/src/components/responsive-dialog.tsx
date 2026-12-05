@@ -74,6 +74,8 @@ function useIsMobileReady() {
 
 type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
   shouldScaleBackground?: boolean;
+  /** Passed to the mobile Drawer only (vaul). Ignored on desktop Dialog. */
+  dismissible?: boolean;
 };
 
 function ResponsiveDialog({
@@ -83,6 +85,7 @@ function ResponsiveDialog({
   onOpenChange,
   modal,
   shouldScaleBackground = false,
+  dismissible,
   ...rest
 }: ResponsiveDialogProps) {
   const isMobileValue = useIsMobileReady();
@@ -132,6 +135,7 @@ function ResponsiveDialog({
         open={open}
         onOpenChange={setOpen}
         shouldScaleBackground={shouldScaleBackground}
+        dismissible={dismissible}
         {...rest}
       >
         {content}

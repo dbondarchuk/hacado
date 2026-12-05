@@ -339,6 +339,12 @@ platformEvents:
     canceled:
       title: Invitation d'équipe annulée
       description: "{email} · {role}"
+  auth:
+    sensitiveGrantRequested:
+      title: Vérification sensible demandée
+      description: "{actorName} ({actorEmail}) a demandé un accès {level} pour {purpose} · {resourceId}"
+      pushTitle: Vérification élevée demandée
+      pushBody: "{actorName} a demandé une vérification pour {purpose}"
   subscription:
     statusChanged:
       title: Statut d'abonnement modifié
@@ -1334,6 +1340,7 @@ activity:
       createdAt: Date
       severity: Gravité
       actor: Acteur
+      ip: IP
       eventType: Type d'événement
       title: Titre
       description: Description
@@ -3728,6 +3735,38 @@ auth:
   email: E-mail
   password: Mot de passe
   email_or_password_incorrect: L'e-mail ou le mot de passe est incorrect
+  rateLimited: Trop de tentatives de connexion. Veuillez patienter quelques minutes et réessayer.
+  emails:
+    sensitiveGrantRequested:
+      subject: Alerte de sécurité - vérification critique demandée
+      preview: Quelqu'un a demandé une vérification critique sur {organizationName}
+      title: Une vérification critique a été demandée
+      body: |-
+        Une réauthentification critique a été demandée sur **{organizationName}**.
+
+        - Acteur : {actorName} ({actorEmail})
+        - Objectif : {purpose}
+        - Ressource : {resourceId}
+
+        Si cela était inattendu, consultez immédiatement l'activité et sécurisez le compte.
+      button: Ouvrir l'activité
+      handledBy: "Vérification critique demandée : {purpose}"
+  sensitiveAction:
+    title: Confirmez votre identité
+    description: Cette action nécessite une vérification supplémentaire pour protéger votre compte.
+    passwordLabel: Mot de passe
+    otpLabel: Code de vérification
+    otpHint: Nous enverrons un code à {email}.
+    sendCode: Envoyer le code
+    confirm: Confirmer
+    cancel: Annuler
+    toasts:
+      loadFailed: Impossible de démarrer la vérification. Réessayez.
+      otpSent: Code de vérification envoyé
+      otpSendFailed: Impossible d'envoyer le code
+      otpCooldown: Veuillez patienter avant de demander un autre code
+      invalidCredentials: Mot de passe ou code invalide
+      confirmFailed: Échec de la vérification. Réessayez.
   signIn: Se connecter
   sign_in_sign_up_link: Vous n'avez pas de compte ? <link>Inscrivez-vous</link> maintenant !
   sign_up_sign_in_link: Vous avez déjà un compte ? <link>Connectez-vous</link> maintenant !

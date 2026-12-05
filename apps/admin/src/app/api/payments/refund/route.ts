@@ -1,4 +1,8 @@
 import { getActor, getServicesContainer } from "@/app/utils";
+import {
+  assertElevatedRefund,
+  sensitiveErrorResponse,
+} from "@/lib/auth/sensitive-action";
 import { refundPaymentsSchema } from "@hacado/api-sdk/admin/schemas/payments";
 import { getLoggerFactory } from "@hacado/logger";
 import { Payment } from "@hacado/types/booking";
@@ -7,6 +11,17 @@ import pLimit from "p-limit";
 
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/payments-refund")("POST");
+
+  try {
+    await assertElevatedRefund();
+  } catch (error) {
+    const response = sensitiveErrorResponse(error);
+
+    if (response) return response;
+
+    throw error;
+  }
+
   const servicesContainer = await getServicesContainer();
   const actor = await getActor();
   logger.debug(

@@ -10,6 +10,8 @@ The **Account & security** card on your [profile](./index) holds the details you
 
 Each row has its own button. Changing email, phone, or password asks you to confirm with a code or your current password. Nothing changes until you finish the dialog.
 
+Some other actions elsewhere in Hacado (refunds, payment Apps, custom domains, and a few URL-based Apps) open a separate **Confirm it's you** window and may ask for your password or a one-time email code. See [Confirm it's you](./confirm-its-you).
+
 ## Change your email
 
 The first row shows your email address. Its label currently reads **Phone number**, so read the email under it to check which row you are on.
@@ -121,5 +123,5 @@ On a phone the rows stack one above the other, with each button under its text. 
 
 ### Good to know
 
-- Keep your password private. Hacado asks for it again before it unlinks an account.
+- Keep your password private. Hacado asks for it again before it unlinks an account, and before some other sensitive changes. See [Confirm it's you](./confirm-its-you).
 - If a code does not arrive, check the email address or phone number you typed, then try **Send code** again.

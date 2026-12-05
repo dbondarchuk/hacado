@@ -16,6 +16,7 @@ export const dashboardUrls = {
     `/dashboard/financials/inbox/${id}/ignore`,
   syncedPayments: "/dashboard/financials/inbox",
   apps: "/dashboard/apps",
+  activity: "/dashboard/activity",
   giftCard: (id: string) => `/dashboard/catalog/gift-cards/${id}`,
   giftCards: "/dashboard/catalog/gift-cards",
   appointmentPackage: (id: string) => `/dashboard/catalog/packages/${id}`,

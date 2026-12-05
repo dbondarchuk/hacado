@@ -1,6 +1,7 @@
 import { ServicesContainer } from "@hacado/services/container";
 import { memberEventSource } from "@hacado/types/events";
 import { SessionUser } from "@hacado/types/users";
+import { getClientIp } from "@hacado/utils/client-ip";
 import { headers } from "next/headers";
 import { redirect, unauthorized } from "next/navigation";
 import { cache } from "react";
@@ -78,7 +79,13 @@ export const getMember = cache(async () => {
 
 export const getActor = cache(async () => {
   const session = await getSession();
-  return memberEventSource(session.user.memberId);
+  const headersList = await headers();
+  const { ip } = getClientIp(headersList, { trustNormalizedHeader: true });
+
+  return memberEventSource(session.user.memberId, {
+    ip,
+    userAgent: headersList.get("user-agent"),
+  });
 });
 
 export const getServicesContainer = cache(async () => {

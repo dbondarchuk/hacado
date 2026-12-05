@@ -1,10 +1,24 @@
 import type { AllKeys, I18nNamespaces } from "@hacado/i18n";
 import type { ReactElement, ReactNode } from "react";
+import type { CriticalAction } from "../auth/sensitive-action";
 import type { BillingPlanTier } from "../billing/subscription-plan";
 import { IServicesContainer } from "../services/container";
 import type { RequiredPermission } from "../users/permissions";
 import type { Extandable } from "../utils/helpers";
 import type { AppTarget } from "./app-target";
+
+/** App operations that can require a fresh critical grant (password / OTP). */
+export const APP_SENSITIVE_OPERATIONS = ["disconnect", "loginUrl"] as const;
+
+export type AppSensitiveOperation = (typeof APP_SENSITIVE_OPERATIONS)[number];
+
+/**
+ * Maps gated operations → critical action asserted/consumed for that op.
+ * Declared on the app catalog entry instead of hardcoding app names.
+ */
+export type AppSensitiveGrants = Partial<
+  Record<AppSensitiveOperation, CriticalAction>
+>;
 
 export type AppScope = Extandable<
   | "calendar-read"
@@ -90,6 +104,13 @@ type BaseApp<
    * `{ resource: "app", action: "installPrivileged" }` for coordinator+.
    */
   requiredPermission?: RequiredPermission;
+  /**
+   * When set, listed operations require a fresh critical grant before they
+   * proceed (e.g. payment destinations gate disconnect + OAuth reconnect).
+   * Process/update gates are decided per request by the app service via
+   * `getRequiredCriticalGrantForProcess`.
+   */
+  sensitiveGrants?: AppSensitiveGrants;
 };
 
 export type AppMenuItem<

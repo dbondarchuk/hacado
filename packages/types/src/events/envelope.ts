@@ -5,15 +5,24 @@ export type EventSourceContext = {
   public?: PublicEventContextByApp;
 };
 
+export type EventSourceActorMeta = {
+  ip?: string | null;
+  userAgent?: string | null;
+};
+
 export type EventSource =
   | {
       actor: "member" | "customer";
       actorId?: string;
+      ip?: string | null;
+      userAgent?: string | null;
       context?: EventSourceContext;
     }
   | {
       actor: "visitor";
       actorName: string;
+      ip?: string | null;
+      userAgent?: string | null;
       context?: EventSourceContext;
     }
   | {
@@ -23,12 +32,28 @@ export type EventSource =
 /** Emits from jobs, install flows, and integrations without a signed-in member. */
 export const systemEventSource: EventSource = { actor: "system" };
 
-export function memberEventSource(memberId: string): EventSource {
-  return { actor: "member", actorId: memberId };
+export function memberEventSource(
+  memberId: string,
+  meta?: EventSourceActorMeta,
+): EventSource {
+  return {
+    actor: "member",
+    actorId: memberId,
+    ip: meta?.ip,
+    userAgent: meta?.userAgent,
+  };
 }
 
-export function customerEventSource(customerId: string): EventSource {
-  return { actor: "customer", actorId: customerId };
+export function customerEventSource(
+  customerId: string,
+  meta?: EventSourceActorMeta,
+): EventSource {
+  return {
+    actor: "customer",
+    actorId: customerId,
+    ip: meta?.ip,
+    userAgent: meta?.userAgent,
+  };
 }
 
 export function visitorEventSource(visitorName: string): EventSource {

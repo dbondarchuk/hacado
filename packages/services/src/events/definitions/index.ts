@@ -5,6 +5,7 @@ import { APP_EVENT_DEFINITIONS } from "./app/app-event-definitions";
 import { APPOINTMENT_OPTION_EVENT_DEFINITIONS } from "./appointment-option/appointment-option-event-definitions";
 import { APPOINTMENT_EVENT_DEFINITIONS } from "./appointment/appointment-event-definitions";
 import { ASSET_EVENT_DEFINITIONS } from "./asset/asset-event-definitions";
+import { AUTH_EVENT_DEFINITIONS } from "./auth/auth-event-definitions";
 import { BILLING_EVENT_DEFINITIONS } from "./billing/billing-event-definitions";
 import { COMMUNICATION_EVENT_DEFINITIONS } from "./communication/communication-event-definitions";
 import { CUSTOMER_EVENT_DEFINITIONS } from "./customer/customer-event-definitions";
@@ -29,6 +30,7 @@ import { SMS_VERIFICATION_EVENT_DEFINITIONS } from "./text-message/sms-verificat
 /** Core platform event definitions, grouped by domain under `definitions/` */
 export const DOMAIN_EVENT_DEFINITIONS: Record<string, EventDefinition> = {
   ...APP_EVENT_DEFINITIONS,
+  ...AUTH_EVENT_DEFINITIONS,
   ...APPOINTMENT_EVENT_DEFINITIONS,
   ...CUSTOMER_EVENT_DEFINITIONS,
   ...PAYMENT_EVENT_DEFINITIONS,

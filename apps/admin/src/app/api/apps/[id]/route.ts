@@ -3,6 +3,13 @@ import {
   assertCanAccessConnectedApp,
   getOwnerMemberIds,
 } from "@/lib/auth/app-access";
+import { notifyOwnersAdminsPaymentDestinationChange } from "@/lib/auth/payment-destination-alert";
+import {
+  assertAndConsumeCritical,
+  getSensitiveSessionContext,
+  sensitiveErrorResponse,
+} from "@/lib/auth/sensitive-action";
+import { appRequiresSensitiveGrant } from "@/lib/auth/sensitive-app-gates";
 import { withCatalogTarget } from "@hacado/app-store/utils";
 import { getLoggerFactory } from "@hacado/logger";
 import { canUninstallConnectedApp } from "@hacado/utils/app-access";
@@ -96,10 +103,41 @@ export async function DELETE(
       );
     }
 
+    const disconnectAction = appRequiresSensitiveGrant(app.name, "disconnect");
+
+    if (disconnectAction) {
+      // operationId keeps the grant usable if uninstall is blocked and retried.
+      await assertAndConsumeCritical({
+        action: disconnectAction,
+        resourceId: id,
+        operationId: `${disconnectAction}:${id}`,
+      });
+    }
+
     const result = await servicesContainer.connectedAppsService.deleteApp(id);
 
     if (result.success) {
       logger.debug({ appId: id, result }, "App deleted successfully");
+
+      if (disconnectAction) {
+        try {
+          const ctx = await getSensitiveSessionContext();
+          await notifyOwnersAdminsPaymentDestinationChange({
+            organizationId: ctx.organizationId,
+            organizationName: user.organizationName,
+            action: disconnectAction,
+            appName: app.name,
+            actorName: user.name,
+            actorEmail: user.email,
+            ip: ctx.ip,
+          });
+        } catch (notifyError) {
+          logger.warn(
+            { err: notifyError, appId: id },
+            "Failed to send payment destination alert",
+          );
+        }
+      }
     } else {
       logger.warn(
         { appId: id, result },
@@ -109,6 +147,10 @@ export async function DELETE(
 
     return NextResponse.json(result, { status: result.success ? 200 : 405 });
   } catch (error: any) {
+    const sensitiveResponse = sensitiveErrorResponse(error);
+
+    if (sensitiveResponse) return sensitiveResponse;
+
     if (error?.status === 403) {
       return NextResponse.json(
         { success: false, error: "Forbidden", code: "forbidden" },

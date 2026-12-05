@@ -11,6 +11,10 @@ import {
 import { DaySchedule } from "@hacado/types/configuration/schedule";
 import { DateTime } from "luxon";
 import {
+  readProcessStringField,
+  requireAppUrlChangeGrant,
+} from "../../lib/require-app-url-change-grant";
+import {
   UrlScheduleProviderConfiguration,
   urlScheduleProviderConfigurationSchema,
 } from "./models";
@@ -33,6 +37,17 @@ export default class UrlScheduleProviderConnectedApp
       "UrlScheduleProviderConnectedApp",
       props.organizationId,
     );
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData<UrlScheduleProviderConfiguration>,
+    data: unknown,
+  ) {
+    return requireAppUrlChangeGrant({
+      appId: appData._id,
+      previousUrl: appData.data?.url,
+      nextUrl: readProcessStringField(data, "url"),
+    });
   }
 
   public async processRequest(

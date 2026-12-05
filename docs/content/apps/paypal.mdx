@@ -84,6 +84,7 @@ If more than one payment App is connected, choose the one that charges under **A
 
 ### Good to know
 
+- Connecting may open **Confirm it's you** and ask for your **password** or a **verification code** before the credentials are saved. See [Confirm it's you](/docs/profile/confirm-its-you).
 - Hacado never sees the client's PayPal password. You paste the REST credentials. Treat the secret like a password, and create a new one in PayPal if it leaks.
 - PayPal can still hold payouts for its own checks. That does not show up as a Hacado connection error.
 
@@ -130,6 +131,10 @@ Google Pay appears when **Enable Google Pay** is on in Hacado, Google Pay is ena
 
 Open **Apps → Installed apps** and click **Update app**. The same form is shown. Change any field and click **Connect with PayPal** again. Hacado confirms with **PayPal configuration saved successfully**.
 
+### Confirm it's you
+
+Saving the connection again (including Client ID and secret) may open **Confirm it's you** and ask for your **password** or a **verification code**. See [Confirm it's you](/docs/profile/confirm-its-you).
+
 Turning **Sync in-person card payments** off stops the import. Hacado removes the PayPal webhook it created for that sync when you disconnect the App.
 
 ## Usage
@@ -175,6 +180,10 @@ Hacado creates a PayPal order for the amount due and captures it when the client
 1. Open **Apps**, then **Installed apps**.
 2. Click **Disconnect app** on the PayPal card.
 3. Confirm **Disconnect**.
+
+### Confirm it's you
+
+Hacado may open **Confirm it's you** and ask for your **password** or a **verification code** before the disconnect finishes. See [Confirm it's you](/docs/profile/confirm-its-you).
 
 This is refused when any payment in Hacado was created with this App. On a successful disconnect, Hacado tries to delete the PayPal webhook it registered for in-person sync.
 

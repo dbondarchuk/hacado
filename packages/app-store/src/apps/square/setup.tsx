@@ -3,6 +3,11 @@
 import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { useI18n } from "@hacado/i18n/client";
 import { AppSetupProps, ConnectedApp } from "@hacado/types/apps";
+import type {
+  CriticalAction,
+  SensitiveLevel,
+} from "@hacado/types/auth/sensitive-action";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
 import {
   ConnectedAppNameAndLogo,
   ConnectedAppStatusMessage,
@@ -31,6 +36,18 @@ import {
   SquareAdminNamespace,
 } from "./translations/types";
 
+function isNeedsReauthError(
+  error: unknown,
+): error is InstanceType<typeof appsApi.NeedsReauthError> {
+  if (error instanceof appsApi.NeedsReauthError) return true;
+
+  return (
+    error instanceof Error &&
+    error.name === "NeedsReauthError" &&
+    "action" in error
+  );
+}
+
 export const SquareAppSetup: React.FC<AppSetupProps> = ({
   onSuccess,
   onError,
@@ -39,6 +56,8 @@ export const SquareAppSetup: React.FC<AppSetupProps> = ({
   const t = useI18n<SquareAdminNamespace, SquareAdminKeys>(
     squareAdminNamespace,
   );
+
+  const { requireSensitiveAction } = useSensitiveAction();
 
   const [isConnecting, setIsConnecting] = React.useState(false);
   const [app, setApp] = React.useState<ConnectedApp | undefined>(undefined);
@@ -109,20 +128,39 @@ export const SquareAppSetup: React.FC<AppSetupProps> = ({
       let appId: string;
       if (app?._id || existingAppId) {
         appId = (app?._id || existingAppId)!;
+      } else {
+        appId = await appsApi.addNewApp(SquareApp.name);
+      }
+
+      // Gate reconnect while status is still "connected" / account present.
+      // Only mark pending after login-url is allowed.
+      const loginUrl = await appsApi.getAppLoginUrl(appId);
+
+      if (app?._id || existingAppId) {
         await appsApi.setAppStatus(appId, {
           status: "pending",
           statusText:
             "app_square_admin.form.pendingAuthorization" satisfies SquareAdminAllKeys,
         });
-      } else {
-        appId = await appsApi.addNewApp(SquareApp.name);
       }
-
-      const loginUrl = await appsApi.getAppLoginUrl(appId);
 
       getStatus(appId);
       window.open(loginUrl, "_blank", "popup=true");
     } catch (e: unknown) {
+      if (isNeedsReauthError(e)) {
+        requireSensitiveAction(
+          {
+            level: (e.level as SensitiveLevel) || "critical",
+            action: (e.action as CriticalAction) || "payment-reconnect",
+            resourceId: e.resourceId || existingAppId || app?._id,
+          },
+          () => void connectApp(),
+        );
+
+        setIsConnecting(false);
+        return;
+      }
+
       onError(e instanceof Error ? e.message : String(e));
       setIsConnecting(false);
     }

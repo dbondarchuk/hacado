@@ -22,8 +22,8 @@
     "@hacado/typescript-config": "*",
     "@types/node": "^20",
     "@types/prismjs": "^1.26.5",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
     "@types/sanitize-html": "^2.13.0",
     "typescript": "6.0.2"
@@ -97,6 +97,6 @@
     "remark-gfm": "4.0.0",
     "remark-mdx": "^3.1.1",
     "use-file-picker": "^2.1.2",
-    "zod": "4.3.6"
+    "zod": "4.6.7"
   }
 }

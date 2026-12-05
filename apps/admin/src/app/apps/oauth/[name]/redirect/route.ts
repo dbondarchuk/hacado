@@ -1,6 +1,11 @@
 import { getLoggerFactory } from "@hacado/logger";
+import { CONNECTED_APPS_COLLECTION_NAME } from "@hacado/services/collections";
 import { ServicesContainer } from "@hacado/services/container";
+import { getDbConnection } from "@hacado/services/database";
+import type { ConnectedAppData } from "@hacado/types/apps";
 import { NextRequest, NextResponse } from "next/server";
+
+const PAYMENT_OAUTH_APPS = new Set(["stripe", "square"]);
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +27,88 @@ export async function GET(
 
   const service = ServicesContainer("").connectedAppsService;
   try {
+    const url = new URL(request.url);
+    const appId = url.searchParams.get("state");
+
+    if (PAYMENT_OAUTH_APPS.has(name)) {
+      if (!appId) {
+        logger.warn(
+          { appName: name },
+          "Payment OAuth redirect missing state; rejecting",
+        );
+
+        return new NextResponse(
+          `<html><body>Invalid OAuth callback. Close this window and try again.</body></html>`,
+          {
+            status: 403,
+            headers: { "content-type": "text/html" },
+          },
+        );
+      }
+
+      const db = await getDbConnection();
+      const app = await db
+        .collection<ConnectedAppData>(CONNECTED_APPS_COLLECTION_NAME)
+        .findOne({ _id: appId as never });
+
+      // Clients flip status to "pending" after login-url, so reconnect must be
+      // detected by existing account — not status === "connected".
+      const hasExistingAccount =
+        !!app?.account &&
+        typeof app.account === "object" &&
+        Object.keys(app.account).length > 0;
+
+      if (hasExistingAccount && app?.organizationId) {
+        const organizationId = app.organizationId;
+        const orgServices = ServicesContainer(organizationId);
+        const consumed =
+          await orgServices.sensitiveActionService.consumeOAuthReconnectAllow({
+            organizationId,
+            appId,
+          });
+
+        if (!consumed) {
+          logger.warn(
+            { appId, appName: name },
+            "OAuth reconnect allow missing; rejecting redirect",
+          );
+
+          return new NextResponse(
+            `<html><body>Reconnect verification expired. Close this window and try again.</body></html>`,
+            {
+              status: 403,
+              headers: { "content-type": "text/html" },
+            },
+          );
+        }
+
+        // Re-check after consume so a concurrent disconnect can't use the allow.
+        const fresh = await db
+          .collection<ConnectedAppData>(CONNECTED_APPS_COLLECTION_NAME)
+          .findOne({ _id: appId as never });
+
+        const freshHasAccount =
+          !!fresh?.account &&
+          typeof fresh.account === "object" &&
+          Object.keys(fresh.account).length > 0;
+
+        if (!fresh || !fresh.organizationId || !freshHasAccount) {
+          logger.warn(
+            { appId, appName: name, status: fresh?.status },
+            "App no longer present for reconnect after allow consume; rejecting",
+          );
+
+          return new NextResponse(
+            `<html><body>Reconnect verification expired. Close this window and try again.</body></html>`,
+            {
+              status: 403,
+              headers: { "content-type": "text/html" },
+            },
+          );
+        }
+      }
+    }
+
     await service.processRedirect(name, request);
 
     logger.debug(

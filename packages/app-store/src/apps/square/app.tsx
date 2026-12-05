@@ -16,6 +16,10 @@ export const SquareApp: App<SquareAdminNamespace, SquareAdminKeys> = {
   Logo: ({ className }) => <SquareLogo className={className} />,
   isFeatured: true,
   minimumPlanTier: BillingPlanTier.Solo,
+  sensitiveGrants: {
+    disconnect: "app-disconnect",
+    loginUrl: "payment-reconnect",
+  },
   description: {
     text: "app_square_admin.app.description",
   },

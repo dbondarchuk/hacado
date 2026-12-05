@@ -25,9 +25,15 @@ import {
 } from "ts-ics";
 import { DAVClient } from "tsdav";
 import {
+  readProcessStringField,
+  requireAppUrlChangeGrant,
+} from "../../lib/require-app-url-change-grant";
+import {
   CaldavAction,
   caldavActionSchema,
   CaldavCalendarSource,
+  FetchActionType,
+  SaveActionType,
 } from "./models";
 import { CaldavAdminKeys, CaldavAdminNamespace } from "./translations/types";
 
@@ -76,6 +82,30 @@ export default class CaldavConnectedApp
       ...appData,
       password: appData.password ? MASKED_PASSWORD : undefined,
     };
+  }
+
+  public getRequiredCriticalGrantForProcess(
+    appData: ConnectedAppData<CaldavCalendarSource>,
+    data: unknown,
+  ) {
+    const type =
+      data && typeof data === "object" && "type" in data
+        ? (data as { type?: unknown }).type
+        : undefined;
+
+    if (type === FetchActionType) {
+      return null;
+    }
+
+    if (type !== SaveActionType && type !== undefined) {
+      return null;
+    }
+
+    return requireAppUrlChangeGrant({
+      appId: appData._id,
+      previousUrl: appData.data?.serverUrl,
+      nextUrl: readProcessStringField(data, "serverUrl"),
+    });
   }
 
   public async processRequest(

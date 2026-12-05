@@ -33,4 +33,16 @@ export type EmailTemplate = {
     subject: string;
     body: UserEmailTemplateProps;
   };
+  signInAttackAlert: {
+    subject: string;
+    body: UserEmailTemplateProps;
+  };
+  sensitiveActionOtp: {
+    subject: string;
+    body: UserEmailTemplateProps;
+  };
+  paymentDestinationAlert: {
+    subject: string;
+    body: UserEmailTemplateProps;
+  };
 };

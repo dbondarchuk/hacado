@@ -11,7 +11,7 @@ import {
 } from "@hacado/types/apps";
 import { okStatus } from "@hacado/types/general";
 import { parseSseChunk } from "@hacado/utils/sse";
-import { fetchAdminApi } from "./utils";
+import { AdminApiError, fetchAdminApi } from "./utils";
 
 export class AppProcessStreamError extends Error {
   constructor(
@@ -22,6 +22,36 @@ export class AppProcessStreamError extends Error {
     super(message);
     this.name = "AppProcessStreamError";
   }
+}
+
+export class NeedsReauthError extends Error {
+  constructor(
+    public readonly action?: string,
+    public readonly level?: string,
+    public readonly resourceId?: string,
+  ) {
+    super("needs_reauth");
+    this.name = "NeedsReauthError";
+  }
+}
+
+export async function throwIfNeedsReauth(
+  error: unknown,
+  resourceId?: string,
+): Promise<never> {
+  if (error instanceof AdminApiError) {
+    const body = (await error.response.json().catch(() => null)) as {
+      code?: string;
+      action?: string;
+      level?: string;
+    } | null;
+
+    if (body?.code === "needs_reauth") {
+      throw new NeedsReauthError(body.action, body.level, resourceId);
+    }
+  }
+
+  throw error;
 }
 
 export const addNewApp = async (type: string) => {
@@ -91,17 +121,21 @@ export const getAppLoginUrl = async (appId: string) => {
     appId,
   });
 
-  const response = await fetchAdminApi(`/apps/${appId}/login-url`, {
-    method: "GET",
-  });
+  try {
+    const response = await fetchAdminApi(`/apps/${appId}/login-url`, {
+      method: "GET",
+    });
 
-  const data = await response.json<string>();
-  console.debug("App login URL retrieved", {
-    appId,
-    hasUrl: !!data,
-  });
+    const data = await response.json<string>();
+    console.debug("App login URL retrieved", {
+      appId,
+      hasUrl: !!data,
+    });
 
-  return data;
+    return data;
+  } catch (error) {
+    return throwIfNeedsReauth(error, appId);
+  }
 };
 
 export const processRequest = async <TResponse extends any = any>(
@@ -113,18 +147,22 @@ export const processRequest = async <TResponse extends any = any>(
     hasData: !!data,
   });
 
-  const response = await fetchAdminApi(`/apps/${appId}/process`, {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetchAdminApi(`/apps/${appId}/process`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 
-  const result = await response.json<TResponse>();
-  console.debug("App request processed", {
-    appId,
-    hasData: !!data,
-  });
+    const result = await response.json<TResponse>();
+    console.debug("App request processed", {
+      appId,
+      hasData: !!data,
+    });
 
-  return result;
+    return result;
+  } catch (error) {
+    return throwIfNeedsReauth(error, appId);
+  }
 };
 
 export type ProcessRequestStreamOptions = {
@@ -147,15 +185,21 @@ export const processRequestStream = async <TResponse = unknown>(
     hasData: !!data,
   });
 
-  const response = await fetchAdminApi(`/apps/${appId}/process`, {
-    method: "POST",
-    headers: {
-      Accept: "text/event-stream",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-    signal: options?.signal,
-  });
+  let response: Awaited<ReturnType<typeof fetchAdminApi>>;
+
+  try {
+    response = await fetchAdminApi(`/apps/${appId}/process`, {
+      method: "POST",
+      headers: {
+        Accept: "text/event-stream",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+      signal: options?.signal,
+    });
+  } catch (error) {
+    return throwIfNeedsReauth(error, appId);
+  }
 
   if (!response.body) {
     throw new Error("App process stream returned an empty body");
@@ -274,18 +318,22 @@ export const deleteApp = async (appId: string) => {
     appId,
   });
 
-  const response = await fetchAdminApi(`/apps/${appId}`, {
-    method: "DELETE",
-  });
+  try {
+    const response = await fetchAdminApi(`/apps/${appId}`, {
+      method: "DELETE",
+    });
 
-  const data = await response.json<ConnectedAppUninstallResult>();
-  console.debug("App deleted", {
-    appId,
-    success: data.success,
-    code: data.code,
-  });
+    const data = await response.json<ConnectedAppUninstallResult>();
+    console.debug("App deleted", {
+      appId,
+      success: data.success,
+      code: data.code,
+    });
 
-  return data;
+    return data;
+  } catch (error) {
+    return throwIfNeedsReauth(error, appId);
+  }
 };
 
 export const getAppData = async (appId: string) => {

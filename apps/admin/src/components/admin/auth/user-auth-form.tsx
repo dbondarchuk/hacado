@@ -5,6 +5,12 @@ import {
   SocialAuthButtons,
 } from "@/components/admin/auth/social-auth-buttons";
 import {
+  captchaFetchOptions,
+  isCaptchaError,
+  TurnstileField,
+  useTurnstileField,
+} from "@/components/admin/auth/turnstile-field";
+import {
   PREFERRED_WEBSITE_PACK_PARAM,
   preferredWebsitePackHref,
 } from "@/components/install/constants";
@@ -39,10 +45,30 @@ const formSchema = z.object({
 
 type UserFormValue = z.infer<typeof formSchema>;
 
+function isRateLimitError(
+  error?: {
+    code?: string | null;
+    message?: string | null;
+    status?: number | null;
+  } | null,
+) {
+  const code = error?.code?.toUpperCase() ?? "";
+  const message = error?.message?.toLowerCase() ?? "";
+
+  return (
+    error?.status === 429 ||
+    code === "SIGN_IN_RATE_LIMITED" ||
+    code.includes("RATE_LIMIT") ||
+    message.includes("too many")
+  );
+}
+
 export const UserAuthForm = ({
   enabledSocialProviders = [],
+  turnstileSiteKey = "",
 }: {
   enabledSocialProviders?: SocialAuthProvider[];
+  turnstileSiteKey?: string;
 }) => {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
@@ -58,6 +84,7 @@ export const UserAuthForm = ({
 
   const [loading, setLoading] = useState(false);
   const t = useI18n("admin");
+  const turnstile = useTurnstileField();
   const defaultValues = {
     email: "",
     password: "",
@@ -77,6 +104,12 @@ export const UserAuthForm = ({
   const isEmailLastUsed = authClient.getLastUsedLoginMethod() === "email";
 
   const onSubmit = async (data: UserFormValue) => {
+    const captchaToken = turnstile.token;
+    if (turnstileSiteKey && !captchaToken) {
+      toast.error(t("auth.captcha.error"));
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -84,6 +117,9 @@ export const UserAuthForm = ({
         email: data.email,
         password: data.password,
         callbackURL: postAuthPath,
+        ...(captchaToken
+          ? { fetchOptions: captchaFetchOptions(captchaToken) }
+          : {}),
       });
 
       if (response.error?.code === "EMAIL_NOT_VERIFIED") {
@@ -95,14 +131,22 @@ export const UserAuthForm = ({
         return;
       }
 
-      if (response.error?.message) {
-        setError(response.error?.message ?? null);
+      if (response.error) {
+        if (isCaptchaError(response.error)) {
+          toast.error(t("auth.captcha.error"));
+        } else if (isRateLimitError(response.error)) {
+          setError(t("auth.rateLimited"));
+          toast.error(t("auth.rateLimited"));
+        } else if (response.error.message) {
+          setError(response.error.message);
+        }
       }
 
       if (response.data?.user) {
         router.push(postAuthPath);
       }
     } finally {
+      turnstile.reset();
       setLoading(false);
     }
   };
@@ -290,13 +334,23 @@ export const UserAuthForm = ({
 
           {error && (
             <p className="text-base font-medium text-destructive">
-              {t("auth.email_or_password_incorrect")}
+              {error === t("auth.rateLimited")
+                ? error
+                : t("auth.email_or_password_incorrect")}
             </p>
           )}
 
+          {!needsVerification && turnstileSiteKey ? (
+            <TurnstileField
+              siteKey={turnstileSiteKey}
+              widgetRef={turnstile.widgetRef}
+              onTokenChange={turnstile.setToken}
+            />
+          ) : null}
+
           {!needsVerification && (
             <Button
-              disabled={loading}
+              disabled={loading || (!!turnstileSiteKey && !turnstile.token)}
               className="ml-auto w-full"
               type="submit"
               variant="brand-dark"

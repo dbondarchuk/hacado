@@ -29,6 +29,7 @@ On a phone the page works the same way. Your photo and details come first, and t
 | Write a short bio                        | **Bio** card.                                              |
 | Choose the calendar and meeting apps you use | **Calendar sources** and **Meeting URL provider** cards.   |
 | Change email, phone, or password         | **Account & security**. See [Security and sign-in](./security-and-sign-in). |
+| Password or code for a sensitive change  | **Confirm it's you** when Hacado asks. See [Confirm it's you](./confirm-its-you). |
 | Get alerts on this device                | **Browser notifications** at the bottom of the page.       |
 
 ### Good to know

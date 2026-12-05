@@ -1,26 +1,17 @@
 import { getLoggerFactory } from "@hacado/logger";
+import { getClientIp as getClientIpFromHeaders } from "@hacado/utils/client-ip";
 import { lookup as lookupGeoIp } from "geoip-lite";
 import { isAllowedSignupCountry } from "./signup-regions";
-
-const IP_HEADERS = ["x-forwarded-for", "x-real-ip"] as const;
-
-function stripIpv6Mapped(ip: string): string {
-  return ip.replace(/^::ffff:/i, "");
-}
 
 export function getClientIp(headersList: Headers): {
   ip: string | null;
   header: string | null;
 } {
-  for (const key of IP_HEADERS) {
-    const value = headersList.get(key);
-    if (!value) continue;
+  return getClientIpFromHeaders(headersList);
+}
 
-    const ip = stripIpv6Mapped(value.split(",")[0]?.trim() ?? "");
-    if (ip) return { ip, header: key };
-  }
-
-  return { ip: null, header: null };
+function stripIpv6Mapped(ip: string): string {
+  return ip.replace(/^::ffff:/i, "");
 }
 
 export function isPrivateOrLoopbackIp(ip: string): boolean {

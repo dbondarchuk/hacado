@@ -30,8 +30,8 @@
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
     "@hacado/eslint-config": "*",
     "@hacado/tailwind-config": "*",
@@ -46,6 +46,6 @@
     "@hacado/ui-admin": "*",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.555.0",
-    "react-dom": "19.2.8"
+    "react-dom": "19.3.1"
   }
 }

@@ -1,7 +1,12 @@
 import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { useI18n } from "@hacado/i18n/client";
 import { ConnectedAppStatusWithText } from "@hacado/types/apps";
-import { toastPromise } from "@hacado/ui/sonner";
+import type {
+  CriticalAction,
+  SensitiveLevel,
+} from "@hacado/types/auth/sensitive-action";
+import { useSensitiveAction } from "@hacado/ui-admin-kit/payments";
+import { toast } from "@hacado/ui/sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { FieldValues, useForm } from "react-hook-form";
@@ -19,6 +24,18 @@ export type UseConnectedAppSetupProps<T extends FieldValues> = {
   initialData?: T;
 };
 
+function isNeedsReauthError(
+  error: unknown,
+): error is InstanceType<typeof appsApi.NeedsReauthError> {
+  if (error instanceof appsApi.NeedsReauthError) return true;
+
+  return (
+    error instanceof Error &&
+    error.name === "NeedsReauthError" &&
+    "action" in error
+  );
+}
+
 export function useConnectedAppSetup<T extends FieldValues>({
   appId: existingAppId,
   appName,
@@ -31,6 +48,8 @@ export function useConnectedAppSetup<T extends FieldValues>({
   initialData,
 }: UseConnectedAppSetupProps<T>) {
   const t = useI18n("apps");
+  const { requireSensitiveAction } = useSensitiveAction();
+
   const [appId, setAppId] = React.useState<string>();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isDataLoading, setIsDataLoading] = React.useState(true);
@@ -71,51 +90,54 @@ export function useConnectedAppSetup<T extends FieldValues>({
     try {
       setIsLoading(true);
 
-      const promise = new Promise<{
-        appId: string;
-        status: ConnectedAppStatusWithText;
-      }>(async (resolve, reject) => {
-        const _appId = appId || (await appsApi.addNewApp(appName));
-        setAppId(_appId);
+      const _appId = appId || (await appsApi.addNewApp(appName));
+      setAppId(_appId);
 
-        const processedData = processDataForSubmit?.(data) || data;
+      const processedData = processDataForSubmit?.(data) || data;
 
-        const status = (await appsApi.processRequest(
-          _appId,
-          processedData,
-        )) as ConnectedAppStatusWithText;
+      const status = (await appsApi.processRequest(
+        _appId,
+        processedData,
+      )) as ConnectedAppStatusWithText;
 
-        setAppStatus(status);
+      setAppStatus(status);
 
-        if (status.status === "failed") {
-          reject(status.statusText);
-          return;
-        }
+      if (status.status === "failed") {
+        throw new Error(
+          typeof status.statusText === "string" ? status.statusText : "failed",
+        );
+      }
 
-        if (status.status === "connected") {
-          resolve({ appId: _appId, status });
-          return;
-        }
+      if (status.status !== "connected") {
+        throw new Error("Unknown status");
+      }
 
-        reject(new Error("Unknown status"));
+      toast.success(t("common.connectedAppSetup.success.title"), {
+        description:
+          successText || t("common.connectedAppSetup.success.description"),
       });
 
-      const { appId: resultAppId } = await toastPromise(promise, {
-        success: {
-          message: t("common.connectedAppSetup.success.title"),
-          description:
-            successText || t("common.connectedAppSetup.success.description"),
-        },
-        error: {
-          message: t("common.connectedAppSetup.error.title"),
-          description:
-            errorText || t("common.connectedAppSetup.error.description"),
-        },
+      onSuccess?.(_appId);
+    } catch (e: unknown) {
+      if (isNeedsReauthError(e)) {
+        requireSensitiveAction(
+          {
+            level: (e.level as SensitiveLevel) || "critical",
+            action: (e.action as CriticalAction) || "app-url-change",
+            resourceId: e.resourceId || appId || existingAppId,
+          },
+          () => void onSubmit(data),
+        );
+
+        return;
+      }
+
+      toast.error(t("common.connectedAppSetup.error.title"), {
+        description:
+          errorText || t("common.connectedAppSetup.error.description"),
       });
 
-      onSuccess?.(resultAppId);
-    } catch (e: any) {
-      onError?.(e instanceof Error ? e.message : e?.toString());
+      onError?.(e instanceof Error ? e.message : String(e));
     } finally {
       setIsLoading(false);
     }

@@ -83,6 +83,10 @@ Hacado checks the new link right away. If it cannot open it, the status turns to
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | **ICS link** | The address of the outside calendar. Required. It must be a full address, for example starting with `https://`. |
 
+### Confirm it's you
+
+Setting or changing **ICS link** may open **Confirm it's you** and ask for your **password** or a **verification code**. See [Confirm it's you](/docs/profile/confirm-its-you).
+
 ### What the status means
 
 The card shows one of these.

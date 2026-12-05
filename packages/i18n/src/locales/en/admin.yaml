@@ -343,6 +343,12 @@ platformEvents:
     canceled:
       title: Team invitation canceled
       description: "{email} · {role}"
+  auth:
+    sensitiveGrantRequested:
+      title: Sensitive verification requested
+      description: "{actorName} ({actorEmail}) requested {level} access for {purpose} · {resourceId}"
+      pushTitle: Elevated verification requested
+      pushBody: "{actorName} requested verification for {purpose}"
   subscription:
     statusChanged:
       title: Subscription status changed
@@ -1368,6 +1374,7 @@ activity:
       createdAt: Date
       severity: Severity
       actor: Actor
+      ip: IP
       eventType: Event type
       title: Title
       description: Description
@@ -3985,6 +3992,38 @@ auth:
   email: Email
   password: Password
   email_or_password_incorrect: Email or password is incorrect
+  rateLimited: Too many sign-in attempts. Please wait a few minutes and try again.
+  emails:
+    sensitiveGrantRequested:
+      subject: Security alert - critical verification requested
+      preview: Someone requested critical verification on {organizationName}
+      title: Critical verification was requested
+      body: |-
+        A critical re-authentication was requested on **{organizationName}**.
+
+        - Actor: {actorName} ({actorEmail})
+        - Purpose: {purpose}
+        - Resource: {resourceId}
+
+        If this was unexpected, review activity immediately and secure the account.
+      button: Open activity
+      handledBy: "Critical verification requested: {purpose}"
+  sensitiveAction:
+    title: Confirm it's you
+    description: This action requires extra verification to protect your account.
+    passwordLabel: Password
+    otpLabel: Verification code
+    otpHint: We'll send a code to {email}.
+    sendCode: Send code
+    confirm: Confirm
+    cancel: Cancel
+    toasts:
+      loadFailed: Could not start verification. Try again.
+      otpSent: Verification code sent
+      otpSendFailed: Could not send verification code
+      otpCooldown: Please wait before requesting another code
+      invalidCredentials: Invalid password or code
+      confirmFailed: Verification failed. Try again.
   signIn: Sign in
   sign_in_sign_up_link: Don't have an account? <link>Sign up</link> now!
   sign_up_sign_in_link: Already have an account? <link>Sign in</link> now!

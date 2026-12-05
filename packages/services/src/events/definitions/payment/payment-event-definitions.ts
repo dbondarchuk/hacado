@@ -208,7 +208,52 @@ export const PAYMENT_EVENT_DEFINITIONS: Record<string, EventDefinition> = {
         link: dashboardUrls.payment(payment),
       };
     },
-    dashboardNotification: false,
+    dashboardNotification: async (envelope) => {
+      const { payment, amount } = envelope.payload as PaymentRefundedPayload;
+      return {
+        type: "payment-refunded",
+        toast: {
+          type: "info" as const,
+          title: {
+            key: "admin.platformEvents.payment.refunded.title" satisfies BaseAllKeys,
+          },
+          message: {
+            key: "admin.platformEvents.payment.refunded.description" satisfies BaseAllKeys,
+            args: { refundAmount: amount, amount: payment.amount },
+          },
+          action: {
+            label: {
+              key: "admin.platformEvents.payment.refunded.title" satisfies BaseAllKeys,
+            },
+            href: dashboardUrls.payment(payment),
+          },
+        },
+        audience: {
+          requiredPermissions: [
+            { resource: "billing" as const, action: "read" as const },
+          ],
+        },
+      };
+    },
+    pushNotification: async (envelope) => {
+      const { payment, amount } = envelope.payload as PaymentRefundedPayload;
+      return {
+        title: {
+          key: "admin.platformEvents.payment.refunded.title" satisfies BaseAllKeys,
+        },
+        body: {
+          key: "admin.platformEvents.payment.refunded.description" satisfies BaseAllKeys,
+          args: { refundAmount: amount, amount: payment.amount },
+        },
+        url: dashboardUrls.payment(payment),
+        tag: PAYMENT_REFUNDED_EVENT_TYPE,
+        audience: {
+          requiredPermissions: [
+            { resource: "billing" as const, action: "read" as const },
+          ],
+        },
+      };
+    },
     emailNotifications: false,
     smsNotifications: false,
   },

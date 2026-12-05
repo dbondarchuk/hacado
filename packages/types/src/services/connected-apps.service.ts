@@ -10,11 +10,16 @@ import {
   ApiResponse,
   ConnectedAppUninstallResult,
   IConnectedApp,
+  type ProcessCriticalGrantRequirement,
 } from "../apps/connected-app.service";
 import type { EventSource } from "../events/envelope";
 import type { SessionUser } from "../users/session-user";
 
 export interface IConnectedAppsService {
+  getProcessCriticalGrant(
+    appId: string,
+    data: unknown,
+  ): Promise<ProcessCriticalGrantRequirement | null>;
   createNewApp(name: string, memberId: string): Promise<string>;
   deleteApp(appId: string): Promise<ConnectedAppUninstallResult>;
   updateApp(appId: string, updateModel: ConnectedAppUpdateModel): Promise<void>;

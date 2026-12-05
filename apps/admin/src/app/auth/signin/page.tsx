@@ -54,7 +54,10 @@ export default async function AuthenticationPage(props: {
       description={t("auth.signInDescription")}
     >
       <RememberWebsitePack packId={templatePackId || null} />
-      <UserAuthForm enabledSocialProviders={enabledSocialProviders} />
+      <UserAuthForm
+        enabledSocialProviders={enabledSocialProviders}
+        turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
+      />
     </AuthLayout>
   );
 }

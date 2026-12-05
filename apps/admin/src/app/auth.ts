@@ -1,7 +1,13 @@
 import { assertPublicSignupAllowed } from "@/lib/auth/assert-public-signup-allowed";
+import {
+  logBetterAuthRequestEnd,
+  logBetterAuthRequestStart,
+} from "@/lib/auth/auth-request-log";
 import { getMemberLanguageForUser } from "@/lib/auth/member-language";
 import { resolveMemberProfileFields } from "@/lib/auth/pending-member-profile";
 import { teamAc, teamOrganizationRoles } from "@/lib/auth/permissions";
+import { assertSignInAttemptAllowed } from "@/lib/auth/sign-in-rate-limit";
+import { getClientIp } from "@/lib/auth/signup-geo";
 import { getEnabledSocialAuthProviders } from "@/lib/auth/social-auth-providers";
 import { persistPolarSubscriptionToOrganization } from "@/lib/billing/persist-polar-subscription";
 import {
@@ -10,6 +16,7 @@ import {
 } from "@/lib/billing/polar-order-paid";
 import { sendEmail } from "@/utils/email/send-email";
 import { languages, type Language } from "@hacado/i18n";
+import { getLoggerFactory } from "@hacado/logger";
 import {
   canInviteWithAvailableUsers,
   getPolarClient,
@@ -36,6 +43,7 @@ import type {
   OrganizationMember,
   SessionUser,
 } from "@hacado/types/users";
+import { CLIENT_IP_HEADERS } from "@hacado/utils/client-ip";
 import { getAdminUrl } from "@hacado/utils/website";
 import { polar, portal, webhooks } from "@polar-sh/better-auth";
 import { betterAuth } from "better-auth";
@@ -146,6 +154,29 @@ const socialProviders = buildSocialProviders();
 const trustedSocialProviders = getEnabledSocialAuthProviders();
 
 export const auth = betterAuth({
+  logger: {
+    level: "info",
+    log(level, message, ...args) {
+      const logger = getLoggerFactory("BetterAuth")("internal");
+
+      if (level === "error") {
+        logger.error({ args }, message);
+        return;
+      }
+
+      if (level === "warn") {
+        logger.warn({ args }, message);
+        return;
+      }
+
+      if (level === "debug") {
+        logger.debug({ args }, message);
+        return;
+      }
+
+      logger.info({ args }, message);
+    },
+  },
   trustedOrigins: async (request) => {
     const defaultOrigins = [
       process.env.BETTER_AUTH_TRUST_HOST || process.env.AUTH_TRUST_HOST || "",
@@ -175,7 +206,30 @@ export const auth = betterAuth({
     get: async (key: string) => {
       return await getRedisClient().get(key);
     },
-    set: async (key: string, value: any, ttl: number | undefined) => {
+    getAndDelete: async (key: string) => {
+      return await getRedisClient().getdel(key);
+    },
+    increment: async (key: string, ttl: number) => {
+      if (!Number.isInteger(ttl) || ttl <= 0) {
+        throw new TypeError("Redis increment TTL must be a positive integer");
+      }
+
+      const redis = getRedisClient();
+      const results = await redis
+        .multi()
+        .incr(key)
+        .expire(key, ttl, "NX")
+        .exec();
+
+      const value = results?.[0]?.[1];
+
+      if (typeof value !== "number") {
+        throw new TypeError("Redis increment did not return a number");
+      }
+
+      return value;
+    },
+    set: async (key: string, value: string, ttl?: number) => {
       if (ttl) {
         await getRedisClient().set(key, value, "EX", ttl);
       } else {
@@ -197,14 +251,67 @@ export const auth = betterAuth({
       maxAge: 60 * 60 * 24 * 30,
     },
     ipAddress: {
-      ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
+      ipAddressHeaders: [...CLIENT_IP_HEADERS],
     },
   },
   onAPIError: {
     errorURL: "/auth/error",
   },
+  rateLimit: {
+    enabled: true,
+    storage: "secondary-storage",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": {
+        window: 15 * 60,
+        max: 10,
+      },
+      "/sign-up/email": {
+        window: 15 * 60,
+        max: 5,
+      },
+      "/request-password-reset": {
+        window: 15 * 60,
+        max: 5,
+      },
+      "/forget-password": {
+        window: 15 * 60,
+        max: 5,
+      },
+      "/email-otp/request-password-reset": {
+        window: 15 * 60,
+        max: 5,
+      },
+      "/email-otp/send-verification-otp": {
+        window: 15 * 60,
+        max: 5,
+      },
+      "/change-password": {
+        window: 15 * 60,
+        max: 5,
+      },
+    },
+  },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      logBetterAuthRequestStart({
+        path: ctx.path,
+        method: ctx.request?.method,
+        headers: ctx.headers,
+        body: (ctx.body as Record<string, unknown> | null | undefined) ?? null,
+        query:
+          (ctx.query as Record<string, unknown> | null | undefined) ?? null,
+      });
+
+      if (ctx.path === "/sign-in/email") {
+        const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
+        const { ip } = getClientIp(ctx.headers ?? new Headers());
+
+        await assertSignInAttemptAllowed({ email, ip });
+        return;
+      }
+
       if (ctx.path !== "/sign-up/email") return;
 
       const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
@@ -213,6 +320,79 @@ export const auth = betterAuth({
         headers: ctx.headers ?? new Headers(),
         logContext: "sign-up/email",
       });
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      logBetterAuthRequestEnd({
+        path: ctx.path,
+        method: ctx.request?.method,
+        headers: ctx.headers,
+        body: (ctx.body as Record<string, unknown> | null | undefined) ?? null,
+        query:
+          (ctx.query as Record<string, unknown> | null | undefined) ?? null,
+        context: {
+          returned: ctx.context.returned,
+          newSession: ctx.context.newSession,
+          session: ctx.context.session,
+        },
+      });
+
+      const invalidatePaths = [
+        "/sign-out",
+        "/revoke-session",
+        "/revoke-other-sessions",
+        "/revoke-sessions",
+        "/change-password",
+        "/change-email",
+        "/email-otp/change-email",
+        "/unlink-account",
+      ];
+
+      if (!invalidatePaths.some((path) => ctx.path?.startsWith(path))) {
+        return;
+      }
+
+      const session = ctx.context.session as
+        | {
+            session?: { id?: string; token?: string; userId?: string };
+            user?: { id?: string; organizationId?: string };
+            id?: string;
+            token?: string;
+            userId?: string;
+          }
+        | undefined;
+
+      const userId =
+        session?.user?.id || session?.session?.userId || session?.userId;
+
+      const sessionId =
+        session?.session?.id ||
+        session?.session?.token ||
+        session?.id ||
+        session?.token;
+
+      const organizationId = (
+        session?.user as { organizationId?: string } | undefined
+      )?.organizationId;
+
+      if (!userId) return;
+
+      try {
+        const { invalidateSensitiveGrantsForSession } = await import(
+          "@/lib/auth/sensitive-action"
+        );
+
+        await invalidateSensitiveGrantsForSession({
+          userId,
+          sessionId,
+          organizationId,
+        });
+      } catch (error) {
+        // Best-effort; fail-closed on next sensitive action if Redis is down.
+        getLoggerFactory("BetterAuth")("invalidateSensitiveGrants").error(
+          { err: error, userId, sessionId, organizationId, path: ctx.path },
+          "Failed to invalidate sensitive grants after session event",
+        );
+      }
     }),
   },
   emailAndPassword: {
@@ -304,6 +484,7 @@ export const auth = betterAuth({
             provider: "cloudflare-turnstile",
             secretKey: process.env.TURNSTILE_SECRET_KEY!,
             endpoints: [
+              "/sign-in/email",
               "/sign-up/email",
               "/request-password-reset",
               "/email-otp/request-password-reset",
@@ -320,6 +501,7 @@ export const auth = betterAuth({
       // internal verification triggers through OTP.
       overrideDefaultEmailVerification: true,
       sendVerificationOnSignUp: false,
+      disableSignUp: true,
       changeEmail: {
         enabled: true,
         verifyCurrentEmail: true,
