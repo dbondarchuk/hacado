@@ -12,7 +12,7 @@ This is separate from changing your email, phone, or password on your profile. T
 
 ## Why we ask
 
-Signing in once is enough for everyday work. A few actions can move money, change where payments go, point your site at a different domain, or send visitor traffic and booking data to a new address. Those changes should not go through on a session alone — for example if someone walks up to an open laptop, or a shared device is still signed in.
+Signing in once is enough for everyday work. A few actions can move money, change where payments go, point your site at a different domain, or send visitor traffic and booking data to a new address. Those changes should not go through on a session alone - for example if someone walks up to an open laptop, or a shared device is still signed in.
 
 **Confirm it's you** checks that the person at the keyboard still knows your password or can open your email. That makes stolen or borrowed access much harder to use for the highest-impact settings, without slowing down the rest of the dashboard.
 

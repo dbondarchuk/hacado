@@ -51,11 +51,11 @@ On a narrow screen the table becomes a stack of cards. Each card shows the file 
 
 ![The Assets list on a phone, as a stack of cards](/img/website/assets-list-mobile.png)
 
-The search box stays at the top. The sliders button next to it opens **Filters**, where you choose what to sort by and set **Visibility** and **Customer**. Tap **Show Results** to apply them.
+The search box stays at the top. The sliders button next to it opens **Filters**, where you choose what to sort by and set **Visibility** and **Customer**. Click **Show Results** to apply them.
 
 ![The Filters sheet on a phone, with Sort by, Visibility, and Customer](/img/website/assets-filters-mobile.png)
 
-Tap the file name or the arrow on a card to open the file. The **Open menu** button on the card has the same actions as the row menu on a computer.
+Click the file name or the arrow on a card to open the file. The **Open menu** button on the card has the same actions as the row menu on a computer.
 
 ## Upload a file
 

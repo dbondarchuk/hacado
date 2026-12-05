@@ -37,7 +37,7 @@ Three addresses on your website, all plain text:
 
 `/llm.txt` (without the s) serves the same summary as `/llms.txt`.
 
-The summary starts with your business name and description, then your phone, email, and address, your default hours, your team, and your social links. The same sources as [Automatic Structured Data](/docs/apps/automatic-structured-data): [Brand](/docs/settings/brand), your [default schedule](/docs/settings/schedule), and the services and packages clients can book.
+The summary starts with your business name and description, then your phone, email, and address, your default hours, your team, and your social links. The same sources as [Automatic Structured Data](/docs/apps/automatic-structured-data): [Brand](/docs/settings/brand), your [default schedule](/docs/settings/schedule), and the services and packages customers can book.
 
 A shortened example of `/llms.txt`:
 

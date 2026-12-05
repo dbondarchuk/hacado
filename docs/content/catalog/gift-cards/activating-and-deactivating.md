@@ -1,5 +1,5 @@
 ---
-description: Activate or deactivate gift cards so clients can or cannot redeem them.
+description: Activate or deactivate gift cards so customers can or cannot redeem them.
 ---
 
 # Activating and deactivating
@@ -8,7 +8,7 @@ Use **Activate** and **Deactivate** to control whether a gift card can be redeem
 
 ## One gift card
 
-1. Open **Appointments → Catalog → Gift cards**.
+1. Open **Catalog → Gift cards**.
 2. Open the row menu on the gift card.
 
 ![Row menu with Activate or Deactivate](/img/catalog/gift-cards/row-menu.png)

@@ -6,7 +6,7 @@ description: Find, open, clone, and bulk-delete services in Catalog.
 
 The **Services** list shows every service in your catalog. Use it to find a service, open one to edit, clone it, or delete one or more at once.
 
-Open **Appointments → Catalog → Services**.
+Open **Catalog → Services**.
 
 ![Services list with name and updated columns](/img/catalog/services/listing.png)
 

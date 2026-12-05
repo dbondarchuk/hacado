@@ -6,7 +6,7 @@ description: Find, open, clone, and bulk-delete add-ons in Catalog.
 
 The **Add-ons** list shows every add-on in your catalog. Use it to find an add-on, open one to edit, clone it, or delete one or more at once.
 
-Open **Appointments → Catalog → Add-ons**.
+Open **Catalog → Add-ons**.
 
 ## Empty list
 

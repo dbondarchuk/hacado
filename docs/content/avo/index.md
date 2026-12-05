@@ -23,8 +23,12 @@ Avo answers from your appointments, customers, and the rest of your admin. This 
 ![Avo listing today's appointments with the time and customer name](/img/avo/ask-avo-response.png)
 
 - Some forms, such as services, packages, customers, discounts, Forms, and Appointment Reminders, also offer **Ask Avo** so Avo can help with that form.
-- Some forms, such as services, packages, customers, discounts, Forms, and Appointment Reminders, also offer **Ask Avo** so Avo can help with that form.
 - The email and text message editors have their own Avo controls. See **[Email builder](/docs/communications/templates/emails#avo)** and **[Text messages](/docs/communications/templates/text-messages#avo)**.
+- The page builder can use Avo too: ask for a page, then keep editing.
+
+## Which plans include Avo
+
+Avo is included on **Free**, **Solo**, and **Studio**. On Free it helps with pages, email, and SMS. The same assistant is available on paid plans.
 
 ## What Avo can help with
 

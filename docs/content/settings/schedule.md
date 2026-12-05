@@ -4,7 +4,7 @@ description: Set the baseline weekly hours Hacado uses before apps or weekly ove
 
 # Default schedule
 
-The **default schedule** is the weekly pattern of hours when clients are allowed to book you. It lives under **Appointments → Schedule → Default schedule** in the side menu (not on the Settings hub cards), at **Settings → Schedule**.
+The **default schedule** is the weekly pattern of hours when customers are allowed to book you. It lives under **Appointments → Schedule → Default schedule** in the side menu (not on the Settings hub cards), at **Settings → Schedule**.
 
 ![Default schedule grid with Monday-Friday showing 09:00 AM - 05:00 PM](/img/daily-use/settings/schedule.png)
 

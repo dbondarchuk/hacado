@@ -8,7 +8,7 @@ Delete a field when you no longer want that question in the catalog. Deleting al
 
 ## Delete one field
 
-1. Open **Appointments → Catalog → Fields**.
+1. Open **Catalog → Fields**.
 2. Open the row menu on the field.
 3. Click **Delete**.
 

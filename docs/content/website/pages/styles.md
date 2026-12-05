@@ -65,7 +65,7 @@ Breakpoints are about the width of the visitor's window, not the size of the blo
 
 A state limits a variant to an interaction, or to where the block sits on the screen. **Default** is the normal state. Any other state only applies while that state is true.
 
-Open the states button on a variant. **Add New State** has two lists: whose state to watch (**Self**, **Parent**, or **Child selector**, described below), and the state itself. Click **Add**. The state shows under **Selected States**, and the variant is now labelled with it, for example `:hover`. Click the **x** on a selected state to remove it. A variant can hold more than one state.
+Open the states button on a variant. **Add New State** has two lists: whose state to watch (**Self**, **Parent**, or **Child selector**, described below), and the state itself. Click **Add**. The state shows under **Selected States**, and the variant is now labeled with it, for example `:hover`. Click the **x** on a selected state to remove it. A variant can hold more than one state.
 
 ![The state popover, with :hover selected, and Self and Hover ready to add](/img/website/state-popover-selected.png)
 

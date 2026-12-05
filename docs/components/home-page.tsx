@@ -56,6 +56,16 @@ const guides = [
     body: "Step-by-step help for tasks like buying a domain and connecting it to Hacado.",
     href: "/docs/how-to-guides",
   },
+  {
+    title: "Payments",
+    body: "Deposits, recording payments, refunds, synced charges, and the financial overview.",
+    href: "/docs/payments",
+  },
+  {
+    title: "Contact support",
+    body: "Email support@hacado.com or open a GitHub issue. Monday to Friday, 9 a.m. to 6 p.m. Eastern.",
+    href: "/docs/getting-started/introduction",
+  },
 ];
 
 export function HomePage() {

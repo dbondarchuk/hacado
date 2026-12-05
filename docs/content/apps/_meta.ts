@@ -8,7 +8,8 @@ function separator(title: string) {
 }
 
 const meta: MetaRecord = {
-  overview: "Overview",
+  index: "Overview",
+  overview: "Apps guide",
   troubleshooting: "Troubleshooting",
   "--calendars": separator("Calendars & scheduling"),
   "google-calendar": "Google Calendar",

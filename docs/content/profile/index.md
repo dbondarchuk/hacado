@@ -6,7 +6,7 @@ description: Your personal profile in Hacado - your name, photo, title, language
 
 **Profile** is your own page in Hacado. It holds the details about you as a person: your name, photo, title, language, and bio. It also holds the things you use to sign in and get alerts - your email, phone, password, connected accounts, and browser notifications.
 
-Your **business** details (name, logo, colours, and contact information) are under **Settings → Brand**, not here. See [Brand settings](/docs/settings/brand).
+Your **business** details (name, logo, colors, and contact information) are under **Settings → Brand**, not here. See [Brand settings](/docs/settings/brand).
 
 ![Profile page with photo and profile details](/img/profile/profile-details-desktop.png)
 
@@ -23,13 +23,13 @@ On a phone the page works the same way. Your photo and details come first, and t
 
 | Task                                     | Where on the page                                         |
 | ---------------------------------------- | --------------------------------------------------------- |
-| Change your photo or name                | **Profile photo** and **Profile details** cards. See [Editing your profile](./editing-your-profile). |
+| Change your photo or name                | **Profile photo** and **Profile details** cards. See [Editing your profile](/docs/profile/editing-your-profile). |
 | Set your title shown on the booking form | **Profile details**, field **Title**.                      |
 | Pick your dashboard language             | **Profile details**, field **Language**.                   |
 | Write a short bio                        | **Bio** card.                                              |
 | Choose the calendar and meeting apps you use | **Calendar sources** and **Meeting URL provider** cards.   |
-| Change email, phone, or password         | **Account & security**. See [Security and sign-in](./security-and-sign-in). |
-| Password or code for a sensitive change  | **Confirm it's you** when Hacado asks. See [Confirm it's you](./confirm-its-you). |
+| Change email, phone, or password         | **Account & security**. See [Security and sign-in](/docs/profile/security-and-sign-in). |
+| Password or code for a sensitive change  | **Confirm it's you** when Hacado asks. See [Confirm it's you](/docs/profile/confirm-its-you). |
 | Get alerts on this device                | **Browser notifications** at the bottom of the page.       |
 
 ### Good to know

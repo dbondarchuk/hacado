@@ -8,7 +8,7 @@ Change a service when the name, length, price, staff, or policies no longer matc
 
 ## Open the service
 
-1. Open **Appointments → Catalog → Services**.
+1. Open **Catalog → Services**.
 2. Click the service name, or open the row menu and choose **Update**.
 
 ![Services list](/img/catalog/services/listing.png)
@@ -17,7 +17,7 @@ The form opens on **General**, with the same tabs as create: **Fields**, **Add-o
 
 ## Change General settings
 
-1. Update **Name** or **Short description** when clients should see different wording.
+1. Update **Name** or **Short description** when customers should see different wording.
 2. Switch **Duration type** between **Fixed** and **Flexible** when the booking length model changes.
 
 ![General tab with Fixed duration](/img/catalog/services/create-general-fixed.png)
@@ -53,7 +53,7 @@ Use the same controls as when creating:
 
 ![Add-ons tab](/img/catalog/services/tab-addons.png)
 
-- **Staff** - assign members, set **Price override** and (for Fixed) **Duration override**, and reorder cards. Keep at least one member if clients should still be able to book.
+- **Staff** - assign members, set **Price override** and (for Fixed) **Duration override**, and reorder cards. Keep at least one member if customers should still be able to book.
 
 ![Staff tab](/img/catalog/services/tab-staff.png)
 

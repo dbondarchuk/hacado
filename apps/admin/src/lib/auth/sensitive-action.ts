@@ -85,7 +85,7 @@ export function sensitiveErrorResponse(error: unknown) {
 }
 
 /**
- * Emits `auth.sensitive-grant.requested` (activity + push/email side effects),
+ * Emits `auth.sensitive-grant.requested` (activity + push; critical also email),
  * then throws `needs_reauth` for the client sensitive-action dialog.
  */
 export async function throwNeedsReauth(input: {

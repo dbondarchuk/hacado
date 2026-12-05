@@ -27,7 +27,7 @@ In the email and text message editors, Avo changes the template on the screen. C
 ## When a change does not apply
 
 - **Something went wrong while contacting Avo.** Click **Retry**, or try again in a moment.
-- **Document changed while AI was working.** The item changed while Avo was working. Re-run the action or apply the change again, so Avo works from the current version.
+- **Document changed while Avo was working.** The item changed while Avo was working. Re-run the action or apply the change again, so Avo works from the current version.
 - **Could not render this email preview.** The preview could not be built. Check the template, then try the preview again.
 
 If a change fails and you are not sure what happened, open the record and check it before you try again.

@@ -1,14 +1,13 @@
 ---
-description: Learn what Catalog Services are and how they define what clients can book.
+description: Learn what Catalog Services are and how they define what customers can book.
 ---
 
-# Overview
+# Services overview
+**Services** are the appointments customers book - for example a portrait session, a haircut, or a consultation. Each service has a name, length, price, and optional extras such as fields, add-ons, staff, deposits, and policies.
 
-**Services** are the appointments clients book - for example a portrait session, a haircut, or a consultation. Each service has a name, length, price, and optional extras such as fields, add-ons, staff, deposits, and policies.
+Open **Catalog → Services** in the side menu.
 
-Open **Appointments → Catalog → Services** in the side menu.
-
-A service lives in the catalog once. Creating or editing it here defines what the service is. Clients only see it on your booking page after it is added under **Settings → Appointments → Services and packages**.
+A service lives in the catalog once. Creating or editing it here defines what the service is. Customers only see it on your booking page after it is added under **Settings → Appointments → Services and packages**.
 
 For a lighter first-time pass, see [Set up your services](/docs/first-steps/set-up-your-services).
 

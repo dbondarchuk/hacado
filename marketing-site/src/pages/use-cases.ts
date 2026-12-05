@@ -195,7 +195,7 @@ export function useCasePage(u: (typeof useCases)[number]) {
           ])
         : spacer(0),
       ctaBand(
-        "Open your book",
+        "Open your booking page",
         "Free to start. Solo when you need deposits and a domain. Studio when the team needs seats.",
       ),
     ],

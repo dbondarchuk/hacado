@@ -58,11 +58,6 @@ export const AUTH_EVENT_DEFINITIONS: Record<string, EventDefinition> = {
     dashboardNotification: false,
     pushNotification: async (envelope, services) => {
       const payload = envelope.payload as SensitiveGrantRequestedPayload;
-
-      if (payload.level !== "elevated") {
-        return null;
-      }
-
       const admins = await services.teamService.getOrganizationAdminContacts();
       const memberIds = admins.map((admin) => admin.memberId);
 

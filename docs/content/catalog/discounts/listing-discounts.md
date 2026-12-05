@@ -6,7 +6,7 @@ description: Find, filter, clone, open, and delete discounts in Catalog.
 
 The **Discounts** list shows every discount in your catalog. Use it to find a discount, open one to edit, clone it, or delete one or more at once.
 
-Open **Appointments → Catalog → Discounts**.
+Open **Catalog → Discounts**.
 
 ![Discounts list](/img/catalog/discounts/listing.png)
 

@@ -27,17 +27,17 @@ Open **Settings → Appointments → Payments**.
 | Setting | Suggested start | Why |
 | --- | --- | --- |
 | **Require deposit** | On | Locks in intent for paid services |
-| **Deposit amount** | **30–50%** for most services; **100%** for short, cheap, or high-demand slots | Enough to hurt a no-show; not the full price when the rest is paid at the visit |
-| **Min appointments to skip deposit** | **3–5** completed visits if you know your regulars | Loyalty without opening the door to brand-new bookers |
+| **Deposit amount** | **30 to 50%** for most services; **100%** for short, cheap, or high-demand slots | Enough to hurt a no-show; not the full price when the rest is paid at the visit |
+| **Min appointments to skip deposit** | **3 to 5** completed visits if you know your regulars | Loyalty without opening the door to brand-new bookers |
 | **Minimum amount to require full payment** | Around **$5–$25** (in your currency) | Avoids awkward $2 deposits that cost more in fees than they protect |
-| **Tips during booking** | **Only for full payments** if you take deposits; **On** if customers usually pay in full online | Tips on a small deposit feel odd to many clients |
+| **Tips during booking** | **Only for full payments** if you take deposits; **On** if customers usually pay in full online | Tips on a small deposit feel odd to many customers |
 
 ![Payments tab with deposit percentage, loyalty skip, full-payment floor, and tip mode](/img/payments/deposits-settings.png)
 
 ### How to think about the percentage
 
 - **Under ~25%** - light friction. Fine for low no-show industries or when slots refill easily.
-- **About 30–50%** - common middle for photography, beauty, and consulting-style visits.
+- **About 30 to 50%** - common middle for photography, beauty, and consulting-style visits.
 - **100%** - use when the visit is short, discounted, or hard to resell if empty (flash sales, limited events).
 
 Service and customer overrides still win. Use a higher deposit on a high-risk service even when the workspace default is lower. See [Creating a new service](/docs/catalog/services/creating-a-new-service).
@@ -51,15 +51,15 @@ Open **Settings → Appointments → Cancellations**. There are two columns: app
 | How far away the visit is | Without deposit | With deposit |
 | --- | --- | --- |
 | Far out (for example 7+ days) | Allowed | Full refund of deposit |
-| Medium (for example 2–6 days) | Allowed, or a small fee | Partial refund (keep 25–50% of the deposit) |
-| Close (under 24–48 hours) | Not allowed, or payment required | Forfeit deposit |
+| Medium (for example 2 to 6 days) | Allowed, or a small fee | Partial refund (keep 25 to 50% of the deposit) |
+| Close (under 24 to 48 hours) | Not allowed, or payment required | Forfeit deposit |
 
 Use **Override rules** with **Earliest applicable time** so the strictest rule closest to the appointment applies. Keep **Refund fees** off unless you intentionally want to return the processor fee portion as well.
 
 ### Tips
 
 - Match the forfeiture window to how long you need to refill the slot.
-- If you take **no deposit**, a late cancellation fee (percentage or fixed) can stand in for a deposit - but clients must be able to pay it online, which still needs a processor.
+- If you take **no deposit**, a late cancellation fee (percentage or fixed) can stand in for a deposit - but customers must be able to pay it online, which still needs a processor.
 - Spell the policy out on your site. Surprises cause chargebacks.
 
 ## Reschedules
@@ -69,7 +69,7 @@ Open **Settings → Appointments → Reschedules**.
 | Setting | Suggested start |
 | --- | --- |
 | **Allowed** | On |
-| **Max reschedules** | **1–2** |
+| **Max reschedules** | **1 to 2** |
 | Far from the visit | Allowed free |
 | Close to the visit | Not allowed, or **Payment required** (small fixed fee or a low percentage) |
 

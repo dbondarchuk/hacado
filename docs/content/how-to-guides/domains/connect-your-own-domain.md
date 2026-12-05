@@ -4,7 +4,7 @@ description: Beginner guide to buying a domain, setting DNS, and connecting it t
 
 # Connect your own domain
 
-This guide is for people who have never bought a domain name. You will learn what a domain is, how to purchase one, how to set DNS, and how to connect it so clients open your Hacado site at an address like **`yourbusiness.com`**.
+This guide is for people who have never bought a domain name. You will learn what a domain is, how to purchase one, how to set DNS, and how to connect it so customers open your Hacado site at an address like **`yourbusiness.com`**.
 
 You do **not** need a custom domain to take bookings. Every workspace already has a free Hacado address.
 
@@ -29,7 +29,7 @@ The part after the last dot (`.com`, `.me`, `.co.uk`, …) is called a **top-lev
 | Word                     | Plain meaning                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Domain / domain name** | The website name you type (`yourbusiness.com`).                                                                                                                                                         |
-| **Registrar**            | The company that sells and renews domain names (GoDaddy, Namecheap, Porkbun, Cloudflare, and many others). Hacado does **not** sell domains. We recommend Porkbun as easieast and most trusted registar |
+| **Registrar**            | The company that sells and renews domain names (GoDaddy, Namecheap, Porkbun, Cloudflare, and many others). Hacado does **not** sell domains. We recommend Porkbun as easiest and most trusted registrar |
 | **DNS**                  | The internet’s “phone book” that maps a domain to a server.                                                                                                                                             |
 | **DNS record**           | One row in that phone book (A, CNAME, ALIAS, …).                                                                                                                                                        |
 | **Apex / root / `@`**    | The bare domain with no `www` - for example `yourbusiness.com`. Many panels use **`@`** as the host name for that.                                                                                      |
@@ -55,7 +55,7 @@ Find your current link anytime under **[Settings → Brand → Brand tab → You
 | Situation                                        | Suggestion                                                       |
 | ------------------------------------------------ | ---------------------------------------------------------------- |
 | You are testing or just starting                 | Use the free `*.hacado.me` link.                                 |
-| You want clients to remember **your** brand name | Buy a domain and connect it.                                     |
+| You want customers to remember **your** brand name | Buy a domain and connect it.                                     |
 | You already own `yourbusiness.com`               | Skip buying; go to [Find DNS settings](#find-your-dns-settings). |
 
 Custom domains require a plan that includes them (Solo or higher). If Hacado asks you to upgrade, open billing from **Settings → Brand → General**.
@@ -85,7 +85,7 @@ Hacado does not sell domain names. Pick any reputable registrar. The screens loo
 ### Tips for choosing a name
 
 - Prefer short, easy to spell, close to your business name.
-- Avoid hyphens and numbers if clients will hear the address out loud.
+- Avoid hyphens and numbers if customers will hear the address out loud.
 - `.com` is familiar; other endings are fine if they fit your brand.
 - You do not need to buy “privacy protection” add-ons to use the domain with Hacado - follow the registrar’s defaults if you are unsure.
 
@@ -131,7 +131,7 @@ Always copy from **your** dialog. Do not reuse IP addresses or hostnames from so
 
 ![Domain field filled with www.example style hostname](/img/how-to-guides/domains/domain-dialog-filled.png)
 
-In the **Domain** field, enter only the hostname clients will use - for example:
+In the **Domain** field, enter only the hostname customers will use - for example:
 
 - `www.yourbusiness.com`
 - `yourbusiness.com`
@@ -182,7 +182,7 @@ Hacado **validates DNS** when you connect. If records are wrong or not visible y
 
 DNS changes can take anywhere from a few minutes to about a day. Waiting and retrying is normal.
 
-When it succeeds, clients can open your site at the custom name. Your old `….hacado.me` address typically continues to work as well unless you stop sharing it.
+When it succeeds, customers can open your site at the custom name. Your old `….hacado.me` address typically continues to work as well unless you stop sharing it.
 
 ## Check that it works
 

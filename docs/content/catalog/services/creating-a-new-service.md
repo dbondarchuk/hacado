@@ -4,17 +4,17 @@ description: Create a catalog service with General settings, tabs, and booking a
 
 # Creating a new service
 
-Add a service when you offer something new clients can book. After you save, choose whether to put it on booking availability - saving alone does not make it bookable.
+Add a service when you offer something new customers can book. After you save, choose whether to put it on booking availability - saving alone does not make it bookable.
 
 ## Before you start
 
-- Know the name, description, length, and price clients should see.
+- Know the name, description, length, and price customers should see.
 - Create any [fields](/docs/catalog/fields) or [add-ons](/docs/catalog/addons) you want to attach first, or add them later.
 - On the Free plan you can have only one service. Upgrade to Solo if you need more. See [Good to know](./good-to-know).
 
 ## Start blank or from a template
 
-1. Open **Appointments → Catalog → Services**.
+1. Open **Catalog → Services**.
 2. Click **Add New** for a blank form, or open the chevron and choose **Add from template**.
 
 ![Add New split button](/img/catalog/services/add-split.png)
@@ -30,7 +30,7 @@ The **New service** form opens on the **General** tab. You can also start from a
 ### Details
 
 1. Enter a unique **Name**.
-2. Enter a **Short description** clients see during booking.
+2. Enter a **Short description** customers see during booking.
 
 ### Duration and price - Fixed
 
@@ -42,7 +42,7 @@ The **New service** form opens on the **General** tab. You can also start from a
 
 ### Duration and price - Flexible
 
-1. Set **Duration type** to **Flexible** if the client picks a length within a range.
+1. Set **Duration type** to **Flexible** if the customer picks a length within a range.
 2. Set **Minimum duration**.
 3. Set **Duration max**.
 4. Choose a **Duration step** (for example 15 minutes or 1 hour).
@@ -77,7 +77,7 @@ Open the **Fields** tab to attach questions from Catalog Fields.
 1. Click **+** to add a field card.
 2. Pick a field for each card.
 3. Optionally turn on **Required** on the card. If field’s own configuration marks it as required, field will be required regardless of service's field requirement.
-4. Drag cards to set the order clients see.
+4. Drag cards to set the order customers see.
 5. Remove a card when that question should not appear on this service.
 
 ![Fields tab with field cards](/img/catalog/services/tab-fields.png)
@@ -126,7 +126,7 @@ Turn on **Custom deposit requirement** when this service should not use the work
 
 | Option                                       | What it does                                                                                         | When to use it                                                                 |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Always, unless not required for customer** | Clients must pay a deposit for this service, except customers you marked as not requiring a deposit. | High-demand or high-value services where you want commitment up front.         |
+| **Always, unless not required for customer** | Customers must pay a deposit for this service, except customers you marked as not requiring a deposit. | High-demand or high-value services where you want commitment up front.         |
 | **Never, unless required for customer**      | This service skips deposits by default, except customers you marked as requiring a deposit.          | Intro or free consults, or services you want to book without payment friction. |
 
 A payments app must be configured for deposits to collect online.
@@ -149,16 +149,16 @@ Turn on **Custom tips configuration** to override workspace tip settings for thi
 
 ![Payments tab with custom tips](/img/catalog/services/tab-payments-tips.png)
 
-Clients see tip presets on the **booking payment form** when they pay for the appointment (or the remaining balance). Tips are not shown when tips are **Off**, and with **Only for full payments** they appear only when the client is paying the full amount rather than a deposit alone.
+Customers see tip presets on the **booking payment form** when they pay for the appointment (or the remaining balance). Tips are not shown when tips are **Off**, and with **Only for full payments** they appear only when the customer is paying the full amount rather than a deposit alone.
 
 ## Duplicates
 
-Open the **Duplicates** tab to warn or block when a client already has a nearby booking for the **same service**.
+Open the **Duplicates** tab to warn or block when a customer already has a nearby booking for the **same service**.
 
 1. Turn on **Check for duplicate bookings**.
 2. Choose **Action to take**.
 3. Set **Days range**.
-4. Write the **Confirmation message** (used when the action asks the client to confirm).
+4. Write the **Confirmation message** (used when the action asks the customer to confirm).
 
 ![Duplicates tab with check enabled](/img/catalog/services/tab-duplicates.png)
 
@@ -166,12 +166,12 @@ Open the **Duplicates** tab to warn or block when a client already has a nearby 
 
 | Action                      | What happens                                                                                                                       |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Ask customer to confirm** | Booking continues after the client acknowledges the message. Use when a second nearby visit is sometimes fine (touch-ups, series). |
+| **Ask customer to confirm** | Booking continues after the customer acknowledges the message. Use when a second nearby visit is sometimes fine (touch-ups, series). |
 | **Do not allow scheduling** | Booking stops for that slot. Use when two appointments for this service close together should never happen.                        |
 
 ### Days range example
 
-**Days range** looks **before and after** the date/time the client is trying to book.
+**Days range** looks **before and after** the date/time the customer is trying to book.
 
 Example: **Days range** is **7**, and Alex already has a Portrait Session on **Monday 10 Nov**.
 
@@ -189,9 +189,9 @@ Shown when the action is **Ask customer to confirm**. Placeholders:
 - `{{service}}` - service name
 - `{{date}}` - date of the existing appointment
 
-### What clients see
+### What customers see
 
-On the booking **Summary** step, when a nearby booking already exists for the same service, clients see a **Potential Duplicate Appointment** warning with your confirmation message and the closest appointment time.
+On the booking **Summary** step, when a nearby booking already exists for the same service, customers see a **Potential Duplicate Appointment** warning with your confirmation message and the closest appointment time.
 
 When the action is **Ask customer to confirm**, they must check **I understand and want to proceed anyway** before **Confirm Booking** is enabled. When the action is **Do not allow scheduling**, booking stops instead of offering that checkbox.
 
@@ -199,7 +199,7 @@ When the action is **Ask customer to confirm**, they must check **I understand a
 
 ## Cancellations
 
-Open the **Cancellations** tab when this service needs different client cancellation rules than your workspace defaults.
+Open the **Cancellations** tab when this service needs different customer cancellation rules than your workspace defaults.
 
 The tab has two columns that apply based on whether **that appointment** required a deposit:
 
@@ -215,8 +215,8 @@ Configure each column separately. A service can allow free cancellation without 
 ### Toggles (each column)
 
 1. **Custom policy** - On: this column uses the rules below instead of the workspace cancellation policy. Off: inherit the general configuration for that deposit case.
-2. **Allowed** - On: clients may cancel themselves under these rules. Off: clients cannot cancel online for this case (you cancel for them if needed).
-3. **Allow if rescheduled** - On: a client may still cancel even if the appointment was rescheduled earlier. Off: once the appointment has been rescheduled, the client cannot cancel it online. Use Off when you want to stop cancel-after-reschedule patterns.
+2. **Allowed** - On: customers may cancel themselves under these rules. Off: customers cannot cancel online for this case (you cancel for them if needed).
+3. **Allow if rescheduled** - On: a customer may still cancel even if the appointment was rescheduled earlier. Off: once the appointment has been rescheduled, the customer cannot cancel it online. Use Off when you want to stop cancel-after-reschedule patterns.
 
 ### Default Rule vs Override Rules
 
@@ -233,20 +233,20 @@ Configure each column separately. A service can allow free cancellation without 
 
 | Action               | Effect                                                                         |
 | -------------------- | ------------------------------------------------------------------------------ |
-| **Not allowed**      | Client cannot cancel in this window.                                           |
+| **Not allowed**      | Customer cannot cancel in this window.                                           |
 | **Allowed**          | Cancel free.                                                                   |
-| **Payment required** | Client must pay a fee (**Percentage of price** or **Fixed amount**) to cancel. |
+| **Payment required** | Customer must pay a fee (**Percentage of price** or **Fixed amount**) to cancel. |
 
 ### Actions (with deposit)
 
 | Action                             | Effect                                                                        |
 | ---------------------------------- | ----------------------------------------------------------------------------- |
-| **Not allowed**                    | Client cannot cancel in this window.                                          |
+| **Not allowed**                    | Customer cannot cancel in this window.                                          |
 | **Forfeit deposit**                | Cancel allowed; deposit is kept.                                              |
 | **Partial refund**                 | Cancel allowed; refund a percent of the deposit (optional **Refund fees**).   |
 | **Full refund**                    | Cancel allowed; deposit returned.                                             |
 | **Payment required**               | Extra payment needed to cancel (**Percentage** or **Fixed amount**).          |
-| **Payment to full price required** | Client pays the remaining balance up to the full appointment price to cancel. |
+| **Payment to full price required** | Customer pays the remaining balance up to the full appointment price to cancel. |
 
 Optional: **Use price before discounts for payment calculation** bases percentage fees on the pre-discount price.
 
@@ -254,7 +254,7 @@ Optional: **Use price before discounts for payment calculation** bases percentag
 
 Goal for appointments **without deposit**:
 
-- Less than **3 days** before the appointment → client pays **100%** of the price to cancel.
+- Less than **3 days** before the appointment → customer pays **100%** of the price to cancel.
 - At least **3 days** and less than **7 days** → pay **50%**.
 - **7 days** or more → cancel **free**.
 
@@ -277,10 +277,10 @@ Mirror the same idea under **For appointments with deposit** with deposit action
 
 ## Reschedules
 
-Open the **Reschedules** tab for client reschedule rules that differ from workspace defaults.
+Open the **Reschedules** tab for customer reschedule rules that differ from workspace defaults.
 
 1. Turn on **Custom policy**.
-2. Turn on **Enabled** so clients may reschedule under these rules.
+2. Turn on **Enabled** so customers may reschedule under these rules.
 3. Optionally set **Max reschedules** (for example 2) - after that count, further reschedules are blocked.
 4. Set the **Default Rule** and any **Override Rules** the same way as cancellations (earliest applicable time + action).
 
@@ -292,17 +292,17 @@ Open the **Reschedules** tab for client reschedule rules that differ from worksp
 
 | Action               | Effect                                                  |
 | -------------------- | ------------------------------------------------------- |
-| **Not allowed**      | Client cannot reschedule in this window.                |
+| **Not allowed**      | Customer cannot reschedule in this window.                |
 | **Allowed**          | Reschedule free.                                        |
 | **Payment required** | Fee to reschedule (**Percentage** or **Fixed amount**). |
 
-Example: **Default Rule** = **Not allowed**, override at **3 days** = **Allowed** → clients can move the booking when it is **at least 3 days** away; inside the last 3 days they cannot reschedule online.
+Example: **Default Rule** = **Not allowed**, override at **3 days** = **Allowed** → customers can move the booking when it is **at least 3 days** away; inside the last 3 days they cannot reschedule online.
 
 ## Save and booking availability
 
 1. Click **Save**.
 
-Saving creates the service in Catalog. It does **not** put the service on your booking page by itself. Clients can book it only after it is listed under **Settings → Appointments → Services and packages**.
+Saving creates the service in Catalog. It does **not** put the service on your booking page by itself. Customers can book it only after it is listed under **Settings → Appointments → Services and packages**.
 
 Right after create, Hacado asks **Add this service to booking availability?**
 

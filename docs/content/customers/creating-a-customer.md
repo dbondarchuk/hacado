@@ -49,7 +49,7 @@ By default the customer follows each service’s deposit rules (and your workspa
 
 ## Notes
 
-Use **Notes** for private context your team needs (preferences, allergies, how they found you). Only you and your team see notes - clients do not.
+Use **Notes** for private context your team needs (preferences, allergies, how they found you). Only you and your team see notes - customers do not.
 
 ## Online booking
 
@@ -76,5 +76,5 @@ If validation fails (missing name, invalid email, or incomplete phone), fix the 
 
 ### Good to know
 
-- Manual create and online booking use the same matching rules. Reusing the client’s real email and phone avoids duplicate profiles.
+- Manual create and online booking use the same matching rules. Reusing the customer’s real email and phone avoids duplicate profiles.
 - Text message consent is managed on an existing customer’s **Details** tab after you save (attest or revoke). New customers start without SMS consent until you attest or they opt in on booking.

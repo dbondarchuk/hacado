@@ -8,7 +8,7 @@ Delete an add-on when you no longer want that extra in the catalog. Deleting als
 
 ## Delete one add-on
 
-1. Open **Appointments → Catalog → Add-ons**.
+1. Open **Catalog → Add-ons**.
 2. Open the row menu on the add-on.
 3. Click **Delete**.
 

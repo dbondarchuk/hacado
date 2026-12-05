@@ -31,14 +31,14 @@ export const useCases: UseCase[] = [
     gallery: [
       "/assets/photos/nails-closeup.jpg",
       "/assets/photos/manicure-lamp.jpg",
-      "/assets/photos/admin-booking-site.png",
+      "/assets/photos/admin-calendar.png",
     ],
     bullets: [
       "Service menu with add-ons (art, paraffin, soak-off)",
       "Deposits so the chair stays booked",
       "Gift cards designed and sold on your website",
       "SMS before fills every 2-3 weeks",
-      "Gallery pages next to the book button",
+      "Gallery pages next to the booking button",
       "Waitlist when Saturdays are gone",
     ],
     sections: [
@@ -378,7 +378,7 @@ export const useCases: UseCase[] = [
     sections: [
       {
         title: "This is not only a salon product",
-        body: "The same seat model fits a med-spa, a physio clinic, a tutoring centre, or a coaching practice with associates. Anyone who sells time through more than one calendar can share a site without sharing a password.",
+        body: "The same seat model fits a med-spa, a physio clinic, a tutoring center, or a coaching practice with associates. Anyone who sells time through more than one calendar can share a site without sharing a password.",
       },
       {
         title: "Front desk without being the database",
@@ -438,7 +438,7 @@ export const useCases: UseCase[] = [
   {
     slug: "coaches",
     title: "For coaches",
-    persona: "Calendly is for meetings. Hacado is for businesses.",
+    persona: "Calendly books meetings. Hacado runs a small business.",
     cluster: "other",
     summary:
       "Calendly books meetings. You run a practice, and Hacado adds deposits, packages, text reminders, a website and video links.",
@@ -621,7 +621,7 @@ export const useCases: UseCase[] = [
     gallery: [
       "/assets/photos/laptop-chair.jpg",
       "/assets/photos/coach-video.jpg",
-      "/assets/photos/admin-booking-site.png",
+      "/assets/photos/admin-calendar.png",
     ],
     bullets: [
       "Discovery vs delivery as separate services",
@@ -690,11 +690,11 @@ export const useCases: UseCase[] = [
       "Clients text to reschedule. Session packs live in Notes. The gym’s app is not your brand. A free Calendly link trains people to treat your time like a lobby meeting.",
     outcome:
       "Service menu for intro, 1:1, and partner sessions. Prepaid packages. Deposits. SMS before the block. Your site - even if you train on someone else’s floor.",
-    image: "/assets/photos/laptop-chair.jpg",
+    image: "/assets/photos/personal-trainers-hero.jpg",
     gallery: [
-      "/assets/photos/laptop-chair.jpg",
-      "/assets/photos/hand-phone.jpg",
-      "/assets/photos/phone-outdoors.jpg",
+      "/assets/photos/personal-trainers-hero.jpg",
+      "/assets/photos/coach-video.jpg",
+      "/assets/photos/desk-planner.jpg",
     ],
     bullets: [
       "Intro assess vs ongoing sessions",
@@ -711,7 +711,7 @@ export const useCases: UseCase[] = [
       },
       {
         title: "Calendly trains the wrong habit",
-        body: "Meeting tools make time feel free. Trainers sell blocks. Put price and deposit on the page so the book stays honest.",
+        body: "Meeting tools make time feel free. Trainers sell blocks. Put price and deposit on the page so the calendar stays honest.",
       },
       {
         title: "Train where you train - brand stays yours",
@@ -761,7 +761,7 @@ export const useCases: UseCase[] = [
     gallery: [
       "/assets/photos/photographers-studio-session.jpg",
       "/assets/photos/admin-booking-site.png",
-      "/assets/photos/phone-outdoors.jpg",
+      "/assets/photos/photographers-secondary.jpg",
     ],
     bullets: [
       "Mini-session blocks with real duration",
@@ -823,16 +823,16 @@ export const useCases: UseCase[] = [
     problem:
       "Phone tag fills the week. No-shows hurt. Directory sites share your clients. A naked scheduler looks unprofessional for clinical or wellness work.",
     outcome:
-      "Intake-friendly booking on your site, email and SMS reminders, cancel windows you set, and a client list that stays in your workspace - not a marketplace.",
+      "Intake-friendly booking on your site, email and SMS reminders, cancel and reschedule rules that change with notice, and a client list that stays in your workspace, not a marketplace.",
     image: "/assets/photos/spa-treatment.jpg",
     gallery: [
       "/assets/photos/spa-treatment.jpg",
       "/assets/photos/desk-planner.jpg",
-      "/assets/photos/admin-booking-site.png",
+      "/assets/photos/admin-calendar.png",
     ],
     bullets: [
       "Session types with honest durations",
-      "Cancel / reschedule windows",
+      "Cancel and reschedule rules by notice",
       "Email + SMS reminders",
       "Your domain and brand",
       "No marketplace directory",
@@ -886,7 +886,7 @@ export const useCases: UseCase[] = [
     persona: "Paid sessions on your brand",
     cluster: "other",
     summary:
-      "Consults, critiques, and office hours with a real page and checkout - Calendly is for meetings; you sell work.",
+      "Consults, critiques, and office hours with a real page and checkout. Calendly books meetings; you sell work.",
     problem:
       "Every inquiry starts in DMs. You paste a Calendly link that looks like every other freelancer. Getting paid is a separate Venmo chase. No portfolio next to the book button.",
     outcome:
@@ -907,8 +907,8 @@ export const useCases: UseCase[] = [
     ],
     sections: [
       {
-        title: "Calendly is for meetings. You sell deliverables-adjacent time.",
-        body: "Strategy calls, portfolio reviews, pairing sessions - they need a brand and a payment, not a free round-robin slot.",
+        title: "Calendly books meetings. You sell deliverables-adjacent time.",
+        body: "Strategy calls, portfolio reviews, pairing sessions: they need a brand and a payment, not a free round-robin slot.",
       },
       {
         title: "Stop the Venmo epilogue",

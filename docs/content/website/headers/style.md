@@ -19,7 +19,7 @@ Two switches change what you see:
 
 ![The preview on Mobile, with the business name and the menu button](/img/website/headers-preview-mobile.png)
 
-On a phone the menu collapses into a button. Tap it, and the items open in a drawer. The switch happens on screens narrower than about 1,024 pixels, so a small laptop window can show the phone layout too.
+On a phone the menu collapses into a button. Click it, and the items open in a drawer. The switch happens on screens narrower than about 1,024 pixels, so a small laptop window can show the phone layout too.
 
 ![The preview on Scrolled, with a soft shadow under the header](/img/website/headers-preview-scrolled.png)
 

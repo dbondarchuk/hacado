@@ -1,4 +1,4 @@
-﻿---
+---
 description: Walk through first-time setup, from your business name to the ready screen.
 ---
 
@@ -14,23 +14,23 @@ You can close the browser and come back later. Use the same browser, and your an
 
 ## Business
 
-This step is how clients recognize you. The name, language, and prices on your booking page start here.
+This step is how customers recognize you. The name, language, and prices on your booking page start here.
 
 ![Business details, with the name, industry, and booking address filled in](/img/getting-started/business.png)
 
-1. Type your **Business or brand name**. This is the name clients see.
+1. Type your **Business or brand name**. This is the name customers see.
 2. Add a **Logo** if you have one. Click **Select** and choose a picture. You can skip this.
 3. Check **Public booking address**. Hacado fills this in from your business name. It is the short name in your Hacado web address. Change it if you want a different one. Wait until you see **This address is available.**
 4. Choose an **Industry**. Hacado uses this to suggest services and a website layout.
 5. Choose your **Timezone**. Appointments and reminders use this clock.
-6. Choose the **Website language** clients will read.
+6. Choose the **Website language** customers will read.
 7. Choose your **Country** and **Currency**. Prices use this currency.
 8. A street address is optional. Fill it in only if you want a location on the business. You can look one up with **Find address**, or type it yourself.
 9. Click **Continue**.
 
 ## Services
 
-A service is something a client can book, such as a portrait session or a consultation. You need at least one before you can go on.
+A service is something a customer can book, such as a portrait session or a consultation. You need at least one before you can go on.
 
 ![A portrait session filled in on the services step](/img/getting-started/services.png)
 
@@ -40,7 +40,7 @@ A service is something a client can book, such as a portrait session or a consul
 
 1. Click **From template** to start from a ready-made service, or **Custom service** to start with a blank one.
 2. If you use a template, pick the kind of work you do, then pick a service. Hacado fills in a name and a description. You can change both.
-3. Read the form before you continue. The name, description, price, and length on this form are what clients will see.
+3. Read the form before you continue. The name, description, price, and length on this form are what customers will see.
 4. Under **Pricing**, choose **Fixed total** for one price for the whole visit, or **Per hour** if you charge by the hour.
 5. Set **Duration** in hours and minutes.
 6. Set **Total price**. Leave it empty only if the service is free.
@@ -56,7 +56,7 @@ You can add more services later from the dashboard.
 
 ## Schedule
 
-This is when clients are allowed to book you. Hacado starts with Monday through Friday, 9:00 AM to 5:00 PM. Saturday and Sunday have no hours, so clients cannot book those days.
+This is when customers are allowed to book you. Hacado starts with Monday through Friday, 9:00 AM to 5:00 PM. Saturday and Sunday have no hours, so customers cannot book those days.
 
 ![Monday through Wednesday set to 9:00 AM-5:00 PM](/img/getting-started/schedule.png)
 
@@ -66,7 +66,7 @@ This is when clients are allowed to book you. Hacado starts with Monday through 
 4. Click the red **X** to remove a shift. A day with no shifts is a day off.
 5. Click **Continue**.
 
-You can change these hours later under **Settings → Schedule**. If your hours change from week to week, install [Weekly schedule](/docs/apps/weekly-schedule) later from **Dashboard → Apps**.
+You can change these hours later under **Settings → Schedule**. If your hours change from week to week, install [Weekly schedule](/docs/apps/weekly-schedule) later from **Apps**.
 
 ## Connect
 
@@ -89,25 +89,25 @@ Click **Connect** on the one you use, and follow the prompts. Skip them all if y
 
 Further down, **Optional apps** are switches. They start off. Turn one on only if you want it now:
 
-- **Customer Appointment Updates** emails or texts clients when a booking is made or changed.
-- **Customer package emails** emails clients about prepaid packages.
+- **Customer Appointment Updates** emails or texts customers when a booking is made or changed.
+- **Customer package emails** emails customers about prepaid packages.
 - **Appointment Reminders** sends a reminder before the visit, and can also send a follow-up after.
-- **Waitlist** lets clients ask to be told when a full time opens up.
+- **Waitlist** lets customers ask to be told when a full time opens up.
 - **Blog**, **Forms**, and **Gift Card Studio** add those tools to your site.
-- **My account** lets clients sign in to see and change their own bookings. After setup, this is the [My Cabinet](/docs/apps/my-cabinet) app.
+- **My account** lets customers sign in to see and change their own bookings. After setup, this is the [My Cabinet](/docs/apps/my-cabinet) app.
 
-Click **Continue**. You can change all of this later under **Dashboard → Apps**. See [Apps](/docs/apps/overview).
+Click **Continue**. You can change all of this later under **Apps**. See [Apps](/docs/apps/overview).
 
 ## Payments
 
-This step decides how a new booking is confirmed, and whether the client pays online.
+This step decides how a new booking is confirmed, and whether the customer pays online.
 
 ![All payment switches on, with PayPal, Square, and Stripe not connected yet](/img/getting-started/payments.png)
 
-1. Leave **Accept online payments** off if clients will pay you another way. Turn it on to connect **PayPal**, **Square**, or **Stripe**. You connect one. **Continue** stays off until one of them is connected. See [PayPal](/docs/apps/paypal), [Square](/docs/apps/square), and [Stripe](/docs/apps/stripe).
+1. Leave **Accept online payments** off if customers will pay you another way. Turn it on to connect **PayPal**, **Square**, or **Stripe**. You connect one. **Continue** stays off until one of them is connected. See [PayPal](/docs/apps/paypal), [Square](/docs/apps/square), and [Stripe](/docs/apps/stripe).
 2. With online payments on, **Require a deposit** appears. Turn it on to ask for part of the price up front, then set the percentage.
-3. Leave **Auto-confirm bookings** off if you want to approve each request yourself. Turn it on if a booking should be confirmed as soon as the client sends it.
-4. **Allow cancellations and reschedules** starts on, so clients can change a booking themselves. You can set time limits and fees later.
+3. Leave **Auto-confirm bookings** off if you want to approve each request yourself. Turn it on if a booking should be confirmed as soon as the customer sends it.
+4. **Allow cancellations and reschedules** starts on, so customers can change a booking themselves. You can set time limits and fees later.
 5. Click **Continue**.
 
 ## Website
@@ -130,7 +130,7 @@ Stop when you see **Your Hacado is ready**.
 ![The setup finished](/img/getting-started/ready.png)
 
 - **Manage my Hacado** opens the dashboard, where you run the business.
-- **View my booking page** opens the page clients use to book.
+- **View my booking page** opens the page customers use to book.
 
 ## What happens next
 

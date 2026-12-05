@@ -132,4 +132,4 @@ The email builder in this dialog matches the one on an email template. See [Emai
 ### Good to know
 
 - Prefer one profile per person. Use [merge](./listing-customers) when duplicates appear instead of keeping parallel histories.
-- Appointment policies such as duplicate booking checks are configured on the [service](/docs/catalog/services/creating-a-new-service#duplicates), not on the customer. Clients may see a duplicate warning on your booking site when those rules apply.
+- Appointment policies such as duplicate booking checks are configured on the [service](/docs/catalog/services/creating-a-new-service#duplicates), not on the customer. Customers may see a duplicate warning on your booking site when those rules apply.

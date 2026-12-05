@@ -39,7 +39,7 @@ On the right:
 | Preview | Switch between editing and a read-only preview. |
 | Full screen | Use the whole window for the builder. |
 | Pause | Turn canvas animation off or on. |
-| **Avo** | Open quick AI actions for the selected block or the whole email, or open the **Avo** chat. |
+| **Avo** | Open quick Avo actions for the selected block or the whole email, or open the **Avo** chat. |
 | Braces | Open the sample data for placeholders. Copy a path from a value when you need the exact name. |
 | Blocks | Show or hide the **Blocks** panel. |
 | Inspector | Show or hide the right-hand panel. |
@@ -83,7 +83,7 @@ The right panel is the inspector.
 
 - **Styles** is always the **Email layout**: backdrop, canvas, default font, and preview text. It stays on the layout even when another block is selected.
 - **Inspect** is the block you selected. Its title is the block type (**Heading**, **Text**, **Button**, and so on).
-- **AI** is the chat with Avo for this email. See [Avo](#avo).
+- **Avo** is the chat for this email. See [Avo](#avo).
 - Color fields have a swatch, a clear control, and sometimes a reset.
 - Padding is four sliders: top, right, bottom, and left.
 - **Font family** lists faces such as Modern sans, Book sans, Book serif, and Monospace. **Inherit** on the toolbar keeps the font from the email layout.
@@ -124,8 +124,8 @@ Use Avo to rewrite copy, fill gaps, or change the tone of the email. It works on
 
 Open the sparkles control on the builder toolbar. The menu has two groups:
 
-- **Block** — actions for the selected block. When nothing is selected, the menu says **No block selected**.
-- **Document** — actions for the whole email, such as **Improve this document**, **Generate missing content**, and **Make more professional**. **Ask Avo…** switches the inspector to the **Avo** chat.
+- **Block** - actions for the selected block. When nothing is selected, the menu says **No block selected**.
+- **Document** - actions for the whole email, such as **Improve this document**, **Generate missing content**, and **Make more professional**. **Ask Avo…** switches the inspector to the **Avo** chat.
 
 ![Avo menu on the email builder toolbar with document actions](/img/communications/email-ai-menu.png)
 
@@ -137,8 +137,8 @@ For how Avo works across the whole admin, see **[Avo](/docs/avo)**.
 
 ### Good to know
 
-- Review every AI change before you save. You are still responsible for the wording that goes out.
-- AI does not replace [template expressions](/docs/how-to-guides/templates/template-expressions). Keep placeholders for names, times, and codes.
+- Review every Avo change before you save. You are still responsible for the wording that goes out.
+- Avo does not replace [template expressions](/docs/how-to-guides/templates/template-expressions). Keep placeholders for names, times, and codes.
 - The same Avo controls appear when you write a one-off email from **Send new** on a customer. See [Communication logs](/docs/communications/logs#on-a-customer).
 
 ## Related

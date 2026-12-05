@@ -4,9 +4,9 @@ description: Workspace booking rules - schedule windows, deposits, tips, cancell
 
 # Appointment settings
 
-**Settings → Appointments** controls how booking works for the whole workspace: how far ahead clients can book, deposits and tips, and whether clients may cancel or reschedule online.
+**Settings → Appointments** controls how booking works for the whole workspace: how far ahead customers can book, deposits and tips, and whether customers may cancel or reschedule online.
 
-Open **Settings** in the side menu, then **Appointments**. Or use the **Appointments** card on the [Settings hub](./settings).
+Open **Settings** in the side menu, then **Appointments**. Or use the **Appointments** card on the [Settings hub](/docs/settings).
 
 Tabs along the top:
 
@@ -39,7 +39,7 @@ Install and connect calendar-related apps from **[Apps](/docs/apps/overview)** f
 
 | Field                                         | What it does                                                                           | Example                                             |
 | --------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **How far in the future can customers book appointments?** | Maximum weeks ahead clients can pick a slot. Default **8**.                            | Set **6** → only the next 6 weeks are bookable.     |
+| **How far in the future can customers book appointments?** | Maximum weeks ahead customers can pick a slot. Default **8**.                            | Set **6** → only the next 6 weeks are bookable.     |
 | **Minimum time before booking**               | Hours of notice required. Default **0**.                                               | Set **24** → no same-day bookings inside 24 hours.  |
 | **Minimum break time**                        | Minutes of free time required before and after each booking. Default **0**.            | Set **30** → 30-minute buffers around appointments. |
 | **Allowed slot start times**                  | When appointments may start (every hour, every 15 minutes, custom times, and similar). | **Every hour at XX:00, XX:15, XX:30, XX:45**.       |
@@ -51,7 +51,7 @@ If you choose **Custom** for slot starts, add specific times with the time picke
 | Setting                                    | What it does                                                                                                                          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Auto confirm appointments**              | On: new customer bookings confirm without you. Off: you confirm each one. Services can override this.                                 |
-| **Require customer verification**          | Clients must verify email or phone with a one-time code before paying or confirming. Prepaid packages always need a verified session. |
+| **Require customer verification**          | Customers must verify email or phone with a one-time code before paying or confirming. Prepaid packages always need a verified session. |
 | **Allow staff to manage calendar sources** | On: staff can connect personal calendars on their profile for busy-time checks. Off: those calendars are ignored.                     |
 | **Show promo code field**                  | **Never**, **Only if has active discounts**, or **Always** during booking.                                                            |
 
@@ -63,7 +63,7 @@ Workspace defaults for deposits and tips. Individual [services](/docs/catalog/se
 
 | Setting                                    | What it does                                                                                                            |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| **Require deposit**                        | On: clients pay a deposit to book (needs a payments app under Default apps). Can be overridden per customer or service. |
+| **Require deposit**                        | On: customers pay a deposit to book (needs a payments app under Default apps). Can be overridden per customer or service. |
 | **Deposit amount**                         | Appears when deposits are on - percentage of the appointment price. **100** means pay in full up front.                 |
 | **Min amount of appointments to not require deposit** | Optional. Customers who have completed at least this many appointments do not need a deposit, unless a customer or service forces one. |
 | **Minimum amount to require full payment** | If the calculated deposit is below this currency amount, Hacado asks for the **full** price instead.                    |
@@ -73,7 +73,9 @@ Payments features need a plan and a connected payments app. If you see an upgrad
 
 ## Cancellations
 
-Rules for when clients cancel themselves online. Two columns:
+Rules for when customers cancel themselves online. Customers open the manage link from the confirmation or a reminder. If [My Cabinet](/docs/apps/my-cabinet) is installed, that link opens My Cabinet. Otherwise add a [modify-appointment block](/docs/website/blocks/modify-appointment-form-simple) to a page, and the manage link opens that page.
+
+Two columns:
 
 | Column                               | Applies when                           |
 | ------------------------------------ | -------------------------------------- |
@@ -84,7 +86,7 @@ Rules for when clients cancel themselves online. Two columns:
 
 For each column:
 
-1. **Allowed** - clients may cancel under these rules.
+1. **Allowed** - customers may cancel under these rules.
 2. **Allow if rescheduled** - whether they can still cancel after a previous reschedule.
 3. **Default Rule** - used when no override matches (typically the strictest / closest-to-appointment case).
 4. **Override Rules** - time-based rows with **Earliest applicable time**. Hacado picks the matching override with the **largest** earliest time that is still less than or equal to how far away the appointment is.
@@ -103,7 +105,7 @@ The same earliest-time logic is explained with examples in [Creating a new servi
 
 ![Reschedules tab with Allowed, max reschedules, and default rule](/img/daily-use/settings/appointments-reschedules.png)
 
-1. Turn **Allowed** on so clients may reschedule online.
+1. Turn **Allowed** on so customers may reschedule online.
 2. Optionally set **Max reschedules** (for example **2**) - after that count, further moves are blocked.
 3. Set the **Default Rule** and any **Override Rules** the same way as cancellations (earliest applicable time + action).
 
@@ -111,11 +113,11 @@ The same earliest-time logic is explained with examples in [Creating a new servi
 
 | Action               | Effect                                          |
 | -------------------- | ----------------------------------------------- |
-| **Not allowed**      | Client cannot reschedule in this window.        |
+| **Not allowed**      | Customer cannot reschedule in this window.        |
 | **Allowed**          | Reschedule free.                                |
 | **Payment required** | Fee to reschedule (percentage or fixed amount). |
 
-Example: Default = **Not allowed**, override at **3 days** = **Allowed** → clients can move the booking when it is at least 3 days away.
+Example: Default = **Not allowed**, override at **3 days** = **Allowed** → customers can move the booking when it is at least 3 days away.
 
 ## Related
 

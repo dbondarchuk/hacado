@@ -18,7 +18,7 @@ You can always open this by clicking **Styles**.
 | **Canvas max width**     | Card width in pixels. A whole number from 500 to 1200.                                                                                                                                                              |
 | **Canvas border radius** | How round the card corners are. A whole number, 0 or more.                                                                                                                                                          |
 | **Canvas padding**       | Space inside the card. Four sides.                                                                                                                                                                                  |
-| **Font family**          | Default typeface. **Inherit** uses the default font used by recepient's email client.                                                                                                                               |
+| **Font family**          | Default typeface. **Inherit** uses the default font used by recipient's email client.                                                                                                                               |
 | **Text color**           | Default color of the words.                                                                                                                                                                                         |
 | **Preview text**         | The inbox snippet next to the subject. It is not a paragraph in the email body. Email clients use this to show short summary in the email list. Use this to give your customers quick idea what this email is about |
 

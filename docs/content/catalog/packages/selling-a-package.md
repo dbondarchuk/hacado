@@ -9,12 +9,12 @@ Sell a package when you issue prepaid sessions to a customer from the admin. The
 ## Before you start
 
 - The package already exists in Catalog. See [Creating a new package](./creating-a-new-package).
-- The customer exists in your client list.
+- The customer exists in your customer list.
 - For a **Payment link**, a payment app is installed and ready under **Apps**.
 
 ## Sell from the packages list
 
-1. Open **Appointments → Catalog → Packages**.
+1. Open **Catalog → Packages**.
 2. Open the row menu on an **Active** package.
 3. Click **Sell**.
 

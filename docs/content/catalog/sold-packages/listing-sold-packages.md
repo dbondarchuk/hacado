@@ -6,7 +6,7 @@ description: Find and filter customer package purchases in Sold packages.
 
 The **Sold packages** list shows every package issued to a customer. Use it to find a purchase, open the row menu, or sell another package from Catalog.
 
-Open **Appointments → Catalog → Sold packages**.
+Open **Catalog → Sold packages**.
 
 ![Sold packages list](/img/catalog/sold-packages/listing.png)
 

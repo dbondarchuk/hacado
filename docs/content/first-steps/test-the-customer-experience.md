@@ -4,9 +4,9 @@ description: Book a test appointment yourself to confirm hours, payments, and no
 
 # Test the customer experience
 
-Before a real client books, walk through the process yourself. One test booking catches wrong hours, missing payments, or broken notifications early.
+Before a real customer books, walk through the process yourself. One test booking catches wrong hours, missing payments, or broken notifications early.
 
-## Book as a client
+## Book as a customer
 
 1. Copy your booking link from **Settings → Brand → Brand → Your Hacado address**.
 2. Open a **private or incognito** browser window (so you are not logged in as the owner).
@@ -49,7 +49,7 @@ Canceling proves your cancellation flow works too.
 | Wrong service or price | [Set up your services](./set-up-your-services) |
 | No confirmation email | [Connect essentials](./connect-essentials) → [Customer Appointment Updates](/docs/apps/customer-appointment-updates) |
 | No text message | [Customer Appointment Updates](/docs/apps/customer-appointment-updates) with text enabled |
-| Payment did not work | Payment app under **Settings → Apps → Installed apps** |
+| Payment did not work | Payment app under **Apps → Installed apps** |
 | Booking not on calendar | Calendar app connection |
 | Page looks wrong | [Build your website](./build-your-website) and [Publish and share](./publish-and-share) |
 

@@ -25,10 +25,10 @@ A scope with **· Company** or **· Member** after it, such as **Schedule Provid
 | Scope label                    | What the App can do                                                                | Where you choose it                                   |
 | ------------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | **Schedule Provider** · Company | Supply the working hours Hacado uses to decide when people can book.               | **Settings → Appointments → Main**, under **Schedule provider app**. |
-| **Availability Provider** · Company | Adjust which start times are offered to clients, without changing your hours. | **Settings → Appointments → Main**, under **Availability provider app**. |
+| **Availability Provider** · Company | Adjust which start times are offered to customers, without changing your hours. | **Settings → Appointments → Main**, under **Availability provider app**. |
 | **Email** · Company            | Send the emails Hacado sends for you.                                              | **Apps → Default apps → Email sender**.               |
-| **Text Message** · Company     | Send text messages to clients.                                                     | **Apps → Default apps → Text message sender**.        |
-| **Text Message Responder** · Company | Answer text messages that clients send back.                                 | **Apps → Default apps → Text message responder**.     |
+| **Text Message** · Company     | Send text messages to customers.                                                     | **Apps → Default apps → Text message sender**.        |
+| **Text Message Responder** · Company | Answer text messages that customers send back.                                 | **Apps → Default apps → Text message responder**.     |
 | **Payments** · Company         | Take card payments.                                                                | **Apps → Default apps → Payment processor**.          |
 | **Payment Links** · Company    | Create payment links.                                                              | Used when you send a payment link.                    |
 | **Calendar Source** · Member   | Let Hacado read busy times from a calendar so those times are not offered.         | Each person's own Apps.                               |
@@ -68,7 +68,7 @@ A scope with **· Company** or **· Member** after it, such as **Schedule Provid
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | **Event Subscriber**                       | Reacts when something happens in your workspace. See [Events](#events) below.                   |
 | **Scheduled**                              | Runs on a timer, for example to send a reminder before an appointment.                          |
-| **Customer Appointment Text Message**      | Sends appointment texts to clients.                                                             |
+| **Customer Appointment Text Message**      | Sends appointment texts to customers.                                                             |
 | **Calendar Store**                         | Writes appointments into a calendar.                                                            |
 
 ## Events
@@ -87,11 +87,11 @@ The same events appear, in plain words, in your [Activity](/docs/activity) feed.
 
 | Event                            | Happens when                                                      |
 | -------------------------------- | ----------------------------------------------------------------- |
-| `appointment.created`            | A booking is made, by a client or by you.                         |
-| `appointment.statusChanged`      | An appointment is confirmed, declined, cancelled, or closed.      |
+| `appointment.created`            | A booking is made, by a customer or by you.                         |
+| `appointment.statusChanged`      | An appointment is confirmed, declined, canceled, or closed.      |
 | `appointment.rescheduled`        | An appointment moves to another time, with its full details.      |
 | `appointment.slotRescheduled`    | An appointment's time slot changes.                               |
-| `waitlist.entry.created`         | A client joins the waitlist.                                      |
+| `waitlist.entry.created`         | A customer joins the waitlist.                                      |
 | `waitlist.entry.dismissed`       | A waitlist entry is dismissed.                                    |
 | `customerPackage.issued`         | A customer buys a package, or you sell one to them.               |
 | `customerPackage.redeemed`       | A package credit is used.                                         |
@@ -99,7 +99,7 @@ The same events appear, in plain words, in your [Activity](/docs/activity) feed.
 | `customerPackage.adjusted`       | A package balance is changed by hand.                             |
 | `customerPackage.exhausted`      | A package runs out of credits.                                    |
 | `customerPackage.expired`        | A package passes its expiry date.                                 |
-| `customerPackage.cancelled`      | A package is cancelled.                                           |
+| `customerPackage.canceled`      | A package is canceled.                                           |
 | `giftCard.created`               | A gift card is issued.                                            |
 | `giftCard.updated`               | A gift card is edited.                                            |
 | `giftCard.statusChanged`         | A gift card is switched between Active and Inactive.              |

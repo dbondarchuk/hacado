@@ -53,7 +53,7 @@ The Store only shows Apps your plan and role allow. See [Plans and permissions](
 | -------------------------- | ------------------------------------------------------------------------------------------ |
 | **Payment processor**      | The App that takes payments. **Disable payments** turns online payments off.               |
 | **Email sender**           | The App that sends your emails. **Use default email sender** uses Hacado's own sender.     |
-| **Text message sender**    | The App that sends texts to clients. **Use default text message sender** uses Hacado's own.|
+| **Text message sender**    | The App that sends texts to customers. **Use default text message sender** uses Hacado's own.|
 | **Text message responder** | The App that answers a text when the App that sent it does not, such as an auto reply. Optional. |
 
 Click the **×** next to a setting to go back to the default.

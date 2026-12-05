@@ -39,7 +39,7 @@ Leave it off to tell the customer about the new time, as long as the [Customer A
 
 This switch only shows up when the new time clashes with another appointment. A visit that ends exactly when the next one starts counts as a clash, so back-to-back bookings ask for it too.
 
-The **Reschedule** button stays grey until you turn the switch on. Changing the date, time, or duration turns it off again, so set the time first and turn this on last.
+The **Reschedule** button stays gray until you turn the switch on. Changing the date, time, or duration turns it off again, so set the time first and turn this on last.
 
 ### Confirm
 
@@ -61,7 +61,7 @@ Click **Reschedule** to finish, or **Cancel** to go back to the form. Hacado the
 
 ## Troubleshooting
 
-### The Reschedule button is grey
+### The Reschedule button is gray
 
 The new time clashes with another appointment. Turn on **Confirm overlap**, or pick a time that doesn't touch another booking. If you changed the time after turning the switch on, turn it on again.
 

@@ -8,7 +8,7 @@ Delete a service when you no longer offer it. Deleting removes it from Catalog a
 
 ## Delete one service
 
-1. Open **Appointments → Catalog → Services**.
+1. Open **Catalog → Services**.
 2. Open the row menu on the service.
 3. Click **Delete**.
 

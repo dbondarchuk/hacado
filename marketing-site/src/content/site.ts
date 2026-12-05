@@ -121,7 +121,7 @@ export const aboutAudiences = [
   {
     href: "/use-cases/nail-artists",
     title: "Independent practitioners",
-    body: "One person, a book, and a site that looks like the work - nails, hair, tattoo, lash, wellness, or a practice that does not have a front desk.",
+    body: "One person, a booking page, and a site that looks like the work: nails, hair, tattoo, lash, wellness, or a practice that does not have a front desk.",
   },
   {
     href: "/use-cases/salons-clinics",
@@ -145,7 +145,7 @@ export const aboutAudiences = [
   },
   {
     href: "/use-cases/new-businesses",
-    title: "Anyone opening a book from zero",
+    title: "Anyone opening a booking page from zero",
     body: "Hosting, scheduling and email are in one place. Add payments, gift cards and teammates when you need them.",
   },
 ];
@@ -259,7 +259,6 @@ export const plans: Plan[] = [
     name: "Solo",
     subtitle: "Everything you need to scale",
     price: "$29",
-    priceYearly: "$348",
     period: "/ month",
     footnote: "$29 a month.",
     badge: "Recommended",
@@ -287,7 +286,6 @@ export const plans: Plan[] = [
     name: "Studio",
     subtitle: "For businesses with multiple employees",
     price: "$59",
-    priceYearly: "$708",
     period: "/ month",
     footnote: "$59 a month, includes 5 seats. Extra seats are $4 a month.",
     badge: "Good for business",
@@ -730,7 +728,7 @@ export const comparePages: ComparePage[] = [
     ],
     heroEyebrow: "Square Appointments alternative",
     heroTitle: "A real booking website without locking every dollar to Square",
-    lede: "Square Appointments is fine if you already live inside Square POS. What it is not: a multi-page studio website you can grow. And the book is married to Square payments. Hacado gives you a branded site - and you can still take Square, or Stripe, or PayPal.",
+    lede: "Square Appointments is fine if you already live inside Square POS. What it is not: a multi-page studio website you can grow. And booking is tied to Square payments. Hacado gives you a branded site, and you can still take Square, or Stripe, or PayPal.",
     image: "/assets/photos/web-payment-checkout.png",
     alternativeSlugs: [
       "square-appointments-alternative",
@@ -748,7 +746,7 @@ export const comparePages: ComparePage[] = [
       {
         title: "Payment lock-in",
         hacado:
-          "Square, Stripe, or PayPal. The book is not married to one processor.",
+          "Square, Stripe, or PayPal. Booking is not locked to one processor.",
         other: "Square-native. The appointment stack assumes Square money.",
       },
       {
@@ -790,7 +788,7 @@ export const comparePages: ComparePage[] = [
     navLabel: "Calendly alternative",
     seoTitle: "Calendly Alternative for Businesses | Hacado",
     seoDescription:
-      "Calendly is for meetings. Hacado is for businesses. Booking website, deposits, gift cards, packages, SMS, waitlist, and staff - for coaches, consultants, and client work.",
+      "Calendly books meetings. Hacado runs a small business. Booking website, deposits, gift cards, packages, SMS, waitlist, and staff for coaches, consultants, and client work.",
     keywords: [
       "calendly alternative",
       "best calendly alternative",
@@ -799,8 +797,8 @@ export const comparePages: ComparePage[] = [
       "calendly for coaches alternative",
     ],
     heroEyebrow: "Calendly alternative",
-    heroTitle: "Calendly is for meetings. Hacado is for businesses.",
-    lede: "Calendly is excellent at round-robin meeting links. If you sell packages, take deposits, text reminders, run a waitlist, or need a real website with your domain - you already outgrew a scheduler. Hacado is the booking business stack: payments, forms, gift cards, cabinet, SMS, staff, and pages.",
+    heroTitle: "Calendly books meetings. Hacado runs a small business.",
+    lede: "Calendly is excellent at round-robin meeting links. If you sell packages, take deposits, text reminders, run a waitlist, or need a real website with your domain, you already outgrew a scheduler. Hacado is the booking business stack: payments, forms, gift cards, cabinet, SMS, staff, and pages.",
     image: "/assets/photos/coach-video.jpg",
     alternativeSlugs: [
       "calendly-alternative",
@@ -1143,7 +1141,7 @@ export const comparePages: ComparePage[] = [
     ],
     cta: {
       title: "Your chair. Your URL.",
-      body: "Leave the discovery listing. Open a branded book on Hacado.",
+      body: "Leave the directory. Open a booking site with your own branding on Hacado.",
     },
   },
   {
@@ -1161,7 +1159,7 @@ export const comparePages: ComparePage[] = [
       "goldie booking alternative",
     ],
     heroEyebrow: "Goldie alternative",
-    heroTitle: "A Goldie alternative with a real website behind the book",
+    heroTitle: "A Goldie alternative with a real website behind the booking page",
     lede: "Goldie is a sleek booking app many barbers and beauty independents share from Instagram. Hacado keeps the easy book - and adds a multi-page website, gift cards, packages, and SMS so the public face is your brand, not only an app link.",
     image: "/assets/photos/salon-daylight.jpg",
     alternativeSlugs: [
@@ -1201,7 +1199,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Does Hacado have a marketplace?",
-        a: "No. You bring the demand; we run the book and the site.",
+        a: "No. You bring the demand; we run the booking page and the site.",
       },
     ],
     cta: {
@@ -1316,7 +1314,7 @@ export const comparePages: ComparePage[] = [
         hacadoTitle: "When Hacado wins",
         otherTitle: "When Mindbody still wins",
         hacado:
-          "You have Instagram and Google demand and want to own the book.",
+          "You have Instagram and Google demand and want to own the booking calendar.",
         other: "You still rely on Mindbody marketplace for most new clients.",
       },
     ],
@@ -1335,7 +1333,7 @@ export const comparePages: ComparePage[] = [
       },
     ],
     cta: {
-      title: "Own the book. Skip the directory.",
+      title: "Keep your clients. Skip the directory.",
       body: "Start free. Publish your site. Send your URL.",
     },
   },
@@ -1391,7 +1389,7 @@ export const homeFaqs = [
   },
   {
     q: "Can clients reschedule themselves?",
-    a: "Yes, in the client cabinet on Solo - inside windows you set. You can also confirm, edit the service, decline, cancel, or mark no-show from Appointments on every plan. Auto-confirm is optional; pending requests wait for you.",
+    a: "Yes. Clients get a manage link in the confirmation and in reminders. They use that link to cancel or reschedule, inside rules that change with notice: for example free changes until a cut-off you choose, then a fee or a partial refund after it. You can also confirm, edit the service, decline, cancel, or mark no-show from Appointments on every plan. Auto-confirm is optional; pending requests wait for you.",
   },
   {
     q: "How do I cancel?",
@@ -1402,7 +1400,7 @@ export const homeFaqs = [
 export const pricingFaqs = [
   {
     q: "What do Solo and Studio cost?",
-    a: "Solo is $29 a month, which comes to $348 a year. Studio is $59 a month ($708 a year) and includes 5 team members. Extra seats start at $4 a month.",
+    a: "Solo is $29 a month. Studio is $59 a month and includes 5 team members. Extra seats start at $4 a month.",
   },
   {
     q: "Can I change plans later?",

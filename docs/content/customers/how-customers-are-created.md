@@ -4,7 +4,7 @@ description: How Hacado creates customers manually or from bookings, and which N
 
 # How customers are created
 
-Customers appear in two ways: you create them in the dashboard, or Hacado creates or updates them when someone books (or submits certain forms). Matching uses contact fields so a returning client does not become a second profile.
+Customers appear in two ways: you create them in the dashboard, or Hacado creates or updates them when someone books (or submits certain forms). Matching uses contact fields so a returning customer does not become a second profile.
 
 ## Manual create
 
@@ -17,13 +17,13 @@ Use this when:
 
 ## Automatic create and update
 
-When a client finishes an online booking, Hacado looks for an existing customer using the contact details they entered. If none match, it creates a new customer. If one matches, it attaches the appointment to that profile and may store new alternate contact values under **Also known as**.
+When a customer finishes an online booking, Hacado looks for an existing customer using the contact details they entered. If none match, it creates a new customer. If one matches, it attaches the appointment to that profile and may store new alternate contact values under **Also known as**.
 
 The same find-or-create path is used when other flows need a customer from name, email, and phone (for example some Forms submissions).
 
-### What clients enter on your site
+### What customers enter on your site
 
-On the booking **Details** step (**Your Details**), clients provide:
+On the booking **Details** step (**Your Details**), customers provide:
 
 | Field | Role in matching |
 | --- | --- |
@@ -50,14 +50,14 @@ On **Details**, **Also known as** explains that other details this customer may 
 
 ![Also known as names, emails, and phones on the customer profile](/img/customers/details-also-known-as.png)
 
-Add known alternate emails or phones yourself when a client mentions a work vs personal address, or after a merge.
+Add known alternate emails or phones yourself when a customer mentions a work vs personal address, or after a merge.
 
 ## Avoiding duplicate profiles
 
 | Situation | What to do |
 | --- | --- |
 | Same person booked twice with different emails | Merge the two customers on the list, keeping the profile you want as the target. See [Listing customers](./listing-customers). |
-| Client often uses a second phone | Add it under **Also known as → Phones** before or after the next booking. |
+| Customer often uses a second phone | Add it under **Also known as → Phones** before or after the next booking. |
 | You created them manually, then they booked with a typo email | Merge after the fact, or update the booking contact if you catch it early. |
 
 ## Online booking blocked

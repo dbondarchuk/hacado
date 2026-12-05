@@ -1229,7 +1229,7 @@ pageBuilder:
       photography_b:
         name: Marco y campo
         category: Diseños de fotografía
-        tagline: Retratos con luz natural e historias de marca.
+        tagline: Retratos e historias de marca. Reserve online.
         installHint: Creativo
       clinic_b:
         name: Cuidado de Riverbend
@@ -1735,7 +1735,7 @@ pageBuilder:
     salon:
       home:
         heroTitle: "Cabello, uñas y brillo: reservado en minutos"
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Bench Salon.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -1799,7 +1799,7 @@ pageBuilder:
     tattoo:
       home:
         heroTitle: Tatuajes personalizados con líneas limpias e historias duraderas.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Ink & Thorn Studio.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -1863,7 +1863,7 @@ pageBuilder:
     spa:
       home:
         heroTitle: Rituales restauradores para la piel, el cuerpo y la calma
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Palm & Stone Spa.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -1927,7 +1927,7 @@ pageBuilder:
     coach:
       home:
         heroTitle: Claridad, responsabilidad y crecimiento para líderes ambiciosos
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en North Star Coaching.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -1991,7 +1991,7 @@ pageBuilder:
     fitness:
       home:
         heroTitle: Entrenamiento personal que fortalece para la vida real
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Forge Strength Studio.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2055,7 +2055,7 @@ pageBuilder:
     photography:
       home:
         heroTitle: Retratos e historias de marca capturados con intención
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Lens & Light Studio.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2119,7 +2119,7 @@ pageBuilder:
     clinic:
       home:
         heroTitle: Atención compasiva con citas la misma semana
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Harbor Family Clinic.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2183,7 +2183,7 @@ pageBuilder:
     pet:
       home:
         heroTitle: El cuidado y los paseos que tus mascotas realmente esperan
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Happy Paws Care.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2247,7 +2247,7 @@ pageBuilder:
     home_services:
       home:
         heroTitle: Limpiadores y personal de mantenimiento que llegan a tiempo.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Reliable Home Co..
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2311,7 +2311,7 @@ pageBuilder:
     professional:
       home:
         heroTitle: Consultoría y contabilidad que mantienen a las empresas en movimiento
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en ClearPath Advisors.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2375,7 +2375,7 @@ pageBuilder:
     salon_b:
       home:
         heroTitle: Recortes editoriales y lujo tranquilo en la silla
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Atelier North.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2439,7 +2439,7 @@ pageBuilder:
     tattoo_b:
       home:
         heroTitle: Blackwork y líneas finas con un estudio privado y tranquilo.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Needle & Oak.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2503,7 +2503,7 @@ pageBuilder:
     spa_b:
       home:
         heroTitle: Días de spa lentos con vapor, piedra y silencio.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Cedar Rest.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2567,7 +2567,7 @@ pageBuilder:
     coach_b:
       home:
         heroTitle: Coaching ejecutivo para líderes que quieren tomar decisiones más acertadas
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Summit Path.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2631,7 +2631,7 @@ pageBuilder:
     fitness_b:
       home:
         heroTitle: Entrenamiento de fuerza con un entrenamiento duradero
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Iron Hour.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2694,8 +2694,8 @@ pageBuilder:
           description: Grupos de seis atletas con programación compartida y registros semanales.
     photography_b:
       home:
-        heroTitle: Retratos con luz natural e historias de marca.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Frame & Field.
+        heroTitle: Retratos e historias de marca. Reserve online.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2729,7 +2729,7 @@ pageBuilder:
       about:
         title: La historia detrás de Frame & Field
         body1: "Creamos Frame & Field para facilitar la reserva de un excelente servicio: precios transparentes, disponibilidad real y personas que se preocupan por los detalles."
-        body2: Retratos con luz natural e historias de marca. Ya sea su primera visita o la quincuagésima, debería salir sintiéndose atendido.
+        body2: Retratos e historias de marca. Reserve online. Ya sea su primera visita o la quincuagésima, debería salir sintiéndose atendido.
       terms:
         title: Políticas de reserva
         intro: Estos marcadores de posición son sólo para revisión y no constituyen asesoramiento legal. Reemplácelo con términos aprobados por el abogado antes de publicar.
@@ -2759,7 +2759,7 @@ pageBuilder:
     clinic_b:
       home:
         heroTitle: Atención primaria que reserva alrededor de tu semana
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Riverbend Care.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2823,7 +2823,7 @@ pageBuilder:
     pet_b:
       home:
         heroTitle: Aseo y aventuras que tu perro espera
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Trail Tail Co..
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2887,7 +2887,7 @@ pageBuilder:
     home_services_b:
       home:
         heroTitle: Limpieza y reparaciones con reserva previa al calendario.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Explore servicios y reserve un tiempo en Steady Home Pros.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -2951,7 +2951,7 @@ pageBuilder:
     professional_b:
       home:
         heroTitle: Claridad contable y operativa para equipos en crecimiento
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Ledger & Line.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3015,7 +3015,7 @@ pageBuilder:
     salon_c:
       home:
         heroTitle: Reventones y colorea esa fotografía tan bien como se siente
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Strand House.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3079,7 +3079,7 @@ pageBuilder:
     tattoo_c:
       home:
         heroTitle: Líneas finas y trabajos en negro en un estudio exclusivo de galería
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Black Line Co..
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3143,7 +3143,7 @@ pageBuilder:
     spa_c:
       home:
         heroTitle: Rituales tranquilos para la piel, la respiración y el descanso profundo
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Moss & Mineral.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3207,7 +3207,7 @@ pageBuilder:
     coach_c:
       home:
         heroTitle: Coaching ejecutivo con pruebas, no tópicos
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Clear Horizon.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3271,7 +3271,7 @@ pageBuilder:
     fitness_c:
       home:
         heroTitle: Entrenamiento de alto rendimiento con recuperación incorporada
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Redline Athletics.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3335,7 +3335,7 @@ pageBuilder:
     photography_c:
       home:
         heroTitle: Retratos cinematográficos e historias de marca, reservados de forma sencilla
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Aperture Field.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3399,7 +3399,7 @@ pageBuilder:
     clinic_c:
       home:
         heroTitle: Atención la misma semana con próximos pasos claros
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Harbor Health.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3463,7 +3463,7 @@ pageBuilder:
     pet_c:
       home:
         heroTitle: Acicalar y jugar que tu perro realmente espera
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Paw & Pine.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3527,7 +3527,7 @@ pageBuilder:
     home_services_c:
       home:
         heroTitle: Limpieza y arreglos con reserva previa al calendario.
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un horario en Nest Fix Co..
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -3591,7 +3591,7 @@ pageBuilder:
     professional_c:
       home:
         heroTitle: Claridad de libros, impuestos y operaciones para equipos en crecimiento
-        heroSubtitle: Con la confianza de los lugareños que desean excelentes resultados sin la etiqueta del teléfono. Busque servicios y reserve un tiempo en Meridian Advisors.
+        heroSubtitle: Explore nuestros servicios y reserve una hora online.
         bookCta: Reserva ahora
         announcement: "Bienvenidos nuevos clientes: vacantes disponibles la misma semana"
         servicesTitle: Servicios creados a tu alrededor
@@ -4644,7 +4644,7 @@ pageBuilder:
           description: Reequilibrio rápido cuando el crecimiento comienza a notarse.
     lash_c:
       home:
-        heroTitle: Volumen mapeado. Calma clínica.
+        heroTitle: Clásico, volumen y rellenos. Reserve online.
         heroSubtitle: Mapeo preciso de la forma de los ojos en un estudio tranquilo y luminoso.
         bookCta: Volumen del libro
         secondaryCta: Más sobre nosotros

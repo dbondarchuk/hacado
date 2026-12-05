@@ -101,7 +101,7 @@ To refund a payment:
 4. Repeat for any other payment.
 5. Click the refund button. It spells out what it will do, for example **Decline and refund 2 payments for $240.00**, **Cancel and refund payment for $120.00**, or **No-show and refund payment**.
 
-When a payment can be refunded, the dialog has two red buttons. The refund button stays grey until you switch on at least one payment. The plain **Decline**, **Cancel**, or **Record no-show** button closes the appointment without returning any money.
+When a payment can be refunded, the dialog has two red buttons. The refund button stays gray until you switch on at least one payment. The plain **Decline**, **Cancel**, or **Record no-show** button closes the appointment without returning any money.
 
 The refunds go out first, then the appointment closes. If a refund fails, Hacado says **One or more refund requests have failed.** Open the **Payments** tab to see which payments were refunded before you try again.
 

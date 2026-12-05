@@ -6,7 +6,7 @@ description: Send a message to your own web address every time something happens
 
 <PlanRequirement plan="Solo" />
 
-**Webhooks** tells Hacado to call a web address that you control whenever something you pick happens, such as a new booking, a cancelled appointment, a new customer, or a payment. Each call carries the details of what happened, so your own system can react: save a row in a spreadsheet, post in a chat, update an accounting tool, or start an automation.
+**Webhooks** tells Hacado to call a web address that you control whenever something you pick happens, such as a new booking, a canceled appointment, a new customer, or a payment. Each call carries the details of what happened, so your own system can react: save a row in a spreadsheet, post in a chat, update an accounting tool, or start an automation.
 
 Someone comfortable with websites or automation tools needs to build the receiving side. This page gives you everything they need, and shows how you can watch a webhook arrive in a few minutes using the free [webhook.site](https://webhook.site/) test page, without writing any code.
 
@@ -83,7 +83,7 @@ Pick only what your system needs. Every extra event is more traffic for your ser
 
 ### If the address is not valid
 
-If the address is not a proper web address, a red message says **Please enter a valid URL** and **Connect with Webhooks** stays grey.
+If the address is not a proper web address, a red message says **Please enter a valid URL** and **Connect with Webhooks** stays gray.
 
 ![The invalid address message under Webhook URL](/img/apps/webhooks-invalid-url.png)
 
@@ -100,7 +100,7 @@ The list is sorted alphabetically. Each event name has two parts: what it is abo
 | Payments                   | `payment.created`, `payment.updated`, `payment.deleted`, `payment.refunded`, `payment-intent.paid`                                                         |
 | Payments inbox             | `syncedPayment.ingested`, `.confirmed`, `.rejected`, `.assigned`, `.unassigned`, `.unrecorded`, `.ignored`, `.amountsUpdated`                              |
 | Gift cards                 | `giftCard.created`, `giftCard.updated`, `giftCard.statusChanged`, `giftCard.deleted`                                                                       |
-| Packages                   | `appointmentPackage.created`, `.updated`, `.deleted`, and `customerPackage.issued`, `.redeemed`, `.restored`, `.adjusted`, `.exhausted`, `.cancelled`, `.expired` |
+| Packages                   | `appointmentPackage.created`, `.updated`, `.deleted`, and `customerPackage.issued`, `.redeemed`, `.restored`, `.adjusted`, `.exhausted`, `.canceled`, `.expired` |
 | Catalog                    | `appointmentOption.*`, `addon.*`, `field.*`, `discount.*` (created, updated, deleted), and `discount.applied`                                              |
 | Website                    | `page.*`, `pageHeader.*`, `pageFooter.*` (created, updated, deleted)                                                                                       |
 | Team                       | `member.created`, `member.deactivated`, `member.reactivated`, `member.roleChanged`, `member.profileUpdated`, `invitation.created`, `invitation.canceled`   |
@@ -361,8 +361,8 @@ Three things to know:
 
 | What you see                                                    | What to try                                                                                                                                                      |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Please enter a valid URL**, and the button stays grey         | The address needs `https://` at the start and the whole web address. Copy it from your tool instead of typing it.                                                |
-| **Connect with Webhooks** stays grey with a valid address       | **Event Types** is empty. Pick at least one event.                                                                                                               |
+| **Please enter a valid URL**, and the button stays gray         | The address needs `https://` at the start and the whole web address. Copy it from your tool instead of typing it.                                                |
+| **Connect with Webhooks** stays gray with a valid address       | **Event Types** is empty. Pick at least one event.                                                                                                               |
 | The card says **Connection failed** with a code                 | Your address answered with an error. Open the address in your tool's logs and fix the cause. Then click **Update app** and **Connect with Webhooks** to clear the mark. |
 | Nothing arrives and the card says **Connected**                 | Check that the event is on the list in **Update app**. Wait up to a minute. Check the address for typos, and that your server is online and open to the internet. |
 | An event you expect is missing from the list                    | Events from other Apps only show while that App is added. Add the App, then open **Update app** on Webhooks.                                                     |

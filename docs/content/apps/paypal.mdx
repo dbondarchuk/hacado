@@ -6,7 +6,7 @@ description: Take PayPal checkout payments with your own API credentials, shape 
 
 <PlanRequirement plan="Solo" />
 
-**PayPal** connects the workspace with a **Client ID** and **Secret key** from a **PayPal Business account**. A personal PayPal account cannot be used. It does not use a PayPal sign-in window. Clients can pay with PayPal at checkout. You can also turn on Google Pay and Apple Pay through PayPal, and you can import in-person PayPal card charges onto a matching appointment.
+**PayPal** connects the workspace with a **Client ID** and **Secret key** from a **PayPal Business account**. A personal PayPal account cannot be used. It does not use a PayPal sign-in window. Customers can pay with PayPal at checkout. You can also turn on Google Pay and Apple Pay through PayPal, and you can import in-person PayPal card charges onto a matching appointment.
 
 Refunds you start in Hacado for a PayPal payment are sent to PayPal.
 
@@ -30,9 +30,9 @@ PayPal calls the two values your **client ID** and **client secret**. Both come 
 
 ### Before you start
 
-> **You need a PayPal Business account.** A personal PayPal account cannot be used here. PayPal requires a Business account to go live with an integration, and Hacado takes real client payments, so the live credentials must come from a Business account. If you only have a personal account, [open a PayPal Business account](https://www.paypal.com/business/open-business-account) first, then come back to this page.
+> **You need a PayPal Business account.** A personal PayPal account cannot be used here. PayPal requires a Business account to go live with an integration, and Hacado takes real customer payments, so the live credentials must come from a Business account. If you only have a personal account, [open a PayPal Business account](https://www.paypal.com/business/open-business-account) first, then come back to this page.
 
-- **Use live credentials.** Your Hacado workspace takes real client payments, so it needs the **live** Client ID and secret from that Business account.
+- **Use live credentials.** Your Hacado workspace takes real customer payments, so it needs the **live** Client ID and secret from that Business account.
 - **Do not use sandbox credentials.** Sandbox credentials are for PayPal's test environment only. They cannot be used in production, and PayPal does not accept them for real payments.
 
 ### Find or create the app
@@ -40,7 +40,7 @@ PayPal calls the two values your **client ID** and **client secret**. Both come 
 1. Open the [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/). Click **Log in to Dashboard**, then log in or sign up with your PayPal account.
 2. Open **Apps & Credentials**.
 3. Choose **Live**. Live is the environment for real payments. Do not copy a sandbox app's credentials into Hacado.
-4. Under **REST API apps**, use the **Default Application** that a new account comes with. To keep Hacado separate from other tools, click **Create App** and give it a name you will recognise, such as your business name.
+4. Under **REST API apps**, use the **Default Application** that a new account comes with. To keep Hacado separate from other tools, click **Create App** and give it a name you will recognize, such as your business name.
 
 ### Copy the two values
 
@@ -76,7 +76,7 @@ If PayPal refuses the pair, Hacado shows **Failed to connect to PayPal**. See [T
 | **Sync in-person card payments** | Imports in-person PayPal card charges and matches them to appointments. While this is on, Hacado registers a PayPal webhook and also checks for charges about once an hour.                 |
 | **Match window (minutes)**       | Shown while in-person sync is on. How far the appointment end may be from the charge time and still count as the same visit. Enter hours and minutes. The longest window is 24 hours.       |
 
-6. When Hacado asks **Use this app for these targets?**, leave **Payments processing** ticked if this should be the processor clients pay with, and click **Apply selected**.
+6. When Hacado asks **Use this app for these targets?**, leave **Payments processing** ticked if this should be the processor customers pay with, and click **Apply selected**.
 
 A wrong id or secret fails with **Failed to connect to PayPal**. The success line is **Successfully connected to PayPal**.
 
@@ -85,7 +85,7 @@ If more than one payment App is connected, choose the one that charges under **A
 ### Good to know
 
 - Connecting may open **Confirm it's you** and ask for your **password** or a **verification code** before the credentials are saved. See [Confirm it's you](/docs/profile/confirm-its-you).
-- Hacado never sees the client's PayPal password. You paste the REST credentials. Treat the secret like a password, and create a new one in PayPal if it leaks.
+- Hacado never sees the customer's PayPal password. You paste the REST credentials. Treat the secret like a password, and create a new one in PayPal if it leaks.
 - PayPal can still hold payouts for its own checks. That does not show up as a Hacado connection error.
 
 ## Apple Pay and Google Pay
@@ -109,7 +109,7 @@ Until both sides are on, checkout only shows the PayPal button (and card fields 
 
 Turning **Enable Apple Pay** on in Hacado alone is not enough if Apple Pay (and the domain) are not enabled in PayPal.
 
-### When clients see Apple Pay
+### When customers see Apple Pay
 
 Apple Pay appears beside the PayPal button only when **all** of these are true:
 
@@ -117,15 +117,15 @@ Apple Pay appears beside the PayPal button only when **all** of these are true:
 - **Enable Apple Pay** is on in the Hacado PayPal App
 - Apple Pay is enabled on the PayPal Business account and the site domain is verified there
 - The booking site is on HTTPS (Hacado sites are)
-- The client is on a device and browser that support Apple Pay on the web (typically **Safari on Mac**, or **Safari / supported browsers on iPhone and iPad**)
-- The client has at least one card set up in **Apple Wallet** / Apple Pay on that device
-- PayPal reports the client as eligible for Apple Pay
+- The customer is on a device and browser that support Apple Pay on the web (typically **Safari on Mac**, or **Safari / supported browsers on iPhone and iPad**)
+- The customer has at least one card set up in **Apple Wallet** / Apple Pay on that device
+- PayPal reports the customer as eligible for Apple Pay
 
-If the Hacado switch is off, or the client's device cannot use Apple Pay, they still see the PayPal button and the other payment options you offer.
+If the Hacado switch is off, or the customer's device cannot use Apple Pay, they still see the PayPal button and the other payment options you offer.
 
-### When clients see Google Pay
+### When customers see Google Pay
 
-Google Pay appears when **Enable Google Pay** is on in Hacado, Google Pay is enabled on the PayPal account, and the client is in a Google Pay–capable browser (commonly **Chrome**) with a Google account that can pay.
+Google Pay appears when **Enable Google Pay** is on in Hacado, Google Pay is enabled on the PayPal account, and the customer is in a Google Pay capable browser (commonly **Chrome**) with a Google account that can pay.
 
 ## Changing settings
 
@@ -139,19 +139,19 @@ Turning **Sync in-person card payments** off stops the import. Hacado removes th
 
 ## Usage
 
-### Let a client pay with PayPal
+### Let a customer pay with PayPal
 
 **Use this when:** Checkout should show the PayPal button, using the color, shape, layout, and label you saved.
 
 **You need:** This App connected, and selected as **Payment processor** when another payment App is also connected.
 
-Hacado creates a PayPal order for the amount due and captures it when the client approves it. A failure shows **Error creating PayPal order** or **Error capturing PayPal order**.
+Hacado creates a PayPal order for the amount due and captures it when the customer approves it. A failure shows **Error creating PayPal order** or **Error capturing PayPal order**.
 
 ### Offer Google Pay or Apple Pay beside the PayPal button
 
 **Use this when:** Those wallets should appear on the Hacado payment step, charged through PayPal.
 
-**You need:** The steps in [Apple Pay and Google Pay](#apple-pay-and-google-pay) — enable the wallet in PayPal, turn on the Hacado switch, and (for Apple Pay) keep the domain verified in PayPal.
+**You need:** The steps in [Apple Pay and Google Pay](#apple-pay-and-google-pay) - enable the wallet in PayPal, turn on the Hacado switch, and (for Apple Pay) keep the domain verified in PayPal.
 
 ### Refund a PayPal payment
 
@@ -169,11 +169,11 @@ Hacado creates a PayPal order for the amount due and captures it when the client
 
 **The status says Failed to connect to PayPal or Invalid PayPal configuration data.** The Client ID or secret is wrong, or it came from a sandbox app. Sandbox credentials are rejected in production. Open **Apps & Credentials** with **Live** selected, copy both values again from that app, paste them, and click **Connect with PayPal**. See [Get your Client ID and secret](#get-your-client-id-and-secret).
 
-**The PayPal button appears but Google Pay or Apple Pay does not.** Complete [Apple Pay and Google Pay](#apple-pay-and-google-pay): enable the wallet in PayPal, turn the Hacado switch on, and for Apple Pay verify the domain in PayPal. Also check the client is on a supported device (Apple Pay needs Safari / Apple Pay on the device; Google Pay commonly needs Chrome).
+**The PayPal button appears but Google Pay or Apple Pay does not.** Complete [Apple Pay and Google Pay](#apple-pay-and-google-pay): enable the wallet in PayPal, turn the Hacado switch on, and for Apple Pay verify the domain in PayPal. Also check the customer is on a supported device (Apple Pay needs Safari / Apple Pay on the device; Google Pay commonly needs Chrome).
 
 **Disconnect is refused.** Hacado shows **Cannot remove PayPal because payments created with this app exist**.
 
-**A refund fails in Hacado but the client was charged.** The capture is in PayPal. Read the PayPal activity for that order. Hacado only records a refund PayPal accepts.
+**A refund fails in Hacado but the customer was charged.** The capture is in PayPal. Read the PayPal activity for that order. Hacado only records a refund PayPal accepts.
 
 ## Removing the App
 

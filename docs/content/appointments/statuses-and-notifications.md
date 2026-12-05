@@ -13,7 +13,7 @@ Every appointment has one status. It shows as a badge in the [list](./listing-ap
 | **Pending** | A request is waiting for your answer. | A customer booked while **Auto confirm appointments** is off, or you scheduled it with **Confirm appointment** off. |
 | **Confirmed** | The booking is accepted and on your calendar. | **Auto confirm appointments** is on, you clicked **Confirm**, or you scheduled it with **Confirm appointment** on. |
 | **Declined** | You turned it down or called it off. | **Declined by you** in the decline dialog. |
-| **Canceled** | The customer canceled. | **Canceled by customer** in the decline dialog, or the customer canceled on your booking site. |
+| **Canceled** | The customer canceled. | **Canceled by customer** in the decline dialog, or the customer used the manage link in their confirmation or reminder. If [My Cabinet](/docs/apps/my-cabinet) is installed, that link opens My Cabinet. Otherwise it opens a page that includes a modify-appointment block. |
 | **No-show** | The customer didn't come. | **Customer no-show** in the decline dialog. |
 
 Declined, canceled, and no-show are **closed**. A closed appointment can't be rescheduled, edited, or declined again. It keeps its details, payments, files, and history, and you can still send a message from it.
@@ -74,4 +74,4 @@ Confirming a pending appointment with the **Confirm** button has no switch.
 ### Good to know
 
 - Closing an appointment is permanent. Check the **Reason** before you click the red button.
-- Customers who cancel themselves are governed by your cancellation rules. See [Cancellations in appointment settings](/docs/settings/appointments#cancellations).
+- Customers who cancel or reschedule themselves use the manage link in the confirmation and in reminders. If [My Cabinet](/docs/apps/my-cabinet) is installed, they get the richer My Cabinet experience. Otherwise you can add a [modify-appointment block](/docs/website/blocks/modify-appointment-form-simple) to a page, and the manage link opens that page. Your cancellation and reschedule rules still apply. See [Cancellations in appointment settings](/docs/settings/appointments#cancellations).

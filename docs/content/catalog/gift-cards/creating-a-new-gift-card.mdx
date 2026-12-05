@@ -6,17 +6,17 @@ description: Create a gift card with code, amount, expiry, customer, and in-pers
 
 <PlanRequirement plan="Solo" />
 
-Issue a gift card when a client buys prepaid credit they can spend on bookings. You record payment in person (**Cash** or **Card**) or send a **Payment link** so they pay online. After save, the code is fixed; you cannot change it later.
+Issue a gift card when a customer buys prepaid credit they can spend on bookings. You record payment in person (**Cash** or **Card**) or send a **Payment link** so they pay online. After save, the code is fixed; you cannot change it later.
 
 ## Before you start
 
 - Know the **Amount** and whether the card should expire.
-- Have the **Customer** in your client list.
+- Have the **Customer** in your customer list.
 - For a **Payment link**, install a payment app under **Apps** (for example Stripe, Square, or PayPal). **Payment link** only appears in the payment method list when at least one such app can send a link.
 
 ## Create the gift card
 
-1. Open **Appointments → Catalog → Gift cards**.
+1. Open **Catalog → Gift cards**.
 2. Click **Add New**.
 
 The **New gift card** form opens.
@@ -39,7 +39,7 @@ Rules:
 1. Enter **Amount** - the prepaid balance the customer can spend (currency). Must be greater than zero.
 2. Optionally set **Expires at**. Leave empty for no expiry. After that date the card cannot be used for new payments even if balance remains.
 
-Example: **$100** with expiry **31 Dec 2027** → client can redeem until that datetime, up to $100 of bookings.
+Example: **$100** with expiry **31 Dec 2027** → customer can redeem until that datetime, up to $100 of bookings.
 
 ## Customer and payment
 
@@ -52,7 +52,7 @@ Example: **$100** with expiry **31 Dec 2027** → client can redeem until that d
 | --- | --- | --- |
 | **Cash** | Paid in person with cash | Gift card is created and treated as paid. |
 | **Card** | Paid in person by card (terminal / offline) | Same as cash: created as paid in Catalog. |
-| **Payment link** | Customer will pay online | Appears only when a payment-link app is available. Card stays pending until the link is paid (or cancelled). |
+| **Payment link** | Customer will pay online | Appears only when a payment-link app is available. Card stays pending until the link is paid (or canceled). |
 
 ### Payment link
 

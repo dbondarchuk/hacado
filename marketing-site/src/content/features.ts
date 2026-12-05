@@ -81,7 +81,7 @@ export const features: Feature[] = [
       "Buffers between visits so you can reset the room",
       "Time zones handled for remote and traveling clients",
       "Waitlist when you are fully booked - and a ping when a matching slot opens",
-      "Cancellation and reschedule windows you control",
+      "Cancellation and reschedule rules that change with notice",
       "Duplicate-booking checks so people do not stack the same service",
     ],
     detailHeadline: "A calendar that protects your time",
@@ -96,7 +96,7 @@ export const features: Feature[] = [
       },
       {
         title: "Cancellations should not empty the chair",
-        body: "Set how far in advance a client can cancel or move. You still approve if you do not auto-confirm - pending requests sit on the dashboard until you say yes.",
+        body: "Set different rules for different notice periods: for example free changes until a cut-off you choose, then a fee or a partial refund after it. Clients cancel or reschedule through a manage link in the confirmation and in reminders, not by replying to a text. You still approve if you do not auto-confirm: pending requests sit on the dashboard until you say yes.",
       },
       {
         title: "The next person on the list gets the opening",
@@ -128,7 +128,7 @@ export const features: Feature[] = [
       },
       {
         q: "What about last-minute cancels?",
-        a: "Set how far in advance clients can cancel or reschedule. On Solo, waitlist can email or text the oldest matching request when that time opens, with a book link. You set how long they have before the next person is offered.",
+        a: "Set rules that change with notice: free changes until a cut-off, then a fee or partial refund after it. Clients use the manage link in confirmations and reminders. On Solo, waitlist can email or text the oldest matching request when that time opens, with a book link. You set how long they have before the next person is offered.",
       },
       {
         q: "Do I have to auto-confirm every booking?",
@@ -163,11 +163,11 @@ export const features: Feature[] = [
   {
     slug: "appointments",
     title: "Appointment management",
-    eyebrow: "The book",
+    eyebrow: "Appointments",
     summary:
-      "You run the visit. Clients can reschedule themselves. Pending or auto-confirm - your rule.",
+      "You run the visit. Clients can reschedule themselves. Pending or auto-confirm: your rule.",
     description:
-      "Every booking is a record you can confirm, move, edit, decline, cancel, or mark no-show. New requests can wait for your approval or confirm themselves. Clients sign into the cabinet to reschedule or cancel inside the windows you set - so Saturday changes do not live in Instagram DMs.",
+      "Every booking is a record you can confirm, move, edit, decline, cancel, or mark no-show. New requests can wait for your approval or confirm themselves. Clients get a manage link in the confirmation and in reminders. They use that link to cancel or reschedule, inside rules that change with notice, so Saturday changes do not live in Instagram DMs.",
     image: "/assets/photos/admin-appointments-list.png",
     gallery: [
       "/assets/photos/admin-appointments-list.png",
@@ -183,7 +183,7 @@ export const features: Feature[] = [
       "Reschedule from the dashboard or let the client do it",
       "Change service, add-ons, staff, duration, price, and notes on edit",
       "Walk-ins and phone bookings added by hand on the same list",
-      "Client cabinet: upcoming visits, reschedule, cancel, meeting link, receipts",
+      "Manage link in confirmations and reminders: reschedule, cancel, meeting link, receipts",
     ],
     detailHeadline:
       "The visit has a status. Someone can change it without a DM.",
@@ -198,7 +198,7 @@ export const features: Feature[] = [
       },
       {
         title: "Clients can own their own changes",
-        body: "My Cabinet (on Solo) is a sign-in with a short email or SMS code. They see upcoming and past visits, reschedule or cancel inside your policy windows, pay a reschedule fee if you require one, join a video link, and pull a receipt. They do not rewrite the service from the cabinet - changing gel to acrylic is a staff edit, or they cancel and book the right thing. You set how far in advance they may move or cancel, and a max number of reschedules, so last-minute chaos is a setting, not an argument.",
+        body: "Confirmations and reminders include a manage link (My Cabinet on Solo). Clients open it with a short email or SMS code, see upcoming and past visits, reschedule or cancel inside your notice-based rules, pay a reschedule fee if you require one, join a video link, and pull a receipt. There is no reply-to-cancel by text. They do not rewrite the service from the cabinet: changing gel to acrylic is a staff edit, or they cancel and book the right thing. You set different rules for different notice periods, and a max number of reschedules, so last-minute chaos is a setting, not an argument.",
       },
     ],
     steps: [
@@ -212,7 +212,7 @@ export const features: Feature[] = [
       },
       {
         title: "Let clients self-serve",
-        body: "Cabinet login, your cancel/reschedule windows, fewer DMs on Saturday.",
+        body: "Manage link in confirmations and reminders, your notice-based cancel and reschedule rules, fewer DMs on Saturday.",
       },
     ],
     faqs: [
@@ -230,7 +230,7 @@ export const features: Feature[] = [
       },
       {
         q: "Can clients reschedule themselves?",
-        a: "Yes, in the client cabinet on Solo and Studio, inside the reschedule windows and max-count you set. Staff can always reschedule from the dashboard, including on Free.",
+        a: "Yes. They use the manage link in the confirmation and in reminders, on Solo and Studio, inside the notice-based rules and max-count you set. Staff can always reschedule from the dashboard, including on Free.",
       },
       {
         q: "Can clients change the service themselves?",
@@ -334,7 +334,7 @@ export const features: Feature[] = [
     title: "Website builder",
     eyebrow: "Your brand",
     summary:
-      "A full booking website - templates, drag and drop, or describe a page and let Avo build it.",
+      "A full booking website: pick a template, drag and drop, or describe a page and let Avo build it.",
     description:
       "Pick a ready-made look for nails, hair, lashes, spas, coaches, and more - or drag and drop your own pages for services, portfolio, FAQ, gift cards, and booking. Prefer to talk it through? Ask Avo to build the page - Avo writes layout and copy into the editor, and you keep editing until it feels like yours. Use yourbusiness.hacado.me for free, or connect your own domain on Solo. Clients see you, not a marketplace - and your site can be ready for ChatGPT and clearer Google results without a developer.",
     image: "/assets/photos/admin-page-builder.png",
@@ -362,8 +362,8 @@ export const features: Feature[] = [
         body: "Not sure where to begin? Open the template gallery and walk through real booking sites for your kind of work. When you create an account you can start from a look you liked, then change photos, copy, and colors until it feels like yours.",
       },
       {
-        title: "Describe it. Avo builds it.",
-        body: "Ask Avo for a services page, gallery, FAQ, or home layout in plain language. Avo writes the blocks and copy into the builder. Keep chatting to rearrange, rewrite, or swap images - or grab the drag handles. Drag and drop never goes away; Avo is how you get a real page built without starting from empty.",
+        title: "Ask Avo for a page, then keep editing",
+        body: "Ask Avo for a services page, gallery, FAQ, or home layout in plain language. Avo writes the blocks and copy into the builder. Keep chatting to rearrange, rewrite, or swap images, or grab the drag handles. Drag and drop never goes away; Avo is how you get a real page built without starting from empty.",
       },
       {
         title: "Your site is more than a booking link",
@@ -522,7 +522,7 @@ export const features: Feature[] = [
       },
     ],
     cta: {
-      title: "See where the book actually leaks",
+      title: "See where the booking funnel actually leaks",
       body: "Booking tracking lives in Financials on Solo. No extra pixel to install.",
     },
   },
@@ -571,7 +571,7 @@ export const features: Feature[] = [
       },
       {
         title: "In-store and online in one history",
-        body: "If you already tap cards on Square/Stripe/Paypal, Hacado can attach those payments to the visit so you are not reconciling two dashboards. Auto-matched records can wait for staff review when the match is not obvious.",
+        body: "If you already take card payments in person with Square, Stripe or PayPal, Hacado can attach those payments to the visit so you are not reconciling two dashboards. Auto-matched records can wait for staff review when the match is not obvious.",
       },
       {
         title: "You stay the merchant",
@@ -636,9 +636,9 @@ export const features: Feature[] = [
     title: "Email & SMS",
     eyebrow: "Reduce no-shows",
     summary:
-      "Client reminders by email or text. Write them yourself, or ask Avo for a draft.",
+      "Client reminders by email or text. Write them yourself, or ask Avo to draft a message, then make it sound like you.",
     description:
-      "Branded emails and SMS before the appointment, aftercare after. Ask Avo to write a template or a one-off message - Avo builds the email or SMS with placeholders for time and service, and you keep editing in your voice before you send. Resend or SMTP lets mail come from your domain. SMS credits are included on Solo and Studio; Free can buy credits separately.",
+      "Branded emails and SMS before the appointment, aftercare after. Ask Avo to draft a template or a one-off message: Avo builds the email or SMS with placeholders for time and service, and you keep editing in your voice before you send. Confirmations and reminders include a manage link so clients can cancel or reschedule without texting you. Resend or SMTP lets mail come from your domain. SMS credits are included on Solo and Studio; Free can buy credits separately.",
     image: "/assets/photos/admin-reminders.png",
     gallery: [
       "/assets/photos/admin-reminders.png",
@@ -665,8 +665,8 @@ export const features: Feature[] = [
         body: "Confirmation when they book, reminder the day before, follow-up after. Timing is yours - 24 hours, 2 hours, or both. Aftercare for a tattoo or a lash fill is the same system as a coaching recap.",
       },
       {
-        title: "Ask Avo to write it, keep your voice",
-        body: "Describe the reminder or aftercare note you need. Avo writes the email layout or SMS copy with the same placeholders you already use for time, service, and links. Keep editing until it sounds like you, then save the template or send from communications - same logs and credits as hand-written messages.",
+        title: "Ask Avo to draft the message, then make it sound like you",
+        body: "Tell Avo the reminder or aftercare note you need. Avo writes the email layout or SMS copy with the same placeholders you already use for time, service, and links. Keep editing until it sounds like you, then save the template or send from communications: same logs and credits as hand-written messages.",
       },
       {
         title: "Email that comes from your own domain",
@@ -761,7 +761,7 @@ export const features: Feature[] = [
     sections: [
       {
         title: "Busy time should be honest",
-        body: "Connect Google or Outlook and pick the calendar that drives the workspace. Honour other calendars those accounts can already see. Or use CalDAV for Apple iCloud, Nextcloud, Fastmail, and self-hosted mail servers.",
+        body: "Connect Google or Outlook and pick the calendar that drives the workspace. Count events on other calendars those accounts can see as busy time. Or use CalDAV for Apple iCloud, Nextcloud, Fastmail, and self-hosted mail servers.",
       },
       {
         title: "Have other calendars? Import with ICS link",
@@ -849,8 +849,8 @@ export const features: Feature[] = [
         body: "Open Gift Card Studio, build a design with your colors and wording, then publish it. People gift what looks like you - not a generic e-card. Keep a holiday design next to an always-on studio credit without mixing the art.",
       },
       {
-        title: "Describe it. Avo designs it.",
-        body: "Ask Avo for a birthday card, a holiday look, or a quieter studio credit. Avo builds the layout on the canvas. Applying a draft does not save it - keep editing, restyle, or undo. Amount and code stay on the card.",
+        title: "Ask Avo for a card design, then edit it",
+        body: "Ask Avo for a birthday card, a holiday look, or a quieter studio credit. Avo builds the layout on the canvas. Applying a draft does not save it: keep editing, restyle, or undo. Amount and code stay on the card.",
       },
       {
         title: "Selling happens on the website",
@@ -886,7 +886,7 @@ export const features: Feature[] = [
       },
       {
         q: "Can Avo design the card?",
-        a: "Yes. Describe the card and Avo builds the layout in Gift Card Studio. You can refine, restyle, or undo. Nothing is saved until you save it, and the amount and code stay on the card.",
+        a: "Yes. Ask Avo for a card design, then edit it in Gift Card Studio. You can refine, restyle, or undo. Nothing is saved until you save it, and the amount and code stay on the card.",
       },
       {
         q: "Where do people buy them?",
@@ -1005,7 +1005,7 @@ export const features: Feature[] = [
     eyebrow: "Bundles",
     summary: "Sell prepaid session bundles and track remaining visits.",
     description:
-      "A package is a bundle people buy once and book against later - ten massages, five fills, a coaching block. Set the service, how many sessions, how long credits last, and who on the team can honour them. Sell on the website or issue a package at the desk.",
+      "A package is a bundle people buy once and book against later: ten massages, five fills, a coaching block. Set the service, how many sessions, how long credits last, and who on the team can redeem them. Sell on the website or issue a package at the desk.",
     image: "/assets/photos/admin-packages.png",
     gallery: [
       "/assets/photos/admin-packages.png",
@@ -1034,7 +1034,7 @@ export const features: Feature[] = [
       },
       {
         title: "Teams can still control who delivers",
-        body: "By default anyone assigned to the service can take a package visit. Add eligible staff if only certain people should honour a premium bundle. Remaining credits show on the customer record so the front desk is not guessing.",
+        body: "By default anyone assigned to the service can take a package visit. Add eligible staff if only certain people should redeem a premium bundle. Remaining credits show on the customer record so the front desk is not guessing.",
       },
     ],
     steps: [
@@ -1065,7 +1065,7 @@ export const features: Feature[] = [
         a: "Yes. Mark the package public so it appears in booking. You can also issue one in admin after an in-store payment.",
       },
       {
-        q: "Can only certain staff honour a package?",
+        q: "Can only certain staff redeem a package?",
         a: "Yes. Leave eligible staff empty for anyone on the service, or name the members who can perform those visits.",
       },
       {
@@ -1163,7 +1163,7 @@ export const features: Feature[] = [
       },
     ],
     cta: {
-      title: "Put extras on the book, not in a DM",
+      title: "Put extras on the booking page, not in a DM",
       body: "Catalog, attach, and let clients multi-select at checkout.",
     },
   },
@@ -1261,7 +1261,7 @@ export const features: Feature[] = [
     title: "Client management",
     eyebrow: "Customers",
     summary:
-      "Auto-match people by email or phone. Track visits and purchases - and sync the list to your phone with CardDAV.",
+      "Auto-match people by email or phone. Track visits and purchases, and sync the list to your phone with CardDAV.",
     description:
       "When someone books, Hacado looks up email and phone and attaches the visit to an existing customer instead of creating a twin. You get appointment history, files, communications, gift cards, and packages on that profile - plus payments that can auto-match to the visit. CardDAV pushes the same contacts onto a phone or desktop address book so inbound calls show a name, not a mystery number.",
     image: "/assets/photos/admin-customers.png",
@@ -1354,7 +1354,7 @@ export const features: Feature[] = [
       },
       {
         q: "Can clients see their own history?",
-        a: "Yes, with the client cabinet (My Cabinet) on Solo - upcoming visits, reschedule and cancel in your policy windows, receipts, and meeting links. Staff still confirm, edit the service, decline, or mark no-show from Appointments.",
+        a: "Yes. Confirmations and reminders include a manage link (My Cabinet on Solo): upcoming visits, reschedule and cancel inside notice-based rules, receipts, and meeting links. Staff still confirm, edit the service, decline, or mark no-show from Appointments.",
       },
     ],
     cta: {

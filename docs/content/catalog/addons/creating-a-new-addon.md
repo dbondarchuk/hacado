@@ -4,17 +4,17 @@ description: Create a catalog add-on with details, fields, and member overrides.
 
 # Creating a new add-on
 
-Add an add-on when clients should be able to book an optional extra with a service. After you save it, attach the add-on on the [services](/docs/catalog/services) that should offer it.
+Add an add-on when customers should be able to book an optional extra with a service. After you save it, attach the add-on on the [services](/docs/catalog/services) that should offer it.
 
 ## Before you start
 
-- Know the name, short description, duration, and price clients should see.
+- Know the name, short description, duration, and price customers should see.
 - Create any [Fields](/docs/catalog/fields) you want to collect for this add-on before you attach them here.
 - On a Studio team with more than one member, decide whether any staff need a different price or duration, or cannot offer the add-on.
 
 ## Create the add-on
 
-1. Open **Appointments → Catalog → Add-ons**.
+1. Open **Catalog → Add-ons**.
 2. Click **Add New**.
 
 The **New add-on** form opens with **Details**, **Duration and price**, **Fields**, and **Member overrides**.
@@ -22,7 +22,7 @@ The **New add-on** form opens with **Details**, **Duration and price**, **Fields
 ![New add-on form with Name and Short description](/img/catalog/addons/create-form.png)
 
 3. Enter a unique **Name**.
-4. Enter a **Short description**. Use the markdown editor for formatting clients see during booking.
+4. Enter a **Short description**. Use the markdown editor for formatting customers see during booking.
 5. Under **Duration and price**, set **Duration** (hours and minutes) and **Price**.
 6. Optionally add fields and member overrides (see below).
 7. Click **Save**.
@@ -35,7 +35,7 @@ Attach catalog fields when this add-on needs its own booking questions.
 
 1. Under **Fields**, click **Add a new item**.
 2. Open **Field** and pick a field from the catalog.
-3. Turn **Required** on if clients must answer before they can finish booking, or leave it off if the answer is optional. If field's own configuration marks it as required, field will be required regardless of addon's field requirement.
+3. Turn **Required** on if customers must answer before they can finish booking, or leave it off if the answer is optional. If field's own configuration marks it as required, field will be required regardless of addon's field requirement.
 4. Use the trash control on a field card to remove it. Confirm in the dialog if asked.
 5. Drag the grip on a field card to reorder when you have more than one.
 

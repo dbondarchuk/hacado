@@ -2,9 +2,8 @@
 description: Manage customer profiles, booking history, payments, files, and how Hacado matches online bookings.
 ---
 
-# Overview
-
-**Customers** is where every client record lives - people you add by hand and people who book on your website. There is no separate contacts list. Open **Customers** in the side menu.
+# Customers overview
+**Customers** is where every customer record lives - people you add by hand and people who book on your website. There is no separate contacts list. Open **Customers** in the side menu.
 
 ![Customers list in the dashboard](/img/customers/listing.png)
 
@@ -20,5 +19,5 @@ Each customer has contact details, optional notes and rules (deposit, online boo
 ### Good to know
 
 - Online bookings create or update a customer automatically from **Name**, **Email**, and **Phone**. See [How customers are created](./customers/how-customers-are-created).
-- **Also known as** stores alternate names, emails, and phones so a returning client still lands on the same profile.
+- **Also known as** stores alternate names, emails, and phones so a returning customer still lands on the same profile.
 - Payments and Packages tabs need a plan that includes those features (Solo+ for packages; payments when payment features are on your plan).

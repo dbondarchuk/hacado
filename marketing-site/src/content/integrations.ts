@@ -112,7 +112,7 @@ export const integrationGroups: IntegrationGroup[] = [
         name: "Square",
         src: "/assets/logos/square.svg",
         what: "Online Square checkout plus alignment with Square hardware and in-store payments that can sync back to the appointment.",
-        why: "You already tap cards at the desk. Hacado should not force Stripe if Square is the ledger. Gift cards and locations map in Square when you use those features.",
+        why: "You already take card payments in person at the desk. Hacado should not force Stripe if Square is the ledger. Gift cards and locations map in Square when you use those features.",
         how: "Apps → Store → Square. Sign in with the seller account, map locations if asked, run a small test. Confirm Square operates in your country. Auto-matched in-store payments can wait for staff review when the match is unclear.",
         docsPath: "/docs/apps/square",
       },

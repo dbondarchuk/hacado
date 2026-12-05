@@ -151,7 +151,7 @@ export function homePage() {
         {
           href: "/features/gift-cards",
           title: "Gift cards",
-          body: "Describe the card. Avo lays it out in Gift Card Studio, and you save it when it looks right.",
+          body: "Ask Avo for a card design, then edit it in Gift Card Studio and save when it looks right.",
         },
       ],
       signupUrl: SIGNUP_URL,

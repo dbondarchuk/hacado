@@ -24,7 +24,7 @@ Activity does not have its own entry in the side menu. Open it from the activity
 | Task                                    | Where                                                                    |
 | --------------------------------------- | ------------------------------------------------------------------------ |
 | See the newest events first             | The table opens sorted by **Date**, newest first.                        |
-| Find one kind of event                  | Search, or the **Event type** filter. See [Listing activity](./listing-activity). |
+| Find one kind of event                  | Search, or the **Event type** filter. See [Listing activity](/docs/activity/listing-activity). |
 | Show only warnings or errors            | **Severity** filter.                                                     |
 | Show only what a customer or member did | **Actor** filter.                                                        |
 | Limit to a period                       | **Select date range** with a shortcut such as **This Month**.           |
@@ -36,10 +36,10 @@ Everyday history is kept for a limited time that depends on your plan. The Activ
 
 ## What clears the dot
 
-The activity icon in the top bar shows a small dot when there are new events you have not seen. The dot's colour matches the most serious unread event: an error, a warning, a success, or plain information. The dot clears when you open the feed or the Activity page.
+The activity icon in the top bar shows a small dot when there are new events you have not seen. The dot's color matches the most serious unread event: an error, a warning, a success, or plain information. The dot clears when you open the feed or the Activity page.
 
 ### Good to know
 
 - Activity shows events for the whole workspace, not just your own actions.
-- Use [Listing activity](./listing-activity) for the columns, severity levels, and filters.
+- Use [Listing activity](/docs/activity/listing-activity) for the columns, severity levels, and filters.
 - Activity is a history of what happened. To change a booking, open it from the **Link** on the row, or use the [appointments](/docs/appointments) guides.

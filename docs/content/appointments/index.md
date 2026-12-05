@@ -14,13 +14,13 @@ Open **Appointments** in the side menu to see the list. Open any appointment to 
 
 | Task | Guide |
 | --- | --- |
-| Find a booking by date, service, status, or customer | [Listing appointments](./listing-appointments) |
-| Book a customer yourself | [Scheduling an appointment](./scheduling-an-appointment) |
-| Read the details, take a payment, upload files, check history | [Working with an appointment](./working-with-an-appointment) |
-| Accept a request, or close a booking as declined, canceled, or a no-show | [Confirming, declining, and canceling](./confirming-declining-and-canceling) |
-| Move a booking to a new time | [Rescheduling an appointment](./rescheduling-an-appointment) |
-| Change the service, price, duration, or note | [Editing an appointment](./editing-an-appointment) |
-| Know what each status means and who gets a message | [Statuses and notifications](./statuses-and-notifications) |
+| Find a booking by date, service, status, or customer | [Listing appointments](/docs/appointments/listing-appointments) |
+| Book a customer yourself | [Scheduling an appointment](/docs/appointments/scheduling-an-appointment) |
+| Read the details, take a payment, upload files, check history | [Working with an appointment](/docs/appointments/working-with-an-appointment) |
+| Accept a request, or close a booking as declined, canceled, or a no-show | [Confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling) |
+| Move a booking to a new time | [Rescheduling an appointment](/docs/appointments/rescheduling-an-appointment) |
+| Change the service, price, duration, or note | [Editing an appointment](/docs/appointments/editing-an-appointment) |
+| Know what each status means and who gets a message | [Statuses and notifications](/docs/appointments/statuses-and-notifications) |
 
 ## Statuses at a glance
 
@@ -32,7 +32,7 @@ Open **Appointments** in the side menu to see the list. Open any appointment to 
 | **Canceled** | The customer canceled. |
 | **No-show** | The customer did not come. |
 
-Declined, canceled, and no-show are closed. A closed appointment stays in your records, but you can no longer reschedule or edit it. [Statuses and notifications](./statuses-and-notifications) explains each one.
+Declined, canceled, and no-show are closed. A closed appointment stays in your records, but you can no longer reschedule or edit it. [Statuses and notifications](/docs/appointments/statuses-and-notifications) explains each one.
 
 ## Where appointments come from
 

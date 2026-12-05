@@ -37,7 +37,7 @@ This App sends a message the moment something changes. To send a message on a ti
 
 Each update is off until you turn it on. A text message uses short built-in wording, for example "Northline Studio: Hi John Smith, your Demo service is confirmed for Wed, Nov 20, 9:00 AM."
 
-An email also carries the service, the person, the add-ons, the time, the price, and a **Manage my appointment** button. An online meeting link is included when the appointment has one. Times are written in the appointment's time zone, and the language follows the language you chose under [Brand](/docs/settings/brand).
+An email also carries the service, the person, the add-ons, the time, the price, and a **Manage my appointment** button (the manage link). That link opens [My Cabinet](/docs/apps/my-cabinet) when the App is installed. Otherwise it opens a page that includes a [modify-appointment block](/docs/website/blocks/modify-appointment-form-simple). An online meeting link is included when the appointment has one. Times are written in the appointment's time zone, and the language follows the language you chose under [Brand](/docs/settings/brand).
 
 ## Adding the App
 

@@ -1,10 +1,10 @@
 ---
-description: Block lunch, errands, or any other time so clients cannot book you, without connecting an outside calendar.
+description: Block lunch, errands, or any other time so customers cannot book you, without connecting an outside calendar.
 ---
 
 # Busy events
 
-**Busy events** lets you mark time as busy inside Hacado. Block a lunch, a school run, or a half day off, and clients can no longer book you at those times. There is nothing to sign in to. You draw the blocks on a weekly grid.
+**Busy events** lets you mark time as busy inside Hacado. Block a lunch, a school run, or a half day off, and customers can no longer book you at those times. There is nothing to sign in to. You draw the blocks on a weekly grid.
 
 Use it when your calendar lives outside Hacado, or nowhere at all, and you only need to hide some times. If you already keep a Google or Outlook calendar, connect it instead, and busy times come across by themselves.
 
@@ -26,12 +26,12 @@ Busy events is a personal tool. Each team member has their own, and a block only
 
 ## How it works
 
-You draw blocks for one week at a time. Hacado treats each block as busy time for that person, in the same way as an appointment in an outside calendar. When a client looks for a time, anything inside a block is removed from that person's list.
+You draw blocks for one week at a time. Hacado treats each block as busy time for that person, in the same way as an appointment in an outside calendar. When a customer looks for a time, anything inside a block is removed from that person's list.
 
 - A block applies to **one week only**. It does not repeat. To block lunch every day, add it to each week.
 - Blocks are saved as you draw them.
 - **Past weeks are read-only.** You can look at them but not change them.
-- Blocks do not cancel appointments that are already booked. If a client booked a time before you blocked it, the appointment stays.
+- Blocks do not cancel appointments that are already booked. If a customer booked a time before you blocked it, the appointment stays.
 
 For this to work, Busy events must be one of the person's **Calendar sources**. Adding the App usually does that for you. See [Good to know](#good-to-know).
 
@@ -77,7 +77,7 @@ Busy events has no settings window. The blocks are the settings. Open **Appointm
 
 | Control                                    | What it does                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| **This week**                              | Jumps back to the current week. It is grey when you are already there.               |
+| **This week**                              | Jumps back to the current week. It is gray when you are already there.               |
 | Arrows and the date range                  | Move one week at a time, or click the range to pick any week.                        |
 | The grid                                   | Drag across empty cells to add a block. Each row is five minutes.                    |
 | Top or bottom edge of a block              | Drag to make the block shorter or longer.                                            |
@@ -92,13 +92,13 @@ On a narrow screen the grid becomes a list of days. Each day shows how many even
 
 ![Busy events on a phone](/img/apps/busy-events-mobile.png)
 
-1. Tap a day to open it. Its events are listed with **Edit** and a red **×**.
+1. Click a day to open it. Its events are listed with **Edit** and a red **×**.
 
    ![A day opened on a phone](/img/apps/busy-events-day-mobile.png)
 
-2. Tap **Add event**.
+2. Click **Add event**.
 3. Choose **Start Time** and **End Time**.
-4. Tap **Add event**, or **Cancel** to leave without saving.
+4. Click **Add event**, or **Cancel** to leave without saving.
 
    ![Adding an event on a phone](/img/apps/busy-events-add-mobile.png)
 
@@ -135,7 +135,7 @@ Avo can read the busy events for a week and propose changes, for example "block 
 
 ## Troubleshooting
 
-### Clients can still book a time I blocked
+### Customers can still book a time I blocked
 
 **What you might see:** A time inside a block is still offered on your booking page.
 

@@ -8,7 +8,7 @@ Change a package when the name, sessions, price, validity, or staff rules no lon
 
 ## Open the package
 
-1. Open **Appointments → Catalog → Packages**.
+1. Open **Catalog → Packages**.
 2. Click the package name, or open the row menu and choose **Update**.
 
 ![Packages list](/img/catalog/packages/listing.png)
@@ -17,7 +17,7 @@ The form shows the same sections as create: **Details**, **Service**, **Price an
 
 ## Change details and service
 
-1. Update **Name** or **Short description** when clients should see different wording.
+1. Update **Name** or **Short description** when customers should see different wording.
 2. Change the **Service** if the package should redeem a different catalog service.
 3. Update **Sessions** when the included visit count changes.
 

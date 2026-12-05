@@ -8,7 +8,7 @@ Delete a discount when you no longer offer that promotion. Deleting removes it f
 
 ## Delete one discount
 
-1. Open **Appointments → Catalog → Discounts**.
+1. Open **Catalog → Discounts**.
 2. Open the row menu on the discount.
 3. Click **Delete**.
 
@@ -29,7 +29,7 @@ Delete a discount when you no longer offer that promotion. Deleting removes it f
 ## What happens next
 
 - The discount leaves the **Discounts** list.
-- Clients can no longer apply its promo codes.
+- Customers can no longer apply its promo codes.
 - You cannot undo a delete. Create the discount again if you still need a similar promotion - see [Creating a new discount](./creating-a-new-discount).
 
 ### Good to know

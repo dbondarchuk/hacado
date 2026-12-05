@@ -8,7 +8,7 @@ Change a discount when the code, value, dates, or limits no longer match your pr
 
 ## Open the discount
 
-1. Open **Appointments → Catalog → Discounts**.
+1. Open **Catalog → Discounts**.
 2. Click the discount name, or open the row menu and choose **Update**.
 
 ![Discounts list](/img/catalog/discounts/listing.png)

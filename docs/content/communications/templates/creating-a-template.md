@@ -1,4 +1,4 @@
-﻿---
+---
 description: Start a template from a blank message or from a Hacado or app starter.
 ---
 
@@ -30,7 +30,7 @@ These are the core starters. The names follow your workspace language. In Englis
 - Customer OTP Text (when the **Text message** type is available)
 - Text message auto reply
 
-A starter is a starting point. Saving it creates your own template. Editing it later does not change the starter Hacado offers the next time. Setup and app install do not copy starters into your list — create a custom template only when you want to override the built-in message.
+A starter is a starting point. Saving it creates your own template. Editing it later does not change the starter Hacado offers the next time. Setup and app install do not copy starters into your list - create a custom template only when you want to override the built-in message.
 
 ## Starters from apps
 
@@ -42,7 +42,7 @@ Installed apps can add more rows to the same list. They are not in the core set 
 | [Appointment Reminders](/docs/apps/appointment-reminders#your-own-wording) | Reminder or follow-up email and text |
 | [Waitlist](/docs/apps/waitlist#your-own-wording) | New waitlist entry email |
 | [Customer waitlist notifications](/docs/apps/customer-waitlist-notifications#your-own-wording) | Slot opened email, slot opened text, leave-confirmation text |
-| [Customer package emails](/docs/apps/customer-package-email-notification#your-own-wording) | Purchased, cancelled, expiring soon, expired, exhausted |
+| [Customer package emails](/docs/apps/customer-package-email-notification#your-own-wording) | Purchased, canceled, expiring soon, expired, exhausted |
 | [Gift Card Studio](/docs/apps/gift-card-studio#your-own-wording) | Gift card to the buyer, gift card to the recipient |
 | [Payment Links](/docs/apps/payment-links#your-own-wording) | Payment link email, payment link text |
 

@@ -50,7 +50,7 @@ If it still fails, record a short screen video and contact support. Say which Ap
 **Try this:**
 
 - Copy host, port, username, and password again from your provider’s help article.
-- Try the encryption option they recommend (often labelled TLS or SSL).
+- Try the encryption option they recommend (often labeled TLS or SSL).
 - Confirm the mailbox allows sign-in from apps, not only normal web login.
 
 ## Payments look connected but checkout still fails
@@ -59,8 +59,8 @@ If it still fails, record a short screen video and contact support. Say which Ap
 
 - Open Stripe, Square, or PayPal in their own dashboards and fix any alerts (identity checks, compliance, limits).
 - In Hacado, check **Default apps** and booking or payment settings so the processor you expect is selected.
-- Run a small test payment before you invite clients to pay.
+- Run a small test payment before you invite customers to pay.
 
 ## Still stuck
 
-Contact **Hacado support** using the channel your plan includes. Share the App name, your workspace, when it failed, and what you tried from this page.
+Email [support@hacado.com](mailto:support@hacado.com) or open a [GitHub issue](https://github.com/dbondarchuk/hacado/issues/new). Tell us the app name, your workspace address, when it failed, and what you tried. Support is staffed Monday to Friday, 9 a.m. to 6 p.m. Eastern.

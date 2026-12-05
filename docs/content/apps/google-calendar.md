@@ -26,7 +26,7 @@ It is listed under the **Member** tab of **Installed apps**. See [Plans and perm
 
 | Scope | What Hacado does with it |
 | --- | --- |
-| **Calendar source** | Reads events on the calendar you selected and treats that time as busy, so clients are not offered it. |
+| **Calendar source** | Reads events on the calendar you selected and treats that time as busy, so customers are not offered it. |
 | **Meeting URL provider** | Creates a Google Meet link when a virtual appointment needs one. |
 | **Calendar store** | Lets [Calendar Writer](/docs/apps/calendar-writer) add, update, and delete the appointment on the selected calendar. |
 
@@ -67,7 +67,7 @@ Open **Apps → Installed apps**, on the **Member** tab, and click **Update app*
 
 ### Keep personal events off the booking page
 
-**Use this when:** A meeting already on Google should stop a client from booking that time.
+**Use this when:** A meeting already on Google should stop a customer from booking that time.
 
 **You need:** This App connected, a calendar selected, and that copy added under **Calendar sources** on your profile. See [Editing your profile](/docs/profile/editing-your-profile#calendar-sources).
 
@@ -75,7 +75,7 @@ Hacado reads busy time from the selected calendar only.
 
 ### Add a Google Meet link to a virtual appointment
 
-**Use this when:** The visit is online and the client should get a Meet link.
+**Use this when:** The visit is online and the customer should get a Meet link.
 
 **You need:**
 
@@ -100,7 +100,7 @@ Calendar Writer creates the event, updates it when the appointment changes, and 
 
 **The App stays on Pending authorization.** The Google window is still open, or it was blocked. Allow pop-ups, finish sign-in, then look at the card again. See [Apps troubleshooting](/docs/apps/troubleshooting).
 
-**Clients can still book over a Google event.** The event is on a calendar that is not the one in **Select calendar**, or this copy is not one of your **Calendar sources**.
+**Customers can still book over a Google event.** The event is on a calendar that is not the one in **Select calendar**, or this copy is not one of your **Calendar sources**.
 
 **A virtual appointment has no Meet link.** Your profile has no **Meeting app**, or the service is not a virtual appointment. A missing permission also fails Meet creation. Reconnect and approve every permission.
 

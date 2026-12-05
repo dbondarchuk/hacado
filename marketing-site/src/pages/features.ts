@@ -140,8 +140,8 @@ export function featurePage(f: (typeof features)[number]) {
       ...(f.slug === "gift-cards"
         ? [
             builderAiSection({
-              titleLead: "Describe the card.",
-              titleEm: "Avo designs it.",
+              titleLead: "Ask Avo for a card design,",
+              titleEm: "then edit it.",
               body: "In Gift Card Studio, ask Avo for a birthday card, a holiday look, or a quieter studio credit. Avo builds the layout on the canvas. You keep editing, and nothing is saved until you say so. Amount and code stay on the card.",
               bullets: [
                 "Generate a design from a short description",
@@ -155,9 +155,9 @@ export function featurePage(f: (typeof features)[number]) {
       ...(f.slug === "notifications"
         ? [
             builderAiSection({
-              titleLead: "Describe the message.",
-              titleEm: "Avo writes it.",
-              body: "Ask Avo for a confirmation, a night-before reminder, or aftercare. Avo writes the email or the text with your placeholders for time, service, and links. You keep editing before anything sends.",
+              titleLead: "Ask Avo to draft the message,",
+              titleEm: "then make it sound like you.",
+              body: "Ask Avo for a confirmation, a night-before reminder, or aftercare. Avo writes the email or the text with your placeholders for time, service, and links. You keep editing before anything sends. Reminders include a manage link so clients cancel or reschedule without texting you.",
               bullets: [
                 "Draft confirmations, reminders, and aftercare",
                 "Keep the placeholders you already use",

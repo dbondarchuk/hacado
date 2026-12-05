@@ -1,10 +1,10 @@
 ---
-description: Show clients a shorter list of better start times, so your day fills up without small gaps nobody can book.
+description: Show customers a shorter list of better start times, so your day fills up without small gaps nobody can book.
 ---
 
 # Smart Schedule
 
-**Smart Schedule** decides which start times clients see on your booking page. Without it, a client sees every time that is free. With it, Hacado looks at each open stretch of your day, keeps the start times that leave the least wasted space, and hides the rest.
+**Smart Schedule** decides which start times customers see on your booking page. Without it, a customer sees every time that is free. With it, Hacado looks at each open stretch of your day, keeps the start times that leave the least wasted space, and hides the rest.
 
 Use it when your calendar fills up with 20 or 40 minute holes that nobody can book. If your day is quiet or your hours are flexible, you do not need it.
 
@@ -34,7 +34,7 @@ A start time scores higher when:
 - It leaves enough room before and after for another booking, or no awkward leftover at all.
 - It does not leave a large gap that nothing else could fill.
 
-Smart Schedule keeps the best-scoring times in each stretch and hides the rest. That is why clients usually see **fewer** times than before. The times left are the ones that keep your day tidy.
+Smart Schedule keeps the best-scoring times in each stretch and hides the rest. That is why customers usually see **fewer** times than before. The times left are the ones that keep your day tidy.
 
 These parts are always on and have no switch:
 
@@ -89,7 +89,7 @@ Open **Apps → Installed apps**, find **Smart Schedule**, and click **Update ap
 
 ![The Update app window with saved choices](/img/apps/smart-schedule-update-dialog.png)
 
-The new choices apply to the times clients see from then on. Appointments that are already booked do not move.
+The new choices apply to the times customers see from then on. Appointments that are already booked do not move.
 
 | Setting                                    | What it does                                                                                                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -104,7 +104,7 @@ The new choices apply to the times clients see from then on. Appointments that a
 
 Turn this on when one service pays your bills and you want as many of them as possible. Hacado works out, for every possible start time, how many of that service would still fit in the open time before and after it, and prefers the times that fit the most.
 
-When you turn the switch on, **Preferred service** appears and is empty. The **Add** or **Update** button stays grey and the field reads **Service is required** until you choose one.
+When you turn the switch on, **Preferred service** appears and is empty. The **Add** or **Update** button stays gray and the field reads **Service is required** until you choose one.
 
 ![Preferred service marked as required](/img/apps/smart-schedule-service-required.png)
 
@@ -128,7 +128,7 @@ Open your booking page and look at a day that already has an appointment. The ti
 
 ### Protect breaks, but not at any price
 
-**Use this when:** You want a break between clients most of the time, but you would rather take a booking than lose it.
+**Use this when:** You want a break between customers most of the time, but you would rather take a booking than lose it.
 
 1. Set **Minimum break time** under **Settings → Appointments → Main**.
 2. Turn on **Allow skipping break** in Smart Schedule.
@@ -145,13 +145,13 @@ Hacado still prefers times that leave your break, and offers tighter ones when t
 
 ### Offer more start times
 
-**Use this when:** Your **Allowed slot start times** is "Every hour" and clients keep finding no time that fits.
+**Use this when:** Your **Allowed slot start times** is "Every hour" and customers keep finding no time that fits.
 
 Turn on **Allow smart slot start times**. Hacado can then offer times such as half past or quarter past the hour when they fit a gap that no on-the-hour time would.
 
 ## Troubleshooting
 
-### Clients see fewer times than before
+### Customers see fewer times than before
 
 **What you might see:** After adding the App, your booking page lists fewer start times.
 
@@ -174,7 +174,7 @@ Turn on **Allow smart slot start times**. Hacado can then offer times such as ha
 
 **Try this:** Open **Settings → Appointments → Main** and check that **Availability provider app** says **Smart Schedule**. If it is empty, you clicked **Not now** in the prompt. Choose it from the list.
 
-### The Add button is grey
+### The Add button is gray
 
 **What you might see:** **Add Smart Schedule** or **Update Smart Schedule** cannot be clicked, and **Preferred service** is red with **Service is required**.
 
@@ -214,7 +214,7 @@ Only an Owner or Admin can do either.
 
 ### What changes afterward
 
-- Clients see the base availability again, not the shortened list. Expect more start times, including ones that leave small gaps.
+- Customers see the base availability again, not the shortened list. Expect more start times, including ones that leave small gaps.
 - Adding the App later asks for your choices again, so note them before you remove it.
 - Open **Settings → Appointments → Main** afterward and check that **Availability provider app** is empty or set to the App you want.
 - Appointments that are already booked stay as they are.

@@ -6,7 +6,7 @@ description: Find, filter, open, clone, and bulk-delete fields in Catalog.
 
 The **Fields** list shows every custom field in your catalog. Use it to find a field, filter by type, open one to edit, clone it, or delete one or more at once.
 
-Open **Appointments → Catalog → Fields**.
+Open **Catalog → Fields**.
 
 ## Empty list
 

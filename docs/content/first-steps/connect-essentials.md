@@ -1,12 +1,12 @@
-﻿---
-description: Finish connecting your calendar, payments, and customer notifications before real clients book.
+---
+description: Finish connecting your calendar, payments, and customer notifications before real customers book.
 ---
 
 # Connect essentials
 
-During setup you may have skipped some connections to save time. Before real clients book, finish the links that keep your calendar accurate, payments smooth, and messages delivered.
+During setup you may have skipped some connections to save time. Before real customers book, finish the links that keep your calendar accurate, payments smooth, and messages delivered.
 
-Open **Settings → Apps → Store**. Browse or search for what you need, then open **Details** and follow the on-screen steps.
+Open **Apps → Store**. Browse or search for what you need, then open **Details** and follow the on-screen steps.
 
 ![App store with popular calendar and payment apps](/img/first-steps/apps-store.png)
 
@@ -35,11 +35,11 @@ After connecting, you can require a deposit or full payment at booking. Adjust d
 
 ## Customer notifications
 
-Make sure clients receive confirmations and updates:
+Make sure customers receive confirmations and updates:
 
 - [Customer Appointment Updates](/docs/apps/customer-appointment-updates)
 
-Review starter wording under **Settings → Communications → Templates**.
+Review starter wording under **Communications → Templates**.
 
 ## Reminders and follow-ups
 
@@ -52,11 +52,11 @@ Install these when they fit your business - not required for launch:
 - [Zoom](/docs/apps/zoom) - for online appointments.
 - [Forms](/docs/apps/forms) - contact or intake forms.
 - [Waitlist](/docs/apps/waitlist) - when you are fully booked.
-- [My Cabinet](/docs/apps/my-cabinet) - let clients sign in to manage their own appointments. The setup wizard lists this switch as **My account**.
+- [My Cabinet](/docs/apps/my-cabinet) - let customers sign in to manage their own appointments. The setup wizard lists this switch as **My account**.
 
 ## After you connect
 
-Open **Settings → Apps → Installed apps** to confirm each app shows as connected. If something fails, see **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+Open **Apps → Installed apps** to confirm each app shows as connected. If something fails, see **[Apps troubleshooting](/docs/apps/troubleshooting)**.
 
 ## Next steps
 

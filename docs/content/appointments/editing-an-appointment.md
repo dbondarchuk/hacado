@@ -17,7 +17,7 @@ Declined, canceled, and no-show appointments can't be edited.
 
 The page opens with the title **Edit appointment** and the same form you use to [schedule one](./scheduling-an-appointment). The calendar on the right shows the appointment in its current place.
 
-![Edit appointment form with the current service, time, and a greyed out customer](/img/appointments/edit-appointment.png)
+![Edit appointment form with the current service, time, and a grayed out customer](/img/appointments/edit-appointment.png)
 
 When it saves, Hacado shows **Appointment was successfully updated** and returns to the appointment. Click **Discard** to leave without saving.
 
@@ -32,7 +32,7 @@ When it saves, Hacado shows **Appointment was successfully updated** and returns
 | **Duration** and **Price** | Type a new value. |
 | **Note** | Free text. |
 
-**Customer**, **Name**, **Email**, and **Phone** are grey. The appointment stays tied to the customer it was booked for. To fix a customer's contact details, edit them in [Customers](/docs/customers/working-with-a-customer).
+**Customer**, **Name**, **Email**, and **Phone** are gray. The appointment stays tied to the customer it was booked for. To fix a customer's contact details, edit them in [Customers](/docs/customers/working-with-a-customer).
 
 ### Check Duration and Price before you save
 

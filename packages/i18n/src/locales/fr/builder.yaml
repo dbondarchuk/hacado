@@ -1229,7 +1229,7 @@ pageBuilder:
       photography_b:
         name: Cadre et champ
         category: Mises en page de photographie
-        tagline: Portraits à la lumière naturelle et histoires de marques
+        tagline: Portraits et histoires de marque. Réservez en ligne.
         installHint: Créatif
       clinic_b:
         name: Entretien de la rivière
@@ -1735,7 +1735,7 @@ pageBuilder:
     salon:
       home:
         heroTitle: Cheveux, ongles et éclat - réservés en quelques minutes
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Bench Salon.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -1799,7 +1799,7 @@ pageBuilder:
     tattoo:
       home:
         heroTitle: Des tatouages ​​personnalisés aux lignes épurées et aux histoires durables
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Ink & Thorn Studio.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -1863,7 +1863,7 @@ pageBuilder:
     spa:
       home:
         heroTitle: Rituels réparateurs pour la peau, le corps et le calme
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment au Palm & Stone Spa.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -1927,7 +1927,7 @@ pageBuilder:
     coach:
       home:
         heroTitle: Clarté, responsabilité et croissance pour les dirigeants ambitieux
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez North Star Coaching.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -1991,7 +1991,7 @@ pageBuilder:
     fitness:
       home:
         heroTitle: Un entraînement personnel qui renforce la force pour la vraie vie
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Forge Strength Studio.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2055,7 +2055,7 @@ pageBuilder:
     photography:
       home:
         heroTitle: Portraits et histoires de marque capturés avec intention
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et fixez un rendez-vous chez Lens & Light Studio.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2119,7 +2119,7 @@ pageBuilder:
     clinic:
       home:
         heroTitle: Soins compatissants avec rendez-vous la même semaine
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment à la Harbor Family Clinic.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2183,7 +2183,7 @@ pageBuilder:
     pet:
       home:
         heroTitle: Le toilettage et les promenades que vos animaux attendent avec impatience
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Happy Paws Care.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2247,7 +2247,7 @@ pageBuilder:
     home_services:
       home:
         heroTitle: Des nettoyeurs et des bricoleurs qui arrivent à l’heure
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Reliable Home Co..
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2311,7 +2311,7 @@ pageBuilder:
     professional:
       home:
         heroTitle: Conseil et comptabilité qui font avancer les entreprises
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et fixez un rendez-vous chez ClearPath Advisors.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2375,7 +2375,7 @@ pageBuilder:
     salon_b:
       home:
         heroTitle: Coupes éditoriales et luxe tranquille dans le fauteuil
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment à l’Atelier Nord.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2439,7 +2439,7 @@ pageBuilder:
     tattoo_b:
       home:
         heroTitle: Blackwork et fine ligne dans un studio calme et privé
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Needle & Oak.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2503,7 +2503,7 @@ pageBuilder:
     spa_b:
       home:
         heroTitle: Journées de spa lentes avec vapeur, pierre et silence
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Cedar Rest.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2567,7 +2567,7 @@ pageBuilder:
     coach_b:
       home:
         heroTitle: Coaching exécutif pour les dirigeants qui souhaitent des décisions plus précises
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment sur Summit Path.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2631,7 +2631,7 @@ pageBuilder:
     fitness_b:
       home:
         heroTitle: Musculation avec un coaching qui colle
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment à Iron Hour.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2694,8 +2694,8 @@ pageBuilder:
           description: Pods de six athlètes avec programmation partagée et enregistrements hebdomadaires.
     photography_b:
       home:
-        heroTitle: Portraits à la lumière naturelle et histoires de marques
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Frame & Field.
+        heroTitle: Portraits et histoires de marque. Réservez en ligne.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2729,7 +2729,7 @@ pageBuilder:
       about:
         title: L'histoire derrière Frame & Field
         body1: "Nous avons lancé Frame & Field pour faciliter la réservation d'un excellent service : des prix transparents, une disponibilité réelle et des personnes soucieuses des détails."
-        body2: Portraits à la lumière naturelle et histoires de marques. Que ce soit votre première visite ou votre cinquantième, vous devriez repartir en vous sentant pris en charge.
+        body2: Portraits et histoires de marque. Réservez en ligne. Que ce soit votre première visite ou votre cinquantième, vous devriez repartir en vous sentant pris en charge.
       terms:
         title: Politiques de réservation
         intro: Ces espaces réservés sont uniquement destinés à un examen et ne constituent pas des conseils juridiques. Remplacez par des conditions approuvées par l’avocat avant de publier.
@@ -2759,7 +2759,7 @@ pageBuilder:
     clinic_b:
       home:
         heroTitle: Soins primaires qui réservent autour de votre semaine
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Riverbend Care.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2823,7 +2823,7 @@ pageBuilder:
     pet_b:
       home:
         heroTitle: Toilettage et aventures que votre chien attend avec impatience
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Trail Tail Co..
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2887,7 +2887,7 @@ pageBuilder:
     home_services_b:
       home:
         heroTitle: Nettoyage et réparations avec réservation en premier sur le calendrier
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Steady Home Pros.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -2951,7 +2951,7 @@ pageBuilder:
     professional_b:
       home:
         heroTitle: Clarté comptable et opérationnelle pour les équipes en croissance
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Ledger & Line.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3015,7 +3015,7 @@ pageBuilder:
     salon_c:
       home:
         heroTitle: Des éruptions et des couleurs qui photographient aussi bien qu'elles le semblent
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment à Strand House.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3079,7 +3079,7 @@ pageBuilder:
     tattoo_c:
       home:
         heroTitle: Fineline et blackwork avec un premier studio en galerie
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Black Line Co..
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3143,7 +3143,7 @@ pageBuilder:
     spa_c:
       home:
         heroTitle: Rituels calmes pour la peau, la respiration et le repos profond
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Moss & Mineral.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3207,7 +3207,7 @@ pageBuilder:
     coach_c:
       home:
         heroTitle: Coaching exécutif avec des preuves, pas des platitudes
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment sur Clear Horizon.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3271,7 +3271,7 @@ pageBuilder:
     fitness_c:
       home:
         heroTitle: Entraînement à haut rendement avec récupération intégrée
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Redline Athletics.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3335,7 +3335,7 @@ pageBuilder:
     photography_c:
       home:
         heroTitle: Portraits cinématographiques et histoires de marques, réservés simplement
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et fixez un rendez-vous sur Aperture Field.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3399,7 +3399,7 @@ pageBuilder:
     clinic_c:
       home:
         heroTitle: Soins la même semaine avec les prochaines étapes claires
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Harbor Health.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3463,7 +3463,7 @@ pageBuilder:
     pet_c:
       home:
         heroTitle: Le toilettage et le jeu de votre chien attendent avec impatience
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Paw & Pine.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3527,7 +3527,7 @@ pageBuilder:
     home_services_c:
       home:
         heroTitle: Nettoyage et réparations avec réservation en premier sur le calendrier
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et fixez un rendez-vous chez Nest Fix Co.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -3591,7 +3591,7 @@ pageBuilder:
     professional_c:
       home:
         heroTitle: Clarté en matière de comptabilité, de fiscalité et d'opérations pour les équipes en pleine croissance
-        heroSubtitle: Approuvé par les locaux qui veulent d'excellents résultats sans étiquette téléphonique. Parcourez les services et réservez un moment chez Meridian Advisors.
+        heroSubtitle: Parcourez nos services et réservez un créneau en ligne.
         bookCta: Réservez maintenant
         announcement: Nouveaux clients bienvenus - ouvertures disponibles la même semaine
         servicesTitle: Des services construits autour de vous
@@ -4644,7 +4644,7 @@ pageBuilder:
           description: Rééquilibrage rapide lorsque la croissance commence à apparaître.
     lash_c:
       home:
-        heroTitle: Volume mappé. Calme clinique.
+        heroTitle: Classique, volume et fills. Réservez en ligne.
         heroSubtitle: Cartographie précise de la forme des yeux dans un studio calme et lumineux.
         bookCta: Volume du livre
         secondaryCta: En savoir plus sur nous

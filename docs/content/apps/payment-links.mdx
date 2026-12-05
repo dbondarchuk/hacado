@@ -6,7 +6,7 @@ description: Send customers a hosted payment link by email, text, or copy, and t
 
 <PlanRequirement plan="Solo" />
 
-**Payment Links** lets you ask a customer to pay online at any time, without a checkout at booking. You create a payment for an appointment, a customer balance, a gift card, or a custom amount. Hacado builds a hosted payment page for it. You send that page to the customer by email, by text, or by copying the link. The customer opens it, can be asked to confirm who they are, and pays with your default payment app.
+**Payment Links** lets you ask a customer to pay online at any time, without a checkout at booking - like sending an invoice. You create a payment for an appointment, a customer balance, a gift card, or a custom amount. Hacado builds a hosted payment page for it. You send that page to the customer by email, by text, or by copying the link. The customer opens it, can be asked to confirm who they are, and pays with your default payment app.
 
 Use it for a balance that comes up after the visit, a deposit that was missed, or any amount you want to collect without taking a card over the phone.
 
@@ -52,7 +52,7 @@ When Hacado connects the app, the card shows **Connected** and the status **Succ
 - Built-in email and text wording is used until you pick a custom template.
 - Only one Payment Links app can be installed per workspace.
 - Tips and text messages are off until you turn them on.
-- Processor-native payment links (such as Stripe Payment Links) are not used. The payment page is hosted by Hacado and paid through your default payment app.
+- Payment links from the processor's own product (such as Stripe Payment Links) are not used. The payment page is hosted by Hacado and paid through your default payment app.
 
 ## Usage
 
@@ -110,7 +110,7 @@ The customer reads the built-in text as a normal text message. The built-in text
 
 - **Copy link** copies the public link to paste into a message of your own.
 - **Resend** sends the link again by email or text.
-- **Cancel link** cancels the payment. The row stays in the list with the status **Cancelled**. See [Cancelled and expired links](#cancelled-and-expired-links).
+- **Cancel link** cancels the payment. The row stays in the list with the status **Cancelled**. See [Cancelled and expired links](#canceled-and-expired-links).
 
 ### Customer verifies and pays
 
@@ -126,7 +126,7 @@ If they enter a different email or phone, the page shows **Verification failed. 
 
 ![The verification step after a wrong email, with Verification failed](/img/apps/payment-links-customer-verify-error.png)
 
-With **One-time code (OTP)**, the customer enters their email, clicks **Send code**, and types the 6-digit code.
+With **One-time code**, the customer enters their email, clicks **Send code**, and types the 6-digit code.
 
 ![The one-time code step, asking for an email and showing Send code](/img/apps/payment-links-customer-otp.png)
 
@@ -148,15 +148,15 @@ When the customer pays, the row becomes **Paid**. The tip is stored on that same
 
 **You need:** A pending payment. Expiry only applies if you set **Link expiry (days)** in the settings.
 
-- **Cancelled:** The row shows the badge **Cancelled**. A customer who opens the link sees **Payment cancelled**, with the message "This payment link is no longer available."
+- **Cancelled:** The row shows the badge **Cancelled**. A customer who opens the link sees **Payment canceled**, with the message "This payment link is no longer available."
 
-![The cancelled payment in the list, with the Cancelled badge](/img/apps/payment-links-cancelled.png)
+![The canceled payment in the list, with the Cancelled badge](/img/apps/payment-links-canceled.png)
 
-![The customer page for a cancelled link, with Payment cancelled](/img/apps/payment-links-customer-cancelled.png)
+![The customer page for a canceled link, with Payment canceled](/img/apps/payment-links-customer-canceled.png)
 
 - **Expired:** After the number of days you set, the link shows **Payment link expired**, with "This payment link has expired. Please contact the business for a new link." To let the customer pay, collect a new payment and send that link.
 
-A cancelled or expired payment never counts as paid. It does not add to balances or revenue.
+A canceled or expired payment never counts as paid. It does not add to balances or revenue.
 
 ## Your own wording
 
@@ -204,7 +204,7 @@ Open **Apps**, then **Installed apps**. Click **Update app** on the Payment Link
 
 | Setting | What it does |
 | --- | --- |
-| **Verification** | **No verification** lets anyone with the link pay. **Match email or phone** asks the customer to enter the email or phone on the payment. **One-time code (OTP)** asks them to confirm a code sent to their email. |
+| **Verification** | **No verification** lets anyone with the link pay. **Match email or phone** asks the customer to enter the email or phone on the payment. **One-time code** asks them to confirm a code sent to their email. |
 | **Email template** | Optional. Empty uses the built-in email. |
 | **Send text message** | Sends the payment link by text. Off until you turn it on. |
 | **Custom text template** | Optional. Shown when **Send text message** is on. Empty uses the built-in text. |
@@ -254,9 +254,9 @@ When a customer pays, Hacado emails the staff you chose under **Email staff when
 
 ### Cancel link says "There was a problem with your request"
 
-**What you might see:** You click **Cancel link** on a row that is already cancelled, or a row that is already paid.
+**What you might see:** You click **Cancel link** on a row that is already canceled, or a row that is already paid.
 
-**Try this:** Only a pending link can be cancelled. Check the status in the list. A cancelled or paid payment does not need cancelling.
+**Try this:** Only a pending link can be canceled. Check the status in the list. A canceled or paid payment does not need canceling.
 
 ## Removing the App
 

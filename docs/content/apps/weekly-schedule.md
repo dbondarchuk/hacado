@@ -87,7 +87,7 @@ There is no **Save** button. Every change saves by itself a moment later, and a 
 
 The grid below the controls works like the default schedule. Drag the top or bottom of a block to change its hours, drag the block to move it, or drag across empty cells to add a shift. Columns are days and the left column is the time of day.
 
-**Copy schedule** and **Repeat schedule** stay grey until the week has changes of its own.
+**Copy schedule** and **Repeat schedule** stay gray until the week has changes of its own.
 
 ### Pick a person
 
@@ -107,8 +107,8 @@ On a narrow screen, the week becomes a list of days.
 
 ![Weekly schedule on a phone](/img/apps/weekly-schedule-mobile.png)
 
-1. Tap a day to open it.
-2. Tap **Edit** to change a shift, tap the red **×** to delete it, or tap **Add Shift** to add one.
+1. Click a day to open it.
+2. Click **Edit** to change a shift, tap the red **×** to delete it, or tap **Add Shift** to add one.
 
 ![One day opened on a phone](/img/apps/weekly-schedule-day-mobile.png)
 
@@ -126,7 +126,7 @@ The holiday buttons, the reset buttons, and **Copy schedule** and **Repeat sched
 2. Go to the week with the holiday.
 3. Click the day buttons under **Company holidays**, for example **Thu** and **Fri**. Click **Close whole week** to close all seven days.
 
-The days turn red and the **Hours come from** line shows **Holiday**. Clients no longer see those days on your booking page.
+The days turn red and the **Hours come from** line shows **Holiday**. Customers no longer see those days on your booking page.
 
 ### Change hours for a busy or quiet week
 
@@ -195,7 +195,7 @@ Avo can read your weekly schedule and propose changes, for example "close us on 
 
 ### My changes do not show on the booking page
 
-**What you might see:** You closed a day, but clients can still book it.
+**What you might see:** You closed a day, but customers can still book it.
 
 **Try this:**
 
@@ -203,7 +203,7 @@ Avo can read your weekly schedule and propose changes, for example "close us on 
 - Check that you edited the right week and the right person. The **Hours come from** line tells you which layer you are editing.
 - Make sure the day is marked as a holiday if you wanted it closed. Clearing hours on the company view is not enough while team members have their own hours.
 
-### Copy schedule and Repeat schedule are grey
+### Copy schedule and Repeat schedule are gray
 
 **What you might see:** Both buttons cannot be clicked.
 

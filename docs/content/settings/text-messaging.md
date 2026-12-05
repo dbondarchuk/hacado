@@ -6,7 +6,7 @@ description: Turn on customer texts, keep them transactional, and verify a dedic
 
 **Settings → Text messaging** lets customers opt in to texts on your booking and waitlist forms.
 
-Open **Settings** in the side menu, then **Text messaging**. Or use the **Text messaging** card on the [Settings hub](./settings).
+Open **Settings** in the side menu, then **Text messaging**. Or use the **Text messaging** card on the [Settings hub](/docs/settings).
 
 Every plan can turn this on, including Free. You can buy SMS credits on [Brand → General](./brand). Free always uses Hacado's built-in wording. Custom templates start on the Solo plan.
 

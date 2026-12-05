@@ -64,7 +64,7 @@ Three tabs:
 | --- | --- |
 | **Styles** | Shortcuts for the selected **Layout**: **Background Color**, **Font Family**, **Text Color**, and **Full width**. |
 | **Inspect** | The selected block's own fields, **Basic Properties**, and its styles. |
-| **Settings** | The page itself: header, footer, publishing, and search. See **[Page settings](./settings)**. |
+| **Settings** | The page itself: header, footer, publishing, and search. See **[Page settings](/docs/settings)**. |
 
 ![Layout selected, with Background Color, Font Family, Text Color, and Full width](/img/website/layout-styles.png)
 

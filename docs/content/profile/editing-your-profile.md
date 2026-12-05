@@ -4,7 +4,7 @@ description: Change your photo, name, title, language, bio, calendar sources, an
 
 # Editing your profile
 
-Open your [profile](./index) and make your changes in the cards on the page. Click **Save** at the bottom when you are done.
+Open your [profile](/docs/profile) and make your changes in the cards on the page. Click **Save** at the bottom when you are done.
 
 ## Profile photo
 
@@ -12,7 +12,7 @@ Open your [profile](./index) and make your changes in the cards on the page. Cli
 
 1. Click **Change photo**.
 2. Pick an image from your assets. Only images can be chosen. You can upload a new one into your assets from the same dialog.
-3. Click **Remove** to go back to the grey placeholder.
+3. Click **Remove** to go back to the gray placeholder.
 
 The photo shows next to your name at the top of the card. Your name and title appear under the photo, so check how they read.
 
@@ -20,7 +20,7 @@ The photo shows next to your name at the top of the card. Your name and title ap
 
 | Field        | What it is for                                                                                       |
 | ------------ | ---------------------------------------------------------------------------------------------------- |
-| **Name**     | Required. Your name as clients and teammates see it.                                                 |
+| **Name**     | Required. Your name as customers and teammates see it.                                                 |
 | **Title**    | A short role, such as **Senior Hair Specialist**. Shown under your name on the booking form.         |
 | **Language** | The language for your dashboard. English, English (Canada), Français, Français (Canada), Español, Español (México), and Українська are available. |
 
@@ -34,7 +34,7 @@ Write a short description about yourself in the **Bio** editor. Use the toolbar 
 
 ## Calendar sources
 
-Calendar sources tell Hacado which of your calendars are busy, so clients cannot book those times.
+Calendar sources tell Hacado which of your calendars are busy, so customers cannot book those times.
 
 1. Click **+** on the **Calendar sources** card, or the **Add source** action.
 2. Choose the **Calendar app** you connected under [Apps](/docs/apps/overview).

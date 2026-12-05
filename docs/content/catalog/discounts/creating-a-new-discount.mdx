@@ -6,17 +6,17 @@ description: Create a catalog discount with type, dates, promo codes, usage caps
 
 <PlanRequirement plan="Solo" />
 
-Add a discount when clients should pay less by entering a promo code during booking or package checkout. After you save, any of the codes you added work while the discount is **Active** and within its date, usage, and **Limit to** rules.
+Add a discount when customers should pay less by entering a promo code during booking or package checkout. After you save, any of the codes you added work while the discount is **Active** and within its date, usage, and **Limit to** rules.
 
 ## Before you start
 
 - Know whether the discount is a **Percentage** or a **Fixed amount**, and the value.
-- Decide which promo codes clients will enter (1-10, unique across your discounts).
+- Decide which promo codes customers will enter (1-10, unique across your discounts).
 - Optionally decide which [services](/docs/catalog/services), [add-ons](/docs/catalog/addons), or [packages](/docs/catalog/packages) the code may apply to.
 
 ## Create the discount
 
-1. Open **Appointments → Catalog → Discounts**.
+1. Open **Catalog → Discounts**.
 2. Click **Add New**.
 
 The **New discount** form opens.
@@ -31,7 +31,7 @@ You can also open an existing row menu and choose **Clone**.
 
 ![Details with Fixed amount type](/img/catalog/discounts/details-fixed.png)
 
-1. Enter a unique **Name** (internal label; clients never see this).
+1. Enter a unique **Name** (internal label; customers never see this).
 2. Set **Status**:
    - **Active** - codes can apply when other rules allow.
    - **Disabled** - codes never apply, even if dates and limits would match.
@@ -50,14 +50,14 @@ All four date fields are optional. Leave them empty when the discount should not
 
 | Field                                  | What it controls                                                           | Example                        |
 | -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------ |
-| **Start date**                         | Earliest moment a client may **enter the code**                            | Promo opens 28 Feb             |
-| **End date**                           | Latest moment a client may **enter the code**                              | Promo closes 31 May            |
+| **Start date**                         | Earliest moment a customer may **enter the code**                            | Promo opens 28 Feb             |
+| **End date**                           | Latest moment a customer may **enter the code**                              | Promo closes 31 May            |
 | **Earliest eligible appointment date** | Appointment (or package-related booking) datetime must be on or after this | Only sessions on/after 15 Mar  |
 | **Latest eligible appointment date**   | Appointment datetime must be on or before this                             | Only sessions on/before 30 Jun |
 
 **Start / End** gate when the code can be redeemed. **Earliest / Latest eligible appointment** gate which appointment times the discount may cover. You can sell a spring booking sale in March that only applies to sessions in late spring.
 
-Example with both: clients may apply `SPRING15` from late February through May, but only if the appointment itself falls between mid-March and end of June.
+Example with both: customers may apply `SPRING15` from late February through May, but only if the appointment itself falls between mid-March and end of June.
 
 ## Maximum uses
 
@@ -66,7 +66,7 @@ Example with both: clients may apply `SPRING15` from late February through May, 
 | Field                         | What it does                                                                                                                   | Example                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
 | **Maximum total uses**        | Cap across **all** customers (confirmed + pending appointments that used this discount). When reached, nobody else can use it. | **100** total redemptions workspace-wide |
-| **Maximum uses per customer** | Cap for one customer. Further attempts by that person fail.                                                                    | **1** → each client uses the code once   |
+| **Maximum uses per customer** | Cap for one customer. Further attempts by that person fail.                                                                    | **1** → each customer uses the code once   |
 
 Leave empty for no usage caps beyond dates, status, and **Limit to**.
 
@@ -74,7 +74,7 @@ Example: **100** total and **1** per customer → up to 100 different customers 
 
 ## Promo codes
 
-Clients must enter one of these codes to apply the discount. At least one code is required; up to **10** per discount.
+Customers must enter one of these codes to apply the discount. At least one code is required; up to **10** per discount.
 
 ![Promo codes SPRING15 and WELCOME15](/img/catalog/discounts/promo-codes.png)
 
@@ -167,5 +167,5 @@ Hacado opens the saved discount so you can keep editing.
 
 ### Good to know
 
-- Clients apply codes on the booking payment / checkout step, not in Catalog.
+- Customers apply codes on the booking payment / checkout step, not in Catalog.
 - Changing **Status** to **Disabled** stops all codes immediately without deleting the discount.

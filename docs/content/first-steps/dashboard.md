@@ -58,7 +58,7 @@ When there are pending requests, use **Review** on that banner to jump to the Pe
 
 ### Pending Appointments
 
-**Pending Appointments** lists booking requests that still need your answer. Each card shows the service, client, time, and price. Use **Confirm** to accept or **Decline** to turn it down. When the queue is empty, you see a caught-up message.
+**Pending Appointments** lists booking requests that still need your answer. Each card shows the service, customer, time, and price. Use **Confirm** to accept or **Decline** to turn it down. When the queue is empty, you see a caught-up message.
 
 ![Pending Appointments tab with requests waiting to confirm or decline](/img/first-steps/dashboard-pending.png)
 

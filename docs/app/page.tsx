@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: "Hacado Docs",
   description:
     "Hacado is an all-in-one appointment booking platform. Start with the guides to set up your workspace and take your first booking.",
+  alternates: {
+    canonical: "https://docs.hacado.com/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default async function Page() {

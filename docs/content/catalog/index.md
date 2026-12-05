@@ -4,9 +4,9 @@ description: Overview of Catalog - fields, add-ons, services, discounts, gift ca
 
 # Catalog
 
-**Catalog** is where you define what clients can book or buy: services, extras, questions on the booking form, discounts, gift cards, and packages.
+**Catalog** is where you define what customers can book or buy: services, extras, questions on the booking form, discounts, gift cards, and packages.
 
-Open **Appointments → Catalog** in the side menu.
+Open **Catalog** in the side menu.
 
 ## Definitions vs booking availability
 
@@ -20,7 +20,7 @@ See [Services and packages](/docs/settings/appointments-services-and-packages).
 | -------------------------------------------- | ---------------------------------------- | -------------------------------- |
 | [Fields](/docs/catalog/fields)               | Questions and inputs on booking forms    | All plans                        |
 | [Add-ons](/docs/catalog/addons)              | Optional extras attached to services     | All plans                        |
-| [Services](/docs/catalog/services)           | What clients book                        | Free: one service; more on Solo+ |
+| [Services](/docs/catalog/services)           | What customers book                        | Free: one service; more on Solo+ |
 | [Discounts](/docs/catalog/discounts)         | Promos and percentage or fixed discounts | Solo+                            |
 | [Gift cards](/docs/catalog/gift-cards)       | Sellable gift card balances              | Solo+                            |
 | [Packages](/docs/catalog/packages)           | Multi-session bundles                    | Solo+                            |

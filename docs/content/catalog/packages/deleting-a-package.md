@@ -16,7 +16,7 @@ Manage those purchases under [Sold packages](/docs/catalog/sold-packages) instea
 
 ## Delete one package
 
-1. Open **Appointments → Catalog → Packages**.
+1. Open **Catalog → Packages**.
 2. Open the row menu on the package.
 3. Click **Delete**.
 4. Confirm in the dialog.

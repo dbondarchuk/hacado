@@ -36,8 +36,8 @@ The first block describes the business as a whole:
 | Phone, email, and address | [Brand](/docs/settings/brand), on the **General** tab |
 | Opening hours | Your [default schedule](/docs/settings/schedule) |
 | Social profiles | [Brand](/docs/settings/brand), on the **Social** tab |
-| Team | The people clients can book with: name, job title, bio, and photo |
-| Services and packages | The services and packages clients can book, with the price, the length, and what a package includes |
+| Team | The people customers can book with: name, job title, bio, and photo |
+| Services and packages | The services and packages customers can book, with the price, the length, and what a package includes |
 
 The second block describes that page: its title, its description, and when it was last updated. Pages other than your home page also get a trail of links back to Home.
 

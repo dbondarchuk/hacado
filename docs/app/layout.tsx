@@ -24,6 +24,10 @@ export const metadata: Metadata = {
   description:
     "Product guides for Hacado: set up your workspace, take bookings, and connect calendars, payments, and notifications.",
   applicationName: "Hacado Docs",
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     siteName: "Hacado Docs",
     locale: "en_US",

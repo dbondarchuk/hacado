@@ -4,16 +4,16 @@ description: Create a catalog field with name, label, type, and required setting
 
 # Creating a new field
 
-Add a field when you need a new question clients can answer during booking. After you save it, attach the field to the services or add-ons that should show it.
+Add a field when you need a new question customers can answer during booking. After you save it, attach the field to the services or add-ons that should show it.
 
 ## Before you start
 
-- Know the question clients should answer and which [field type](./field-types) fits it.
+- Know the question customers should answer and which [field type](./field-types) fits it.
 - Pick an internal **Name** that is unique. Use letters, digits, and underscores only.
 
 ## Create the field
 
-1. Open **Appointments → Catalog → Fields**.
+1. Open **Catalog → Fields**.
 2. Click **Add New**.
 
 The **New field** form opens with a **Details** card.
@@ -21,13 +21,13 @@ The **New field** form opens with a **Details** card.
 ![New field form with Name, Label, Type, and Description](/img/catalog/fields/create-form.png)
 
 3. Enter a unique **Name**. This is the internal ID - letters, digits, and underscore only.
-4. Enter the **Label** clients see on the booking form.
+4. Enter the **Label** customers see on the booking form.
 5. Open **Type** and pick the field type.
 
 ![Type picker listing Name, Email, Phone, One line, and more](/img/catalog/fields/type-picker.png)
 
 6. Optionally write a **Description** to explain the question under the label.
-7. Turn **Required** on if clients must answer before they can finish booking, or leave it off if the answer is optional.
+7. Turn **Required** on if customers must answer before they can finish booking, or leave it off if the answer is optional.
 
 ![Required switch on the new field form](/img/catalog/fields/required-switch.png)
 

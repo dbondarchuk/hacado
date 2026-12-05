@@ -6,7 +6,7 @@ description: Find, open, sell, and delete packages in Catalog.
 
 The **Packages** list shows every prepaid package in your catalog. Use it to find a package, open one to edit, sell it to a customer, or delete it when it has no purchases.
 
-Open **Appointments → Catalog → Packages**.
+Open **Catalog → Packages**.
 
 ![Packages list](/img/catalog/packages/listing.png)
 

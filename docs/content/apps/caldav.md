@@ -8,7 +8,7 @@ description: Connect a CalDAV calendar, including iCloud, with a server address,
 
 Hacado can treat events on the calendar you pick as busy, and it can accept bookings written there by [Calendar Writer](/docs/apps/calendar-writer). Connecting CalDAV on its own does not copy new bookings onto the server.
 
-This is not [CardDAV contacts](/docs/apps/carddav). CardDAV is the client list on a phone. CalDAV is a calendar.
+This is not [CardDAV contacts](/docs/apps/carddav). CardDAV is the customer list on a phone. CalDAV is a calendar.
 
 ## At a glance
 
@@ -68,7 +68,7 @@ Setting or changing **CalDAV Server** may open **Confirm it's you** and ask for 
 
 ### Block time from a calendar you host yourself
 
-**Use this when:** The hours that matter already live on a CalDAV server, and clients should not be offered that time.
+**Use this when:** The hours that matter already live on a CalDAV server, and customers should not be offered that time.
 
 **You need:** This App added under **Calendar sources** on your profile. See [Editing your profile](/docs/profile/editing-your-profile#calendar-sources).
 
@@ -88,7 +88,7 @@ Hacado reads busy time from the calendar you selected, not from every calendar o
 
 **The status says Calendar "…" was not found or Calendar name was not set.** The saved calendar is no longer on the server, or the list was never fetched. Fetch again and pick a name from the list.
 
-**Clients can still book over an event on the server.** This copy is not a **Calendar source** on your profile, or the event is on a different calendar than the one in **Calendar**.
+**Customers can still book over an event on the server.** This copy is not a **Calendar source** on your profile, or the event is on a different calendar than the one in **Calendar**.
 
 ## Removing the App
 

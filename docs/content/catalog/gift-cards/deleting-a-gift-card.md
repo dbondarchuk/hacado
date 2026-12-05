@@ -21,7 +21,7 @@ When delete is blocked, **Delete** is hidden, disabled, or replaced with a messa
 
 ## Delete one gift card
 
-1. Open **Appointments → Catalog → Gift cards**.
+1. Open **Catalog → Gift cards**.
 2. Open the row menu on the gift card.
 3. Click **Delete** when it is available.
 
@@ -38,7 +38,7 @@ When delete is blocked, **Delete** is hidden, disabled, or replaced with a messa
 ## What happens next
 
 - The gift card leaves the **Gift cards** list.
-- You cannot undo a delete. Issue a new card if the client still needs credit - see [Creating a new gift card](./creating-a-new-gift-card).
+- You cannot undo a delete. Issue a new card if the customer still needs credit - see [Creating a new gift card](./creating-a-new-gift-card).
 
 ### Good to know
 

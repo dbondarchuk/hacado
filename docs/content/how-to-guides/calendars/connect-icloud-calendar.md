@@ -18,7 +18,7 @@ Apple does not let CalDAV apps sign in with your normal Apple Account password. 
 
 1. Open [account.apple.com](https://account.apple.com) and sign in.
 2. In **Sign-In and Security**, select **App-Specific Passwords**.
-3. Select **Generate an app-specific password**. Give it a name you will recognise, such as `Hacado`, then follow the steps on the screen.
+3. Select **Generate an app-specific password**. Give it a name you will recognize, such as `Hacado`, then follow the steps on the screen.
 4. Copy the password Apple shows you. You need it in the next part.
 
 ## Connect it in Hacado
@@ -79,7 +79,7 @@ New appointments then create events on that iCloud calendar. Reschedules update 
 - Confirm **Password** is an app-specific password, not your normal Apple Account password.
 - If you changed your Apple Account password recently, create a new app-specific password and try again.
 
-### Clients can still book over an iCloud event
+### Customers can still book over an iCloud event
 
 **What you might see:** Something is busy on iCloud, but the booking page still offers that time.
 

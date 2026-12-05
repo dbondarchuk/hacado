@@ -8,7 +8,7 @@ description: Load Google Analytics 4 on your public site and send bookings, lead
 
 **Google Analytics** connects the workspace to a Google Analytics 4 property. Hacado loads that property's tag on your public website, and it sends a conversion when a visitor books, joins the waitlist, buys a gift card, buys a package, or submits a form.
 
-Actions you take yourself in the admin are not sent. A booking you enter for a client does not become a purchase in Analytics.
+Actions you take yourself in the admin are not sent. A booking you enter for a customer does not become a purchase in Analytics.
 
 ## At a glance
 
@@ -30,11 +30,11 @@ Hacado only sends an event that started on the public site. The Google event nam
 
 | In Hacado | Who it must be | Google event |
 | --- | --- | --- |
-| A new appointment | The client booked it | **purchase**, with the service name and the appointment total |
-| A waitlist join | A client or a site visitor | **generate_lead**, marked as a waitlist lead |
-| A gift card bought on the site | The client | **purchase**, with the design name and the amount |
-| A package bought on the site | The client | **purchase**, with the package name and the price |
-| A form submission | A client or a site visitor | **generate_lead**, marked as a form lead |
+| A new appointment | The customer booked it | **purchase**, with the service name and the appointment total |
+| A waitlist join | A customer or a site visitor | **generate_lead**, marked as a waitlist lead |
+| A gift card bought on the site | The customer | **purchase**, with the design name and the amount |
+| A package bought on the site | The customer | **purchase**, with the package name and the price |
+| A form submission | A customer or a site visitor | **generate_lead**, marked as a form lead |
 
 The tag on the public pages is what records ordinary page views. You do not paste a snippet yourself.
 
@@ -79,7 +79,7 @@ Open **Apps → Installed apps** and click **Update app**.
 
 ### See bookings and site sales as conversions
 
-**Use this when:** A client booking, a waitlist join, a gift card sale, a package sale, or a form submission should show in the property.
+**Use this when:** A customer booking, a waitlist join, a gift card sale, a package sale, or a form submission should show in the property.
 
 **You need:** The stream selected, and the action to happen on the public site. The same action entered by your team is skipped.
 
@@ -95,7 +95,7 @@ Gift card and package events exist only when those Apps are in use. See [Gift Ca
 
 **The status says Failed to create Measurement Protocol secret or Failed to set data stream.** The account cannot change that stream. Pick a stream you can edit, or reconnect with a Google account that can.
 
-**Page views appear, and bookings you typed in yourself do not.** That is expected. Only a client's own booking, purchase, waitlist join, or form submission is sent.
+**Page views appear, and bookings you typed in yourself do not.** That is expected. Only a customer's own booking, purchase, waitlist join, or form submission is sent.
 
 **The Store button says Already installed.** Open the existing card and click **Update app**.
 

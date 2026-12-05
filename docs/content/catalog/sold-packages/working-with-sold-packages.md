@@ -6,7 +6,7 @@ description: Schedule visits, adjust credits, cancel, or reactivate a sold packa
 
 Use the row menu on a sold package to book visits, review history, correct used credits, or cancel and reactivate a customer’s purchase.
 
-Open **Appointments → Catalog → Sold packages**, then open the menu on a row.
+Open **Catalog → Sold packages**, then open the menu on a row.
 
 ![Row menu actions](/img/catalog/sold-packages/row-menu.png)
 

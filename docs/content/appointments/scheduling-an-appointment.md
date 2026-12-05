@@ -64,7 +64,7 @@ If the customer is new, leave this empty and type their name, email, and phone b
 
 ### Package
 
-Optional. The field stays grey and says **Select customer, service, and staff first** until you have chosen all three. After that, you can pick one of the customer's packages that covers this service. The price becomes zero, add-ons and promo codes are cleared, and a line under the field shows how many credits are left.
+Optional. The field stays gray and says **Select customer, service, and staff first** until you have chosen all three. After that, you can pick one of the customer's packages that covers this service. The price becomes zero, add-ons and promo codes are cleared, and a line under the field shows how many credits are left.
 
 ### Name, Email, and Phone
 
@@ -92,7 +92,7 @@ This switch is on when the form opens, which makes the booking **Confirmed** str
 
 ### Confirm overlap
 
-This switch only appears when the time you picked overlaps or touches another appointment. It is required. Turn it on to say you know about the clash. The **Schedule appointment** button stays grey until you do.
+This switch only appears when the time you picked overlaps or touches another appointment. It is required. Turn it on to say you know about the clash. The **Schedule appointment** button stays gray until you do.
 
 Changing the date, time, or duration turns the switch off again, so turn it on last.
 
@@ -121,7 +121,7 @@ On a phone the form is one column. The fields, the switches, and the bottom bar 
 
 ## Troubleshooting
 
-### The Schedule appointment button is grey
+### The Schedule appointment button is gray
 
 Scroll up and look for red messages. Name, email, phone, and a valid duration are required. If **Confirm overlap** or **I acknowledge this member is not assigned** is on the form, turn it on or tick it.
 

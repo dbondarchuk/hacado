@@ -89,18 +89,18 @@ When you open the list from a sold package, a bar at the top says **Showing appo
 
 ## On a phone
 
-On a narrow screen the table becomes a stack of cards. Each card shows the service, a status badge, the customer, date and time, duration, price, and team member. The footer shows when it was requested. Tap **...** for **Confirm** (pending only), **Reschedule**, **Edit**, and **Decline**. Tap the arrow to open the appointment.
+On a narrow screen the table becomes a stack of cards. Each card shows the service, a status badge, the customer, date and time, duration, price, and team member. The footer shows when it was requested. Click **...** for **Confirm** (pending only), **Reschedule**, **Edit**, and **Decline**. Click the arrow to open the appointment.
 
 ![Appointment cards on a phone](/img/appointments/appointments-list-mobile.png)
 
-The filter buttons move into a drawer. Tap the filter icon next to the search box to open **Filter Appointments**.
+The filter buttons move into a drawer. Click the filter icon next to the search box to open **Filter Appointments**.
 
 ![Filter Appointments drawer on a phone](/img/appointments/filters-drawer-mobile.png)
 
 1. Under **Sort by**, choose a column, then pick ascending or descending.
-2. Tap a heading such as **Status** to open its choices.
-3. Tap **Show Results** to close the drawer.
-4. Tap **Reset all** to clear every filter.
+2. Click a heading such as **Status** to open its choices.
+3. Click **Show Results** to close the drawer.
+4. Click **Reset all** to clear every filter.
 
 ## Troubleshooting
 

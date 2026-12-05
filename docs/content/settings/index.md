@@ -14,19 +14,19 @@ Open **Settings** in the side menu, or go to **Dashboard → Settings**. You lan
 
 | Card                                      | What it is for                                                                              | Guide                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Brand**                                 | Business details, logo, website SEO, social links, styling, booking link, billing shortcuts | [Brand](./settings/brand)                     |
-| **Team**                                  | Invite members, roles, and seats. Extra seats come with Studio. Free and Solo are single-user | [Team](./settings/team)                       |
-| **Appointments**                          | Booking rules, deposits, cancellations, reschedules                                         | [Appointments](./settings/appointments)       |
-| **Customer access**                       | How customers receive their one-time sign-in code                                           | [Customer access](./settings/customer-access) |
-| **Text messaging**                        | Opt-in texts on booking and waitlist forms. Every plan. Custom templates are Solo and above | [Text messaging](./settings/text-messaging)   |
+| **Brand**                                 | Business details, logo, website SEO, social links, styling, booking link, billing shortcuts | [Brand](/docs/settings/brand)                     |
+| **Team**                                  | Invite members, roles, and seats. Studio is $59 per month and includes 5 seats. Extra seats are $4 a month. Free and Solo are single-user | [Team](/docs/settings/team)                       |
+| **Appointments**                          | Booking rules, deposits, cancellations, reschedules                                         | [Appointments](/docs/settings/appointments)       |
+| **Customer access**                       | How customers receive their one-time sign-in code                                           | [Customer access](/docs/settings/customer-access) |
+| **Text messaging**                        | Opt-in texts on booking and waitlist forms. Every plan. Custom templates are Solo and above | [Text messaging](/docs/settings/text-messaging)   |
 | **Templates**                             | Email and text wording for customer messages                                                | [Templates](/docs/communications/templates)   |
 | **Logs**                                  | Sent and received message history                                                           | Under **Communications**                      |
 | **Installed apps / Store / Default apps** | Connect calendars, payments, email, and more                                                | **[Apps](/docs/apps/overview)**               |
 
 Related (not on the Settings hub, but next to booking):
 
-- **[Default schedule](./settings/schedule)** - weekly hours under **Appointments → Schedule** in the side menu
-- **[Services and packages](./settings/appointments-services-and-packages)** - which Catalog items clients can book (tab inside Appointment settings)
+- **[Default schedule](/docs/settings/schedule)** - weekly hours under **Appointments → Schedule** in the side menu
+- **[Services and packages](/docs/settings/appointments-services-and-packages)** - which Catalog items customers can book (tab inside Appointment settings)
 
 ## How to save changes
 

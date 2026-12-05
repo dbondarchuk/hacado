@@ -4,7 +4,7 @@ description: Scrolling logos block. A strip of logos that scrolls.
 
 # Scrolling logos
 
-**Scrolling logos** is a strip of logos that moves past on its own. Use it for the names of clients, partners, or places you have been featured.
+**Scrolling logos** is a strip of logos that moves past on its own. Use it for the names of customers, partners, or places you have been featured.
 
 ## Where it goes
 
@@ -29,7 +29,7 @@ The logos are blocks inside the strip, one per logo. Select a logo on the canvas
 ## Good to know
 
 - Use logos with the same height and a transparent background. A mix of sizes looks untidy as it moves.
-- Write a clear **Accessibility description**, such as "Clients we have worked with".
+- Write a clear **Accessibility description**, such as "Customers we have worked with".
 
 ## Styles
 

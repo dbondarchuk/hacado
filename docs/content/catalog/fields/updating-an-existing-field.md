@@ -8,7 +8,7 @@ Change a field when the question, type, or options no longer match how you book.
 
 ## Open the field
 
-1. Open **Appointments → Catalog → Fields**.
+1. Open **Catalog → Fields**.
 2. Click the field name, or open the row menu and choose **Update**.
 
 The edit form shows the current **Details**, **Required** setting, and any type-specific sections.
@@ -18,9 +18,9 @@ The edit form shows the current **Details**, **Required** setting, and any type-
 ## Change details
 
 1. Update **Name** if you need a different internal ID. It must stay unique and use only letters, digits, and underscores.
-2. Update **Label** to change what clients read on the booking form.
+2. Update **Label** to change what customers read on the booking form.
 3. Change **Type** if the answer should use a different input. See [Field types](./field-types).
-4. Edit **Description** when clients need more help under the label.
+4. Edit **Description** when customers need more help under the label.
 5. Turn **Required** on or off.
 
 ![Required switch on or off](/img/catalog/fields/required-switch.png)

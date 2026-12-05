@@ -26,7 +26,7 @@ Select the block and open **Inspect**.
 
 ## What a new block looks like
 
-- Three phrases: **what you love**, **your clients**, and **growing your business**.
+- Three phrases: **what you love**, **your customers**, and **growing your business**.
 - `100` ms typing, `50` ms deleting, a `2000` ms pause, and the cursor on.
 
 ## Good to know

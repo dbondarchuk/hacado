@@ -75,7 +75,7 @@ The footer shows the total, for example **Showing 1 to 10 of 385 entries**. Use 
 
 On a phone, the table scrolls sideways. **Date**, **Severity**, and **Actor** show first. Swipe the table to reach the other columns.
 
-The filters move behind one filter icon next to the search box. Tap it to open the **Filters** drawer with **Severity**, **Actor**, **Event type**, and **Select date range**. Tap **Show Results** to apply them.
+The filters move behind one filter icon next to the search box. Click it to open the **Filters** drawer with **Severity**, **Actor**, **Event type**, and **Select date range**. Click **Show Results** to apply them.
 
 ![Activity page on a phone with the table and filter icon](/img/activity/activity-mobile.png)
 

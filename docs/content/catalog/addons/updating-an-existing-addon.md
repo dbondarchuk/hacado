@@ -8,7 +8,7 @@ Change an add-on when the name, description, duration, price, fields, or staff r
 
 ## Open the add-on
 
-1. Open **Appointments → Catalog → Add-ons**.
+1. Open **Catalog → Add-ons**.
 2. Click the add-on name, or open the row menu and choose **Update**.
 
 The edit form shows the current **Details**, **Duration and price**, **Fields**, and **Member overrides**.
@@ -16,7 +16,7 @@ The edit form shows the current **Details**, **Duration and price**, **Fields**,
 ## Change details
 
 1. Update **Name** if you need a different unique name.
-2. Edit **Short description** in the markdown editor when clients need clearer copy during booking.
+2. Edit **Short description** in the markdown editor when customers need clearer copy during booking.
 3. Adjust **Duration** (hours and minutes) under **Duration and price**.
 4. Adjust **Price**.
 

@@ -1215,7 +1215,7 @@ pageBuilder:
       photography_b:
         name: "Frame & Field"
         category: Photography layouts
-        tagline: Natural light portraits and brand stories
+        tagline: Portraits and brand stories. Book online.
         installHint: Creative
       clinic_b:
         name: Riverbend Care
@@ -1721,7 +1721,7 @@ pageBuilder:
     salon:
       home:
         heroTitle: "Hair, nails & glow - booked in minutes"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Bench Salon.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -1785,7 +1785,7 @@ pageBuilder:
     tattoo:
       home:
         heroTitle: Custom tattoos with clean lines and lasting stories
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Ink & Thorn Studio."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -1849,7 +1849,7 @@ pageBuilder:
     spa:
       home:
         heroTitle: "Restorative rituals for skin, body, and calm"
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Palm & Stone Spa."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -1913,7 +1913,7 @@ pageBuilder:
     coach:
       home:
         heroTitle: "Clarity, accountability, and growth for ambitious leaders"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at North Star Coaching.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -1977,7 +1977,7 @@ pageBuilder:
     fitness:
       home:
         heroTitle: Personal training that builds strength for real life
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Forge Strength Studio.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2041,7 +2041,7 @@ pageBuilder:
     photography:
       home:
         heroTitle: Portraits and brand stories captured with intention
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Lens & Light Studio."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2105,7 +2105,7 @@ pageBuilder:
     clinic:
       home:
         heroTitle: Compassionate care with same-week appointments
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Harbor Family Clinic.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2169,7 +2169,7 @@ pageBuilder:
     pet:
       home:
         heroTitle: Grooming and walks your pets actually look forward to
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Happy Paws Care.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2233,7 +2233,7 @@ pageBuilder:
     home_services:
       home:
         heroTitle: Cleaners and handymen who show up on time
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Reliable Home Co..
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2297,7 +2297,7 @@ pageBuilder:
     professional:
       home:
         heroTitle: Consulting and accounting that keeps businesses moving
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at ClearPath Advisors.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2361,7 +2361,7 @@ pageBuilder:
     salon_b:
       home:
         heroTitle: Editorial cuts and quiet luxury in the chair
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Atelier North.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2425,7 +2425,7 @@ pageBuilder:
     tattoo_b:
       home:
         heroTitle: "Blackwork and fine line with a calm, private studio"
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Needle & Oak."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2489,7 +2489,7 @@ pageBuilder:
     spa_b:
       home:
         heroTitle: "Slow spa days with steam, stone, and silence"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Cedar Rest.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2553,7 +2553,7 @@ pageBuilder:
     coach_b:
       home:
         heroTitle: Executive coaching for leaders who want sharper decisions
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Summit Path.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2617,7 +2617,7 @@ pageBuilder:
     fitness_b:
       home:
         heroTitle: Strength training with coaching that sticks
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Iron Hour.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2680,8 +2680,8 @@ pageBuilder:
           description: Six-athlete pods with shared programming and weekly check-ins.
     photography_b:
       home:
-        heroTitle: Natural light portraits and brand stories
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Frame & Field."
+        heroTitle: Portraits and brand stories. Book online.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2715,7 +2715,7 @@ pageBuilder:
       about:
         title: "The story behind Frame & Field"
         body1: "We started Frame & Field to make great service easy to book - transparent pricing, real availability, and people who care about the details."
-        body2: "Natural light portraits and brand stories. Whether it is your first visit or your fiftieth, you should leave feeling taken care of."
+        body2: "Portraits and brand stories. Book online. Whether it is your first visit or your fiftieth, you should leave feeling taken care of."
       terms:
         title: Booking policies
         intro: These placeholders are for review only and are not legal advice. Replace with counsel-approved terms before publishing.
@@ -2745,7 +2745,7 @@ pageBuilder:
     clinic_b:
       home:
         heroTitle: Primary care that books around your week
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Riverbend Care.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2809,7 +2809,7 @@ pageBuilder:
     pet_b:
       home:
         heroTitle: Grooming and adventures your dog looks forward to
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Trail Tail Co..
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2873,7 +2873,7 @@ pageBuilder:
     home_services_b:
       home:
         heroTitle: Cleaning and repairs with calendar-first booking
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Steady Home Pros.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -2937,7 +2937,7 @@ pageBuilder:
     professional_b:
       home:
         heroTitle: Accounting and ops clarity for growing teams
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Ledger & Line."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3001,7 +3001,7 @@ pageBuilder:
     salon_c:
       home:
         heroTitle: Blowouts and color that photograph as good as they feel
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Strand House.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3065,7 +3065,7 @@ pageBuilder:
     tattoo_c:
       home:
         heroTitle: Fine-line and blackwork with a gallery-first studio
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Black Line Co..
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3129,7 +3129,7 @@ pageBuilder:
     spa_c:
       home:
         heroTitle: "Quiet rituals for skin, breath, and deep rest"
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Moss & Mineral."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3193,7 +3193,7 @@ pageBuilder:
     coach_c:
       home:
         heroTitle: "Executive coaching with proof, not platitudes"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Clear Horizon.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3257,7 +3257,7 @@ pageBuilder:
     fitness_c:
       home:
         heroTitle: High-output training with recovery built in
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Redline Athletics.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3321,7 +3321,7 @@ pageBuilder:
     photography_c:
       home:
         heroTitle: "Cinematic portraits and brand stories, booked simply"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Aperture Field.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3385,7 +3385,7 @@ pageBuilder:
     clinic_c:
       home:
         heroTitle: Same-week care with clear next steps
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Harbor Health.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3449,7 +3449,7 @@ pageBuilder:
     pet_c:
       home:
         heroTitle: Grooming and play your dog actually looks forward to
-        heroSubtitle: "Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Paw & Pine."
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3513,7 +3513,7 @@ pageBuilder:
     home_services_c:
       home:
         heroTitle: Cleaning and fixes with calendar-first booking
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Nest Fix Co..
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -3577,7 +3577,7 @@ pageBuilder:
     professional_c:
       home:
         heroTitle: "Books, tax, and ops clarity for growing teams"
-        heroSubtitle: Trusted by locals who want great results without the phone tag. Browse services and lock in a time at Meridian Advisors.
+        heroSubtitle: Browse our services and book a time online.
         bookCta: Book now
         announcement: New clients welcome - same-week openings available
         servicesTitle: Services built around you
@@ -4630,7 +4630,7 @@ pageBuilder:
           description: Fast rebalance when the grow-out starts to show.
     lash_c:
       home:
-        heroTitle: Mapped volume. Clinical calm.
+        heroTitle: Classic, volume and fills. Book online.
         heroSubtitle: "Precise eye-shape mapping in a quiet, light studio."
         bookCta: Book volume
         secondaryCta: More about us

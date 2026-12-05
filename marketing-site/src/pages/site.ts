@@ -524,6 +524,14 @@ const photoCredits: { label: string; href: string }[] = [
     href: "https://unsplash.com/@cherosi?utm_source=hacado&utm_medium=referral",
   },
   {
+    label: "Photo by Mille Sanders on Unsplash",
+    href: "https://unsplash.com/@millesanders?utm_source=hacado&utm_medium=referral",
+  },
+  {
+    label: "Photo by Clay Banks on Unsplash",
+    href: "https://unsplash.com/@claybanks?utm_source=hacado&utm_medium=referral",
+  },
+  {
     label: "Photo by Louix Hunter on Pexels",
     href: "https://www.pexels.com/photo/33637444/",
   },
@@ -547,6 +555,18 @@ const photoCredits: { label: string; href: string }[] = [
     label: "Photo by Banda é o Gera on Pexels",
     href: "https://www.pexels.com/photo/29391092/",
   },
+  {
+    label: "Photo by Thirdman on Pexels",
+    href: "https://www.pexels.com/photo/7181184/",
+  },
+  {
+    label: "Photo by Antoni Shkraba on Pexels",
+    href: "https://www.pexels.com/photo/6621020/",
+  },
+  {
+    label: "Photo by George Milton on Pexels",
+    href: "https://www.pexels.com/photo/7014919/",
+  },
 ];
 
 export function photoCreditsPage() {
@@ -561,7 +581,7 @@ export function photoCreditsPage() {
       pageHero({
         eyebrow: "Credits",
         title: "Photo credits",
-        body: "Lifestyle photos are used under the Unsplash and Pexels licenses. Booking, calendar, and gift-card pictures are Hacado screenshots.",
+        body: "Some lifestyle photos on this site are credited below. They are used under the Unsplash and Pexels licenses. Photographers are not endorsing Hacado. Booking, calendar, and gift-card pictures are Hacado screenshots.",
       }),
       section([
         container(

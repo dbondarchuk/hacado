@@ -6,7 +6,7 @@ description: Find, filter, open, activate, and delete gift cards in Catalog.
 
 The **Gift cards** list shows every gift card in your catalog. Use it to find a card, open one to edit, activate or deactivate it, or delete when Hacado allows.
 
-Open **Appointments → Catalog → Gift cards**.
+Open **Catalog → Gift cards**.
 
 ![Gift cards list](/img/catalog/gift-cards/listing.png)
 

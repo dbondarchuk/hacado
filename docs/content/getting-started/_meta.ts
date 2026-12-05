@@ -1,6 +1,7 @@
 import type { MetaRecord } from "nextra";
 
 const meta: MetaRecord = {
+  index: "Overview",
   introduction: "Introduction",
   "what-is-hacado": "What is Hacado?",
   "sign-up": "Sign up",

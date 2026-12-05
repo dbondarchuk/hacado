@@ -186,7 +186,7 @@ export const categoryHubPages: SeoLandingPage[] = [
       },
     ],
     cta: {
-      title: "Own the book",
+      title: "Keep your clients",
       body: "Start free. No marketplace. Your site, your clients.",
     },
   },
@@ -328,7 +328,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       "move off booksy",
     ],
     heroEyebrow: "Leaving Booksy",
-    heroTitle: "Migrate from Booksy and put the book on your own website",
+    heroTitle: "Migrate from Booksy and put booking on your own website",
     heroBody:
       "Booksy’s app marketplace can fill the chair - and share attention with nearby listings. Hacado is the cutover for studios ready to own the URL.",
     image: "/assets/photos/manicure-lamp.jpg",
@@ -710,7 +710,7 @@ export const featurePersonaPages: SeoLandingPage[] = [
     sections: [
       {
         title: "Website first. Processor optional.",
-        body: "Square Appointments locks the book to Square. Hacado publishes the multi-page site first, then connects the money you already trust.",
+        body: "Square Appointments locks booking to Square. Hacado publishes the multi-page site first, then connects the money you already trust.",
       },
       {
         title: "Deposits, gift cards, packages",
@@ -827,7 +827,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     slug: "integrations/stripe",
     seoTitle: "Stripe for Appointments & Deposits | Hacado",
     seoDescription:
-      "Take Stripe deposits and payments on your Hacado booking website. Also connect Square or PayPal - the book is not locked to one processor.",
+      "Take Stripe deposits and payments on your Hacado booking website. Also connect Square or PayPal: booking is not locked to one processor.",
     keywords: [
       "stripe for appointments",
       "stripe booking deposits",

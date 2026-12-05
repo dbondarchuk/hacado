@@ -1,5 +1,5 @@
 ---
-description: Let returning clients sign in with a short code to see appointments, book, and change a visit.
+description: Let returning customers sign in with a short code to see appointments, book, and change a visit.
 ---
 
 # My Cabinet
@@ -49,7 +49,7 @@ Search engines are asked not to list the `/my-cabinet` page.
 
 ## The public page
 
-With **Enable public page at /my-cabinet** on, clients open your Hacado web address and add `/my-cabinet`.
+With **Enable public page at /my-cabinet** on, customers open your Hacado web address and add `/my-cabinet`.
 
 1. Open **Apps**, then **Installed apps**.
 2. On **My Cabinet**, click **Update app**.
@@ -66,13 +66,13 @@ With **Enable public page at /my-cabinet** on, clients open your Hacado web addr
 
 Headers and footers are the ones you already built. See [Headers](/docs/website/headers) and [Footers](/docs/website/footers).
 
-### How a client signs in
+### How a customer signs in
 
 The page title is **My Cabinet**. With email as the only channel, it says "Enter your email to check and manage your appointments."
 
 ![The sign-in form, asking for an email and a code](/img/apps/my-cabinet-sign-in.png)
 
-1. The client enters the email, or the phone, that you have on their customer record.
+1. The customer enters the email, or the phone, that you have on their customer record.
 2. They click **Send code**.
 3. Hacado shows "If we found a match, we sent a code." The hint under the next field is "Enter the 6-digit code we sent you."
 4. They click **Verify code**.
@@ -83,7 +83,7 @@ A wrong code says "Invalid code." If they ask again too soon, the button counts 
 
 Phone-only copy asks for a phone. When both channels are on, the form asks for an email or a phone. Change that under [Customer access](/docs/settings/customer-access), not in this App.
 
-## What the client can do
+## What the customer can do
 
 After the code is accepted, the page greets them with "Welcome back" and their name, then a count of upcoming and completed visits. A time-zone menu sits at the top so times match the zone they pick.
 
@@ -98,7 +98,7 @@ An upcoming visit that is not already declined, canceled, or marked canceled aft
 - **Confirm** finishes a change that has no fee. **Pay and confirm** finishes one that does.
 - **Back to my appointments** leaves the change without saving it.
 
-Whether the change is allowed comes from [Appointments](/docs/settings/appointments), on **Cancellations** and **Reschedules**. If it is not allowed, the client is told to contact you. A fee that cannot be paid online also tells them to contact you.
+Whether the change is allowed comes from [Appointments](/docs/settings/appointments), on **Cancellations** and **Reschedules**. If it is not allowed, the customer is told to contact you. A fee that cannot be paid online also tells them to contact you.
 
 An online visit that is still open shows **Online Meeting**, with **Meeting ID**, **Password** when there is one, **Link**, **Copy**, and **Join Meeting**.
 
@@ -149,9 +149,14 @@ If **My Cabinet app** is empty, the page says "My Cabinet is not configured" and
 
 `/my-cabinet` is no longer that sign-in page. A page that still has the block shows that My Cabinet is not configured until you remove the block or connect the App again. Appointments, packages, and waitlist requests stay in the dashboard. The header and footer you picked are not deleted.
 
+## If My Cabinet is not installed
+
+Customers still get a manage link in the confirmation and in reminders. Without My Cabinet, add a [modify-appointment block](/docs/website/blocks/modify-appointment-form-simple) to a page on your site. The manage link opens that page so the customer can cancel or reschedule inside your rules. See also [Customer Appointment Updates](/docs/apps/customer-appointment-updates).
+
 ## Related
 
 - [Customer access](/docs/settings/customer-access) - email, text, or both for the sign-in code
-- [Appointments](/docs/settings/appointments) - when a client may cancel or reschedule
+- [Appointments](/docs/settings/appointments) - when a customer may cancel or reschedule
+- [Customer Appointment Updates](/docs/apps/customer-appointment-updates) - the manage link in confirmations and reminders
 - [Waitlist](/docs/apps/waitlist) - requests they can leave from the cabinet
 - [Headers](/docs/website/headers) and [Footers](/docs/website/footers)

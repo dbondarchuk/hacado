@@ -13,19 +13,19 @@ Open **Settings → Appointments**, then the **Services and packages** tab.
 ## Before you start
 
 - Create services, packages, fields, and add-ons under **[Catalog](/docs/catalog)**.
-- Know which items should be live for clients right now (you can leave some in Catalog only).
+- Know which items should be live for customers right now (you can leave some in Catalog only).
 
-## Add something clients can book
+## Add something customers can book
 
 1. Click **Add new** (or the **+** on the Catalog card).
 2. Choose **Add service**, **Add package**, or **Add group** depending on the menu.
 3. Pick the Catalog item on the card.
-4. Drag cards to set the order clients see.
+4. Drag cards to set the order customers see.
 5. Click **Save** on the appointment settings form.
 
 A group needs a name. The short description is optional and appears under that name on the booking page. Use **Add service** or **Add package** on the group card to put items inside it. Items you leave outside a group are their own choices on the first step.
 
-On the booking page, each group is one option. The client opens the group, then picks a service or package inside it. Order on this tab is the order on that page.
+On the booking page, each group is one option. The customer opens the group, then picks a service or package inside it. Order on this tab is the order on that page.
 
 ![Booking form service step with the Portraits group](/img/daily-use/settings/appointments-booking-options.png)
 
@@ -37,7 +37,7 @@ On the booking page, each group is one option. The client opens the group, then 
 2. Confirm removal from the list of available services.
 3. **Save**.
 
-The Catalog definition remains. Clients simply cannot book it until you add it again.
+The Catalog definition remains. Customers simply cannot book it until you add it again.
 
 ## After creating a service
 

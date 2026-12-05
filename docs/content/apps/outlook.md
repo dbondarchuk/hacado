@@ -65,7 +65,7 @@ The window has one action: **Connect with Outlook** while it is new, and **Recon
 
 ### Keep Outlook meetings off the booking page
 
-**Use this when:** Time that is already on this Outlook calendar should not be offered to clients.
+**Use this when:** Time that is already on this Outlook calendar should not be offered to customers.
 
 **You need:** This App added under **Calendar sources** on your profile. See [Editing your profile](/docs/profile/editing-your-profile#calendar-sources).
 
@@ -79,7 +79,7 @@ If sending fails, the App can show **Error sending email**. Check that the mailb
 
 ### Add a Teams link to a virtual appointment
 
-**Use this when:** The visit is online and the client should join in Teams.
+**Use this when:** The visit is online and the customer should join in Teams.
 
 **You need:**
 
@@ -103,7 +103,7 @@ If sending fails, the App can show **Error sending email**. Check that the mailb
 
 **The status says Error getting busy times from Outlook.** Hacado could not read the calendar. Reconnect, and confirm the account still has a calendar.
 
-**Clients can still book over an Outlook meeting.** This copy is not one of your **Calendar sources**, or the meeting is on a different mailbox than the one you connected.
+**Customers can still book over an Outlook meeting.** This copy is not one of your **Calendar sources**, or the meeting is on a different mailbox than the one you connected.
 
 ## Removing the App
 

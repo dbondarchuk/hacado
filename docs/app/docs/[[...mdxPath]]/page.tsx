@@ -8,7 +8,22 @@ export async function generateMetadata(props: {
 }) {
   const params = await props.params;
   const { metadata } = await importPage(params.mdxPath);
-  return metadata;
+  const path = params.mdxPath?.length ? params.mdxPath.join("/") : "";
+  const canonical = path
+    ? `https://docs.hacado.com/docs/${path}`
+    : "https://docs.hacado.com/docs";
+
+  return {
+    ...metadata,
+    alternates: {
+      ...(metadata as { alternates?: Record<string, unknown> }).alternates,
+      canonical,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
 }
 
 const Wrapper = getMDXComponents().wrapper;

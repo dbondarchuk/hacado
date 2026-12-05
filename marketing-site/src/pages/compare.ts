@@ -95,7 +95,7 @@ export function compareHubPage() {
       }),
       section([
         sectionIntro({
-          eyebrow: "Own the book",
+          eyebrow: "Keep your clients",
           title: "Leave the marketplace. Keep the clients.",
           body: "Compare Hacado to the tools people search when they want their own brand back.",
         }),

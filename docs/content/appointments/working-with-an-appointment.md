@@ -94,7 +94,7 @@ The **Payments** tab lists every payment recorded for this appointment. With non
 Use this for money you took outside Hacado, such as cash at the desk.
 
 1. Open the **Payments** tab and click **Add payment**. Or click **Collect payment** on the **Details** tab.
-2. Choose the **Method**: **Cash**, **Card**, or **Gift card**.
+2. Choose the **Method**: **Cash**, **Card**, or **Gift card**. If the [Payment Links](/docs/apps/payment-links) app is installed and a payment processor is connected, **Payment link** also appears here. Payment Links is not installed by default.
 3. Enter the **Amount**. From **Collect payment** it starts at the amount due.
 4. Choose the **Type**.
 5. Check **Paid at**. It starts at the current time.
@@ -129,7 +129,7 @@ Use **Files** to keep photos and documents with the appointment.
 2. Drag files onto the dashed box, or click it and choose files.
 3. Click **Upload**.
 
-**Upload** stays grey until you have chosen a file. To remove a file, use its remove button. Hacado asks **Are you sure that you want to remove this file?** before it deletes it.
+**Upload** stays gray until you have chosen a file. To remove a file, use its remove button. Hacado asks **Are you sure that you want to remove this file?** before it deletes it.
 
 ## Communications
 

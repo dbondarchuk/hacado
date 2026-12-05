@@ -4,7 +4,7 @@ description: Write Hacado appointments into a connected Google, Outlook, or CalD
 
 # Calendar Writer
 
-**Calendar Writer** copies Hacado appointments onto a calendar you already connected. When a booking is created, moved, confirmed, or cancelled, Writer creates, updates, or removes the matching event on that calendar.
+**Calendar Writer** copies Hacado appointments onto a calendar you already connected. When a booking is created, moved, confirmed, or canceled, Writer creates, updates, or removes the matching event on that calendar.
 
 Connecting [Google Calendar](/docs/apps/google-calendar), [Outlook](/docs/apps/outlook), or [CalDAV Calendar](/docs/apps/caldav) on its own only reads busy time (and, for Google and Outlook, meeting links). Writer is the step that puts new bookings on the calendar.
 
@@ -33,7 +33,7 @@ Writer listens for appointment events and for the calendar App being removed.
 | --- | --- |
 | A new appointment is created | Creates an event |
 | The appointment is rescheduled or its status changes (for example confirmed or declined) | Updates the same event |
-| The appointment is cancelled or closed | Deletes the event |
+| The appointment is canceled or closed | Deletes the event |
 | The calendar App you picked is disconnected | Writer fails with **Target app was removed, please select a new app** until you pick another calendar |
 
 The event title and description follow the same wording Hacado uses in appointment emails. The event includes the business name and address, and a meeting link when the visit is virtual. It is not a copy of every personal event on that calendar. Only appointments that Writer is responsible for are written.
@@ -116,7 +116,7 @@ Without that switch, Writer only handles appointments assigned to the person who
 
 ### Calendar storage is empty or the Add button stays disabled
 
-**What you might see:** The **Calendar storage** list has no apps, or **Add Calendar Writer** stays grey.
+**What you might see:** The **Calendar storage** list has no apps, or **Add Calendar Writer** stays gray.
 
 **Try this:** Connect [Google Calendar](/docs/apps/google-calendar), [Outlook](/docs/apps/outlook), or [CalDAV Calendar](/docs/apps/caldav) first. Those are the Apps that can accept writes. Then open Calendar Writer again.
 

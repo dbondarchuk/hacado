@@ -4,9 +4,9 @@ description: Business details, website identity, social links, styling, billing,
 
 # Brand settings
 
-**Settings → Brand** (page title **Site & brand**) holds how clients recognize your business online and on paperwork. Related items are split into four tabs along the top: **General**, **Brand**, **Social**, and **Styling**.
+**Settings → Brand** (page title **Site & brand**) holds how customers recognize your business online and on paperwork. Related items are split into four tabs along the top: **General**, **Brand**, **Social**, and **Styling**.
 
-Open **Settings** in the side menu, then **Brand**. Or use the **Brand** card on the [Settings hub](./settings).
+Open **Settings** in the side menu, then **Brand**. Or use the **Brand** card on the [Settings hub](/docs/settings).
 
 Click **Save** at the bottom after you finish a tab so Hacado stores your changes.
 
@@ -22,7 +22,7 @@ Use **General** for information that should stay consistent across emails, your 
 | **Industry**                                               | Helps search and listings understand what you do.                                                                            |
 | **Business email** and **phone**                           | Contact details for the business.                                                                                            |
 | **Time zone**                                              | Clock used for scheduling and the booking page.                                                                              |
-| **Use customer's timezone**                                | On for mostly online work so clients see times in their zone. Off for in-person work so everyone sees your location’s clock. |
+| **Use customer's timezone**                                | On for mostly online work so customers see times in their zone. Off for in-person work so everyone sees your location’s clock. |
 | **Country** and **Currency**                               | Shape how prices display at checkout.                                                                                        |
 | **Street address** (and line 2, city, region, postal code) | Optional physical location on your site and in search. Use **Find address** for a lookup.                                    |
 
@@ -51,7 +51,7 @@ Use the **Brand** tab for what visitors see on your booking website.
 | Field                     | What it does                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------- |
 | **Site title**            | Name on public pages and in the browser tab.                                  |
-| **Default site language** | Language clients read first.                                                  |
+| **Default site language** | Language customers read first.                                                  |
 | **Favicon**               | Square image for browser tabs (at least 512×512px PNG/JPEG/WebP/GIF, or SVG). |
 
 ### SEO
@@ -85,18 +85,18 @@ For each link, pick a **Type** and paste the full **URL** to your profile. Drag 
 
 ## Styling
 
-Fine-tune **fonts** and **colour overrides** beyond what website design already set.
+Fine-tune **fonts** and **color overrides** beyond what website design already set.
 
-![Styling tab with fonts and colour overrides](/img/daily-use/settings/brand-styling.png)
+![Styling tab with fonts and color overrides](/img/daily-use/settings/brand-styling.png)
 
 1. Optionally set **Primary**, **Secondary**, and **Tertiary** fonts.
-2. Under **Color overrides**, click **+** to replace a theme colour (background, text, card, and similar) with a HEX, rgb, or hsl value.
+2. Under **Color overrides**, click **+** to replace a theme color (background, text, card, and similar) with a HEX, rgb, or hsl value.
 3. Optionally add **Additional CSS** for advanced tweaks.
 
-Use these colours and fonts when you edit website pages so the look stays consistent.
+Use these colors and fonts when you edit website pages so the look stays consistent.
 
 ## Next steps
 
 - [Team](./team) - invite staff
-- [Appointments](./appointments) - booking behaviour
+- [Appointments](./appointments) - booking behavior
 - [Connect your own domain](/docs/how-to-guides/domains/connect-your-own-domain)

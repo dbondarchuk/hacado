@@ -4,7 +4,7 @@ description: Hide the times on an outside calendar from your booking page by pas
 
 # ICS Feed
 
-**ICS Feed** reads an outside calendar from a link and treats every event on it as busy time. Paste the link once, and clients can no longer book you at times when that calendar has an event.
+**ICS Feed** reads an outside calendar from a link and treats every event on it as busy time. Paste the link once, and customers can no longer book you at times when that calendar has an event.
 
 Use it when you keep another calendar, for example a school timetable, a second job, or a partner's shared calendar, and the other system gives you a link ending in `.ics`. There is nothing to sign in to. If the calendar is a Google or Outlook one that you can sign in to, connect it directly instead, so Hacado can also write to it.
 
@@ -30,7 +30,7 @@ When Hacado checks whether someone is free, it opens the link, reads the calenda
 What Hacado does with the events:
 
 - **Every event is busy.** There is no difference between an all-day event, a meeting, and a reminder.
-- **Cancelled events are ignored.** An event marked as cancelled is skipped, and so is any event whose title starts with "cancel", such as "Cancelled: dentist".
+- **Cancelled events are ignored.** An event marked as canceled is skipped, and so is any event whose title starts with "cancel", such as "Cancelled: dentist".
 - **An event with no end time blocks a year.** If the calendar gives a start but no end, Hacado blocks from the start for a year.
 - **Each event is read once, as written in the file.** If the calendar repeats an event, for example every Tuesday, Hacado uses the dates stored in the file. If your busy times repeat, check that the other system writes each date out in its link.
 
@@ -94,7 +94,7 @@ The card shows one of these.
 | Status                             | Meaning                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------ |
 | **Successfully fetched calendar**  | The link opened when you connected it.                                         |
-| **Successfully fetched events**    | The calendar was read the last time a client looked for a time.                |
+| **Successfully fetched events**    | The calendar was read the last time a customer looked for a time.                |
 | **Connection failed**, with a note | Hacado could not open or read the link. The note says why, for example **Failed to fetch url. Status code: 404**. |
 
 ## Usage
@@ -121,7 +121,7 @@ If the other product can merge calendars into one link, one copy of ICS Feed is 
 
 **Use this when:** A time is blocked and you do not know why.
 
-Open the link in your browser. Every event in it is busy time for you, whatever its title. Find the event that covers that time, and remove it from the other calendar, or mark it cancelled there.
+Open the link in your browser. Every event in it is busy time for you, whatever its title. Find the event that covers that time, and remove it from the other calendar, or mark it canceled there.
 
 ### Block the same time for the whole team
 
@@ -150,7 +150,7 @@ ICS Feed belongs to one person. To block the same times for everyone, for exampl
 
 ### ICS must be a valid URL to your calendar
 
-**What you might see:** A red message **ICS must be a valid URL to your calendar** under the field, and **Connect with ICS Feed** stays grey.
+**What you might see:** A red message **ICS must be a valid URL to your calendar** under the field, and **Connect with ICS Feed** stays gray.
 
 ![The ICS Feed form with a link that is not an address](/img/apps/ics-feed-link-invalid.png)
 
@@ -166,7 +166,7 @@ ICS Feed belongs to one person. To block the same times for everyone, for exampl
 - If you are a Staff member, ask an Owner to turn on **Allow staff to manage calendar sources** under **Settings → Appointments → Main**.
 - Check that you are looking at the same person. A calendar only hides the time of the person it belongs to.
 - Open the link in your browser and look for the event. Check its date and time, and make sure it is actually in the file.
-- Check the event is not marked cancelled, and its title does not begin with "cancel". Hacado ignores those.
+- Check the event is not marked canceled, and its title does not begin with "cancel". Hacado ignores those.
 - Check the event is not a repeating one that the other system keeps as a rule. Hacado reads the dates in the file as they are written.
 
 ### Times I did not expect are blocked

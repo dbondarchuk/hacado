@@ -209,10 +209,10 @@ export const privacySections: LegalSection[] = [
   {
     title: "Artificial intelligence (Avo)",
     paragraphs: [
-      "Hacado offers optional AI features in the Service. You can ask Avo to help build or rewrite website pages, email templates, text-message templates, and one-off messages you send from the product. AI is assistive: you review and edit the result before you publish or send.",
-      "When you use these features, we process the prompt you enter and related workspace context needed to fulfill the request (for example selected blocks, template placeholders, subject lines, or the current draft). We send that information to third-party AI providers so they can generate a response. The output is returned to your workspace for you to accept, edit, or discard.",
-      "We use AI processing to provide the feature you requested, to operate and improve the Service (including reliability and abuse prevention), and to enforce our Terms. We do not sell AI prompts or generated content. Do not submit secrets, payment card numbers, government ID numbers, or other sensitive data in AI prompts unless that data is necessary for the draft you are creating and you are allowed to process it.",
-      "You remain responsible for content you publish or send after using AI, including accuracy, your clients’ privacy notices, and compliance with anti-spam and telecommunications rules. Generated copy may be imperfect; treat it as a draft.",
+      "Hacado offers an optional assistant, Avo, in the Service. You can ask Avo to help build or rewrite website pages, email templates, text-message templates, and one-off messages you send from the product. Avo is assistive: you review and edit the result before you publish or send.",
+      "When you use Avo, we process the prompt you enter and related workspace context needed to fulfill the request (for example selected blocks, template placeholders, subject lines, or the current draft). We send that information to third-party AI providers so they can generate a response. The output is returned to your workspace for you to accept, edit, or discard.",
+      "We use that processing to provide the feature you requested, to operate and improve the Service (including reliability and abuse prevention), and to enforce our Terms. We do not sell Avo prompts or generated content. Do not submit secrets, payment card numbers, government ID numbers, or other sensitive data in Avo prompts unless that data is necessary for the draft you are creating and you are allowed to process it.",
+      "You remain responsible for content you publish or send after using Avo, including accuracy, your clients’ privacy notices, and compliance with anti-spam and telecommunications rules. Generated copy may be imperfect; treat it as a draft.",
     ],
   },
   {
@@ -294,8 +294,8 @@ export const termsSections: LegalSection[] = [
   {
     title: "Communication templates and regulations",
     paragraphs: [
-      "All communication templates you create, store, or send through the Service—including email templates, text message (SMS) templates, and one-off messages—must comply with applicable laws and regulations. That includes anti-spam, consumer-protection, privacy, and telecommunications rules in every jurisdiction where your messages are sent or received.",
-      "SMS templates are subject to stricter carrier and industry rules. Text templates must be transactional (about a booking, waitlist, payment, sign-in, or similar customer interaction you already have with the recipient). They must not be marketing, promotional, or unsolicited. You must obtain and honor consent, include required opt-out and help language where applicable, and keep wording consistent with the SMS Privacy and Policy and our text-messaging product rules. Built-in or AI-suggested wording does not excuse non-compliant templates; you must review every template before you save or send it.",
+      "All communication templates you create, store, or send through the Service, including email templates, text message (SMS) templates, and one-off messages, must comply with applicable laws and regulations. That includes anti-spam, consumer-protection, privacy, and telecommunications rules in every jurisdiction where your messages are sent or received.",
+      "SMS templates are subject to stricter carrier and industry rules. Text templates must be transactional (about a booking, waitlist, payment, sign-in, or similar customer interaction you already have with the recipient). They must not be marketing, promotional, or unsolicited. You must obtain and honor consent, include required opt-out and help language where applicable, and keep wording consistent with the SMS Privacy and Policy and our text-messaging product rules. Built-in or Avo-suggested wording does not excuse non-compliant templates; you must review every template before you save or send it.",
       "We may refuse, block, or remove templates or sends that we reasonably believe violate these requirements, carrier rules, or the law.",
     ],
     links: [{ label: "SMS Privacy and Policy", href: "/sms-policy" }],
@@ -329,10 +329,10 @@ export const termsSections: LegalSection[] = [
     ],
   },
   {
-    title: "Artificial intelligence features",
+    title: "Avo",
     paragraphs: [
       "Optional Avo features can draft or rewrite website pages, emails, and text messages based on prompts and related content in your workspace. Outputs are suggestions. You must review them before publishing or sending, and you remain responsible for the final content and for complying with law and these Terms.",
-      "By using AI features, you authorize us to process your prompts and necessary workspace context with our AI providers as described in the Privacy Policy. Do not use AI features to generate illegal, deceptive, or unsolicited marketing content.",
+      "By using Avo, you authorize us to process your prompts and necessary workspace context with our AI providers as described in the Privacy Policy. Do not use Avo to generate illegal, deceptive, or unsolicited marketing content.",
     ],
     links: [{ label: "Privacy Policy", href: "/privacy" }],
   },
@@ -345,7 +345,7 @@ export const termsSections: LegalSection[] = [
   {
     title: "Disclaimer",
     paragraphs: [
-      "The Service is provided “as is” and “as available.” To the fullest extent permitted by law, we disclaim warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that bookings, notifications, payments, or AI-generated drafts will be uninterrupted, error-free, or fit for a particular purpose without your review.",
+      "The Service is provided “as is” and “as available.” To the fullest extent permitted by law, we disclaim warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that bookings, notifications, payments, or Avo-generated drafts will be uninterrupted, error-free, or fit for a particular purpose without your review.",
     ],
   },
   {

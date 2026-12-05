@@ -8,7 +8,7 @@ Change a gift card when the expiry date needs updating, or when a pending paymen
 
 ## Open the gift card
 
-1. Open **Appointments → Catalog → Gift cards**.
+1. Open **Catalog → Gift cards**.
 2. Click the gift card code, or open the row menu and choose **Update**.
 
 ![Gift cards list](/img/catalog/gift-cards/listing.png)

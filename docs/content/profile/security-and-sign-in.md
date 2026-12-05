@@ -4,7 +4,7 @@ description: Change your sign-in email, phone number, and password, connect or u
 
 # Security and sign-in
 
-The **Account & security** card on your [profile](./index) holds the details you sign in with. Browser alerts sit in the **Browser notifications** card below it.
+The **Account & security** card on your [profile](/docs/profile) holds the details you sign in with. Browser alerts sit in the **Browser notifications** card below it.
 
 ![Account & security card and browser notifications](/img/profile/profile-security-desktop.png)
 
@@ -55,19 +55,19 @@ If you signed up with Google or Microsoft only, the button says **Set password**
 Under **Connected accounts** you can link Google, Microsoft, or Zoom. Only the providers switched on for your workspace appear.
 
 - **Connect** opens the provider's sign-in. Finish it to link the account. The row then shows that the account is connected.
-- **Unlink** asks for your password to confirm. If your account has no password, **Unlink** is greyed out. Set a password first.
+- **Unlink** asks for your password to confirm. If your account has no password, **Unlink** is grayed out. Set a password first.
 
 ## Browser notifications
 
 The **Push notifications** switch sends alerts to this device even when the dashboard is closed. Turn it on and allow notifications if your browser asks. Each device has its own switch, so turn it on separately on your laptop, your phone, and your tablet.
 
-When it is on, a **Send test notification** button appears under the switch. Tap it to check that alerts reach this device. You should see a notification titled **Test notification** that says **Browser notifications are working on this device.**
+When it is on, a **Send test notification** button appears under the switch. Click it to check that alerts reach this device. You should see a notification titled **Test notification** that says **Browser notifications are working on this device.**
 
 On a computer or an Android phone, that is all there is to it. An iPhone or iPad needs one extra step first. Read on.
 
 ### Notifications on an iPhone or iPad
 
-Apple only lets a website send alerts after you install it on your Home Screen. This applies to every browser on an iPhone or iPad, Safari and Chrome included, and it needs iOS or iPadOS 16.4 or later. Until Hacado is on your Home Screen, the switch stays greyed out. Nothing is wrong with your account.
+Apple only lets a website send alerts after you install it on your Home Screen. This applies to every browser on an iPhone or iPad, Safari and Chrome included, and it needs iOS or iPadOS 16.4 or later. Until Hacado is on your Home Screen, the switch stays grayed out. Nothing is wrong with your account.
 
 Here is how it looks if you open Hacado in the browser on an iPhone or iPad.
 
@@ -75,20 +75,20 @@ A banner at the top of the dashboard says **Add to Home Screen to enable notific
 
 ![Banner asking to add Hacado to the Home Screen](/img/profile/notifications-ios-banner.png)
 
-The **Browser notifications** card on your profile shows a greyed-out switch and a short hint:
+The **Browser notifications** card on your profile shows a grayed-out switch and a short hint:
 
 ![Greyed-out switch with a hint to add Hacado to the Home Screen](/img/profile/notifications-ios-card.png)
 
-Tap **Show me how** on either one to see a short guide:
+Click **Show me how** on either one to see a short guide:
 
 ![Add Hacado to Home Screen steps](/img/profile/notifications-ios-add-to-home-screen.png)
 
 #### Step 1: Add Hacado to your Home Screen
 
 1. Open your Hacado dashboard in Safari or Chrome on your iPhone or iPad and sign in.
-2. Tap the **Share** button, the square with an upward arrow. In Safari it is in the toolbar. In Chrome, open the menu and choose **Share** if you do not see it.
+2. Click the **Share** button, the square with an upward arrow. In Safari it is in the toolbar. In Chrome, open the menu and choose **Share** if you do not see it.
 3. Scroll the share sheet and tap **Add to Home Screen**.
-4. Tap **Add** to confirm. A Hacado icon appears on your Home Screen.
+4. Click **Add** to confirm. A Hacado icon appears on your Home Screen.
 
 #### Step 2: Open Hacado from the Home Screen
 
@@ -100,17 +100,17 @@ The Home Screen app keeps its own sign-in, separate from the browser. If you are
 
 Once Hacado is open from the Home Screen, the banner changes to **Enable browser notifications**. You have two ways to turn them on:
 
-- Tap **Enable** on the banner.
+- Click **Enable** on the banner.
 - Or open your profile, scroll to **Browser notifications**, and switch on **Push notifications**.
 
-iOS then asks whether Hacado may send you notifications. Tap **Allow**. A message confirms **Browser notifications enabled**. Tap **Send test notification** to check that it works.
+iOS then asks whether Hacado may send you notifications. Click **Allow**. A message confirms **Browser notifications enabled**. Click **Send test notification** to check that it works.
 
 #### Good to know on iOS
 
 - **The banner has an X.** Dismissing it hides the banner for you on that device and browser, but the switch on your profile stays available.
 - **You tapped Don't Allow by mistake.** iOS will not ask again. Open the iPhone **Settings** app, choose **Notifications**, find **Hacado**, and turn on **Allow Notifications**. Then go back to Hacado and switch **Push notifications** on again.
 - **Nothing arrives.** Check that the switch on your profile is on, that the test notification works, and that your iPhone is not in a Focus mode such as Do Not Disturb that silences Hacado.
-- **Still greyed out?** You are probably in the browser instead of the Home Screen app. Close the browser, tap the Hacado icon on your Home Screen, and look again.
+- **Still grayed out?** You are probably in the browser instead of the Home Screen app. Close the browser, tap the Hacado icon on your Home Screen, and look again.
 - **Turning it off** with the switch stops alerts on that device only. Your other devices keep theirs.
 
 Which events send you an alert depends on your notification settings. For appointment alerts, see [My appointment notifications](/docs/apps/my-appointment-notifications).

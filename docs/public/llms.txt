@@ -1,0 +1,25 @@
+# Hacado Docs
+
+> Product documentation for Hacado, an appointment booking platform with a website builder, calendars, payments, and customer messaging.
+
+Sign in: https://app.hacado.com
+Marketing site: https://hacado.com
+Support: support@hacado.com (Monday to Friday, 9 a.m. to 6 p.m. Eastern)
+GitHub issues: https://github.com/dbondarchuk/hacado/issues/new
+
+## Docs
+
+- [Getting started](https://docs.hacado.com/docs/getting-started): account, plan, and first-time setup
+- [First steps](https://docs.hacado.com/docs/first-steps): go live after setup
+- [Avo](https://docs.hacado.com/docs/avo): built-in assistant
+- [Catalog](https://docs.hacado.com/docs/catalog): services, add-ons, gift cards, packages
+- [Appointments](https://docs.hacado.com/docs/appointments): bookings
+- [Customers](https://docs.hacado.com/docs/customers): customer profiles
+- [Payments](https://docs.hacado.com/docs/payments): deposits, refunds, financials
+- [Settings](https://docs.hacado.com/docs/settings): brand, team, booking rules
+- [Communications](https://docs.hacado.com/docs/communications): email and SMS templates
+- [Website](https://docs.hacado.com/docs/website): pages, blocks, and styles
+- [Apps](https://docs.hacado.com/docs/apps): calendars, processors, messaging apps
+- [How-to guides](https://docs.hacado.com/docs/how-to-guides): domains, calendars, amounts
+
+Full sitemap: https://docs.hacado.com/sitemap.xml
