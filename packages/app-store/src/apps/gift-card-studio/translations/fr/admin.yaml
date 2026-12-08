@@ -26,7 +26,10 @@ app:
       description: Paramètres du studio de cartes-cadeaux
       label: Paramètres
 designs:
+  empty: Aucun design trouvé.
   table:
+    mobile:
+      createdAt: Créé {date}
     filters:
       status: Statut
       active: Actif
@@ -291,7 +294,10 @@ designer:
     ctrlD: "{ctrl}+D (duplicata)"
     del: Suppr (Supprimer)
 purchases:
+  empty: Aucune carte cadeau achetée trouvée.
   table:
+    mobile:
+      createdAt: Créé {date}
     searchPlaceholder: Recherche par code, client, design…
     filters:
       design: Conception

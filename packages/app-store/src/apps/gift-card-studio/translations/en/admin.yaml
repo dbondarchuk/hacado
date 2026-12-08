@@ -26,7 +26,10 @@ app:
       description: Gift Card Studio settings
       label: Settings
 designs:
+  empty: No designs found.
   table:
+    mobile:
+      createdAt: Created {date}
     filters:
       status: Status
       active: Active
@@ -291,7 +294,10 @@ designer:
     ctrlD: "{ctrl}+D (Duplicate)"
     del: Del (Delete)
 purchases:
+  empty: No purchased gift cards found.
   table:
+    mobile:
+      createdAt: Created {date}
     searchPlaceholder: Search by code, customer, design…
     filters:
       design: Design

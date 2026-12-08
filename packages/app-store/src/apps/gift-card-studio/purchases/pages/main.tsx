@@ -108,7 +108,10 @@ export function PurchasesMainPage({ appId }: { appId: string }) {
         appId={appId}
         onOpenManualPurchase={() => setManualPurchaseOpen(true)}
       />
-      <PurchasesTable appId={appId} />
+      <PurchasesTable
+        appId={appId}
+        onOpenManualPurchase={() => setManualPurchaseOpen(true)}
+      />
       <ManualPurchaseDialog
         appId={appId}
         open={manualPurchaseOpen}

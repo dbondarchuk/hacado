@@ -26,7 +26,10 @@ app:
       description: Налаштування Gift Card Studio
       label: Налаштування
 designs:
+  empty: Дизайнів не знайдено.
   table:
+    mobile:
+      createdAt: Створено {date}
     filters:
       status: Статус
       active: Активні
@@ -291,7 +294,10 @@ designer:
     ctrlD: "{ctrl}+D (Дублювати)"
     del: Del (Видалити)
 purchases:
+  empty: Куплених подарункових карток не знайдено.
   table:
+    mobile:
+      createdAt: Створено {date}
     searchPlaceholder: Пошук за кодом, клієнтом, дизайном…
     filters:
       design: Дизайн

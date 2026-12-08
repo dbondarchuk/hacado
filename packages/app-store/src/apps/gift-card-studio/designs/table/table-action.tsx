@@ -21,7 +21,9 @@ import {
   giftCardStudioAdminNamespace,
 } from "../../translations/types";
 import { ArchiveSelectedDesignsButton } from "./archive-selected";
+import { designSortOptions } from "./columns";
 import { DeleteSelectedDesignsButton } from "./delete-selected";
+import { searchParams } from "./search-params";
 import { UnarchiveSelectedDesignsButton } from "./unarchive-selected";
 import { useDesignsTableFilters } from "./use-table-filters";
 
@@ -97,7 +99,13 @@ export const DesignsTableAction: React.FC<{ appId: string }> = ({ appId }) => {
           setSearchQuery={setSearchQuery}
           setPage={setPage}
         />
-        <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+        <ResponsiveFilterBar
+          onReset={resetFilters}
+          sortOptions={designSortOptions}
+          sortSchemaDefault={searchParams.sort.defaultValue}
+        >
+          {additionalFilters}
+        </ResponsiveFilterBar>
         <DataTableResetFilter
           isFilterActive={isAnyFilterActive}
           onReset={resetFilters}

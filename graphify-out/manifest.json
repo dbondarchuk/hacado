@@ -4710,8 +4710,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/designs/table/columns.tsx": {
-    "mtime": 1794613299.7192488,
-    "ast_hash": "c10df5601c9d501380253c3bafd70f2a",
+    "mtime": 1796765536.881343,
+    "ast_hash": "45046797966f2ef109e871837f082600",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/designs/table/delete-selected.tsx": {
@@ -4725,13 +4725,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/designs/table/table-action.tsx": {
-    "mtime": 1794597496.3549697,
-    "ast_hash": "8eac94d45b8577ec1cf4689d83e3d6c1",
+    "mtime": 1796765559.0780425,
+    "ast_hash": "d218ac66e822d5b760ba5ad3cdb14d65",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/designs/table/table.tsx": {
-    "mtime": 1793559254.7700913,
-    "ast_hash": "8761b2615db3062e331e85fae2553ddc",
+    "mtime": 1796765386.0931964,
+    "ast_hash": "558fd293eaaaf5126fa1fbab9b83ccc7",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/designs/table/unarchive-selected.tsx": {
@@ -4790,8 +4790,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/pages/main.tsx": {
-    "mtime": 1793559254.7700913,
-    "ast_hash": "3ef8c790f45ad08a1a7c28b5e5d2afd3",
+    "mtime": 1796764472.127411,
+    "ast_hash": "16e6126ad00962e13da3dbf1cf51e896",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/pages/new.tsx": {
@@ -4805,8 +4805,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/table/columns.tsx": {
-    "mtime": 1794613299.72025,
-    "ast_hash": "df7befad3c896faa77153190bd702523",
+    "mtime": 1796765556.7454522,
+    "ast_hash": "331acc4a1a9346d5c8cdd80c3551c51c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/table/designs-filter-box.tsx": {
@@ -4825,13 +4825,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/table/table-action.tsx": {
-    "mtime": 1794597497.9745715,
-    "ast_hash": "23a3fdd574facda7746ba3e498fd8318",
+    "mtime": 1796765560.892692,
+    "ast_hash": "29ba50df88434b1d034f3e3971622419",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/table/table.tsx": {
-    "mtime": 1793559254.7710907,
-    "ast_hash": "21e416606ae12b93d9209e9d42110ad9",
+    "mtime": 1796765386.0931964,
+    "ast_hash": "2d6446a2df7b1c0707f48bcc23b6100d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/purchases/table/use-table-filters.tsx": {
@@ -14525,8 +14525,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/en/admin.yaml": {
-    "mtime": 1795770639.710722,
-    "ast_hash": "dd00c8c7635342a0abb74a37c5b0d66a",
+    "mtime": 1796764474.1970885,
+    "ast_hash": "165afd672e2db5eaaefb52c63276d40b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/en/public.yaml": {
@@ -14535,8 +14535,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/uk/admin.yaml": {
-    "mtime": 1795770732.9129286,
-    "ast_hash": "afb7653ff070c3735a5e5308fb5f2306",
+    "mtime": 1796764480.0752776,
+    "ast_hash": "d992ff887480e52ae2f421a4c2b25bad",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/uk/public.yaml": {
@@ -32270,8 +32270,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/es/admin.yaml": {
-    "mtime": 1795770729.4967096,
-    "ast_hash": "3b9d047246ed1fe158fa295bf35f9158",
+    "mtime": 1796764475.3355713,
+    "ast_hash": "6ca2acb692a2bd98d473821cc3399346",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/es/public.yaml": {
@@ -32280,8 +32280,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/fr/admin.yaml": {
-    "mtime": 1795770731.165679,
-    "ast_hash": "404a343687481da91c607fd913f40e48",
+    "mtime": 1796764478.8587008,
+    "ast_hash": "2117a173136b64f66f4bfa4d4d2abed1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/translations/fr/public.yaml": {
@@ -34580,37 +34580,37 @@
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-component-ui.js": {
-    "mtime": 1793811905.505552,
+    "mtime": 1796530059.7362561,
     "ast_hash": "43b76cc0e7ba50a5ff7ee8b13baa23cd",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-entry.json": {
-    "mtime": 1793811905.505552,
-    "ast_hash": "f9ad1f5b35edc279fc5417ceff06b96d",
+    "mtime": 1796530059.7362561,
+    "ast_hash": "2b542513dbb068f355d2eae34a1ad985",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-highlight.js": {
-    "mtime": 1793811905.5035522,
+    "mtime": 1796530059.7342565,
     "ast_hash": "04f3fb6d153a8ef4f6c377ea6ab486a2",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-modular-ui.js": {
-    "mtime": 1793811905.5045521,
+    "mtime": 1796530059.735256,
     "ast_hash": "83b97e4253119e57f3eb63199a7c7e44",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-ui.js": {
-    "mtime": 1793811905.5045521,
+    "mtime": 1796530059.735256,
     "ast_hash": "859620bad6155babc50f12473fe2c29b",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-worker.js": {
-    "mtime": 1793811905.5035522,
+    "mtime": 1796530059.7342565,
     "ast_hash": "b7060d25b8ccfa1bad7aa6a148eeadce",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind.js": {
-    "mtime": 1793811905.5035522,
+    "mtime": 1796530059.7362561,
     "ast_hash": "649122893e13b3aef09ccaadc7a88705",
     "semantic_hash": ""
   },
@@ -43340,8 +43340,8 @@
     "semantic_hash": ""
   },
   "docs/content/apps/payment-links.mdx": {
-    "mtime": 1796504403.3129811,
-    "ast_hash": "8ffcb72e30edc34f5e872e8a0e6a90c5",
+    "mtime": 1796530035.4712505,
+    "ast_hash": "7d5c0e9bd0ee199fb6f42714927290db",
     "semantic_hash": ""
   },
   "docs/content/apps/paypal.mdx": {
@@ -44177,6 +44177,16 @@
   "docs/public/llms.txt": {
     "mtime": 1796504417.6646626,
     "ast_hash": "7eb70f5ec9f4ece1e811cf39b9188904",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/gift-card-studio/designs/table/design-mobile-card.tsx": {
+    "mtime": 1796765386.0931964,
+    "ast_hash": "5519101fcc377f2534b607ede98180a4",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/gift-card-studio/purchases/table/purchase-mobile-card.tsx": {
+    "mtime": 1796765386.0931964,
+    "ast_hash": "000b55b81c59a413bdf03721eb0a09ca",
     "semantic_hash": ""
   }
 }

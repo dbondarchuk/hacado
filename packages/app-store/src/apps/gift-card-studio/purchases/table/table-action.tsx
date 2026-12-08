@@ -17,7 +17,9 @@ import {
   GiftCardStudioAdminNamespace,
   giftCardStudioAdminNamespace,
 } from "../../translations/types";
+import { purchaseSortOptions } from "./columns";
 import { DesignsDataTableAsyncFilterBox } from "./designs-filter-box";
+import { searchParams } from "./search-params";
 import { usePurchasesTableFilters } from "./use-table-filters";
 
 export const PurchasesTableAction: React.FC<{
@@ -80,7 +82,13 @@ export const PurchasesTableAction: React.FC<{
         setPage={setPage}
         placeholder={t("purchases.table.searchPlaceholder")}
       />
-      <ResponsiveFilterBar>{additionalFilters}</ResponsiveFilterBar>
+      <ResponsiveFilterBar
+        onReset={resetFilters}
+        sortOptions={purchaseSortOptions}
+        sortSchemaDefault={searchParams.sort.defaultValue}
+      >
+        {additionalFilters}
+      </ResponsiveFilterBar>
       <DataTableResetFilter
         isFilterActive={isAnyFilterActive}
         onReset={resetFilters}

@@ -4,8 +4,10 @@ import { useI18n } from "@hacado/i18n/client";
 import { GiftCardPaymentsDialog } from "@hacado/ui-admin-kit/payments";
 import {
   CustomerName,
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Button } from "@hacado/ui/button";
@@ -31,6 +33,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("purchases.table.columns.code", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.code",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => (
       <GiftCardDetailDialog purchase={row.original}>
         <Button
@@ -101,7 +108,7 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
         </Button>
       );
     },
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
   },
   {
     id: "invoicePdf",
@@ -160,7 +167,7 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
         </Button>
       );
     },
-    sortingFn: tableSortNoopFunction,
+    enableSorting: false,
   },
   {
     id: "amountPurchased",
@@ -172,32 +179,28 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       "number",
       giftCardStudioAdminNamespace,
     ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.amountPurchased",
+      "number",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => {
       const currencyFormat = useCurrencyFormat();
       return currencyFormat(row.original.amountPurchased);
     },
     sortingFn: tableSortNoopFunction,
   },
-  // {
-  //   id: "amountLeft",
-  //   header: tableSortHeader<
-  //     GiftCardStudioAdminNamespace,
-  //     GiftCardStudioAdminKeys
-  //   >(
-  //     "purchases.table.columns.amountLeft",
-  //     "number",
-  //     giftCardStudioAdminNamespace,
-  //   ),
-  //   cell: ({ row }) =>
-  //     row.original.amountLeft != null ? `$${row.original.amountLeft}` : "-",
-  //   sortingFn: tableSortNoopFunction,
-  // },
   {
     id: "status",
     header: tableSortHeader<
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("purchases.table.columns.status", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.status",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => {
       const t = useI18n<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
         giftCardStudioAdminNamespace,
@@ -219,6 +222,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       "string",
       giftCardStudioAdminNamespace,
     ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.paymentMethod",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => <PaymentMethodCell purchase={row.original} />,
     sortingFn: tableSortNoopFunction,
   },
@@ -228,6 +236,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >(
+      "purchases.table.columns.paymentsCount",
+      "number",
+      giftCardStudioAdminNamespace,
+    ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
       "purchases.table.columns.paymentsCount",
       "number",
       giftCardStudioAdminNamespace,
@@ -253,6 +266,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       "string",
       giftCardStudioAdminNamespace,
     ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.customer",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => (
       <Link
         href={`/dashboard/customers/${row.original.customerId}`}
@@ -270,6 +288,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("purchases.table.columns.toName", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.toName",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => row.original.toName ?? "-",
     sortingFn: tableSortNoopFunction,
   },
@@ -283,6 +306,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       "string",
       giftCardStudioAdminNamespace,
     ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.toEmail",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => row.original.toEmail ?? "-",
     sortingFn: tableSortNoopFunction,
   },
@@ -292,6 +320,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("purchases.table.columns.design", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.design",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => (
       <Link
         href={`/dashboard/gift-card-studio/edit?id=${row.original.designId}`}
@@ -313,6 +346,11 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
       "date",
       giftCardStudioAdminNamespace,
     ),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "purchases.table.columns.createdAt",
+      "date",
+      giftCardStudioAdminNamespace,
+    ),
     cell: ({ row }) => <TableDateTime value={row.original.createdAt} />,
     sortingFn: tableSortNoopFunction,
   },
@@ -321,3 +359,5 @@ export const columns: ColumnDef<PurchasedGiftCardListModel>[] = [
     cell: ({ row }) => <CellAction purchase={row.original} />,
   },
 ];
+
+export const purchaseSortOptions = getColumnSortOptions(columns);

@@ -2,8 +2,10 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import {
+  getColumnSortOptions,
   TableDateTime,
   tableSortHeader,
+  tableSortMeta,
   tableSortNoopFunction,
 } from "@hacado/ui-admin/data-table";
 import { Checkbox } from "@hacado/ui/checkbox";
@@ -60,6 +62,11 @@ export const columns: ColumnDef<DesignsTableRow>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("designs.table.columns.name", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "designs.table.columns.name",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -77,6 +84,11 @@ export const columns: ColumnDef<DesignsTableRow>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("designs.table.columns.status", "string", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "designs.table.columns.status",
+      "string",
+      giftCardStudioAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -107,6 +119,11 @@ export const columns: ColumnDef<DesignsTableRow>[] = [
       GiftCardStudioAdminNamespace,
       GiftCardStudioAdminKeys
     >("designs.table.columns.createdAt", "date", giftCardStudioAdminNamespace),
+    meta: tableSortMeta<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
+      "designs.table.columns.createdAt",
+      "date",
+      giftCardStudioAdminNamespace,
+    ),
     sortingFn: tableSortNoopFunction,
   },
   {
@@ -116,3 +133,5 @@ export const columns: ColumnDef<DesignsTableRow>[] = [
     ),
   },
 ];
+
+export const designSortOptions = getColumnSortOptions(columns);
