@@ -13,6 +13,7 @@ export const contentStyle = {
   category: "misc",
   icon: ({ className }) => <Quote className={className} />,
   schema: ContentSchema,
+  allowExpression: false,
   defaultValue: '""',
   renderToCSS: (value) => {
     if (value === null || typeof value === "undefined") return null;

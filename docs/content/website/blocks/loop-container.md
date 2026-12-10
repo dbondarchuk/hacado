@@ -16,7 +16,7 @@ Select the block and open **Inspect**.
 
 | Field | What it changes |
 | --- | --- |
-| **Value** | A JavaScript expression that gives a list. It is required. If it is not a list, the block shows **NOT ARRAY** on the page. |
+| **Value** | An expression that gives a list, such as `payments.filter(payment => payment.isDeposit)`. It is required. If it is not a list, or the expression fails, the block shows **NOT ARRAY** on the page. Expressions use a safe JavaScript-like syntax; see **[Using logic expressions](/docs/how-to-guides/templates/logic-expressions)**. |
 | **Item name** | The name the current item has inside the loop. Optional. If you leave it empty, it is `_item`. It must be a valid name, such as `item`, `item1`, or `_item1`. |
 | **Skip** | How many items to skip from the beginning. Optional. A whole number, zero or more. |
 | **Take** | The most items to show. Optional. A whole number, zero or more. |
@@ -45,6 +45,16 @@ A numbered list row:
 ```
 
 The position counts the items that are shown. With **Skip** `2`, the first item on the page is still `1`.
+
+### Styles that change per item
+
+A style inside the loop can use the item or its position with an **[expression](/docs/website/pages/styles#expressions)**. For a masonry-style gallery, open **Height** on the image, click **fx**, and enter:
+
+```
+mediaIndex % 3 === 1 ? "20rem" : mediaIndex % 3 === 2 ? "14rem" : "17rem"
+```
+
+Every item gets its own height in a repeating pattern of three.
 
 ## Good to know
 

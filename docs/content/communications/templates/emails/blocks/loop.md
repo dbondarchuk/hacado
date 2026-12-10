@@ -83,7 +83,7 @@ This is not a Mustache `{{#addons}}` section. Those sections are for a text or a
 
 ## Narrow the list
 
-**Value** can be any JavaScript expression that returns a list. `filter` keeps the items that pass a test. The name after `=>` is the item being tested, and it exists only inside that filter.
+**Value** is a JavaScript-style expression that returns a list. Fields, comparisons, `&&`, `||`, `!`, `?:`, `?.`, and list methods such as `filter`, `some`, `map`, and `includes` work; anything that could run other code is not allowed ([full list](/docs/how-to-guides/templates/logic-expressions)). `filter` keeps the items that pass a test. The name after `=>` is the item being tested, and it exists only inside that filter.
 
 | Value                                            | What is repeated                   |
 | ------------------------------------------------ | ---------------------------------- |

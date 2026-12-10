@@ -1,4 +1,8 @@
 import { templateSafeWithError } from "@hacado/utils/string";
+import {
+  resolveStyleExpressions,
+  stripStyleExpressions,
+} from "./style-expressions";
 
 /**
  * Args key listing template scopes (e.g. `media`) whose data is still loading.
@@ -27,6 +31,9 @@ const recursiveLoop = (data: any, modifier: (value: string) => string): any => {
       if (key === "children" && isChildBlocksArray(data[key])) {
         continue;
       }
+
+      // Style expressions are evaluated, not Mustache-rendered (`{` would break them).
+      if (key === "expressions") continue;
 
       if (data.hasOwnProperty(key)) {
         if (typeof data[key] === "string") {
@@ -104,10 +111,24 @@ export const isBoundToPendingScope = (
   return pending;
 };
 
+/**
+ * Templates block data and resolves style expressions against `args`. While
+ * any scope is pending, style expressions are dropped (fixed values render)
+ * instead of evaluated against placeholder data.
+ */
 export const templatePropsWithPending = (
   props: any,
   args: Record<string, any>,
-) => ({
-  props: templateProps(props, args),
-  pending: isBoundToPendingScope(props, args),
-});
+) => {
+  const templated = templateProps(props, args);
+  if (templated?.style) {
+    templated.style = getPendingScopes(args).length
+      ? stripStyleExpressions(templated.style)
+      : resolveStyleExpressions(templated.style, args);
+  }
+
+  return {
+    props: templated,
+    pending: isBoundToPendingScope(props, args),
+  };
+};

@@ -110,6 +110,37 @@ Each variant has a target. The target decides whose state counts.
 
   If you need a name you control, add a class under **CSS Classes** in **[Basic properties](./basic-properties)** on the child block, then use that class as the selector.
 
+## Expressions
+
+A variant can compute its value, or any part of it, from data. Click the **fx** button (**Use expressions**) next to the style's name. The usual control stays: its value is the fallback. Under it, each part of the style gets its own **Expression** box:
+
+- A style with one value, such as **Height** or **Display**, gets one box for the whole value.
+- **Box shadow** gets **X**, **Y**, **Blur**, **Spread**, **Color**, and **Inset**. **Transform** gets each function and each of its values.
+- **Padding**, **Margin**, **Inset**, and **Object position** have an **fx** button on each side or axis inside the control itself. Click it next to **Top**, for example, to compute only the top.
+
+Leave a box empty to keep the value from the control. Each box says what it takes, for example `a length like "16rem" (px, rem, %, vh, vw) or one of "auto", "inherit"…` or `a number from 0 to 100`. Click **fx** next to the style's name again to remove every expression.
+
+An expression reads the data the block can see, such as the current item of a **[Loop Container](/docs/website/blocks/loop-container)** and its position. It is written like a small JavaScript formula. See **[Using logic expressions](/docs/how-to-guides/templates/logic-expressions)** for everything an expression can use.
+
+| Style and part | Expression | Result |
+| --- | --- | --- |
+| **Height** | `mediaIndex % 2 === 0 ? "16rem" : "12rem"` | 16rem for even items, 12rem for odd ones |
+| **Display** | `media.isVideo ? "none" : "block"` | Hides the block for videos |
+| **Padding**, top | `` `${serviceIndex * 2}rem` `` | 2rem, 4rem, 6rem… down the list |
+| **Object position**, X | `mediaIndex % 2 === 0 ? 20 : 80` | Shows the left or right part of the photo, alternating |
+| **Box shadow**, blur | `mediaIndex * 4` | A softer shadow on each next item |
+| **Height** | `` `${randomInt(12, 24, media.id)}rem` `` | A mixed-height gallery that stays the same on every load ([varied values](/docs/how-to-guides/templates/logic-expressions#varied-values)) |
+
+The result has to be a value that part could take from its normal control. For sizes, write a number with a unit as text, such as `"12rem"` or `"50%"`; a plain number means pixels. For a choice, write the option, such as `"flex"`. For a part that is a number, such as **Object position** X, write the number. If a result does not fit, or the expression fails, that part keeps the value from the control.
+
+Under each box, the builder shows what it gives, for example `Gives 16rem`, and the resulting CSS, for example `Result: height: 16rem;`. When the expression uses a loop item, the result shows on the canvas instead, because the item only exists inside the loop.
+
+Good to know:
+
+- Breakpoints and states work the same as for a fixed value.
+- While data is still loading, for example an Instagram feed, the block shows the values from the control.
+- **Custom CSS** and **Content** take text as typed and have no **fx** button.
+
 ## Generated CSS
 
 **Generated CSS** is the CSS those styles become. Open it at the bottom of **Inspect**. This is the same information the published page uses. It is there so you can check a value, not so you have to write CSS.
@@ -142,4 +173,5 @@ Each style page shows the declaration that style writes. **Custom CSS** is the e
 - [Basic properties](./basic-properties)
 - [Styles](/docs/website/styles)
 - [Styling guides](/docs/website/guides)
+- [Using logic expressions](/docs/how-to-guides/templates/logic-expressions)
 - [Page builder](./builder)

@@ -123,6 +123,53 @@ pageBuilder:
     moveVariantDown: Déplacer la variante vers le bas
     reorderVariant: Réorganiser la variante
     cloneVariant: Variante clone
+    expression:
+      toggle: Utiliser des expressions
+      label: Expression
+      helperText: >-
+        Calculez n’importe quel champ à partir des données du bloc, par exemple
+        mediaIndex % 2 === 0 ? "16rem" : "12rem". Dans une boucle, l’élément
+        courant et son index sont disponibles. Les champs vides gardent la valeur
+        définie ci-dessus.
+      placeholder: Garder la valeur ci-dessus
+      preview: "Résultat : {css}"
+      fieldResult: "Donne {value}"
+      canvasOnly: Utilise des données disponibles uniquement dans le canevas, comme l’élément courant de la boucle.
+      notValid: Ce résultat n’est pas une valeur valide pour ce champ.
+      invalid: L’expression du style n’est pas valide.
+      hint:
+        length: "une longueur comme \"16rem\" ({units})"
+        number: un nombre
+        numberRange: "un nombre de {min} à {max}"
+        color: une couleur
+        boolean: true ou false
+        keywords: "l’une des valeurs {keywords}"
+        text: du texte
+        or: " ou "
+    fields:
+      top: Haut
+      right: Droite
+      bottom: Bas
+      left: Gauche
+      x: X
+      "y": "Y"
+      blur: Flou
+      spread: Étendue
+      color: Couleur
+      inset: Intérieur
+      value: Valeur
+      unit: Unité
+      duration: Durée
+      delay: Délai
+      functions: Fonctions
+      function: Fonction
+      values: Valeurs
+      topLeft: En haut à gauche
+      topRight: En haut à droite
+      bottomLeft: En bas à gauche
+      bottomRight: En bas à droite
+      name: Nom
+      direction: Direction
     allSides: Tous
     individualSides: Individuel
     sides:

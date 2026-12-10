@@ -1,3 +1,4 @@
+import { hasStyleExpressions } from "@hacado/builder/helpers";
 import { StylingConfiguration } from "@hacado/types/configuration/styling";
 import { genericMemo } from "@hacado/ui/utils";
 import { getColorsCss } from "@hacado/utils/colors";
@@ -14,6 +15,7 @@ import {
   StyleDictionary,
   StyleValue,
 } from "../style";
+import { EditorStyleExpressions } from "./editor-style-expressions";
 import { StateManager } from "./state-manager";
 
 type Props = {
@@ -110,27 +112,41 @@ export const BlockStyle = genericMemo(
     defaults?: DefaultCSSProperties<T>;
     isEditor?: boolean;
   }) => {
-    // renderStylesToCSS now handles the .className wrapper internally
-    const css = renderStylesToCSS(
-      styleDefinitions,
-      styles,
-      defaults,
-      isEditor,
-      name,
-    );
+    const render = (resolvedStyles?: StyleValue<T> | null) => {
+      // renderStylesToCSS now handles the .className wrapper internally
+      const css = renderStylesToCSS(
+        styleDefinitions,
+        resolvedStyles,
+        defaults,
+        isEditor,
+        name,
+      );
 
-    const states = extractParentStates(styles);
+      const states = extractParentStates(resolvedStyles);
 
-    return (
-      <>
-        <StateManager className={name} states={states} />
-        <style
-          dangerouslySetInnerHTML={{
-            __html: css,
-          }}
-        />
-      </>
-    );
+      return (
+        <>
+          <StateManager className={name} states={states} />
+          <style
+            dangerouslySetInnerHTML={{
+              __html: css,
+            }}
+          />
+        </>
+      );
+    };
+
+    // Readers get styles already resolved by ReaderBlock, so unresolved
+    // expressions only reach here from editable canvas blocks (client side).
+    if (styles && hasStyleExpressions(styles)) {
+      return (
+        <EditorStyleExpressions styles={styles}>
+          {render}
+        </EditorStyleExpressions>
+      );
+    }
+
+    return render(styles);
   },
   (prevProps, nextProps) => {
     return (

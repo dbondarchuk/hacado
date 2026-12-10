@@ -1,3 +1,4 @@
+import { applyFieldResults, getFieldResults } from "./expressions";
 import { backgroundColorOpacityStyle } from "./styles";
 import { BaseStyleDictionary, BlockStyles, StyleDictionary } from "./types";
 import { StateWithTarget, generateStateTargetSelector } from "./zod";
@@ -66,7 +67,13 @@ function renderDirectStylesToCSS<T extends BaseStyleDictionary>(
 
       // Process variants
       styleValue.forEach((variant: any) => {
-        const variantCSS = styleDef.renderToCSS(variant.value, isEditor);
+        let value = variant.value;
+        const fieldResults = getFieldResults(variant);
+        if (fieldResults && styleDef.allowExpression !== false) {
+          value = applyFieldResults(styleDef, value, fieldResults);
+        }
+
+        const variantCSS = styleDef.renderToCSS(value, isEditor);
         if (!variantCSS) return;
 
         const breakpoints = asStringList(variant.breakpoint);
@@ -234,7 +241,16 @@ export function renderStylesToCSS<T extends BaseStyleDictionary>(
     }
   });
 
-  return css.trim();
+  return escapeStyleTagBreakout(css.trim());
+}
+
+/**
+ * The CSS is injected into a `<style>` element, so a value containing
+ * `</style>` could start HTML. `<` is never valid CSS outside strings, and
+ * `\3c ` still reads as `<` inside them.
+ */
+export function escapeStyleTagBreakout(css: string): string {
+  return css.replace(/</g, "\\3c ");
 }
 
 function getBreakpointWidth(breakpoint: string): string {

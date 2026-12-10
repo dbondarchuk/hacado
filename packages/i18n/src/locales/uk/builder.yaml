@@ -123,6 +123,52 @@ pageBuilder:
     moveVariantDown: Перемістити варіант вниз
     reorderVariant: Змінити порядок варіантів
     cloneVariant: Клонувати варіант
+    expression:
+      toggle: Використати вирази
+      label: Вираз
+      helperText: >-
+        Обчислюйте будь-яке поле з даних блоку, наприклад
+        mediaIndex % 2 === 0 ? "16rem" : "12rem". Усередині циклу доступні
+        поточний елемент і його індекс. Порожні поля зберігають значення, задане вище.
+      placeholder: Залишити значення вище
+      preview: "Результат: {css}"
+      fieldResult: "Дає {value}"
+      canvasOnly: Використовує дані, доступні лише на полотні, як-от поточний елемент циклу.
+      notValid: Цей результат не є допустимим значенням для цього поля.
+      invalid: Вираз стилю недійсний.
+      hint:
+        length: "довжина, як-от \"16rem\" ({units})"
+        number: число
+        numberRange: "число від {min} до {max}"
+        color: колір
+        boolean: true або false
+        keywords: "одне з {keywords}"
+        text: текст
+        or: " або "
+    fields:
+      top: Верх
+      right: Праворуч
+      bottom: Низ
+      left: Ліворуч
+      x: X
+      "y": "Y"
+      blur: Розмиття
+      spread: Поширення
+      color: Колір
+      inset: Усередині
+      value: Значення
+      unit: Одиниця
+      duration: Тривалість
+      delay: Затримка
+      functions: Функції
+      function: Функція
+      values: Значення
+      topLeft: Угорі ліворуч
+      topRight: Угорі праворуч
+      bottomLeft: Унизу ліворуч
+      bottomRight: Унизу праворуч
+      name: Назва
+      direction: Напрямок
     allSides: Усі
     individualSides: Окремо
     sides:

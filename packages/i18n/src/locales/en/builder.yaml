@@ -127,6 +127,52 @@ pageBuilder:
     moveVariantDown: Move variant down
     reorderVariant: Reorder variant
     cloneVariant: Clone variant
+    expression:
+      toggle: Use expressions
+      label: Expression
+      helperText: >-
+        Compute any field from the block's data, for example
+        mediaIndex % 2 === 0 ? "16rem" : "12rem". Inside a loop, the current item
+        and its index are available. Empty fields keep the value set above.
+      placeholder: Keep the value above
+      preview: "Result: {css}"
+      fieldResult: "Gives {value}"
+      canvasOnly: Uses data that is only available on the canvas, such as the current loop item.
+      notValid: This result is not a valid value for this field.
+      invalid: The style expression is not valid.
+      hint:
+        length: "a length like \"16rem\" ({units})"
+        number: a number
+        numberRange: "a number from {min} to {max}"
+        color: a color
+        boolean: true or false
+        keywords: "one of {keywords}"
+        text: text
+        or: " or "
+    fields:
+      top: Top
+      right: Right
+      bottom: Bottom
+      left: Left
+      x: X
+      "y": "Y"
+      blur: Blur
+      spread: Spread
+      color: Color
+      inset: Inset
+      value: Value
+      unit: Unit
+      duration: Duration
+      delay: Delay
+      functions: Functions
+      function: Function
+      values: Values
+      topLeft: Top left
+      topRight: Top right
+      bottomLeft: Bottom left
+      bottomRight: Bottom right
+      name: Name
+      direction: Direction
     allSides: All
     individualSides: Individual
     sides:

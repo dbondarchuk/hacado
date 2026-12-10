@@ -123,6 +123,53 @@ pageBuilder:
     moveVariantDown: Mover variante hacia abajo
     reorderVariant: Reordenar variante
     cloneVariant: Variante clon
+    expression:
+      toggle: Usar expresiones
+      label: Expresión
+      helperText: >-
+        Calcula cualquier campo a partir de los datos del bloque, por ejemplo
+        mediaIndex % 2 === 0 ? "16rem" : "12rem". Dentro de un bucle están
+        disponibles el elemento actual y su índice. Los campos vacíos mantienen
+        el valor definido arriba.
+      placeholder: Mantener el valor de arriba
+      preview: "Resultado: {css}"
+      fieldResult: "Da {value}"
+      canvasOnly: Usa datos que solo están disponibles en el lienzo, como el elemento actual del bucle.
+      notValid: Este resultado no es un valor válido para este campo.
+      invalid: La expresión del estilo no es válida.
+      hint:
+        length: "una longitud como \"16rem\" ({units})"
+        number: un número
+        numberRange: "un número de {min} a {max}"
+        color: un color
+        boolean: true o false
+        keywords: "uno de {keywords}"
+        text: texto
+        or: " o "
+    fields:
+      top: Arriba
+      right: Derecha
+      bottom: Abajo
+      left: Izquierda
+      x: X
+      "y": "Y"
+      blur: Desenfoque
+      spread: Extensión
+      color: Color
+      inset: Interior
+      value: Valor
+      unit: Unidad
+      duration: Duración
+      delay: Retraso
+      functions: Funciones
+      function: Función
+      values: Valores
+      topLeft: Arriba a la izquierda
+      topRight: Arriba a la derecha
+      bottomLeft: Abajo a la izquierda
+      bottomRight: Abajo a la derecha
+      name: Nombre
+      direction: Dirección
     allSides: Todo
     individualSides: Individual
     sides:

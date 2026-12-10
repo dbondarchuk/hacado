@@ -8,11 +8,13 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
 } from "lucide-react";
+import { FieldExpressionsControl } from "../style/types";
 import {
   FourSideValues,
   NumberValueWithUnitOrGlobalKeyword,
 } from "../style/zod";
 import { RawNumberInputWithUnitsAndKeywords } from "./base/raw-number-input-with-units-and-keywords";
+import { FieldExpressionSlot } from "./field-expression-slot";
 
 type Props = {
   defaultValue: FourSideValues;
@@ -23,7 +25,15 @@ type Props = {
   allowNegative?: boolean;
   noMin?: boolean;
   noMax?: boolean;
+  expressions?: FieldExpressionsControl;
 };
+
+const sides = [
+  { name: "top", Icon: AlignStartHorizontal },
+  { name: "bottom", Icon: AlignEndHorizontal },
+  { name: "left", Icon: AlignStartVertical },
+  { name: "right", Icon: AlignEndVertical },
+] as const;
 
 const step = {
   px: 1,
@@ -56,6 +66,7 @@ export const FourSideValuesInput: React.FC<Props> = ({
   allowNegative,
   noMin,
   noMax,
+  expressions,
 }) => {
   const [value, setValue] = React.useState<FourSideValues>(
     defaultValue ?? {
@@ -84,76 +95,27 @@ export const FourSideValuesInput: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-2 w-full">
-        <div className="w-full flex flex-row gap-1">
-          <RawNumberInputWithUnitsAndKeywords
-            icon={<AlignStartHorizontal size={16} />}
-            value={value.top}
-            onChange={(val) => handleChange("top", val)}
-            step={step}
-            min={min}
-            max={max}
-            options={options}
-            nullable
-            notAllowedGlobalKeywords={notAllowedGlobalKeywords}
-            allowNegative={allowNegative}
-            noMin={noMin}
-            noMax={noMax}
-          />
+    <div className="flex flex-col gap-2 w-full">
+      {sides.map(({ name, Icon }) => (
+        <div key={name} className="w-full flex flex-row gap-1">
+          <FieldExpressionSlot path={name} control={expressions}>
+            <RawNumberInputWithUnitsAndKeywords
+              icon={<Icon size={16} />}
+              value={value[name]}
+              onChange={(val) => handleChange(name, val)}
+              step={step}
+              min={min}
+              max={max}
+              options={options}
+              nullable
+              notAllowedGlobalKeywords={notAllowedGlobalKeywords}
+              allowNegative={allowNegative}
+              noMin={noMin}
+              noMax={noMax}
+            />
+          </FieldExpressionSlot>
         </div>
-
-        <div className="w-full flex flex-row gap-1">
-          <RawNumberInputWithUnitsAndKeywords
-            icon={<AlignEndHorizontal size={16} />}
-            value={value.bottom}
-            onChange={(val) => handleChange("bottom", val)}
-            step={step}
-            min={min}
-            max={max}
-            options={options}
-            nullable
-            notAllowedGlobalKeywords={notAllowedGlobalKeywords}
-            allowNegative={allowNegative}
-            noMin={noMin}
-            noMax={noMax}
-          />
-        </div>
-
-        <div className="w-full flex flex-row gap-1">
-          <RawNumberInputWithUnitsAndKeywords
-            icon={<AlignStartVertical size={16} />}
-            value={value.left}
-            onChange={(val) => handleChange("left", val)}
-            step={step}
-            min={min}
-            max={max}
-            options={options}
-            nullable
-            notAllowedGlobalKeywords={notAllowedGlobalKeywords}
-            allowNegative={allowNegative}
-            noMin={noMin}
-            noMax={noMax}
-          />
-        </div>
-
-        <div className="w-full flex flex-row gap-1">
-          <RawNumberInputWithUnitsAndKeywords
-            icon={<AlignEndVertical size={16} />}
-            value={value.right}
-            onChange={(val) => handleChange("right", val)}
-            step={step}
-            min={min}
-            max={max}
-            options={options}
-            nullable
-            notAllowedGlobalKeywords={notAllowedGlobalKeywords}
-            allowNegative={allowNegative}
-            noMin={noMin}
-            noMax={noMax}
-          />
-        </div>
-      </div>
+      ))}
     </div>
   );
 };

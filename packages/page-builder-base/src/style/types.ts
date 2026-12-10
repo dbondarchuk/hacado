@@ -37,22 +37,41 @@ export interface StyleDefinition<
   component: React.ComponentType<{
     value: z.infer<T>;
     onChange: (value: z.infer<T>) => void;
+    /** Present while fx is on, for styles with `inlineFieldExpressions`. */
+    expressions?: FieldExpressionsControl;
   }>;
   // Optional selector to indicate if this style should be applied to children
   selector?: string;
+  /** False for free-text styles (raw CSS, content) that must not take an expression. */
+  allowExpression?: boolean;
+  /** The component edits field expressions in place (fx per side / axis) instead of the generated rows. */
+  inlineFieldExpressions?: boolean;
 }
+
+/** Field path to expression; `undefined` turns the field's expression off. */
+export type FieldExpressionsControl = {
+  values: Record<string, string>;
+  onChange: (path: string, code: string | undefined) => void;
+};
 
 // Style variant interface
 export interface StyleVariant<T extends z.ZodType> {
   breakpoint?: Breakpoint[] | null;
   state?: StateWithTarget[] | null;
   value: z.infer<T>;
+  /**
+   * Field path (`""` for the whole value, `top`, `functions.0.values.1`) to an
+   * expression evaluated with block args at render time. Its result replaces
+   * that field of `value`; `value` stays as the fallback.
+   */
+  expressions?: Record<string, string> | null;
 }
 
 export type StyleVariantValue = {
   breakpoint?: Breakpoint[] | null;
   state?: StateWithTarget[] | null;
-  value: unknown;
+  value?: unknown;
+  expressions?: Record<string, string> | null;
 };
 
 type CatalogStyles = {
