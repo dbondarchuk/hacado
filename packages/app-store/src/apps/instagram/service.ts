@@ -44,6 +44,7 @@ import {
   InstagramApiMedia,
   InstagramAppData,
   InstagramFlatMedia,
+  InstagramVideoDisplay,
 } from "./models";
 import { InstagramAdminAllKeys } from "./translations/types";
 
@@ -53,7 +54,18 @@ export type InstagramMediaListQuery = {
   sort?: "newest" | "oldest" | "mostLiked";
   take?: number;
   carousel?: "slides" | "cover";
+  videoDisplay?: InstagramVideoDisplay;
 };
+
+/** Presentation only, applied after the list cache. Videos without a thumbnail have no cover to show. */
+function videosAsPosters(items: InstagramFlatMedia[]): InstagramFlatMedia[] {
+  return items.flatMap((item) => {
+    if (item.type !== "video") return [item];
+    if (!item.posterUrl) return [];
+
+    return [{ ...item, type: "photo" as const, fromVideo: true }];
+  });
+}
 
 export class InstagramConnectedApp
   implements IOAuthConnectedApp, IAssetCatalog, IScheduled
@@ -287,6 +299,7 @@ export class InstagramConnectedApp
         sort: data.sort ?? "newest",
         take: data.take ?? 10,
         carousel: data.carousel ?? "slides",
+        videoDisplay: data.videoDisplay === "poster" ? "poster" : "video",
       });
 
       return {
@@ -341,8 +354,12 @@ export class InstagramConnectedApp
       query: query.query,
     };
 
-    const sliceToTake = (items: InstagramFlatMedia[]) =>
-      typeof take === "number" ? items.slice(0, take) : items;
+    const sliceToTake = (items: InstagramFlatMedia[]) => {
+      const displayed =
+        query.videoDisplay === "poster" ? videosAsPosters(items) : items;
+
+      return typeof take === "number" ? displayed.slice(0, take) : displayed;
+    };
 
     const cached = await this.client.getCachedFlatList(
       appData._id,
@@ -495,7 +512,10 @@ export class InstagramConnectedApp
   }
 
   private toBlockItem(appId: string, item: InstagramFlatMedia) {
-    const mediaUrl = stableMediaPath(appId, item.id);
+    const mediaUrl = item.fromVideo
+      ? stablePosterPath(appId, item.id)
+      : stableMediaPath(appId, item.id);
+
     const posterUrl =
       item.type === "video" ? stablePosterPath(appId, item.id) : mediaUrl;
 
@@ -504,6 +524,7 @@ export class InstagramConnectedApp
       type: item.type,
       isPhoto: item.type === "photo",
       isVideo: item.type === "video",
+      fromVideo: !!item.fromVideo,
       url: mediaUrl,
       posterUrl,
       caption: item.caption,

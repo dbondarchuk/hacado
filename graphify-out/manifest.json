@@ -40230,8 +40230,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/_meta.ts": {
-    "mtime": 1796237163.3035307,
-    "ast_hash": "6f29508b18baed71418c9038434e6716",
+    "mtime": 1796921545.6734726,
+    "ast_hash": "3789fe1a9011dbec30dc6e57ab7ba77e",
     "semantic_hash": ""
   },
   "docs/content/website/footers/_meta.ts": {
@@ -40390,13 +40390,13 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/image.md": {
-    "mtime": 1796246353.482335,
-    "ast_hash": "61597e52ce12f7bd0d6ea1db64cea6dd",
+    "mtime": 1796921548.0864463,
+    "ast_hash": "17bb8831948d86017e62cf270868719c",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/index.md": {
-    "mtime": 1796237163.3035307,
-    "ast_hash": "dbe7e41b880ae130e809b14ad2277d41",
+    "mtime": 1796921546.9738455,
+    "ast_hash": "91a308fc267ab3aeb8699605c2b8ccd6",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/inline-container.md": {
@@ -40420,8 +40420,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/loop-container.md": {
-    "mtime": 1796921324.973236,
-    "ast_hash": "dcb8f4ff09c49d59490fc012623e4069",
+    "mtime": 1796921553.653012,
+    "ast_hash": "63fd21f69c8106661a0bada680e8d7b3",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/modify-appointment-form-modern.md": {
@@ -40490,8 +40490,8 @@
     "semantic_hash": ""
   },
   "docs/content/website/blocks/video.md": {
-    "mtime": 1796246352.7700448,
-    "ast_hash": "c5c4c1876d3dfab2a2bd093fb7fdd98c",
+    "mtime": 1796921549.1706872,
+    "ast_hash": "472b6e255aab9de832ce472e02283946",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/working-with-blocks.md": {
@@ -44225,23 +44225,23 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/component.tsx": {
-    "mtime": 1796921186.4389184,
-    "ast_hash": "bb2277ce2229dd103850b5df3f5a78fb",
+    "mtime": 1796922017.3897116,
+    "ast_hash": "6aee8296511fc58e3d92d84d9562b7b8",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/configuration.tsx": {
-    "mtime": 1796851937.58927,
-    "ast_hash": "b78e5c3364d121f48c29d6d940cf0f0a",
+    "mtime": 1796922010.0913317,
+    "ast_hash": "00a72be1ae93a2f4a5b58a1607047a19",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/editor-wrapper.tsx": {
-    "mtime": 1796920193.9204707,
-    "ast_hash": "536d9a76d49ee855d78f411156be0762",
+    "mtime": 1796922013.683264,
+    "ast_hash": "f75bc6a7a9eebe9ce9ee3b0db618d159",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/editor.tsx": {
-    "mtime": 1796921195.022098,
-    "ast_hash": "688a7b254063d822c3cd3c22dcc3496f",
+    "mtime": 1796922016.0319798,
+    "ast_hash": "b7eb52e9b31bb8b304dbb83ef9e01bc7",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/reader.tsx": {
@@ -44250,13 +44250,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/schema.ts": {
-    "mtime": 1796770578.1302438,
-    "ast_hash": "eabf4c90ac415cc080010d651b695246",
+    "mtime": 1796922166.3936374,
+    "ast_hash": "46a9023e099bfa7596c1622f863f6569",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/media-container/server-wrapper.tsx": {
-    "mtime": 1796920299.4500408,
-    "ast_hash": "9a6fbad073f70c5c01c5f309528c2dd0",
+    "mtime": 1796922011.2725139,
+    "ast_hash": "1faa82be23104033bdde02ca767977a1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/readers.ts": {
@@ -44265,8 +44265,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/schema.tsx": {
-    "mtime": 1796921230.8279932,
-    "ast_hash": "2976e970c01412135c78b095814a4800",
+    "mtime": 1796922167.9420385,
+    "ast_hash": "bcab1437c5ce3091ef4792b21b9ccc1c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/blocks/templates.tsx": {
@@ -44275,7 +44275,7 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/client.ts": {
-    "mtime": 1796920299.4500408,
+    "mtime": 1796922163.1238246,
     "ast_hash": "5731bf707bedb4dd3ce700b6ecbb88bc",
     "semantic_hash": ""
   },
@@ -44290,13 +44290,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/models.ts": {
-    "mtime": 1796844571.9166687,
-    "ast_hash": "1620a23285073ec9a1040407c34bf28d",
+    "mtime": 1796921973.3742757,
+    "ast_hash": "b729ff6e8efc32baf3f007fa1bc69120",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/service.ts": {
-    "mtime": 1796920561.162409,
-    "ast_hash": "122ed010cee9fe333808249b0aa2896c",
+    "mtime": 1796922158.065986,
+    "ast_hash": "8ef92763a93f96df53cf018639d84f0b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/setup.tsx": {
@@ -44355,23 +44355,23 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/translations/en/admin.yaml": {
-    "mtime": 1796852010.9374845,
-    "ast_hash": "9e67db25ff68b3ce413dffc762bc28ad",
+    "mtime": 1796922169.1307185,
+    "ast_hash": "be016e358631e8b12d72a4cfd4a09893",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/translations/es/admin.yaml": {
-    "mtime": 1796851935.160425,
-    "ast_hash": "a322e3d95ec13861a24fd6a539c15942",
+    "mtime": 1796922170.5382757,
+    "ast_hash": "74acd1d7469c9171d77e081fba349307",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/translations/fr/admin.yaml": {
-    "mtime": 1796851935.692285,
-    "ast_hash": "94b28aee53f6fb734d53a955fc8b78a6",
+    "mtime": 1796922171.6395571,
+    "ast_hash": "efa5a9c6c36e5508d39f8b3ff22d485b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/instagram/translations/uk/admin.yaml": {
-    "mtime": 1796851936.4421237,
-    "ast_hash": "898787ed60cc213de78b534119211af0",
+    "mtime": 1796922172.9862924,
+    "ast_hash": "f75f1403d6435471f48dc6c7cfd9bb68",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/media/configuration.tsx": {
@@ -44437,6 +44437,11 @@
   "packages/page-builder/src/blocks/pending-skeleton.tsx": {
     "mtime": 1796920300.479068,
     "ast_hash": "8a2ef0bdb2363770643dc4a491613d54",
+    "semantic_hash": ""
+  },
+  "docs/content/website/blocks/media.md": {
+    "mtime": 1796921544.7735636,
+    "ast_hash": "bc479a7e6f7d82cf62aa40162a4738c5",
     "semantic_hash": ""
   }
 }

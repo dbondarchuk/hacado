@@ -106,9 +106,10 @@ function InspectorTabs(props: {
  * toolbar toggle) but owns its own layout - width collapse + overflow clip,
  * not offcanvas translate (which left a peeking sliver).
  */
-export const InspectorDrawer: React.FC<{ extraTabs?: SidebarTab[] }> = ({
-  extraTabs = [],
-}) => {
+export const InspectorDrawer: React.FC<{
+  extraTabs?: SidebarTab[];
+  sidebarWidth: number;
+}> = ({ extraTabs = [], sidebarWidth }) => {
   const selectedTab = useSelectedSidebarTab();
   const setSidebarTab = useSetSidebarTab();
   const { open, isMobile, openMobile, setOpenMobile } = useSidebar();
@@ -145,9 +146,12 @@ export const InspectorDrawer: React.FC<{ extraTabs?: SidebarTab[] }> = ({
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        {/* Portaled outside the provider, so --sidebar-width is not defined here.
+            Capped below full width so the overlay stays tappable to close. */}
         <SheetContent
           side="right"
-          className="flex h-full w-[var(--sidebar-width)] flex-col overflow-hidden p-0 [&>button]:hidden"
+          className="flex h-full min-w-0 max-w-[85vw] flex-col overflow-hidden p-0 sm:max-w-[85vw] [&>button]:hidden"
+          style={{ width: `${sidebarWidth}rem` }}
         >
           {tabs}
         </SheetContent>

@@ -37,6 +37,12 @@ export const InstagramMediaContainerPropsSchema = z.object({
         .enum(["slides", "cover"])
         .optional()
         .describe("How carousel albums expand."),
+      videoDisplay: z
+        .enum(["video", "poster"])
+        .optional()
+        .describe(
+          'How videos show: "video" plays them, "poster" shows their cover image as a photo. Display only; mediaType still filters by the original type.',
+        ),
       itemName: asOptionalField(
         z
           .string()
@@ -70,6 +76,7 @@ export const InstagramMediaContainerPropsDefaults = {
     mediaType: "both" as const,
     query: "",
     carousel: "slides" as const,
+    videoDisplay: "video" as const,
     itemName: "media",
   },
 } as const satisfies InstagramMediaContainerProps;

@@ -88,6 +88,7 @@ export const InstagramMediaContainerServerWrapper = async ({
           sort: props?.sort ?? "newest",
           take: props?.take ?? 10,
           carousel: props?.carousel ?? "slides",
+          videoDisplay: props?.videoDisplay ?? "video",
         })
       : { items: [] };
 

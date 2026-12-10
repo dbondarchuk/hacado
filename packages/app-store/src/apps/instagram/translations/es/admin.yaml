@@ -54,6 +54,13 @@ block:
     label: Publicaciones carrusel
     slides: Mostrar todas las diapositivas
     cover: Mostrar solo la portada
+  videoDisplay:
+    label: Videos
+    video: Reproducir como video
+    poster: Mostrar imagen de portada
+    helperText: >-
+      La imagen de portada muestra cada video y reel como su imagen de portada.
+      Los videos sin portada se omiten.
   itemName:
     label: Nombre del elemento
     helperText: Nombre de la variable para cada elemento dentro de la galería (por ejemplo media).

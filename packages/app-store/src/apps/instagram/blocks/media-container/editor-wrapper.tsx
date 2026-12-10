@@ -53,6 +53,7 @@ export const InstagramMediaContainerEditorWrapper = ({
           sort: props?.sort ?? "newest",
           take: props?.take ?? 10,
           carousel: props?.carousel ?? "slides",
+          videoDisplay: props?.videoDisplay ?? "video",
         });
 
         if (!cancelled) {
@@ -81,6 +82,7 @@ export const InstagramMediaContainerEditorWrapper = ({
     props?.sort,
     props?.take,
     props?.carousel,
+    props?.videoDisplay,
   ]);
 
   if (!appId) {

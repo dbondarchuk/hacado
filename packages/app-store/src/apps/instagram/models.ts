@@ -43,4 +43,8 @@ export type InstagramFlatMedia = {
   parentId: string;
   /** True when this item is one slide from a CAROUSEL_ALBUM (slides mode). */
   isCarouselSlide?: boolean;
+  /** A video shown as its cover image (`videoDisplay: "poster"`); `type` is "photo". */
+  fromVideo?: boolean;
 };
+
+export type InstagramVideoDisplay = "video" | "poster";

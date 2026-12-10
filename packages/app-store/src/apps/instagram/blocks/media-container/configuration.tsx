@@ -165,6 +165,32 @@ export const InstagramMediaContainerConfiguration = deepMemo(
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted-foreground">
+            {t("block.videoDisplay.label")}
+          </label>
+          <Select
+            value={data.props?.videoDisplay ?? "video"}
+            onValueChange={(value) =>
+              updateProps({ ...data.props, videoDisplay: value })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="video">
+                {t("block.videoDisplay.video")}
+              </SelectItem>
+              <SelectItem value="poster">
+                {t("block.videoDisplay.poster")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("block.videoDisplay.helperText")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
             {t("block.query.label")}
           </label>
           <Input

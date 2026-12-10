@@ -56,6 +56,13 @@ block:
     label: Publications carrousel
     slides: Afficher toutes les diapositives
     cover: Afficher uniquement la couverture
+  videoDisplay:
+    label: Vidéos
+    video: Lire comme vidéo
+    poster: Afficher l’image de couverture
+    helperText: >-
+      L’image de couverture affiche chaque vidéo et reel sous forme d’image.
+      Les vidéos sans couverture sont ignorées.
   itemName:
     label: Nom de l’élément
     helperText: Nom de la variable pour chaque élément dans la galerie (par exemple media).

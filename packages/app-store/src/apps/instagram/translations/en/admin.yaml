@@ -54,6 +54,13 @@ block:
     label: Carousel posts
     slides: Show every slide
     cover: Show cover only
+  videoDisplay:
+    label: Videos
+    video: Play as video
+    poster: Show cover image
+    helperText: >-
+      Cover image shows each video and reel as its cover picture. Videos without
+      a cover are skipped.
   itemName:
     label: Item name
     helperText: Variable name for each media item inside the gallery (for example media).

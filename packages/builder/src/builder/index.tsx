@@ -197,7 +197,10 @@ const BuilderInternal = ({
                   modalsPanel={modalsPanel}
                 />
               </SidebarInset>
-              <InspectorDrawer extraTabs={extraTabs} />
+              <InspectorDrawer
+                extraTabs={extraTabs}
+                sidebarWidth={sidebarWidth}
+              />
             </BuilderSidebarProvider>
           </DocumentApplyErrorBoundary>
         </PortalProvider>

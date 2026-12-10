@@ -13,6 +13,8 @@ export type InstagramBlockMediaItem = {
   type: "photo" | "video";
   isPhoto: boolean;
   isVideo: boolean;
+  /** A video shown as its cover image; `type` is "photo". */
+  fromVideo?: boolean;
   url: string;
   posterUrl?: string;
   caption?: string;
