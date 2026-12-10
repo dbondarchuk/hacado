@@ -55,6 +55,7 @@ assetSelector:
   videoBy: Video by
   on: on
   slide: "Slide #{n}"
+  videoCover: Cover
   unsplashEmpty: No photos found
   pexelsEmpty: No media found
   constraintErrors:

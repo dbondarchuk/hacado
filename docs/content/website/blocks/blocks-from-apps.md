@@ -19,6 +19,7 @@ App blocks sit in the same **Blocks** list as the built-in ones. Each app picks 
 | **[Gift Card Studio](/docs/apps/gift-card-studio#blocks)** | **Gift Cards** | Gift Card Purchase, Gift Card Purchase (Showcase) |
 | **[Waitlist](/docs/apps/waitlist#blocks)** | **Booking** | Waitlist (Simple), Waitlist (Modern), Booking with waitlist (Simple), Booking with waitlist (Modern) |
 | **[My Cabinet](/docs/apps/my-cabinet#blocks)** | **Booking** | My Cabinet |
+| **[Instagram](/docs/apps/instagram#blocks)** | **Content** | Instagram media |
 
 ## How they work like other blocks
 

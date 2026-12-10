@@ -91,6 +91,8 @@ type BaseApp<
   };
   Logo: (props: AppLogoProps) => ReactNode;
   isFeatured?: boolean;
+  /** Open to beta testers only: the store shows a Beta badge and asks to contact support before connecting. */
+  isBeta?: boolean;
   /** Lowest subscription tier required to install and run this app. Defaults to Free. */
   minimumPlanTier?: BillingPlanTier;
   /**

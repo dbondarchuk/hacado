@@ -57,6 +57,9 @@ export type InstagramMediaListQuery = {
   videoDisplay?: InstagramVideoDisplay;
 };
 
+/** Asset ID suffix for the cover image of a video, so it differs from the video's own asset ID. */
+const VIDEO_COVER_ID_SUFFIX = ":cover";
+
 /** Presentation only, applied after the list cache. Videos without a thumbnail have no cover to show. */
 function videosAsPosters(items: InstagramFlatMedia[]): InstagramFlatMedia[] {
   return items.flatMap((item) => {
@@ -262,11 +265,13 @@ export class InstagramConnectedApp
   ): Promise<AssetProviderSearchResult> {
     const page = Math.max(1, input.page ?? 1);
     const perPage = Math.min(80, Math.max(1, input.perPage ?? 24));
+    const photosOnly = input.mediaType === "photo";
     const items = await this.listFlatMedia(appData, {
       query: input.query,
-      mediaType: input.mediaType,
+      mediaType: photosOnly ? "both" : input.mediaType,
       sort: "newest",
       carousel: "slides",
+      videoDisplay: photosOnly ? "poster" : "video",
     });
 
     const start = (page - 1) * perPage;
@@ -285,7 +290,15 @@ export class InstagramConnectedApp
     appData: ConnectedAppData<InstagramAppData, ConnectedOauthAppTokens>,
     assetId: string,
   ): Promise<AssetResolveResult | null> {
-    return this.client.resolveMediaUrl(appData, assetId);
+    if (!assetId.endsWith(VIDEO_COVER_ID_SUFFIX)) {
+      return this.client.resolveMediaUrl(appData, assetId);
+    }
+
+    const mediaId = assetId.slice(0, -VIDEO_COVER_ID_SUFFIX.length);
+    const resolved = await this.client.resolveMediaUrl(appData, mediaId);
+    if (!resolved?.posterUrl) return null;
+
+    return { url: resolved.posterUrl, mimeType: "image/jpeg" };
   }
 
   public async processRequest(
@@ -494,6 +507,21 @@ export class InstagramConnectedApp
     item: InstagramFlatMedia,
   ): AssetProviderItem {
     const description = firstCaptionLine(item.caption);
+    if (item.fromVideo) {
+      const coverUrl = stablePosterPath(appId, item.id);
+      return {
+        id: `${item.id}${VIDEO_COVER_ID_SUFFIX}`,
+        mediaType: "photo",
+        url: coverUrl,
+        previewUrl: coverUrl,
+        mimeType: "image/jpeg",
+        alt: description || item.caption || item.id,
+        description: description || undefined,
+        slideIndex: item.isCarouselSlide ? item.slideIndex + 1 : undefined,
+        videoCover: true,
+        likes: item.likes,
+      };
+    }
 
     return {
       id: item.id,

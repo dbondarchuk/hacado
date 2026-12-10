@@ -4,6 +4,8 @@ common:
   featured: Presentado
   addApp: Agregar aplicación
   alreadyInstalled: Ya instalado
+  beta: Beta
+  betaNotice: "**Esta aplicación está en beta y solo está abierta a beta testers.** Antes de conectarla, escribe a [support@hacado.com](mailto:support@hacado.com) y pide que te añadamos a la beta. Incluye el nombre de tu espacio de trabajo y la cuenta que quieres conectar."
   upgradeRequired: Esta aplicación requiere una suscripción Solo.
   upgradeLink: Actualizar en la configuración de marca
   appStore: tienda de aplicaciones

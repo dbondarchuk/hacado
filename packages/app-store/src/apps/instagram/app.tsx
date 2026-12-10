@@ -16,6 +16,7 @@ export const InstagramApp: App<InstagramAdminNamespace, InstagramAdminKeys> = {
   category: ["apps.categories.content"],
   Logo: ({ className }) => <InstagramLogo className={className} />,
   isFeatured: true,
+  isBeta: true,
   dontAllowMultiple: false,
   minimumPlanTier: BillingPlanTier.Solo,
   description: {

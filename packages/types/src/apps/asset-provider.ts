@@ -24,6 +24,8 @@ export type AssetProviderItem = {
   description?: string;
   /** 1-based carousel slide number when the item came from a multi-slide album. */
   slideIndex?: number;
+  /** The item is the cover image of a video; the selector prefixes its description with "Cover". */
+  videoCover?: boolean;
   /** Provider-private payload for `trackSelection` (e.g. Unsplash downloadLocation). */
   selection?: unknown;
 };

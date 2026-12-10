@@ -525,18 +525,23 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
                       </>
                     ) : (
                       <>
-                        {(item.description ||
+                        {(item.videoCover ||
+                          item.description ||
                           typeof item.slideIndex === "number") && (
                           <span className="text-muted-foreground line-clamp-2 break-words">
-                            {item.description}
-                            {typeof item.slideIndex === "number" && (
-                              <>
-                                {item.description ? " · " : null}
-                                {t("assetSelector.slide", {
-                                  n: item.slideIndex,
-                                })}
-                              </>
-                            )}
+                            {[
+                              item.videoCover
+                                ? t("assetSelector.videoCover")
+                                : null,
+                              item.description,
+                              typeof item.slideIndex === "number"
+                                ? t("assetSelector.slide", {
+                                    n: item.slideIndex,
+                                  })
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
                         )}
                         {item.credits && (

@@ -162,8 +162,16 @@ export const integrationGroups: IntegrationGroup[] = [
   {
     title: "Marketing & analytics",
     intro:
-      "Send page views and public conversions into Google Analytics 4 - without pasting a gtag snippet by hand.",
+      "Show your Instagram posts on your site, and send page views and public conversions into Google Analytics 4 - without pasting embed codes or a gtag snippet by hand.",
     items: [
+      {
+        name: "Instagram",
+        src: "/assets/logos/instagram.svg",
+        what: "Connect an Instagram professional account to add a live gallery of your latest posts to any page, and to pick a post as an image or video anywhere you choose media in Hacado.",
+        why: "Your newest work is already on Instagram. The gallery picks up new posts on its own, so your portfolio stays current without uploading the same photos twice.",
+        how: "Apps → Store → Instagram (Solo and Studio). Switch the account to Professional (Creator or Business) and link it to a business portfolio, then sign in with Instagram or Facebook. In the page builder, add the Instagram media block and choose how many posts to show.",
+        docsPath: "/docs/apps/instagram",
+      },
       {
         name: "Google Analytics",
         src: "/assets/logos/google_analytics.svg",
@@ -173,7 +181,7 @@ export const integrationGroups: IntegrationGroup[] = [
         docsPath: "/docs/apps/google-analytics",
       },
     ],
-    maxColumns: 1,
+    maxColumns: 2,
   },
   {
     title: "Contacts",
@@ -207,4 +215,5 @@ export const integrations = [
   { name: "Square", src: "/assets/logos/square.svg" },
   { name: "Resend", src: "/assets/logos/resend.svg" },
   { name: "Google Analytics", src: "/assets/logos/google_analytics.svg" },
+  { name: "Instagram", src: "/assets/logos/instagram.svg" },
 ];

@@ -1,11 +1,19 @@
 title: Instagram
 app:
   displayName: Instagram
-  description: >-
-    Connectez votre compte Instagram professionnel pour choisir des publications
-    dans le sélecteur de médias et afficher une galerie en direct sur votre site
-    de réservation. Si la connexion échoue, passez le compte en Professionnel
-    dans l’application Instagram.
+  description: |-
+    **Instagram** affiche vos dernières publications sur votre site de réservation. Ajoutez une galerie en direct sur n’importe quelle page et choisissez des publications comme images ou vidéos partout où vous sélectionnez des médias.
+
+    La galerie se met à jour toute seule. Dès que vous publiez sur Instagram, votre site l’affiche : votre portfolio reste à jour sans importer deux fois les mêmes photos.
+
+    Utilisez-la pour :
+    - Ajouter le bloc **Instagram media** sur n’importe quelle page et choisir le nombre de publications.
+    - Trier par date ou par **nombre de j’aime**, n’afficher que les photos ou que les vidéos, et filtrer par texte de légende ou par **#hashtag**.
+    - Permettre aux visiteurs d’ouvrir chaque publication en grand avec sa légende et de passer d’une publication à l’autre.
+    - Choisir une publication comme image ou vidéo dans le **sélecteur de médias**.
+    - Connecter plusieurs comptes, par exemple un par établissement ou par artiste.
+
+    Nécessite un compte Instagram **Professionnel** (Créateur ou Entreprise) lié à un portefeuille d’entreprise. Vous pouvez vous connecter avec Instagram ou avec le compte Facebook qui le gère.
 form:
   connect: Connectez-vous avec <app></app>
   reconnect: Reconnecter <app></app>

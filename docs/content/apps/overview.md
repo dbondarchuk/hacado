@@ -128,7 +128,7 @@ Every guide follows the same order, so you can jump to what you need.
 
 ### Website features
 
-- [Blog](/docs/apps/blog), [Waitlist](/docs/apps/waitlist), [Forms](/docs/apps/forms), [Gift Card Studio](/docs/apps/gift-card-studio), [My Cabinet](/docs/apps/my-cabinet)
+- [Blog](/docs/apps/blog), [Waitlist](/docs/apps/waitlist), [Forms](/docs/apps/forms), [Gift Card Studio](/docs/apps/gift-card-studio), [My Cabinet](/docs/apps/my-cabinet), [Instagram](/docs/apps/instagram) (beta, by request)
 - [Automatic Structured Data](/docs/apps/automatic-structured-data), [Automatic AI Discovery](/docs/apps/automatic-ai-discovery), [Custom Scripts](/docs/apps/custom-scripts)
 
 ### Payments, email, and text sending

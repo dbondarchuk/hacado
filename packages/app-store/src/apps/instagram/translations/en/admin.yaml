@@ -1,10 +1,19 @@
 title: Instagram
 app:
   displayName: Instagram
-  description: >-
-    Connect your Instagram professional account so you can pick posts in the
-    asset picker and show a live gallery on your booking site. Switch the
-    account to Professional in the Instagram app if Connect fails.
+  description: |-
+    **Instagram** brings your latest posts to your booking website. Add a live gallery to any page, and pick posts as images or videos anywhere you choose media.
+
+    The gallery stays in sync on its own. When you post on Instagram, your site picks it up, so your portfolio is always current and you never upload the same photo twice.
+
+    Use it to:
+    - Add the **Instagram media** block to any page and choose how many posts to show.
+    - Sort by newest or **most liked**, show only photos or only videos, and filter by caption text or a **#hashtag**.
+    - Let visitors open each post full size with its caption and browse between posts.
+    - Pick a single post as an image or video from the **asset picker**.
+    - Connect more than one account, for example one per location or artist.
+
+    Requires an Instagram **Professional** account (Creator or Business) linked to a business portfolio. You can sign in with Instagram or with the Facebook account that manages it.
 form:
   connect: Connect with <app></app>
   reconnect: Reconnect <app></app>

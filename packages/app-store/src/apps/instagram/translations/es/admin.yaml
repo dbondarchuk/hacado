@@ -1,10 +1,19 @@
 title: Instagram
 app:
   displayName: Instagram
-  description: >-
-    Conecta tu cuenta profesional de Instagram para elegir publicaciones en el
-    selector de recursos y mostrar una galería en vivo en tu sitio de reservas.
-    Si Connect falla, cambia la cuenta a Profesional en la app de Instagram.
+  description: |-
+    **Instagram** muestra tus últimas publicaciones en tu sitio de reservas. Añade una galería en vivo a cualquier página y elige publicaciones como imágenes o videos donde sea que selecciones medios.
+
+    La galería se actualiza sola. Cuando publicas en Instagram, tu sitio lo muestra, así tu portafolio siempre está al día y no subes la misma foto dos veces.
+
+    Úsala para:
+    - Añadir el bloque **Instagram media** a cualquier página y elegir cuántas publicaciones mostrar.
+    - Ordenar por las más recientes o por **más me gusta**, mostrar solo fotos o solo videos, y filtrar por texto del pie de foto o por **#hashtag**.
+    - Permitir que los visitantes abran cada publicación en tamaño completo con su pie de foto y pasen de una a otra.
+    - Elegir una publicación como imagen o video en el **selector de recursos**.
+    - Conectar más de una cuenta, por ejemplo una por sede o por artista.
+
+    Requiere una cuenta **Profesional** de Instagram (Creador o Empresa) vinculada a un portafolio comercial. Puedes iniciar sesión con Instagram o con la cuenta de Facebook que la administra.
 form:
   connect: Conéctese con <app></app>
   reconnect: Reconectar <app></app>

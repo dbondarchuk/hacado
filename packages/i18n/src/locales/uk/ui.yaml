@@ -55,6 +55,7 @@ assetSelector:
   videoBy: Відео
   on: на
   slide: "Слайд #{n}"
+  videoCover: Обкладинка
   unsplashEmpty: Фото не знайдено
   pexelsEmpty: Медіа не знайдено
   constraintErrors:

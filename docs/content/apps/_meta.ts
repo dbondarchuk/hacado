@@ -48,6 +48,7 @@ const meta: MetaRecord = {
   forms: "Forms",
   "gift-card-studio": "Gift Card Studio",
   "my-cabinet": "My Cabinet",
+  instagram: "Instagram",
   "automatic-structured-data": "Automatic structured data",
   "automatic-ai-discovery": "Automatic AI discovery",
   "custom-scripts": "Custom scripts",
