@@ -36,6 +36,7 @@
     "./admin/addresses": "./src/admin/addresses.ts",
     "./admin/appointments": "./src/admin/appointments.ts",
     "./admin/apps": "./src/admin/apps.ts",
+    "./admin/asset-providers": "./src/admin/asset-providers.ts",
     "./admin/assets": "./src/admin/assets.ts",
     "./admin/billing": "./src/admin/billing.ts",
     "./admin/booking": "./src/admin/booking.ts",

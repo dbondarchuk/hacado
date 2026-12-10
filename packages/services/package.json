@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./activity": "./src/activity.service.ts",
+    "./asset-providers": "./src/asset-providers/index.ts",
     "./assets": "./src/assets/index.ts",
     "./billing": "./src/billing/index.ts",
     "./booking": "./src/booking.service.ts",

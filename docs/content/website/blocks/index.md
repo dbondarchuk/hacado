@@ -37,6 +37,7 @@ Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footer
 | [Image](/docs/website/blocks/image) | A picture. |
 | [Icon](/docs/website/blocks/icon) | A small symbol. |
 | [Video](/docs/website/blocks/video) | A video file from your assets. |
+| [Media](/docs/website/blocks/media) | A picture or a video in one block, chosen by type. |
 | [YouTube Video](/docs/website/blocks/youtube-video) | A YouTube video. |
 | [Before/After Slider](/docs/website/blocks/before-after-slider) | Two pictures with a slider between them. |
 | [Popup](/docs/website/blocks/popup) | A message in a window above the page. |

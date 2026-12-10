@@ -97,7 +97,7 @@ A price or amount is stored as a number and also as a formatted string. The form
 
 Inside a Mustache list, the formatted name is the field on that item. An add-on's price is `{{priceFormatted}}` between `{{#addons}}` and `{{/addons}}`. A payment's amount is `{{amountFormatted}}` between `{{#payments}}` and `{{/payments}}`.
 
-The email **Loop container** is a different list. Its **Value** is a JavaScript expression, and the row uses `{{_item.priceFormatted}}`. See [Loop container](/docs/communications/templates/emails/blocks/loop).
+The email **Loop container** is a different list. Its **Value** is a JavaScript expression, and the row uses `{{_item.priceFormatted}}`. The row's position, counting from 1, is `{{_itemIndex}}`. See [Loop container](/docs/communications/templates/emails/blocks/loop).
 
 Any other field whose name contains "price" or "amount" follows the same rule. If **View context** shows `totalPrice`, it also shows `totalPriceFormatted`.
 

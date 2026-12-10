@@ -16,7 +16,11 @@ import { Image } from "./reader";
 import { ImagePositionEditor } from "./resizable-image";
 import { ImageProps } from "./schema";
 
-export const ImageEditor = ({ props, style }: ImageProps) => {
+export const ImageEditor = ({
+  props,
+  style,
+  isPending,
+}: ImageProps & { isPending?: boolean }) => {
   const currentBlock = useCurrentBlock<ImageProps>();
   const currentBlockId = useCurrentBlockId();
   const onResize = useResizeBlockStyles();
@@ -94,7 +98,9 @@ export const ImageEditor = ({ props, style }: ImageProps) => {
   //   (position) => position.value === "absolute" || position.value === "fixed",
   // );
 
-  return isSelected /*&& !hasNonStaticPosition*/ && allowResize ? (
+  return isSelected /*&& !hasNonStaticPosition*/ &&
+    allowResize &&
+    !isPending ? (
     <ImagePositionEditor
       props={currentBlock.data ?? {}}
       onPositionChange={onPositionChange}
@@ -106,6 +112,7 @@ export const ImageEditor = ({ props, style }: ImageProps) => {
   ) : (
     <Image
       isEditor
+      isPending={isPending}
       props={updatedProps}
       style={style}
       block={currentBlock}

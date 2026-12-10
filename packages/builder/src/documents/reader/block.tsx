@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { templateProps } from "../helpers/template-props";
+import { templatePropsWithPending } from "../helpers/template-props";
 import { BaseZodDictionary } from "../types";
 import {
   BaseReaderBlockProps,
@@ -30,10 +30,13 @@ export const getReaderBlockRenderer = <T extends BaseZodDictionary>(
       return null;
     }
 
+    const { props, pending } = templatePropsWithPending(block.data, rest.args);
+
     return (
       <Component
         {...rest}
-        {...templateProps(block.data, rest.args)}
+        {...props}
+        isPending={pending || undefined}
         block={block}
         key={block.id}
       />

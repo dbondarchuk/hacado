@@ -54,6 +54,7 @@ assetSelector:
   photoBy: Фото
   videoBy: Відео
   on: на
+  slide: "Слайд #{n}"
   unsplashEmpty: Фото не знайдено
   pexelsEmpty: Медіа не знайдено
   constraintErrors:

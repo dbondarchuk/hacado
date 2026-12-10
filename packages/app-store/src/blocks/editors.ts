@@ -8,6 +8,8 @@ import { FormsBlocks } from "../apps/forms/blocks/schema";
 import { FORMS_APP_NAME } from "../apps/forms/const";
 import { GiftCardStudioBlocks } from "../apps/gift-card-studio/blocks/schema";
 import { GIFT_CARD_STUDIO_APP_NAME } from "../apps/gift-card-studio/const";
+import { InstagramBlocks } from "../apps/instagram/blocks/schema";
+import { INSTAGRAM_APP_NAME } from "../apps/instagram/const";
 import { MyCabinetBlocks } from "../apps/my-cabinet/blocks/schema";
 import { MY_CABINET_APP_NAME } from "../apps/my-cabinet/const";
 import { WaitlistBlocks } from "../apps/waitlist/blocks/schema";
@@ -27,6 +29,7 @@ export const AppsBlocksEditors: Record<
   [BLOG_APP_NAME]: BlogBlocks,
   [FORMS_APP_NAME]: FormsBlocks,
   [GIFT_CARD_STUDIO_APP_NAME]: GiftCardStudioBlocks,
+  [INSTAGRAM_APP_NAME]: InstagramBlocks,
   [WAITLIST_APP_NAME]: WaitlistBlocks,
   [MY_CABINET_APP_NAME]: MyCabinetBlocks,
 };

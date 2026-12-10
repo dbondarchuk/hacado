@@ -114,6 +114,7 @@ scopes:
   command-search-provider: Fournisseur de recherche de commandes
   ai-tools-provider: Fournisseur d'outils IA
   ai-agent-provider: Fournisseur d'agents IA
+  asset-provider: Fournisseur de ressources
 target:
   company: Entreprise
   member: Membre

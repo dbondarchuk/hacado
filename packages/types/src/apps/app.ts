@@ -52,6 +52,7 @@ export type AppScope = Extandable<
   | "customer-appointment-text-message"
   | "ai-tools-provider"
   | "ai-agent-provider"
+  | "asset-provider"
 >;
 
 export type AppSetupProps = {

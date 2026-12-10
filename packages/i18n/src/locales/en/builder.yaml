@@ -5094,6 +5094,29 @@ pageBuilder:
       audioOptions:
         withSound: With Sound
         muted: Muted
+    media:
+      displayName: Media
+      type: Type
+      typeOptions:
+        photo: Photo
+        video: Video
+        custom: Custom
+      customType: Custom type
+      customTypeHelper: >-
+        Enter photo, video, or a template expression such as '{{ media.type }}'.
+      src: Media URL
+      altText: Alt text
+      clickThroughUrl: Click through URL
+      posterUrl: Poster Image URL
+      controls: Show Controls
+      autoplay: Autoplay
+      loop: Loop
+      muted: Muted
+      preload: Preload
+      preloadOptions:
+        none: None
+        metadata: Metadata
+        auto: Auto
     youtubeVideo:
       displayName: YouTube Video
       url: YouTube URL or Embed Code

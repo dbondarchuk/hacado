@@ -25,6 +25,7 @@ import { MarketingBrowserCarouselPropsSchema } from "./marketing-browser-carouse
 import { MarketingFeatureItemPropsSchema } from "./marketing-feature-item/schema";
 import { MarketingFeaturesShowcasePropsSchema } from "./marketing-features-showcase/schema";
 import { MarketingScrollingLogosPropsSchema } from "./marketing-scrolling-logos/schema";
+import { MediaPropsSchema } from "./media/schema";
 import { ModifyAppointmentFormPropsSchema as ModifyAppointmentFormModernPropsSchema } from "./modify-appointment-form/modern/schema";
 import { ModifyAppointmentFormPropsSchema as ModifyAppointmentFormSimplePropsSchema } from "./modify-appointment-form/simple/schema";
 import { PageHeroPropsSchema } from "./page-hero/schema";
@@ -59,6 +60,7 @@ export const EditorBlocksSchema = {
   BookingModern: BookingModernPropsSchema,
   Carousel: CarouselPropsSchema,
   Video: VideoPropsSchema,
+  Media: MediaPropsSchema,
   YouTubeVideo: YouTubeVideoPropsSchema,
   Popup: PopupPropsSchema,
   StickyBanner: StickyBannerPropsSchema,
@@ -101,6 +103,7 @@ export const EditorBlocksSchema = {
   BookingModern: typeof BookingModernPropsSchema;
   Carousel: typeof CarouselPropsSchema;
   Video: typeof VideoPropsSchema;
+  Media: typeof MediaPropsSchema;
   YouTubeVideo: typeof YouTubeVideoPropsSchema;
   Popup: typeof PopupPropsSchema;
   StickyBanner: typeof StickyBannerPropsSchema;

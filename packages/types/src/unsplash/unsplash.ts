@@ -3,6 +3,7 @@ export type UnsplashPhoto = {
   alt: string | null;
   width: number;
   height: number;
+  likes?: number;
   urls: {
     thumb: string;
     small: string;

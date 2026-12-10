@@ -116,6 +116,7 @@ scopes:
   command-search-provider: Постачальник пошуку команд
   ai-tools-provider: Постачальник інструментів ШІ
   ai-agent-provider: Постачальник агентів ШІ
+  asset-provider: Постачальник медіаресурсів
 target:
   company: Компанія
   member: Учасник

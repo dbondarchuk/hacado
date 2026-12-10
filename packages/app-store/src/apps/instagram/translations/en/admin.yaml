@@ -1,0 +1,64 @@
+title: Instagram
+app:
+  displayName: Instagram
+  description: >-
+    Connect your Instagram professional account so you can pick posts in the
+    asset picker and show a live gallery on your booking site. Switch the
+    account to Professional in the Instagram app if Connect fails.
+form:
+  connect: Connect with <app></app>
+  reconnect: Reconnect <app></app>
+  pendingAuthorization: Pending authorization
+  professionalAccountHint: >-
+    Use a Professional (Creator or Business) Instagram account linked to a
+    business portfolio. Personal accounts cannot connect. You can log in with
+    Instagram or Facebook.
+statusText:
+  successfully_set_up: Successfully connected to Instagram
+  missing_oauth_config: >-
+    Instagram OAuth is not configured. Set INSTAGRAM_APP_CLIENT_ID,
+    INSTAGRAM_APP_CLIENT_SECRET, and INSTAGRAM_APP_CONFIG_ID.
+  redirect_request_does_not_contain_app_id: Redirect request does not contain app ID
+  redirect_request_does_not_contain_authorization_code: Redirect request does not contain authorization code
+  app_was_not_authorized_properly: App was not authorized properly
+  token_exchange_failed: Failed to exchange Instagram authorization code
+  token_refresh_failed: Failed to refresh Instagram access token
+  failed_to_get_profile: Failed to load Instagram profile
+  failed_to_list_media: Failed to load Instagram media
+  missing_token: Instagram access token is missing
+block:
+  mediaContainer:
+    displayName: Instagram media
+  instagramAppId:
+    label: Instagram account
+    helperText: Choose which connected Instagram account feeds this gallery.
+  take:
+    label: Number of posts
+  sort:
+    label: Sort
+    helperText: >-
+      Sorts your recent Instagram feed only (about the latest 100 posts).
+      Oldest first reverses that window - it is not your whole account history.
+    newest: Newest first
+    oldest: Oldest of recent first
+    mostLiked: Most liked
+  mediaType:
+    label: Media type
+    both: Photos and videos
+    photo: Photos only
+    video: Videos only
+  query:
+    label: Caption filter
+    helperText: "Optional. Plain text matches the caption. Start with # for a hashtag."
+  carousel:
+    label: Carousel posts
+    slides: Show every slide
+    cover: Show cover only
+  itemName:
+    label: Item name
+    helperText: Variable name for each media item inside the gallery (for example media).
+  empty:
+    title: Connect Instagram
+    description: Select an Instagram app to load posts into this gallery.
+toast:
+  request_error: There was a problem with your request.

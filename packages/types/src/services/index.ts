@@ -1,4 +1,5 @@
 export type * from "./activity.service";
+export type * from "./asset-providers.service";
 export type * from "./assets.service";
 export type * from "./billing.service";
 export type * from "./booking.service";

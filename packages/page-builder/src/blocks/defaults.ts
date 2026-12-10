@@ -37,6 +37,7 @@ import { MarketingBrowserCarouselPropsDefaults } from "./marketing-browser-carou
 import { MarketingFeatureItemPropsDefaults } from "./marketing-feature-item/schema";
 import { MarketingFeaturesShowcasePropsDefaults } from "./marketing-features-showcase/schema";
 import { MarketingScrollingLogosPropsDefaults } from "./marketing-scrolling-logos/schema";
+import { MediaPropsDefaults } from "./media/defaults";
 import { ModifyAppointmentFormPropsDefaults as ModifyAppointmentFormModernPropsDefaults } from "./modify-appointment-form/modern/schema";
 import { ModifyAppointmentFormPropsDefaults as ModifyAppointmentFormSimplePropsDefaults } from "./modify-appointment-form/simple/schema";
 import { PageHeroPropsDefaults } from "./page-hero/schema";
@@ -107,6 +108,7 @@ export const EditorBlockDefaults: Record<string, unknown> = {
   Text: TextPropsDefaults,
   TypewriterText: TypewriterTextPropsDefaults,
   Video: VideoPropsDefaults,
+  Media: MediaPropsDefaults,
   YouTubeVideo: YouTubeVideoPropsDefaults,
 };
 
@@ -138,6 +140,7 @@ export {
   MarketingFeatureItemPropsDefaults,
   MarketingFeaturesShowcasePropsDefaults,
   MarketingScrollingLogosPropsDefaults,
+  MediaPropsDefaults,
   ModifyAppointmentFormModernPropsDefaults,
   ModifyAppointmentFormSimplePropsDefaults,
   PageHeroPropsDefaults,

@@ -27,9 +27,28 @@ Select the block and open **Inspect**.
 
 - An empty loop. The block lays out its items in a flex box in a column, with a gap.
 
+## The current item
+
+Inside the loop, the blocks read the current item by its **Item name**. With the default name, a field of the item is `{{ _item.name }}`.
+
+The loop also gives each item its position, counting from 1. The name is the **Item name** followed by `Index`:
+
+| Item name     | Position          |
+| ------------- | ----------------- |
+| empty         | `{{ _itemIndex }}` |
+| `service`     | `{{ serviceIndex }}` |
+
+A numbered list row:
+
+```
+{{ serviceIndex }}. {{ service.name }}
+```
+
+The position counts the items that are shown. With **Skip** `2`, the first item on the page is still `1`.
+
 ## Good to know
 
-- On the canvas, the loop shows the first item and a few extra copies, so you can see the layout. The real page shows every item.
+- On the canvas, the loop shows the first three items so you can see the layout, each with its own position. The real page shows every item.
 - Use **Skip** and **Take** together to show a slice, such as the first three items, with **Take** `3`.
 - Inside the loop, use the **Item name** to read the item. It works the same as the **[Loop](/docs/communications/templates/emails/blocks/loop)** in the email builder.
 
@@ -48,6 +67,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [Conditional Container](/docs/website/blocks/conditional-container)
 - [Catalog value](/docs/website/blocks/catalog-value)
+- [Media](/docs/website/blocks/media)
 - [Container](/docs/website/blocks/container)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

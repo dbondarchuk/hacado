@@ -4,10 +4,16 @@ import {
 } from "@hacado/page-builder-base/reader";
 import { StaticText } from "@hacado/rte-inline/reader";
 import { cn } from "@hacado/ui/cn";
+import { PendingSkeleton } from "../pending-skeleton";
 import { InlineTextPropsDefaults, InlineTextReaderProps } from "./schema";
 import { styles } from "./styles";
 
-export const InlineText = ({ props, style, block }: InlineTextReaderProps) => {
+export const InlineText = ({
+  props,
+  style,
+  block,
+  isPending,
+}: InlineTextReaderProps) => {
   const text = props?.text ?? InlineTextPropsDefaults.props.text;
   const base = block.base;
 
@@ -18,12 +24,20 @@ export const InlineText = ({ props, style, block }: InlineTextReaderProps) => {
   return (
     <>
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
-      <StaticText
-        value={text}
-        className={cn(className, base?.className)}
-        id={base?.id}
-        inline={true}
-      />
+      {isPending ? (
+        <PendingSkeleton
+          inline
+          className={cn(className, base?.className)}
+          id={base?.id}
+        />
+      ) : (
+        <StaticText
+          value={text}
+          className={cn(className, base?.className)}
+          id={base?.id}
+          inline={true}
+        />
+      )}
     </>
   );
 };

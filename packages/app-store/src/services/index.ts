@@ -33,6 +33,8 @@ import { GOOGLE_CALENDAR_APP_NAME } from "../apps/google-calendar/const";
 import GoogleCalendarConnectedApp from "../apps/google-calendar/service";
 import { ICS_APP_NAME } from "../apps/ics/const";
 import IcsConnectedApp from "../apps/ics/service";
+import { INSTAGRAM_APP_NAME } from "../apps/instagram/const";
+import InstagramConnectedApp from "../apps/instagram/service";
 import { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "../apps/my-appointment-notifications/const";
 import { MyAppointmentNotificationsConnectedApp } from "../apps/my-appointment-notifications/service";
 import { MY_CABINET_APP_NAME } from "../apps/my-cabinet/const";
@@ -81,6 +83,7 @@ export const AvailableAppServices: Record<
   [GOOGLE_ANALYTICS_APP_NAME]: (props) =>
     new GoogleAnalyticsConnectedApp(props),
   [ICS_APP_NAME]: (props) => new IcsConnectedApp(props),
+  [INSTAGRAM_APP_NAME]: (props) => new InstagramConnectedApp(props),
   [CALDAV_APP_NAME]: (props) => new CaldavConnectedApp(props),
   [CARDDAV_APP_NAME]: (props) => new CarddavConnectedApp(props),
   [WEEKLY_SCHEDULE_APP_NAME]: (props) => new WeeklyScheduleConnectedApp(props),

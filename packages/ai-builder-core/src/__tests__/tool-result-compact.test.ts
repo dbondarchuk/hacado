@@ -69,6 +69,26 @@ describe("compactToolResult", () => {
     assert.equal(parsed[0].supportedStyles[0].name, "styleProp0");
   });
 
+  it("shortens searchBlocks descriptions instead of truncating the hit list", () => {
+    const payload = Array.from({ length: 12 }, (_, index) => ({
+      type: `Block${index}`,
+      displayName: `Block ${index}`,
+      category: "layout",
+      description: "Usage note. ".repeat(100),
+    }));
+
+    assert.ok(JSON.stringify(payload).length > 8_000);
+
+    const raw = compactToolResult(payload, "searchBlocks");
+    const parsed = JSON.parse(raw);
+
+    assert.ok(Array.isArray(parsed));
+    assert.equal(parsed.length, 12);
+    assert.ok(
+      parsed[0].description.endsWith("(full notes in getBlockSchemas)"),
+    );
+  });
+
   it("does not truncate validateOperations error responses", () => {
     const payload = {
       valid: false,

@@ -116,6 +116,7 @@ scopes:
   command-search-provider: Command search provider
   ai-tools-provider: AI tools provider
   ai-agent-provider: AI agent provider
+  asset-provider: Asset provider
 target:
   company: Company
   member: Member

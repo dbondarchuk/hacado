@@ -5108,6 +5108,29 @@ pageBuilder:
       audioOptions:
         withSound: Con sonido
         muted: Apagado
+    media:
+      displayName: Medios
+      type: Tipo
+      typeOptions:
+        photo: Foto
+        video: Vídeo
+        custom: Personalizado
+      customType: Tipo personalizado
+      customTypeHelper: >-
+        Introduce photo, video o una expresión de plantilla como '{{ media.type }}'.
+      src: URL del medio
+      altText: Texto alternativo
+      clickThroughUrl: URL al hacer clic
+      posterUrl: URL de la imagen de portada
+      controls: Mostrar controles
+      autoplay: Reproducción automática
+      loop: Bucle
+      muted: Silenciado
+      preload: Precarga
+      preloadOptions:
+        none: Ninguna
+        metadata: Metadatos
+        auto: Automática
     youtubeVideo:
       displayName: Vídeo de YouTube
       url: URL de YouTube o código para insertar

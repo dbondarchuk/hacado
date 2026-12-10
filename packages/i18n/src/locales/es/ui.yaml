@@ -54,6 +54,7 @@ assetSelector:
   photoBy: Foto por
   videoBy: Vídeo de
   on: en
+  slide: "Diapositiva #{n}"
   unsplashEmpty: No se encontraron fotos
   pexelsEmpty: No se encontraron medios
   constraintErrors:

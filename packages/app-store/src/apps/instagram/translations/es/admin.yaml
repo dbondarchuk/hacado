@@ -1,0 +1,64 @@
+title: Instagram
+app:
+  displayName: Instagram
+  description: >-
+    Conecta tu cuenta profesional de Instagram para elegir publicaciones en el
+    selector de recursos y mostrar una galería en vivo en tu sitio de reservas.
+    Si Connect falla, cambia la cuenta a Profesional en la app de Instagram.
+form:
+  connect: Conéctese con <app></app>
+  reconnect: Reconectar <app></app>
+  pendingAuthorization: Autorización pendiente
+  professionalAccountHint: >-
+    Usa una cuenta profesional de Instagram (Creator o Business) vinculada a un
+    portafolio de empresa. Las cuentas personales no se pueden conectar. Puedes
+    iniciar sesión con Instagram o Facebook.
+statusText:
+  successfully_set_up: Conectado correctamente a Instagram
+  missing_oauth_config: >-
+    OAuth de Instagram no está configurado. Define INSTAGRAM_APP_CLIENT_ID,
+    INSTAGRAM_APP_CLIENT_SECRET e INSTAGRAM_APP_CONFIG_ID.
+  redirect_request_does_not_contain_app_id: La solicitud de redirección no contiene el ID de la app
+  redirect_request_does_not_contain_authorization_code: La solicitud de redirección no contiene el código de autorización
+  app_was_not_authorized_properly: La app no se autorizó correctamente
+  token_exchange_failed: Error al intercambiar el código de autorización de Instagram
+  token_refresh_failed: Error al renovar el token de acceso de Instagram
+  failed_to_get_profile: Error al cargar el perfil de Instagram
+  failed_to_list_media: Error al cargar el contenido de Instagram
+  missing_token: Falta el token de acceso de Instagram
+block:
+  mediaContainer:
+    displayName: Medios de Instagram
+  instagramAppId:
+    label: Cuenta de Instagram
+    helperText: Elige qué cuenta de Instagram conectada alimenta esta galería.
+  take:
+    label: Número de publicaciones
+  sort:
+    label: Orden
+    helperText: >-
+      Ordena solo tu feed reciente de Instagram (unas 100 publicaciones).
+      Más antiguas primero invierte esa ventana; no es todo el historial de la cuenta.
+    newest: Más recientes primero
+    oldest: Más antiguas de las recientes primero
+    mostLiked: Más gustadas
+  mediaType:
+    label: Tipo de medio
+    both: Fotos y vídeos
+    photo: Solo fotos
+    video: Solo vídeos
+  query:
+    label: Filtro de descripción
+    helperText: "Opcional. El texto plano coincide con la descripción. Empieza con # para un hashtag."
+  carousel:
+    label: Publicaciones carrusel
+    slides: Mostrar todas las diapositivas
+    cover: Mostrar solo la portada
+  itemName:
+    label: Nombre del elemento
+    helperText: Nombre de la variable para cada elemento dentro de la galería (por ejemplo media).
+  empty:
+    title: Conectar Instagram
+    description: Selecciona una app de Instagram para cargar publicaciones en esta galería.
+toast:
+  request_error: Hubo un problema con tu solicitud.

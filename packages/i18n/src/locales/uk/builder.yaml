@@ -1418,6 +1418,29 @@ pageBuilder:
       audioOptions:
         withSound: Зі звуком
         muted: Без звуку
+    media:
+      displayName: Медіа
+      type: Тип
+      typeOptions:
+        photo: Фото
+        video: Відео
+        custom: Власний
+      customType: Власний тип
+      customTypeHelper: >-
+        Введіть photo, video або вираз шаблону на кшталт '{{ media.type }}'.
+      src: URL медіа
+      altText: Альтернативний текст
+      clickThroughUrl: URL при кліку
+      posterUrl: URL постера
+      controls: Показати елементи керування
+      autoplay: Автовідтворення
+      loop: Зациклити
+      muted: Без звуку
+      preload: Попереднє завантаження
+      preloadOptions:
+        none: Немає
+        metadata: Метадані
+        auto: Автоматично
     youtubeVideo:
       displayName: YouTube Відео
       url: YouTube URL або код вставки
