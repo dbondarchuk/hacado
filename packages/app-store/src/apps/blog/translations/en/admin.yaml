@@ -127,7 +127,17 @@ ai:
     loadingExistingPosts: Loading existing posts…
 app:
   displayName: Blog
-  description: Create and manage blog posts with rich content, tags, and publication dates
+  description: |-
+    **Blog** lets you publish articles on your booking website. You write posts in the dashboard, and visitors read them on a list page and on a page for each post.
+
+    Installing the app adds both pages to your website. They are ordinary pages, so you can change their layout with the Blog blocks and templates.
+
+    Use it to:
+    - Write posts with a title, body, tags, author, and featured image, and keep unfinished ones as a **Draft**.
+    - Draft, rewrite, or shorten a post with **Ask Avo**, and get suggestions for the title, tags, and slug.
+    - Let visitors comment, approve or reject each comment before it appears with **Require comment moderation**, and email your admins when a new one arrives.
+    - Fill the page title and description from the post, so each article has its own title in search results and when shared.
+    - Add published posts to your sitemap automatically.
   pages:
     main:
       label: Blog

@@ -20,6 +20,7 @@ const meta: MetaRecord = {
   image: "Image",
   icon: "Icon",
   video: "Video",
+  media: "Media",
   "youtube-video": "YouTube Video",
   "before-after-slider": "Before/After Slider",
   popup: "Popup",

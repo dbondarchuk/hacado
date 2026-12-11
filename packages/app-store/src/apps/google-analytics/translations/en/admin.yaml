@@ -1,7 +1,18 @@
 title: Google Analytics
 app:
   displayName: Google Analytics
-  description: Connect Google Analytics 4 to track visits on your public website and record bookings, waitlist joins, gift card purchases, package sales, and form submissions as conversions.
+  description: |-
+    **Google Analytics** connects your booking website to Google Analytics 4. It tracks visits and records bookings, purchases, and sign-ups as conversions.
+
+    Use it to:
+    - Add the Google Analytics tag to your public website without pasting any code.
+    - Send a **purchase** event when a customer books online or buys a gift card or package on your site.
+    - Send a **generate_lead** event when someone joins the waitlist or submits a form.
+    - Choose which GA4 web data stream receives the data in **Select data stream**.
+
+    Only actions taken on your public website are sent. Bookings your team enters in the admin are not.
+
+    Requires a Google Analytics 4 property with a web data stream, and a Google account that can edit it.
 form:
   selectStream:
     label: Select data stream

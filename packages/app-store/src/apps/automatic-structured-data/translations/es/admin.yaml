@@ -1,6 +1,16 @@
 app:
   displayName: Datos estructurados automáticos
-  description: Ayuda a Google y otros motores de búsqueda a comprender su empresa, sus servicios y sus páginas para que aparezca más claramente en los resultados de búsqueda. Funciona automáticamente sin configuración.
+  description: |-
+    **Datos estructurados automáticos** ayuda a Google y otros buscadores a entender tu negocio, tus servicios y tus páginas, para que te muestren con más claridad en los resultados de búsqueda.
+
+    Añade una descripción oculta a cada página pública de tu sitio. Los visitantes no la ven. Hacado la genera con los datos que ya tienes, así que no hay nada que configurar.
+
+    Úsala para:
+    - Describir tu tipo de negocio, nombre, logotipo, datos de contacto, dirección, horario y redes sociales.
+    - Mostrar tu equipo y los servicios y paquetes que se pueden reservar, con precios y duraciones.
+    - Describir cada página con su título, descripción y fecha de actualización, junto con una ruta de enlaces hasta la página de inicio.
+
+    Los buscadores deciden si muestran estos datos y cómo.
 statusText:
   successfully_set_up: Configure correctamente los datos estructurados automáticos
 setup:

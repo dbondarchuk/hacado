@@ -1,7 +1,18 @@
 title: Outlook
 app:
   displayName: Outlook
-  description: Microsoft Office 365 es un conjunto de aplicaciones que le ayudan a mantenerse conectado con otras personas y realizar sus tareas. Incluye, entre otros, Microsoft Word, PowerPoint, Excel, Teams, OneNote y OneDrive. Office 365 le permite trabajar de forma remota con otras personas de un equipo y colaborar en un entorno en línea. Están disponibles tanto versiones web como aplicaciones de escritorio/móviles.
+  description: |-
+    **Outlook** conecta tu cuenta de Microsoft con Hacado. Tu calendario de Outlook bloquea el tiempo reservable, y las citas virtuales reciben un enlace de Microsoft Teams.
+
+    Cada miembro del equipo conecta su propia cuenta de Microsoft. Hacado usa el calendario de la cuenta con la que inicias sesión, así que no hay que elegir calendario.
+
+    Úsala para:
+    - Evitar que los clientes reserven cuando ya tienes una reunión en Outlook, una vez que la aplicación esté en tus **Fuentes del calendario**.
+    - Crear una reunión de Teams con enlace para unirse en los servicios marcados como **Cita virtual**.
+    - Enviar los correos de Hacado desde tu buzón eligiéndolo como **Remitente de correo electrónico** en Aplicaciones predeterminadas.
+    - Dejar que el **Escritor de calendario** añada, actualice y elimine tus citas en el calendario de Outlook.
+
+    Requiere una cuenta de Microsoft con buzón y calendario, como Microsoft 365 u Outlook.com. Una cuenta de trabajo puede necesitar antes la aprobación del administrador de Microsoft 365.
 form:
   connectWith: Conéctese con <app></app>
   pendingAuthorization: Autorización pendiente

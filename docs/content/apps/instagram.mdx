@@ -1,0 +1,215 @@
+---
+description: Connect an Instagram professional account to show a live gallery of your posts on your website and pick posts as images in the asset picker.
+---
+
+# Instagram
+
+<PlanRequirement plan="Solo" />
+
+<BetaAccess app="Instagram">
+  <p>
+    Before you connect, email{" "}
+    <a href="mailto:support@hacado.com">support@hacado.com</a> and ask us to
+    add your Instagram account to the beta. Include your Instagram username and
+    your workspace name. We reply once the account is added. Until then, the
+    connection cannot finish.
+  </p>
+</BetaAccess>
+
+**Instagram** connects an Instagram professional account to your workspace. Once it is connected, you can add a live gallery of your latest posts to any page, and you can pick a post as an image or video anywhere the asset picker opens.
+
+The gallery updates on its own. When you post on Instagram, the gallery on your site picks it up. You do not upload anything to Hacado.
+
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Minimum plan | Solo |
+| Belongs to | Company |
+| Who can add or remove it | Owner and Admin |
+| Copies | More than one. Each copy is one Instagram account. |
+| Outside account | An Instagram **Professional** account (Creator or Business) linked to a Meta business portfolio |
+| Scopes | [Asset provider](/docs/apps/scopes-and-events), [UI components](/docs/apps/scopes-and-events), [Scheduled](/docs/apps/scopes-and-events) |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Before you start
+
+- Ask our team to add your Instagram account to the beta. Email [support@hacado.com](mailto:support@hacado.com) with your Instagram username and workspace name.
+- Switch the Instagram account to **Professional** in the Instagram app. A personal account cannot connect.
+- Link the account to a business portfolio in Meta. Meta asks you to choose that portfolio while you connect.
+- Know the login for the account. You can sign in with Instagram or with the Facebook account that manages it.
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Find **Instagram** under **All apps** and click **Details**.
+3. Click **Add app**.
+
+![The Instagram page in the Store with the app description, screenshots, and the Add app button](/img/apps/instagram-store-page.png)
+
+4. Click **Connect with Instagram**. A Meta window opens. Allow pop-ups if it does not.
+
+![The Connect new app dialog with the Professional account hint and the Connect with Instagram button](/img/apps/instagram-connect-dialog.png)
+
+5. Sign in with Instagram or Facebook.
+6. Under **Select the business assets to share with Hacado**, pick your **Business Portfolio** and the **Instagram Accounts** entry for this account. **Ad Accounts** is optional. Leave it empty.
+7. Click **Continue**.
+
+![Meta asks which business portfolio and Instagram account to share with Hacado](/img/apps/instagram-meta-business-assets.png)
+
+8. Check **Review what you'll share with Hacado**. Hacado asks to read the profile and posts of the account you picked.
+9. Click **Save**. The window closes.
+
+![Meta lists the business, the Instagram account, and what Hacado will be able to do](/img/apps/instagram-meta-review-access.png)
+
+The card in **Installed apps** now shows **Connected** and the Instagram username under **Account**.
+
+![The Instagram card in Installed apps showing Connected and the account name](/img/apps/instagram-installed-card.png)
+
+If setup fails, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
+### Good to know
+
+- To show a second Instagram account, add the App again and sign in with that account. Each gallery block picks which account it reads.
+- Meta may also list a permission for messages. Hacado only reads the profile and the posts.
+- Hacado renews the Instagram sign-in in the background, so you do not need to reconnect on a schedule.
+
+## Changing settings
+
+The App itself has no settings beyond the account it is connected to. What the gallery shows is set on each gallery block. See [Instagram media](#instagram-media).
+
+To sign in again, for example after you changed the Instagram password or removed Hacado in Meta:
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Update app** on the Instagram card.
+3. Click **Reconnect Instagram** and repeat the Meta steps.
+
+![The Update app dialog with the Reconnect Instagram button](/img/apps/instagram-reconnect-dialog.png)
+
+## Usage
+
+### Show your latest posts on a page
+
+**Use this when:** You want a portfolio or "Our work" section that stays current without uploading photos twice.
+
+**You need:** The App connected, and a page open in the page builder. See [Page builder](/docs/website/pages/builder).
+
+1. Open **Pages** and open or create a page.
+2. In the left panel, open **Templates** and search for `Instagram`.
+
+![The Templates list filtered to the Instagram media template](/img/apps/instagram-template-search.png)
+
+3. Drag **Instagram media** onto the canvas. The section loads your posts right away.
+
+![The Instagram media template on the canvas with the Our work heading and a grid of posts](/img/apps/instagram-gallery-editor.png)
+
+4. Change the heading and the line under it to your own words.
+5. Click **Save**.
+
+The template is a ready section: a **Container** with a **Heading**, a short line of text, and a **Lightbox** around the **Instagram media** block. Inside the gallery, a **Container** with a **Media** block repeats once for each post. The grid shows one column on phones, two on tablets, and three on wider screens.
+
+![The template's blocks in Document structure: Container, Heading, Inline text, Text, Lightbox, Instagram media, Container, Media](/img/apps/instagram-template-structure.png)
+
+On your website, the section shows your posts in the grid. The heading can appear a moment before the posts fill in.
+
+![The published Our work page with a three-column grid of Instagram posts](/img/apps/instagram-gallery-website.png)
+
+Clicking a post opens it full size, with its caption underneath and arrows to move between posts. That comes from the **[Lightbox](/docs/website/blocks/lightbox)** around the gallery. Remove the Lightbox if you do not want posts to open.
+
+![A post opened in the lightbox with its caption and the previous and next arrows](/img/apps/instagram-gallery-lightbox.png)
+
+To build the section yourself instead, open **Blocks**, find **Instagram media** under **Content**, and drag it in. It starts with the same grid cell and **Media** block.
+
+### Use one post as an image
+
+**Use this when:** You want a single Instagram photo or video in a hero, a service image, or anywhere else that has a **Select** button.
+
+**You need:** The App connected.
+
+1. Click **Select** on the image or video field. The **Select asset** window opens.
+2. Click the tab named after your account, such as **@yourstudio**.
+3. Type in **Search** to filter by caption, or scroll.
+4. Click a post, then click **Select**.
+
+![The Select asset window on the Instagram account tab, with posts, carousel slides, and like counts](/img/apps/instagram-asset-picker.png)
+
+Each carousel slide is its own tile, named **Slide #1**, **Slide #2**, and so on. The heart shows the like count.
+
+When the field takes images, each video also shows as its cover image, with **Cover** before the caption. Pick it to use the video's cover as a still picture. Videos with no cover image are left out.
+
+The post is not copied into **Assets**. Hacado shows it from Instagram each time, and it does not count toward your storage. See [Asset picker](/docs/website/assets/picker).
+
+## Blocks
+
+### Instagram media
+
+**Instagram media** repeats its content once for each post from the account. It is in the **Content** group and works on pages only. See [Blocks from apps](/docs/website/blocks/blocks-from-apps).
+
+Select the block and open **Inspect** to change what it shows.
+
+![The Instagram media settings in Inspect](/img/apps/instagram-media-settings.png)
+
+| Setting | What it does |
+| --- | --- |
+| **Instagram account** | Which connected account feeds this gallery. Only matters when you added the App more than once. |
+| **Number of posts** | How many items to show, from 1 to 20. The default is 10. |
+| **Sort** | **Newest first**, **Oldest of recent first**, or **Most liked**. |
+| **Media type** | **Photos and videos**, **Photos only**, or **Videos only**. |
+| **Carousel posts** | **Show every slide** shows each slide of a carousel as its own item. **Show cover only** shows the first slide. |
+| **Videos** | **Play as video** plays videos and reels in place. **Show cover image** shows each one as its cover picture. Videos without a cover are skipped. |
+| **Caption filter** | Optional. Plain text keeps posts whose caption contains it. Start with `#` to match a hashtag, such as `#weddings`. |
+| **Item name** | The name each post has inside the gallery. The default is `media`. |
+
+![The Sort options: Newest first, Oldest of recent first, Most liked](/img/apps/instagram-sort-options.png)
+
+#### Good to know
+
+- **Sort** works on your recent feed, about the latest 100 posts. **Oldest of recent first** reverses that window. It does not reach back to the first post on the account.
+- **Number of posts** counts items, not posts. With **Show every slide**, one carousel can fill several places.
+- For an all-image gallery on an account with many reels, keep **Photos and videos** and set **Videos** to **Show cover image**.
+
+### What each post gives you
+
+Blocks inside the gallery can read the current post. With the default **Item name**, write `{{ media.caption }}` in a **Text** block, or use `{{ media.permalink }}` as a button link to open the post on Instagram.
+
+| Field | What it holds |
+| --- | --- |
+| `media.type` | `photo` or `video`. |
+| `media.url` | The image or video. |
+| `media.posterUrl` | The cover picture of a video. |
+| `media.alt` | Text that describes the item, for screen readers. |
+| `media.caption` | The caption from Instagram. |
+| `media.permalink` | The link to the post on Instagram. |
+| `media.timestamp` | When the post was published. |
+| `media.likes` | The like count. |
+| `media.isPhoto`, `media.isVideo` | True or false, for a **[Conditional container](/docs/website/blocks/conditional-container)**. |
+| `media.fromVideo` | True when a video is shown as its cover image. |
+| `media.index` | The item's position, starting at 1. Also available as `{{ mediaIndex }}`. |
+
+The **Media** block in the template is already bound to `{{ media.type }}`, `{{ media.url }}`, `{{ media.posterUrl }}`, and `{{ media.alt }}`. Keep those bindings when you restyle it.
+
+If you change **Item name** to `post`, the fields become `{{ post.caption }}`, `{{ post.url }}`, and so on.
+
+`media.index` is useful in expressions, for example to make every third tile wider or to stagger an animation. See [Logic expressions](/docs/how-to-guides/templates/logic-expressions) and the expressions section of [Styles](/docs/website/pages/styles).
+
+## Troubleshooting
+
+**The posts appear a moment after the rest of the page.** That is expected. The page loads first and the gallery fills in when the posts arrive.
+
+**Save stays disabled after you drop the template onto a new page, with Please fix the errors before saving.** The page itself is missing required settings, not the gallery. Open **Settings** in the right panel and fill in **Keywords** and **Description**.
+
+For connection errors, read **[Apps troubleshooting](/docs/apps/troubleshooting)**.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Instagram card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- Gallery blocks that used this account stop showing posts. In the page builder, they ask you to pick an Instagram account again.
+- Posts you picked in the asset picker stop loading, because Hacado shows them from Instagram. Replace them with an uploaded file first if you want to keep them.
+- Hacado stops renewing the sign-in.
+- Your posts stay on Instagram. To remove Hacado's access on Meta's side as well, remove it from the business integrations in your Meta account settings.

@@ -203,7 +203,7 @@ platformEvents:
       title: Solde du forfait ajusté
       description: "{name}"
     exhausted:
-      title: Colis épuisé
+      title: Forfait épuisé
       description: "{name}"
     cancelled:
       title: Forfait annulé
@@ -984,7 +984,7 @@ appointments:
       canceled: Annuler le rendez-vous
       noShow: Enregistrer une non-présentation
     description:
-      declined: Cette action ne peut pas être annulée. Cela refusera définitivement cette nomination.
+      declined: Cette action ne peut pas être annulée. Cela refusera définitivement ce rendez-vous.
       canceled: Cette action ne peut pas être annulée. Cela enregistrera le rendez-vous comme annulé par le client.
       noShow: Cette action ne peut pas être annulée. Cela enregistrera le client comme non-présentation et clôturera le rendez-vous.
     appointmentDetails: Détails du rendez-vous
@@ -2556,7 +2556,7 @@ catalog:
       paymentMethod: Mode de paiement
     sold:
       title: Forfaits vendus
-      description: Colis délivrés aux clients
+      description: Forfaits vendus aux clients
       empty: Aucun forfait vendu trouvé.
       statusBadges:
         pending: Paiement en attente
@@ -2661,7 +2661,7 @@ catalog:
       toasts:
         changesSaved: Vos modifications ont été enregistrées.
         created: Package créé.
-        sold: Colis vendu.
+        sold: Forfait vendu.
         requestError: Il y a eu un problème avec votre demande.
     customer:
       title: Forfaits
@@ -2700,7 +2700,7 @@ catalog:
       ofTotal: du {total}
     notifications:
       issued:
-        title: Colis émis
+        title: Forfaits vendus
         message: "{name} a été émis à un client"
         action: Voir le client
     emails:

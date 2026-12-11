@@ -123,6 +123,53 @@ pageBuilder:
     moveVariantDown: Mover variante hacia abajo
     reorderVariant: Reordenar variante
     cloneVariant: Variante clon
+    expression:
+      toggle: Usar expresiones
+      label: Expresión
+      helperText: >-
+        Calcula cualquier campo a partir de los datos del bloque, por ejemplo
+        mediaIndex % 2 === 0 ? "16rem" : "12rem". Dentro de un bucle están
+        disponibles el elemento actual y su índice. Los campos vacíos mantienen
+        el valor definido arriba.
+      placeholder: Mantener el valor de arriba
+      preview: "Resultado: {css}"
+      fieldResult: "Da {value}"
+      canvasOnly: Usa datos que solo están disponibles en el lienzo, como el elemento actual del bucle.
+      notValid: Este resultado no es un valor válido para este campo.
+      invalid: La expresión del estilo no es válida.
+      hint:
+        length: "una longitud como \"16rem\" ({units})"
+        number: un número
+        numberRange: "un número de {min} a {max}"
+        color: un color
+        boolean: true o false
+        keywords: "uno de {keywords}"
+        text: texto
+        or: " o "
+    fields:
+      top: Arriba
+      right: Derecha
+      bottom: Abajo
+      left: Izquierda
+      x: X
+      "y": "Y"
+      blur: Desenfoque
+      spread: Extensión
+      color: Color
+      inset: Interior
+      value: Valor
+      unit: Unidad
+      duration: Duración
+      delay: Retraso
+      functions: Funciones
+      function: Función
+      values: Valores
+      topLeft: Arriba a la izquierda
+      topRight: Arriba a la derecha
+      bottomLeft: Abajo a la izquierda
+      bottomRight: Abajo a la derecha
+      name: Nombre
+      direction: Dirección
     allSides: Todo
     individualSides: Individual
     sides:
@@ -4013,7 +4060,7 @@ pageBuilder:
         ctaBody: Retratos con el tiempo en ellos.
       booking:
         title: Elija un horario que funcione
-        body: Guía de vestuario enviada previo depósito. Las máquinas tragamonedas de la hora dorada se reservan con 3 semanas de anticipación.
+        body: Guía de vestuario enviada previo depósito. Las sesiones en la hora dorada se reservan con 3 semanas de anticipación.
       service:
         bullet1: "Duración de la cita dedicada: sin clientes superpuestos"
         bullet2: Confirmación y recordatorios por correo electrónico.
@@ -5108,6 +5155,29 @@ pageBuilder:
       audioOptions:
         withSound: Con sonido
         muted: Apagado
+    media:
+      displayName: Medios
+      type: Tipo
+      typeOptions:
+        photo: Foto
+        video: Vídeo
+        custom: Personalizado
+      customType: Tipo personalizado
+      customTypeHelper: >-
+        Introduce photo, video o una expresión de plantilla como '{{ media.type }}'.
+      src: URL del medio
+      altText: Texto alternativo
+      clickThroughUrl: URL al hacer clic
+      posterUrl: URL de la imagen de portada
+      controls: Mostrar controles
+      autoplay: Reproducción automática
+      loop: Bucle
+      muted: Silenciado
+      preload: Precarga
+      preloadOptions:
+        none: Ninguna
+        metadata: Metadatos
+        auto: Automática
     youtubeVideo:
       displayName: Vídeo de YouTube
       url: URL de YouTube o código para insertar

@@ -18,16 +18,17 @@ ai:
 app:
   displayName: Appointment Reminders
   description: |-
-    Automate communication with your clients using smart reminders and follow-ups. 
+    **Appointment Reminders** sends your customers an email or text at a time you set before or after their visit, such as a reminder the day before or a thank-you the day after.
 
-    The **Appointment Reminders** app allows you to automatically send personalized emails or SMS messages **before or after** appointments-no manual work required. 
+    You set up each reminder once as a rule, and Hacado applies it to every confirmed appointment that matches. When an appointment moves, its reminders move with it.
 
     Use it to:
-    - Send **appointment reminders** a few hours or days before each booking. 
-    - Schedule **follow-up messages** after appointments to thank clients, request reviews, or share next steps. 
-    - Choose from flexible timing options, such as "2 hours before," "1 day after," or "at 7:00 PM the day before." 
-    - Customize message templates for both email and SMS channels. 
-    - Keep your clients informed, reduce no-shows, and build stronger relationships after appointments-all automatically.
+    - Send a reminder a set time before the visit, for example 1 day or 2 hours ahead.
+    - Send at a fixed clock time, for example 9:00 AM the day before.
+    - Follow up after the visit to say thank you or share a review link.
+    - Reach only some customers with **Specific number of appointments**, for example first-time visitors.
+    - Keep the built-in wording or use your own email and text templates.
+    - Draft a reminder with **Ask Avo**.
 navigation:
   main:
     title: Appointment Reminders

@@ -77,6 +77,8 @@ Two more tabs give you free stock photos. They may not be on every account.
 
 Each result names the photographer. Click the name to see their page.
 
+If the **[Instagram](/docs/apps/instagram)** App is connected, a tab named after the account, such as **@yourstudio**, lists your posts. On image fields, videos show as their cover image, marked **Cover**. A post you pick is shown from Instagram and is not copied into **Assets**.
+
 ### What happens to a stock photo
 
 A stock photo is not uploaded to your **Assets**. Hacado uses the photo straight from Unsplash or Pexels. It does not count toward your storage, and it does not appear in the **Assets** list.

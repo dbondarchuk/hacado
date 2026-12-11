@@ -304,7 +304,8 @@ article img {
   text-align: center;
 }
 
-.plan-requirement {
+.plan-requirement,
+.beta-access {
   margin: 1.25rem 0 1.75rem;
   padding: 1rem 1.15rem;
   border: 1px solid var(--border);
@@ -312,7 +313,34 @@ article img {
   background: var(--muted);
 }
 
-.plan-requirement-label {
+.plan-requirement + .beta-access {
+  margin-top: -0.75rem;
+}
+
+.beta-access {
+  --warning: #b45309;
+  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
+  border-left: 3px solid var(--warning);
+  background: color-mix(in oklab, var(--warning) 10%, transparent);
+}
+
+.dark .beta-access {
+  --warning: #f59e0b;
+}
+
+.beta-access .beta-access-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--warning);
+}
+
+.beta-access .beta-access-label svg {
+  flex-shrink: 0;
+}
+
+.plan-requirement-label,
+.beta-access-label {
   margin: 0;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.8125rem;
@@ -321,18 +349,21 @@ article img {
   color: var(--muted-foreground);
 }
 
-.plan-requirement-body {
+.plan-requirement-body,
+.beta-access-body {
   margin-top: 0.55rem;
   color: var(--muted-foreground);
   font-size: 0.9375rem;
   line-height: 1.55;
 }
 
-.plan-requirement-body p {
+.plan-requirement-body p,
+.beta-access-body p {
   margin: 0;
 }
 
-.plan-requirement-body a {
+.plan-requirement-body a,
+.beta-access-body a {
   color: var(--foreground);
 }
 

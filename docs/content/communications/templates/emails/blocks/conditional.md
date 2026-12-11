@@ -14,7 +14,7 @@ The sample sign-in email uses it for the logo, with the condition `logoUrl`.
 
 | Field         | What it changes                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------- |
-| **Condition** | A JavaScript expression. Yes sends the first area. No sends the second. Do not wrap it in `{{ }}`. |
+| **Condition** | A JavaScript-style expression ([what is allowed](/docs/how-to-guides/templates/logic-expressions)). Yes sends the first area. No sends the second. Do not wrap it in `{{ }}`. |
 
 There is no separate color or padding on this block. Style the blocks you put inside it.
 

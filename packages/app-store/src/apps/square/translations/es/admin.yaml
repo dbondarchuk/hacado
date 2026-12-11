@@ -2,9 +2,15 @@ title: Square
 app:
   displayName: Square
   description: |-
-    **Square** es un servicio de pago que las empresas utilizan para aceptar **tarjetas de crédito y débito** y **billeteras digitales** (incluido **Google Pay** cuando esté disponible) en línea.
+    **Square** permite que tus clientes paguen con tarjeta al reservar, y el cobro llega a tu cuenta de Square. Apple Pay y Google Pay aparecen automáticamente cuando Square y el dispositivo del cliente los admiten.
 
-    **Hacado** se conecta a su cuenta de Square para que los clientes puedan **pagar cuando reservan** (tarjetas y Google Pay al finalizar la compra) mientras el cargo real se ejecuta a través de Square.
+    Úsala para:
+    - Cobrar con tarjeta en línea a través de la ubicación principal de tu cuenta de Square.
+    - Ofrecer Apple Pay y Google Pay sin configuración adicional en Hacado.
+    - Reembolsar pagos de Square desde Hacado.
+    - Importar los pagos con tarjeta que cobras en persona con Square y vincularlos a la cita correspondiente con la opción **Sincronizar pagos con tarjeta en persona**.
+
+    Requiere una cuenta de vendedor de Square con al menos una ubicación. Para conectarla, inicia sesión en Square. Si conectas más de una aplicación de pago, elige cuál cobra en **Aplicaciones predeterminadas**.
 form:
   connect: Conectar <app></app>
   reconnect: Reconectar <app></app>

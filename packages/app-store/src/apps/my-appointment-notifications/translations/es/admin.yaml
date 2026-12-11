@@ -1,16 +1,17 @@
 app:
   displayName: Mis notificaciones de citas
   description: |-
-    Manténgase informado sobre sus citas con notificaciones automáticas por correo electrónico y SMS.
+    **Mis notificaciones de citas** te envía un correo o un mensaje de texto cuando tus citas se solicitan, se confirman, se rechazan, se cancelan, se reprograman o se marcan como ausencia.
 
-    La aplicación **Mis notificaciones de citas** te permite recibir actualizaciones personalizadas cada vez que algo cambia con tus citas, manteniéndote actualizado sin revisar constantemente tu calendario de Hacado.
+    Cada miembro del equipo añade su propia copia, así que cada uno recibe solo los avisos que elige, incluso lejos de Hacado.
 
-    Úselo para:
-    - Reciba notificaciones cuando se **creen** nuevas citas.
-    - Manténgase informado cuando las citas sean **confirmadas o rechazadas**.
-    - Reciba notificaciones cuando las citas sean **reprogramadas o canceladas**.
-    - Elija si desea recibir notificaciones por **correo electrónico, SMS o ambos**.
-    - Realice un seguimiento de la actividad de las citas y manténgase al tanto de su agenda, incluso cuando esté lejos de Hacado.
+    Úsala para:
+    - Elegir los eventos que te interesan y recibir cada uno por correo, por mensaje de texto o por ambos.
+    - Confirmar o rechazar una nueva solicitud respondiendo Y o N al mensaje.
+    - Recibir los avisos en otro correo o número de teléfono distinto del de tu perfil.
+    - Recibir también avisos de las citas asignadas a otros miembros del equipo.
+
+    Los avisos por mensaje de texto requieren tener activados los mensajes de texto en tu negocio. Las cuentas del personal solo pueden recibir avisos por correo.
 navigation:
   title: Mis notificaciones de citas
 form:
@@ -23,7 +24,7 @@ form:
     tooltip: Número de teléfono opcional para alertas de texto. Su teléfono se utiliza de forma predeterminada.
     placeholder: Teléfono
   processOtherMembersAppointments:
-    label: Procesar los nombramientos de otros miembros
+    label: Procesar las citas de otros miembros
     description: Cuando esté habilitado, también envíe notificaciones de citas asignadas a otros miembros del equipo.
   schedule:
     label: cuando enviar

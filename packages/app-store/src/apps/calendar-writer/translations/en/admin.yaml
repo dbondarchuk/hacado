@@ -1,7 +1,19 @@
 title: Calendar Writer
 app:
   displayName: Calendar Writer
-  description: Keep your schedule in sync by automatically adding, updating, or removing events in your connected calendars (Google, Outlook, CalDAV, etc.) whenever appointments are created, rescheduled, or canceled.
+  description: |-
+    **Calendar Writer** puts your Hacado appointments on a connected Google Calendar, Outlook, or CalDAV calendar, and keeps each event up to date when the booking changes.
+
+    Connecting a calendar app on its own only reads busy time. Calendar Writer is the step that writes your bookings to it.
+
+    Use it to:
+    - Create a calendar event for each new appointment, with your business name, address, and the meeting link for virtual visits.
+    - Update the event when the appointment is rescheduled or its status changes, and remove it when the appointment is canceled.
+    - Choose which connected calendar receives the events under **Calendar storage**.
+    - Write events for other team members' appointments too, if you manage the team, with **Process other members' appointments**.
+    - Add the app again to send the same bookings to a second calendar.
+
+    Requires Google Calendar, Outlook, or CalDAV Calendar to be connected first.
 statusText:
   successfully_set_up: Successfully set up
   calendar_app_not_found: Calendar app is not found or does not support write

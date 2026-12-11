@@ -127,6 +127,7 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
           tags: block.tags,
           capabilities: block.capabilities,
           providerName: block.providerName,
+          description: block.description,
           supportedStyles: this.toSupportedStyles(
             aiSchema.supportedStyleProperties,
           ),

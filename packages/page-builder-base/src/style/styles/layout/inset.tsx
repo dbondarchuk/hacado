@@ -24,10 +24,12 @@ export const insetStyle = {
 
     return renderFourSideValuesCss(value);
   },
-  component: ({ value, onChange }) => (
+  inlineFieldExpressions: true,
+  component: ({ value, onChange, expressions }) => (
     <FourSideValuesInput
       defaultValue={value}
       onChange={onChange}
+      expressions={expressions}
       noMax
       noMin
       allowNegative

@@ -1,11 +1,13 @@
 "use client";
 
-import { assetsApi } from "@hacado/api-sdk/admin/assets";
-import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
+import { assetProvidersApi } from "@hacado/api-sdk/admin/asset-providers";
 import { useI18n } from "@hacado/i18n/client";
+import type {
+  AssetMediaType,
+  AssetProviderDescribe,
+  AssetProviderItem,
+} from "@hacado/types/apps";
 import { UploadedFile } from "@hacado/types/assets";
-import { PexelsMedia } from "@hacado/types/pexels";
-import { UnsplashPhoto } from "@hacado/types/unsplash";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { DndFileInput } from "@hacado/ui/dnd-file-input";
@@ -21,10 +23,10 @@ import { ScrollArea } from "@hacado/ui/scroll-area";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
+import { Heart } from "lucide-react";
 import React from "react";
 import { Accept } from "react-dropzone";
 import { useInView } from "react-intersection-observer";
-import { useMediaSources } from "../context/media-sources";
 import { AssetPreview } from "./asset-preview";
 import { PreviewVideo } from "./preview-video";
 
@@ -42,9 +44,6 @@ export type AssetSelectorProps = {
     description?: string;
   };
 };
-
-type Source = "assets" | "unsplash" | "pexels";
-type PexelsMediaType = "photo" | "video";
 
 const Loader: React.FC<{ className?: string }> = ({ className }) => (
   <div
@@ -70,7 +69,7 @@ const Loaders = () => (
   </div>
 );
 
-const toLoad = 24; // divisible by 1, 2, 3
+const toLoad = 24;
 
 const imagesAllowed = (accept?: string[]) =>
   !accept?.length ||
@@ -80,39 +79,46 @@ const videosAllowed = (accept?: string[]) =>
   !accept?.length ||
   accept.some((a) => a === "*" || a === "video/*" || a.startsWith("video/"));
 
-const unsplashPhotoToUploadedFile = (photo: UnsplashPhoto): UploadedFile => ({
-  _id: `unsplash:${photo.id}`,
-  organizationId: "",
-  filename: `unsplash/${photo.id}.jpg`,
-  size: 0,
-  mimeType: "image/jpeg",
-  uploadedAt: new Date(),
-  hash: "",
-  description: photo.alt ?? photo.photographer.name,
-  url: photo.urls.regular,
-  source: "third-party",
-});
-
-const pexelsMediaToUploadedFile = (media: PexelsMedia): UploadedFile => ({
-  _id: `pexels:${media.type}:${media.id}`,
-  organizationId: "",
-  filename: `pexels/${media.id}${media.type === "video" ? ".mp4" : ".jpg"}`,
-  size: 0,
-  mimeType: media.mimeType,
-  uploadedAt: new Date(),
-  hash: "",
-  description: media.alt ?? media.photographer.name,
-  url: media.url,
-  source: "third-party",
-});
-
-const defaultPexelsType = (
+const defaultMediaType = (
+  provider: AssetProviderDescribe | undefined,
   allowImages: boolean,
   allowVideos: boolean,
-): PexelsMediaType => {
-  if (allowVideos && !allowImages) return "video";
+): AssetMediaType => {
+  const types = provider?.mediaTypes ?? [];
+  if (types.includes("video") && !allowImages && allowVideos) return "video";
+  if (types.includes("photo") && allowImages) return "photo";
+  if (types.includes("video") && allowVideos) return "video";
 
   return "photo";
+};
+
+const itemToUploadedFile = (item: AssetProviderItem): UploadedFile => {
+  if (
+    item.selection &&
+    typeof item.selection === "object" &&
+    "_id" in item.selection &&
+    "filename" in item.selection
+  ) {
+    const asset = item.selection as UploadedFile;
+    return {
+      ...asset,
+      url: item.url,
+      source: "assets",
+    };
+  }
+
+  return {
+    _id: item.id,
+    organizationId: "",
+    filename: item.id,
+    size: 0,
+    mimeType: item.mimeType,
+    uploadedAt: new Date(),
+    hash: "",
+    description: item.alt,
+    url: item.url,
+    source: "third-party",
+  };
 };
 
 export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
@@ -126,43 +132,22 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
 }) => {
   const t = useI18n("ui");
   const tAdmin = useI18n("admin");
-  const mediaSources = useMediaSources();
 
   const allowImages = imagesAllowed(accept);
   const allowVideos = videosAllowed(accept);
-  const showUnsplash = !onlyAssets && allowImages && mediaSources.unsplash;
-  const showPexels =
-    !onlyAssets && mediaSources.pexels && (allowImages || allowVideos);
+  const includePrivate =
+    allowPrivate || !!(addTo?.appointmentId || addTo?.customerId);
 
-  const showStockSources = showUnsplash || showPexels;
-  const pexelsNeedsTypeToggle = showPexels && allowImages && allowVideos;
-
-  const [source, setSource] = React.useState<Source>("assets");
-  const [pexelsType, setPexelsType] = React.useState<PexelsMediaType>(
-    defaultPexelsType(allowImages, allowVideos),
-  );
-
-  const [selected, setSelected] = React.useState<UploadedFile | undefined>(
+  const [providers, setProviders] = React.useState<AssetProviderDescribe[]>([]);
+  const [source, setSource] = React.useState("assets");
+  const [mediaType, setMediaType] = React.useState<AssetMediaType>("photo");
+  const [selected, setSelected] = React.useState<AssetProviderItem | undefined>(
     undefined,
   );
 
-  const [selectedUnsplash, setSelectedUnsplash] = React.useState<
-    UnsplashPhoto | undefined
-  >(undefined);
-
-  const [selectedPexels, setSelectedPexels] = React.useState<
-    PexelsMedia | undefined
-  >(undefined);
-
   const [search, setSearch] = React.useState("");
   const debouncedSearch = useDebounce(search, 300);
-
-  const [assets, setAssets] = React.useState<UploadedFile[]>([]);
-  const [unsplashPhotos, setUnsplashPhotos] = React.useState<UnsplashPhoto[]>(
-    [],
-  );
-
-  const [pexelsItems, setPexelsItems] = React.useState<PexelsMedia[]>([]);
+  const [items, setItems] = React.useState<AssetProviderItem[]>([]);
   const [page, setPage] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
   const [hasMore, setHasMore] = React.useState(true);
@@ -171,109 +156,86 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
     threshold: 0.5,
   });
 
+  const currentProvider = providers.find((provider) => provider.id === source);
+  const showProviderSwitch = providers.length > 1;
+  const needsTypeToggle =
+    !!currentProvider &&
+    currentProvider.mediaTypes.filter(
+      (type) =>
+        (type === "photo" && allowImages) || (type === "video" && allowVideos),
+    ).length > 1;
+
   React.useEffect(() => {
-    setAssets([]);
-    setUnsplashPhotos([]);
-    setPexelsItems([]);
+    if (!isOpen) return;
+
+    let cancelled = false;
+
+    const loadProviders = async () => {
+      try {
+        const listed = await assetProvidersApi.listProviders({
+          onlyAssets,
+          allowImages,
+          allowVideos,
+        });
+
+        if (cancelled) return;
+
+        setProviders(listed);
+        const nextSource =
+          listed.find((provider) => provider.id === source)?.id ??
+          listed[0]?.id ??
+          "assets";
+
+        setSource(nextSource);
+        const nextProvider = listed.find(
+          (provider) => provider.id === nextSource,
+        );
+
+        setMediaType(defaultMediaType(nextProvider, allowImages, allowVideos));
+      } catch (error) {
+        console.error("Failed to load asset providers:", error);
+        toast.error(t("common.requestFailed"));
+      }
+    };
+
+    void loadProviders();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, onlyAssets, allowImages, allowVideos, t]);
+
+  React.useEffect(() => {
+    setItems([]);
     setPage(1);
     setHasMore(true);
     setSelected(undefined);
-    setSelectedUnsplash(undefined);
-    setSelectedPexels(undefined);
-  }, [debouncedSearch, source, pexelsType]);
-
-  const includePrivate =
-    allowPrivate || !!(addTo?.appointmentId || addTo?.customerId);
-
-  const loadAssets = React.useCallback(
-    async (page: number, search?: string) => {
-      const result = await assetsApi.getAssets({
-        page,
-        limit: toLoad,
-        search,
-        accept: accept ?? undefined,
-        isPrivate: includePrivate ? [true, false] : [false],
-      });
-
-      return {
-        items: result.items,
-        hasMore: page * toLoad < result.total,
-      };
-    },
-    [accept, includePrivate],
-  );
-
-  const loadUnsplash = React.useCallback(
-    async (page: number, search?: string) => {
-      const result = await stockMediaApi.search({
-        provider: "unsplash",
-        type: "photo",
-        page,
-        limit: toLoad,
-        query: search || undefined,
-      });
-
-      return {
-        items: result.items,
-        hasMore: page * toLoad < result.total,
-      };
-    },
-    [],
-  );
-
-  const loadPexels = React.useCallback(
-    async (page: number, search?: string, type: PexelsMediaType = "photo") => {
-      const result = await stockMediaApi.search({
-        provider: "pexels",
-        type,
-        page,
-        limit: toLoad,
-        query: search || undefined,
-      });
-
-      return {
-        items: result.items,
-        hasMore: page * toLoad < result.total,
-      };
-    },
-    [],
-  );
+    setInitialLoad(true);
+  }, [debouncedSearch, source, mediaType]);
 
   React.useEffect(() => {
     const loadItems = async () => {
+      if (!isOpen || !source) return;
       if (!hasMore && !initialLoad) return;
 
       setLoading(true);
       try {
-        if (source === "assets") {
-          const result = await loadAssets(page, debouncedSearch);
-          if (page === 1) {
-            setAssets(result.items);
-          } else {
-            setAssets((prev) => [...prev, ...result.items]);
-          }
+        const result = await assetProvidersApi.search(source, {
+          page,
+          limit: toLoad,
+          query: debouncedSearch || undefined,
+          mediaType,
+          accept,
+          allowPrivate: includePrivate,
+        });
 
-          setHasMore(result.hasMore);
-        } else if (source === "unsplash") {
-          const result = await loadUnsplash(page, debouncedSearch);
-          if (page === 1) {
-            setUnsplashPhotos(result.items);
-          } else {
-            setUnsplashPhotos((prev) => [...prev, ...result.items]);
-          }
-
-          setHasMore(result.hasMore);
+        if (page === 1) {
+          setItems(result.items);
         } else {
-          const result = await loadPexels(page, debouncedSearch, pexelsType);
-          if (page === 1) {
-            setPexelsItems(result.items);
-          } else {
-            setPexelsItems((prev) => [...prev, ...result.items]);
-          }
-
-          setHasMore(result.hasMore);
+          setItems((prev) => [...prev, ...result.items]);
         }
 
+        setHasMore(page * toLoad < result.total);
         setInitialLoad(false);
       } catch (error) {
         console.error("Failed to fetch items:", error);
@@ -283,20 +245,17 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
       }
     };
 
-    if (isOpen) {
-      loadItems();
-    }
+    void loadItems();
   }, [
     debouncedSearch,
     page,
-    loadAssets,
-    loadUnsplash,
-    loadPexels,
     initialLoad,
     hasMore,
     isOpen,
     source,
-    pexelsType,
+    mediaType,
+    accept,
+    includePrivate,
     t,
   ]);
 
@@ -306,95 +265,56 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
     }
   }, [inView, loading, hasMore, isOpen]);
 
-  const select = (asset: UploadedFile) => {
-    setSelected(selected?._id === asset._id ? undefined : asset);
-    setSelectedUnsplash(undefined);
-    setSelectedPexels(undefined);
-  };
-
-  const selectUnsplash = (photo: UnsplashPhoto) => {
-    setSelectedUnsplash(selectedUnsplash?.id === photo.id ? undefined : photo);
-    setSelected(undefined);
-    setSelectedPexels(undefined);
-  };
-
-  const selectPexels = (media: PexelsMedia) => {
-    setSelectedPexels(selectedPexels?.id === media.id ? undefined : media);
-    setSelected(undefined);
-    setSelectedUnsplash(undefined);
-  };
-
-  const selectAndClose = async () => {
-    if (source === "unsplash") {
-      if (!selectedUnsplash) return;
-
-      try {
-        await stockMediaApi.trackDownload({
-          provider: "unsplash",
-          downloadLocation: selectedUnsplash.downloadLocation,
-        });
-      } catch (error) {
-        console.error("Failed to track Unsplash download:", error);
-      }
-
-      onSelected(unsplashPhotoToUploadedFile(selectedUnsplash));
-      close();
-      return;
-    }
-
-    if (source === "pexels") {
-      if (!selectedPexels) return;
-
-      onSelected(pexelsMediaToUploadedFile(selectedPexels));
-      close();
-      return;
-    }
-
-    if (!selected) return;
-
-    onSelected(selected);
-    close();
-  };
-
   React.useEffect(() => {
-    setSelected(undefined);
-    setSelectedUnsplash(undefined);
-    setSelectedPexels(undefined);
     if (!isOpen) {
       setInitialLoad(false);
       setPage(1);
       setHasMore(true);
-      setAssets([]);
-      setUnsplashPhotos([]);
-      setPexelsItems([]);
+      setItems([]);
       setSearch("");
       setSource("assets");
-      setPexelsType(defaultPexelsType(allowImages, allowVideos));
+      setSelected(undefined);
+      setProviders([]);
+      setMediaType("photo");
     }
-  }, [isOpen, allowImages, allowVideos]);
+  }, [isOpen]);
 
   React.useEffect(() => {
-    if (
-      (source === "unsplash" && !showUnsplash) ||
-      (source === "pexels" && !showPexels)
-    ) {
-      setSource("assets");
+    if (!needsTypeToggle) {
+      setMediaType(defaultMediaType(currentProvider, allowImages, allowVideos));
     }
-  }, [showUnsplash, showPexels, source]);
-
-  React.useEffect(() => {
-    if (!pexelsNeedsTypeToggle) {
-      setPexelsType(defaultPexelsType(allowImages, allowVideos));
-    }
-  }, [pexelsNeedsTypeToggle, allowImages, allowVideos]);
+  }, [needsTypeToggle, currentProvider, allowImages, allowVideos]);
 
   const [fileToUpload, setFileToUpload] = React.useState<File[]>([]);
   const { isUploading, progress, uploadFile } = useUploadFile({
     onUploadComplete: (files) => {
-      setAssets((old) => [...files, ...old]);
-      setSelected(files[0]);
-      setSelectedUnsplash(undefined);
-      setSelectedPexels(undefined);
+      const uploaded = files[0];
+      if (!uploaded) return;
+
+      setItems((old) => [
+        {
+          id: uploaded._id,
+          mediaType: uploaded.mimeType.startsWith("video/")
+            ? ("video" as const)
+            : ("photo" as const),
+          url: uploaded.url,
+          previewUrl: uploaded.url,
+          mimeType: uploaded.mimeType,
+          alt: uploaded.description || uploaded.filename,
+          selection: uploaded,
+        },
+        ...old,
+      ]);
+
+      setSelected({
+        id: uploaded._id,
+        mediaType: uploaded.mimeType.startsWith("video/") ? "video" : "photo",
+        url: uploaded.url,
+        previewUrl: uploaded.url,
+        mimeType: uploaded.mimeType,
+        alt: uploaded.description || uploaded.filename,
+        selection: uploaded,
+      });
     },
     onUploadError: (_, error, errorCode) => {
       if (errorCode === "asset_total_size_limit_reached") {
@@ -415,17 +335,29 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
     setFileToUpload([]);
   };
 
+  const selectItem = (item: AssetProviderItem) => {
+    setSelected(selected?.id === item.id ? undefined : item);
+  };
+
+  const selectAndClose = async () => {
+    if (!selected) return;
+
+    if (currentProvider?.trackSelection) {
+      try {
+        await assetProvidersApi.trackSelection(source, selected);
+      } catch (error) {
+        console.error("Failed to track selection:", error);
+      }
+    }
+
+    onSelected(itemToUploadedFile(selected));
+    close();
+  };
+
   const disabled = loading || isUploading;
   const onClose = () => {
     if (!isUploading) close();
   };
-
-  const canConfirm =
-    source === "unsplash"
-      ? !!selectedUnsplash
-      : source === "pexels"
-        ? !!selectedPexels
-        : !!selected;
 
   const searchPlaceholder =
     source === "unsplash"
@@ -441,42 +373,40 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
       onClose={onClose}
       className="sm:max-w-[80%]"
     >
-      {showStockSources && (
+      {showProviderSwitch && (
         <div className="w-full mb-4 flex flex-wrap gap-3 justify-between">
           <RadioButtonGroup
             joined
             value={source}
             onValueChange={(value) => {
-              if (
-                value === "assets" ||
-                value === "unsplash" ||
-                value === "pexels"
-              ) {
+              if (providers.some((provider) => provider.id === value)) {
                 setSource(value);
               }
             }}
           >
-            <RadioButtonGroupItem value="assets" size="sm">
-              {t("assetSelector.assets")}
-            </RadioButtonGroupItem>
-            {showUnsplash && (
-              <RadioButtonGroupItem value="unsplash" size="sm">
-                {t("assetSelector.unsplash")}
+            {providers.map((provider) => (
+              <RadioButtonGroupItem
+                key={provider.id}
+                value={provider.id}
+                size="sm"
+              >
+                {provider.id === "assets"
+                  ? t("assetSelector.assets")
+                  : provider.id === "unsplash"
+                    ? t("assetSelector.unsplash")
+                    : provider.id === "pexels"
+                      ? t("assetSelector.pexels")
+                      : provider.label}
               </RadioButtonGroupItem>
-            )}
-            {showPexels && (
-              <RadioButtonGroupItem value="pexels" size="sm">
-                {t("assetSelector.pexels")}
-              </RadioButtonGroupItem>
-            )}
+            ))}
           </RadioButtonGroup>
-          {source === "pexels" && pexelsNeedsTypeToggle && (
+          {needsTypeToggle && (
             <RadioButtonGroup
               joined
-              value={pexelsType}
+              value={mediaType}
               onValueChange={(value) => {
                 if (value === "photo" || value === "video") {
-                  setPexelsType(value);
+                  setMediaType(value);
                 }
               }}
             >
@@ -537,164 +467,132 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
           )}
           {loading && page === 1 && <Loaders />}
           <div className="w-full" id="asset-scroll-area">
-            {source === "assets" && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {assets?.map((asset) => (
-                  <div
-                    tabIndex={0}
-                    onClick={() => setSelected(asset)}
-                    onKeyDown={(e) =>
-                      (e.key === "Enter" || e.key === " ") && select(asset)
-                    }
-                    className={cn(
-                      "border rounded-md flex flex-col gap-3 items-center justify-between cursor-pointer py-3",
-                      selected?._id === asset._id ? "bg-accent" : "",
-                    )}
-                    key={asset._id}
-                  >
-                    {asset.mimeType.startsWith("video/") ? (
-                      <PreviewVideo
-                        src={asset.url}
-                        active={selected?._id === asset._id}
-                        alt={asset.description}
-                        className="px-2"
-                      />
-                    ) : (
-                      <AssetPreview asset={asset} />
-                    )}
-                    <div className="flex flex-col gap-1 items-center text-center">
-                      <span className="text-muted-foreground break-all">
-                        {asset.description}
-                      </span>
-                      <span className="break-all">
-                        {asset.filename?.substring(
-                          asset.filename?.lastIndexOf("/") + 1,
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {source === "unsplash" && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {unsplashPhotos.map((photo) => (
-                  <div
-                    tabIndex={0}
-                    onClick={() => selectUnsplash(photo)}
-                    onKeyDown={(e) =>
-                      (e.key === "Enter" || e.key === " ") &&
-                      selectUnsplash(photo)
-                    }
-                    className={cn(
-                      "border rounded-md flex flex-col gap-3 items-center justify-between cursor-pointer py-3 px-2",
-                      selectedUnsplash?.id === photo.id ? "bg-accent" : "",
-                    )}
-                    key={photo.id}
-                  >
-                    <img
-                      src={photo.urls.small}
-                      alt={photo.alt ?? photo.photographer.name}
-                      className="w-full h-32 object-cover rounded"
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {items.map((item) => (
+                <div
+                  tabIndex={0}
+                  onClick={() => selectItem(item)}
+                  onKeyDown={(e) =>
+                    (e.key === "Enter" || e.key === " ") && selectItem(item)
+                  }
+                  className={cn(
+                    "border rounded-md flex flex-col gap-3 items-center justify-between cursor-pointer py-3 px-2",
+                    selected?.id === item.id ? "bg-accent" : "",
+                  )}
+                  key={item.id}
+                >
+                  {item.mediaType === "video" ? (
+                    <PreviewVideo
+                      src={item.url}
+                      poster={item.previewUrl}
+                      active={selected?.id === item.id}
+                      alt={item.alt}
+                      className={source === "assets" ? "px-2" : undefined}
                     />
-                    <div className="flex flex-col gap-1 items-center text-center text-xs">
-                      <span className="text-muted-foreground">
-                        {t("assetSelector.photoBy")}{" "}
-                        <a
-                          href={photo.photographer.profileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {photo.photographer.name}
-                        </a>{" "}
-                        {t("assetSelector.on")}{" "}
-                        <a
-                          href={photo.unsplashUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          Unsplash
-                        </a>
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {source === "pexels" && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {pexelsItems.map((media) => (
-                  <div
-                    tabIndex={0}
-                    onClick={() => selectPexels(media)}
-                    onKeyDown={(e) =>
-                      (e.key === "Enter" || e.key === " ") &&
-                      selectPexels(media)
-                    }
-                    className={cn(
-                      "border rounded-md flex flex-col gap-3 items-center justify-between cursor-pointer py-3 px-2",
-                      selectedPexels?.id === media.id ? "bg-accent" : "",
-                    )}
-                    key={`${media.type}-${media.id}`}
-                  >
-                    {media.type === "video" ? (
-                      <PreviewVideo
-                        src={media.url}
-                        poster={media.previewUrl}
-                        active={selectedPexels?.id === media.id}
-                        alt={media.alt ?? media.photographer.name}
-                      />
+                  ) : source === "assets" &&
+                    item.selection &&
+                    typeof item.selection === "object" &&
+                    "_id" in item.selection ? (
+                    <AssetPreview asset={item.selection as UploadedFile} />
+                  ) : (
+                    <AssetPreview
+                      src={item.url}
+                      mimeType={item.mimeType || "image/jpeg"}
+                      description={item.alt}
+                    />
+                  )}
+                  <div className="flex flex-col gap-1 items-center text-center text-xs">
+                    {source === "assets" ? (
+                      <>
+                        <span className="text-muted-foreground break-all">
+                          {item.alt}
+                        </span>
+                        <span className="break-all">
+                          {typeof item.selection === "object" &&
+                          item.selection &&
+                          "filename" in item.selection
+                            ? String(
+                                (item.selection as { filename?: string })
+                                  .filename ?? "",
+                              ).substring(
+                                String(
+                                  (item.selection as { filename?: string })
+                                    .filename ?? "",
+                                ).lastIndexOf("/") + 1,
+                              )
+                            : null}
+                        </span>
+                      </>
                     ) : (
-                      <img
-                        src={media.previewUrl}
-                        alt={media.alt ?? media.photographer.name}
-                        className="w-full h-32 object-cover rounded"
-                      />
+                      <>
+                        {(item.videoCover ||
+                          item.description ||
+                          typeof item.slideIndex === "number") && (
+                          <span className="text-muted-foreground line-clamp-2 break-words">
+                            {[
+                              item.videoCover
+                                ? t("assetSelector.videoCover")
+                                : null,
+                              item.description,
+                              typeof item.slideIndex === "number"
+                                ? t("assetSelector.slide", {
+                                    n: item.slideIndex,
+                                  })
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        )}
+                        {item.credits && (
+                          <span className="text-muted-foreground">
+                            {item.mediaType === "video"
+                              ? t("assetSelector.videoBy")
+                              : t("assetSelector.photoBy")}{" "}
+                            <a
+                              href={item.credits.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {item.credits.name}
+                            </a>
+                            {item.credits.sourceName &&
+                              item.credits.sourceUrl && (
+                                <>
+                                  {" "}
+                                  {t("assetSelector.on")}{" "}
+                                  <a
+                                    href={item.credits.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {item.credits.sourceName}
+                                  </a>
+                                </>
+                              )}
+                          </span>
+                        )}
+                        {typeof item.likes === "number" && (
+                          <span className="text-muted-foreground inline-flex items-center gap-1">
+                            <Heart className="size-3" />
+                            {item.likes.toLocaleString()}
+                          </span>
+                        )}
+                      </>
                     )}
-                    <div className="flex flex-col gap-1 items-center text-center text-xs">
-                      <span className="text-muted-foreground">
-                        {media.type === "video"
-                          ? t("assetSelector.videoBy")
-                          : t("assetSelector.photoBy")}{" "}
-                        <a
-                          href={media.photographer.profileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {media.photographer.name}
-                        </a>{" "}
-                        {t("assetSelector.on")}{" "}
-                        <a
-                          href={media.pexelsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          Pexels
-                        </a>
-                      </span>
-                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-            {!loading &&
-              source === "unsplash" &&
-              unsplashPhotos.length === 0 && (
-                <p className="text-center text-muted-foreground py-8">
-                  {t("assetSelector.unsplashEmpty")}
-                </p>
-              )}
-            {!loading && source === "pexels" && pexelsItems.length === 0 && (
+                </div>
+              ))}
+            </div>
+            {!loading && items.length === 0 && source !== "assets" && (
               <p className="text-center text-muted-foreground py-8">
-                {t("assetSelector.pexelsEmpty")}
+                {source === "unsplash"
+                  ? t("assetSelector.unsplashEmpty")
+                  : t("assetSelector.pexelsEmpty")}
               </p>
             )}
           </div>
@@ -713,7 +611,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
         </Button>
         <Button
           type="button"
-          disabled={!canConfirm || isUploading}
+          disabled={!selected || isUploading}
           onClick={selectAndClose}
         >
           {t("form.select")}

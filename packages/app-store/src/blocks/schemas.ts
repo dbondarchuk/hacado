@@ -15,6 +15,11 @@ import {
 } from "../apps/gift-card-studio/blocks/block-schemas";
 import { GIFT_CARD_STUDIO_APP_NAME } from "../apps/gift-card-studio/const";
 import {
+  InstagramBlocksAllowedInFooter,
+  InstagramBlocksSchema,
+} from "../apps/instagram/blocks/block-schemas";
+import { INSTAGRAM_APP_NAME } from "../apps/instagram/const";
+import {
   MyCabinetBlocksAllowedInFooter,
   MyCabinetBlocksSchema,
 } from "../apps/my-cabinet/blocks/block-schemas";
@@ -42,6 +47,10 @@ export const AppsBlocksSchemas: Record<string, AppBlockSchemas> = {
   [GIFT_CARD_STUDIO_APP_NAME]: {
     schemas: GiftCardStudioBlocksSchema,
     allowedInFooter: GiftCardStudioBlocksAllowedInFooter,
+  },
+  [INSTAGRAM_APP_NAME]: {
+    schemas: InstagramBlocksSchema,
+    allowedInFooter: InstagramBlocksAllowedInFooter,
   },
   [WAITLIST_APP_NAME]: {
     schemas: WaitlistBlocksSchema,

@@ -8,7 +8,7 @@
     "type-check:ci": "tsc-absolute --pretty --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "node --import tsx --test src/schedule-resolve.test.ts src/short-links.test.ts src/demo-template-links.test.ts src/server/custom-domain-dns.test.ts src/sms-date.test.ts src/permissions.test.ts"
+    "test": "node --import tsx --test src/schedule-resolve.test.ts src/short-links.test.ts src/demo-template-links.test.ts src/server/custom-domain-dns.test.ts src/sms-date.test.ts src/permissions.test.ts src/string-template.test.ts"
   },
   "main": "./src/index.ts",
   "exports": {
@@ -24,6 +24,7 @@
     "./demo-template-links": "./src/demo-template-links.ts",
     "./deep-equal": "./src/deep-equal.ts",
     "./email": "./src/email.ts",
+    "./expression": "./src/expression.ts",
     "./email-brand-colors": "./src/email-brand-colors.ts",
     "./favicon": "./src/favicon.ts",
     "./fetch-with-json": "./src/fetch-with-json.ts",
@@ -78,9 +79,12 @@
   "dependencies": {
     "@hacado/i18n": "*",
     "@hacado/types": "*",
+    "@jsep-plugin/arrow": "^1.1.0",
+    "@jsep-plugin/template": "^1.1.0",
     "color": "^5.0.0",
     "content-type": "1.0.4",
     "fast-equals": "^5.2.2",
+    "jsep": "^1.6.0",
     "libphonenumber-js": "^1.13.15",
     "luxon": "^3.5.0",
     "mime-type": "^5.0.0",

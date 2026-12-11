@@ -1,7 +1,16 @@
 title: TextBelt SMS
 app:
   displayName: TextBelt SMS
-  description: Textbelt est une API SMS simple conçue pour les développeurs qui souhaitent simplement envoyer des SMS. Des milliers de clients préfèrent Textbelt aux autres fournisseurs de SMS pour sa facilité d'installation, ses forfaits tarifaires simples et prévisibles et son assistance personnelle.
+  description: |-
+    **TextBelt SMS** envoie les SMS de votre entreprise via votre propre compte Textbelt, avec les crédits que vous achetez chez Textbelt.
+
+    Utilisez-la pour :
+    - Envoyer les rappels, les mises à jour de réservation et les autres SMS de Hacado via Textbelt.
+    - Vérifier vos crédits restants à la connexion, et être averti quand il en reste moins de 100.
+    - Transmettre les réponses des clients à votre **Répondeur aux SMS**, comme Réponse automatique aux SMS.
+    - Connecter plusieurs clés et choisir celle qui envoie.
+
+    Nécessite une clé API Textbelt avec des crédits restants. Choisissez l’application comme **Expéditeur de SMS** dans **Applications par défaut** pour commencer à envoyer avec elle.
 form:
   apiKey:
     label: Clé API

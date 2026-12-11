@@ -128,6 +128,12 @@ export const IMAGE_AI_CAPABILITIES: EditorBlockAICapability[] = [
   },
 ];
 
+/** Media can be a video, so only the actions that make sense for both kinds. */
+export const MEDIA_AI_CAPABILITIES: EditorBlockAICapability[] =
+  IMAGE_AI_CAPABILITIES.filter(
+    (capability) => capability.id === "write_alt_text",
+  );
+
 /** Page-builder pack for layout / container blocks. */
 export const LAYOUT_AI_CAPABILITIES: EditorBlockAICapability[] = [
   {

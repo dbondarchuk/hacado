@@ -1,16 +1,17 @@
 app:
   displayName: Mes notifications de rendez-vous
   description: |-
-    Restez informé de vos rendez-vous grâce aux notifications automatiques par e-mail et SMS.
+    **Mes notifications de rendez-vous** vous envoie un e-mail ou un SMS quand vos rendez-vous sont demandés, confirmés, refusés, annulés, reportés ou marqués comme non-présentation.
 
-    L'application **Mes notifications de rendez-vous** vous permet de recevoir des mises à jour personnalisées chaque fois que quelque chose change avec vos rendez-vous, vous tenant au courant sans consulter constamment votre calendrier Hacado.
+    Chaque membre de l’équipe ajoute sa propre copie : chacun ne reçoit que les alertes qu’il a choisies, même loin de Hacado.
 
-    Utilisez-le pour :
-    - Recevez des notifications lorsque de nouveaux rendez-vous sont **créés**.
-    - Restez informé lorsque les rendez-vous sont **confirmés ou refusés**.
-    - Soyez averti lorsque les rendez-vous sont **reprogrammés ou annulés**.
-    - Choisissez de recevoir des notifications par **e-mail, SMS ou les deux**.
-    - Gardez une trace de l'activité des rendez-vous et restez maître de votre emploi du temps, même lorsque vous êtes loin de Hacado.
+    Utilisez-la pour :
+    - Choisir les événements qui vous intéressent, et recevoir chacun par e-mail, par SMS ou les deux.
+    - Confirmer ou refuser une nouvelle demande en répondant Y ou N au SMS.
+    - Recevoir les alertes sur une autre adresse e-mail ou un autre numéro que ceux de votre profil.
+    - Recevoir aussi les alertes pour les rendez-vous des autres membres de l’équipe.
+
+    Les alertes par SMS nécessitent que les SMS soient activés pour votre entreprise. Les comptes du personnel ne reçoivent que les alertes par e-mail.
 navigation:
   title: Mes notifications de rendez-vous
 form:
@@ -23,7 +24,7 @@ form:
     tooltip: Numéro de téléphone facultatif pour les alertes SMS. Votre téléphone est utilisé par défaut.
     placeholder: Téléphone
   processOtherMembersAppointments:
-    label: Traiter les nominations des autres membres
+    label: Traiter les rendez-vous des autres membres
     description: Lorsqu'il est activé, envoyez également des notifications pour les rendez-vous attribués aux autres membres de l'équipe.
   schedule:
     label: Quand envoyer

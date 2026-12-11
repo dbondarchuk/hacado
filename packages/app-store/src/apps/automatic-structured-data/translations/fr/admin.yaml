@@ -1,6 +1,16 @@
 app:
   displayName: Données structurées automatiques
-  description: Aide Google et les autres moteurs de recherche à comprendre votre entreprise, vos services et vos pages afin que vous apparaissez plus clairement dans les résultats de recherche. Fonctionne automatiquement sans configuration.
+  description: |-
+    **Données structurées automatiques** aide Google et les autres moteurs de recherche à comprendre votre entreprise, vos services et vos pages, pour qu'ils vous affichent plus clairement dans les résultats de recherche.
+
+    Elle ajoute une description invisible à chaque page publique de votre site. Les visiteurs ne la voient pas. Hacado la génère à partir des informations que vous tenez déjà à jour, il n'y a donc rien à configurer.
+
+    Utilisez-la pour :
+    - Décrire votre type d'activité, votre nom, votre logo, vos coordonnées, votre adresse, vos horaires et vos réseaux sociaux.
+    - Présenter votre équipe ainsi que les services et forfaits réservables, avec leurs prix et leurs durées.
+    - Décrire chaque page avec son titre, sa description et sa date de mise à jour, ainsi qu'un fil de liens vers la page d'accueil.
+
+    Les moteurs de recherche décident s'ils affichent ces informations, et comment.
 statusText:
   successfully_set_up: Configuration réussie des données structurées automatiques
 setup:

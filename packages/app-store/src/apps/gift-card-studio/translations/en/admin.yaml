@@ -1,6 +1,18 @@
 app:
   displayName: Gift Card Studio
-  description: Manage gift card designs and sell gift cards through your website.
+  description: |-
+    **Gift Card Studio** lets you design gift cards and sell them on your website or at the desk. Each card is emailed as a PDF to the buyer or to the person they choose.
+
+    Every card you sell becomes a gift card in your catalog, so your team redeems it at checkout like any other.
+
+    Use it to:
+    - Design cards in a visual editor with your own colors, images, and text, or ask **Avo** to draft a design.
+    - Add the **Gift Card Purchase** block to a page so customers can pick a design, an amount, and a message, then pay online.
+    - Sell a card yourself from the dashboard, paid in cash, by card in person, or with a payment link.
+    - Set the minimum and maximum amount and how long cards stay valid.
+    - Track every sale in **Purchased Gift Cards**, download the card and invoice, and resend emails.
+
+    Selling on your website requires a connected payment app: Stripe, Square, or PayPal.
   uninstallError:
     has_purchases: Cannot remove Gift Card Studio because purchases created with this app exist
   pages:

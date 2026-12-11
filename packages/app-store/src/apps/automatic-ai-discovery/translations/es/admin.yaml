@@ -1,6 +1,17 @@
 app:
   displayName: Descubrimiento automático de IA
-  description: Ayuda a ChatGPT y otros asistentes de IA a encontrar y comprender su negocio desde su sitio web. Publica automáticamente un resumen de texto claro de sus páginas, servicios y equipo.
+  description: |-
+    **Descubrimiento automático de IA** ayuda a ChatGPT y otros asistentes de IA a encontrar y entender tu negocio. Publica un resumen en texto plano de tu sitio con tus páginas, servicios y equipo.
+
+    No hay nada que configurar. Hacado genera el texto a partir de tu marca, tu horario predeterminado, los servicios y paquetes que se pueden reservar y tus páginas publicadas, y lo mantiene al día cuando cambian.
+
+    Úsala para:
+    - Publicar `/llms.txt`, un resumen breve de tu negocio con enlaces a tus páginas, servicios y paquetes.
+    - Publicar `/llms-full.txt`, la versión completa con tu horario, las biografías del equipo, todos los servicios y paquetes reservables y el texto de cada página.
+    - Dar a cada página publicada una versión en texto, por ejemplo `/about.md`.
+    - Indicar ambos archivos en `robots.txt` para que las herramientas de IA puedan encontrarlos.
+
+    Los archivos solo se publican si tu marca tiene un nombre de negocio.
 statusText:
   successfully_set_up: Configure correctamente el descubrimiento automático de IA
 setup:

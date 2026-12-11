@@ -1,42 +1,46 @@
 app:
-  displayName: mi gabinete
+  displayName: Mi área de cliente
   description: |-
-    **My Cabinet** permite a los clientes que regresan iniciar sesión con un código corto para ver y administrar sus citas.
+    **Mi área de cliente** ofrece a tus clientes habituales una página en tu sitio web donde inician sesión con un código de un solo uso para ver y gestionar sus citas.
 
-    Una vez instalado, el gabinete está disponible en su sitio web en **`/my-cabinet`**. Marca la página con el encabezado y pie de página de tu sitio desde la configuración de la aplicación.
+    El cliente introduce el correo o el teléfono que tienes registrado y recibe un código de 6 dígitos, sin contraseña que recordar. La página está en `/my-cabinet`, y también puedes añadir el bloque **Mi área de cliente** a cualquier página.
 
-    Úselo para:
-    - Permitir que los clientes revisen las citas pasadas y futuras.
-    - Permitir reserva, cancelación y reprogramación de autoservicio cuando su configuración lo permita.
-    - Ofrezca acciones de lista de espera automáticamente cuando se instale la aplicación Lista de espera.
+    Úsala para:
+    - Mostrar a los clientes sus citas próximas y pasadas, con el importe pendiente.
+    - Permitir que los clientes vuelvan a reservar, y reprogramen o cancelen según tus reglas, pagando en línea los cargos que haya.
+    - Permitir que los clientes vean sus paquetes y reserven con los créditos que les quedan.
+    - Permitir que los clientes salgan de la lista de espera cuando la aplicación Lista de espera está instalada.
+    - Mostrar el encabezado y el pie de página de tu sitio en la página.
+
+    Si el código se envía por correo, por SMS o por ambos se configura en **Acceso de clientes**, dentro de la configuración.
 statusText:
-  successfully_set_up: Configurar exitosamente Mi Gabinete
-  error_processing_configuration: Error al procesar la configuración de Mi Gabinete
+  successfully_set_up: Configurar exitosamente Mi área de cliente
+  error_processing_configuration: Error al procesar la configuración de Mi área de cliente
 form:
   connect: Conectar <app></app>
   update: Actualización <app></app>
   publicPageEnabled:
     label: Habilitar la página pública en /my-cabinet
-    description: Cuando está habilitada, la aplicación reclama /my-cabinet. Desactívela para usar una página CMS con el bloque Mi gabinete.
+    description: Cuando está habilitada, la aplicación reclama /my-cabinet. Desactívela para usar una página CMS con el bloque Mi área de cliente.
   headerId:
     label: Encabezado de página
-    description: Encabezado opcional que se muestra en la página pública Mi gabinete en /my-cabinet
+    description: Encabezado opcional que se muestra en la página pública Mi área de cliente en /my-cabinet
     placeholder: Seleccionar encabezado
   footerId:
     label: Pie de página
-    description: Pie de página opcional que se muestra en la página pública Mi gabinete en /my-cabinet
+    description: Pie de página opcional que se muestra en la página pública Mi área de cliente en /my-cabinet
     placeholder: Seleccionar pie de página
 block:
-  displayName: mi gabinete
+  displayName: Mi área de cliente
   category: Reserva
   showTitle:
     label: Mostrar título
   scrollToTop:
     label: Desplácese hacia arriba en el cambio de paso
   myCabinetAppId:
-    label: Aplicación Mi Gabinete
+    label: Aplicación Mi área de cliente
     helperText: Seleccione qué instancia de la aplicación My Cabinet debe usar este bloque.
   waitlistAppId:
     label: Aplicación de lista de espera
-    helperText: Opcional. Permite unirse a la lista de espera desde la reserva en el gabinete.
+    helperText: Opcional. Permite unirse a la lista de espera desde la reserva en el área de cliente.
 

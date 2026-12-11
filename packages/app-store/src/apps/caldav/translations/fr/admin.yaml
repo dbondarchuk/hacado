@@ -2,8 +2,17 @@ title: Calendrier CalDAV
 app:
   displayName: Calendrier CalDAV
   description: |-
-    Caldav est un protocole qui permet à différents clients/serveurs d'accéder aux informations de planification sur des serveurs distants ainsi que de planifier des réunions avec d'autres utilisateurs sur le même serveur ou sur d'autres serveurs.
-    Il étend la spécification WebDAV et utilise le format iCalendar pour les données.
+    **Calendrier CalDAV** connecte un calendrier hébergé sur un serveur CalDAV, comme iCloud ou Nextcloud, pour que ses événements bloquent les créneaux réservables dans Hacado.
+
+    CalDAV est le standard que de nombreux services utilisent pour partager des calendriers. Vous saisissez l'adresse du serveur et vos identifiants, et Hacado liste les calendriers qu'il y trouve.
+
+    Utilisez-la pour :
+    - Empêcher les clients de réserver quand le calendrier contient déjà un événement, une fois l'application ajoutée à vos **Sources de calendrier**.
+    - Cliquer sur **Aller chercher** pour charger les calendriers du serveur et choisir celui à utiliser.
+    - Laisser le **Rédacteur de calendrier** ajouter, modifier et supprimer vos rendez-vous dans ce calendrier, si le serveur autorise les modifications.
+    - Connecter un autre calendrier ou serveur en ajoutant l'application une nouvelle fois.
+
+    Nécessite l'adresse du serveur CalDAV, ainsi qu'un nom d'utilisateur et un mot de passe si le serveur les demande. Pour iCloud, utilisez un mot de passe pour app.
 statusText:
   successfullySetUp: Calendrier {calendarName} récupéré avec succès
   calendarNotFound: L'agenda "{calendarName}" est introuvable

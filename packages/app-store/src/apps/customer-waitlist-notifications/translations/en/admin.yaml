@@ -1,6 +1,18 @@
 app:
   displayName: Customer Waitlist Notifications
-  description: Email customers when they join your waitlist, and notify them when a matching time opens so they can book or leave.
+  description: |-
+    **Customer Waitlist Notifications** emails or texts customers on your waitlist when a time that fits their request opens, so they can book it or leave the list.
+
+    When a time frees up, for example after a cancellation, Hacado offers it to the oldest matching request first. The next person is offered the same time only if it is still free after the **Exclusive access window**.
+
+    Use it to:
+    - Email the opening with links to book that time or leave the waitlist.
+    - Text the opening, and let customers leave by replying with a keyword such as REMOVE.
+    - Confirm by email when someone joins the waitlist.
+    - Set a cooldown so the same request is not offered openings too often.
+    - Keep the built-in wording or use your own email and text templates.
+
+    Requires the **Waitlist** app, which collects the requests.
 navigation:
   title: Customer waitlist
 setup:

@@ -1,7 +1,15 @@
 title: Text Message Forwarding
 app:
   displayName: Text Message Forwarding
-  description: Ensure you never miss a customer response. When a customer replies to a text message, their reply is automatically forwarded to the assigned team member - or a default member you choose - keeping communication seamless and personal.
+  description: |-
+    **Text Message Forwarding** sends a customer's text reply to a team member's phone, and sends the member's answer back to the customer under your business name.
+
+    Use it to:
+    - Let your team answer customer texts from their own phones, away from the computer.
+    - Route a reply to the team member on the appointment it is about.
+    - Send replies with no assigned member to one person, such as the front desk, with **Default member**.
+
+    To turn it on, choose it as the **Text message responder** under **Default apps**. It forwards only replies that the app that sent the original text does not handle itself. Team members need a phone number on their profile.
 form:
   defaultMemberId:
     label: Default member

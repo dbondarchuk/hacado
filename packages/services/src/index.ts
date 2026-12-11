@@ -6,6 +6,7 @@ export * from "./events";
 export * from "./text-message";
 
 export * from "./activity.service";
+export * from "./asset-providers";
 export * from "./assets";
 export * from "./billing";
 export * from "./booking.service";

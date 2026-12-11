@@ -4,6 +4,8 @@ common:
   featured: En vedette
   addApp: Ajouter une application
   alreadyInstalled: Déjà installé
+  beta: Bêta
+  betaNotice: "**Cette application est en bêta et réservée aux bêta-testeurs.** Avant de la connecter, écrivez à [support@hacado.com](mailto:support@hacado.com) pour demander à rejoindre la bêta. Indiquez le nom de votre espace de travail et le compte que vous voulez connecter."
   upgradeRequired: Cette application nécessite un abonnement Solo.
   upgradeLink: Mise à niveau dans les paramètres de la marque
   appStore: Magasin d'applications
@@ -114,6 +116,7 @@ scopes:
   command-search-provider: Fournisseur de recherche de commandes
   ai-tools-provider: Fournisseur d'outils IA
   ai-agent-provider: Fournisseur d'agents IA
+  asset-provider: Fournisseur de ressources
 target:
   company: Entreprise
   member: Membre

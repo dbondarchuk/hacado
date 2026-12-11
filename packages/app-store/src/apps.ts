@@ -33,6 +33,8 @@ import { GoogleCalendarApp } from "./apps/google-calendar/app";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { IcsApp } from "./apps/ics/app";
 import { ICS_APP_NAME } from "./apps/ics/const";
+import { InstagramApp } from "./apps/instagram/app";
+import { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
 import { MyAppointmentNotificationsApp } from "./apps/my-appointment-notifications/app";
 import { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "./apps/my-appointment-notifications/const";
 import { MyCabinetApp } from "./apps/my-cabinet/app";
@@ -77,6 +79,7 @@ export const AvailableApps: Record<string, App> = {
   [GOOGLE_CALENDAR_APP_NAME]: GoogleCalendarApp,
   [GOOGLE_ANALYTICS_APP_NAME]: GoogleAnalyticsApp,
   [ICS_APP_NAME]: IcsApp,
+  [INSTAGRAM_APP_NAME]: InstagramApp,
   [CALDAV_APP_NAME]: CaldavApp,
   [CARDDAV_APP_NAME]: CarddavApp,
   [SMTP_APP_NAME]: SmtpApp,
@@ -127,6 +130,7 @@ export { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "./apps/my-appointment-not
 export { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
 export { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 export { ICS_APP_NAME } from "./apps/ics/const";
+export { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
 export { MY_CABINET_APP_NAME } from "./apps/my-cabinet/const";
 export { OUTLOOK_APP_NAME } from "./apps/outlook/const";
 export { PAYMENT_LINKS_APP_NAME } from "./apps/payment-links/const";

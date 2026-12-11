@@ -984,7 +984,7 @@ appointments:
       canceled: Cancelar cita
       noShow: Registro de no presentación
     description:
-      declined: Esta acción no se puede deshacer. Esto rechazará permanentemente este nombramiento.
+      declined: Esta acción no se puede deshacer. Esto rechazará permanentemente esta cita.
       canceled: Esta acción no se puede deshacer. Esto registrará la cita como cancelada por el cliente.
       noShow: Esta acción no se puede deshacer. Esto registrará al cliente como no presentado y cerrará la cita.
     appointmentDetails: Detalles de la cita
@@ -3620,7 +3620,7 @@ dashboard:
       Cada solicitud de reserva en línea ha sido revisada. Las nuevas reservas
       se confirman automáticamente cuando esa opción está activada.
     returnToOverview: Volver al resumen
-    pendingToast: Nuevos nombramientos pendientes
+    pendingToast: Nuevas citas pendientes
     pendingToastMessage: Tienes {count, plural, =1 {one pending appointment} other {# pending appointments}}
     view: Vista
     nextAppointments: Próximas citas

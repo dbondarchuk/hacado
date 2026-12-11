@@ -1,7 +1,15 @@
 title: Resend
 app:
   displayName: Resend
-  description: Resend es una API de correo electrónico moderna para desarrolladores. Conecte su cuenta de Resend con OAuth para enviar correo electrónico transaccional desde su dominio verificado.
+  description: |-
+    **Resend** envía los correos de tu negocio a través de tu cuenta de Resend, desde una dirección de un dominio que hayas verificado allí.
+
+    Úsala para:
+    - Enviar confirmaciones, recordatorios y otros correos de Hacado desde tu propio dominio sin mantener un servidor de correo.
+    - Elegir la dirección y el nombre de remitente que ven tus clientes.
+    - Conectar más de una cuenta de Resend y cambiar cuál envía.
+
+    Requiere una cuenta de Resend con un dominio verificado. Inicias sesión con Resend, y Hacado solo pide permiso para enviar correos. Elige Resend como **Remitente de correo electrónico** en **Aplicaciones predeterminadas** para empezar a enviar con él.
 form:
   connect: Conéctese con <app></app>
   reconnect: Reconectar <app></app>

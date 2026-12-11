@@ -1,5 +1,8 @@
 import React, { memo, useMemo } from "react";
-import { templateProps } from "../helpers/template-props";
+import {
+  templateProps,
+  templatePropsWithPending,
+} from "../helpers/template-props";
 import {
   useBlock,
   useBlocks,
@@ -32,14 +35,21 @@ export const CoreEditorBlock: React.FC<{
 
     // Resolve Mustache (e.g. {{colors.primary}}) for canvas display. Editable
     // copy still reads raw values from currentBlock.data in block editors.
-    const data = useMemo(
-      () => templateProps(block.data, args),
+    const { props: data, pending } = useMemo(
+      () => templatePropsWithPending(block.data, args),
       [block.data, args],
     );
 
     if (rootBlockType === block.type) return <Component {...data} />;
     if (!Component) return null;
 
-    return <Component {...data} base={block.base} {...additionalProps} />;
+    return (
+      <Component
+        {...data}
+        isPending={pending || undefined}
+        base={block.base}
+        {...additionalProps}
+      />
+    );
   },
 );

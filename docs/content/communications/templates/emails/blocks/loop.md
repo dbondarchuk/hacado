@@ -69,13 +69,21 @@ Uploaded file or image:
 
 Be careful with `images` and `files`. A link in an email is a direct web address. Anyone who gets that message or who later opens or forwards the link - can open the file. Do not put booking uploads in a template unless you are fine with those recipients seeing them.
 
+Each pass also stores the item's position on `_itemIndex`, counting from 1. Numbered add-on row:
+
+```
+{{_itemIndex}}. {{_item.name}} - {{_item.priceFormatted}}
+```
+
+The position counts the rows that are sent. With **Skip** `1`, the first row is still `1`. The email preview and the sent email number the rows. The canvas in the editor does not.
+
 `{{name}}` inside the row is not the add-on. The add-on name is `{{_item.name}}`. `{{config.name}}` is still the business.
 
 This is not a Mustache `{{#addons}}` section. Those sections are for a text or a subject line. Inside this block, the item is always `_item`.
 
 ## Narrow the list
 
-**Value** can be any JavaScript expression that returns a list. `filter` keeps the items that pass a test. The name after `=>` is the item being tested, and it exists only inside that filter.
+**Value** is a JavaScript-style expression that returns a list. Fields, comparisons, `&&`, `||`, `!`, `?:`, `?.`, and list methods such as `filter`, `some`, `map`, and `includes` work; anything that could run other code is not allowed ([full list](/docs/how-to-guides/templates/logic-expressions)). `filter` keeps the items that pass a test. The name after `=>` is the item being tested, and it exists only inside that filter.
 
 | Value                                            | What is repeated                   |
 | ------------------------------------------------ | ---------------------------------- |

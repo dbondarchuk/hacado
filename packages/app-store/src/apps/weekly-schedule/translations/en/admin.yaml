@@ -2,8 +2,18 @@ title: Weekly schedule
 app:
   displayName: Weekly schedule
   description: |-
-    Set company holidays and per-member week exceptions on top of your default hours.
-    Mark holidays to close everyone; otherwise members can override company open hours.
+    **Weekly schedule** lets you change your hours one week at a time, for the whole business or for one person, without touching your default schedule.
+
+    Close for a holiday, open late during a busy week, or give one person different hours. Weeks you do not change keep your default schedule.
+
+    Use it to:
+    - Close everyone for a day or the whole week with **Company holidays**.
+    - Set different company hours for a week, or pick a team member and change only their hours.
+    - Copy a week's hours to another week with **Copy schedule**.
+    - Repeat a week's hours every few weeks with **Repeat schedule**.
+    - Ask Avo to propose changes, such as closing on a holiday. Nothing is saved until you confirm.
+
+    The app only changes your bookable hours while it is your **Schedule provider app** in appointment settings.
 navigation:
   main:
     title: Weekly schedule

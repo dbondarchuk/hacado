@@ -1,14 +1,18 @@
 app:
   displayName: My Cabinet
   description: |-
-    **My Cabinet** lets returning clients sign in with a short code to view and manage their appointments.
+    **My Cabinet** gives returning clients a page on your website where they sign in with a one-time code to see and manage their appointments.
 
-    Once installed, the cabinet is available on your website at **`/my-cabinet`**. Brand the page with your site header and footer from the app settings.
+    Clients enter the email or phone number you have on file and get a 6-digit code, so there is no password to remember. The page is at `/my-cabinet`, and you can also add the **My Cabinet** block to any page.
 
     Use it to:
-    - Let clients review upcoming and past appointments.
-    - Allow self-service booking, cancel, and reschedule when your settings allow.
-    - Offer waitlist actions automatically when the Waitlist app is installed.
+    - Show clients their upcoming and past appointments, including any amount due.
+    - Let clients book again, and reschedule or cancel within your appointment rules, paying any fee online.
+    - Let clients see their packages and book with the credits they have left.
+    - Let clients leave the waitlist when the Waitlist app is installed.
+    - Show your site header and footer on the page.
+
+    Whether the code is sent by email, text message, or both is set under **Customer access** in settings.
 statusText:
   successfully_set_up: Successfully set up My Cabinet
   error_processing_configuration: Error processing My Cabinet configuration

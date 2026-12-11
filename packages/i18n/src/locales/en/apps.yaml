@@ -4,6 +4,8 @@ common:
   featured: Featured
   addApp: Add app
   alreadyInstalled: Already installed
+  beta: Beta
+  betaNotice: "**This app is in beta and open to beta testers only.** Before you connect, email [support@hacado.com](mailto:support@hacado.com) and ask us to add you to the beta. Include your workspace name and the account you want to connect."
   upgradeRequired: This app requires a Solo subscription.
   upgradeLink: Upgrade in brand settings
   appStore: App store
@@ -116,6 +118,7 @@ scopes:
   command-search-provider: Command search provider
   ai-tools-provider: AI tools provider
   ai-agent-provider: AI agent provider
+  asset-provider: Asset provider
 target:
   company: Company
   member: Member

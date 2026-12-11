@@ -6,7 +6,7 @@ import {
 import { cn } from "@hacado/ui/cn";
 import { Fragment } from "react";
 import { ForeachContainerReaderProps, styles } from "./schema";
-import { sliceForeachArray } from "./utils";
+import { foreachItemArgs, sliceForeachArray } from "./utils";
 
 export const ForeachContainerReader = ({
   props,
@@ -18,17 +18,21 @@ export const ForeachContainerReader = ({
   const children = props?.children ?? [];
   if (!props?.value) return null;
 
-  const array: [] = evaluate(props?.value, args);
+  let array: [] | null;
+  try {
+    array = evaluate(props?.value, args);
+  } catch {
+    array = null;
+  }
+
   if (!Array.isArray(array)) {
     return <div className="w-full">NOT ARRAY</div>;
   }
 
   const items = sliceForeachArray(array, props?.skip, props?.take);
 
-  const newCtx = (item: any) => ({
-    ...args,
-    [props?.itemName ?? "_item"]: item,
-  });
+  const newCtx = (item: any, index: number) =>
+    foreachItemArgs(args, props?.itemName ?? "_item", item, index);
 
   const className = generateClassName();
   const base = block.base;
@@ -44,7 +48,7 @@ export const ForeachContainerReader = ({
                 key={child.id}
                 {...rest}
                 block={child}
-                args={newCtx(item)}
+                args={newCtx(item, index)}
               />
             ))}
           </Fragment>

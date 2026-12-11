@@ -15,6 +15,8 @@ export type BaseReaderBlockProps<_T extends BuilderSchema = any> = {
   args: Record<string, any>;
   block: TReaderBlock;
   isEditor?: boolean;
+  /** Bound to template data that is still loading (see `PENDING_SCOPES_ARG`). */
+  isPending?: boolean;
   ReaderBlock: React.ComponentType<BaseReaderBlockProps<_T>>;
 };
 

@@ -1,7 +1,18 @@
 title: CardDAV Contacts
 app:
   displayName: CardDAV Contacts
-  description: CardDAV is a protocol that allows different clients/servers to access contact information on remote servers. It extends WebDAV specification and uses vCard format for the data. This app allows you to access your customer list via CardDAV protocol.
+  description: |-
+    **CardDAV Contacts** puts your Hacado customers in your phone's Contacts app, so you see a customer's name when they call or text.
+
+    It uses CardDAV, a standard way to sync contacts that iPhone supports out of the box and Android supports through a free app such as DAVx⁵. The list is read-only and updates on its own.
+
+    Use it to:
+    - See who is calling before you answer.
+    - Find a customer on your phone and call or text them.
+    - Get each customer's name, emails, phone numbers, birthday, and notes on their contact card.
+    - Cut off a lost phone by generating a new password.
+
+    Each team member turns it on for themselves and copies the **CardDAV URL**, **Username**, and **Password** into their phone. Anyone with these details can read all your customers, so keep them private.
 statusText:
   successfullySetUp: CardDAV server is ready. Access your contacts at the provided URL.
   connectionFailed: Failed to set up CardDAV server

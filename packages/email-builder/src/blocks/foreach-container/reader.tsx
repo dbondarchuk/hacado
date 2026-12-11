@@ -24,7 +24,11 @@ export const ForeachContainerReader = ({
   }
 
   const items = sliceForeachArray(array, props?.skip, props?.take);
-  const newCtx = (item: any) => ({ ...args, _item: item });
+  const newCtx = (item: any, index: number) => ({
+    ...args,
+    _item: item,
+    _itemIndex: index + 1,
+  });
 
   return (
     <>
@@ -35,7 +39,7 @@ export const ForeachContainerReader = ({
               key={child.id}
               {...rest}
               block={child}
-              args={newCtx(item)}
+              args={newCtx(item, index)}
             />
           ))}
         </Fragment>

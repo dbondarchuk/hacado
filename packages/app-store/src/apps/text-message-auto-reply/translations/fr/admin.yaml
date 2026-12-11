@@ -1,7 +1,18 @@
 title: Réponse automatique aux SMS
 app:
   displayName: Réponse automatique aux SMS
-  description: Répondez automatiquement aux messages texte entrants.
+  description: |-
+    **Réponse automatique aux SMS** renvoie un SMS automatique quand un client vous écrit, par exemple pour indiquer vos horaires ou un lien de réservation.
+
+    Elle ne répond qu’aux messages que l’application à l’origine du SMS ne traite pas elle-même, comme le mot-clé pour quitter une liste d’attente.
+
+    Utilisez-la pour :
+    - Indiquer à vos clients que ce numéro n’est pas surveillé.
+    - Partager vos horaires ou un lien de réservation, en 300 caractères maximum.
+    - Garder le message intégré ou écrire le vôtre.
+    - Saluer vos clients par leur nom et mentionner les détails de leur rendez-vous.
+
+    Pour l’activer, choisissez-la comme **Répondeur aux SMS** dans **Applications par défaut**. Une seule application peut jouer ce rôle à la fois.
 form:
   autoReply:
     label: Réponse automatique

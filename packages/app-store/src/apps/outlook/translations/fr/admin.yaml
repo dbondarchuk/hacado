@@ -1,7 +1,18 @@
 title: Outlook
 app:
   displayName: Outlook
-  description: Microsoft Office 365 est une suite d'applications qui vous aide à rester connecté avec les autres et à accomplir vos tâches. Il comprend, sans toutefois s'y limiter, Microsoft Word, PowerPoint, Excel, Teams, OneNote et OneDrive. Office 365 vous permet de travailler à distance avec d'autres membres d'une équipe et de collaborer dans un environnement en ligne. Les versions Web et les applications de bureau/mobiles sont disponibles.
+  description: |-
+    **Outlook** connecte votre compte Microsoft à Hacado. Votre calendrier Outlook bloque les créneaux réservables, et les rendez-vous virtuels reçoivent un lien Microsoft Teams.
+
+    Chaque membre de l'équipe connecte son propre compte Microsoft. Hacado utilise le calendrier du compte avec lequel vous vous connectez, il n'y a donc pas de calendrier à choisir.
+
+    Utilisez-la pour :
+    - Empêcher les clients de réserver quand vous avez déjà une réunion Outlook, une fois l'application ajoutée à vos **Sources de calendrier**.
+    - Créer une réunion Teams avec un lien de participation pour les services marqués **Rendez-vous virtuel**.
+    - Envoyer les e-mails de Hacado depuis votre boîte aux lettres en la choisissant comme **Expéditeur d'e-mail** dans Applications par défaut.
+    - Laisser le **Rédacteur de calendrier** ajouter, modifier et supprimer vos rendez-vous dans le calendrier Outlook.
+
+    Nécessite un compte Microsoft avec une boîte aux lettres et un calendrier, comme Microsoft 365 ou Outlook.com. Un compte professionnel peut d'abord nécessiter l'accord de votre administrateur Microsoft 365.
 form:
   connectWith: Connectez-vous avec <app></app>
   pendingAuthorization: En attente d'autorisation

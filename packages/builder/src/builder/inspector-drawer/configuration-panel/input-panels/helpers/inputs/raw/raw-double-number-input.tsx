@@ -18,6 +18,8 @@ export type RawDoubleNumberInputProps = {
   prefix2?: ReactNode;
   size?: InputProps["h"];
   asRow?: boolean;
+  /** Wraps each of the two inputs, e.g. to add a per-field control next to it. */
+  wrapField?: (field: 1 | 2, input: ReactNode) => ReactNode;
 } & (
   | {
       defaultValue1: number;
@@ -47,6 +49,7 @@ export const RawDoubleNumberInput: React.FC<RawDoubleNumberInputProps> = ({
   x,
   size,
   asRow = false,
+  wrapField = (_field, input) => input,
 }) => {
   const handleChange = (val: string | null, right: boolean) => {
     const value = parseInt(val ?? "");
@@ -66,79 +69,85 @@ export const RawDoubleNumberInput: React.FC<RawDoubleNumberInputProps> = ({
           : "flex flex-row gap-2 flex-wrap",
       )}
     >
-      <InputGroup>
-        {prefix1 && (
-          <InputGroupAddon
-            className={InputGroupAddonClasses({
-              variant: "prefix",
-              h: size,
-            })}
-          >
-            {prefix1}
+      {wrapField(
+        1,
+        <InputGroup>
+          {prefix1 && (
+            <InputGroupAddon
+              className={InputGroupAddonClasses({
+                variant: "prefix",
+                h: size,
+              })}
+            >
+              {prefix1}
+            </InputGroupAddon>
+          )}
+          <InputGroupInput>
+            <Input
+              type="number"
+              className={cn(
+                "min-w-10",
+                InputGroupInputClasses(),
+                prefix1 && InputGroupInputClasses({ variant: "prefix" }),
+              )}
+              h={size}
+              value={defaultValue1?.toString() || ""}
+              onChange={(e) => handleChange(e.target.value, false)}
+            />
+          </InputGroupInput>
+          <InputGroupAddon className={InputGroupAddonClasses({ h: size })}>
+            {unit}
           </InputGroupAddon>
-        )}
-        <InputGroupInput>
-          <Input
-            type="number"
-            className={cn(
-              "min-w-10",
-              InputGroupInputClasses(),
-              prefix1 && InputGroupInputClasses({ variant: "prefix" }),
-            )}
-            h={size}
-            value={defaultValue1?.toString() || ""}
-            onChange={(e) => handleChange(e.target.value, false)}
-          />
-        </InputGroupInput>
-        <InputGroupAddon className={InputGroupAddonClasses({ h: size })}>
-          {unit}
-        </InputGroupAddon>
-        {nullable && (
-          <ResetButton
-            size={size}
-            onClick={() => {
-              handleChange(null, false);
-            }}
-          />
-        )}
-      </InputGroup>
+          {nullable && (
+            <ResetButton
+              size={size}
+              onClick={() => {
+                handleChange(null, false);
+              }}
+            />
+          )}
+        </InputGroup>,
+      )}
       {x && <div>{x}</div>}
-      <InputGroup>
-        {prefix2 && (
-          <InputGroupAddon
-            className={InputGroupAddonClasses({
-              variant: "prefix",
-              h: size,
-            })}
-          >
-            {prefix2}
+      {wrapField(
+        2,
+        <InputGroup>
+          {prefix2 && (
+            <InputGroupAddon
+              className={InputGroupAddonClasses({
+                variant: "prefix",
+                h: size,
+              })}
+            >
+              {prefix2}
+            </InputGroupAddon>
+          )}
+          <InputGroupInput>
+            <Input
+              type="number"
+              className={cn(
+                "min-w-10",
+                InputGroupInputClasses(),
+                prefix2 && InputGroupInputClasses({ variant: "prefix" }),
+              )}
+              h={size}
+              value={defaultValue2?.toString() || ""}
+              onChange={(e) => handleChange(e.target.value, true)}
+            />
+          </InputGroupInput>
+          <InputGroupAddon className={InputGroupAddonClasses({ h: size })}>
+            {unit}
           </InputGroupAddon>
-        )}
-        <InputGroupInput>
-          <Input
-            type="number"
-            className={cn(
-              "min-w-10",
-              InputGroupInputClasses(),
-              prefix2 && InputGroupInputClasses({ variant: "prefix" }),
-            )}
-            h={size}
-            value={defaultValue2?.toString() || ""}
-            onChange={(e) => handleChange(e.target.value, true)}
-          />
-        </InputGroupInput>
-        <InputGroupAddon className={InputGroupAddonClasses({ h: size })}>
-          {unit}
-        </InputGroupAddon>
-        {nullable && (
-          <ResetButton
-            size={size}
-            onClick={() => {
-              handleChange(null, true);
-            }}
-          />
-        )}
-      </InputGroup>
+          {nullable && (
+            <ResetButton
+              size={size}
+              onClick={() => {
+                handleChange(null, true);
+              }}
+            />
+          )}
+        </InputGroup>,
+      )}
     </div>
   );
 };

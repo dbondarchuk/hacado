@@ -13,7 +13,7 @@ import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
 import { ForeachContainerProps, styles } from "./schema";
-import { sliceForeachArray } from "./utils";
+import { foreachItemArgs, sliceForeachArray } from "./utils";
 
 const ADDITIONAL_RENDERERS = 2;
 
@@ -30,7 +30,7 @@ export const ForeachContainerEditor = ({ props }: ForeachContainerProps) => {
 
   const args = useEditorArgs();
 
-  const extendedArgs = useMemo(() => {
+  const items = useMemo(() => {
     let array: any[] = [];
     try {
       array = evaluate(value, args);
@@ -39,25 +39,24 @@ export const ForeachContainerEditor = ({ props }: ForeachContainerProps) => {
       array = [];
     }
 
-    const items = Array.isArray(array)
+    return Array.isArray(array)
       ? sliceForeachArray(
           array,
           currentBlock.data?.props?.skip,
           currentBlock.data?.props?.take,
         )
       : [];
-
-    return {
-      ...args,
-      [itemName]: items[0],
-    };
   }, [
     args,
-    itemName,
     value,
     currentBlock.data?.props?.skip,
     currentBlock.data?.props?.take,
   ]);
+
+  const extendedArgs = useMemo(
+    () => foreachItemArgs(args, itemName, items[0], 0),
+    [args, itemName, items],
+  );
 
   const take = currentBlock.data?.props?.take;
   const additionalRenderers =
@@ -94,11 +93,20 @@ export const ForeachContainerEditor = ({ props }: ForeachContainerProps) => {
         <EditorArgsContext.Provider value={extendedArgs}>
           <EditorChildren blockId={currentBlock.id} property="props" />
           {Array.from({ length: additionalRenderers }).map((_, index) => (
-            <EditorReaderChildrenBlock
+            <EditorArgsContext.Provider
               key={index}
-              blockId={currentBlock.id}
-              property="props"
-            />
+              value={foreachItemArgs(
+                args,
+                itemName,
+                items[index + 1] ?? items[0],
+                index + 1,
+              )}
+            >
+              <EditorReaderChildrenBlock
+                blockId={currentBlock.id}
+                property="props"
+              />
+            </EditorArgsContext.Provider>
           ))}
         </EditorArgsContext.Provider>
       </div>

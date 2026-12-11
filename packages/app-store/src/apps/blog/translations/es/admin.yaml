@@ -127,7 +127,17 @@ ai:
     loadingExistingPosts: Cargando publicaciones existentes…
 app:
   displayName: Blog
-  description: Cree y administre publicaciones de blog con contenido enriquecido, etiquetas y fechas de publicación.
+  description: |-
+    **Blog** te permite publicar artículos en tu sitio de reservas. Escribes las publicaciones en el panel, y los visitantes las leen en una página con la lista y en una página para cada publicación.
+
+    Al instalar la aplicación, se añaden ambas páginas a tu sitio. Son páginas normales, así que puedes cambiar su diseño con los bloques y plantillas del blog.
+
+    Úsala para:
+    - Escribir publicaciones con título, contenido, etiquetas, autor e imagen destacada, y guardar las que no estén terminadas como **Borrador**.
+    - Redactar, reescribir o acortar una publicación con **Preguntar a Avo**, y recibir sugerencias de título, etiquetas y slug.
+    - Permitir que los visitantes comenten, aprobar o rechazar cada comentario antes de que aparezca con **Requerir moderación de comentarios**, y avisar a tus administradores por correo cuando llegue uno nuevo.
+    - Rellenar el título y la descripción de la página con los de la publicación, para que cada artículo tenga su propio título en los buscadores y al compartirlo.
+    - Añadir automáticamente las publicaciones publicadas al mapa del sitio.
   pages:
     main:
       label: Blog

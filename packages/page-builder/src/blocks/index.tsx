@@ -54,6 +54,7 @@ import {
 import {
   IMAGE_AI_CAPABILITIES,
   LAYOUT_AI_CAPABILITIES,
+  MEDIA_AI_CAPABILITIES,
   TEXT_AI_CAPABILITIES,
 } from "./ai-capabilities";
 import {
@@ -204,6 +205,12 @@ import {
   MarketingScrollingLogosPropsDefaults,
   MarketingScrollingLogosToolbar,
 } from "./marketing-scrolling-logos";
+import {
+  MediaConfiguration,
+  MediaEditor,
+  MediaPropsDefaults,
+  MediaToolbar,
+} from "./media";
 import {
   ModifyAppointmentFormConfiguration as ModifyAppointmentFormModernConfiguration,
   ModifyAppointmentFormEditor as ModifyAppointmentFormModernEditor,
@@ -570,6 +577,20 @@ export const EditorBlocks: EditorDocumentBlocksDictionary<
       "builder.pageBuilder.blocks.categories.objects" satisfies BaseAllKeys,
     capabilities: ["video", "media", "block"],
     tags: ["video", "media"],
+  },
+  Media: {
+    displayName:
+      "builder.pageBuilder.blocks.media.displayName" satisfies BaseAllKeys,
+    icon: <Images />,
+    Editor: MediaEditor,
+    Configuration: MediaConfiguration,
+    Toolbar: MediaToolbar,
+    defaultValue: MediaPropsDefaults,
+    category:
+      "builder.pageBuilder.blocks.categories.objects" satisfies BaseAllKeys,
+    capabilities: ["image", "video", "media", "block"],
+    aiCapabilities: MEDIA_AI_CAPABILITIES,
+    tags: ["media", "image", "video"],
   },
   YouTubeVideo: {
     displayName:

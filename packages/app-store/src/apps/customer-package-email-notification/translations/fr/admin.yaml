@@ -1,8 +1,20 @@
 app:
-  displayName: Notification par e-mail du colis client
-  description: Envoyez un e-mail aux clients lorsqu'ils achètent un forfait et lorsque leur forfait est épuisé, annulé, expiré ou sur le point d'expirer
+  displayName: Notification par e-mail des forfaits client
+  description: |-
+    **Notification par e-mail des forfaits client** envoie un e-mail à vos clients quand ils achètent un forfait, quand ses crédits sont épuisés, et quand il est annulé, expire ou va bientôt expirer.
+
+    Chaque e-mail a son propre interrupteur. Quatre sont activés dès le départ, et le rappel avant expiration reste désactivé jusqu’à ce que vous l’activiez.
+
+    Utilisez-la pour :
+    - Indiquer à vos clients que leur forfait est prêt et combien de crédits il contient.
+    - Les prévenir quand le dernier crédit est utilisé.
+    - Confirmer qu’un forfait est annulé ou a expiré.
+    - Leur rappeler l’expiration d’un forfait tant qu’il reste des crédits, avec un délai défini dans **Notifier avant expiration**.
+    - Garder les e-mails intégrés ou utiliser vos propres modèles.
+
+    Vos clients doivent avoir une adresse e-mail dans leur profil pour recevoir ces e-mails.
 navigation:
-  title: E-mails de colis client
+  title: E-mails de forfaits client
 form:
   purchased:
     enabled:
@@ -50,11 +62,11 @@ form:
 statusText:
   successfully_set_up: Configuration réussie
   error_processing_configuration: Configuration du traitement des erreurs
-  error_sending_package_email: Erreur lors de l'envoi de l'e-mail du colis client
+  error_sending_package_email: Erreur lors de l'envoi de l'e-mail de forfait client
 handlers:
-  purchased: E-mail du colis client - Acheté
-  exhausted: E-mail du colis client - Épuisé
-  cancelled: E-mail du colis client - Annulé
+  purchased: E-mail de forfait client - Acheté
+  exhausted: E-mail de forfait client - Épuisé
+  cancelled: E-mail de forfait client - Annulé
   expired: E-mail du package client - Expiré
   expiringSoon: E-mail du package client - Expire bientôt
 validation:

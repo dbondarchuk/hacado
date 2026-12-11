@@ -1,7 +1,18 @@
 title: ICS Feed
 app:
   displayName: ICS Feed
-  description: Keep your schedule up to date by automatically importing events from external calendar links (.ics)
+  description: |-
+    **ICS Feed** reads an outside calendar from its .ics link and blocks the times of its events, so customers cannot book you then.
+
+    Use it for a calendar you cannot connect directly, such as a school timetable, a second job, or a shared calendar. There is nothing to sign in to, and Hacado only reads the link. It never changes the other calendar.
+
+    Use it to:
+    - Paste a link into **ICS link** and treat every event on it as busy time.
+    - Pick up changes on the other calendar, because Hacado opens the link each time it checks your availability.
+    - Skip events that are marked as canceled.
+    - Add the app again for each extra calendar and combine their busy times.
+
+    Requires a link that opens without signing in, for example the secret iCal address of a Google calendar.
 form:
   link:
     label: ICS link

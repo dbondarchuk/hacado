@@ -1,0 +1,80 @@
+title: Instagram
+app:
+  displayName: Instagram
+  description: |-
+    **Instagram** показує ваші останні дописи на сайті бронювання. Додайте живу галерею на будь-яку сторінку й обирайте дописи як зображення чи відео всюди, де вибираєте медіа.
+
+    Галерея оновлюється сама. Щойно ви публікуєте в Instagram, сайт це підхоплює, тож портфоліо завжди актуальне, і не потрібно завантажувати ті самі фото двічі.
+
+    Що можна зробити:
+    - Додати блок **Instagram media** на будь-яку сторінку й вибрати, скільки дописів показувати.
+    - Сортувати за новизною або за **кількістю вподобань**, показувати лише фото чи лише відео та фільтрувати за текстом підпису або **#хештегом**.
+    - Дати відвідувачам відкрити кожен допис у повному розмірі з підписом і гортати між дописами.
+    - Вибрати окремий допис як зображення чи відео в **селекторі ресурсів**.
+    - Підключити кілька облікових записів, наприклад для кожної локації чи майстра.
+
+    Потрібен обліковий запис Instagram **Professional** (Creator або Business), пов’язаний із бізнес-портфоліо. Увійти можна через Instagram або через обліковий запис Facebook, який ним керує.
+form:
+  connect: Підключити <app></app>
+  reconnect: Перепідключити <app></app>
+  pendingAuthorization: Очікування авторизації
+  professionalAccountHint: >-
+    Використовуйте професійний обліковий запис Instagram (Creator або Business),
+    пов’язаний із бізнес-портфоліо. Особисті облікові записи підключити не можна.
+    Увійти можна через Instagram або Facebook.
+statusText:
+  successfully_set_up: Успішно підключено до Instagram
+  missing_oauth_config: >-
+    OAuth Instagram не налаштовано. Встановіть INSTAGRAM_APP_CLIENT_ID,
+    INSTAGRAM_APP_CLIENT_SECRET і INSTAGRAM_APP_CONFIG_ID.
+  redirect_request_does_not_contain_app_id: Запит перенаправлення не містить ID застосунку
+  redirect_request_does_not_contain_authorization_code: Запит перенаправлення не містить код авторизації
+  app_was_not_authorized_properly: Застосунок не було належно авторизовано
+  token_exchange_failed: Не вдалося обміняти код авторизації Instagram
+  token_refresh_failed: Не вдалося оновити токен доступу Instagram
+  failed_to_get_profile: Не вдалося завантажити профіль Instagram
+  failed_to_list_media: Не вдалося завантажити медіа Instagram
+  missing_token: Відсутній токен доступу Instagram
+block:
+  mediaContainer:
+    displayName: Медіа Instagram
+  instagramAppId:
+    label: Обліковий запис Instagram
+    helperText: Оберіть підключений обліковий запис Instagram для цієї галереї.
+  take:
+    label: Кількість дописів
+  sort:
+    label: Сортування
+    helperText: >-
+      Сортує лише ваш нещодавній канал Instagram (близько 100 останніх дописів).
+      «Спочатку старіші» розвертає це вікно, а не всю історію акаунта.
+    newest: Спочатку новіші
+    oldest: Спочатку старіші з нещодавніх
+    mostLiked: Найбільше вподобань
+  mediaType:
+    label: Тип медіа
+    both: Фото та відео
+    photo: Лише фото
+    video: Лише відео
+  query:
+    label: Фільтр підпису
+    helperText: "Необов’язково. Звичайний текст шукає в підписі. Почніть з # для хештегу."
+  carousel:
+    label: Карусельні дописи
+    slides: Показати всі слайди
+    cover: Показати лише обкладинку
+  videoDisplay:
+    label: Відео
+    video: Відтворювати як відео
+    poster: Показувати обкладинку
+    helperText: >-
+      Обкладинка показує кожне відео й рілс як зображення обкладинки. Відео без
+      обкладинки пропускаються.
+  itemName:
+    label: Ім’я елемента
+    helperText: Ім’я змінної для кожного медіаелемента в галереї (наприклад media).
+  empty:
+    title: Підключити Instagram
+    description: Оберіть застосунок Instagram, щоб завантажити дописи в цю галерею.
+toast:
+  request_error: Виникла проблема з вашим запитом.

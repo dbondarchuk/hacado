@@ -62,6 +62,8 @@ export type BlockSchemaResult = {
   tags?: string[];
   capabilities?: string[];
   providerName?: string;
+  /** Usage notes for composing this block (from the block's `aiDescription`). */
+  description?: string;
 };
 
 export type BlockRelationship = {

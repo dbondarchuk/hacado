@@ -1,7 +1,17 @@
 title: SMTP
 app:
   displayName: SMTP
-  description: SMTP (Protocolo simple de transferencia de correo) es un estándar de Internet para correo electrónico compatible con la mayoría de los servidores de procesamiento de correo electrónico. Conéctese a SMTP para enviar correo electrónico.
+  description: |-
+    **SMTP** envía los correos de tu negocio a través de tu propio servidor de correo, así que las confirmaciones, los recordatorios y los demás correos de Hacado salen desde tu dirección.
+
+    SMTP es la forma estándar de enviar correo a través de un servidor, y la mayoría de los proveedores de correo, como Google Workspace y Microsoft 365, lo admiten.
+
+    Úsala para:
+    - Enviar desde tu propia dirección en lugar del remitente predeterminado de Hacado.
+    - Usar un buzón y un proveedor que ya pagas.
+    - Comprobar la conexión automáticamente cada vez que guardas la configuración.
+
+    Requiere el host SMTP, el puerto y los datos de acceso de tu proveedor. Elige SMTP como **Remitente de correo electrónico** en **Aplicaciones predeterminadas** para empezar a enviar con él. Solo puedes tener una conexión SMTP.
 form:
   host:
     label: Anfitrión SMTP

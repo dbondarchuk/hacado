@@ -1,6 +1,16 @@
 app:
   displayName: Custom Scripts
-  description: Add third-party or custom JavaScript to your website header or footer. Enable or disable each script, choose async or defer loading, and optionally limit a script to specific pages.
+  description: |-
+    **Custom Scripts** adds your own JavaScript to your booking website, such as a chat widget or a tracking pixel that another tool gives you.
+
+    Use it to:
+    - Load a script from a URL, or paste its code directly.
+    - Put each script in the header or footer with **Placement**, and choose async or defer loading for scripts loaded from a URL.
+    - Run a script on every page, or only on the pages you pick.
+    - Turn on **Run on every page navigation** for page-view counters and other scripts that must run again as visitors move between pages.
+    - Turn a script off without deleting it, and drag scripts to set the order they run in.
+
+    For Google Analytics 4, use the Google Analytics app instead.
 statusText:
   successfully_set_up: Custom Scripts is ready
   error_processing_configuration: Could not save Custom Scripts settings

@@ -97,7 +97,7 @@ A price or amount is stored as a number and also as a formatted string. The form
 
 Inside a Mustache list, the formatted name is the field on that item. An add-on's price is `{{priceFormatted}}` between `{{#addons}}` and `{{/addons}}`. A payment's amount is `{{amountFormatted}}` between `{{#payments}}` and `{{/payments}}`.
 
-The email **Loop container** is a different list. Its **Value** is a JavaScript expression, and the row uses `{{_item.priceFormatted}}`. See [Loop container](/docs/communications/templates/emails/blocks/loop).
+The email **Loop container** is a different list. Its **Value** is a [logic expression](./logic-expressions), and the row uses `{{_item.priceFormatted}}`. The row's position, counting from 1, is `{{_itemIndex}}`. See [Loop container](/docs/communications/templates/emails/blocks/loop).
 
 Any other field whose name contains "price" or "amount" follows the same rule. If **View context** shows `totalPrice`, it also shows `totalPriceFormatted`.
 
@@ -135,7 +135,7 @@ Thank you for choosing {{config.name}}.
 
 ## Show something only when it exists
 
-Mustache does not use `if` or `else`. A section shows its contents only when the path has a value:
+A section shows its contents only when the path has a value. For real comparisons, such as "more than one add-on", see [Logic inside braces](#logic-inside-braces).
 
 ```
 {{#member.jobTitle}} ({{member.jobTitle}}){{/member.jobTitle}}
@@ -169,6 +169,44 @@ When the placeholder list shows `[]` under a path, choosing it inserts a repeat 
 
 Use `{{.}}` when the list items are single values. Use `{{name}}` when each item is a record with its own fields, as add-ons are.
 
+## Logic inside braces
+
+The braces can also hold a [logic expression](./logic-expressions) instead of a path. Hacado works it out and inserts the result:
+
+| Expression | Inserts |
+| --- | --- |
+| `{{ customer.nickname \|\| customer.name }}` | The nickname, or the name when there is no nickname |
+| `{{ addons.length > 1 ? "add-ons" : "add-on" }}` | The right word for the number of add-ons |
+| `{{ service.name.toUpperCase() }}` | The service name in capitals |
+| `{{ duration.hours * 60 + duration.minutes }}` | The length in minutes |
+
+A logic expression also works as a section, which gives you "if" and "if not":
+
+```
+{{#addons.length > 1}}You picked several add-ons.{{/addons.length > 1}}
+{{^addons.length > 0}}No add-ons this time.{{/addons.length > 0}}
+```
+
+It can repeat a filtered list too:
+
+```
+{{#payments.filter(payment => payment.isDeposit)}}Deposit: {{amountFormatted}}{{/payments.filter(payment => payment.isDeposit)}}
+```
+
+Inside a repeated section, the expression sees the current item's fields and everything outside the list: `{{#addons}}{{ price > 0 ? priceFormatted : "free" }}{{/addons}}`.
+
+Plain paths work exactly as before. Hacado only treats the text as a logic expression when it is not a path that exists.
+
+Rules to keep in mind:
+
+- Do not start with `!`, `#`, `^`, `/`, `>`, `&`, `{` or `=`. Mustache reads those as a comment, a section, or another tag type. Write `{{ (!canceled) }}` or `{{ canceled === false }}` instead of `{{ !canceled }}`.
+- Do not put `}}` inside the expression. It ends the tag.
+- A section's closing tag must repeat the expression exactly, as in the examples above.
+- An expression that fails, or is not allowed, is left empty. It never shows an error to the customer.
+- The result is escaped like any other value, so it cannot add HTML to an email.
+
+See the [list of what a logic expression can use](./logic-expressions#what-an-expression-can-use).
+
 ## If an expression is not replaced
 
 If the customer sees the braces instead of a value:
@@ -185,6 +223,7 @@ If the customer sees the braces instead of a value:
 
 ## Related
 
+- [Using logic expressions](./logic-expressions)
 - [Excellent text templates](./text-messages)
 - [Excellent email templates](./emails)
 - [Text message templates](/docs/communications/templates/text-messages)

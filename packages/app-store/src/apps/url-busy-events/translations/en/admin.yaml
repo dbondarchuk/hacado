@@ -1,6 +1,16 @@
 app:
   displayName: URL Busy Events
-  description: Connect to an external URL to fetch busy events data for calendar integration.
+  description: |-
+    **URL Busy Events** asks a web address you control when a team member is busy, and hides those times from your booking page.
+
+    Use it when another system, such as a booking tool or a staff rota, already knows when your people are busy. Your server answers with a JSON list of busy periods, and Hacado asks each time it checks availability.
+
+    Use it to:
+    - Enter a **URL** with start and end placeholders that Hacado fills in for each request.
+    - Add **Headers**, such as an Authorization token, to protect the address.
+    - Add the app again to combine busy times from several addresses.
+
+    Requires someone who can build or configure a web address that returns busy periods in the expected JSON format.
 form:
   url:
     label: URL

@@ -1,0 +1,81 @@
+title: Instagram
+app:
+  displayName: Instagram
+  description: |-
+    **Instagram** affiche vos dernières publications sur votre site de réservation. Ajoutez une galerie en direct sur n’importe quelle page et choisissez des publications comme images ou vidéos partout où vous sélectionnez des médias.
+
+    La galerie se met à jour toute seule. Dès que vous publiez sur Instagram, votre site l’affiche : votre portfolio reste à jour sans importer deux fois les mêmes photos.
+
+    Utilisez-la pour :
+    - Ajouter le bloc **Instagram media** sur n’importe quelle page et choisir le nombre de publications.
+    - Trier par date ou par **nombre de j’aime**, n’afficher que les photos ou que les vidéos, et filtrer par texte de légende ou par **#hashtag**.
+    - Permettre aux visiteurs d’ouvrir chaque publication en grand avec sa légende et de passer d’une publication à l’autre.
+    - Choisir une publication comme image ou vidéo dans le **sélecteur de médias**.
+    - Connecter plusieurs comptes, par exemple un par établissement ou par artiste.
+
+    Nécessite un compte Instagram **Professionnel** (Créateur ou Entreprise) lié à un portefeuille d’entreprise. Vous pouvez vous connecter avec Instagram ou avec le compte Facebook qui le gère.
+form:
+  connect: Connectez-vous avec <app></app>
+  reconnect: Reconnecter <app></app>
+  pendingAuthorization: En attente d'autorisation
+  professionalAccountHint: >-
+    Utilisez un compte Instagram professionnel (Creator ou Business) lié à un
+    portefeuille d’entreprise. Les comptes personnels ne peuvent pas se
+    connecter. Vous pouvez vous connecter avec Instagram ou Facebook.
+statusText:
+  successfully_set_up: Connexion à Instagram réussie
+  missing_oauth_config: >-
+    OAuth Instagram n’est pas configuré. Définissez INSTAGRAM_APP_CLIENT_ID,
+    INSTAGRAM_APP_CLIENT_SECRET et INSTAGRAM_APP_CONFIG_ID.
+  redirect_request_does_not_contain_app_id: La requête de redirection ne contient pas l’ID de l’app
+  redirect_request_does_not_contain_authorization_code: La requête de redirection ne contient pas le code d’autorisation
+  app_was_not_authorized_properly: L’app n’a pas été autorisée correctement
+  token_exchange_failed: Échec de l’échange du code d’autorisation Instagram
+  token_refresh_failed: Échec du renouvellement du jeton d’accès Instagram
+  failed_to_get_profile: Échec du chargement du profil Instagram
+  failed_to_list_media: Échec du chargement des médias Instagram
+  missing_token: Le jeton d’accès Instagram est manquant
+block:
+  mediaContainer:
+    displayName: Médias Instagram
+  instagramAppId:
+    label: Compte Instagram
+    helperText: Choisissez le compte Instagram connecté qui alimente cette galerie.
+  take:
+    label: Nombre de publications
+  sort:
+    label: Tri
+    helperText: >-
+      Trie uniquement votre fil Instagram récent (environ les 100 dernières
+      publications). Plus anciennes d’abord inverse cette fenêtre, pas tout
+      l’historique du compte.
+    newest: Plus récentes d’abord
+    oldest: Plus anciennes du récent d’abord
+    mostLiked: Les plus aimées
+  mediaType:
+    label: Type de média
+    both: Photos et vidéos
+    photo: Photos uniquement
+    video: Vidéos uniquement
+  query:
+    label: Filtre de légende
+    helperText: "Facultatif. Le texte brut correspond à la légende. Commencez par # pour un hashtag."
+  carousel:
+    label: Publications carrousel
+    slides: Afficher toutes les diapositives
+    cover: Afficher uniquement la couverture
+  videoDisplay:
+    label: Vidéos
+    video: Lire comme vidéo
+    poster: Afficher l’image de couverture
+    helperText: >-
+      L’image de couverture affiche chaque vidéo et reel sous forme d’image.
+      Les vidéos sans couverture sont ignorées.
+  itemName:
+    label: Nom de l’élément
+    helperText: Nom de la variable pour chaque élément dans la galerie (par exemple media).
+  empty:
+    title: Connecter Instagram
+    description: Sélectionnez une app Instagram pour charger des publications dans cette galerie.
+toast:
+  request_error: Un problème est survenu avec votre demande.

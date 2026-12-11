@@ -1,6 +1,16 @@
 app:
   displayName: Événements d'URL occupés
-  description: Connectez-vous à une URL externe pour récupérer les données des événements occupés pour l'intégration du calendrier.
+  description: |-
+    L'application **Événements d'URL occupés** interroge une adresse web que vous contrôlez pour savoir quand un membre de l'équipe est occupé, et masque ces horaires sur votre page de réservation.
+
+    Utilisez-la quand un autre système, comme un outil de réservation ou un planning du personnel, sait déjà quand vos équipes sont occupées. Votre serveur répond avec une liste JSON de périodes occupées, et Hacado l'interroge à chaque vérification des disponibilités.
+
+    Utilisez-la pour :
+    - Saisir une **URL** avec des espaces réservés de début et de fin que Hacado remplit à chaque requête.
+    - Ajouter des **En-têtes**, comme un jeton Authorization, pour protéger l'adresse.
+    - Ajouter l'application une nouvelle fois pour cumuler les heures occupées de plusieurs adresses.
+
+    Nécessite une personne capable de créer ou de configurer une adresse web qui renvoie les périodes occupées au format JSON attendu.
 form:
   url:
     label: URL

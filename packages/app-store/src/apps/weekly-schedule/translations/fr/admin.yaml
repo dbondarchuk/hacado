@@ -2,8 +2,18 @@ title: Horaire hebdomadaire
 app:
   displayName: Horaire hebdomadaire
   description: |-
-    Définissez les jours fériés de l'entreprise et les exceptions hebdomadaires par membre en plus de vos horaires par défaut.
-    Marquez les jours fériés pour fermer tout le monde ; sinon, les membres peuvent modifier les heures d'ouverture de l'entreprise.
+    **Horaire hebdomadaire** vous permet de modifier vos horaires semaine par semaine, pour toute l'entreprise ou pour une seule personne, sans toucher à votre horaire par défaut.
+
+    Fermez pour un jour férié, ouvrez plus tard pendant une semaine chargée, ou donnez d'autres horaires à une personne. Les semaines que vous ne modifiez pas gardent votre horaire par défaut.
+
+    Utilisez-la pour :
+    - Fermer pour tout le monde un jour ou toute la semaine avec **Vacances d'entreprise**.
+    - Définir d'autres horaires d'entreprise pour une semaine, ou choisir un membre de l'équipe et ne modifier que ses horaires.
+    - Copier les horaires d'une semaine vers une autre avec **Copier le calendrier**.
+    - Répéter les horaires d'une semaine toutes les quelques semaines avec **Répéter le programme**.
+    - Demander à Avo de proposer des changements, par exemple fermer un jour férié. Rien n'est enregistré tant que vous n'avez pas confirmé.
+
+    L'application ne modifie vos heures réservables que lorsqu'elle est votre **Application du fournisseur de planification** dans les paramètres des rendez-vous.
 navigation:
   main:
     title: Horaire hebdomadaire

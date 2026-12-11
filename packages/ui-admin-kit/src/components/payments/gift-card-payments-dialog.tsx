@@ -83,6 +83,7 @@ export const GiftCardPaymentsDialog: React.FC<{
                       payment={payment}
                       key={payment._id}
                       onRefund={onRefund}
+                      className="border border-border"
                     />
                   ))
                 : Array.from({ length: 6 }).map((_, index) => (

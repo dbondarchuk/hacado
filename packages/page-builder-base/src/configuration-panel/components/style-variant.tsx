@@ -6,10 +6,18 @@ import { useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { Label } from "@hacado/ui/label";
-import { ArrowDown, ArrowUp, Copy, GripVertical, Trash } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  GripVertical,
+  SquareFunction,
+  Trash,
+} from "lucide-react";
 import * as z from "zod";
 import {
   BaseStyleDictionary,
+  FieldExpressionsControl,
   StyleDefinition,
   StyleVariant,
 } from "../../style/types";
@@ -25,6 +33,7 @@ import {
 } from "../../style/zod";
 import { BreakpointSelector } from "./breakpoint-selector";
 import { StateSelector } from "./state-selector";
+import { StyleFieldExpressions } from "./style-field-expressions";
 
 interface StyleVariantProps<T extends BaseStyleDictionary> {
   variant: StyleVariant<T[keyof T]>;
@@ -67,6 +76,20 @@ export const StyleVariantComponent = <T extends BaseStyleDictionary>({
 }: StyleVariantProps<T>) => {
   const t = useI18n();
   const canSort = variantCount > 1;
+  const isExpression = !!variant.expressions;
+  const inlineControl: FieldExpressionsControl | undefined =
+    isExpression && style.inlineFieldExpressions
+      ? {
+          values: variant.expressions ?? {},
+          onChange: (path, code) => {
+            const expressions = { ...variant.expressions };
+            if (code === undefined) delete expressions[path];
+            else expressions[path] = code;
+
+            onUpdateVariant(styleName, variantIndex, { expressions });
+          },
+        }
+      : undefined;
 
   const {
     attributes,
@@ -250,15 +273,46 @@ export const StyleVariantComponent = <T extends BaseStyleDictionary>({
 
       {/* Style component */}
       <div className="flex flex-col gap-2">
-        <Label className="text-xs font-medium">
-          {t.has(`builder.pageBuilder.styles.properties.${style.name}`)
-            ? t(`builder.pageBuilder.styles.properties.${style.name}`)
-            : t(style.label)}
-        </Label>
+        <div className="flex items-center justify-between gap-1">
+          <Label className="text-xs font-medium">
+            {t.has(`builder.pageBuilder.styles.properties.${style.name}`)
+              ? t(`builder.pageBuilder.styles.properties.${style.name}`)
+              : t(style.label)}
+          </Label>
+          {style.allowExpression !== false && (
+            <Button
+              type="button"
+              variant={isExpression ? "secondary" : "ghost"}
+              size="xs"
+              aria-pressed={isExpression}
+              aria-label={t("builder.pageBuilder.styles.expression.toggle")}
+              title={t("builder.pageBuilder.styles.expression.toggle")}
+              onClick={() =>
+                onUpdateVariant(styleName, variantIndex, {
+                  expressions: isExpression ? undefined : {},
+                })
+              }
+            >
+              <SquareFunction className="size-3.5" />
+            </Button>
+          )}
+        </div>
         <style.component
           value={variant.value}
           onChange={(value) => onUpdateStyle(styleName, variantIndex, value)}
+          expressions={inlineControl}
         />
+        {isExpression && (
+          <StyleFieldExpressions
+            style={style}
+            value={variant.value}
+            inline={!!inlineControl}
+            expressions={variant.expressions ?? {}}
+            onChange={(expressions) =>
+              onUpdateVariant(styleName, variantIndex, { expressions })
+            }
+          />
+        )}
       </div>
     </div>
   );

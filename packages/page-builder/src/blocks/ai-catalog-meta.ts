@@ -10,6 +10,7 @@ import type {
 import {
   IMAGE_AI_CAPABILITIES,
   LAYOUT_AI_CAPABILITIES,
+  MEDIA_AI_CAPABILITIES,
   TEXT_AI_CAPABILITIES,
 } from "./ai-capabilities";
 
@@ -20,6 +21,8 @@ export type PageBlockAICatalogMeta = {
   allowedIn?: BlockFilterRule;
   allowedBuilderTypes?: string[];
   hideInBlocksPanel?: boolean;
+  /** Usage notes for Builder AI (Avo); same role as the editor `aiDescription`. */
+  aiDescription?: string;
 };
 
 export const PAGE_BLOCK_AI_CATALOG_META: Record<
@@ -27,6 +30,7 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
   PageBlockAICatalogMeta
 > = {
   Image: { aiCapabilities: IMAGE_AI_CAPABILITIES },
+  Media: { aiCapabilities: MEDIA_AI_CAPABILITIES },
   Heading: { aiCapabilities: TEXT_AI_CAPABILITIES },
   Text: { aiCapabilities: TEXT_AI_CAPABILITIES },
   PageLayout: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
@@ -39,15 +43,38 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
     capabilities: ["layout", "block"],
     allowedBuilderTypes: ["page"],
   },
-  ConditionalContainer: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
-  ForeachContainer: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
+  ConditionalContainer: {
+    aiCapabilities: LAYOUT_AI_CAPABILITIES,
+    aiDescription: [
+      "Renders then.children when props.condition is truthy, otherwise otherwise.children.",
+      "condition is a raw JavaScript expression over the page data (e.g. `_item.price > 0`), without {{ }}.",
+      "Renders nothing while condition is empty, so always set it. Use only for data-dependent content; never to hide static sections.",
+    ].join(" "),
+  },
+  ForeachContainer: {
+    aiCapabilities: LAYOUT_AI_CAPABILITIES,
+    aiDescription: [
+      "Repeats its children once per item of an array. props.value is a raw JavaScript expression resolving to an array, without {{ }}; a non-array shows a NOT ARRAY error.",
+      "Each item is exposed under props.itemName (default `_item`); bind child text and props with {{ itemName.field }}. The 1-based position is {{ itemNameIndex }} (e.g. {{ _itemIndex }}).",
+      "Children are the template for one item: add a single item layout, not one copy per item. skip/take slice the array.",
+      "Only use it when the page already has list data to bind; for fixed content write the items out instead.",
+    ].join(" "),
+  },
   Carousel: {
     aiCapabilities: LAYOUT_AI_CAPABILITIES,
     tags: ["carousel"],
     capabilities: ["carousel", "layout", "block", "container"],
   },
   InlineText: { aiCapabilities: TEXT_AI_CAPABILITIES },
-  CatalogValue: { aiCapabilities: TEXT_AI_CAPABILITIES },
+  CatalogValue: {
+    aiCapabilities: TEXT_AI_CAPABILITIES,
+    aiDescription: [
+      "Shows one live field of a business catalog item, so it stays in sync when the item changes. Prefer it over typing a service price, duration or name into Text.",
+      "Set source (service, addon, member, package), itemId (a real id from platform_getCatalog or, for members, platform_getTeamMembers; never invented) and property:",
+      "service/addon: name, description, price, duration; member: name, jobTitle, bio, email, phone; package: name, description, price.",
+      "Price formatting uses showCurrency/alwaysShowCents; duration uses durationFormat/durationStyle.",
+    ].join(" "),
+  },
   TypewriterText: { aiCapabilities: TEXT_AI_CAPABILITIES },
   PhraseCycle: { aiCapabilities: TEXT_AI_CAPABILITIES },
   Accordion: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
@@ -64,6 +91,10 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
     allowedIn: { type: ["PageLayout"] },
     allowedBuilderTypes: ["page"],
     hideInBlocksPanel: true,
+    aiDescription: [
+      "Modal dialog for announcements or offers. Insert it as a direct child of PageLayout, never inside a section.",
+      "Slots: title (one block), subtitle (one block), content (body blocks), buttons (one row container). show: always, one-time or on-click; overlay: blur or default; noClose hides the close control.",
+    ].join(" "),
   },
   StickyBanner: {
     aiCapabilities: LAYOUT_AI_CAPABILITIES,
@@ -72,5 +103,9 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
     allowedIn: { type: ["PageLayout"] },
     allowedBuilderTypes: ["page"],
     hideInBlocksPanel: true,
+    aiDescription: [
+      "Thin notice bar pinned to the top or bottom of the viewport (props.position). Insert it as a direct child of PageLayout, never inside a section.",
+      "content holds exactly one container block. show: always, one-time or on-click; showCloseButton lets visitors dismiss it. Use one banner per page.",
+    ].join(" "),
   },
 };

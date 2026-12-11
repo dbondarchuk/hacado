@@ -48,6 +48,7 @@ export function catalogFromEditorBlocks(input: {
       allowedChildren: editor?.allowedChildren,
       allowedBuilderTypes: editor?.allowedBuilderTypes,
       hideInBlocksPanel: editor?.hideInBlocksPanel,
+      description: editor?.aiDescription,
       providerName: input.providerNames?.[type] ?? input.providerName ?? "core",
       schema,
       defaultValue: resolveCatalogDefaultValue(editor?.defaultValue),
@@ -78,7 +79,7 @@ export function catalogFromSchemas(input: {
         | "allowedChildren"
         | "allowedBuilderTypes"
         | "hideInBlocksPanel"
-      >
+      > & { aiDescription: string }
     >
   >;
 }): BlockCatalogEntry[] {
@@ -96,6 +97,7 @@ export function catalogFromSchemas(input: {
       allowedChildren: meta?.allowedChildren,
       allowedBuilderTypes: meta?.allowedBuilderTypes,
       hideInBlocksPanel: meta?.hideInBlocksPanel,
+      description: meta?.aiDescription,
       providerName: input.providerNames?.[type] ?? input.providerName ?? "core",
       schema: input.schemas[type],
       defaultValue: resolveCatalogDefaultValue(input.defaults?.[type]),

@@ -1,7 +1,18 @@
 title: Text message auto reply
 app:
   displayName: Text message auto reply
-  description: Automatically reply to incoming text messages.
+  description: |-
+    **Text message auto reply** sends an automatic text back when a customer texts you, for example to share your hours or a booking link.
+
+    It answers only replies that the app that sent the original text does not handle itself, such as a waitlist leave keyword.
+
+    Use it to:
+    - Let customers know the number is not monitored.
+    - Share your hours or a booking link in up to 300 characters.
+    - Keep the built-in message or write your own.
+    - Greet customers by name and mention their appointment details.
+
+    To turn it on, choose it as the **Text message responder** under **Default apps**. Only one app can be the responder at a time.
 form:
   autoReply:
     label: Auto reply

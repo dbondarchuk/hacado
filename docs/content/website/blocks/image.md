@@ -65,5 +65,6 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 - [Lightbox](/docs/website/blocks/lightbox)
 - [Before/After Slider](/docs/website/blocks/before-after-slider)
 - [Video](/docs/website/blocks/video)
+- [Media](/docs/website/blocks/media)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

@@ -120,11 +120,12 @@ export function integrationsPage() {
     slug: "integrations",
     headerName: HERO_HEADER_NAME,
     description:
-      "Calendars, video, payments, Google Analytics, email, SMS, webhooks, and CardDAV contacts. Turn on only what you need from the app store.",
+      "Calendars, video, payments, Instagram, Google Analytics, email, SMS, webhooks, and CardDAV contacts. Turn on only what you need from the app store.",
     keywords: keywords(
       "integrations",
       "Google Calendar",
       "Google Analytics",
+      "Instagram",
       "Stripe",
       "Zoom",
       "Resend",

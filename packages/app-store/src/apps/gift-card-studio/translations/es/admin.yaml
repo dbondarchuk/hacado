@@ -1,6 +1,18 @@
 app:
   displayName: Estudio de tarjetas de regalo
-  description: Administre diseños de tarjetas de regalo y venda tarjetas de regalo a través de su sitio web.
+  description: |-
+    **Estudio de tarjetas de regalo** te permite diseñar tarjetas de regalo y venderlas en tu sitio web o en recepción. Cada tarjeta se envía en PDF por correo al comprador o a la persona que elija.
+
+    Cada tarjeta vendida se convierte en una tarjeta de regalo de tu catálogo, así tu equipo la canjea al cobrar como cualquier otra.
+
+    Úsala para:
+    - Diseñar tarjetas en un editor visual con tus colores, imágenes y textos, o pedirle a **Avo** que proponga un diseño.
+    - Añadir el bloque **Compra de tarjeta de regalo** a una página para que los clientes elijan un diseño, un importe y un mensaje, y paguen en línea.
+    - Vender una tarjeta tú mismo desde el panel, cobrada en efectivo, con tarjeta en persona o con un enlace de pago.
+    - Definir el importe mínimo y máximo y cuánto tiempo son válidas las tarjetas.
+    - Seguir cada venta en **Tarjetas de regalo compradas**, descargar la tarjeta y la factura, y reenviar los correos.
+
+    Para vender en tu sitio web necesitas una aplicación de pago conectada: Stripe, Square o PayPal.
   uninstallError:
     has_purchases: No se puede eliminar Gift Card Studio porque existen compras creadas con esta aplicación
   pages:

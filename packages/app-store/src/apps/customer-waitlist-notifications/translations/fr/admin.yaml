@@ -1,6 +1,18 @@
 app:
   displayName: Notifications de liste d'attente des clients
-  description: Envoyez un e-mail aux clients lorsqu'ils rejoignent votre liste d'attente et informez-les lorsqu'une heure correspondante s'ouvre afin qu'ils puissent réserver ou partir.
+  description: |-
+    **Notifications de liste d'attente des clients** envoie un e-mail ou un SMS aux clients de votre liste d’attente quand un créneau qui correspond à leur demande se libère, pour qu’ils puissent le réserver ou quitter la liste.
+
+    Quand un créneau se libère, par exemple après une annulation, Hacado le propose d’abord à la demande correspondante la plus ancienne. La personne suivante ne se voit proposer ce créneau que s’il est encore libre après la **Fenêtre d'accès exclusif**.
+
+    Utilisez-la pour :
+    - Annoncer le créneau par e-mail, avec des liens pour le réserver ou quitter la liste d’attente.
+    - Annoncer le créneau par SMS, et laisser vos clients quitter la liste en répondant avec un mot-clé comme REMOVE.
+    - Confirmer par e-mail l’inscription d’un client sur la liste d’attente.
+    - Définir un délai pour que la même demande ne reçoive pas d’offres trop souvent.
+    - Garder le texte intégré ou utiliser vos propres modèles d’e-mail et de SMS.
+
+    Nécessite l’application **Liste d'attente**, qui recueille les demandes.
 navigation:
   title: Liste d'attente des clients
 setup:

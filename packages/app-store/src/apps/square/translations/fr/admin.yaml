@@ -2,9 +2,15 @@ title: Square
 app:
   displayName: Square
   description: |-
-    **Square** est un service de paiement que les entreprises utilisent pour accepter des **cartes de crédit et de débit** et des **portefeuilles numériques** (y compris **Google Pay** lorsqu'il est disponible) en ligne.
+    **Square** permet à vos clients de payer par carte lors de la réservation, et l'argent arrive sur votre compte Square. Apple Pay et Google Pay s'affichent automatiquement quand Square et l'appareil du client les prennent en charge.
 
-    **Hacado** se connecte à votre compte Square afin que les clients puissent **payer lorsqu'ils réservent** (cartes et Google Pay à la caisse) pendant que les frais réels passent par Square.
+    Utilisez-la pour :
+    - Encaisser des paiements par carte en ligne via l'établissement principal de votre compte Square.
+    - Proposer Apple Pay et Google Pay sans configuration supplémentaire dans Hacado.
+    - Rembourser les paiements Square depuis Hacado.
+    - Importer les paiements par carte encaissés en personne avec Square et les rattacher au rendez-vous correspondant, avec l'option **Synchronisez les paiements par carte en personne**.
+
+    Nécessite un compte vendeur Square avec au moins un établissement. Vous le connectez en vous identifiant sur Square. Si vous connectez plusieurs applications de paiement, choisissez celle qui encaisse dans **Applications par défaut**.
 form:
   connect: Connectez <app></app>
   reconnect: Reconnecter <app></app>

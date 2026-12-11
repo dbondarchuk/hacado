@@ -26,10 +26,12 @@ export const paddingStyle = {
 
     return renderFourSideValuesCss(value, "padding");
   },
-  component: ({ value, onChange }) => (
+  inlineFieldExpressions: true,
+  component: ({ value, onChange, expressions }) => (
     <FourSideValuesInput
       defaultValue={value}
       onChange={onChange}
+      expressions={expressions}
       notAllowedGlobalKeywords={notAllowedGlobalKeywords}
       noMax
     />

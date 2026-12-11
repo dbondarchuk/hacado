@@ -8,6 +8,8 @@ import { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
 import { GoogleAnalyticsImages } from "./apps/google-analytics/images";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { GoogleCalendarImages } from "./apps/google-calendar/images";
+import { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
+import { InstagramImages } from "./apps/instagram/images";
 import { OUTLOOK_APP_NAME } from "./apps/outlook/const";
 import { OutlookImages } from "./apps/outlook/images";
 import { PAYMENT_LINKS_APP_NAME } from "./apps/payment-links/const";
@@ -42,4 +44,5 @@ export const AppImages: Record<string, string[]> = {
   [AUTOMATIC_AI_DISCOVERY_APP_NAME]: AutomaticAiDiscoveryImages,
   [GOOGLE_ANALYTICS_APP_NAME]: GoogleAnalyticsImages,
   [PAYMENT_LINKS_APP_NAME]: PaymentLinksImages,
+  [INSTAGRAM_APP_NAME]: InstagramImages,
 };

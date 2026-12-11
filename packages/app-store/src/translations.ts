@@ -32,6 +32,8 @@ import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { GoogleCalendarTranslations } from "./apps/google-calendar/translations";
 import { ICS_APP_NAME } from "./apps/ics/const";
 import { IcsTranslations } from "./apps/ics/translations";
+import { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
+import { InstagramTranslations } from "./apps/instagram/translations";
 import { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "./apps/my-appointment-notifications/const";
 import { MyAppointmentNotificationsTranslations } from "./apps/my-appointment-notifications/translations";
 import { MY_CABINET_APP_NAME } from "./apps/my-cabinet/const";
@@ -96,6 +98,7 @@ export const AppsTranslations: Record<
   [GOOGLE_CALENDAR_APP_NAME]: GoogleCalendarTranslations,
   [GOOGLE_ANALYTICS_APP_NAME]: GoogleAnalyticsTranslations,
   [ICS_APP_NAME]: IcsTranslations,
+  [INSTAGRAM_APP_NAME]: InstagramTranslations,
   [OUTLOOK_APP_NAME]: OutlookTranslations,
   [PAYPAL_APP_NAME]: PaypalTranslations,
   [PAYMENT_LINKS_APP_NAME]: PaymentLinksTranslations,

@@ -1,7 +1,18 @@
 title: Google Analytics
 app:
   displayName: Google Analytics
-  description: Connectez Google Analytics 4 pour suivre les visites sur votre site Web public et enregistrer les réservations, les inscriptions sur liste d'attente, les achats de cartes cadeaux, les ventes de forfaits et les soumissions de formulaires en tant que conversions.
+  description: |-
+    **Google Analytics** relie votre site de réservation à Google Analytics 4. Elle suit les visites et enregistre comme conversions les réservations, les achats et les inscriptions.
+
+    Utilisez-la pour :
+    - Ajouter la balise Google Analytics à votre site public sans coller de code.
+    - Envoyer un événement **purchase** quand un client réserve en ligne ou achète une carte cadeau ou un forfait sur votre site.
+    - Envoyer un événement **generate_lead** quand quelqu'un s'inscrit sur la liste d'attente ou envoie un formulaire.
+    - Choisir le flux de données web GA4 qui reçoit les données avec **Sélectionnez le flux de données**.
+
+    Seules les actions effectuées sur votre site public sont envoyées. Les réservations saisies par votre équipe dans l'administration ne le sont pas.
+
+    Nécessite une propriété Google Analytics 4 avec un flux de données web, et un compte Google qui peut la modifier.
 form:
   selectStream:
     label: Sélectionnez le flux de données

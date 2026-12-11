@@ -2,9 +2,15 @@ title: Stripe
 app:
   displayName: Stripe
   description: |-
-    **Stripe** permite a las empresas aceptar **tarjetas**, **billeteras** y otros métodos de pago en línea.
+    **Stripe** permite que tus clientes paguen con tarjeta o billetera digital al reservar, y el dinero llega a tu cuenta de Stripe. Para conectarla, inicia sesión en Stripe.
 
-    **Hacado** se conecta a tu cuenta **Stripe** a través de **Stripe Connect** para que los clientes puedan **pagar cuando reservan**.
+    Úsala para:
+    - Cobrar en línea con las tarjetas y los métodos de pago activados en tu cuenta de Stripe.
+    - Ofrecer Apple Pay y Google Pay cuando están activados en Stripe, sin configuración adicional en Hacado.
+    - Reembolsar pagos de Stripe desde Hacado.
+    - Importar los pagos con tarjeta que cobras en persona con Stripe y vincularlos a la cita correspondiente con la opción **Sincronizar pagos con tarjeta en persona**.
+
+    Requiere una cuenta de Stripe. Las transferencias a tu banco, las disputas y los métodos de pago que ofreces se gestionan en Stripe. Si conectas más de una aplicación de pago, elige cuál cobra en **Aplicaciones predeterminadas**.
 form:
   connect: Conectar <app></app>
   reconnect: Reconectar <app></app>

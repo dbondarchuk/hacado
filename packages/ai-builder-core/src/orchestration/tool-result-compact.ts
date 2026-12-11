@@ -1,5 +1,6 @@
 const MAX_TOOL_RESULT_CHARS = 8_000;
 const MAX_BLOCK_SCHEMA_RESULT_CHARS = 24_000;
+const MAX_SEARCH_HIT_DESCRIPTION_CHARS = 240;
 
 /** Structural trees and validation errors must stay intact so the model can self-correct. */
 const UNCOMPACTED_TOOLS = new Set([
@@ -43,6 +44,36 @@ function compactBlockSchemasPayload(result: unknown[]): string | null {
   return null;
 }
 
+/** Shorten per-hit usage notes; the full text stays available via getBlockSchemas. */
+function compactSearchBlocksPayload(result: unknown[]): string | null {
+  const compacted = result.map((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      return entry;
+    }
+
+    const record = entry as Record<string, unknown>;
+    const description = record.description;
+
+    if (
+      typeof description !== "string" ||
+      description.length <= MAX_SEARCH_HIT_DESCRIPTION_CHARS
+    ) {
+      return entry;
+    }
+
+    return {
+      ...record,
+      description: `${description.slice(0, MAX_SEARCH_HIT_DESCRIPTION_CHARS)}… (full notes in getBlockSchemas)`,
+    };
+  });
+
+  const compactedRaw = JSON.stringify(compacted);
+
+  if (compactedRaw.length <= MAX_TOOL_RESULT_CHARS) return compactedRaw;
+
+  return null;
+}
+
 /** Keep tool transcripts from blowing up multi-iteration prompt size. */
 export function compactToolResult(result: unknown, toolName?: string): string {
   const raw = JSON.stringify(result ?? null);
@@ -55,6 +86,12 @@ export function compactToolResult(result: unknown, toolName?: string): string {
 
   if (toolName === "getBlockSchemas" && Array.isArray(result)) {
     const compacted = compactBlockSchemasPayload(result);
+
+    if (compacted) return compacted;
+  }
+
+  if (toolName === "searchBlocks" && Array.isArray(result)) {
+    const compacted = compactSearchBlocksPayload(result);
 
     if (compacted) return compacted;
   }

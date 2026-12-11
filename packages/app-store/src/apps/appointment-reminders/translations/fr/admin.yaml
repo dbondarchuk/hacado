@@ -18,14 +18,17 @@ ai:
 app:
   displayName: Notifications de rendez-vous
   description: |-
-    Automatisez la communication avec vos clients avec des rappels et des suivis intelligents.
-    L'application **Notifications de rendez-vous** vous permet d'envoyer automatiquement des e-mails ou des SMS personnalisés **avant ou après** les rendez-vous - aucun travail manuel n'est requis.
-    Utilisez-le pour :
-    - Envoyez des **rappels de rendez-vous** quelques heures ou jours avant chaque réservation.
-    - Planifiez des **messages de suivi** après les rendez-vous pour remercier les clients, demander des avis ou partager les prochaines étapes.
-    - Choisissez parmi des options d'horaires flexibles telles que « 2 heures avant », « 1 jour après » ou « à 19h00 la veille ».
-    - Personnalisez les modèles de messages pour les canaux e-mail et SMS.
-    - Tenez vos clients informés, réduisez les non-présentations et établissez des relations plus solides après les rendez-vous, le tout automatiquement.
+    **Notifications de rendez-vous** envoie à vos clients un e-mail ou un SMS au moment que vous choisissez, avant ou après leur visite, par exemple un rappel la veille ou un remerciement le lendemain.
+
+    Vous configurez chaque rappel une seule fois sous forme de règle, et Hacado l’applique à chaque rendez-vous confirmé qui correspond. Si un rendez-vous est déplacé, ses rappels sont déplacés avec lui.
+
+    Utilisez-la pour :
+    - Envoyer un rappel un certain temps avant la visite, par exemple 1 jour ou 2 heures avant.
+    - Envoyer un message à une heure fixe, par exemple à 9 h la veille.
+    - Relancer après la visite pour remercier ou partager un lien vers un avis.
+    - Ne cibler que certains clients avec **Nombre précis de rendez-vous**, par exemple les nouveaux clients.
+    - Garder le texte intégré ou utiliser vos propres modèles d’e-mail et de SMS.
+    - Rédiger un rappel avec **Demander à Avo**.
 navigation:
   main:
     title: Notifications de rendez-vous

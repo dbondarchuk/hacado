@@ -22,6 +22,7 @@ const EDITOR_BLOCK_SCHEMA_KEYS = [
   "BookingModern",
   "Carousel",
   "Video",
+  "Media",
   "YouTubeVideo",
   "Popup",
   "StickyBanner",

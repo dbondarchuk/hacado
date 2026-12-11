@@ -16,6 +16,7 @@ type UnsplashApiPhoto = {
   description: string | null;
   width: number;
   height: number;
+  likes?: number;
   urls: {
     thumb: string;
     small: string;
@@ -70,6 +71,7 @@ export class UnsplashService {
       alt: photo.alt_description ?? photo.description,
       width: photo.width,
       height: photo.height,
+      likes: typeof photo.likes === "number" ? photo.likes : undefined,
       urls: {
         thumb: photo.urls.thumb,
         small: photo.urls.small,

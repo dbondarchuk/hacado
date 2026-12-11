@@ -10,6 +10,7 @@ import { CarddavAppSetup } from "./apps/carddav/setup";
 import { GoogleAnalyticsAppSetup } from "./apps/google-analytics/setup";
 import { GoogleAppSetup } from "./apps/google-calendar/setup";
 import { IcsAppSetup } from "./apps/ics/setup";
+import { InstagramAppSetup } from "./apps/instagram/setup";
 import { MyCabinetAppSetup } from "./apps/my-cabinet/setup";
 import { OutlookAppSetup } from "./apps/outlook/setup";
 import { PaymentLinksAppSetup } from "./apps/payment-links/setup";
@@ -37,6 +38,7 @@ import { CARDDAV_APP_NAME } from "./apps/carddav/const";
 import { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { ICS_APP_NAME } from "./apps/ics/const";
+import { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
 import { MY_CABINET_APP_NAME } from "./apps/my-cabinet/const";
 import { OUTLOOK_APP_NAME } from "./apps/outlook/const";
 import { PAYMENT_LINKS_APP_NAME } from "./apps/payment-links/const";
@@ -85,6 +87,7 @@ export const AppSetups: Record<string, BasicAppSetup> = {
   [BLOG_APP_NAME]: (props) => <BlogAppSetup {...props} />,
   [WEBHOOKS_APP_NAME]: (props) => <WebhooksAppSetup {...props} />,
   [ZOOM_APP_NAME]: (props) => <ZoomAppSetup {...props} />,
+  [INSTAGRAM_APP_NAME]: (props) => <InstagramAppSetup {...props} />,
   [MY_CABINET_APP_NAME]: (props) => <MyCabinetAppSetup {...props} />,
   [AUTOMATIC_STRUCTURED_DATA_APP_NAME]: (props) => (
     <AutomaticStructuredDataAppSetup {...props} />

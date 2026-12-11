@@ -1,7 +1,15 @@
 title: Resend
 app:
   displayName: Resend
-  description: Resend est une API de messagerie moderne pour les développeurs. Connectez votre compte Resend à OAuth pour envoyer des e-mails transactionnels à partir de votre domaine vérifié.
+  description: |-
+    **Resend** envoie les e-mails de votre entreprise via votre compte Resend, depuis une adresse d’un domaine que vous y avez vérifié.
+
+    Utilisez-la pour :
+    - Envoyer les confirmations, les rappels et les autres e-mails de Hacado depuis votre propre domaine, sans gérer de serveur de messagerie.
+    - Choisir l’adresse et le nom d’expéditeur que voient vos clients.
+    - Connecter plusieurs comptes Resend et choisir celui qui envoie.
+
+    Nécessite un compte Resend avec un domaine vérifié. Vous vous connectez avec Resend, et Hacado ne demande que l’autorisation d’envoyer des e-mails. Choisissez Resend comme **Expéditeur d'e-mail** dans **Applications par défaut** pour commencer à envoyer avec lui.
 form:
   connect: Connectez-vous avec <app></app>
   reconnect: Reconnecter <app></app>

@@ -1,7 +1,17 @@
 title: SMTP
 app:
   displayName: SMTP
-  description: SMTP (Simple Mail Transfer Protocol) is an internet standard for email supported by most email processing servers. Connect to SMTP to send email.
+  description: |-
+    **SMTP** sends your business's email through your own mail server, so confirmations, reminders, and other Hacado emails come from your address.
+
+    SMTP is the standard way to send mail through a server, and most email providers, such as Google Workspace and Microsoft 365, support it.
+
+    Use it to:
+    - Send from your own address instead of Hacado's default sender.
+    - Use a mailbox and provider you already pay for.
+    - Check the connection automatically each time you save the settings.
+
+    Requires your provider's SMTP host, port, and sign-in details. Choose SMTP as the **Email sender** under **Default apps** to start sending through it. You can have one SMTP connection.
 form:
   host:
     label: SMTP Host

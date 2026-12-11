@@ -212,11 +212,13 @@ export function actionButton(
   label: string,
   action: string,
   variant: "primary" | "outline" | "brand" = "primary",
+  actionData?: Record<string, unknown>,
 ) {
   return block("Button", {
     props: {
       type: "action",
       action,
+      actionData,
       children: [inlineContainer([inlineText(label)])],
     },
     style: {
@@ -260,6 +262,8 @@ export function cookieAcknowledgmentBanner(
     opts.message ??
     "We use cookies and similar technologies to run the site and understand how visitors use it.";
   const buttonLabel = opts.buttonLabel ?? "Got it";
+
+  const modalId = "cookie-acknowledgment-banner";
 
   return block(
     "StickyBanner",
@@ -309,7 +313,9 @@ export function cookieAcknowledgmentBanner(
                     width: size(100, "%"),
                   },
                 ),
-                actionButton(buttonLabel, "close-current-banner", "primary"),
+                actionButton(buttonLabel, "close-modal", "primary", {
+                  modalId,
+                }),
               ],
               {
                 display: sv("flex"),
@@ -332,7 +338,7 @@ export function cookieAcknowledgmentBanner(
       },
     },
     undefined,
-    "cookie-acknowledgment-banner",
+    modalId,
   );
 }
 

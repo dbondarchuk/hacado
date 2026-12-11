@@ -16,7 +16,7 @@ Select the block and open **Inspect**.
 
 | Field | What it changes |
 | --- | --- |
-| **Condition** | A JavaScript expression. If it is true, the first group is shown. If not, the second. Do not wrap it in `{{ }}`. |
+| **Condition** | A JavaScript-style expression ([what is allowed](/docs/how-to-guides/templates/logic-expressions)). If it is true, the first group is shown. If not, or if the expression fails, the second. Do not wrap it in `{{ }}`. |
 
 This block has no **Basic Properties**.
 

@@ -2,8 +2,18 @@ title: Horario semanal
 app:
   displayName: Horario semanal
   description: |-
-    Establezca días festivos de la empresa y excepciones semanales por miembro además de sus horas predeterminadas.
-    Marcar días festivos para cerrar a todos; de lo contrario, los miembros pueden anular el horario de atención de la empresa.
+    **Horario semanal** te permite cambiar tu horario semana a semana, para todo el negocio o para una sola persona, sin tocar tu horario predeterminado.
+
+    Cierra por un festivo, abre hasta más tarde en una semana con mucho trabajo o da a una persona un horario distinto. Las semanas que no cambias mantienen tu horario predeterminado.
+
+    Úsala para:
+    - Cerrar para todos un día o la semana entera con **Vacaciones de empresa**.
+    - Fijar otro horario de empresa para una semana, o elegir a un miembro del equipo y cambiar solo su horario.
+    - Copiar el horario de una semana a otra con **Copiar horario**.
+    - Repetir el horario de una semana cada pocas semanas con **Repetir horario**.
+    - Pedirle a Avo que proponga cambios, como cerrar un festivo. No se guarda nada hasta que lo confirmes.
+
+    La aplicación solo cambia tus horas reservables mientras sea tu **Aplicación del proveedor de programación** en los ajustes de citas.
 navigation:
   main:
     title: Horario semanal

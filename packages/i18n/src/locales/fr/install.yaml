@@ -237,7 +237,7 @@ wizard:
     optionalApps: Applications facultatives
     customerEmailNotifications: Notifications par e-mail des clients
     customerEmailNotificationsDesc: Envoyez des confirmations de réservation et des mises à jour aux clients par e-mail.
-    customerPackageEmailNotifications: E-mails de colis client
+    customerPackageEmailNotifications: E-mails de forfaits client
     customerPackageEmailNotificationsDesc: Envoyez un e-mail aux clients lorsque les forfaits sont achetés, épuisés, annulés ou expirés.
     customerTextNotifications: Notifications par SMS des clients
     customerTextNotificationsDesc: Envoyez une confirmation de réservation et des mises à jour aux clients par SMS.

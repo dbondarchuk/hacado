@@ -12,6 +12,7 @@ export const customCssStyle = {
   category: "misc",
   icon: ({ className }) => <Code className={className} />,
   schema: CustomCSSSchema,
+  allowExpression: false,
   defaultValue: "",
   renderToCSS: (value) => {
     if (value === null || typeof value === "undefined") return null;

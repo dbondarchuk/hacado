@@ -26,6 +26,7 @@ import { MarketingBrowserCarouselReader } from "./marketing-browser-carousel/rea
 import { MarketingFeatureItemReader } from "./marketing-feature-item/reader";
 import { MarketingFeaturesShowcaseReader } from "./marketing-features-showcase/reader";
 import { MarketingScrollingLogosReader } from "./marketing-scrolling-logos/reader";
+import { MediaReader } from "./media/reader";
 import { ModifyAppointmentFormReader as ModifyAppointmentFormModernReader } from "./modify-appointment-form/modern/reader";
 import { ModifyAppointmentFormReader as ModifyAppointmentFormSimpleReader } from "./modify-appointment-form/simple/reader";
 import { PageHeroReader } from "./page-hero/reader";
@@ -104,6 +105,9 @@ export const ReaderBlocks: ReaderDocumentBlocksDictionary<
   },
   Video: {
     Reader: VideoReader,
+  },
+  Media: {
+    Reader: MediaReader,
   },
   Popup: {
     Reader: PopupReader,

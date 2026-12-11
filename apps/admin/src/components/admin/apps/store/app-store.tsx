@@ -6,6 +6,7 @@ import { useI18n } from "@hacado/i18n/client";
 import { App } from "@hacado/types/apps";
 import { ConnectedAppNameAndLogo } from "@hacado/ui-admin/connected-app-properties";
 import { PageHeader } from "@hacado/ui-admin/page-header";
+import { Badge } from "@hacado/ui/badge";
 import { Card, CardContent } from "@hacado/ui/card";
 import {
   Carousel,
@@ -50,11 +51,19 @@ const AppCard: React.FC<{ app: App }> = ({ app }) => {
   return (
     <Card className="pt-4 h-full">
       <CardContent className="flex flex-col gap-4 h-full">
-        <div className="flex flex-row justify-between items-center">
+        <div className="flex flex-row justify-between items-center gap-2">
           <ConnectedAppNameAndLogo appName={app.name} />
+          {app.isBeta ? (
+            <Badge size="sm" variant="warning">
+              {t("apps.common.beta")}
+            </Badge>
+          ) : null}
         </div>
         <div className="text-default mt-2 flex-grow text-base line-clamp-3">
-          <Markdown markdown={t(app.description.text)} prose="none" />
+          <Markdown
+            markdown={t(app.description.text).split(/\n\s*\n/)[0]}
+            prose="none"
+          />
         </div>
         <Link
           href={`/dashboard/apps/store/${app.name}`}

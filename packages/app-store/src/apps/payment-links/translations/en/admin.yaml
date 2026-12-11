@@ -1,15 +1,18 @@
 app:
   displayName: Payment Links
   description: |-
-    **Payment Links** lets you collect payment anytime-without waiting for checkout at booking.
+    **Payment Links** lets you ask a customer to pay online at any time, not only at booking. Send them a payment page by email or SMS, or copy the link yourself.
 
-    Create a hosted payment page for an appointment, customer balance, gift card, or custom amount, then share it by **email**, **SMS**, or **copying the link**. Customers open the link and pay online through your connected payment provider.
+    Create a payment for an appointment, a customer balance, a gift card, or a custom amount. The customer opens the page and pays through your default payment app.
 
     Use it to:
-    - Send payment requests from appointments, customers, or gift cards in a few clicks.
-    - Optionally require **identity verification** (contact match or OTP) before paying.
-    - Offer **tips**, set **link expiry**, and brand the page with your header and footer.
-    - Track pending and paid links alongside your other payments.
+    - Collect a balance or a missed deposit by choosing **Payment link** as the payment method.
+    - Ask customers to confirm their email or phone, or enter a one-time code, before they pay.
+    - Let customers add a tip, and make links expire after a set number of days.
+    - Show a QR code, resend, or cancel a pending link, and see it marked as paid when the customer pays.
+    - Email your team when a link is paid, and show your own header and footer on the payment page.
+
+    Requires a payment app (Stripe, Square, or PayPal) set as the **Payment processor** under **Default apps**.
 statusText:
   successfully_set_up: Successfully set up Payment Links
   error_processing_configuration: Error processing Payment Links configuration

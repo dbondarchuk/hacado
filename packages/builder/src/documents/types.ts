@@ -167,6 +167,12 @@ export type EditorDocumentBlocksDictionary<T extends BuilderSchema = any> = {
      * `labelKey` for `useI18n()`.
      */
     aiCapabilities?: EditorBlockAICapability[];
+    /**
+     * Plain-English usage notes for Builder AI (Avo), returned from block search
+     * and schema lookups. Lets apps explain how to compose their blocks without
+     * editing the core builder prompt. Not shown in the UI.
+     */
+    aiDescription?: string;
     disable?: BlockEditorDisableOptions;
     defaultMetadata?: Record<string, any>;
     /** Optional list of builder targets (eg. 'page', 'footer') where this block can be used. */

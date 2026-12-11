@@ -2,8 +2,17 @@ title: Calendario CalDAV
 app:
   displayName: Calendario CalDAV
   description: |-
-    Caldav es un protocolo que permite a diferentes clientes/servidores acceder a información de programación en servidores remotos, así como programar reuniones con otros usuarios en el mismo servidor u otros servidores.
-    Amplía la especificación WebDAV y utiliza el formato iCalendar para los datos.
+    **Calendario CalDAV** conecta un calendario de un servidor CalDAV, como iCloud o Nextcloud, para que sus eventos bloqueen el tiempo reservable en Hacado.
+
+    CalDAV es el estándar que usan muchos proveedores para compartir calendarios. Introduces la dirección del servidor y tus datos de acceso, y Hacado muestra los calendarios que encuentra allí.
+
+    Úsala para:
+    - Evitar que los clientes reserven cuando el calendario ya tiene un evento, una vez que la aplicación esté en tus **Fuentes del calendario**.
+    - Hacer clic en **Buscar** para cargar los calendarios del servidor y elegir el que quieras usar.
+    - Dejar que el **Escritor de calendario** añada, actualice y elimine tus citas en ese calendario, si el servidor permite cambios.
+    - Conectar otro calendario u otro servidor añadiendo la aplicación otra vez.
+
+    Requiere la dirección del servidor CalDAV, y un usuario y una contraseña si el servidor los pide. Para iCloud, usa una contraseña específica de app.
 statusText:
   successfullySetUp: Calendario {calendarName} obtenido correctamente
   calendarNotFound: No se encontró el calendario "{calendarName}"

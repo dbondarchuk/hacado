@@ -1,7 +1,19 @@
 title: Google Calendar
 app:
   displayName: Google Calendar
-  description: Google Calendar est un service de gestion du temps et de planification développé par Google. Permet aux utilisateurs de créer et de modifier des événements, avec des options disponibles pour le type et l'heure. Disponible pour toute personne disposant d'un compte Gmail sur les versions mobile et Web.
+  description: |-
+    **Google Calendar** connecte votre compte Google à Hacado. Les événements du calendrier choisi bloquent les créneaux réservables, et les rendez-vous virtuels reçoivent un lien Google Meet.
+
+    Chaque membre de l'équipe connecte son propre compte Google. Pour que les réservations Hacado apparaissent aussi dans ce calendrier, ajoutez le Rédacteur de calendrier et choisissez-y cette application.
+
+    Utilisez-la pour :
+    - Empêcher les clients de réserver quand vous avez déjà un événement Google, une fois l'application ajoutée à vos **Sources de calendrier**.
+    - Choisir le calendrier utilisé par Hacado dans **Sélectionnez le calendrier**, ou garder le calendrier Primaire.
+    - Créer un nouveau lien Google Meet pour les services marqués **Rendez-vous virtuel**.
+    - Laisser le **Rédacteur de calendrier** ajouter, modifier et supprimer vos rendez-vous dans ce calendrier.
+    - Connecter un deuxième compte Google en ajoutant l'application une nouvelle fois.
+
+    Nécessite un compte Google. Acceptez toutes les autorisations demandées par Hacado lors de la connexion.
 primaryCalendar: Primaire
 form:
   selectCalendar:

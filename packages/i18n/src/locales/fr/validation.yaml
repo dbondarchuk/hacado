@@ -530,8 +530,8 @@ package:
     max: Le nom du package ne doit pas comporter plus de 256 caractères
     unique: Le nom du package doit être unique
   description:
-    required: La description du colis est requise
-    max: La description du colis ne doit pas dépasser 1 024 caractères
+    required: La description du forfait est requise
+    max: La description du forfait ne doit pas dépasser 1 024 caractères
   price:
     min: Le prix du forfait doit être d'au moins 0
   items:

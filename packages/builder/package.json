@@ -7,7 +7,8 @@
     "type-check": "tsc --pretty --noEmit",
     "type-check:ci": "tsc-absolute --pretty --noEmit",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "node --import tsx --test src/__tests__/*.test.ts"
   },
   "exports": {
     ".": "./src/index.tsx",
@@ -29,21 +30,21 @@
     "./utils": "./src/documents/utils.ts"
   },
   "devDependencies": {
+    "@hacado/eslint-config": "*",
+    "@hacado/tailwind-config": "*",
+    "@hacado/typescript-config": "*",
     "@types/node": "^20",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
-    "@hacado/eslint-config": "*",
-    "@hacado/tailwind-config": "*",
-    "@hacado/typescript-config": "*",
     "typescript": "6.0.2"
   },
   "dependencies": {
-    "@uiw/react-json-view": "2.0.0-alpha.30",
     "@hacado/i18n": "*",
     "@hacado/rte": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
+    "@uiw/react-json-view": "2.0.0-alpha.30",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.555.0",
     "react-dom": "19.3.1"

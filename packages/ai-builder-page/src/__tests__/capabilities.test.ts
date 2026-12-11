@@ -50,4 +50,23 @@ describe("page-builder AI catalog meta", () => {
       capabilities.some((capability) => capability.id === "improve_layout"),
     );
   });
+
+  it("returns meta aiDescription from block schema lookups", async () => {
+    const blocks = catalogFromSchemas({
+      schemas: {
+        Text: { parse: (value: unknown) => value } as never,
+      },
+      meta: { Text: { aiDescription: "Body copy." } },
+      providerName: "core",
+    });
+
+    const adapter = createAdapterFromCatalog({
+      builder: "page",
+      blocks,
+    });
+
+    const [schema] = await adapter.getBlockSchemas({ blockTypes: ["Text"] });
+
+    assert.equal(schema?.description, "Body copy.");
+  });
 });

@@ -24,10 +24,12 @@ export const marginStyle = {
 
     return renderFourSideValuesCss(value, "margin");
   },
-  component: ({ value, onChange }) => (
+  inlineFieldExpressions: true,
+  component: ({ value, onChange, expressions }) => (
     <FourSideValuesInput
       defaultValue={value}
       onChange={onChange}
+      expressions={expressions}
       allowNegative
       noMin
       noMax

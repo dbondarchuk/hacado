@@ -22,7 +22,15 @@ ai:
     proposingResponseUpdate: Preparando la actualización de la respuesta…
 app:
   displayName: Formularios
-  description: Forms es un creador de formularios simple que le permite crear formularios y recopilar datos de sus usuarios.
+  description: |-
+    **Formularios** te permite crear formularios y colocarlos en tu sitio web para recoger respuestas de tus clientes, por ejemplo un cuestionario antes de la primera visita.
+
+    Úsala para:
+    - Crear formularios con campos de nombre, correo, teléfono, texto, opciones, casillas y subida de archivos, o pedirle a **Avo** que prepare uno.
+    - Añadir un formulario a cualquier página con el bloque **Formulario**.
+    - Activar **Restringir a participantes identificados** para que solo los clientes verificados con un código de un solo uso puedan enviarlo.
+    - Revisar las respuestas en **Respuestas del formulario** y en la pestaña **Formularios** de cada cliente.
+    - Recibir un correo cada vez que alguien envía el formulario.
   customerTab:
     forms: Formularios
   pages:
@@ -48,13 +56,13 @@ app:
         description: Crear una nueva respuesta de formulario
 block:
   category: Formularios
-  displayName: Forma
+  displayName: Formulario
   formsAppId:
     label: Aplicación de formularios
     helperText: Seleccione la aplicación Formularios que proporciona el formulario.
   form:
     formId:
-      label: Forma
+      label: Formulario
     preview: Bloque de formulario (el formulario se mostrará en la página)
     selectForm: Seleccione un formulario para mostrar
     loadError: No se pudo cargar el formulario
@@ -126,10 +134,10 @@ responses:
       createdAt: Enviado {date}
       viewMore: Ver más
     filters:
-      form: Forma
+      form: Formulario
       customer: Cliente
     columns:
-      form: Forma
+      form: Formulario
       answersPreview: Avance
       previewTitle: Ver respuesta completa
       customer: Cliente
@@ -167,7 +175,7 @@ responses:
       responsesReassigned: "{count, plural, =1 {Response} other {# responses}} reasignado exitosamente"
   edit:
     title: Editar respuesta
-    formLabel: Forma
+    formLabel: Formulario
     answersTitle: Respuestas
     customerTitle: Cliente
     customerLabel: Asignar al cliente
@@ -180,7 +188,7 @@ responses:
   new:
     title: Nueva respuesta
     selectForm: Seleccionar formulario
-    formLabel: Forma
+    formLabel: Formulario
     selectPlaceholder: Seleccionar…
     submit: Entregar
     toast:

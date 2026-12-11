@@ -1,7 +1,18 @@
 title: Fuente ICS
 app:
   displayName: Fuente ICS
-  description: Mantenga su agenda actualizada importando automáticamente eventos desde enlaces de calendario externos (.ics)
+  description: |-
+    **Fuente ICS** lee un calendario externo desde su enlace .ics y bloquea las horas de sus eventos, para que los clientes no puedan reservarte en esos momentos.
+
+    Úsala para un calendario que no puedes conectar directamente, como un horario escolar, un segundo trabajo o un calendario compartido. No hay que iniciar sesión, y Hacado solo lee el enlace. Nunca cambia el otro calendario.
+
+    Úsala para:
+    - Pegar un enlace en **enlace ICS** y tratar cada evento como tiempo ocupado.
+    - Recoger los cambios del otro calendario, porque Hacado abre el enlace cada vez que comprueba tu disponibilidad.
+    - Omitir los eventos marcados como cancelados.
+    - Añadir la aplicación otra vez por cada calendario extra y combinar sus horas ocupadas.
+
+    Requiere un enlace que se abra sin iniciar sesión, por ejemplo la dirección secreta en formato iCal de un calendario de Google.
 form:
   link:
     label: enlace ICS

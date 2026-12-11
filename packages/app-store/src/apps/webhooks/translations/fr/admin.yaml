@@ -1,9 +1,18 @@
-title: Crochets web
+title: Webhooks
 app:
-  displayName: Crochets web
+  displayName: Webhooks
   description: |-
-    Les crochets web vous permettent de connecter votre compte à des systèmes externes et d'automatiser les flux de travail en temps réel.
-    Envoyez instantanément des événements de rendez-vous, de client ou de paiement vers vos propres applications ou services tiers, permettant ainsi des intégrations puissantes et une synchronisation transparente des données.
+    **Webhooks** envoie les détails des événements Hacado, comme une nouvelle réservation, un nouveau client ou un paiement, à l'adresse web de votre choix, pour que vos propres systèmes puissent réagir.
+
+    Chaque événement est envoyé une seule fois, sous forme de requête JSON `POST`, au moment où il se produit. La mise en place de la réception demande une personne à l'aise avec les serveurs, ou un outil d'automatisation capable de recevoir des webhooks.
+
+    Utilisez-la pour :
+    - Choisir précisément les événements à envoyer dans **Types d'événements**, des rendez-vous et clients aux paiements, cartes cadeaux, forfaits et modifications du site.
+    - Signer chaque requête avec un **Secret du webhook** pour que votre système vérifie qu'elle vient de Hacado.
+    - Ajouter l'application plusieurs fois pour envoyer des événements différents à des adresses différentes.
+    - Enregistrer les réservations dans un tableur ou une base de données, publier dans une messagerie ou lancer une automatisation.
+
+    Les envois échoués ne sont pas relancés. Si votre adresse renvoie une erreur, l'application est marquée en échec jusqu'à ce que vous enregistriez de nouveau ses paramètres.
 form:
   url:
     label: URL du webhook

@@ -1,7 +1,15 @@
 title: Transfert de messages texte
 app:
   displayName: Transfert de messages texte
-  description: Assurez-vous de ne jamais manquer une réponse client. Lorsqu'un client répond à un message texte, sa réponse est automatiquement transmise au membre de l'équipe désigné - ou à un membre par défaut que vous choisissez - pour une communication transparente et personnelle.
+  description: |-
+    **Transfert de messages texte** transmet la réponse d’un client par SMS au téléphone d’un membre de l’équipe, puis renvoie la réponse du membre au client au nom de votre entreprise.
+
+    Utilisez-la pour :
+    - Permettre à votre équipe de répondre aux SMS des clients depuis leur propre téléphone, loin de l’ordinateur.
+    - Transmettre une réponse au membre de l’équipe assigné au rendez-vous concerné.
+    - Envoyer les réponses sans membre assigné à une seule personne, comme l’accueil, avec **Membre par défaut**.
+
+    Pour l’activer, choisissez-la comme **Répondeur aux SMS** dans **Applications par défaut**. Elle ne transmet que les réponses que l’application à l’origine du SMS ne traite pas elle-même. Les membres de l’équipe doivent avoir un numéro de téléphone dans leur profil.
 form:
   defaultMemberId:
     label: Membre par défaut

@@ -1,6 +1,16 @@
 app:
   displayName: Proveedor de programación de URL
-  description: Conéctese a una URL externa para obtener datos de programación para la integración del calendario.
+  description: |-
+    **Proveedor de programación de URL** deja que tu propio servidor fije las horas de trabajo de cada miembro del equipo, día a día, en lugar de un horario configurado en Hacado.
+
+    Úsala cuando otro sistema, como un software de RR. HH. o un planificador de personal, ya gestiona tus turnos. Para cada fecha que devuelve tu servidor, esas horas sustituyen tu horario predeterminado. Las fechas que no incluye mantienen el horario predeterminado.
+
+    Úsala para:
+    - Introducir una **URL** con marcadores para el miembro del equipo, su correo y el rango de fechas.
+    - Dar horas distintas a cada persona, o cerrar un día sin enviar horas para él.
+    - Añadir **Encabezados**, como un token de Authorization, para proteger la dirección.
+
+    La aplicación solo tiene efecto mientras sea tu **Aplicación del proveedor de programación** en los ajustes de citas. Requiere a alguien que pueda crear o configurar una dirección web que devuelva las horas en el formato JSON esperado.
 form:
   url:
     label: URL

@@ -64,6 +64,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [YouTube Video](/docs/website/blocks/youtube-video)
 - [Image](/docs/website/blocks/image)
+- [Media](/docs/website/blocks/media)
 - [Page Hero](/docs/website/blocks/page-hero)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

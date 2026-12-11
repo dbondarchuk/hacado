@@ -6,6 +6,7 @@ import { getI18nAsync } from "@hacado/i18n/server";
 import { getAppScopeUsage } from "@hacado/types/apps";
 import type { SessionUser } from "@hacado/types/users";
 import { ConnectedAppNameAndLogo } from "@hacado/ui-admin/connected-app-properties";
+import { Alert, AlertDescription } from "@hacado/ui/alert";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import {
@@ -17,6 +18,7 @@ import {
 } from "@hacado/ui/carousel";
 import { Markdown } from "@hacado/ui/markdown";
 import { canInstallApp } from "@hacado/utils/app-access";
+import { TriangleAlert } from "lucide-react";
 import { redirect } from "next/navigation";
 import React from "react";
 import { AddOrUpdateAppButton } from "../add-or-update-app-dialog";
@@ -86,6 +88,15 @@ export const AppDetails: React.FC<AppDetailsProps> = async ({ appName }) => {
         </div>
       </div>
 
+      {app.isBeta ? (
+        <Alert variant="warning" className="flex gap-3">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <AlertDescription className="[&_a]:underline">
+            <Markdown markdown={t("apps.common.betaNotice")} prose="none" />
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {!canInstall ? (
         <div className="rounded-md border border-border bg-muted/40 px-4 py-3">
           <AppInstallUpgradeHint />
@@ -96,6 +107,11 @@ export const AppDetails: React.FC<AppDetailsProps> = async ({ appName }) => {
         {app.isFeatured ? (
           <Badge size="sm" variant="default">
             {t("apps.common.featured")}
+          </Badge>
+        ) : null}
+        {app.isBeta ? (
+          <Badge size="sm" variant="warning">
+            {t("apps.common.beta")}
           </Badge>
         ) : null}
         <Badge size="sm" variant="secondary">

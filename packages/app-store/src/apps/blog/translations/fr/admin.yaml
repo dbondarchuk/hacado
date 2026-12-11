@@ -127,7 +127,17 @@ ai:
     loadingExistingPosts: Chargement des articles existants…
 app:
   displayName: Blogue
-  description: Créez et gérez des articles de blog avec un contenu riche, des balises et des dates de publication
+  description: |-
+    **Blogue** vous permet de publier des articles sur votre site de réservation. Vous rédigez les articles dans le tableau de bord, et les visiteurs les lisent sur une page de liste et sur la page de chaque article.
+
+    L'installation ajoute ces deux pages à votre site. Ce sont des pages ordinaires, vous pouvez donc modifier leur mise en page avec les blocs et les modèles du blogue.
+
+    Utilisez-la pour :
+    - Rédiger des articles avec un titre, un contenu, des balises, un auteur et une image en vedette, et garder ceux qui ne sont pas terminés en **Brouillon**.
+    - Rédiger, réécrire ou raccourcir un article avec **Demander à Avo**, et obtenir des suggestions de titre, de balises et de slug.
+    - Permettre aux visiteurs de commenter, approuver ou rejeter chaque commentaire avant sa publication avec **Exiger la modération des commentaires**, et prévenir vos administrateurs par e-mail à chaque nouveau commentaire.
+    - Remplir le titre et la description de la page à partir de l'article, pour que chaque article ait son propre titre dans les résultats de recherche et lors du partage.
+    - Ajouter automatiquement les articles publiés au plan du site.
   pages:
     main:
       label: Blogue

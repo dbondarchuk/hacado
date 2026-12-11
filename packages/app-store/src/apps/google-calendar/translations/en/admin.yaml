@@ -1,7 +1,19 @@
 title: Google Calendar
 app:
   displayName: Google Calendar
-  description: Google Calendar is a time management and scheduling service developed by Google. Allows users to create and edit events, with options available for type and time. Available to anyone that has a Gmail account on both mobile and web versions.
+  description: |-
+    **Google Calendar** connects your Google account to Hacado. Events on the calendar you pick block bookable time, and virtual appointments get a Google Meet link.
+
+    Each team member connects their own Google account. To also put Hacado bookings on that calendar, add Calendar Writer and point it at this app.
+
+    Use it to:
+    - Stop customers from booking times when you already have a Google event, once the app is one of your **Calendar sources**.
+    - Choose which calendar Hacado uses under **Select calendar**, or keep your Primary one.
+    - Create a new Google Meet link for services marked as **Virtual appointment**.
+    - Let **Calendar Writer** add, update, and remove your appointments on that calendar.
+    - Connect a second Google account by adding the app again.
+
+    Requires a Google account. Approve every permission Hacado asks for when you sign in.
 primaryCalendar: Primary
 form:
   selectCalendar:

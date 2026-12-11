@@ -86,8 +86,16 @@ tab:
 app:
   displayName: Liste d'attente
   description: |-
-    La liste d'attente vous aide à capturer et à gérer la demande des clients lorsque votre emploi du temps est chargé.
-    Permettez facilement aux clients de rejoindre une liste d’attente pour des services, des dates ou des heures spécifiques
+    **Liste d'attente** permet à vos clients de demander un créneau quand rien ne convient dans votre agenda. Toutes les demandes sont réunies dans une liste, et vous réservez le client dès qu'un créneau adapté se libère.
+
+    Utilisez-la pour :
+    - Permettre aux visiteurs de cliquer sur **Rejoignez plutôt la liste d’attente** sur votre page de réservation et de choisir les jours et moments de la journée qui leur conviennent, ou de demander le prochain créneau libre.
+    - Ajouter vous-même des demandes quand un client appelle ou écrit.
+    - Voir dans l'onglet **Liste d'attente** du tableau de bord les créneaux qui correspondent à chaque demande, et en faire un rendez-vous en quelques clics.
+    - Envoyer un message au client ou rejeter les demandes devenues inutiles.
+    - Prévenir par e-mail le membre de l'équipe concerné à chaque nouvelle demande.
+
+    L'installation ajoute les blocs **Réservation avec liste d'attente** pour vos pages de réservation, ainsi qu'un formulaire de liste d'attente seul. Pour prévenir les clients quand un créneau se libère, ajoutez l'application Notifications de liste d'attente des clients.
   customerTab:
     waitlist: Liste d'attente
   pages:

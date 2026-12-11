@@ -1,7 +1,18 @@
 title: Zoom
 app:
   displayName: Zoom
-  description: Zoom es una plataforma de video segura y confiable que respalda todas sus necesidades de comunicación en línea. Puede proporcionar de todo, desde reuniones individuales, chat, teléfono, seminarios web y eventos en línea a gran escala. Disponible con versiones de escritorio, web y móvil.
+  description: |-
+    **Zoom** crea un enlace de reunión de Zoom para cada cita virtual, y mueve o elimina esa reunión cuando la cita cambia.
+
+    Cada miembro del equipo conecta su propia cuenta de Zoom. Hacado solo cambia las reuniones que creó para una cita, nunca las que creaste tú en Zoom.
+
+    Úsala para:
+    - Dar a los clientes un enlace de Zoom en los servicios marcados como **Cita virtual**.
+    - Mover la reunión de Zoom cuando reprogramas la cita.
+    - Eliminar la reunión cuando la cita se rechaza, se cancela o se marca como no presentada.
+    - Bloquear el tiempo reservable durante tus otras reuniones de Zoom, una vez que la aplicación esté en tus **Fuentes del calendario**.
+
+    Requiere una cuenta de Zoom que pueda crear reuniones programadas. Elige Zoom como Aplicación para reuniones en tu perfil para que tus citas virtuales lo usen.
 form:
   connect: Conéctese con <app></app>
   reconnect: Reconectar <app></app>

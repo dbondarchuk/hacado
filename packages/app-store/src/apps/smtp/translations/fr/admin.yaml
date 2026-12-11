@@ -1,7 +1,17 @@
 title: SMTP
 app:
   displayName: SMTP
-  description: SMTP (Simple Mail Transfer Protocol) est une norme Internet pour le courrier électronique prise en charge par la plupart des serveurs de traitement de courrier électronique. Connectez-vous à SMTP pour envoyer un e-mail.
+  description: |-
+    **SMTP** envoie les e-mails de votre entreprise via votre propre serveur de messagerie : les confirmations, les rappels et les autres e-mails de Hacado partent de votre adresse.
+
+    SMTP est la méthode standard pour envoyer des e-mails via un serveur, et la plupart des fournisseurs de messagerie, comme Google Workspace et Microsoft 365, la prennent en charge.
+
+    Utilisez-la pour :
+    - Envoyer depuis votre propre adresse au lieu de l’expéditeur par défaut de Hacado.
+    - Utiliser une boîte mail et un fournisseur que vous payez déjà.
+    - Vérifier automatiquement la connexion à chaque enregistrement des paramètres.
+
+    Nécessite l’hôte SMTP, le port et les identifiants de votre fournisseur. Choisissez SMTP comme **Expéditeur d'e-mail** dans **Applications par défaut** pour commencer à envoyer avec lui. Vous ne pouvez avoir qu’une seule connexion SMTP.
 form:
   host:
     label: Hôte SMTP

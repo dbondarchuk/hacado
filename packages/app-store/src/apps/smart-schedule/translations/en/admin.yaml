@@ -1,7 +1,19 @@
 title: Smart Schedule
 app:
   displayName: Smart Schedule
-  description: Smart Schedule intelligently optimizes your availability to help you book more appointments.
+  description: |-
+    **Smart Schedule** shows customers a shorter list of start times that fit around your existing appointments, so your day fills up without small gaps nobody can book.
+
+    Hacado first works out which times are free. Smart Schedule then keeps the start times that leave the least unusable space and hides the rest. It does not change your working hours, breaks, or services.
+
+    Use it to:
+    - Group bookings into one block with **Prefer back-to-back appointments**.
+    - Keep open time at the start and end of each shift with **Prefer later starts and earlier ends**.
+    - Fit in more bookings of your main service with **Maximize appointments for a specific service**.
+    - Squeeze in a booking without the full break when no other time is found, with **Allow skipping break**.
+    - Offer start times on a finer step than your usual slot times when none of those fit, with **Allow smart slot start times**.
+
+    The app only affects your booking page while it is your **Availability provider app** in appointment settings.
 form:
   allowSkipBreak: Allow skipping break
   allowSkipBreakTooltip: Allows skipping break when no other has been found

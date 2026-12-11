@@ -58,6 +58,7 @@ function appBlockCatalog(
           allowedChildren: editor?.allowedChildren,
           allowedBuilderTypes: editor?.allowedBuilderTypes,
           hideInBlocksPanel: editor?.hideInBlocksPanel,
+          description: editor?.aiDescription,
           providerName: app.appName,
           schema: entry.schema,
           defaultValue: resolveCatalogDefaultValue(editor?.defaultValue),
