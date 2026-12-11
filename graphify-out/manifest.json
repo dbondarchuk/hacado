@@ -13085,8 +13085,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/gift-card-payments-dialog.tsx": {
-    "mtime": 1796158139.23277,
-    "ast_hash": "408d787a35e2ab1085b055f45dc97485",
+    "mtime": 1797020613.2617824,
+    "ast_hash": "05c23093c06255c294a4906bd1624910",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/index.ts": {
@@ -13095,8 +13095,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/payment-card.tsx": {
-    "mtime": 1796109213.315827,
-    "ast_hash": "afd1b8a08065977a0082b841f730905d",
+    "mtime": 1797021065.0980215,
+    "ast_hash": "fed52d6f8992a87a844bafbd77e58e40",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/payment-delete-confirmation-modal.tsx": {
@@ -14515,8 +14515,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/uk/admin.yaml": {
-    "mtime": 1796940112.450222,
-    "ast_hash": "a2f7538b26395e4cfd1b5b347140b87b",
+    "mtime": 1796940536.0177548,
+    "ast_hash": "f2590d03b15047bfcd4c434ecb718783",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/uk/public.yaml": {
@@ -14855,8 +14855,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/admin.yaml": {
-    "mtime": 1796502860.6935058,
-    "ast_hash": "a62c74e40b50584ef9e98190fac611ed",
+    "mtime": 1796940536.0237548,
+    "ast_hash": "767ee0f4b9d8eddab9975cfb73952602",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/uk/apps.yaml": {
@@ -24900,8 +24900,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/payment-details-dialog.tsx": {
-    "mtime": 1796158139.23277,
-    "ast_hash": "29916cb54adfc53abd7b21179f3d0659",
+    "mtime": 1797021131.51627,
+    "ast_hash": "cb0f5b3963be0fd6ea53d78bc2268c4c",
     "semantic_hash": ""
   },
   "packages/utils/src/csv.ts": {
@@ -29835,8 +29835,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/uk/admin.yaml": {
-    "mtime": 1796940112.4346664,
-    "ast_hash": "e64000d79097f5dbce98f18c2394c382",
+    "mtime": 1796940564.685617,
+    "ast_hash": "3d7dace7a58b9e423954b76d97d9446c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/uk/public.yaml": {
@@ -32200,23 +32200,23 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/calendar-writer/translations/es/admin.yaml": {
-    "mtime": 1796940034.4403682,
-    "ast_hash": "934503cd8221f9202c8cf5ee21dd141c",
+    "mtime": 1796940558.9923284,
+    "ast_hash": "b3278af6aa12ea14344a164f372fdc19",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/calendar-writer/translations/fr/admin.yaml": {
-    "mtime": 1796940034.4393678,
-    "ast_hash": "487195567a92bff1ad1e8a42928ec25a",
+    "mtime": 1796940560.193447,
+    "ast_hash": "03f4ccef0b109b668c06f0d86cd1376c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/carddav/translations/es/admin.yaml": {
-    "mtime": 1796940112.4492161,
-    "ast_hash": "cef497f289427f8b0a554ba67ef838d4",
+    "mtime": 1796940562.633575,
+    "ast_hash": "7ef43b4f3649816f3b74e971848fa031",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/carddav/translations/fr/admin.yaml": {
-    "mtime": 1796940112.4492161,
-    "ast_hash": "2a205d88ea3691719a4a9c0a8c4901d6",
+    "mtime": 1796940563.6873655,
+    "ast_hash": "2f4004b5fd0a7fb458b211dc2d589112",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/translations/es/admin.yaml": {
@@ -32225,8 +32225,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-package-email-notification/translations/fr/admin.yaml": {
-    "mtime": 1796940000.008224,
-    "ast_hash": "471701e434b8e4c5942403f508131c5f",
+    "mtime": 1796940536.0237548,
+    "ast_hash": "f4b2f320700562a6a07f1aeee95dd772",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/translations/es/admin.yaml": {
@@ -32250,8 +32250,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/es/admin.yaml": {
-    "mtime": 1796940112.4512224,
-    "ast_hash": "1d2fd01b1e601d62617f9910729f9d73",
+    "mtime": 1796940567.8926373,
+    "ast_hash": "909dc68006e30550a0d60f2bf977e373",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/es/public.yaml": {
@@ -32330,23 +32330,23 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-cabinet/translations/es/admin.yaml": {
-    "mtime": 1796940112.447411,
-    "ast_hash": "828341cd912edcf772e0bd1ef8d99aa5",
+    "mtime": 1796940536.038813,
+    "ast_hash": "e5a8f263b37213ae81dddce5de3c7902",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-cabinet/translations/es/public.yaml": {
-    "mtime": 1792112520.5650046,
-    "ast_hash": "3cb96a7f0413574a1253663fb8849e14",
+    "mtime": 1796940536.038813,
+    "ast_hash": "2d03ca2d4c3929bf562886528190b2df",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-cabinet/translations/fr/admin.yaml": {
-    "mtime": 1796940112.4467003,
-    "ast_hash": "dc6c01919eb2848e89f5e48f8be69240",
+    "mtime": 1796940536.039813,
+    "ast_hash": "00904c9ae35c1df8a373f1c5495e537b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-cabinet/translations/fr/public.yaml": {
-    "mtime": 1792112519.9185193,
-    "ast_hash": "7979dcfdb5e3913fb8193649af53f9bf",
+    "mtime": 1796940536.039813,
+    "ast_hash": "38b9a7c88dec2ad453ec7d007988ad92",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/outlook/translations/es/admin.yaml": {
@@ -32370,8 +32370,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/es/admin.yaml": {
-    "mtime": 1796940112.4346664,
-    "ast_hash": "f1a7cfbb7e992fe09afb000f3d36a154",
+    "mtime": 1796940536.011755,
+    "ast_hash": "25dab68f8069d3b30abdeea0e38bd492",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/es/public.yaml": {
@@ -32380,8 +32380,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/fr/admin.yaml": {
-    "mtime": 1796940112.4346664,
-    "ast_hash": "72f2caba7b2b4a758221809ef6fd62c5",
+    "mtime": 1796940536.011755,
+    "ast_hash": "3bf91d5da23e3de105442b2f59aabc37",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/translations/fr/public.yaml": {
@@ -32420,8 +32420,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/smart-schedule/translations/es/admin.yaml": {
-    "mtime": 1796940034.4774928,
-    "ast_hash": "dc687c4d8464a52cc125b2ef21907d04",
+    "mtime": 1796940561.5971658,
+    "ast_hash": "4f0b9ea64304a07b2a1c927570598e81",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/smart-schedule/translations/fr/admin.yaml": {
@@ -32555,8 +32555,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/webhooks/translations/fr/admin.yaml": {
-    "mtime": 1796940018.434648,
-    "ast_hash": "4b030a5358bf1e9c5d3291ec5bb12237",
+    "mtime": 1796940536.0167553,
+    "ast_hash": "ded1db80cfa86dc11025d5e3bed653d6",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/weekly-schedule/translations/es/admin.yaml": {
@@ -32600,8 +32600,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/admin.yaml": {
-    "mtime": 1796502860.6905055,
-    "ast_hash": "d2277f092ce5dfedfb12b0c0e2c76fb1",
+    "mtime": 1796940536.0343258,
+    "ast_hash": "f4e38139a25a09d6de503fc7e53322a5",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/apps.yaml": {
@@ -32610,8 +32610,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/builder.yaml": {
-    "mtime": 1796931955.1630201,
-    "ast_hash": "b0cbb043472d9fd0d38d4c8ae3bc28e0",
+    "mtime": 1796940536.038813,
+    "ast_hash": "25ce5bf8fc6c072f26080216db8df338",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/install.yaml": {
@@ -32620,8 +32620,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/translation.yaml": {
-    "mtime": 1794630490.0748,
-    "ast_hash": "a1f0f131336bb41214d8ff032ba6e795",
+    "mtime": 1796940536.0352988,
+    "ast_hash": "2bbc16c9115693faab3fd73870536330",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/es/ui.yaml": {
@@ -32640,8 +32640,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/admin.yaml": {
-    "mtime": 1796502860.691506,
-    "ast_hash": "44efe5cf8163af4a94236c79a678c79b",
+    "mtime": 1796940536.0308127,
+    "ast_hash": "49b3a8f7c01b330127c1311fdc8245fd",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/apps.yaml": {
@@ -32655,13 +32655,13 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/install.yaml": {
-    "mtime": 1794953918.7687826,
-    "ast_hash": "d4a959629cbb0344f59178798079653b",
+    "mtime": 1796940536.0252855,
+    "ast_hash": "985dbcf57059fdb06dc4cec3e78ddfa0",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/translation.yaml": {
-    "mtime": 1794630471.6425757,
-    "ast_hash": "476844d7b8155ac813e21e64bf00f712",
+    "mtime": 1796940536.026267,
+    "ast_hash": "cb670432178765dfa8b30537f57b60fa",
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/ui.yaml": {
@@ -32670,8 +32670,8 @@
     "semantic_hash": ""
   },
   "packages/i18n/src/locales/fr/validation.yaml": {
-    "mtime": 1794673272.334998,
-    "ast_hash": "c062b52ea099e6643f14f38d631bf3da",
+    "mtime": 1796940536.0252855,
+    "ast_hash": "09d82962a9f41a78774c982f25d64f2a",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/templates/templates/es/index.ts": {
@@ -37465,13 +37465,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-appointment-notifications/translations/es/admin.yaml": {
-    "mtime": 1796940000.0072455,
-    "ast_hash": "0d2d1cb644f5be6f5fa773a04064887c",
+    "mtime": 1796940536.0107548,
+    "ast_hash": "f855781587a5adb0ee0cb7e3b9a9951c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-appointment-notifications/translations/fr/admin.yaml": {
-    "mtime": 1796940000.0072455,
-    "ast_hash": "5b78634611e889083ee3881fc6769870",
+    "mtime": 1796940536.0107548,
+    "ast_hash": "2e0394e16710a83f1de644f52546c4e5",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-appointment-notifications/translations/uk/admin.yaml": {
@@ -40135,8 +40135,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/payment-mobile-card.tsx": {
-    "mtime": 1796447801.1523902,
-    "ast_hash": "e141f499c16dd51ce241db3d6cee8b5b",
+    "mtime": 1797021188.5550356,
+    "ast_hash": "dd429a65bfa47c36ee416d4ca5727ef7",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/asset-file-card.tsx": {

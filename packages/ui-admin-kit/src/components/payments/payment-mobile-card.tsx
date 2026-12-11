@@ -81,6 +81,16 @@ export function PaymentMobileCard({
     canManageSynced,
   });
 
+  const totalFees =
+    payment.fees?.reduce((acc, fee) => acc + fee.amount, 0) || 0;
+
+  const totalRefunded =
+    payment.refunds?.reduce((acc, refund) => acc + refund.amount, 0) || 0;
+
+  const netAmount = payment.amount - totalFees - totalRefunded;
+  const showFees = totalFees > 0;
+  const showRefunded = payment.status === "refunded" && totalRefunded > 0;
+
   const footerTypeLabel = hasAppointment && typeLabel ? typeLabel : null;
   const showFooter = !!footerTypeLabel || onlyRefund || hasActions;
 
@@ -138,6 +148,25 @@ export function PaymentMobileCard({
       <MobileRowCardDetail label={t("paymentsList.columns.amount")}>
         <span className="tabular-nums">{currencyFormat(payment.amount)}</span>
       </MobileRowCardDetail>
+      {showFees ? (
+        <MobileRowCardDetail label={t("payment.card.fees")}>
+          <span className="tabular-nums">{currencyFormat(-1 * totalFees)}</span>
+        </MobileRowCardDetail>
+      ) : null}
+      {showRefunded ? (
+        <MobileRowCardDetail label={t("payment.card.totalRefunded")}>
+          <span className="tabular-nums text-destructive">
+            {currencyFormat(-1 * totalRefunded)}
+          </span>
+        </MobileRowCardDetail>
+      ) : null}
+      {showFees || showRefunded ? (
+        <MobileRowCardDetail label={t("payment.card.netAmount")}>
+          <span className="tabular-nums font-medium">
+            {currencyFormat(netAmount)}
+          </span>
+        </MobileRowCardDetail>
+      ) : null}
       {payment.customerName ? (
         <MobileRowCardDetail label={t("paymentsList.columns.customer")}>
           {payment.customerId ? (
@@ -220,6 +249,9 @@ export function PaymentMobileCardSkeleton() {
       }
     >
       <MobileRowCardDetail label="Amount">$00.00</MobileRowCardDetail>
+      <MobileRowCardDetail label="Fees">-$0.00</MobileRowCardDetail>
+      <MobileRowCardDetail label="Total Refunded">-$0.00</MobileRowCardDetail>
+      <MobileRowCardDetail label="Net amount">$00.00</MobileRowCardDetail>
       <MobileRowCardDetail label="Customer">Customer name</MobileRowCardDetail>
       <MobileRowCardDetail label="Appointment">
         Service name

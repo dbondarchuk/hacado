@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@hacado/ui-admin/context";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
+import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import { Link } from "@hacado/ui/link";
 import { toastPromise } from "@hacado/ui/sonner";
@@ -55,6 +56,8 @@ export {
 export type PaymentCardProps = {
   payment: Payment | PaymentSummary;
   className?: string;
+  /** Extra controls rendered after the status badge (e.g. dialog close). */
+  headerEnd?: React.ReactNode;
   onDelete?: (payment: Payment) => void;
   onRefund?: (payment: Payment) => void;
 };
@@ -132,6 +135,7 @@ const toDateTime = (value: Date | string | undefined, timeZone: string) => {
 export const PaymentCard: React.FC<PaymentCardProps> = ({
   payment,
   className,
+  headerEnd,
   onDelete,
   onRefund,
 }) => {
@@ -243,16 +247,19 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
 
   return (
     <div
-      className={`w-full flex flex-col rounded-lg border border-border bg-background overflow-hidden ${className ?? ""}`}
+      className={cn(
+        "w-full flex flex-col rounded-lg bg-background overflow-hidden",
+        className,
+      )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
+        <div className="flex min-w-0 items-center gap-3">
           {getPaymentMethodIcon(
             method,
             "appName" in rest ? rest.appName : undefined,
           )}
-          <div>
+          <div className="min-w-0">
             <p className="text-base font-medium text-foreground">
               {t(
                 getPaymentMethod(
@@ -266,9 +273,12 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
             </p>
           </div>
         </div>
-        <Badge className={getPaymentStatusColor(status)}>
-          {t(`admin.common.labels.paymentStatus.${status}`)}
-        </Badge>
+        <div className="flex shrink-0 items-center gap-2">
+          <Badge className={getPaymentStatusColor(status)}>
+            {t(`admin.common.labels.paymentStatus.${status}`)}
+          </Badge>
+          {headerEnd}
+        </div>
       </div>
 
       {/* Amount + fields */}
