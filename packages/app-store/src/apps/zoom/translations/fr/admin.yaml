@@ -1,7 +1,18 @@
 title: Zoom
 app:
   displayName: Zoom
-  description: Zoom est une plateforme vidéo sécurisée et fiable qui prend en charge tous vos besoins de communication en ligne. Il peut tout fournir, depuis les réunions individuelles, le chat, le téléphone, les webinaires et les événements en ligne à grande échelle. Disponible avec les versions de bureau, Web et mobile.
+  description: |-
+    **Zoom** crée un lien de réunion Zoom pour chaque rendez-vous virtuel, puis déplace ou supprime cette réunion quand le rendez-vous change.
+
+    Chaque membre de l'équipe connecte son propre compte Zoom. Hacado ne modifie que les réunions qu'il a créées pour un rendez-vous, jamais celles que vous avez créées vous-même dans Zoom.
+
+    Utilisez-la pour :
+    - Donner aux clients un lien Zoom pour les services marqués **Rendez-vous virtuel**.
+    - Déplacer la réunion Zoom quand vous reprogrammez le rendez-vous.
+    - Supprimer la réunion quand le rendez-vous est refusé, annulé ou marqué comme absence.
+    - Bloquer les créneaux réservables pendant vos autres réunions Zoom, une fois l'application ajoutée à vos **Sources de calendrier**.
+
+    Nécessite un compte Zoom autorisé à créer des réunions planifiées. Choisissez Zoom comme Application de réunion dans votre profil pour que vos rendez-vous virtuels l'utilisent.
 form:
   connect: Connectez-vous avec <app></app>
   reconnect: Reconnecter <app></app>

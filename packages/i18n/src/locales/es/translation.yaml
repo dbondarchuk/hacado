@@ -110,7 +110,7 @@ booking:
     title: Revise su reserva
     description: Por favor confirme que todos los detalles sean correctos.
     duplicate:
-      title: Posible nombramiento duplicado
+      title: Posible cita duplicada
       description: "Encontramos citas existentes que pueden entrar en conflicto con esta reserva:"
       closestAppointment: "Cita más cercana:"
       confirm: Lo entiendo y quiero continuar de todos modos.
@@ -263,13 +263,13 @@ booking:
     fetchFailedDescription: Algo salió mal mientras teníamos horarios disponibles. Por favor contáctenos
   restriction:
     limitReachedTitle: Reserva online no disponible
-    limitReachedDescription: Esta empresa no acepta nuevos nombramientos en este momento. Inténtelo de nuevo más tarde o comuníquese con ellos directamente.
+    limitReachedDescription: Esta empresa no acepta nuevas citas en este momento. Inténtelo de nuevo más tarde o comuníquese con ellos directamente.
   submitEvent:
     failedTitle: ¡Oh, oh! Algo salió mal.
     failedDescription: Algo salió mal mientras intentábamos reservar su cita. Por favor contáctenos
     timeNotAvailableDescription: Parece que ya no hay tiempo disponible. Por favor seleccione otro horario
     limitReachedTitle: No se puede reservar cita
-    limitReachedDescription: Este negocio ha alcanzado su límite de nombramientos para este período. Inténtelo de nuevo más tarde o comuníquese con ellos directamente.
+    limitReachedDescription: Este negocio ha alcanzado su límite de citas para este período. Inténtelo de nuevo más tarde o comuníquese con ellos directamente.
 modification:
   title: Gestiona tu cita
   pageTitle: Modificar cita

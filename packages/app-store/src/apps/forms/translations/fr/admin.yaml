@@ -22,7 +22,15 @@ ai:
     proposingResponseUpdate: Préparation de la mise à jour de la réponse…
 app:
   displayName: Formulaires
-  description: Forms est un générateur de formulaires simple qui vous permet de créer des formulaires et de collecter des données auprès de vos utilisateurs.
+  description: |-
+    **Formulaires** vous permet de créer des formulaires et de les placer sur votre site pour recueillir les réponses de vos clients, par exemple un questionnaire avant une première visite.
+
+    Utilisez-la pour :
+    - Créer des formulaires avec des champs nom, e-mail, téléphone, texte, choix, case à cocher et envoi de fichier, ou demander à **Avo** d'en préparer un.
+    - Ajouter un formulaire à n'importe quelle page avec le bloc **Formulaire**.
+    - Activer **Restreindre aux participants identifiés** pour que seuls les clients vérifiés par un code à usage unique puissent répondre.
+    - Consulter les réponses dans **Réponses au formulaire** et dans l'onglet **Formulaires** de chaque client.
+    - Recevoir un e-mail à chaque nouvelle réponse.
   customerTab:
     forms: Formulaires
   pages:

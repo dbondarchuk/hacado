@@ -1,7 +1,19 @@
 title: Rédacteur de calendrier
 app:
   displayName: Rédacteur de calendrier
-  description: Gardez votre emploi du temps synchronisé en ajoutant, mettant à jour ou supprimant automatiquement des événements dans vos calendriers connectés (Google, Outlook, CalDAV, etc.) chaque fois que des rendez-vous sont créés, reprogrammés ou annulés.
+  description: |-
+    **Rédacteur de calendrier** ajoute vos rendez-vous Hacado dans un calendrier connecté, Google Calendar, Outlook ou CalDAV, et met à jour chaque événement quand la réservation change.
+
+    Une application de calendrier connectée seule ne fait que lire le temps occupé. Le Rédacteur de calendrier est l'étape qui y écrit vos réservations.
+
+    Utilisez-la pour :
+    - Créer un événement pour chaque nouveau rendez-vous, avec le nom et l'adresse de votre entreprise, et le lien de réunion pour les visites virtuelles.
+    - Mettre à jour l'événement quand le rendez-vous est reprogrammé ou change de statut, et le supprimer quand il est annulé.
+    - Choisir le calendrier connecté qui reçoit les événements dans **Stockage du calendrier**.
+    - Écrire aussi les événements des rendez-vous des autres membres de l'équipe, si vous gérez l'équipe, avec **Traiter les rendez-vous des autres membres**.
+    - Ajouter l'application une nouvelle fois pour envoyer les mêmes réservations vers un second calendrier.
+
+    Nécessite de connecter d'abord Google Calendar, Outlook ou Calendrier CalDAV.
 statusText:
   successfully_set_up: Configuration réussie
   calendar_app_not_found: L'application Calendrier est introuvable ou ne prend pas en charge l'écriture
@@ -14,7 +26,7 @@ form:
     label: Stockage du calendrier
     tooltip: Sélectionnez le calendrier que vous souhaitez utiliser comme stockage cible pour vos événements de rendez-vous.
   processOtherMembersAppointments:
-    label: Traiter les nominations des autres membres
+    label: Traiter les rendez-vous des autres membres
     description: Lorsqu'il est activé, écrivez également des événements de calendrier pour les rendez-vous attribués aux autres membres de l'équipe.
   update: Mettre à jour avec <app></app>
   add: Ajouter <app></app>

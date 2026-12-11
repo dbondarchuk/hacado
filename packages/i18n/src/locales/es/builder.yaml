@@ -4060,7 +4060,7 @@ pageBuilder:
         ctaBody: Retratos con el tiempo en ellos.
       booking:
         title: Elija un horario que funcione
-        body: Guía de vestuario enviada previo depósito. Las máquinas tragamonedas de la hora dorada se reservan con 3 semanas de anticipación.
+        body: Guía de vestuario enviada previo depósito. Las sesiones en la hora dorada se reservan con 3 semanas de anticipación.
       service:
         bullet1: "Duración de la cita dedicada: sin clientes superpuestos"
         bullet2: Confirmación y recordatorios por correo electrónico.

@@ -18,14 +18,17 @@ ai:
 app:
   displayName: Notificaciones de citas
   description: |-
-    Automatice la comunicación con sus clientes con recordatorios y seguimientos inteligentes.
-    La aplicación **Notificaciones de citas** le permite enviar automáticamente correos electrónicos o mensajes de texto personalizados **antes o después** de las citas, sin necesidad de trabajo manual.
-    Úselo para:
-    - Envía **recordatorios de citas** unas horas o días antes de cada reserva.
-    - Programe **mensajes de seguimiento** después de las citas para agradecer a los clientes, solicitar revisiones o compartir los próximos pasos.
-    - Elija entre opciones de horarios flexibles como "2 horas antes", "1 día después" o "a las 7:00 p. m. del día anterior".
-    - Personalizar plantillas de mensajes para canales de correo electrónico y SMS.
-    - Mantenga informados a sus clientes, reduzca las ausencias y establezca relaciones más sólidas después de la cita, todo de forma automática.
+    **Notificaciones de citas** envía a tus clientes un correo o un mensaje de texto en el momento que elijas, antes o después de su visita, por ejemplo un recordatorio el día anterior o un agradecimiento al día siguiente.
+
+    Configuras cada recordatorio una sola vez como regla, y Hacado lo aplica a todas las citas confirmadas que coincidan. Si una cita cambia de hora, sus recordatorios cambian con ella.
+
+    Úsala para:
+    - Enviar un recordatorio con cierta antelación, por ejemplo 1 día o 2 horas antes de la visita.
+    - Enviar a una hora fija, por ejemplo a las 9:00 a. m. del día anterior.
+    - Escribir después de la visita para dar las gracias o compartir un enlace para dejar una reseña.
+    - Llegar solo a algunos clientes con **Número específico de citas**, por ejemplo a quienes vienen por primera vez.
+    - Mantener el texto predefinido o usar tus propias plantillas de correo y de mensajes de texto.
+    - Redactar un recordatorio con **Preguntar a Avo**.
 navigation:
   main:
     title: Notificaciones de citas

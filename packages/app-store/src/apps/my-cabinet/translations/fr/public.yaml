@@ -1,12 +1,12 @@
 errors:
   appNotConfigured:
-    title: Mon Cabinet n'est pas configuré
-    description: Veuillez sélectionner une instance de l'application Mon Cabinet dans les paramètres de blocage.
+    title: Mon espace client n'est pas configuré
+    description: Veuillez sélectionner une instance de l'application Mon espace client dans les paramètres du bloc.
   sessionExpired: Votre session a expiré. Veuillez vous reconnecter.
 page:
-  title: Mon Cabinet
+  title: Mon espace client
 block:
-  title: Mon Cabinet
+  title: Mon espace client
   auth:
     descriptionEmailOnly: Entrez votre email pour consulter et gérer vos rendez-vous.
     descriptionPhoneOnly: Entrez votre téléphone pour vérifier et gérer vos rendez-vous.
@@ -90,7 +90,7 @@ block:
     title: Forfaits
     remaining: "{remaining} sur {total} restants"
     book: Prendre rendez-vous
-    empty: Pas encore de colis
+    empty: Pas encore de forfaits
     used: Une partie de {name}
     view: Voir le forfait
     expired: Expiré

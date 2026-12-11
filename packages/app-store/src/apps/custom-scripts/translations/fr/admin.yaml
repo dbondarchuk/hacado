@@ -1,6 +1,16 @@
 app:
   displayName: Scripts personnalisés
-  description: Ajoutez du JavaScript tiers ou personnalisé à l’en-tête ou au pied de page de votre site. Activez ou désactivez chaque script, choisissez le chargement async ou defer, et limitez éventuellement un script à certaines pages.
+  description: |-
+    **Scripts personnalisés** ajoute votre propre JavaScript à votre site de réservation, par exemple un widget de chat ou un pixel de suivi fourni par un autre outil.
+
+    Utilisez-la pour :
+    - Charger un script depuis une URL ou coller directement son code.
+    - Placer chaque script dans l’en-tête ou le pied de page avec **Emplacement**, et choisir le chargement async ou defer pour les scripts chargés depuis une URL.
+    - Exécuter un script sur toutes les pages ou seulement sur celles que vous choisissez.
+    - Activer **Exécuter à chaque navigation de page** pour les compteurs de pages vues et les autres scripts qui doivent se relancer quand le visiteur change de page.
+    - Désactiver un script sans le supprimer, et faire glisser les scripts pour définir leur ordre d’exécution.
+
+    Pour Google Analytics 4, utilisez plutôt l’application Google Analytics.
 statusText:
   successfully_set_up: Scripts personnalisés est prêt
   error_processing_configuration: Impossible d’enregistrer les paramètres de Scripts personnalisés

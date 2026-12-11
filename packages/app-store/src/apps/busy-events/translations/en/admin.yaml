@@ -1,6 +1,15 @@
 app:
   displayName: Busy events
-  description: Block specific dates and time in your schedule
+  description: |-
+    **Busy events** lets you block time in your own schedule, such as a lunch, an errand, or a day off, so customers cannot book you then.
+
+    You draw the blocks on a weekly grid in Hacado, with no outside calendar to connect. Each block covers one week only and does not repeat.
+
+    Use it to:
+    - Drag across the weekly grid to add a block, then move or resize it.
+    - Add blocks on a phone with **Add event**.
+    - Keep blocks personal. Each team member has their own Busy events, and a block only hides that person's time.
+    - Ask Avo to block time for you. Nothing is saved until you confirm.
 navigation:
   busyEvents:
     label: Busy events

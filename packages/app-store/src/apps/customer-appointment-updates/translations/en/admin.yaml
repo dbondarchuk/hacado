@@ -1,16 +1,16 @@
 app:
   displayName: Customer Appointment Updates
   description: |-
-    Keep your clients informed with automatic appointment status updates.
+    **Customer Appointment Updates** emails or texts your customers the moment their booking is requested, confirmed, declined, canceled, rescheduled, or marked as a no-show.
 
-    The **Customer Appointment Updates** app allows you to automatically send personalized emails or SMS messages whenever an appointment is created or its status changes-no manual work required.
+    Every update comes with built-in wording, so you can turn it on and stop there. For messages sent on a timer, such as a reminder the day before, use Appointment Reminders.
 
     Use it to:
-    - Notify clients when their appointment request is **received**.
-    - Send updates when appointments are **confirmed or declined**.
-    - Inform clients when their appointments are **rescheduled or cancelled**.
-    - Customize message templates for both email and SMS channels.
-    - Keep clients informed throughout the booking process, reduce confusion, and provide a better booking experience-all automatically.
+    - Choose which of the six updates to send, and send each one by email, text, or both.
+    - Let customers know you received their request while it waits for your confirmation.
+    - Replace the built-in wording with your own email and text templates.
+    - Attach a calendar event to emails with **Include a calendar event**, so customers can save the visit.
+    - Send a different pending or confirmed email when a package pays for the appointment.
 navigation:
   title: Customer Appointment Updates
 form:

@@ -1,6 +1,18 @@
 app:
   displayName: Studio de cartes cadeaux
-  description: Gérez les conceptions de cartes-cadeaux et vendez des cartes-cadeaux via votre site Web.
+  description: |-
+    **Studio de cartes cadeaux** vous permet de créer des cartes cadeaux et de les vendre sur votre site ou à l'accueil. Chaque carte est envoyée en PDF par e-mail à l'acheteur ou à la personne de son choix.
+
+    Chaque carte vendue devient une carte cadeau de votre catalogue, que votre équipe accepte en caisse comme n'importe quelle autre.
+
+    Utilisez-la pour :
+    - Concevoir vos cartes dans un éditeur visuel avec vos couleurs, images et textes, ou demander à **Avo** de proposer un design.
+    - Ajouter le bloc **Achat de carte-cadeau** à une page pour que les clients choisissent un design, un montant et un message, puis paient en ligne.
+    - Vendre une carte vous-même depuis le tableau de bord, payée en espèces, par carte sur place ou par lien de paiement.
+    - Définir le montant minimum et maximum et la durée de validité des cartes.
+    - Suivre chaque vente dans **Cartes-cadeaux achetées**, télécharger la carte et la facture, et renvoyer les e-mails.
+
+    La vente sur votre site nécessite une application de paiement connectée : Stripe, Square ou PayPal.
   uninstallError:
     has_purchases: Impossible de supprimer Gift Card Studio, car les achats créés avec cette application existent
   pages:

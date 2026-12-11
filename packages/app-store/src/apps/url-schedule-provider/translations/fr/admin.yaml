@@ -1,6 +1,16 @@
 app:
   displayName: Fournisseur de planification d'URL
-  description: Connectez-vous à une URL externe pour récupérer les données de planification pour l'intégration du calendrier.
+  description: |-
+    L'application **Fournisseur de planification d'URL** laisse votre propre serveur définir les heures de travail de chaque membre de l'équipe, jour par jour, à la place d'un horaire défini dans Hacado.
+
+    Utilisez-la quand un autre système, comme un logiciel RH ou un outil de planning du personnel, gère déjà vos plannings. Pour chaque date renvoyée par votre serveur, ces heures remplacent votre horaire par défaut. Les dates absentes gardent l'horaire par défaut.
+
+    Utilisez-la pour :
+    - Saisir une **URL** avec des espaces réservés pour le membre de l'équipe, son e-mail et la plage de dates.
+    - Donner des heures différentes à chaque personne, ou fermer une journée en n'envoyant aucune heure pour elle.
+    - Ajouter des **En-têtes**, comme un jeton Authorization, pour protéger l'adresse.
+
+    L'application ne s'applique que lorsqu'elle est votre **Application du fournisseur de planification** dans les paramètres des rendez-vous. Nécessite une personne capable de créer ou de configurer une adresse web qui renvoie les heures au format JSON attendu.
 form:
   url:
     label: URL

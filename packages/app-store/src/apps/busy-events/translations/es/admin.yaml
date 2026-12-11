@@ -1,6 +1,15 @@
 app:
   displayName: Eventos ocupados
-  description: Bloquea fechas y horas específicas en tu agenda
+  description: |-
+    **Eventos ocupados** te permite bloquear tiempo en tu propia agenda, como la comida, un recado o un día libre, para que los clientes no puedan reservarte en esos momentos.
+
+    Dibujas los bloques en una cuadrícula semanal dentro de Hacado, sin conectar ningún calendario externo. Cada bloque cubre solo una semana y no se repite.
+
+    Úsala para:
+    - Arrastrar sobre la cuadrícula semanal para añadir un bloque, y luego moverlo o cambiar su duración.
+    - Añadir bloques desde el teléfono con **Agregar evento**.
+    - Mantener los bloques personales. Cada miembro del equipo tiene sus propios Eventos ocupados, y un bloque solo oculta el tiempo de esa persona.
+    - Pedirle a Avo que bloquee tiempo por ti. No se guarda nada hasta que lo confirmes.
 navigation:
   busyEvents:
     label: Eventos ocupados

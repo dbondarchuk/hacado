@@ -1,6 +1,18 @@
 app:
   displayName: Customer package email notification
-  description: Email customers when they purchase a package and when their package is exhausted, cancelled, expired, or about to expire
+  description: |-
+    **Customer package email notification** emails your customers when they buy a package, when its credits run out, and when it is canceled, expires, or is about to expire.
+
+    Each email has its own switch. Four are on from the start, and the reminder before expiration stays off until you turn it on.
+
+    Use it to:
+    - Tell customers their package is ready and how many credits they have.
+    - Let them know when the last credit is used.
+    - Confirm when a package is canceled or has expired.
+    - Remind them before a package expires while credits are left, with a lead time set in **Notify before expiration**.
+    - Keep the built-in emails or use your own templates.
+
+    Customers need an email address on their profile to receive these emails.
 navigation:
   title: Customer package emails
 form:

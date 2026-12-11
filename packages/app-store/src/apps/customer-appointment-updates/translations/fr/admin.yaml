@@ -1,16 +1,16 @@
 app:
   displayName: Mises à jour des rendez-vous clients
   description: |-
-    Tenez vos clients informés grâce aux mises à jour automatiques de l'état des rendez-vous.
+    **Mises à jour des rendez-vous clients** envoie un e-mail ou un SMS à vos clients dès que leur réservation est demandée, confirmée, refusée, annulée, reportée ou marquée comme non-présentation.
 
-    L'application **Mises à jour des rendez-vous clients** vous permet d'envoyer automatiquement des e-mails ou des SMS personnalisés chaque fois qu'un rendez-vous est créé ou que son statut change, aucun travail manuel n'est requis.
+    Chaque mise à jour a déjà un texte intégré : il suffit de l’activer. Pour des messages programmés, comme un rappel la veille, utilisez Notifications de rendez-vous.
 
-    Utilisez-le pour :
-    - Informer les clients lorsque leur demande de rendez-vous est **reçue**.
-    - Envoyez des mises à jour lorsque les rendez-vous sont **confirmés ou refusés**.
-    - Informer les clients lorsque leurs rendez-vous sont **reprogrammés ou annulés**.
-    - Personnalisez les modèles de messages pour les canaux e-mail et SMS.
-    - Tenez les clients informés tout au long du processus de réservation, réduisez la confusion et offrez une meilleure expérience de réservation, le tout automatiquement.
+    Utilisez-la pour :
+    - Choisir lesquelles des six mises à jour envoyer, et envoyer chacune par e-mail, par SMS ou les deux.
+    - Indiquer à vos clients que vous avez reçu leur demande pendant qu’elle attend votre confirmation.
+    - Remplacer le texte intégré par vos propres modèles d’e-mail et de SMS.
+    - Joindre un événement de calendrier aux e-mails avec **Inclure un événement de calendrier**, pour que vos clients puissent enregistrer la visite.
+    - Envoyer un autre e-mail d’attente ou de confirmation quand un forfait paie le rendez-vous.
 navigation:
   title: Mises à jour des rendez-vous clients
 form:

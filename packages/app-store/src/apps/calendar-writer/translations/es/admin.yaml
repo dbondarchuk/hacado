@@ -1,7 +1,19 @@
 title: Escritor de calendario
 app:
   displayName: Escritor de calendario
-  description: Mantenga su agenda sincronizada agregando, actualizando o eliminando eventos automáticamente en sus calendarios conectados (Google, Outlook, CalDAV, etc.) cada vez que se crean, reprograman o cancelan citas.
+  description: |-
+    **Escritor de calendario** añade tus citas de Hacado a un calendario conectado de Google Calendar, Outlook o CalDAV, y mantiene cada evento al día cuando la reserva cambia.
+
+    Una aplicación de calendario conectada por sí sola solo lee el tiempo ocupado. El Escritor de calendario es el paso que escribe tus reservas en ella.
+
+    Úsala para:
+    - Crear un evento por cada cita nueva, con el nombre y la dirección de tu negocio, y el enlace de la reunión en las visitas virtuales.
+    - Actualizar el evento cuando la cita se reprograma o cambia de estado, y eliminarlo cuando se cancela.
+    - Elegir qué calendario conectado recibe los eventos en **Almacenamiento de calendario**.
+    - Escribir también los eventos de las citas de otros miembros del equipo, si gestionas el equipo, con **Procesar las citas de otros miembros**.
+    - Añadir la aplicación otra vez para enviar las mismas reservas a un segundo calendario.
+
+    Requiere conectar primero Google Calendar, Outlook o Calendario CalDAV.
 statusText:
   successfully_set_up: Configurado exitosamente
   calendar_app_not_found: La aplicación Calendario no se encuentra o no admite escritura
@@ -14,7 +26,7 @@ form:
     label: Almacenamiento de calendario
     tooltip: Seleccione el calendario que le gustaría usar como almacenamiento de destino para los eventos de sus citas.
   processOtherMembersAppointments:
-    label: Procesar los nombramientos de otros miembros
+    label: Procesar las citas de otros miembros
     description: Cuando esté habilitado, también escriba eventos de calendario para citas asignadas a otros miembros del equipo.
   update: Actualizar con <app></app>
   add: Agregar <app></app>

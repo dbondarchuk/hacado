@@ -2,9 +2,15 @@ title: Stripe
 app:
   displayName: Stripe
   description: |-
-    **Stripe** permet aux entreprises d'accepter les **cartes**, les **portefeuilles** et d'autres méthodes de paiement en ligne.
+    **Stripe** permet à vos clients de payer par carte ou portefeuille numérique lors de la réservation, et l'argent arrive sur votre compte Stripe. Vous le connectez en vous identifiant sur Stripe.
 
-    **Hacado** se connecte à votre compte **Stripe** via **Stripe Connect** afin que les clients puissent **payer lorsqu'ils réservent**.
+    Utilisez-la pour :
+    - Encaisser des paiements en ligne avec les cartes et moyens de paiement activés sur votre compte Stripe.
+    - Proposer Apple Pay et Google Pay lorsqu'ils sont activés dans Stripe, sans configuration supplémentaire dans Hacado.
+    - Rembourser les paiements Stripe depuis Hacado.
+    - Importer les paiements par carte encaissés en personne avec Stripe et les rattacher au rendez-vous correspondant, avec l'option **Synchronisez les paiements par carte en personne**.
+
+    Nécessite un compte Stripe. Les versements, les litiges et les moyens de paiement proposés se gèrent dans Stripe. Si vous connectez plusieurs applications de paiement, choisissez celle qui encaisse dans **Applications par défaut**.
 form:
   connect: Connectez <app></app>
   reconnect: Reconnecter <app></app>

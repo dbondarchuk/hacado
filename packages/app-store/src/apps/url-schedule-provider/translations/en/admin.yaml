@@ -1,6 +1,16 @@
 app:
   displayName: URL Schedule Provider
-  description: Connect to an external URL to fetch schedule data for calendar integration.
+  description: |-
+    **URL Schedule Provider** lets your own server set each team member's working hours, day by day, instead of a schedule you set in Hacado.
+
+    Use it when another system, such as HR software or a staff planner, already owns your rota. For each date your server returns, those hours replace your default schedule. Dates it leaves out keep the default schedule.
+
+    Use it to:
+    - Enter a **URL** with placeholders for the team member, their email, and the date range.
+    - Give each person different hours, or close a day by sending no hours for it.
+    - Add **Headers**, such as an Authorization token, to protect the address.
+
+    The app only takes effect while it is your **Schedule provider app** in appointment settings. Requires someone who can build or configure a web address that returns hours in the expected JSON format.
 form:
   url:
     label: URL

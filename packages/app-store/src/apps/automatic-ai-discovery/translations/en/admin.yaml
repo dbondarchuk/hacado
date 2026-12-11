@@ -1,6 +1,17 @@
 app:
   displayName: Automatic AI Discovery
-  description: Helps ChatGPT and other AI assistants find and understand your business from your website. Publishes a clear text summary of your pages, services, and team automatically.
+  description: |-
+    **Automatic AI Discovery** helps ChatGPT and other AI assistants find and understand your business. It publishes a plain-text summary of your website with your pages, services, and team.
+
+    There is nothing to set up. Hacado builds the text from your brand details, default hours, bookable services and packages, and published pages, and keeps it current as they change.
+
+    Use it to:
+    - Publish `/llms.txt`, a short summary of your business with links to your pages, services, and packages.
+    - Publish `/llms-full.txt`, the full version with your hours, team bios, every bookable service and package, and the text of each page.
+    - Give each published page a text version, for example `/about.md`.
+    - List both files in `robots.txt` so AI tools can find them.
+
+    The files are published only when your brand has a business name.
 statusText:
   successfully_set_up: Successfully set up Automatic AI Discovery
 setup:

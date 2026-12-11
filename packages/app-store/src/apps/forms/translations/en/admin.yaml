@@ -22,7 +22,15 @@ ai:
     proposingResponseUpdate: Preparing response update…
 app:
   displayName: Forms
-  description: Forms is a simple form builder that allows you to create forms and collect data from your users.
+  description: |-
+    **Forms** lets you build forms and place them on your website to collect answers from clients, such as intake questions before a first visit.
+
+    Use it to:
+    - Build forms with name, email, phone, text, choice, checkbox, and file upload fields, or ask **Avo** to draft one.
+    - Add a form to any page with the **Form** block.
+    - Turn on **Restrict to identified participants** so only customers who verify with a one-time code can submit.
+    - Review answers in **Form Responses** and on each customer's **Forms** tab.
+    - Get an email each time someone submits.
   customerTab:
     forms: Forms
   pages:

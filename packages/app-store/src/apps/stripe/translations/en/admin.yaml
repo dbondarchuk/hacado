@@ -2,9 +2,15 @@ title: Stripe
 app:
   displayName: Stripe
   description: |-
-    **Stripe** lets businesses accept **cards**, **wallets**, and other payment methods online.
+    **Stripe** lets clients pay by card or digital wallet when they book, with the money going to your Stripe account. You connect it by signing in to Stripe.
 
-    **Hacado** connects to your **Stripe** account through **Stripe Connect** so clients can **pay when they book**.
+    Use it to:
+    - Take online payments with the cards and payment methods turned on in your Stripe account.
+    - Offer Apple Pay and Google Pay when they are on in Stripe, with no extra setup in Hacado.
+    - Refund Stripe payments from Hacado.
+    - Import card payments you take in person with Stripe and attach them to the matching appointment, with **Sync in-person card payments**.
+
+    Requires a Stripe account. Payouts, disputes, and the payment methods you offer are managed in Stripe. If you connect more than one payment app, choose which one charges clients under **Default apps**.
 form:
   connect: Connect <app></app>
   reconnect: Reconnect <app></app>

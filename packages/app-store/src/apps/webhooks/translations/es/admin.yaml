@@ -2,8 +2,17 @@ title: Ganchos web
 app:
   displayName: Ganchos web
   description: |-
-    Los ganchos web le permiten conectar su cuenta con sistemas externos y automatizar flujos de trabajo en tiempo real.
-    Envíe instantáneamente eventos de citas, clientes o pagos a sus propias aplicaciones o servicios de terceros, lo que permite integraciones potentes y una sincronización de datos perfecta.
+    **Ganchos web** envía los detalles de los eventos de Hacado, como una nueva reserva, un nuevo cliente o un pago, a la dirección web que elijas, para que tus propios sistemas puedan reaccionar.
+
+    Cada evento se envía una sola vez, como una solicitud JSON `POST`, en el momento en que ocurre. Para preparar el lado que lo recibe, necesitas a alguien con experiencia en servidores o una herramienta de automatización que pueda recibir webhooks.
+
+    Úsala para:
+    - Elegir exactamente qué eventos enviar en **Tipos de eventos**, desde citas y clientes hasta pagos, tarjetas de regalo, paquetes y cambios en el sitio.
+    - Firmar cada solicitud con un **Secreto de webhook** para que tu sistema confirme que viene de Hacado.
+    - Añadir la aplicación más de una vez para enviar eventos distintos a direcciones distintas.
+    - Guardar las reservas en una hoja de cálculo o base de datos, publicar en un chat o iniciar una automatización.
+
+    Los envíos fallidos no se reintentan. Si tu dirección devuelve un error, la aplicación queda marcada como fallida hasta que vuelvas a guardar su configuración.
 form:
   url:
     label: URL de webhook

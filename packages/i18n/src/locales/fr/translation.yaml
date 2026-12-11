@@ -168,7 +168,7 @@ booking:
     useCredits: Utiliser les crédits du forfait
     verifyToUseCredits: Vérifiez pour utiliser les crédits du forfait
     verifyToUseCreditsDescription: Connectez-vous avec un code à usage unique pour appliquer les crédits d'un package que vous possédez déjà.
-    bookWithPackage: Je souhaite prendre rendez-vous pour mon colis
+    bookWithPackage: Je souhaite prendre rendez-vous avec mon forfait
     bookWithPackageDescription: Vérifiez votre identité pour utiliser les crédits d'un forfait que vous avez déjà acheté.
     selectPackage: Sélectionnez un forfait
     selectPackageDescription: Choisissez les crédits de forfait à utiliser pour ce rendez-vous
@@ -264,7 +264,7 @@ booking:
     fetchFailedDescription: Quelque chose s'est mal passé pendant que nous obtenions les horaires disponibles. Veuillez nous contacter
   restriction:
     limitReachedTitle: Réservation en ligne indisponible
-    limitReachedDescription: Cette entreprise n'accepte pas de nouvelles nominations pour le moment. Veuillez réessayer plus tard ou contactez-les directement.
+    limitReachedDescription: Cette entreprise n'accepte pas de nouveaux rendez-vous pour le moment. Veuillez réessayer plus tard ou contactez-les directement.
   submitEvent:
     failedTitle: Euh oh ! Quelque chose s'est mal passé.
     failedDescription: Quelque chose s'est mal passé pendant que nous essayions de prendre votre rendez-vous. Veuillez nous contacter

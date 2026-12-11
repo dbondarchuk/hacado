@@ -1,6 +1,16 @@
 app:
   displayName: Automatic Structured Data
-  description: Helps Google and other search engines understand your business, services, and pages so you show up more clearly in search results. Works automatically with no setup.
+  description: |-
+    **Automatic Structured Data** helps Google and other search engines understand your business, services, and pages, so they can show you more clearly in search results.
+
+    It adds a hidden description to every public page of your website. Visitors do not see it. Hacado builds it from details you already keep, so there is nothing to set up.
+
+    Use it to:
+    - Describe your type of business, name, logo, contact details, address, opening hours, and social profiles.
+    - List your team and the services and packages customers can book, with prices and durations.
+    - Describe each page with its title, description, and last update, plus a trail of links back to your home page.
+
+    Search engines decide whether to show these details, and how.
 statusText:
   successfully_set_up: Successfully set up Automatic Structured Data
 setup:

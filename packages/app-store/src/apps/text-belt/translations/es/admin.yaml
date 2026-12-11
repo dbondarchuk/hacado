@@ -1,7 +1,16 @@
 title: TextBelt SMS
 app:
   displayName: TextBelt SMS
-  description: Textbelt es una API de SMS sensata creada para desarrolladores que solo quieren enviar SMS. Miles de clientes prefieren Textbelt a otros proveedores de SMS por nuestra facilidad de configuración, paquetes de precios simples y predecibles y soporte personalizado.
+  description: |-
+    **TextBelt SMS** envía los mensajes de texto de tu negocio a través de tu propia cuenta de Textbelt, con los créditos que compras en Textbelt.
+
+    Úsala para:
+    - Enviar recordatorios, actualizaciones de reservas y otros mensajes de Hacado a través de Textbelt.
+    - Consultar tus créditos restantes al conectarte y recibir un aviso cuando queden menos de 100.
+    - Pasar las respuestas de los clientes a tu **Respondedor de mensajes de texto**, como Respuesta automática de mensajes de texto.
+    - Conectar más de una clave y elegir cuál envía.
+
+    Requiere una clave API de Textbelt con créditos disponibles. Elige la aplicación como **Remitente de mensajes de texto** en **Aplicaciones predeterminadas** para empezar a enviar con ella.
 form:
   apiKey:
     label: clave API

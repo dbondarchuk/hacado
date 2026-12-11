@@ -1,6 +1,18 @@
 app:
   displayName: Notificaciones de lista de espera de clientes
-  description: Envíe un correo electrónico a los clientes cuando se unan a su lista de espera y notifíqueles cuando se abra un horario coincidente para que puedan reservar o irse.
+  description: |-
+    **Notificaciones de lista de espera de clientes** envía un correo o un mensaje de texto a los clientes de tu lista de espera cuando se abre un horario que encaja con su solicitud, para que puedan reservarlo o salir de la lista.
+
+    Cuando se libera un horario, por ejemplo tras una cancelación, Hacado lo ofrece primero a la solicitud coincidente más antigua. A la siguiente persona solo se le ofrece ese horario si sigue libre después de la **Ventana de acceso exclusivo**.
+
+    Úsala para:
+    - Avisar del horario por correo, con enlaces para reservarlo o salir de la lista de espera.
+    - Avisar del horario por mensaje de texto y permitir que tus clientes salgan respondiendo con una palabra clave como REMOVE.
+    - Confirmar por correo cuando alguien se une a la lista de espera.
+    - Fijar un tiempo de espera para que la misma solicitud no reciba ofertas con demasiada frecuencia.
+    - Mantener el texto predefinido o usar tus propias plantillas de correo y de mensajes de texto.
+
+    Requiere la aplicación **Lista de espera**, que recoge las solicitudes.
 navigation:
   title: Lista de espera de clientes
 setup:

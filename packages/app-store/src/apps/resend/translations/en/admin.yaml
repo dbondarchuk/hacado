@@ -1,7 +1,15 @@
 title: Resend
 app:
   displayName: Resend
-  description: Resend is a modern email API for developers. Connect your Resend account with OAuth to send transactional email from your verified domain.
+  description: |-
+    **Resend** sends your business's email through your Resend account, from an address on a domain you have verified there.
+
+    Use it to:
+    - Send confirmations, reminders, and other Hacado emails from your own domain without running a mail server.
+    - Choose the sender address and display name your customers see.
+    - Connect more than one Resend account and switch which one sends.
+
+    Requires a Resend account with a verified domain. You sign in with Resend, and Hacado asks only for permission to send email. Choose Resend as the **Email sender** under **Default apps** to start sending through it.
 form:
   connect: Connect with <app></app>
   reconnect: Reconnect <app></app>

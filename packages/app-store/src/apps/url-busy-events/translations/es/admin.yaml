@@ -1,6 +1,16 @@
 app:
   displayName: Eventos de URL ocupada
-  description: Conéctese a una URL externa para obtener datos de eventos ocupados para la integración del calendario.
+  description: |-
+    **Eventos de URL ocupada** consulta una dirección web que tú controlas para saber cuándo está ocupado un miembro del equipo, y oculta esas horas en tu página de reservas.
+
+    Úsala cuando otro sistema, como una herramienta de reservas o un cuadrante de personal, ya sabe cuándo está ocupada tu gente. Tu servidor responde con una lista JSON de periodos ocupados, y Hacado la consulta cada vez que comprueba la disponibilidad.
+
+    Úsala para:
+    - Introducir una **URL** con marcadores de inicio y fin que Hacado rellena en cada solicitud.
+    - Añadir **Encabezados**, como un token de Authorization, para proteger la dirección.
+    - Añadir la aplicación otra vez para combinar las horas ocupadas de varias direcciones.
+
+    Requiere a alguien que pueda crear o configurar una dirección web que devuelva los periodos ocupados en el formato JSON esperado.
 form:
   url:
     label: URL

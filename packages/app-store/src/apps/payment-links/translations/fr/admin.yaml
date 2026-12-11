@@ -1,15 +1,18 @@
 app:
   displayName: Liens de paiement
   description: |-
-    **Liens de paiement** vous permet d'encaisser le paiement à tout moment, sans attendre le paiement lors de la réservation.
+    **Liens de paiement** vous permet de demander à un client de payer en ligne à tout moment, pas seulement lors de la réservation. Envoyez une page de paiement par e-mail ou SMS, ou copiez le lien vous-même.
 
-    Créez une page de paiement hébergée pour un rendez-vous, un solde client, une carte cadeau ou un montant personnalisé, puis partagez-la par **e-mail**, **SMS** ou **en copiant le lien**. Les clients ouvrent le lien et paient en ligne via votre fournisseur de paiement connecté.
+    Créez un paiement pour un rendez-vous, un solde client, une carte cadeau ou un montant libre. Le client ouvre la page et paie via votre application de paiement par défaut.
 
-    Utilisez-le pour :
-    - Envoyez des demandes de paiement depuis des rendez-vous, des clients ou des cartes cadeaux en quelques clics.
-    - Exigez éventuellement une **vérification d'identité** (correspondance de contact ou OTP) avant de payer.
-    - Offrez des **conseils**, définissez l'**expiration du lien** et marquez la page avec votre en-tête et votre pied de page.
-    - Suivez les liens en attente et payés aux côtés de vos autres paiements.
+    Utilisez-la pour :
+    - Encaisser un solde ou un acompte manqué en choisissant **Lien de paiement** comme mode de paiement.
+    - Demander au client de confirmer son e-mail ou son téléphone, ou de saisir un code à usage unique, avant de payer.
+    - Permettre au client d'ajouter un pourboire et faire expirer les liens après un nombre de jours défini.
+    - Afficher un code QR, renvoyer ou annuler un lien en attente, et le voir marqué comme payé dès que le client paie.
+    - Prévenir votre équipe par e-mail quand un lien est payé, et afficher votre propre en-tête et pied de page sur la page de paiement.
+
+    Nécessite une application de paiement (Stripe, Square ou PayPal) choisie comme **Processeur de paiement** dans **Applications par défaut**.
 statusText:
   successfully_set_up: Configuration réussie des liens de paiement
   error_processing_configuration: Erreur lors du traitement de la configuration des liens de paiement
@@ -39,7 +42,7 @@ form:
     description: Facultatif. Les liens expirent après ce nombre de jours s'ils sont définis.
     placeholder: "7"
   tipsEnabled:
-    label: Activer les conseils
+    label: Activer les pourboires
     description: Permettez aux clients d'ajouter un pourboire sur la page de paiement publique
   tipPresets:
     label: Préréglages de conseils

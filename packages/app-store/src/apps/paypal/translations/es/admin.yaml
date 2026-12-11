@@ -2,9 +2,15 @@ title: PayPal
 app:
   displayName: PayPal
   description: |-
-    **PayPal** es un servicio de pago que las personas utilizan para pagar en línea con su **saldo de PayPal**, una **cuenta bancaria** vinculada, **billeteras digitales** (**Google Pay** y **Apple Pay** donde esté disponible) o **tarjetas** guardadas en PayPal.
+    **PayPal** permite que tus clientes paguen con PayPal al reservar. Conectas tu cuenta PayPal Business y cada pago y reembolso pasa por PayPal.
 
-    **Hacado** se conecta a su cuenta de **PayPal comercial** para que los clientes puedan **pagar cuando reservan** mediante el proceso de pago de PayPal, y el pago se completa a través de PayPal.
+    Úsala para:
+    - Mostrar el botón de PayPal al pagar, con el color, la forma, el diseño y el texto que elijas.
+    - Ofrecer Google Pay y Apple Pay a través de PayPal, después de activarlos en tu cuenta de PayPal.
+    - Reembolsar pagos de PayPal desde Hacado.
+    - Importar los pagos con tarjeta que cobras en persona con PayPal y vincularlos a la cita correspondiente con la opción **Sincronizar pagos con tarjeta en persona**.
+
+    Requiere una cuenta PayPal Business. Para conectarla, pega el **ID de cliente** y la clave secreta de producción desde el PayPal Developer Dashboard. Si conectas más de una aplicación de pago, elige cuál cobra en **Aplicaciones predeterminadas**.
 form:
   clientId:
     label: ID de cliente

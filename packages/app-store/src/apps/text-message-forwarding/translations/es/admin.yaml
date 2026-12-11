@@ -1,7 +1,15 @@
 title: Reenvío de mensajes de texto
 app:
   displayName: Reenvío de mensajes de texto
-  description: Asegúrese de no perderse nunca la respuesta de un cliente. Cuando un cliente responde a un mensaje de texto, su respuesta se reenvía automáticamente al miembro del equipo asignado, o al miembro predeterminado que usted elija, manteniendo la comunicación fluida y personal.
+  description: |-
+    **Reenvío de mensajes de texto** envía la respuesta de un cliente al teléfono de un miembro del equipo, y devuelve la respuesta del miembro al cliente con el nombre de tu negocio.
+
+    Úsala para:
+    - Permitir que tu equipo responda los mensajes de los clientes desde su propio teléfono, lejos del ordenador.
+    - Enviar una respuesta al miembro del equipo asignado a la cita correspondiente.
+    - Enviar las respuestas sin miembro asignado a una sola persona, como la recepción, con **Miembro predeterminado**.
+
+    Para activarla, elígela como **Respondedor de mensajes de texto** en **Aplicaciones predeterminadas**. Solo reenvía las respuestas que la aplicación que envió el mensaje original no gestiona por sí misma. Los miembros del equipo necesitan un número de teléfono en su perfil.
 form:
   defaultMemberId:
     label: Miembro predeterminado

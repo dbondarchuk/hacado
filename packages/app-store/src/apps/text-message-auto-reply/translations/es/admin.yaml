@@ -1,7 +1,18 @@
 title: Respuesta automática de mensajes de texto
 app:
   displayName: Respuesta automática de mensajes de texto
-  description: Responde automáticamente a los mensajes de texto entrantes.
+  description: |-
+    **Respuesta automática de mensajes de texto** envía una respuesta automática cuando un cliente te escribe por mensaje de texto, por ejemplo para compartir tu horario o un enlace de reserva.
+
+    Solo responde a los mensajes que la aplicación que envió el mensaje original no gestiona por sí misma, como la palabra clave para salir de una lista de espera.
+
+    Úsala para:
+    - Avisar a tus clientes de que nadie revisa este número.
+    - Compartir tu horario o un enlace de reserva en un máximo de 300 caracteres.
+    - Mantener el mensaje predefinido o escribir el tuyo.
+    - Saludar a tus clientes por su nombre y mencionar los detalles de su cita.
+
+    Para activarla, elígela como **Respondedor de mensajes de texto** en **Aplicaciones predeterminadas**. Solo una aplicación puede cumplir esa función a la vez.
 form:
   autoReply:
     label: Respuesta automática

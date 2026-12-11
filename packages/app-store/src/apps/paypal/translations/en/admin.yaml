@@ -2,9 +2,15 @@ title: PayPal
 app:
   displayName: PayPal
   description: |-
-    **PayPal** is a payment service people use to pay online with their **PayPal balance**, a linked **bank account**, **digital wallets** (**Google Pay** and **Apple Pay** where it is available), or **cards** saved in PayPal.
+    **PayPal** lets clients pay with PayPal when they book. You connect your PayPal Business account, and each payment and refund goes through PayPal.
 
-    **Hacado** connects to your **business PayPal** account so clients can **pay when they book** using PayPal’s checkout, and the payment is completed through PayPal.
+    Use it to:
+    - Show the PayPal button at checkout, with the color, shape, layout, and label you choose.
+    - Offer Google Pay and Apple Pay through PayPal after you enable them in your PayPal account.
+    - Refund PayPal payments from Hacado.
+    - Import card payments you take in person with PayPal and attach them to the matching appointment, with **Sync in-person card payments**.
+
+    Requires a PayPal Business account. To connect, paste the live **Client ID** and **Secret key** from the PayPal Developer Dashboard. If you connect more than one payment app, choose which one charges clients under **Default apps**.
 form:
   clientId:
     label: Client ID

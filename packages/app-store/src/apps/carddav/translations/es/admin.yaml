@@ -1,7 +1,18 @@
 title: Contactos de CardDAV
 app:
   displayName: Contactos de CardDAV
-  description: CardDAV es un protocolo que permite que diferentes clientes/servidores accedan a información de contacto en servidores remotos. Amplía la especificación WebDAV y utiliza el formato vCard para los datos. Esta aplicación le permite acceder a su lista de clientes a través del protocolo CardDAV.
+  description: |-
+    **Contactos de CardDAV** lleva tus clientes de Hacado a la app Contactos de tu teléfono, para que veas el nombre del cliente cuando llama o escribe.
+
+    Usa CardDAV, un estándar para sincronizar contactos que el iPhone admite de serie y Android mediante una app gratuita como DAVx⁵. La lista es de solo lectura y se actualiza sola.
+
+    Úsala para:
+    - Saber quién llama antes de contestar.
+    - Buscar a un cliente en tu teléfono y llamarle o escribirle.
+    - Tener en cada ficha el nombre, los correos, los teléfonos, la fecha de nacimiento y las notas del cliente.
+    - Cortar el acceso de un teléfono perdido generando una contraseña nueva.
+
+    Cada miembro del equipo la activa para sí mismo y copia en su teléfono la **URL de CardDAV**, el **Nombre de usuario** y la **Contraseña**. Cualquiera con estos datos puede leer todos tus clientes, así que mantenlos en privado.
 statusText:
   successfullySetUp: El servidor CardDAV está listo. Acceda a sus contactos en la URL proporcionada.
   connectionFailed: No se pudo configurar el servidor CardDAV
@@ -11,7 +22,7 @@ toast:
   regenerateError: No se pudo regenerar la contraseña
 form:
   carddavUrl:
-    label: URL de tarjeta DAV
+    label: URL de CardDAV
   username:
     label: Nombre de usuario
   password:

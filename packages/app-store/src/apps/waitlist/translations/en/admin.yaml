@@ -86,8 +86,16 @@ tab:
 app:
   displayName: Waitlist
   description: |-
-    Waitlist helps you capture and manage customer demand when your schedule is full.
-    Easily allow clients to join a waiting list for specific services, dates, or times
+    **Waitlist** lets clients ask for a time when nothing on your calendar fits. You see every request in one list and can book the client when a matching opening appears.
+
+    Use it to:
+    - Let visitors click **Join Waitlist Instead** on your booking page and choose the days and parts of the day that work, or ask for the next opening.
+    - Add requests yourself when a client calls or writes.
+    - See openings that fit each request on the dashboard **Waitlist** tab, and turn one into an appointment in a few clicks.
+    - Message the client, or dismiss requests you no longer need.
+    - Email the assigned team member when a new request arrives.
+
+    Installing it adds **Booking with waitlist** blocks for your booking pages and a waitlist-only form. To tell clients when a time opens up, add the Customer Waitlist Notifications app.
   customerTab:
     waitlist: Waitlist
   pages:

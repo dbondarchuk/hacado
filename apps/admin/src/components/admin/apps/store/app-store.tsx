@@ -60,7 +60,10 @@ const AppCard: React.FC<{ app: App }> = ({ app }) => {
           ) : null}
         </div>
         <div className="text-default mt-2 flex-grow text-base line-clamp-3">
-          <Markdown markdown={t(app.description.text)} prose="none" />
+          <Markdown
+            markdown={t(app.description.text).split(/\n\s*\n/)[0]}
+            prose="none"
+          />
         </div>
         <Link
           href={`/dashboard/apps/store/${app.name}`}

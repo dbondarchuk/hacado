@@ -2039,7 +2039,7 @@ apps:
   noConnectedApps: У вас немає підключених додатків
   defaultAppsForm:
     payment:
-      label: Платіжний процессор
+      label: Платіжний процесор
       placeholder: Вимкнути платежі
     emailSender:
       label: Відправник email

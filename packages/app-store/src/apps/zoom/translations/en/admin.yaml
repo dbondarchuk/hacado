@@ -1,7 +1,18 @@
 title: Zoom
 app:
   displayName: Zoom
-  description: Zoom is a secure and reliable video platform that supports all of your online communication needs. It can provide everything from one on one meetings, chat, phone, webinars, and large-scale online events. Available with both desktop, web, and mobile versions.
+  description: |-
+    **Zoom** creates a Zoom meeting link for each virtual appointment, and moves or deletes that meeting when the appointment changes.
+
+    Each team member connects their own Zoom account. Hacado only changes meetings it created for an appointment, never ones you made yourself in Zoom.
+
+    Use it to:
+    - Give customers a Zoom link for services marked as **Virtual appointment**.
+    - Move the Zoom meeting when you reschedule the appointment.
+    - Delete the meeting when the appointment is declined, canceled, or marked as a no-show.
+    - Block bookable time during your other Zoom meetings, once the app is one of your **Calendar sources**.
+
+    Requires a Zoom account that can create scheduled meetings. Set Zoom as the Meeting app on your profile so your virtual appointments use it.
 form:
   connect: Connect with <app></app>
   reconnect: Reconnect <app></app>

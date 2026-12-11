@@ -1,6 +1,18 @@
 app:
   displayName: Notificación por correo electrónico del paquete del cliente
-  description: Envíe correos electrónicos a los clientes cuando compren un paquete y cuando su paquete esté agotado, cancelado, vencido o a punto de caducar.
+  description: |-
+    **Notificación por correo electrónico del paquete del cliente** envía un correo a tus clientes cuando compran un paquete, cuando se agotan sus créditos y cuando se cancela, vence o está por vencer.
+
+    Cada correo tiene su propio interruptor. Cuatro vienen activados, y el recordatorio antes del vencimiento queda desactivado hasta que lo actives.
+
+    Úsala para:
+    - Avisar a tus clientes de que su paquete está listo y cuántos créditos tiene.
+    - Avisarles cuando se usa el último crédito.
+    - Confirmar que un paquete se canceló o venció.
+    - Recordarles que un paquete está por vencer mientras le queden créditos, con la antelación que fijes en **Notificar antes del vencimiento**.
+    - Mantener los correos predefinidos o usar tus propias plantillas.
+
+    Tus clientes necesitan un correo electrónico en su perfil para recibir estos correos.
 navigation:
   title: Correos electrónicos de paquetes de clientes
 form:

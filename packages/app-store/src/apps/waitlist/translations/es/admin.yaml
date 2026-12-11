@@ -86,8 +86,16 @@ tab:
 app:
   displayName: Lista de espera
   description: |-
-    La lista de espera le ayuda a capturar y gestionar la demanda de los clientes cuando su agenda está llena.
-    Permita que los clientes se unan fácilmente a una lista de espera para servicios, fechas u horarios específicos
+    **Lista de espera** permite que tus clientes pidan un horario cuando nada en tu agenda les encaja. Ves todas las solicitudes en una lista y puedes reservar al cliente en cuanto se libera un hueco adecuado.
+
+    Úsala para:
+    - Permitir que los visitantes hagan clic en **Únase a la lista de espera** en tu página de reservas y elijan los días y momentos del día que les vienen bien, o pidan el próximo hueco libre.
+    - Añadir solicitudes tú mismo cuando un cliente llama o escribe.
+    - Ver en la pestaña **Lista de espera** del panel los huecos que encajan con cada solicitud y convertir uno en cita con unos pocos clics.
+    - Enviar un mensaje al cliente o descartar las solicitudes que ya no necesitas.
+    - Avisar por correo al miembro del equipo asignado cuando llega una solicitud nueva.
+
+    Al instalarla se añaden los bloques **Reserva con lista de espera** para tus páginas de reservas y un formulario solo de lista de espera. Para avisar a los clientes cuando se libera un horario, añade la aplicación Notificaciones de lista de espera de clientes.
   customerTab:
     waitlist: Lista de espera
   pages:

@@ -1,6 +1,17 @@
 app:
   displayName: Découverte automatique de l'IA
-  description: Aide ChatGPT et d'autres assistants d'IA à trouver et à comprendre votre entreprise à partir de votre site Web. Publie automatiquement un résumé en texte clair de vos pages, services et équipe.
+  description: |-
+    **Découverte automatique de l'IA** aide ChatGPT et les autres assistants d'IA à trouver et à comprendre votre entreprise. Elle publie un résumé en texte brut de votre site avec vos pages, vos services et votre équipe.
+
+    Il n'y a rien à configurer. Hacado génère le texte à partir de votre marque, de vos horaires par défaut, de vos services et forfaits réservables et de vos pages publiées, et le tient à jour quand ils changent.
+
+    Utilisez-la pour :
+    - Publier `/llms.txt`, un résumé court de votre entreprise avec des liens vers vos pages, services et forfaits.
+    - Publier `/llms-full.txt`, la version complète avec vos horaires, les biographies de l'équipe, tous les services et forfaits réservables et le texte de chaque page.
+    - Donner à chaque page publiée une version texte, par exemple `/about.md`.
+    - Indiquer les deux fichiers dans `robots.txt` pour que les outils d'IA puissent les trouver.
+
+    Les fichiers ne sont publiés que si votre marque a un nom d'entreprise.
 statusText:
   successfully_set_up: Configuration réussie de la découverte automatique de l'IA
 setup:

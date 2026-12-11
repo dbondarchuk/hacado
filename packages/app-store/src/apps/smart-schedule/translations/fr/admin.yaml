@@ -1,7 +1,19 @@
 title: Calendrier intelligent
 app:
   displayName: Calendrier intelligent
-  description: Smart Schedule optimise intelligemment votre disponibilité pour vous aider à prendre plus de rendez-vous.
+  description: |-
+    **Calendrier intelligent** montre aux clients une liste plus courte d'heures de début qui s'insèrent entre vos rendez-vous, pour remplir votre journée sans petits trous impossibles à réserver.
+
+    Hacado détermine d'abord les horaires libres. Calendrier intelligent garde ensuite les heures de début qui laissent le moins de temps inutilisable et masque les autres. Il ne modifie pas vos horaires de travail, vos pauses ni vos services.
+
+    Utilisez-la pour :
+    - Regrouper les réservations en un seul bloc avec **Préférez les rendez-vous consécutifs**.
+    - Garder le temps libre au début et à la fin de chaque service avec **Préférer les débuts plus tardifs et les fins plus tôt**.
+    - Placer plus de réservations de votre service principal avec **Maximiser les rendez-vous d'un service spécifique**.
+    - Caser une réservation sans la pause complète quand aucun autre horaire n'est trouvé, avec **Autoriser le saut de pause**.
+    - Proposer des heures de début sur un pas plus fin que vos créneaux habituels quand aucun ne convient, avec **Autoriser les heures de début des créneaux intelligents**.
+
+    L'application ne modifie votre page de réservation que lorsqu'elle est votre **Application du fournisseur de disponibilité** dans les paramètres des rendez-vous.
 form:
   allowSkipBreak: Autoriser le saut de pause
   allowSkipBreakTooltip: Permet de sauter une pause lorsqu'aucune autre n'a été trouvée

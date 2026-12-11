@@ -1,7 +1,16 @@
 title: TextBelt SMS
 app:
   displayName: TextBelt SMS
-  description: Textbelt is a no-nonsense SMS API built for developers who just want to send SMS. Thousands of customers prefer Textbelt over other SMS providers for our ease of setup, simple, predictable pricing packages, and personal support
+  description: |-
+    **TextBelt SMS** sends your business's text messages through your own Textbelt account, using the credit you buy from Textbelt.
+
+    Use it to:
+    - Send reminders, booking updates, and other Hacado texts through Textbelt.
+    - Check your remaining credit when you connect, and get notified when fewer than 100 credits are left.
+    - Pass customer replies to your **Text message responder**, such as Text message auto reply.
+    - Connect more than one key and choose which one sends.
+
+    Requires a Textbelt API key with credit remaining. Choose the app as the **Text message sender** under **Default apps** to start sending through it.
 form:
   apiKey:
     label: API key

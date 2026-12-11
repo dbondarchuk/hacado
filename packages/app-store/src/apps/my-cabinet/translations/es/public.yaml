@@ -1,12 +1,12 @@
 errors:
   appNotConfigured:
-    title: Mi Gabinete no está configurado
+    title: Mi área de cliente no está configurado
     description: Seleccione una instancia de la aplicación My Cabinet en la configuración del bloque.
   sessionExpired: Tu sesión ha caducado. Por favor inicia sesión nuevamente.
 page:
-  title: mi gabinete
+  title: Mi área de cliente
 block:
-  title: mi gabinete
+  title: Mi área de cliente
   auth:
     descriptionEmailOnly: Introduce tu correo electrónico para consultar y gestionar tus citas.
     descriptionPhoneOnly: Introduce tu teléfono para consultar y gestionar tus citas.

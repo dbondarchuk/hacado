@@ -1,7 +1,18 @@
 title: Flux ICS
 app:
   displayName: Flux ICS
-  description: Gardez votre emploi du temps à jour en important automatiquement les événements à partir de liens de calendrier externes (.ics)
+  description: |-
+    **Flux ICS** lit un calendrier externe à partir de son lien .ics et bloque les horaires de ses événements, pour que les clients ne puissent pas vous réserver à ces moments.
+
+    Utilisez-la pour un calendrier que vous ne pouvez pas connecter directement, comme un emploi du temps scolaire, un second emploi ou un calendrier partagé. Aucune connexion n'est nécessaire, et Hacado lit seulement le lien. Il ne modifie jamais l'autre calendrier.
+
+    Utilisez-la pour :
+    - Coller un lien dans **Lien ICS** et compter chaque événement comme du temps occupé.
+    - Suivre les changements de l'autre calendrier, car Hacado ouvre le lien à chaque vérification de vos disponibilités.
+    - Ignorer les événements marqués comme annulés.
+    - Ajouter l'application une nouvelle fois pour chaque calendrier supplémentaire et cumuler leurs heures occupées.
+
+    Nécessite un lien qui s'ouvre sans connexion, par exemple l'adresse secrète au format iCal d'un calendrier Google.
 form:
   link:
     label: Lien ICS

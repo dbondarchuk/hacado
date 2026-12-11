@@ -1,15 +1,18 @@
 app:
   displayName: Enlaces de pago
   description: |-
-    **Enlaces de pago** le permite cobrar el pago en cualquier momento, sin tener que esperar a realizar la compra al realizar la reserva.
+    **Enlaces de pago** te permite pedir a un cliente que pague en línea en cualquier momento, no solo al reservar. Envíale una página de pago por correo electrónico o SMS, o copia el enlace tú mismo.
 
-    Cree una página de pago alojada para una cita, saldo de cliente, tarjeta de regalo o monto personalizado, luego compártala por **correo electrónico**, **SMS** o **copiando el enlace**. Los clientes abren el enlace y pagan en línea a través de su proveedor de pagos conectado.
+    Crea un pago para una cita, un saldo del cliente, una tarjeta de regalo o un importe libre. El cliente abre la página y paga con tu aplicación de pago predeterminada.
 
-    Úselo para:
-    - Envíe solicitudes de pago de citas, clientes o tarjetas regalo con unos pocos clics.
-    - Opcionalmente, solicite **verificación de identidad** (coincidencia de contacto u OTP) antes de pagar.
-    - Ofrezca **consejos**, establezca **caducidad del enlace** y marque la página con su encabezado y pie de página.
-    - Realice un seguimiento de los enlaces pendientes y pagados junto con sus otros pagos.
+    Úsala para:
+    - Cobrar un saldo o un depósito pendiente eligiendo **Enlace de pago** como método de pago.
+    - Pedir al cliente que confirme su correo o teléfono, o que introduzca un código de un solo uso, antes de pagar.
+    - Permitir que el cliente añada una propina y hacer que los enlaces caduquen tras un número de días.
+    - Mostrar un código QR, reenviar o cancelar un enlace pendiente, y verlo marcado como pagado cuando el cliente paga.
+    - Avisar a tu equipo por correo cuando se paga un enlace y mostrar tu propio encabezado y pie de página en la página de pago.
+
+    Requiere una aplicación de pago (Stripe, Square o PayPal) elegida como **Procesador de pagos** en **Aplicaciones predeterminadas**.
 statusText:
   successfully_set_up: Configurar correctamente los enlaces de pago
   error_processing_configuration: Error al procesar la configuración de enlaces de pago
@@ -39,7 +42,7 @@ form:
     description: Opcional. Los enlaces caducan después de estos días si se configuran.
     placeholder: "7"
   tipsEnabled:
-    label: Habilitar sugerencias
+    label: Habilitar propinas
     description: Permitir que los clientes agreguen una propina en la página de pago pública
   tipPresets:
     label: Preajustes de punta

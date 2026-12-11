@@ -1,6 +1,15 @@
 app:
   displayName: Des événements chargés
-  description: Bloquez des dates et des heures spécifiques dans votre emploi du temps
+  description: |-
+    L'application **Des événements chargés** bloque du temps dans votre planning, comme une pause déjeuner ou un jour de congé, pour que les clients ne puissent pas vous réserver à ces moments.
+
+    Vous dessinez les blocs sur une grille hebdomadaire dans Hacado, sans calendrier externe à connecter. Chaque bloc ne concerne qu'une semaine et ne se répète pas.
+
+    Utilisez-la pour :
+    - Faire glisser sur la grille hebdomadaire pour ajouter un bloc, puis le déplacer ou le redimensionner.
+    - Ajouter des blocs depuis un téléphone avec **Ajouter un événement**.
+    - Garder les blocs personnels. Chaque membre de l'équipe a les siens, et un bloc ne masque que le temps de cette personne.
+    - Demander à Avo de bloquer du temps pour vous. Rien n'est enregistré tant que vous n'avez pas confirmé.
 navigation:
   busyEvents:
     label: Des événements chargés

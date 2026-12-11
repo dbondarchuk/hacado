@@ -2,8 +2,17 @@ title: Webhooks
 app:
   displayName: Webhooks
   description: |-
-    Webhooks lets you connect your account with external systems and automate workflows in real time.
-    Instantly send appointment, customer, or payment events to your own apps or third-party services - enabling powerful integrations and seamless data sync.
+    **Webhooks** sends the details of events in Hacado, such as a new booking, a new customer, or a payment, to a web address you choose, so your own systems can react.
+
+    Each event is sent once, as a JSON `POST` request, when it happens. Setting up the receiving side needs someone comfortable with servers, or an automation tool that can receive webhooks.
+
+    Use it to:
+    - Choose exactly which events to send in **Event Types**, from appointments and customers to payments, gift cards, packages, and website changes.
+    - Sign every request with a **Webhook Secret** so your system can confirm it came from Hacado.
+    - Add the app more than once to send different events to different addresses.
+    - Save bookings to a spreadsheet or database, post to a chat, or start an automation.
+
+    Failed deliveries are not retried. If your address returns an error, the app is marked as failed until you save its settings again.
 form:
   url:
     label: Webhook URL

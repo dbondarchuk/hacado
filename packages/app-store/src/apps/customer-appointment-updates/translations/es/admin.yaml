@@ -1,16 +1,16 @@
 app:
   displayName: Actualizaciones de citas de clientes
   description: |-
-    Mantenga informados a sus clientes con actualizaciones automáticas del estado de las citas.
+    **Actualizaciones de citas de clientes** envía un correo o un mensaje de texto a tus clientes en cuanto su reserva se solicita, se confirma, se rechaza, se cancela, se reprograma o se marca como ausencia.
 
-    La aplicación **Actualizaciones de citas del cliente** le permite enviar automáticamente correos electrónicos o mensajes SMS personalizados cada vez que se crea una cita o cambia su estado, sin necesidad de trabajo manual.
+    Cada actualización ya tiene un texto predefinido, así que basta con activarla. Para mensajes programados, como un recordatorio el día anterior, usa Notificaciones de citas.
 
-    Úselo para:
-    - Notificar a los clientes cuando **se reciba** su solicitud de cita.
-    - Enviar actualizaciones cuando las citas sean **confirmadas o rechazadas**.
-    - Informar a los clientes cuando sus citas sean **reprogramadas o canceladas**.
-    - Personaliza plantillas de mensajes para canales de correo electrónico y SMS.
-    - Mantenga a los clientes informados durante todo el proceso de reserva, reduzca la confusión y brinde una mejor experiencia de reserva, todo de forma automática.
+    Úsala para:
+    - Elegir cuáles de las seis actualizaciones enviar, y enviar cada una por correo, por mensaje de texto o por ambos.
+    - Avisar a tus clientes de que recibiste su solicitud mientras espera tu confirmación.
+    - Sustituir el texto predefinido por tus propias plantillas de correo y de mensajes de texto.
+    - Adjuntar un evento de calendario a los correos con **Incluir un evento de calendario**, para que tus clientes guarden la visita.
+    - Enviar otro correo de cita pendiente o confirmada cuando un paquete paga la cita.
 navigation:
   title: Actualizaciones de citas de clientes
 form:

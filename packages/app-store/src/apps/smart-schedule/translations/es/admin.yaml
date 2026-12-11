@@ -1,7 +1,19 @@
 title: Horario inteligente
 app:
   displayName: Horario inteligente
-  description: Smart Schedule optimiza de forma inteligente su disponibilidad para ayudarle a reservar más citas.
+  description: |-
+    **Horario inteligente** muestra a los clientes una lista más corta de horas de inicio que encajan entre tus citas, para que tu día se llene sin huecos pequeños que nadie puede reservar.
+
+    Primero Hacado calcula qué horas están libres. Después, Horario inteligente conserva las horas de inicio que dejan menos tiempo inservible y oculta el resto. No cambia tu horario de trabajo, tus descansos ni tus servicios.
+
+    Úsala para:
+    - Agrupar las reservas en un solo bloque con **Prefiere citas consecutivas**.
+    - Dejar el tiempo libre al principio y al final de cada turno con **Prefiere comienzos más tardíos y finales más tempranos**.
+    - Encajar más reservas de tu servicio principal con **Maximizar las citas de un servicio específico**.
+    - Meter una reserva sin el descanso completo cuando no hay otra hora disponible, con **Permitir saltarse el descanso**.
+    - Ofrecer horas de inicio con un paso más fino que tus franjas habituales cuando ninguna encaja, con **Permitir horas de inicio inteligentes**.
+
+    La aplicación solo afecta a tu página de reservas mientras sea tu **Aplicación del proveedor de disponibilidad** en los ajustes de citas.
 form:
   allowSkipBreak: Permitir saltarse el descanso
   allowSkipBreakTooltip: Permite saltarse el descanso cuando no se ha encontrado otro
@@ -9,7 +21,7 @@ form:
   preferBackToBackTooltip: Dará mayor preferencia a las franjas horarias, lo que permitirá citas consecutivas
   preferLaterStartsEarlierEnds: Prefiere comienzos más tardíos y finales más tempranos.
   preferLaterStartsEarlierEndsTooltip: Dará mayor preferencia a las franjas horarias, lo que permitirá comenzar más tarde y finalizar el turno más temprano.
-  allowSmartSlotStarts: Permitir horarios de inicio de tragamonedas inteligentes
+  allowSmartSlotStarts: Permitir horas de inicio inteligentes
   allowSmartSlotStartsTooltip: Si no se encontraron horarios de inicio de franjas horarias permitidas, se intentará encontrar franjas horarias no convencionales.
   maximizeForService: Maximizar las citas de un servicio específico
   maximizeForServiceTooltip: Cuando está habilitado, se priorizan los tramos horarios que permiten el mayor número de citas del servicio seleccionado.
