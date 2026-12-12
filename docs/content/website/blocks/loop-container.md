@@ -4,7 +4,9 @@ description: Loop Container block. The inner blocks, repeated for each item in a
 
 # Loop Container
 
-**Loop Container** repeats the blocks inside it once for every item in a list. The canvas reads "For each item in value". Use it for anything made of repeated rows or cards.
+**Loop Container** repeats the blocks inside it once for every item in a list. The canvas reads "For each item in value".
+
+For a new list on a page or in a footer, mark the item block **[Repeatable](/docs/website/pages/repeatable)** instead. **Repeatable** also has **Skip** and **Take**. Keep **Loop Container** when the page already uses a loop.
 
 ## Where it goes
 
@@ -61,6 +63,7 @@ Every item gets its own height in a repeating pattern of three.
 - On the canvas, the loop shows the first three items so you can see the layout, each with its own position. The real page shows every item.
 - Use **Skip** and **Take** together to show a slice, such as the first three items, with **Take** `3`.
 - Inside the loop, use the **Item name** to read the item. It works the same as the **[Loop](/docs/communications/templates/emails/blocks/loop)** in the email builder.
+- **Loop Container** is the list block in the email builder. On a page, prefer **[Repeatable](/docs/website/pages/repeatable)**. Use **Skip** and **Take** on **Repeatable** when you need a slice.
 
 ## Styles
 
@@ -75,6 +78,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 ## Related
 
+- [Repeatable](/docs/website/pages/repeatable)
 - [Conditional Container](/docs/website/blocks/conditional-container)
 - [Catalog value](/docs/website/blocks/catalog-value)
 - [Media](/docs/website/blocks/media)

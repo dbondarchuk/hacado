@@ -12,7 +12,7 @@ The footer builder is the page builder, with a smaller set of tools. If you know
 
 - The toolbar. Undo, redo, move, clone, copy, paste, preview widths, **Preview**, full screen, and **Avo**.
 - Dragging blocks onto the canvas, and selecting them.
-- **Inspect**. Every block keeps its own fields, **[Basic properties](/docs/website/pages/basic-properties)**, and **[Styles](/docs/website/styles)**.
+- **Inspect**. Every block keeps its own fields, **[Basic properties](/docs/website/pages/basic-properties)**, **[Repeatable](/docs/website/pages/repeatable)**, and **[Styles](/docs/website/styles)**.
 - **Templates**, which are ready-made sections.
 - **Document structure**, the outline of the footer.
 

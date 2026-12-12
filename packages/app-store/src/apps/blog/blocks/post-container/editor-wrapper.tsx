@@ -1,6 +1,6 @@
 "use client";
 
-import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { BaseReaderBlockProps, ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -59,17 +59,10 @@ export const BlogPostContainerEditorWrapper = ({
     <>
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
       <div className={cn(className, base?.className)} id={base?.id}>
-        {children
-          .filter((child) => !!child)
-          .map((child) => (
-            <restProps.ReaderBlock
-              key={child.id}
-              {...restProps}
-              block={child}
-              args={newArgs}
-              isEditor={true}
-            />
-          ))}
+        <ReaderChildren
+          children={children.filter((child) => !!child)}
+          rest={{ ...restProps, args: newArgs, isEditor: true }}
+        />
       </div>
     </>
   );

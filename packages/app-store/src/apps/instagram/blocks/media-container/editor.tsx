@@ -4,7 +4,6 @@ import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { EditorChildren } from "@hacado/builder/blocks";
 import {
   EditorArgsContext,
-  EditorReaderChildrenBlock,
   useCurrentBlock,
   useEditorArgs,
   useIsSelectedBlock,
@@ -22,12 +21,9 @@ import {
 import {
   createPendingInstagramItems,
   InstagramBlockMediaItem,
-  instagramItemArgs,
   withPendingScope,
 } from "./component";
 import { InstagramMediaContainerProps, styles } from "./schema";
-
-const ADDITIONAL_RENDERERS = 20;
 
 export const InstagramMediaContainerEditor = ({
   props,
@@ -103,29 +99,22 @@ export const InstagramMediaContainerEditor = ({
 
   const isPending = loading && items.length === 0;
   const displayItems = useMemo(
-    () => (isPending ? createPendingInstagramItems(1) : items),
-    [isPending, items],
+    () =>
+      (isPending ? createPendingInstagramItems(props?.take ?? 10) : items).map(
+        (item, index) => ({ ...item, index: index + 1 }),
+      ),
+    [isPending, items, props?.take],
   );
 
-  const baseArgs = useMemo(() => {
+  const providerArgs = useMemo(() => {
     const args = {
       ...existingArgs,
+      [itemName]: displayItems,
       instagramAppId: appId ?? existingArgs?.instagramAppId,
     };
 
     return isPending ? withPendingScope(args, itemName) : args;
-  }, [existingArgs, itemName, appId, isPending]);
-
-  const extendedArgs = useMemo(
-    () => instagramItemArgs(baseArgs, itemName, displayItems[0], 0),
-    [baseArgs, itemName, displayItems],
-  );
-
-  const take = props?.take ?? 10;
-  const additionalRenderers = Math.max(
-    0,
-    Math.min(ADDITIONAL_RENDERERS, Math.max(0, (items.length || take) - 1)),
-  );
+  }, [existingArgs, itemName, appId, isPending, displayItems]);
 
   return (
     <>
@@ -148,24 +137,8 @@ export const InstagramMediaContainerEditor = ({
           {t("block.mediaContainer.displayName")} · {itemName}
           {!appId ? ` · ${t("block.empty.title")}` : null}
         </div>
-        <EditorArgsContext.Provider value={extendedArgs}>
+        <EditorArgsContext.Provider value={providerArgs}>
           <EditorChildren blockId={currentBlock.id} property="props" />
-          {Array.from({ length: additionalRenderers }).map((_, index) => (
-            <EditorArgsContext.Provider
-              key={index}
-              value={instagramItemArgs(
-                baseArgs,
-                itemName,
-                displayItems[index + 1] ?? displayItems[0],
-                index + 1,
-              )}
-            >
-              <EditorReaderChildrenBlock
-                blockId={currentBlock.id}
-                property="props"
-              />
-            </EditorArgsContext.Provider>
-          ))}
         </EditorArgsContext.Provider>
       </div>
     </>

@@ -169,9 +169,10 @@ With a block selected, open **Inspect** on the right.
 
 1. The fields at the top belong to the block, for example **Type** and **URL** on a **Button**.
 2. **Basic Properties** holds **ID** and **CSS Classes**. See **[Basic properties](/docs/website/pages/basic-properties)**.
-3. **Quick Settings** is a short list of the most-used styles.
-4. Below that are the style groups: **Background**, **Border**, **Effects**, **Layout**, **Spacing**, **Typography**, and **Miscellaneous**. A number next to a group shows how many styles you have set there. See **[How styles work](/docs/website/pages/styles)**.
-5. **Generated CSS** shows what your settings turn into.
+3. **Repeatable** repeats this block once for each item in a list. See **[Repeatable](/docs/website/pages/repeatable)**.
+4. **Quick Settings** is a short list of the most-used styles.
+5. Below that are the style groups: **Background**, **Border**, **Effects**, **Layout**, **Spacing**, **Typography**, and **Miscellaneous**. A number next to a group shows how many styles you have set there. See **[How styles work](/docs/website/pages/styles)**.
+6. **Generated CSS** shows what your settings turn into.
 
 The **Button** is a good example of a block with real fields. **Type** has two choices:
 
@@ -272,4 +273,5 @@ Edits stay in the builder until you save. A bar at the bottom appears after your
 - [All blocks](/docs/website/blocks)
 - [Page builder](/docs/website/pages/builder)
 - [Basic properties](/docs/website/pages/basic-properties)
+- [Repeatable](/docs/website/pages/repeatable)
 - [How styles work](/docs/website/pages/styles)

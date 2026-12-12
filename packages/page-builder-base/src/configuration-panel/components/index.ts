@@ -2,6 +2,7 @@ export { AddStyleButton } from "./add-style-button";
 export { AddVariantButton } from "./add-variant-button";
 export { BreakpointSelector } from "./breakpoint-selector";
 export { CSSPreview } from "./css-preview";
+export { RepeatableBlockProps } from "./repeatable-block-props";
 export { SearchBar } from "./search-bar";
 export { StateSelector } from "./state-selector";
 export { StyleCategoryComponent } from "./style-category";

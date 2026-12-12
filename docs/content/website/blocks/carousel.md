@@ -6,6 +6,8 @@ description: Carousel block. A row of blocks you can move through.
 
 **Carousel** shows its children as slides. A visitor moves through them with the buttons, by swiping, or automatically. Each slide can hold a whole block, such as a card, or a picture.
 
+If a child is **Repeatable**, each item becomes its own slide. That is how a live list, such as Instagram posts, can fill the carousel.
+
 ## Where it goes
 
 Anywhere on a page or in a footer.
@@ -44,6 +46,8 @@ The short list at the top of **Inspect**.
 - **Carousel** has two styles of its own. **Items per slide** is a number from `1` to `12` that sets how many slides are visible at once, by giving each slide a share of `100 / number` percent of the width. **Items align** is **Left**, **Center**, **Right**, or **Justify**, and it aligns the content of each slide.
 - Use different **Items per slide** at different screen sizes by adding variants, for example `1` on a phone and `3` from **MD**.
 - Auto play keeps moving whether or not the visitor is still reading. Keep **Navigation** on so visitors can move through at their own pace.
+- **[Repeatable](/docs/website/pages/repeatable)** is set on the slide block in **Inspect**, not on the Carousel. The **Array** field is an expression that returns a list, such as `media` from **Instagram media**.
+- **Carousel posts** on Instagram media only chooses how album slides expand. It is not this Carousel block.
 
 ## Styles
 
@@ -60,6 +64,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 ## Related
 
+- [Repeatable](/docs/website/pages/repeatable)
 - [Lightbox](/docs/website/blocks/lightbox)
 - [Browser carousel](/docs/website/blocks/browser-carousel)
 - [Grid Container](/docs/website/blocks/grid-container)

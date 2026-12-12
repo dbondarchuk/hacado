@@ -13,6 +13,7 @@ const NATIVE_OPERATION_TYPES = new Set<EditorHistoryEntry["type"]>([
   "set-block-data",
   "set-block-base",
   "set-block-metadata",
+  "set-block-repeatable",
 ]);
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -102,6 +103,64 @@ function normalizeSetBlockDataPayload(data: unknown): unknown {
   return normalizeBlockTreeData(data);
 }
 
+function normalizeSetBlockRepeatable(
+  operation: Record<string, unknown>,
+): EditorHistoryEntry | null {
+  const value = asRecord(operation.value);
+  const blockId = String(
+    operation.blockId ?? value?.blockId ?? operation.id ?? "",
+  );
+
+  if (!blockId) return null;
+
+  const repeatable =
+    "repeatable" in operation ? operation.repeatable : value?.repeatable;
+
+  if (repeatable == null) {
+    return {
+      type: "set-block-repeatable",
+      value: { blockId, repeatable: undefined },
+    };
+  }
+
+  const record = asRecord(repeatable);
+  if (!record) return null;
+
+  const itemName =
+    typeof record.itemName === "string" && record.itemName.trim()
+      ? record.itemName
+      : "item";
+
+  const next: {
+    value: string;
+    itemName: string;
+    skip?: number;
+    take?: number;
+  } = {
+    value: String(record.value ?? ""),
+    itemName,
+  };
+
+  const skip = normalizeRepeatableCount(record.skip);
+  const take = normalizeRepeatableCount(record.take);
+  if (skip !== undefined) next.skip = skip;
+  if (take !== undefined) next.take = take;
+
+  return {
+    type: "set-block-repeatable",
+    value: { blockId, repeatable: next },
+  };
+}
+
+function normalizeRepeatableCount(value: unknown): number | undefined {
+  if (value == null || value === "") return undefined;
+
+  const count = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(count)) return undefined;
+
+  return Math.trunc(count);
+}
+
 function normalizeSetBlockData(
   operation: Record<string, unknown>,
 ): EditorHistoryEntry | null {
@@ -158,6 +217,21 @@ export function normalizeEditorOperations(operations: unknown[]): {
         }
       }
 
+      if (operation.type === "set-block-repeatable") {
+        const next = normalizeSetBlockRepeatable(operation);
+
+        if (next) {
+          normalized.push(next);
+          continue;
+        }
+
+        issues.push(
+          `operations[${index}] could not be normalized to set-block-repeatable`,
+        );
+
+        continue;
+      }
+
       if (operation.type === "add-block") {
         const value = asRecord(operation.value);
 
@@ -175,6 +249,26 @@ export function normalizeEditorOperations(operations: unknown[]): {
       }
 
       normalized.push(operation as EditorHistoryEntry);
+      continue;
+    }
+
+    if (
+      operation.type === "setBlockRepeatable" ||
+      operation.type === "set-repeatable" ||
+      operation.type === "setRepeatable" ||
+      operation.type === "set-block-repeatable"
+    ) {
+      const next = normalizeSetBlockRepeatable(operation);
+
+      if (!next) {
+        issues.push(
+          `operations[${index}] could not be normalized to set-block-repeatable`,
+        );
+
+        continue;
+      }
+
+      normalized.push(next);
       continue;
     }
 

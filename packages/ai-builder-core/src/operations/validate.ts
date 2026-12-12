@@ -2,11 +2,12 @@ import type {
   EditorHistoryEntry,
   TEditorBlock,
 } from "@hacado/builder/editor-types";
+import { REPEATABLE_ITEM_NAME_REGEX } from "@hacado/builder/helpers";
 import type { BuilderSchema } from "@hacado/builder/types";
 import { matchesRule } from "@hacado/builder/utils";
 import type { BlockCatalogEntry } from "../adapters/types";
 import { findBlockById } from "../discovery/document-structure";
-import type { ValidationIssue, ValidationResult } from "../types";
+import type { BuilderKind, ValidationIssue, ValidationResult } from "../types";
 
 const PLATE_HEADING_TYPES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 
@@ -348,13 +349,110 @@ function visitNestedBlockChildren(
   }
 }
 
+function validateRepeatable(
+  repeatable: unknown,
+  path: string,
+  issues: ValidationIssue[],
+  options?: {
+    builder?: BuilderKind;
+    blockId?: string;
+    blockType?: string;
+  },
+) {
+  if (repeatable == null) return;
+
+  if (options?.builder === "email") {
+    issues.push({
+      path,
+      blockId: options.blockId,
+      blockType: options.blockType,
+      message:
+        "Repeatable is not available in the email builder. Use ForeachContainer instead.",
+    });
+
+    return;
+  }
+
+  if (
+    !repeatable ||
+    typeof repeatable !== "object" ||
+    Array.isArray(repeatable)
+  ) {
+    issues.push({
+      path,
+      blockId: options?.blockId,
+      blockType: options?.blockType,
+      message:
+        "repeatable must be an object with value and itemName, or omitted",
+    });
+
+    return;
+  }
+
+  const record = repeatable as Record<string, unknown>;
+  const value = record.value;
+  const itemName = record.itemName;
+
+  if (typeof value !== "string" || !value.trim()) {
+    issues.push({
+      path: `${path}.value`,
+      blockId: options?.blockId,
+      blockType: options?.blockType,
+      message:
+        "repeatable.value must be a non-empty array expression without {{ }}",
+    });
+  } else if (value.includes("{{")) {
+    issues.push({
+      path: `${path}.value`,
+      blockId: options?.blockId,
+      blockType: options?.blockType,
+      message: "repeatable.value is a raw expression; do not wrap it in {{ }}",
+    });
+  }
+
+  if (
+    typeof itemName !== "string" ||
+    !REPEATABLE_ITEM_NAME_REGEX.test(itemName)
+  ) {
+    issues.push({
+      path: `${path}.itemName`,
+      blockId: options?.blockId,
+      blockType: options?.blockType,
+      message:
+        'repeatable.itemName must be a valid identifier, e.g. "item" or "media"',
+    });
+  }
+
+  for (const key of ["skip", "take"] as const) {
+    const count = record[key];
+    if (count == null) continue;
+    if (typeof count === "number" && Number.isInteger(count) && count >= 0) {
+      continue;
+    }
+
+    issues.push({
+      path: `${path}.${key}`,
+      blockId: options?.blockId,
+      blockType: options?.blockType,
+      message: `repeatable.${key} must be a non-negative integer`,
+    });
+  }
+}
+
 function validateBlockTree(
   block: TEditorBlock,
   schemas: BuilderSchema,
   issues: ValidationIssue[],
   catalogByType?: Map<string, BlockCatalogEntry>,
   pathPrefix = block.id,
+  builder?: BuilderKind,
 ) {
+  validateRepeatable(block.repeatable, `${pathPrefix}.repeatable`, issues, {
+    builder,
+    blockId: block.id,
+    blockType: block.type,
+  });
+
   const schema = schemas[block.type];
 
   if (!schema) {
@@ -394,6 +492,7 @@ function validateBlockTree(
       issues,
       catalogByType,
       `${childPath}.data`,
+      builder,
     );
   });
 }
@@ -402,9 +501,18 @@ export function validateDocument(
   document: TEditorBlock,
   schemas: BuilderSchema,
   catalogByType?: Map<string, BlockCatalogEntry>,
+  builder?: BuilderKind,
 ): ValidationResult {
   const issues: ValidationIssue[] = [];
-  validateBlockTree(document, schemas, issues, catalogByType);
+  validateBlockTree(
+    document,
+    schemas,
+    issues,
+    catalogByType,
+    document.id,
+    builder,
+  );
+
   return { valid: issues.length === 0, issues };
 }
 
@@ -413,6 +521,7 @@ export function validateOperationsAgainstDocument(input: {
   operations: EditorHistoryEntry[];
   schemas: BuilderSchema;
   catalogByType?: Map<string, BlockCatalogEntry>;
+  builder?: BuilderKind;
 }): ValidationResult {
   const issues: ValidationIssue[] = [];
 
@@ -525,6 +634,7 @@ export function validateOperationsAgainstDocument(input: {
               issues,
               input.catalogByType,
               `${childPath}.data`,
+              input.builder,
             );
           },
         );
@@ -583,6 +693,30 @@ export function validateOperationsAgainstDocument(input: {
           issues,
           input.catalogByType,
           `operations[${index}].value.block.data`,
+          input.builder,
+        );
+      }
+    }
+
+    if (operation.type === "set-block-repeatable") {
+      const block = findBlockById(input.document, operation.value.blockId);
+
+      if (!block) {
+        issues.push({
+          path: `operations[${index}].value.blockId`,
+          blockId: operation.value.blockId,
+          message: `Block not found: ${operation.value.blockId}`,
+        });
+      } else {
+        validateRepeatable(
+          operation.value.repeatable,
+          `operations[${index}].value.repeatable`,
+          issues,
+          {
+            builder: input.builder,
+            blockId: block.id,
+            blockType: block.type,
+          },
         );
       }
     }
@@ -611,6 +745,7 @@ export function validateOperationsAgainstDocument(input: {
         (operation.value as { document: TEditorBlock }).document,
         input.schemas,
         input.catalogByType,
+        input.builder,
       );
 
       issues.push(...result.issues);
@@ -627,7 +762,8 @@ export function validateOperationsAgainstDocument(input: {
       operation.type !== "move-block" &&
       operation.type !== "set-block-data" &&
       operation.type !== "set-block-base" &&
-      operation.type !== "set-block-metadata"
+      operation.type !== "set-block-metadata" &&
+      operation.type !== "set-block-repeatable"
     ) {
       issues.push({
         path: `operations[${index}]`,

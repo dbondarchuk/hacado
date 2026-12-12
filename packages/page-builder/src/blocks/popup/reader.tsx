@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -46,25 +47,17 @@ export const PopupReader = ({
         <ReplaceOriginalColors />
         <DialogHeader>
           <DialogTitle>
-            {title.map((child) => (
-              <rest.ReaderBlock key={child.id} {...rest} block={child} />
-            ))}
+            <ReaderChildren children={title} rest={rest} />
           </DialogTitle>
           <DialogDescription>
-            {subtitle.map((child) => (
-              <rest.ReaderBlock key={child.id} {...rest} block={child} />
-            ))}
+            <ReaderChildren children={subtitle} rest={rest} />
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[70svh]">
-          {content.map((child) => (
-            <rest.ReaderBlock key={child.id} block={child} {...rest} />
-          ))}
+          <ReaderChildren children={content} rest={rest} />
         </ScrollArea>
         <DialogFooter>
-          {buttons.map((child) => (
-            <rest.ReaderBlock key={child.id} block={child} {...rest} />
-          ))}
+          <ReaderChildren children={buttons} rest={rest} />
         </DialogFooter>
       </Popup>
     </>

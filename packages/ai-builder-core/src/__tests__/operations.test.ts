@@ -589,4 +589,136 @@ describe("operations", () => {
       ),
     );
   });
+
+  it("normalizes set-block-repeatable aliases", () => {
+    const result = normalizeEditorOperations([
+      {
+        type: "setBlockRepeatable",
+        blockId: "text-1",
+        repeatable: { value: "media", itemName: "media" },
+      },
+    ]);
+
+    assert.deepEqual(result.issues, []);
+    assert.deepEqual(result.operations, [
+      {
+        type: "set-block-repeatable",
+        value: {
+          blockId: "text-1",
+          repeatable: { value: "media", itemName: "media" },
+        },
+      },
+    ]);
+  });
+
+  it("accepts valid set-block-repeatable", () => {
+    const result = validateOperationsAgainstDocument({
+      document,
+      builder: "page",
+      schemas: {
+        PageLayout: z.object({ children: z.array(z.any()) }),
+        Text: textSchema,
+      },
+      operations: [
+        {
+          type: "set-block-repeatable",
+          value: {
+            blockId: "text-1",
+            repeatable: { value: "media", itemName: "media" },
+          },
+        },
+      ],
+    });
+
+    assert.equal(result.valid, true);
+  });
+
+  it("keeps skip and take on set-block-repeatable", () => {
+    const result = normalizeEditorOperations([
+      {
+        type: "set-block-repeatable",
+        value: {
+          blockId: "text-1",
+          repeatable: {
+            value: "media",
+            itemName: "post",
+            skip: 1,
+            take: 3,
+          },
+        },
+      },
+    ]);
+
+    assert.deepEqual(result.issues, []);
+    assert.deepEqual(result.operations, [
+      {
+        type: "set-block-repeatable",
+        value: {
+          blockId: "text-1",
+          repeatable: {
+            value: "media",
+            itemName: "post",
+            skip: 1,
+            take: 3,
+          },
+        },
+      },
+    ]);
+  });
+
+  it("rejects a negative Repeatable skip", () => {
+    const result = validateOperationsAgainstDocument({
+      document,
+      builder: "page",
+      schemas: {
+        PageLayout: z.object({ children: z.array(z.any()) }),
+        Text: textSchema,
+      },
+      operations: [
+        {
+          type: "set-block-repeatable",
+          value: {
+            blockId: "text-1",
+            repeatable: { value: "media", itemName: "post", skip: -1 },
+          },
+        },
+      ],
+    });
+
+    assert.equal(result.valid, false);
+    assert.ok(
+      result.issues.some((issue) =>
+        issue.message.includes(
+          "repeatable.skip must be a non-negative integer",
+        ),
+      ),
+    );
+  });
+
+  it("rejects Repeatable on email builders", () => {
+    const result = validateOperationsAgainstDocument({
+      document,
+      builder: "email",
+      schemas: {
+        PageLayout: z.object({ children: z.array(z.any()) }),
+        Text: textSchema,
+      },
+      operations: [
+        {
+          type: "set-block-repeatable",
+          value: {
+            blockId: "text-1",
+            repeatable: { value: "addons", itemName: "item" },
+          },
+        },
+      ],
+    });
+
+    assert.equal(result.valid, false);
+    assert.ok(
+      result.issues.some((issue) =>
+        issue.message.includes("not available in the email builder"),
+      ),
+    );
+  });
 });

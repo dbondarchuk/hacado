@@ -107,7 +107,7 @@ To sign in again, for example after you changed the Instagram password or remove
 4. Change the heading and the line under it to your own words.
 5. Click **Save**.
 
-The template is a ready section: a **Container** with a **Heading**, a short line of text, and a **Lightbox** around the **Instagram media** block. Inside the gallery, a **Container** with a **Media** block repeats once for each post. The grid shows one column on phones, two on tablets, and three on wider screens.
+The template is a ready section: a **Container** with a **Heading**, a short line of text, and a **Lightbox** around the **Instagram media** block. **Instagram media** provides the posts. Inside it, a **Repeatable** **Container** with a **Media** block is drawn once for each post. The grid shows one column on phones, two on tablets, and three on wider screens.
 
 ![The template's blocks in Document structure: Container, Heading, Inline text, Text, Lightbox, Instagram media, Container, Media](/img/apps/instagram-template-structure.png)
 
@@ -119,7 +119,19 @@ Clicking a post opens it full size, with its caption underneath and arrows to mo
 
 ![A post opened in the lightbox with its caption and the previous and next arrows](/img/apps/instagram-gallery-lightbox.png)
 
-To build the section yourself instead, open **Blocks**, find **Instagram media** under **Content**, and drag it in. It starts with the same grid cell and **Media** block.
+To build the section yourself instead, open **Blocks**, find **Instagram media** under **Content**, and drag it in. It starts with the same Repeatable grid cell and **Media** block.
+
+### Show posts in a carousel
+
+**Use this when:** You want the live feed as slides, with arrows or swipe, instead of a grid.
+
+1. Open **Pages** and open or create a page.
+2. In **Templates**, search for `Instagram`.
+3. Drag **Instagram carousel** onto the canvas.
+
+The template is **Instagram media** providing the posts. Inside it, a **Lightbox** wraps a **Carousel**. The slide cell is **Repeatable** from `media`, so each post is one slide.
+
+To build it yourself, put a **Lightbox** and **Carousel** inside **Instagram media**, then mark the slide block **Repeatable** with **Array** `media` and **Item name** `media`. **Carousel posts** on Inspect still only chooses album slides versus cover.
 
 ### Use one post as an image
 
@@ -144,7 +156,7 @@ The post is not copied into **Assets**. Hacado shows it from Instagram each time
 
 ### Instagram media
 
-**Instagram media** repeats its content once for each post from the account. It is in the **Content** group and works on pages only. See [Blocks from apps](/docs/website/blocks/blocks-from-apps).
+**Instagram media** provides the posts to the blocks inside it. Those children are drawn once per post when they are **Repeatable**. It is in the **Content** group and works on pages only. See [Blocks from apps](/docs/website/blocks/blocks-from-apps).
 
 Select the block and open **Inspect** to change what it shows.
 
@@ -156,10 +168,10 @@ Select the block and open **Inspect** to change what it shows.
 | **Number of posts** | How many items to show, from 1 to 20. The default is 10. |
 | **Sort** | **Newest first**, **Oldest of recent first**, or **Most liked**. |
 | **Media type** | **Photos and videos**, **Photos only**, or **Videos only**. |
-| **Carousel posts** | **Show every slide** shows each slide of a carousel as its own item. **Show cover only** shows the first slide. |
+| **Carousel posts** | **Show every slide** shows each slide of an Instagram album as its own item. **Show cover only** shows the first slide. This is not the website **Carousel** block. |
 | **Videos** | **Play as video** plays videos and reels in place. **Show cover image** shows each one as its cover picture. Videos without a cover are skipped. |
 | **Caption filter** | Optional. Plain text keeps posts whose caption contains it. Start with `#` to match a hashtag, such as `#weddings`. |
-| **Item name** | The name each post has inside the gallery. The default is `media`. |
+| **Item name** | The name of the posts array provided to children. The default is `media`. A Repeatable child uses that array and then reads each post under the same name. |
 
 ![The Sort options: Newest first, Oldest of recent first, Most liked](/img/apps/instagram-sort-options.png)
 
@@ -171,7 +183,7 @@ Select the block and open **Inspect** to change what it shows.
 
 ### What each post gives you
 
-Blocks inside the gallery can read the current post. With the default **Item name**, write `{{ media.caption }}` in a **Text** block, or use `{{ media.permalink }}` as a button link to open the post on Instagram.
+A **[Repeatable](/docs/website/pages/repeatable)** block inside the gallery can read the current post. With the default **Item name**, write `{{ media.caption }}` in a **Text** block, or use `{{ media.permalink }}` as a button link to open the post on Instagram. The **Array** field on **Repeatable** is `media`.
 
 | Field | What it holds |
 | --- | --- |

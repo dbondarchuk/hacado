@@ -1,4 +1,4 @@
-import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { BaseReaderBlockProps, ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -57,15 +57,10 @@ export const BlogPostsContainerComponent = ({
     <>
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
       <div className={cn(className, base?.className)} id={base?.id}>
-        {children.map((child) => (
-          <restProps.ReaderBlock
-            key={child.id}
-            {...restProps}
-            block={child}
-            args={newArgs}
-            isEditor={isEditor}
-          />
-        ))}
+        <ReaderChildren
+          children={children}
+          rest={{ ...restProps, args: newArgs, isEditor }}
+        />
       </div>
     </>
   );

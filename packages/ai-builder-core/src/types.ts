@@ -132,6 +132,12 @@ export type DocumentStructureNode = {
   parentId?: string | null;
   childIds: string[];
   summary?: string;
+  repeatable?: {
+    value: string;
+    itemName: string;
+    skip?: number;
+    take?: number;
+  };
 };
 
 export type SelectionContextPayload = {

@@ -163,7 +163,7 @@ The page title in a heading:
 ### Good to know
 
 - Placeholders are replaced in the text of a block, such as a heading or a paragraph.
-- **[Conditional Container](/docs/website/blocks/conditional-container)** and **[Loop Container](/docs/website/blocks/loop-container)** use the same values, but you write them as an expression, with no braces. `searchParams.promo` shows a group only when the address has `?promo=`.
+- **[Conditional Container](/docs/website/blocks/conditional-container)**, **[Repeatable](/docs/website/pages/repeatable)**, and **[Loop Container](/docs/website/blocks/loop-container)** use the same values, but you write them as an expression, with no braces. `searchParams.promo` shows a group only when the address has `?promo=`.
 - Preview shows your real business details. If you take a screenshot of it, check it for your phone number and email first.
 
 ## Related

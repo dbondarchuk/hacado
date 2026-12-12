@@ -1,11 +1,10 @@
 import { getPendingScopes, PENDING_SCOPES_ARG } from "@hacado/builder/helpers";
-import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { BaseReaderBlockProps, ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { cn } from "@hacado/ui/cn";
-import { Fragment } from "react";
 import { InstagramMediaContainerReaderProps, styles } from "./schema";
 
 export type InstagramBlockMediaItem = {
@@ -40,21 +39,6 @@ type InstagramMediaContainerComponentProps = {
   appId?: string;
   args?: any;
 };
-
-/**
- * Args for one rendered item: the item under `itemName` with a 1-based `index`,
- * plus the same number as `{itemName}Index`.
- */
-export const instagramItemArgs = (
-  args: any,
-  itemName: string,
-  item: InstagramBlockMediaItem | undefined,
-  index: number,
-) => ({
-  ...args,
-  [itemName]: item ? { ...item, index: index + 1 } : item,
-  [`${itemName}Index`]: index + 1,
-});
 
 export const createPendingInstagramItems = (
   count: number,
@@ -102,33 +86,25 @@ export const InstagramMediaContainerComponent = ({
 }: InstagramMediaContainerComponentProps) => {
   const className = generateClassName();
   const base = blockBase;
+  const indexedItems = items.map((item, index) => ({
+    ...item,
+    index: index + 1,
+  }));
+
+  const newArgs = {
+    ...args,
+    [itemName]: indexedItems,
+    instagramAppId: appId ?? args?.instagramAppId,
+  };
 
   return (
     <>
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
       <div className={cn(className, base?.className)} id={base?.id}>
-        {items.map((item, index) => {
-          const newArgs = instagramItemArgs(
-            { ...args, instagramAppId: appId ?? args?.instagramAppId },
-            itemName,
-            item,
-            index,
-          );
-
-          return (
-            <Fragment key={item.id}>
-              {children.map((child) => (
-                <restProps.ReaderBlock
-                  key={`${item.id}:${child.id}`}
-                  {...restProps}
-                  block={child}
-                  args={newArgs}
-                  isEditor={isEditor}
-                />
-              ))}
-            </Fragment>
-          );
-        })}
+        <ReaderChildren
+          children={children}
+          rest={{ ...restProps, args: newArgs, isEditor }}
+        />
       </div>
     </>
   );

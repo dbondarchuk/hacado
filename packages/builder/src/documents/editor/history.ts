@@ -1,4 +1,4 @@
-import { BaseBlockProps } from "../types";
+import { BaseBlockProps, BlockRepeatable } from "../types";
 import { TEditorBlock } from "./core";
 
 export type EditorHistoryEntry =
@@ -69,6 +69,13 @@ export type EditorHistoryEntry =
       value: {
         blockId: string;
         base: BaseBlockProps;
+      };
+    }
+  | {
+      type: "set-block-repeatable";
+      value: {
+        blockId: string;
+        repeatable: BlockRepeatable | undefined;
       };
     }
   | {

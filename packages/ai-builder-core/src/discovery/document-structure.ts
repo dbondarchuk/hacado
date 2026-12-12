@@ -101,6 +101,7 @@ export function buildDocumentStructure(
       parentId,
       childIds: children.map((child) => child.id),
       summary: summarizeBlock(block),
+      ...(block.repeatable ? { repeatable: block.repeatable } : {}),
     });
 
     for (const child of children) {
@@ -227,10 +228,29 @@ export function cloneBlockWithNewIds(block: TEditorBlock): TEditorBlock {
   return cloned;
 }
 
+export function serializeBlockForAi(block: TEditorBlock) {
+  return {
+    id: block.id,
+    type: block.type,
+    data: block.data,
+    ...(block.base ? { base: block.base } : {}),
+    ...(block.metadata ? { metadata: block.metadata } : {}),
+    ...(block.repeatable ? { repeatable: block.repeatable } : {}),
+  };
+}
+
 export function getBlocksByIds(
   document: TEditorBlock,
   blockIds: string[],
-): Array<{ id: string; type: string; data: unknown; found: boolean }> {
+): Array<{
+  id: string;
+  type: string;
+  data: unknown;
+  found: boolean;
+  base?: TEditorBlock["base"];
+  metadata?: TEditorBlock["metadata"];
+  repeatable?: TEditorBlock["repeatable"];
+}> {
   return blockIds.map((blockId) => {
     const block = findBlockById(document, blockId);
 
@@ -239,9 +259,7 @@ export function getBlocksByIds(
     }
 
     return {
-      id: block.id,
-      type: block.type,
-      data: block.data,
+      ...serializeBlockForAi(block),
       found: true,
     };
   });

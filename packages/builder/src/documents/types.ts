@@ -24,6 +24,16 @@ export type BaseBlockProps = {
   className?: string;
 };
 
+/** Repeat this block once per item from a binding expression. */
+export type BlockRepeatable = {
+  value: string;
+  itemName: string;
+  /** Leading items to drop before repeating. */
+  skip?: number;
+  /** Maximum items to repeat after skip. */
+  take?: number;
+};
+
 export type BlockFilterRule = {
   type?: string[];
   tags?: string[];

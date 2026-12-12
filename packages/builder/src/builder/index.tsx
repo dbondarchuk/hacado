@@ -61,6 +61,9 @@ export type BuilderProps<T extends BaseZodDictionary> = {
   modalsPanel?: React.ReactNode;
   /** Optional host schema for `block.base` (page-builder HTML id/className, etc.). */
   basePropsSchema?: ZodTypeAny;
+  /** Page builder only. Email builder keeps Foreach and leaves Repeatable off. */
+  enableRepeatable?: boolean;
+  prepareDocument?: (document: TEditorConfiguration) => TEditorConfiguration;
 };
 
 const SIDEBAR_COOKIE_NAME = "builder-sidebar-open";
@@ -218,6 +221,8 @@ export const Builder = <T extends BaseZodDictionary>({
   schemas,
   enableModalsView,
   basePropsSchema,
+  enableRepeatable,
+  prepareDocument,
   ...rest
 }: BuilderProps<T>) => {
   return (
@@ -231,6 +236,8 @@ export const Builder = <T extends BaseZodDictionary>({
       basePropsSchema={basePropsSchema}
       getImageBlock={getImageBlock}
       enableModalsView={enableModalsView}
+      enableRepeatable={enableRepeatable}
+      prepareDocument={prepareDocument}
     >
       <EditorArgsContext.Provider value={args || {}}>
         <BuilderInternal args={args} defaultValue={defaultValue} {...rest} />

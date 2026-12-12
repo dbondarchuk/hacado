@@ -1,5 +1,10 @@
 import * as z from "zod";
-import { BaseBlockProps, BaseZodDictionary, BuilderSchema } from "../types";
+import {
+  BaseBlockProps,
+  BaseZodDictionary,
+  BlockRepeatable,
+  BuilderSchema,
+} from "../types";
 
 export type TReaderBlock = {
   type: string;
@@ -7,6 +12,7 @@ export type TReaderBlock = {
   id: string;
   base?: BaseBlockProps;
   metadata?: Record<string, any>;
+  repeatable?: BlockRepeatable;
 };
 
 export type TReaderDocument = TReaderBlock;

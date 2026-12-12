@@ -154,7 +154,8 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       label: "Inspecting the document…",
       labelKey: "builder.ai.tools.inspectingDocument",
     },
-    description: "Retrieve a compact outline of the current document.",
+    description:
+      "Retrieve a compact outline of the current document. Includes repeatable { value, itemName } when a block repeats.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -167,7 +168,8 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       label: "Inspecting the selection…",
       labelKey: "builder.ai.tools.inspectingSelection",
     },
-    description: "Retrieve the currently selected blocks and ancestors.",
+    description:
+      "Retrieve the currently selected blocks and ancestors, including data, metadata, and repeatable when set.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -181,7 +183,7 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       labelKey: "builder.ai.tools.loadingBlocks",
     },
     description:
-      "Fetch full block payloads (including nested data) for specific ids from the document outline. Use after getDocumentStructure when cloning or editing an existing section.",
+      "Fetch full block payloads (including nested data, metadata, and repeatable) for specific ids from the document outline. Use after getDocumentStructure when cloning or editing an existing section.",
     inputSchema: {
       type: "object",
       properties: {
@@ -280,7 +282,7 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       labelKey: "builder.ai.tools.proposingChanges",
     },
     description:
-      'Propose native editor history operations. Use set-block-data / add-block / delete-block / move-block shapes with a value object. Example set-block-data: { type:"set-block-data", value:{ blockId, data } }. For mirroring a section: cloneBlockForInsert → edit cloned copy text → add-block with parentBlockId/index from the clone result. Do not use updateBlock.',
+      'Propose native editor history operations. Use set-block-data / set-block-repeatable / add-block / delete-block / move-block shapes with a value object. Example set-block-data: { type:"set-block-data", value:{ blockId, data } }. Example set-block-repeatable: { type:"set-block-repeatable", value:{ blockId, repeatable:{ value:"media", itemName:"post", skip:0, take:3 } } }. Pass repeatable: undefined to clear Repeatable. On add-block, a page/footer block may include repeatable as a sibling of data, including optional skip and take. Prefer Repeatable over ForeachContainer for new page/footer lists, including slices. For mirroring a section: cloneBlockForInsert → edit cloned copy text → add-block with parentBlockId/index from the clone result. Do not use updateBlock.',
     inputSchema: {
       type: "object",
       properties: {
@@ -347,6 +349,15 @@ export const BUILDER_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   },
 ];
 
+const EMAIL_PROPOSE_DOCUMENT_OPERATIONS =
+  'Propose native editor history operations. Use set-block-data / add-block / delete-block / move-block shapes with a value object. Example set-block-data: { type:"set-block-data", value:{ blockId, data } }. For mirroring a section: cloneBlockForInsert → edit cloned copy text → add-block with parentBlockId/index from the clone result. Do not use updateBlock. Email lists use ForeachContainer, not Repeatable.';
+
+const EMAIL_STYLE_SCHEMA_LOOPS =
+  "Inside loops (ForeachContainer) a variant may add expressions:";
+
+const PAGE_STYLE_SCHEMA_LOOPS =
+  "Inside Repeatable blocks (and ForeachContainer) a variant may add expressions:";
+
 export function toolsForBuilder(builder: BuilderKind): AIToolDefinition[] {
   if (builder === "text-message") {
     return BUILDER_AI_TOOL_DEFINITIONS.filter((tool) =>
@@ -354,11 +365,51 @@ export function toolsForBuilder(builder: BuilderKind): AIToolDefinition[] {
     );
   }
 
+  const tools =
+    builder === "email"
+      ? BUILDER_AI_TOOL_DEFINITIONS.filter(
+          (tool) => !PAGE_FOOTER_ONLY_TOOL_NAMES.has(tool.name),
+        )
+      : BUILDER_AI_TOOL_DEFINITIONS;
+
   if (builder === "email") {
-    return BUILDER_AI_TOOL_DEFINITIONS.filter(
-      (tool) => !PAGE_FOOTER_ONLY_TOOL_NAMES.has(tool.name),
-    );
+    return tools.map((tool) => {
+      if (tool.name === "proposeDocumentOperations") {
+        return { ...tool, description: EMAIL_PROPOSE_DOCUMENT_OPERATIONS };
+      }
+
+      if (tool.name === "getStyleSchema") {
+        return {
+          ...tool,
+          description: tool.description.replace(
+            "Inside loops (ForeachContainer, Instagram gallery) a variant may add expressions:",
+            EMAIL_STYLE_SCHEMA_LOOPS,
+          ),
+        };
+      }
+
+      return tool;
+    });
   }
 
-  return BUILDER_AI_TOOL_DEFINITIONS;
+  return tools.map((tool) => {
+    if (tool.name === "getStyleSchema") {
+      return {
+        ...tool,
+        description: tool.description.replace(
+          "Inside loops (ForeachContainer, Instagram gallery) a variant may add expressions:",
+          PAGE_STYLE_SCHEMA_LOOPS,
+        ),
+      };
+    }
+
+    if (tool.name === "getBlockSchemas") {
+      return {
+        ...tool,
+        description: `${tool.description} On page and footer builders, Repeatable is a sibling of data: { value, itemName, skip?, take? }. It is not a props field. Prefer Repeatable over ForeachContainer for new lists, including slices.`,
+      };
+    }
+
+    return tool;
+  });
 }

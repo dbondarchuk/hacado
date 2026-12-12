@@ -1,4 +1,4 @@
-import { TReaderBlock } from "@hacado/builder/reader";
+import { ReaderChildren, TReaderBlock } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -31,33 +31,27 @@ export const MarketingFeaturesShowcaseReader = (
     return {
       id: fb.id,
       cardIcon: cardIconBlock ? (
-        <rest.ReaderBlock {...rest} block={cardIconBlock} />
+        <ReaderChildren children={[cardIconBlock]} rest={rest} />
       ) : null,
       title: (
         <>
-          {titleChildren.map((c: TReaderBlock) => (
-            <rest.ReaderBlock key={c.id} {...rest} block={c} />
-          ))}
+          <ReaderChildren children={titleChildren} rest={rest} />
         </>
       ),
       description: (
         <>
-          {descriptionChildren.map((c: TReaderBlock) => (
-            <rest.ReaderBlock key={c.id} {...rest} block={c} />
-          ))}
+          <ReaderChildren children={descriptionChildren} rest={rest} />
         </>
       ),
       expandedTitleRow: (
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground feature-card-icon-container-expanded">
             {cardIconBlock ? (
-              <rest.ReaderBlock {...rest} block={cardIconBlock} />
+              <ReaderChildren children={[cardIconBlock]} rest={rest} />
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
-            {titleChildren.map((c: TReaderBlock) => (
-              <rest.ReaderBlock key={c.id} {...rest} block={c} />
-            ))}
+            <ReaderChildren children={titleChildren} rest={rest} />
           </div>
         </div>
       ),
@@ -65,12 +59,10 @@ export const MarketingFeaturesShowcaseReader = (
         <>
           {detailHeadlineChildren.map((c: TReaderBlock) => (
             <div key={c.id} className="text-lg font-medium text-foreground">
-              <rest.ReaderBlock {...rest} block={c} />
+              <ReaderChildren children={[c]} rest={rest} />
             </div>
           ))}
-          {detailBulletsChildren.map((c: TReaderBlock) => (
-            <rest.ReaderBlock key={c.id} {...rest} block={c} />
-          ))}
+          <ReaderChildren children={detailBulletsChildren} rest={rest} />
         </>
       ),
     };

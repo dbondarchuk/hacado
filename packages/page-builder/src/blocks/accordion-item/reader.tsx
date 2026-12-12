@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -33,16 +34,12 @@ export const AccordionItem = ({
           itemId={block.id}
           title={
             <>
-              {title.map((child) => (
-                <rest.ReaderBlock key={child.id} block={child} {...rest} />
-              ))}
+              <ReaderChildren children={title} rest={rest} />
             </>
           }
           content={
             <>
-              {content.map((child) => (
-                <rest.ReaderBlock key={child.id} block={child} {...rest} />
-              ))}
+              <ReaderChildren children={content} rest={rest} />
             </>
           }
         />

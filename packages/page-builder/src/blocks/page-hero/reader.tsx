@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BackgroundVideoLayer,
   BlockStyle,
@@ -24,15 +25,9 @@ export const PageHeroReader = ({
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
       <section className={cn(className, base?.className)} id={base?.id}>
         <BackgroundVideoLayer style={style} />
-        {title.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
-        {subtitle.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
-        {buttons.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
+        <ReaderChildren children={title} rest={rest} />
+        <ReaderChildren children={subtitle} rest={rest} />
+        <ReaderChildren children={buttons} rest={rest} />
       </section>
     </>
   );

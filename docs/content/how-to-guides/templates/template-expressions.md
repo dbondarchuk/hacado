@@ -99,6 +99,8 @@ Inside a Mustache list, the formatted name is the field on that item. An add-on'
 
 The email **Loop container** is a different list. Its **Value** is a [logic expression](./logic-expressions), and the row uses `{{_item.priceFormatted}}`. The row's position, counting from 1, is `{{_itemIndex}}`. See [Loop container](/docs/communications/templates/emails/blocks/loop).
 
+On a page or in a footer, a **[Repeatable](/docs/website/pages/repeatable)** block uses its **Item name** the same way. With **Item name** `post`, a caption is `{{ post.caption }}` and the position is `{{ postIndex }}`.
+
 Any other field whose name contains "price" or "amount" follows the same rule. If **View context** shows `totalPrice`, it also shows `totalPriceFormatted`.
 
 ## Uploaded files

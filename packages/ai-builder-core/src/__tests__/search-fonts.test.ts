@@ -56,6 +56,29 @@ describe("searchFonts tool", () => {
     );
   });
 
+  it("teaches Repeatable on page/footer tools and keeps email on Foreach", () => {
+    const pagePropose = toolsForBuilder("page").find(
+      (tool) => tool.name === "proposeDocumentOperations",
+    );
+
+    const emailPropose = toolsForBuilder("email").find(
+      (tool) => tool.name === "proposeDocumentOperations",
+    );
+
+    const pageSchemas = toolsForBuilder("page").find(
+      (tool) => tool.name === "getBlockSchemas",
+    );
+
+    assert.ok(pagePropose?.description.includes("set-block-repeatable"));
+    assert.ok(pagePropose?.description.includes("Prefer Repeatable"));
+    assert.ok(pageSchemas?.description.includes("Prefer Repeatable"));
+    assert.ok(emailPropose?.description.includes("ForeachContainer"));
+    assert.equal(
+      emailPropose?.description.includes("set-block-repeatable"),
+      false,
+    );
+  });
+
   it("executes for page builder via tool executor", async () => {
     const adapter = createRegistryAdapter({
       builder: "page",

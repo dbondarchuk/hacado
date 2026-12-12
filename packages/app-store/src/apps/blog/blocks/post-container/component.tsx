@@ -1,4 +1,4 @@
-import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { BaseReaderBlockProps, ReaderChildren } from "@hacado/builder/reader";
 import { I18nText } from "@hacado/i18n/components";
 import {
   BlockStyle,
@@ -57,17 +57,10 @@ export const BlogPostContainerComponent = async ({
             <I18nText text={error} />
           </span>
         ) : (
-          children
-            .filter((child) => !!child)
-            .map((child) => (
-              <restProps.ReaderBlock
-                key={child.id}
-                {...restProps}
-                block={child}
-                args={newArgs}
-                isEditor={isEditor}
-              />
-            ))
+          <ReaderChildren
+            children={children.filter((child) => !!child)}
+            rest={{ ...restProps, args: newArgs, isEditor }}
+          />
         )}
       </div>
     </>

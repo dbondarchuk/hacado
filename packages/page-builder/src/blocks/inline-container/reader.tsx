@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BackgroundVideoLayer,
   BlockStyle,
@@ -21,9 +22,7 @@ export const InlineContainerReader = ({
       <BlockStyle name={className} styleDefinitions={styles} styles={style} />
       <span className={cn(className, base?.className)} id={base?.id}>
         <BackgroundVideoLayer style={style} />
-        {children.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
+        <ReaderChildren children={children} rest={rest} />
       </span>
     </>
   );

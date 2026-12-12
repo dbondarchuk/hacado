@@ -1,9 +1,9 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/react";
+import { EditorRepeatableBlock } from "@hacado/builder/blocks";
 import { useFluidDropCollisionPriority } from "@hacado/builder/dnd";
 import {
-  EditorBlock,
   useBlockChildrenBlockIds,
   useBlockDepth,
   useBlockParentData,
@@ -1125,7 +1125,7 @@ display: grid !important;
               placement={placement}
               selected={selectedBlockId === childId}
             >
-              <EditorBlock
+              <EditorRepeatableBlock
                 blockId={childId}
                 index={index}
                 parentBlockId={currentBlock.id}

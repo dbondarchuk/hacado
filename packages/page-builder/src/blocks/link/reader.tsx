@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -29,9 +30,7 @@ export const Link = ({ props, style, block, ...rest }: LinkReaderProps) => {
         className={cn(className, base?.className)}
         id={base?.id}
       >
-        {children.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
+        <ReaderChildren children={children} rest={rest} />
       </a>
     </>
   );

@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import { LightboxProvider } from "./context";
 import { Lightbox } from "./lightbox";
 import { LightboxReaderProps } from "./schema";
@@ -11,9 +12,7 @@ export const LightboxReader = ({
   return (
     <LightboxProvider>
       <Lightbox {...restProps} />
-      {children.map((child) => (
-        <rest.ReaderBlock key={child.id} {...rest} block={child} />
-      ))}
+      <ReaderChildren children={children} rest={rest} />
     </LightboxProvider>
   );
 };

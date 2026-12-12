@@ -2,8 +2,9 @@
 
 import { Fragment, memo, useEffect, useMemo } from "react";
 
-import { EditorBlock, useIsCurrentBlockOverlay } from "../../../editor/block";
+import { useIsCurrentBlockOverlay } from "../../../editor/block";
 import { TEditorBlock } from "../../../editor/core";
+import { EditorRepeatableBlock } from "./repeatable-block";
 
 import { useDroppable } from "@dnd-kit/react";
 import { cn } from "@hacado/ui/cn";
@@ -170,16 +171,17 @@ const EditorChildSlot = memo(
           property={property}
           index={index}
         />
-        <ChildWrapper>
-          <EditorBlock
-            blockId={childId}
-            index={index}
-            parentBlockId={currentBlockId}
-            parentProperty={property}
-            additionalProps={additionalProps}
-            allow={allow}
-          />
-        </ChildWrapper>
+        <EditorRepeatableBlock
+          blockId={childId}
+          index={index}
+          parentBlockId={currentBlockId}
+          parentProperty={property}
+          additionalProps={additionalProps}
+          allow={allow}
+          childWrapper={({ children }) => (
+            <ChildWrapper>{children}</ChildWrapper>
+          )}
+        />
       </Fragment>
     );
   },

@@ -316,6 +316,21 @@ export const editorHistoryReducer = (
       break;
     }
 
+    case "set-block-repeatable": {
+      const block = findBlock(originalDocument, value.blockId);
+      if (block) {
+        if (value.repeatable) {
+          block.repeatable = value.repeatable;
+        } else {
+          delete block.repeatable;
+        }
+      } else {
+        return null;
+      }
+
+      break;
+    }
+
     case "set-block-metadata": {
       // const block = indexes[value.blockId];
       const block = findBlock(originalDocument, value.blockId);

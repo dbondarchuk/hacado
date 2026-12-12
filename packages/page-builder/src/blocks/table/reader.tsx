@@ -1,4 +1,8 @@
-import { isEmbeddedSlot } from "@hacado/builder/reader";
+import {
+  isEmbeddedSlot,
+  ReaderChildren,
+  TReaderBlock,
+} from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -70,7 +74,20 @@ export const TableReader = ({
 
       const slotStyles = slot?.style ?? {};
       const { surface, inner } = splitTableCellSlotStyles(slotStyles);
-      const slotChildren = slot?.children ?? (isBlock(cell) ? [cell] : []);
+      const slotChildren = (slot?.children ??
+        (isBlock(cell) ? [cell] : [])) as unknown[];
+
+      const tableChildren = slotChildren.filter(
+        (child): child is TReaderBlock =>
+          isBlock(child) ||
+          !!(
+            child &&
+            typeof child === "object" &&
+            "id" in child &&
+            "type" in child
+          ),
+      );
+
       const cellClass = slot ? slotClassName(slot) : undefined;
       const innerClass = slot ? tableCellInnerClassName(slot.id) : undefined;
 
@@ -104,18 +121,10 @@ export const TableReader = ({
           ) : null}
           {innerClass ? (
             <div className={cn("min-h-24 w-full", innerClass)}>
-              {slotChildren.map((child: any) =>
-                isBlock(child) || (child?.id && child?.type) ? (
-                  <rest.ReaderBlock key={child.id} {...rest} block={child} />
-                ) : null,
-              )}
+              <ReaderChildren children={tableChildren} rest={rest} />
             </div>
           ) : (
-            slotChildren.map((child: any) =>
-              isBlock(child) || (child?.id && child?.type) ? (
-                <rest.ReaderBlock key={child.id} {...rest} block={child} />
-              ) : null,
-            )
+            <ReaderChildren children={tableChildren} rest={rest} />
           )}
         </td>,
       );

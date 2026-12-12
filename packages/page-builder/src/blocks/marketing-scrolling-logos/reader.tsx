@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -28,9 +29,7 @@ export const MarketingScrollingLogosReader = ({
 
           {items.length > 0 ? (
             <div className="hidden flex-wrap justify-center gap-4">
-              {items.map((child: any) => (
-                <rest.ReaderBlock key={child.id} {...rest} block={child} />
-              ))}
+              <ReaderChildren children={items} rest={rest} />
             </div>
           ) : null}
 
@@ -52,18 +51,14 @@ export const MarketingScrollingLogosReader = ({
                 "w-max animate-marquee-scroll will-change-transform",
               )}
             >
-              {items.map((child: any) => (
-                <rest.ReaderBlock key={child.id} {...rest} block={child} />
+              <ReaderChildren children={items} rest={rest} />
+              {Array.from({ length: 10 }).map((_, index) => (
+                <ReaderChildren
+                  key={`marquee-dup-${index}`}
+                  children={items}
+                  rest={rest}
+                />
               ))}
-              {Array.from({ length: 10 }).flatMap((_, index) =>
-                items.map((child: any) => (
-                  <rest.ReaderBlock
-                    key={`${child.id}-marquee-dup-${index}`}
-                    {...rest}
-                    block={child}
-                  />
-                )),
-              )}
             </div>
           </div>
         </div>

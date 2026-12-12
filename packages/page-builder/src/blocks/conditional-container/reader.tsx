@@ -1,4 +1,5 @@
 import { evaluate } from "@hacado/builder/helpers";
+import { ReaderChildren } from "@hacado/builder/reader";
 import { ConditionalContainerReaderProps } from "./schema";
 
 export const ConditionalContainerReader = ({
@@ -18,9 +19,10 @@ export const ConditionalContainerReader = ({
 
   return (
     <>
-      {(result ? thenChildren : otherwiseChildren).map((child) => (
-        <rest.ReaderBlock key={child.id} {...rest} block={child} />
-      ))}
+      <ReaderChildren
+        children={result ? thenChildren : otherwiseChildren}
+        rest={rest}
+      />
     </>
   );
 };

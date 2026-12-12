@@ -1,4 +1,4 @@
-import { ReaderProps } from "@hacado/builder/reader";
+import { ReaderChildren, ReaderProps } from "@hacado/builder/reader";
 import {
   getFontFamily,
   ReaderProvider,
@@ -41,15 +41,14 @@ export const PageLayoutReader = ({
             !props.fullWidth && "container mx-auto",
           )}
         >
-          {children.map((child) => (
-            <props.ReaderBlock
-              ReaderBlock={props.ReaderBlock}
-              key={child.id}
-              block={child}
-              args={args}
-              isEditor={props.isEditor}
-            />
-          ))}
+          <ReaderChildren
+            children={children}
+            rest={{
+              ReaderBlock: props.ReaderBlock,
+              args,
+              isEditor: props.isEditor,
+            }}
+          />
         </div>
       </div>
     </ReaderProvider>

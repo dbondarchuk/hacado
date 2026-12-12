@@ -6,16 +6,17 @@ description: Write conditions, loop lists, and computed style values with Hacado
 
 Logic expressions decide and compute. They are short JavaScript-style formulas that read the same data as **[template expressions](./template-expressions)**, but they do not use braces, and they give back a value instead of text.
 
-Four places use them:
+Five places use them:
 
 | Where | What the expression gives back |
 | --- | --- |
 | Inside `{{ }}` in a text, an email, or a block's text (**[Logic inside braces](./template-expressions#logic-inside-braces)**) | The text to insert, or a yes/no or list for a `{{# }}` section |
 | **Condition** of a **[Conditional Container](/docs/website/blocks/conditional-container)** or an email **[Conditional container](/docs/communications/templates/emails/blocks/conditional)** | Yes or no. Yes shows the first group of blocks. |
+| **Array** of **[Repeatable](/docs/website/pages/repeatable)** on a page or footer block | A list. That block repeats once per item. |
 | **Value** of a **[Loop Container](/docs/website/blocks/loop-container)** or an email **[Loop container](/docs/communications/templates/emails/blocks/loop)** | A list. The inner blocks repeat once per item. |
 | A style set to **fx** (**[Expressions](/docs/website/pages/styles#expressions)**) | A value for that style or one of its parts, such as `"16rem"`, `"flex"`, or `20` for **Object position** X. |
 
-In a Condition, a loop Value, or a style, do not wrap the expression in `{{ }}`. Write `addons.length > 0`, not `{{addons.length}} > 0`. Braces are only for putting the result into text.
+In a Condition, a Repeatable **Array**, a loop **Value**, or a style, do not wrap the expression in `{{ }}`. Write `addons.length > 0`, not `{{addons.length}} > 0`. Braces are only for putting the result into text.
 
 ## Examples
 
@@ -110,5 +111,6 @@ Check the spelling and capitalization of each field against **View context**, an
 
 - [Using template expressions](./template-expressions)
 - [How styles work](/docs/website/pages/styles)
+- [Repeatable](/docs/website/pages/repeatable)
 - [Loop Container](/docs/website/blocks/loop-container)
 - [Conditional Container](/docs/website/blocks/conditional-container)

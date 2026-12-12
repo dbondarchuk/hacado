@@ -96,6 +96,7 @@ type EditorState = {
   selectedSlot: SelectedSlotRef | null;
   selectedView: View;
   enableModalsView: boolean;
+  enableRepeatable: boolean;
   blocksSidebarTab: BlocksSidebarTab;
   focusedModalId: string | null;
   showBlocksPanel: boolean;
@@ -189,6 +190,8 @@ const createEditorStateStore = ({
   persistScreenSize,
   getImageBlock,
   enableModalsView = false,
+  enableRepeatable = false,
+  prepareDocument,
 }: {
   blocks: EditorDocumentBlocksDictionary<any>;
   readerBlocks: ReaderDocumentBlocksDictionary<any>;
@@ -201,8 +204,13 @@ const createEditorStateStore = ({
   persistScreenSize?: (screenSize: ViewportSize) => void;
   getImageBlock?: (file: UploadedFile) => TEditorBlock;
   enableModalsView?: boolean;
+  enableRepeatable?: boolean;
+  prepareDocument?: (document: TEditorConfiguration) => TEditorConfiguration;
 }) => {
-  const defaultDocument = document ?? createFreshRootDocument(rootBlock);
+  const defaultDocument = prepareDocument
+    ? prepareDocument(document ?? createFreshRootDocument(rootBlock))
+    : (document ?? createFreshRootDocument(rootBlock));
+
   const defaultRootBlock = rootBlock;
   const initialIndexes = buildIndexes(defaultDocument, schemas);
 
@@ -240,6 +248,7 @@ const createEditorStateStore = ({
     selectedSidebarTab: "styles",
     selectedView: DEFAULT_VIEW,
     enableModalsView,
+    enableRepeatable,
     blocksSidebarTab: DEFAULT_BLOCKS_SIDEBAR_TAB,
     focusedModalId: null,
     // selectedScreenSize: "original",
@@ -385,7 +394,9 @@ const createEditorStateStore = ({
         });
       },
       setDocument: (document: TEditorConfiguration) => {
-        set({ document });
+        set({
+          document: prepareDocument ? prepareDocument(document) : document,
+        });
       },
       setOnChange: (onChange: (document: TEditorConfiguration) => void) => {
         set({ onChange });
@@ -445,6 +456,10 @@ const createEditorStateStore = ({
 
         if (!result) return;
 
+        if (prepareDocument) {
+          result.document = prepareDocument(result.document);
+        }
+
         const newHistoryEntries = [
           ...history.entries.slice(0, history.index + 1),
           newAction,
@@ -476,8 +491,12 @@ const createEditorStateStore = ({
         document?: EditorState["document"],
         onChange?: EditorState["onChange"],
       ) => {
-        const newDocument =
+        const rawDocument =
           document ?? createFreshRootDocument(get().rootBlock);
+
+        const newDocument = prepareDocument
+          ? prepareDocument(rawDocument)
+          : rawDocument;
 
         const newIndexes = buildIndexes(newDocument, schemas);
         set({
@@ -521,6 +540,10 @@ const createEditorStateStore = ({
         );
 
         if (!result) return;
+
+        if (prepareDocument) {
+          result.document = prepareDocument(result.document);
+        }
 
         const errors = validateStoreState(
           result.document,
@@ -569,6 +592,10 @@ const createEditorStateStore = ({
 
           document = result.document;
           selectedBlockId = result.selectedBlockId;
+        }
+
+        if (prepareDocument) {
+          document = prepareDocument(document);
         }
 
         const errors = validateStoreState(document, schemas, basePropsSchema);
@@ -893,6 +920,8 @@ export const EditorStateProvider: FC<
     basePropsSchema?: z.ZodTypeAny;
     getImageBlock?: (file: UploadedFile) => TEditorBlock;
     enableModalsView?: boolean;
+    enableRepeatable?: boolean;
+    prepareDocument?: (document: TEditorConfiguration) => TEditorConfiguration;
   }>
 > = ({ children, ...props }) => {
   const storeRef = useRef<EditorStateStore | null>(null);
@@ -1323,6 +1352,11 @@ export function useSetSelectedView() {
 export function useEnableModalsView() {
   const store = useEditorStateStore();
   return useStore(store, (s) => s.enableModalsView);
+}
+
+export function useEnableRepeatable() {
+  const store = useEditorStateStore();
+  return useStore(store, (s) => s.enableRepeatable);
 }
 
 export function useBlocksSidebarTab() {

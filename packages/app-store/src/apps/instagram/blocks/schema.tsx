@@ -44,13 +44,13 @@ export const InstagramEditors: EditorDocumentBlocksDictionary<
     tags: ["instagram", "gallery", "media", "portfolio"],
     allowedBuilderTypes: ["page"],
     aiDescription: [
-      "Live gallery of the connected Instagram account: repeats its children once per post (photos, videos, carousel slides).",
+      "Live Instagram provider: fetches posts and puts the items array on args under props.itemName (default media). It does not repeat children itself.",
       "Use it instead of stock images when the user wants to show their own work, portfolio, or Instagram feed.",
-      "Keep the defaultValue children: a grid cell with a Media block bound to the current item.",
-      'Children read the item as {{ media.* }} (renamed by props.itemName): type, url, posterUrl, alt, caption, permalink, timestamp, likes, isPhoto, isVideo, fromVideo (a video shown as its cover when props.videoDisplay is "poster"), index (1-based position, also available as {{ mediaIndex }}). Media binds props.type "{{ media.type }}", src "{{ media.url }}", poster "{{ media.posterUrl }}", alt "{{ media.alt }}".',
+      "Keep the defaultValue children: a Repeatable grid cell with a Media block bound to the current item. The cell must have repeatable { value: itemName, itemName } so it expands once per post.",
+      'After expansion, children read the item as {{ media.* }} (renamed by props.itemName): type, url, posterUrl, alt, caption, permalink, timestamp, likes, isPhoto, isVideo, fromVideo (a video shown as its cover when props.videoDisplay is "poster"), index (1-based position, also available as {{ mediaIndex }}). Media binds props.type "{{ media.type }}", src "{{ media.url }}", poster "{{ media.posterUrl }}", alt "{{ media.alt }}".',
       "Never call platform_searchStockImages for these children or replace the bindings with fixed URLs.",
-      "Settings: props.take (1-20), mediaType (both | photo | video), sort (newest | oldest | mostLiked), query (caption text or #hashtag), carousel (slides | cover), videoDisplay (video | poster; poster shows each video as its cover image - use it with mediaType both for an all-image gallery on a reel-heavy account).",
-      "Wrap the container in a Lightbox for click-to-zoom.",
+      "Settings: props.take (1-20), mediaType (both | photo | video), sort (newest | oldest | mostLiked), query (caption text or #hashtag), carousel (slides | cover; album expansion, not the Carousel block), videoDisplay (video | poster; poster shows each video as its cover image - use it with mediaType both for an all-image gallery on a reel-heavy account).",
+      "Wrap the container in a Lightbox for click-to-zoom. For a sliding feed, put a Carousel inside the provider and make the slide cell Repeatable.",
     ].join(" "),
   },
 };

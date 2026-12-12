@@ -10,6 +10,7 @@ import {
   findAncestorChain,
   findBlockById,
   getBlocksByIds as getDocumentBlocksByIds,
+  serializeBlockForAi,
 } from "../discovery/document-structure";
 import {
   blockSchemaForAi,
@@ -231,11 +232,7 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
     const blocks = selection.selectedBlockIds
       .map((id) => findBlockById(document, id))
       .filter((block): block is TEditorBlock => Boolean(block))
-      .map((block) => ({
-        id: block.id,
-        type: block.type,
-        data: block.data,
-      }));
+      .map((block) => serializeBlockForAi(block));
 
     const ancestors =
       selection.selectedBlockIds[0] != null
@@ -285,6 +282,7 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
       operations: this.hydrateOperations(input.operations),
       schemas: this.schemas,
       catalogByType: this.catalogByType,
+      builder: this.builder,
     });
   }
 }

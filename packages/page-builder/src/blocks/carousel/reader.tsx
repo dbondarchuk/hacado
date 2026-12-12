@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -38,11 +39,15 @@ export const CarouselReader = ({
         className="w-full"
       >
         <CarouselContent className={cn(className, base?.className)}>
-          {children.map((child) => (
-            <CarouselItem key={child.id} className="carousel-item pl-4">
-              <rest.ReaderBlock key={child.id} {...rest} block={child} />
-            </CarouselItem>
-          ))}
+          <ReaderChildren
+            children={children}
+            rest={rest}
+            childWrapper={({ children: slide }) => (
+              <CarouselItem className="carousel-item pl-4">
+                {slide}
+              </CarouselItem>
+            )}
+          />
         </CarouselContent>
         {props.navigation && (
           <>

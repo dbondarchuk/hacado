@@ -32,10 +32,11 @@ export function buildPageMechanicsPrompt(
     "Page mechanics:",
     "- Before setting any block props/metadata: call getBlockSchemas for that type and use only schema fields + defaultValue shape. Never invent prop names or aliases.",
     "- Titles use Heading; body copy uses Text (no heading nodes inside Text). Heading/Button/Link children must be inline only (InlineContainer → InlineText) - never nest Text inside them. Copy nested defaultValue structure from schemas; respect getBlockSchemas.allowedChildren / getBlockRelationships.",
-    "- Galleries: compose from catalog blocks (e.g. Lightbox + Grid/Carousel of Image). Before Image src, call platform_searchStockImages with a concrete topic; never invent Unsplash/Pexels CDN URLs. If available is false, keep schema placeholders.",
+    "- Galleries: compose from catalog blocks (e.g. Lightbox + Grid/Carousel of Image). Before Image src, call platform_searchStockImages with a concrete topic; never invent Unsplash/Pexels CDN URLs. If available is false, keep schema placeholders. When a provider already supplies a live array (e.g. Instagram media), mark the item block Repeatable instead of wrapping it in ForeachContainer.",
     "- Video blocks / backgroundVideo styles: call platform_searchStockVideos before setting props.src (and props.poster / poster from item.posterUrl when useful); never invent Pexels CDN URLs. If available is false, keep schema placeholders. Prefer Video for hosted MP4; YouTubeVideo only for YouTube links.",
     "- Internal links/buttons: call platform_searchPages before inventing hrefs; use returned href/slug. publicUrl is the customer website for chat only. Do not put publicUrl in a button or link href.",
     "- Service/marketing pages: primary hero CTA must be Book (href /book or matching book page from platform_searchPages). Never make Call/tel: the primary CTA - phone is secondary/contact-only unless the user asks for phone.",
+    "- Repeatable vs Loop Container: for a new list on a page or footer, put Repeatable on the item block itself. Repeatable is a sibling of data: { value, itemName, skip?, take? }. value is a raw JavaScript expression that returns an array, without {{ }}. skip drops leading items; take caps how many remain. Children bind {{ itemName.field }}; the 1-based position is {{ itemNameIndex }}. Default itemName is item. On add-block include repeatable on the block; on an existing block use set-block-repeatable with { blockId, repeatable }. Pass repeatable: undefined to clear it. Prefer this over ForeachContainer, including when a slice is needed. Keep ForeachContainer only when editing an existing Loop Container tree. Do not wrap a Repeatable block in ForeachContainer.",
     "- When searchBlocks shows Modern and Simple variants of the same form, prefer Modern.",
     '- Connected apps: call platform_listConnectedApps({ scope: "ui-components" }) when wiring app blocks; set block.metadata from schema defaultMetadata using the matching appId.',
     '- Invent path: searchBlocks → getBlockSchemas (and platform_getBusinessProfile for real ids) → propose from defaultValue (including defaultValue.style). Default placement index "last" under PageLayout.',
@@ -47,7 +48,7 @@ export function buildPageMechanicsPrompt(
       : "- Website: design complete pages with hierarchical layouts.",
     "",
     "Native operations only:",
-    "- set-block-data / add-block / delete-block / move-block with { type, value } shapes. Blocks may include metadata.",
+    "- set-block-data / set-block-repeatable / add-block / delete-block / move-block with { type, value } shapes. Blocks may include metadata and repeatable.",
     "Call proposeDocumentOperations with those shapes. Never invent aliases like updateBlock.",
   ].join("\n");
 }

@@ -80,7 +80,11 @@ export const MediaReader = ({
           return (
             <a
               href={linkHref}
-              style={{ textDecoration: "none", display: "block" }}
+              style={{
+                textDecoration: "none",
+                display: "block",
+                width: "100%",
+              }}
             >
               {image}
             </a>

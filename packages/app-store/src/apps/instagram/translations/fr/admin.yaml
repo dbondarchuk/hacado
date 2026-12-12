@@ -38,6 +38,8 @@ statusText:
 block:
   mediaContainer:
     displayName: Médias Instagram
+  carouselTemplate:
+    displayName: Carrousel Instagram
   instagramAppId:
     label: Compte Instagram
     helperText: Choisissez le compte Instagram connecté qui alimente cette galerie.
@@ -73,7 +75,7 @@ block:
       Les vidéos sans couverture sont ignorées.
   itemName:
     label: Nom de l’élément
-    helperText: Nom de la variable pour chaque élément dans la galerie (par exemple media).
+    helperText: Nom du tableau de publications fourni aux enfants (par exemple media). Les enfants répétables lisent chaque élément sous ce nom.
   empty:
     title: Connecter Instagram
     description: Sélectionnez une app Instagram pour charger des publications dans cette galerie.

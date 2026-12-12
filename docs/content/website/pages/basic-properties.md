@@ -35,7 +35,10 @@ Some things to know:
 - If the ID is empty, the list shows an internal code for the modal instead of a name. The modal still works, but it is hard to tell apart from others.
 - Renaming an ID breaks any button that opens or closes that modal. The button keeps pointing at the old name and does nothing until you pick the modal again. Renaming a popup set to **One time** also makes it show again for visitors who already closed it.
 
+**Repeatable** is the next section on **Inspect**. Use it when this block should appear once for each item in a list. See **[Repeatable](./repeatable)**.
+
 ## Related
 
+- [Repeatable](./repeatable)
 - [How styles work](./styles)
 - [Page builder](./builder)

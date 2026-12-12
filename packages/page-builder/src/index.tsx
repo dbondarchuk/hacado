@@ -150,6 +150,7 @@ export const PageBuilder = deepMemo(
         enableModalsView={type === "page"}
         modalsPanel={type === "page" ? <ModalsPanel /> : undefined}
         basePropsSchema={PageBaseBlockPropsSchema}
+        enableRepeatable
       />
     );
   },

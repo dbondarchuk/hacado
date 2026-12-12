@@ -959,6 +959,17 @@ pageBuilder:
     id: ID
     idInvalid: Use a CSS-safe ID (start with a letter or underscore; letters, digits, hyphens, underscores only)
     className: CSS Classes
+  repeatable:
+    title: Repeatable
+    value: Array
+    valueHelperText: Expression that returns an array. This block repeats once per item.
+    itemName: Item name
+    itemNameHelperText: Variable name for the current item inside this block.
+    itemNameInvalid: Item name must be a valid variable name.
+    skip: Skip
+    skipHelperText: Optional. Number of items to skip from the beginning.
+    take: Take
+    takeHelperText: Optional. Maximum number of items to show.
   marketingDefaults:
     templates:
       sectionIntro:

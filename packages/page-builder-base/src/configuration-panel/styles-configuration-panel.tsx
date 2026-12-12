@@ -22,6 +22,7 @@ import {
   StylesClipboardToolbar,
 } from "./components";
 import { BaseBlockProps } from "./components/base-block-props";
+import { RepeatableBlockProps } from "./components/repeatable-block-props";
 
 interface StylesConfigurationPanelProps<T extends BaseStyleDictionary> {
   styles: StyleValue<T>;
@@ -287,6 +288,8 @@ export const StylesConfigurationPanel = <T extends BaseStyleDictionary>({
       {!!onBaseChange && (
         <BaseBlockProps base={base || {}} onBaseChange={onBaseChange} />
       )}
+
+      <RepeatableBlockProps />
 
       {/* Shortcuts */}
       {shortcuts && shortcuts.length > 0 && (

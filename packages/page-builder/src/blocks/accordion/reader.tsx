@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -39,9 +40,7 @@ export const Accordion = ({
         iconPosition={iconPosition}
         iconStyle={iconStyle}
       >
-        {children.map((child: any) => (
-          <rest.ReaderBlock key={child.id} block={child} {...rest} />
-        ))}
+        <ReaderChildren children={children} rest={rest} />
       </AccordionClient>
     </>
   );

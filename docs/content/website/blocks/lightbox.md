@@ -34,6 +34,7 @@ This block has no **Basic Properties**.
 - Write good alt text. With **Show Alt As Description** on, it is the caption.
 - An **Image** that is not inside a **Lightbox** does not open larger. It can still link to a page with **Click through URL**.
 - A **Lightbox** has no styles. Lay its pictures out with a **Container** or a **Grid Container** inside it.
+- A picture or card inside the **Lightbox** can be **[Repeatable](/docs/website/pages/repeatable)**. Each item then becomes another picture the visitor can open.
 
 ## Styles
 
@@ -41,6 +42,7 @@ This block has no **Basic Properties**.
 
 ## Related
 
+- [Repeatable](/docs/website/pages/repeatable)
 - [Image](/docs/website/blocks/image)
 - [Grid Container](/docs/website/blocks/grid-container)
 - [Carousel](/docs/website/blocks/carousel)

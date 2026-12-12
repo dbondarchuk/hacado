@@ -58,6 +58,7 @@ export const instagramGalleryGridStyle = {
 export const buildInstagramMediaCell = (itemName = "media"): TEditorBlock => ({
   id: generateId(),
   type: "Container",
+  repeatable: { value: itemName, itemName },
   data: {
     ...CellContainerPropsDefaults,
     props: {

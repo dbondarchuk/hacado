@@ -63,18 +63,19 @@ Three tabs:
 | Tab | What it is |
 | --- | --- |
 | **Styles** | Shortcuts for the selected **Layout**: **Background Color**, **Font Family**, **Text Color**, and **Full width**. |
-| **Inspect** | The selected block's own fields, **Basic Properties**, and its styles. |
+| **Inspect** | The selected block's own fields, **Basic Properties**, **Repeatable**, and its styles. |
 | **Settings** | The page itself: header, footer, publishing, and search. See **[Page settings](/docs/settings)**. |
 
 ![Layout selected, with Background Color, Font Family, Text Color, and Full width](/img/website/layout-styles.png)
 
 **Full width** lets the page run edge to edge. Turn it off to keep the body in a centered column.
 
-Select a block on the canvas and open **Inspect** to change that block. See **[How styles work](./styles)** and **[Basic properties](./basic-properties)**.
+Select a block on the canvas and open **Inspect** to change that block. See **[How styles work](./styles)**, **[Basic properties](./basic-properties)**, and **[Repeatable](./repeatable)**.
 
 ## Related
 
 - [Working with pages](/docs/website/pages)
 - [Page blocks](/docs/website/blocks)
 - [Placeholders](/docs/website/placeholders)
+- [Repeatable](/docs/website/pages/repeatable)
 - [Styles](/docs/website/styles)

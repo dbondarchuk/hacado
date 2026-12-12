@@ -120,7 +120,7 @@ A variant can compute its value, or any part of it, from data. Click the **fx** 
 
 Leave a box empty to keep the value from the control. Each box says what it takes, for example `a length like "16rem" (px, rem, %, vh, vw) or one of "auto", "inherit"…` or `a number from 0 to 100`. Click **fx** next to the style's name again to remove every expression.
 
-An expression reads the data the block can see, such as the current item of a **[Loop Container](/docs/website/blocks/loop-container)** and its position. It is written like a small JavaScript formula. See **[Using logic expressions](/docs/how-to-guides/templates/logic-expressions)** for everything an expression can use.
+An expression reads the data the block can see, such as the current item of a **[Repeatable](./repeatable)** block, or of a **[Loop Container](/docs/website/blocks/loop-container)**, and its position. It is written like a small JavaScript formula. See **[Using logic expressions](/docs/how-to-guides/templates/logic-expressions)** for everything an expression can use.
 
 | Style and part | Expression | Result |
 | --- | --- | --- |

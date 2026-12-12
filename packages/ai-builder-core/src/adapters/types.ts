@@ -89,14 +89,29 @@ export interface BuilderAIAdapter {
     document: TEditorBlock,
     selection: SelectionContextPayload,
   ): {
-    blocks: Array<{ id: string; type: string; data: unknown }>;
+    blocks: Array<{
+      id: string;
+      type: string;
+      data: unknown;
+      base?: TEditorBlock["base"];
+      metadata?: TEditorBlock["metadata"];
+      repeatable?: TEditorBlock["repeatable"];
+    }>;
     ancestors: DocumentStructureNode[];
   };
 
   getBlocksByIds(
     document: TEditorBlock,
     blockIds: string[],
-  ): Array<{ id: string; type: string; data: unknown; found: boolean }>;
+  ): Array<{
+    id: string;
+    type: string;
+    data: unknown;
+    found: boolean;
+    base?: TEditorBlock["base"];
+    metadata?: TEditorBlock["metadata"];
+    repeatable?: TEditorBlock["repeatable"];
+  }>;
 
   /**
    * Deep-clone a block subtree with fresh ids, ready for add-block as a sibling.

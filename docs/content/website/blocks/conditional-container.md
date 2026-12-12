@@ -36,6 +36,7 @@ This block has no **Basic Properties**.
 
 ## Related
 
+- [Repeatable](/docs/website/pages/repeatable)
 - [Loop Container](/docs/website/blocks/loop-container)
 - [Container](/docs/website/blocks/container)
 - [All blocks](/docs/website/blocks)

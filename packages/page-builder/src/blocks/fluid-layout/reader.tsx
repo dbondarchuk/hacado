@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BackgroundVideoLayer,
   BlockStyle,
@@ -179,17 +180,17 @@ ${desktopChildCss}
         id={base?.id}
       >
         <BackgroundVideoLayer style={style} />
-        {children.map((child) => (
-          <div
-            key={child.id}
-            data-fluid-child={child.id}
-            className="min-h-0 min-w-0"
-          >
-            <div className="fluid-child-rotate h-full w-full min-h-0 min-w-0">
-              <rest.ReaderBlock {...rest} block={child} />
+        <ReaderChildren
+          children={children}
+          rest={rest}
+          childWrapper={({ children: childNode, block: child }) => (
+            <div className="min-h-0 min-w-0" data-fluid-child={child.id}>
+              <div className="fluid-child-rotate h-full w-full min-h-0 min-w-0">
+                {childNode}
+              </div>
             </div>
-          </div>
-        ))}
+          )}
+        />
       </div>
     </>
   );

@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -30,9 +31,7 @@ export const Heading = ({
         defaults={defaults}
       />
       <Element className={cn(className, base?.className)} id={base?.id}>
-        {children.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
+        <ReaderChildren children={children} rest={rest} />
       </Element>
     </>
   );

@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -34,9 +35,7 @@ export const ButtonReader = ({
         className={cn("block", className, base?.className)}
         {...restProps}
       >
-        {children?.map((child) => (
-          <rest.ReaderBlock key={child.id} {...rest} block={child} />
-        ))}
+        <ReaderChildren children={children} rest={rest} />
       </Button>
     </>
   );

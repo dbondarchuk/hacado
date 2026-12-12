@@ -52,6 +52,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [Heading](/docs/website/blocks/heading)
 - [Text](/docs/website/blocks/text)
+- [Repeatable](/docs/website/pages/repeatable)
 - [Loop Container](/docs/website/blocks/loop-container)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

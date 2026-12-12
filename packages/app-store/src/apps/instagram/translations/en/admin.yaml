@@ -38,6 +38,8 @@ statusText:
 block:
   mediaContainer:
     displayName: Instagram media
+  carouselTemplate:
+    displayName: Instagram carousel
   instagramAppId:
     label: Instagram account
     helperText: Choose which connected Instagram account feeds this gallery.
@@ -72,7 +74,7 @@ block:
       a cover are skipped.
   itemName:
     label: Item name
-    helperText: Variable name for each media item inside the gallery (for example media).
+    helperText: Name of the posts array provided to children (for example media). Repeatable children read each item under this name.
   empty:
     title: Connect Instagram
     description: Select an Instagram app to load posts into this gallery.

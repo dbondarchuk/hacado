@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -33,9 +34,7 @@ export const StickyBannerReader = ({
         className={cn(className, base?.className)}
       >
         <ReplaceOriginalColors />
-        {content.map((child) => (
-          <rest.ReaderBlock key={child.id} block={child} {...rest} />
-        ))}
+        <ReaderChildren children={content} rest={rest} />
       </StickyBanner>
     </>
   );

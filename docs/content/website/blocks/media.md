@@ -4,7 +4,7 @@ description: Media block. A picture or a video in one block, chosen by type.
 
 # Media
 
-**Media** shows either a picture or a video file. You pick which with **Type**. Use it when the same spot can hold either kind, such as a gallery card inside a **[Loop Container](/docs/website/blocks/loop-container)** where some items are photos and some are videos.
+**Media** shows either a picture or a video file. You pick which with **Type**. Use it when the same spot can hold either kind, such as a gallery card marked **[Repeatable](/docs/website/pages/repeatable)** where some items are photos and some are videos.
 
 When you know the spot always holds a picture, use **[Image](/docs/website/blocks/image)**. When it always holds a video, use **[Video](/docs/website/blocks/video)**.
 
@@ -19,7 +19,7 @@ Select the block and open **Inspect**. The fields change with **Type**.
 | Field | What it changes |
 | --- | --- |
 | **Type** | **Photo**, **Video**, or **Custom**. **Custom** lets you type the type yourself, for example from a loop item. |
-| **Custom type** | Only with **Custom**. Type `photo`, `video`, or a template expression such as `{{ _item.type }}`. Anything other than `video` shows as a picture. |
+| **Custom type** | Only with **Custom**. Type `photo`, `video`, or a template expression such as `{{ media.type }}` when **Item name** is `media`. Anything other than `video` shows as a picture. |
 | **Media URL** | The picture or video file. Pick one from your [assets](/docs/website/assets/picker) or upload one. The picker only offers files of the chosen type. |
 | **Alt text** | Photo only. A short description for screen readers and search engines. |
 | **Click through URL** | Photo only. Where the visitor goes when they click the picture. Leave it empty for no link. |
@@ -36,13 +36,16 @@ With **Custom**, every field is shown, because the type is only known when the p
 
 ## Use it in a loop
 
-**Media** is most useful inside a **[Loop Container](/docs/website/blocks/loop-container)**, where each item supplies its own file.
+**Media** is most useful when the card is **[Repeatable](/docs/website/pages/repeatable)**, so each item supplies its own file. Mark the card or the **Media** block **Repeatable**, then bind the fields to the **Item name**. With **Item name** `media`:
 
-1. Add **Media** inside the loop.
-2. Set **Type** to **Custom**.
-3. In **Custom type**, type the item's type, such as `{{ _item.type }}`.
-4. In **Media URL**, type the item's file address, such as `{{ _item.url }}`.
-5. Set **Alt text** and **Poster Image URL** from the item the same way, if the items have them.
+1. Select the card and open **Repeatable**.
+2. Set **Array** to the list, such as `media`, and **Item name** to `media`.
+3. Select **Media** and set **Type** to **Custom**.
+4. In **Custom type**, type the item's type, such as `{{ media.type }}`.
+5. In **Media URL**, type the item's file address, such as `{{ media.url }}`.
+6. Set **Alt text** and **Poster Image URL** from the item the same way, if the items have them.
+
+A page that already uses **[Loop Container](/docs/website/blocks/loop-container)** can keep that loop. The default loop name is `_item`, so the same fields are `{{ _item.type }}` and `{{ _item.url }}`.
 
 Each item then shows as a picture or a video on its own.
 
@@ -79,6 +82,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [Image](/docs/website/blocks/image)
 - [Video](/docs/website/blocks/video)
+- [Repeatable](/docs/website/pages/repeatable)
 - [Loop Container](/docs/website/blocks/loop-container)
 - [Lightbox](/docs/website/blocks/lightbox)
 - [All blocks](/docs/website/blocks)

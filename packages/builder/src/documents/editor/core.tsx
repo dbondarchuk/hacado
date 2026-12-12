@@ -1,4 +1,4 @@
-import { BaseBlockProps } from "../types";
+import { BaseBlockProps, BlockRepeatable } from "../types";
 
 export type BlockDisableOptions = {
   drag?: boolean;
@@ -19,6 +19,7 @@ export type TEditorBlock<T = any> = {
   id: string;
   base?: BaseBlockProps;
   metadata?: Record<string, any>;
+  repeatable?: BlockRepeatable;
 };
 
 export type TEditorConfiguration = TEditorBlock;

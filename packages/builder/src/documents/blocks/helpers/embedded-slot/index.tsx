@@ -16,7 +16,7 @@ import {
 } from "react";
 import { useFluidDropCollisionPriority } from "../../../../builder/dnd/fluid-drop-collision";
 import { DndContext } from "../../../../types/dndContext";
-import { EditorBlock, useIsCurrentBlockOverlay } from "../../../editor/block";
+import { useIsCurrentBlockOverlay } from "../../../editor/block";
 import {
   useBlockChildrenBlockIds,
   useBlockDepth,
@@ -34,6 +34,7 @@ import {
 import { BlockFilterRule, BlockFilterRuleResult } from "../../../types";
 import { matchesRule } from "../../../utils";
 import { OverlayBlock } from "../editor-children/overlay-block";
+import { EditorRepeatableBlock } from "../editor-children/repeatable-block";
 
 const SlotPlaceholder = ({
   parentBlockId,
@@ -244,7 +245,7 @@ const EmbeddedSlotChildren = deepMemo(
               property={childrenProperty}
               index={i}
             />
-            <EditorBlock
+            <EditorRepeatableBlock
               blockId={childId}
               index={i}
               parentBlockId={parentBlockId}

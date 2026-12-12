@@ -5,6 +5,7 @@ import { createRegistryAdapter } from "../adapters";
 import {
   buildDocumentStructure,
   findBlockById,
+  getBlocksByIds,
 } from "../discovery/document-structure";
 import { searchBlockCatalog } from "../discovery/search";
 
@@ -255,5 +256,67 @@ describe("block discovery", () => {
     assert.ok(structure.some((node) => node.id === "popup-body"));
     assert.equal(findBlockById(document, "popup-title")?.type, "InlineText");
     assert.equal(findBlockById(document, "popup-body")?.type, "Text");
+  });
+
+  it("exposes Repeatable on structure, selection, and getBlocksByIds", () => {
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "cell-1",
+            type: "Container",
+            data: { props: { children: [] } },
+            repeatable: { value: "media", itemName: "media" },
+          },
+        ],
+      },
+    } as any;
+
+    const structure = buildDocumentStructure(document);
+    assert.deepEqual(
+      structure.find((node) => node.id === "cell-1")?.repeatable,
+      { value: "media", itemName: "media" },
+    );
+
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "PageLayout",
+          displayName: "Page",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+          providerName: "core",
+        },
+        {
+          type: "Container",
+          displayName: "Container",
+          category: "layout",
+          schema: z.object({ props: z.object({ children: z.array(z.any()) }) }),
+          providerName: "core",
+        },
+      ],
+    });
+
+    const selection = adapter.getSelectionContext(document, {
+      builder: "page",
+      documentRevision: "rev",
+      selectionType: "block",
+      selectedBlockIds: ["cell-1"],
+      selectedBlockTypes: ["Container"],
+    });
+
+    assert.deepEqual(selection.blocks[0]?.repeatable, {
+      value: "media",
+      itemName: "media",
+    });
+
+    const [loaded] = getBlocksByIds(document, ["cell-1"]);
+    assert.deepEqual(loaded?.repeatable, {
+      value: "media",
+      itemName: "media",
+    });
   });
 });

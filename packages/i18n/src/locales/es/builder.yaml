@@ -952,6 +952,17 @@ pageBuilder:
     id: ID
     idInvalid: Usa un ID válido para CSS (empieza con letra o _; solo letras, dígitos, guiones y _)
     className: Clases CSS
+  repeatable:
+    title: Repetible
+    value: Matriz
+    valueHelperText: Expresión que devuelve una matriz. Este bloque se repite una vez por elemento.
+    itemName: Nombre del elemento
+    itemNameHelperText: Nombre de variable para el elemento actual dentro de este bloque.
+    itemNameInvalid: El nombre del elemento debe ser un nombre de variable válido.
+    skip: Saltar
+    skipHelperText: Opcional. Número de elementos a omitir desde el principio.
+    take: Llevar
+    takeHelperText: Opcional. Número máximo de elementos para mostrar.
   marketingDefaults:
     templates:
       sectionIntro:

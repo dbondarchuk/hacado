@@ -4,7 +4,7 @@ description: Every block you can place on a page, grouped by category, with a pa
 
 # Page blocks
 
-Drag a block from **Blocks** onto the canvas, then select it and use **Inspect**. For finding, adding, selecting, moving, and deleting blocks, and for popups, read **[Working with blocks](/docs/website/blocks/working-with-blocks)**. Shared fields are **[Basic properties](/docs/website/pages/basic-properties)**. Shared look is **[Styles](/docs/website/styles)**.
+Drag a block from **Blocks** onto the canvas, then select it and use **Inspect**. For finding, adding, selecting, moving, and deleting blocks, and for popups, read **[Working with blocks](/docs/website/blocks/working-with-blocks)**. Shared fields are **[Basic properties](/docs/website/pages/basic-properties)** and **[Repeatable](/docs/website/pages/repeatable)**. Shared look is **[Styles](/docs/website/styles)**.
 
 Each block has its own page with its fields, what a new block looks like, tips, and the styles it supports.
 
@@ -54,7 +54,7 @@ Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footer
 | [Fluid Layout](/docs/website/blocks/fluid-layout) | The free-form grid used as the page body. |
 | [Page Hero](/docs/website/blocks/page-hero) | A hero band at the top of a page. |
 | [Conditional Container](/docs/website/blocks/conditional-container) | One set of blocks or another, based on a condition. |
-| [Loop Container](/docs/website/blocks/loop-container) | The inner blocks, repeated for each item in a list. |
+| [Loop Container](/docs/website/blocks/loop-container) | The inner blocks, repeated for each item in a list. Prefer **[Repeatable](/docs/website/pages/repeatable)** for a new list. |
 | [Carousel](/docs/website/blocks/carousel) | A row of blocks you can move through. |
 | [Accordion](/docs/website/blocks/accordion) | A stack of collapsible items. |
 | [Accordion Item](/docs/website/blocks/accordion-item) | One item in an accordion. |

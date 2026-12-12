@@ -1,4 +1,5 @@
 import { evaluate } from "@hacado/builder/helpers";
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -43,14 +44,10 @@ export const ForeachContainerReader = ({
       <div className={cn(className, base?.className)} id={base?.id}>
         {items.map((item, index) => (
           <Fragment key={index}>
-            {children.map((child) => (
-              <rest.ReaderBlock
-                key={child.id}
-                {...rest}
-                block={child}
-                args={newCtx(item, index)}
-              />
-            ))}
+            <ReaderChildren
+              children={children}
+              rest={{ ...rest, args: newCtx(item, index) }}
+            />
           </Fragment>
         ))}
       </div>

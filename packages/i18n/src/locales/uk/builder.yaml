@@ -951,6 +951,17 @@ pageBuilder:
     id: ID
     idInvalid: Використовуйте CSS-безпечний ID (починається з літери або _; лише літери, цифри, дефіси та _)
     className: CSS класи
+  repeatable:
+    title: Повторюваний
+    value: Масив
+    valueHelperText: Вираз, що повертає масив. Цей блок повторюється один раз для кожного елемента.
+    itemName: Ім'я елемента
+    itemNameHelperText: Ім'я змінної для поточного елемента всередині цього блока.
+    itemNameInvalid: Ім'я елемента має бути допустимим ім'ям змінної.
+    skip: Пропустити
+    skipHelperText: Необов'язково. Кількість елементів для пропуску на початку.
+    take: Взяти
+    takeHelperText: Необов'язково. Максимальна кількість елементів для відображення.
   marketingDefaults:
     templates:
       sectionIntro:

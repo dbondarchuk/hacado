@@ -38,6 +38,8 @@ statusText:
 block:
   mediaContainer:
     displayName: Медіа Instagram
+  carouselTemplate:
+    displayName: Карусель Instagram
   instagramAppId:
     label: Обліковий запис Instagram
     helperText: Оберіть підключений обліковий запис Instagram для цієї галереї.
@@ -72,7 +74,7 @@ block:
       обкладинки пропускаються.
   itemName:
     label: Ім’я елемента
-    helperText: Ім’я змінної для кожного медіаелемента в галереї (наприклад media).
+    helperText: Ім’я масиву дописів, який надається дочірнім блокам (наприклад media). Повторювані блоки читають кожен елемент під цим ім’ям.
   empty:
     title: Підключити Instagram
     description: Оберіть застосунок Instagram, щоб завантажити дописи в цю галерею.

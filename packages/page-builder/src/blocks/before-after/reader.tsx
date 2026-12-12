@@ -1,3 +1,4 @@
+import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
   generateClassName,
@@ -40,25 +41,17 @@ export const BeforeAfterReader = ({
         showLabels={showLabels}
         beforeLabel={
           beforeLabel ? (
-            <rest.ReaderBlock
-              {...rest}
-              block={beforeLabel}
-              key={beforeLabel.id}
-            />
+            <ReaderChildren children={[beforeLabel]} rest={rest} />
           ) : null
         }
         afterLabel={
           afterLabel ? (
-            <rest.ReaderBlock
-              {...rest}
-              block={afterLabel}
-              key={afterLabel.id}
-            />
+            <ReaderChildren children={[afterLabel]} rest={rest} />
           ) : null
         }
         orientation={orientation}
-        before={<rest.ReaderBlock {...rest} block={before} key={before.id} />}
-        after={<rest.ReaderBlock {...rest} block={after} key={after.id} />}
+        before={<ReaderChildren children={[before]} rest={rest} />}
+        after={<ReaderChildren children={[after]} rest={rest} />}
       />
     </div>
   );

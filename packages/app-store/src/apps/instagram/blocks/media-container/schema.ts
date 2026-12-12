@@ -14,7 +14,9 @@ export const InstagramMediaContainerPropsSchema = z.object({
     .object({
       children: z
         .array(z.any())
-        .describe("Nested blocks repeated once per Instagram media item."),
+        .describe(
+          "Nested blocks. Repeatable children expand once per Instagram media item.",
+        ),
       take: z
         .number()
         .int()

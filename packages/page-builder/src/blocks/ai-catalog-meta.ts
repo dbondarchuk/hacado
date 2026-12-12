@@ -47,14 +47,16 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
     aiCapabilities: LAYOUT_AI_CAPABILITIES,
     aiDescription: [
       "Renders then.children when props.condition is truthy, otherwise otherwise.children.",
-      "condition is a raw JavaScript expression over the page data (e.g. `_item.price > 0`), without {{ }}.",
+      "condition is a raw JavaScript expression over the page data (e.g. `item.price > 0` when a Repeatable itemName is item), without {{ }}.",
       "Renders nothing while condition is empty, so always set it. Use only for data-dependent content; never to hide static sections.",
     ].join(" "),
   },
   ForeachContainer: {
     aiCapabilities: LAYOUT_AI_CAPABILITIES,
     aiDescription: [
-      "Repeats its children once per item of an array. props.value is a raw JavaScript expression resolving to an array, without {{ }}; a non-array shows a NOT ARRAY error.",
+      "Legacy loop wrapper kept for existing pages. For a new list, prefer Repeatable on the item block: repeatable { value, itemName, skip?, take? } as a sibling of data, not ForeachContainer.",
+      "Use ForeachContainer only when editing an existing Loop Container tree. Put skip/take on Repeatable instead.",
+      "props.value is a raw JavaScript expression resolving to an array, without {{ }}; a non-array shows a NOT ARRAY error.",
       "Each item is exposed under props.itemName (default `_item`); bind child text and props with {{ itemName.field }}. The 1-based position is {{ itemNameIndex }} (e.g. {{ _itemIndex }}).",
       "Children are the template for one item: add a single item layout, not one copy per item. skip/take slice the array.",
       "Only use it when the page already has list data to bind; for fixed content write the items out instead.",
@@ -64,6 +66,10 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
     aiCapabilities: LAYOUT_AI_CAPABILITIES,
     tags: ["carousel"],
     capabilities: ["carousel", "layout", "block", "container"],
+    aiDescription: [
+      "Shows children as slides. A Repeatable child expands into one slide per item.",
+      "Prefer making the slide block Repeatable. Put skip/take on that Repeatable block when a slice is needed; do not wrap Carousel children in ForeachContainer.",
+    ].join(" "),
   },
   InlineText: { aiCapabilities: TEXT_AI_CAPABILITIES },
   CatalogValue: {
