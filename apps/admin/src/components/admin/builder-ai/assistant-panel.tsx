@@ -6,10 +6,10 @@ import {
   AiChatShell,
   AiComposer,
   AiMessageBubble,
-  formatElapsed,
   useElapsedMs,
 } from "@hacado/ui-admin-kit/ai";
 import { cn } from "@hacado/ui/cn";
+import { formatElapsed } from "@hacado/ui/utils";
 import { Link2, RotateCcw, Sparkles, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { BuilderAIApplyErrorCard } from "./apply-error";
@@ -194,6 +194,7 @@ function MessageBubble(props: {
 export function BuilderAIAssistantPanel() {
   const ai = useBuilderAI();
   const t = useI18n("builder");
+  const tUi = useI18n("ui");
   const elapsedMs = useElapsedMs(ai.loading);
 
   return (
@@ -236,7 +237,7 @@ export function BuilderAIAssistantPanel() {
             retryDisabled={ai.loading}
             thinkingActive={ai.loading && isLatestAssistant}
             liveProgressSteps={ai.progressSteps}
-            elapsedLabel={formatElapsed(elapsedMs)}
+            elapsedLabel={formatElapsed(elapsedMs, tUi)}
           />
         );
       })}
@@ -247,6 +248,7 @@ export function BuilderAIAssistantPanel() {
       }
       composer={
         <AiComposer
+          autoFocusWhenIdle={false}
           value={ai.draft}
           onChange={ai.setDraft}
           onSubmit={() => {

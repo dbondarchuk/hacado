@@ -1,4 +1,5 @@
 import { AllKeys } from "@hacado/i18n";
+import { aiInstructionSchema } from "@hacado/types/ai";
 import { communicationChannels } from "@hacado/types/communication";
 import {
   querySchema,
@@ -477,7 +478,7 @@ export const SetAppDataActionType = "set-app-data" as const;
 
 export const appointmentRemindersAiGenerateActionSchema = z.object({
   actionId: z.string().min(1),
-  instruction: z.string().max(4000).optional(),
+  instruction: aiInstructionSchema.optional(),
   reminderId: zObjectId().optional(),
   name: z.string().optional(),
   timingType: appointmentReminderTypesEnum.optional(),

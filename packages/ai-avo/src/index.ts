@@ -1,7 +1,9 @@
 export * from "./agents";
+export * from "./context-window";
 export * from "./editor-handoff";
 export * from "./events";
 export * from "./job-tools";
+export * from "./look-brief";
 export * from "./orchestrator";
 export * from "./prompts";
 export * from "./proposal-schemas";
@@ -10,3 +12,4 @@ export * from "./request-agents";
 export * from "./scope-gate";
 export * from "./synced-payment-actions";
 export * from "./types";
+export * from "./visual-reference";

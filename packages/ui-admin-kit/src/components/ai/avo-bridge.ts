@@ -2,7 +2,7 @@ import type {
   AvoContext,
   AvoContextAttachment,
   AvoProposal,
-} from "@hacado/ai-avo";
+} from "@hacado/ai-avo/contracts";
 import type { AskUserRequest } from "@hacado/types/ai";
 
 export const AVO_OPEN_EVENT = "hacado:avo-open" as const;
@@ -25,12 +25,19 @@ export type OpenAvoDetail = {
 };
 
 export type AvoSurfaceBridgeTurnInput = {
+  requestId?: string;
   message: string;
   actionId?: string;
   attachment?: AvoContextAttachment | null;
   signal?: AbortSignal;
   onProgress?: (label: string) => void;
   onTextDelta?: (text: string) => void;
+  onMedia?: (media: {
+    storageKey: string;
+    url: string;
+    labelKey: string;
+    viewport?: string;
+  }) => void;
 };
 
 export type AvoSurfaceBridgeTurnResult =

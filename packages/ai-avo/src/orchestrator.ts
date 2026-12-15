@@ -16,6 +16,7 @@ import {
 import { getLoggerFactory } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import { forwardSpecialistAgentEvent } from "./agents";
+import { AVO_CONTEXT_MESSAGE_LIMIT } from "./context-window";
 import {
   AVO_SSE_ASK_USER,
   AVO_SSE_DELTA,
@@ -202,6 +203,7 @@ export async function runAvoOrchestrator(
     {
       organizationId: request.organizationId,
       userId: user.id,
+      requestId: input.requestId,
       surface: request.context.surface,
       route: request.context.route,
       messageChars: request.message.length,
@@ -297,6 +299,8 @@ export async function runAvoOrchestrator(
             }),
         }
       : undefined,
+    signal,
+    input.requestId,
   );
 
   const session = await createAIToolsSession({
@@ -310,9 +314,8 @@ export async function runAvoOrchestrator(
   const routingPreferences = collectToolRoutingPreferences(session.definitions);
 
   // Keep recent turns only. No LLM summarization yet; long chats are windowed.
-  const MAX_AVO_HISTORY_MESSAGES = 24;
   const historySource = (request.history ?? []).slice(
-    -MAX_AVO_HISTORY_MESSAGES,
+    -AVO_CONTEXT_MESSAGE_LIMIT,
   );
 
   const historyMessages: AIMessage[] = historySource.map((message) => ({
@@ -359,6 +362,8 @@ export async function runAvoOrchestrator(
   });
 
   let assistantText = "";
+  let finalResponseText = "";
+  let executedTools = false;
   let proposals: AvoProposal[] = [];
 
   try {
@@ -366,6 +371,16 @@ export async function runAvoOrchestrator(
       if (signal?.aborted) {
         throw new DOMException("Aborted", "AbortError");
       }
+
+      logger.debug(
+        {
+          requestId: input.requestId,
+          iteration,
+          messageCount: messages.length,
+          proposalCount: proposals.length,
+        },
+        "Avo model iteration started",
+      );
 
       const result = await runAvoModelTurn({
         provider,
@@ -378,9 +393,21 @@ export async function runAvoOrchestrator(
       });
 
       usage = mergeUsage(usage, result.usage);
+      logger.debug(
+        {
+          requestId: input.requestId,
+          iteration,
+          textChars: result.text?.length ?? 0,
+          toolCalls: result.toolCalls.map((call) => call.name),
+          finishReason: result.finishReason,
+        },
+        "Avo model iteration completed",
+      );
+
       assistantText = appendAssistantText(assistantText, result.text || "");
 
       if (!result.toolCalls.length) {
+        finalResponseText = result.text?.trim() ?? "";
         break;
       }
 
@@ -416,6 +443,18 @@ export async function runAvoOrchestrator(
           stepPhase: "start",
         });
 
+        const toolStartedAt = Date.now();
+        executedTools = true;
+        logger.debug(
+          {
+            requestId: input.requestId,
+            iteration,
+            tool: toolCall.name,
+            toolCallId: toolCall.id,
+          },
+          "Avo tool started",
+        );
+
         let toolResult: unknown;
         try {
           toolResult = await session.execute(
@@ -427,12 +466,29 @@ export async function runAvoOrchestrator(
             error instanceof Error ? error.message : String(error);
 
           logger.warn(
-            { err: error, tool: toolCall.name, userId: user.id },
+            {
+              err: error,
+              requestId: input.requestId,
+              tool: toolCall.name,
+              userId: user.id,
+            },
             "Avo tool execution failed",
           );
 
           toolResult = { error: message };
         }
+
+        logger.debug(
+          {
+            requestId: input.requestId,
+            iteration,
+            tool: toolCall.name,
+            toolCallId: toolCall.id,
+            durationMs: Date.now() - toolStartedAt,
+            resultType: typeof toolResult,
+          },
+          "Avo tool finished",
+        );
 
         onEvent?.(AVO_SSE_PROGRESS, {
           phase: "tool",
@@ -481,7 +537,40 @@ export async function runAvoOrchestrator(
       }
     }
 
-    const text = assistantText.trim();
+    if (executedTools && !finalResponseText) {
+      logger.debug(
+        { requestId: input.requestId },
+        "Generating Avo completion summary from tool results",
+      );
+
+      messages.push({
+        role: "user",
+        content:
+          "Finish this turn now. Summarize what actually happened using only the tool results above. State what succeeded, what failed or remains incomplete, and any returned review link. Do not describe future actions or claim success without evidence. No more tools are available.",
+      });
+
+      const summary = await runAvoModelTurn({
+        provider,
+        model: resolved.model,
+        messages,
+        tools: [],
+        promptCacheKey: `avo:${request.organizationId}`,
+        signal,
+        onEvent,
+      });
+
+      usage = mergeUsage(usage, summary.usage);
+      finalResponseText = summary.text?.trim() ?? "";
+      if (!finalResponseText)
+        throw new Error("Avo did not return a completion summary");
+    }
+
+    const text = executedTools ? finalResponseText : assistantText.trim();
+
+    if (!text && !proposals.length) {
+      logger.error({}, "Avo model returned an empty response");
+      throw new Error("Avo model returned an empty response");
+    }
 
     logger.debug(
       {

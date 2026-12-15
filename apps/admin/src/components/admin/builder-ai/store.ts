@@ -13,6 +13,66 @@ import { create } from "zustand";
 import type { BuilderAIApplyError } from "./apply-error";
 import type { AttachedBlock, BuilderAIChatMessage } from "./types";
 
+const MAX_HISTORY_MESSAGES = 12;
+
+function mediaKeys(messages: BuilderAIChatMessage[]): Set<string> {
+  return new Set(
+    messages.flatMap((message) =>
+      (message.segments ?? []).flatMap((segment) =>
+        segment.type === "media"
+          ? segment.items
+              .map((item) => item.storageKey)
+              .filter((key) =>
+                /^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(key),
+              )
+          : [],
+      ),
+    ),
+  );
+}
+
+function releaseMedia(keys: string[], requestId: string): void {
+  for (let index = 0; index < keys.length; index += 100) {
+    void fetch("/api/avo/inspection-assets", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-avo-request-id": requestId,
+      },
+      body: JSON.stringify({ keys: keys.slice(index, index + 100) }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }
+}
+
+function pruneMedia(messages: BuilderAIChatMessage[]): BuilderAIChatMessage[] {
+  const cutoff = Math.max(0, messages.length - MAX_HISTORY_MESSAGES);
+  return messages.map((message, index) =>
+    index < cutoff && message.segments
+      ? {
+          ...message,
+          segments: message.segments.filter(
+            (segment) => segment.type !== "media",
+          ),
+        }
+      : message,
+  );
+}
+
+function releaseRemovedMedia(
+  previous: BuilderAIChatMessage[],
+  next: BuilderAIChatMessage[],
+): void {
+  const retained = mediaKeys(next);
+  for (const message of previous) {
+    const removed = [...mediaKeys([message])].filter(
+      (key) => !retained.has(key),
+    );
+
+    if (removed.length) releaseMedia(removed, message.id);
+  }
+}
+
 export type BuilderSurfaceRunTurn = (
   input: AvoSurfaceTurnInput,
 ) => Promise<AvoSurfaceTurnResult>;
@@ -128,13 +188,34 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
         : {}),
     });
   },
-  setLoading: (loading) => set({ loading }),
-  setProgressSteps: (progressSteps) => set({ progressSteps }),
-  setMessages: (updater) =>
+  setLoading: (loading) =>
     set((state) => ({
-      messages:
-        typeof updater === "function" ? updater(state.messages) : updater,
+      loading,
+      ...(!loading && state.loading
+        ? {
+            messages: state.messages.map((message, index) =>
+              message.role === "assistant" &&
+              index === state.messages.length - 1
+                ? {
+                    ...message,
+                    durationMs:
+                      message.durationMs ?? Date.now() - message.createdAt,
+                  }
+                : message,
+            ),
+          }
+        : {}),
     })),
+  setProgressSteps: (progressSteps) => set({ progressSteps }),
+  setMessages: (updater) => {
+    const previous = get().messages;
+    const messages = pruneMedia(
+      typeof updater === "function" ? updater(previous) : updater,
+    );
+
+    set({ messages });
+    releaseRemovedMedia(previous, messages);
+  },
   setDraft: (draft) => set({ draft }),
   setAttachedBlock: (attachedBlock) => set({ attachedBlock }),
   setConversationId: (conversationId) => set({ conversationId }),
@@ -190,7 +271,8 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
   applyDocumentSettings: (patch, options) => {
     get().applyDocumentSettingsFn?.(patch, options);
   },
-  resetConversation: () =>
+  resetConversation: () => {
+    releaseRemovedMedia(get().messages, []);
     set({
       messages: [],
       conversationId: undefined,
@@ -199,7 +281,8 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
       applyError: null,
       progressSteps: [],
       loading: false,
-    }),
+    });
+  },
   appendMessage: (message) =>
     set((state) => ({ messages: [...state.messages, message] })),
   updateMessage: (messageId, patch) =>

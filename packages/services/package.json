@@ -8,7 +8,7 @@
     "type-check:ci": "tsc-absolute --pretty --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "node --import tsx --test src/short-links/helpers.test.ts src/short-links/service.test.ts src/booking-tracking/tracker.test.ts src/booking-tracking/summarize.test.ts src/activity.service.test.ts src/text-message/sms.test.ts src/stock-media/stock-media.provider.test.ts"
+    "test": "node --import tsx --test src/short-links/helpers.test.ts src/short-links/service.test.ts src/booking-tracking/tracker.test.ts src/booking-tracking/summarize.test.ts src/activity.service.test.ts src/text-message/sms.test.ts src/stock-media/stock-media.provider.test.ts src/avo-worker.service.test.ts"
   },
   "exports": {
     ".": "./src/index.ts",

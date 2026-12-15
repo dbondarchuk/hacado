@@ -280,7 +280,7 @@ const paymentActionSchema = z.object({
     .min(1)
     .optional()
     .describe(
-      'Inbox record id from platform_searchSyncedPayments (field id), or the id after " - " from a syncedPayment selector answer. Optional when externalId is set. Omit for confirmAll.',
+      "Inbox record id from platform_searchSyncedPayments (field id), or the value field decoded from a syncedPayment selector's __AVO_ANSWER_V1__: JSON answer. Optional when externalId is set. Omit for confirmAll.",
     ),
   appointmentId: z
     .string()

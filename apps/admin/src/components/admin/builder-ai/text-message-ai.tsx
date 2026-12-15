@@ -12,7 +12,7 @@ import {
 } from "@hacado/ai-builder-core/client";
 import { TEXT_MESSAGE_AI_SENTINEL_DOCUMENT } from "@hacado/ai-builder-text-message";
 import type { AllKeys } from "@hacado/i18n";
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
 import { SplitButton } from "@hacado/ui/split-button";
@@ -122,7 +122,10 @@ function finalizeSegmentsWithSummary(
 }
 
 function createId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  );
 }
 
 function ensureConversationId(): string {
@@ -319,13 +322,8 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   );
 
   const resolveToolStepLabel = useCallback(
-    (step: { label: string; labelKey?: string }) => {
-      if (step.labelKey && tAll.has(step.labelKey)) {
-        return tAll(step.labelKey);
-      }
-
-      return step.label;
-    },
+    (step: { label: string; labelKey?: string }) =>
+      resolveI18nLabel(tAll, step, "admin"),
     [tAll],
   );
 
@@ -398,6 +396,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         const response = await runBuilderAIChat({
           builder: "text-message",
+          requestId: liveAssistantId,
           document,
           documentRevision,
           documentId: props.documentId,
@@ -447,6 +446,9 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         if (abortController.signal.aborted) return;
 
+        if (response.status === "failed")
+          throw new Error(response.text || t("ai.requestFailed"));
+
         const waitingForUser = response.status === "waiting_for_user";
 
         if (!waitingForUser && response.settingsProposal) {
@@ -479,6 +481,8 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
       } catch (error) {
         if (isAbortError(error) || abortController.signal.aborted) return;
 
+        const { classifyAvoFailure } = await import("@/lib/avo/request-error");
+
         setApplyError({
           message: t("ai.requestFailed"),
           details: error instanceof Error ? error.message : String(error),
@@ -490,6 +494,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
               ? {
                   ...entry,
                   content: entry.content.trim() || t("ai.requestFailed"),
+                  requestError: classifyAvoFailure(error),
                 }
               : entry,
           ),
@@ -565,6 +570,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         const response = await runBuilderAIChat({
           builder: "text-message",
+          requestId: input.requestId,
           document,
           documentRevision,
           documentId: props.documentId,
@@ -596,6 +602,12 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
         });
 
         setConversationId(response.conversationId);
+
+        if (response.status === "failed")
+          return {
+            status: "error",
+            message: response.text || t("ai.requestFailed"),
+          };
 
         if (response.status === "waiting_for_user" && response.askUser) {
           const askUser = response.askUser;

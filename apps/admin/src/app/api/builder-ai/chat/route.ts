@@ -1,4 +1,12 @@
-import { getOrganizationIdAndSlug, getServicesContainer } from "@/app/utils";
+import {
+  getActor,
+  getOrganizationIdAndSlug,
+  getServicesContainer,
+  getSession,
+} from "@/app/utils";
+import { classifyAvoFailure } from "@/lib/avo/request-error";
+import { createAvoAgentToolDeps } from "@/lib/avo/specialist-agents";
+import { editorAgentJobTools, runWithAvoAgentDeps } from "@hacado/ai-avo";
 import {
   assertDocumentRevision,
   BuilderAIError,
@@ -34,7 +42,7 @@ import { getTranslations } from "next-intl/server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const RATE_LIMIT = Number(process.env.AI_RATE_LIMIT ?? 30);
 const RATE_WINDOW_MS = Number(process.env.AI_RATE_WINDOW_MS ?? 60_000);
@@ -69,6 +77,14 @@ function isAbortError(error: unknown): boolean {
 
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/builder-ai/chat")("POST");
+  const candidateId = request.headers.get("x-avo-request-id") ?? "";
+  const requestId = /^[a-zA-Z0-9-]{1,100}$/.test(candidateId)
+    ? candidateId
+    : crypto.randomUUID();
+
+  const startedAt = Date.now();
+
+  logger.debug({ requestId }, "Builder Avo request received");
 
   try {
     const { organizationId } = await getOrganizationIdAndSlug();
@@ -101,6 +117,7 @@ export async function POST(request: NextRequest) {
     logger.debug(
       {
         organizationId,
+        requestId,
         builder,
         documentId: body.documentId,
         conversationId: body.conversationId,
@@ -127,6 +144,16 @@ export async function POST(request: NextRequest) {
     }
 
     const services = await getServicesContainer();
+    const session = await getSession();
+    const actor = await getActor();
+    const agentDeps = createAvoAgentToolDeps({
+      requestId,
+      services,
+      user: session.user,
+      actor,
+      organizationId,
+    });
+
     const isTextMessage = builder === "text-message";
     const isEmail = builder === "email";
     const connectedApps =
@@ -181,6 +208,11 @@ export async function POST(request: NextRequest) {
           if (request.signal.aborted) return;
 
           if (event.type === "step") {
+            logger.debug(
+              { requestId, stepId: event.id, phase: event.phase },
+              "Builder Avo progress",
+            );
+
             send("step", event);
           } else if (event.type === "text-delta") {
             send("text-delta", { text: event.text });
@@ -188,64 +220,110 @@ export async function POST(request: NextRequest) {
         };
 
         try {
-          const response = await runBuilderAIOrchestrator(
-            {
-              builder,
-              documentId: body.documentId,
-              document: body.document,
-              documentRevision: body.documentRevision,
-              selection: body.selection,
-              message: body.message,
-              conversationId: body.conversationId,
-              messages: body.messages,
-              actionId: body.actionId,
-              args: body.args,
-              documentSettings: body.documentSettings,
-            },
-            {
-              adapter,
-              organizationId,
-              language,
-              systemPrompt,
-              abortSignal: request.signal,
-              onEvent,
-              localizedStrings: {
-                offTopicRefusal: t("responses.offTopic"),
-                missingProposal: t("responses.missingProposal"),
+          const response = await runWithAvoAgentDeps(agentDeps, () =>
+            runBuilderAIOrchestrator(
+              {
+                builder,
+                documentId: body.documentId,
+                document: body.document,
+                documentRevision: body.documentRevision,
+                selection: body.selection,
+                message: body.message,
+                conversationId: body.conversationId,
+                messages: body.messages,
+                actionId: body.actionId,
+                args: body.args,
+                documentSettings: body.documentSettings,
               },
-              services,
-              cache: createRedisToolCache(),
-              searchDesignPatterns:
-                isEmail || isTextMessage
-                  ? undefined
-                  : ({ query, limit }) =>
-                      searchLiveDesignPatterns({
-                        document: body.document,
-                        query,
-                        limit,
-                      }),
-              qualityGate: isTextMessage
-                ? {
-                    needsFix: (input) =>
-                      textMessageNeedsQualityFix({
-                        ...input,
-                        args: body.args,
-                        language,
-                      }),
-                    nudge: TEXT_MESSAGE_QUALITY_NUDGE,
-                  }
-                : isEmail
-                  ? {
-                      needsFix: emailNeedsQualityFix,
-                      nudge: EMAIL_QUALITY_NUDGE,
+              {
+                adapter,
+                organizationId,
+                language,
+                systemPrompt,
+                abortSignal: request.signal,
+                onEvent,
+                localizedStrings: {
+                  offTopicRefusal: t("responses.offTopic"),
+                  missingProposal: t("responses.missingProposal"),
+                },
+                services,
+                cache: createRedisToolCache(),
+                extraJobTools: editorAgentJobTools({
+                  signal: request.signal,
+                  language,
+                  onEvent: (event, data) => {
+                    if (event === "avo.media") send("media", data);
+                    if (
+                      event === "avo.progress" &&
+                      data &&
+                      typeof data === "object"
+                    ) {
+                      const progress = data as {
+                        labelKey?: string;
+                        label?: string;
+                      };
+
+                      send("step", {
+                        type: "step",
+                        id: crypto.randomUUID(),
+                        label: progress.label || "",
+                        labelKey: progress.labelKey,
+                        phase: "start",
+                      });
                     }
-                  : undefined,
-              maxToolIterations: 12,
-              maxCorrections: 2,
-            },
+                  },
+                }),
+                searchDesignPatterns:
+                  isEmail || isTextMessage
+                    ? undefined
+                    : ({ query, limit }) =>
+                        searchLiveDesignPatterns({
+                          document: body.document,
+                          query,
+                          limit,
+                        }),
+                qualityGate: isTextMessage
+                  ? {
+                      needsFix: (input) =>
+                        textMessageNeedsQualityFix({
+                          ...input,
+                          args: body.args,
+                          language,
+                        }),
+                      nudge: TEXT_MESSAGE_QUALITY_NUDGE,
+                    }
+                  : isEmail
+                    ? {
+                        needsFix: emailNeedsQualityFix,
+                        nudge: EMAIL_QUALITY_NUDGE,
+                      }
+                    : undefined,
+                maxToolIterations: 12,
+                maxCorrections: 2,
+              },
+            ),
           );
 
+          if (
+            !response.text?.trim() &&
+            !response.askUser &&
+            !response.proposal &&
+            !response.settingsProposal
+          )
+            throw new Error("Builder Avo returned an empty response");
+
           if (!request.signal.aborted) {
+            logger[response.status === "failed" ? "warn" : "debug"](
+              {
+                requestId,
+                conversationId: body.conversationId,
+                status: response.status,
+                validationIssues: response.validationIssues,
+                durationMs: Date.now() - startedAt,
+              },
+              "Builder Avo request completed",
+            );
+
             send("result", response);
           }
         } catch (error) {
@@ -256,6 +334,7 @@ export async function POST(request: NextRequest) {
           logger.error(
             {
               err: error,
+              requestId,
               builder,
               organizationId,
               documentId: body.documentId,
@@ -270,9 +349,17 @@ export async function POST(request: NextRequest) {
           );
 
           if (error instanceof BuilderAIError) {
-            send("error", { message: error.message, code: error.code });
+            send("error", {
+              message: error.message,
+              code: classifyAvoFailure(error),
+              requestId,
+            });
           } else {
-            send("error", { message: "Avo request failed" });
+            send("error", {
+              message: "Avo request failed",
+              code: classifyAvoFailure(error),
+              requestId,
+            });
           }
         } finally {
           controller.close();
@@ -291,7 +378,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    logger.error({ err: error }, "builder-ai chat failed");
+    logger.error({ err: error, requestId }, "builder-ai chat failed");
 
     if (error instanceof BuilderAIError) {
       return NextResponse.json(
@@ -300,6 +387,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ error: "Avo request failed" }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Avo request failed",
+        code: classifyAvoFailure(error),
+        requestId,
+      },
+      { status: 500 },
+    );
   }
 }

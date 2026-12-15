@@ -24,6 +24,7 @@ services:
       - REDIS_USERNAME=${REDIS_USERNAME:-}
       - REDIS_PASSWORD=${REDIS_PASSWORD:-}
       - REDIS_DB=${REDIS_DB:-0}
+      - AVO_WORKER_QUEUE_NAME=${AVO_WORKER_QUEUE_NAME:-avo-worker}
       - LOG_LEVEL=${LOG_LEVEL:-debug}
       - OUTLOOK_APP_CLIENT_ID=${OUTLOOK_APP_CLIENT_ID}
       - OUTLOOK_APP_CLIENT_SECRET=${OUTLOOK_APP_CLIENT_SECRET}
@@ -74,6 +75,7 @@ services:
       - mongodb
       - redis
       - job-processor
+      - avo-worker
       - notification-sender
 
   web:
@@ -402,6 +404,48 @@ services:
       - hacado-network
     volumes:
       - s3-data:/data
+
+  avo-worker:
+    build:
+      context: .
+      dockerfile: apps/avo-worker/Dockerfile
+    environment:
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_USERNAME=${REDIS_USERNAME:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_DB=${REDIS_DB:-0}
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/hacado?retryWrites=true&w=majority}
+      - MONGODB_DB=${MONGODB_DB}
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-localhost:3000}
+      - S3_REGION=${S3_REGION:-local}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-}
+      - S3_ENDPOINT=${S3_ENDPOINT:-http://s3:8080}
+      - S3_BUCKET=${S3_BUCKET:-assets}
+      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - AVO_WORKER_QUEUE_NAME=${AVO_WORKER_QUEUE_NAME:-avo-worker}
+      - AVO_WORKER_CONCURRENCY=${AVO_WORKER_CONCURRENCY:-2}
+      - AVO_INSPECTION_TIMEOUT_MS=${AVO_INSPECTION_TIMEOUT_MS:-75000}
+    init: true
+    security_opt:
+      - seccomp:./apps/avo-worker/seccomp_profile.json
+    shm_size: 1gb
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    restart: unless-stopped
+    networks:
+      - hacado-network
+    depends_on:
+      - redis
+      - s3
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5558/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 networks:
   hacado-network:

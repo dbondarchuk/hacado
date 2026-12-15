@@ -1,4 +1,4 @@
-import type { AvoProposal } from "@hacado/ai-avo";
+import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import type { UseFormReturn } from "react-hook-form";
 import type { BlogPostUpdateModel } from "../models";
 import type { BlogAiProposal } from "./schema";

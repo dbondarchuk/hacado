@@ -35,6 +35,9 @@ yarn-error.log*
 next-env.d.ts
 
 *.generated.ts
+*.generated.js
+*.generated.d.ts
+*.generated.json
 
 /apps/web/data
 /apps/web/public/upload

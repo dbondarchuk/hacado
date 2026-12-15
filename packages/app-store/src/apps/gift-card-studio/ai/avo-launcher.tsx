@@ -4,8 +4,8 @@ import type {
   AvoContext,
   AvoContextAttachment,
   AvoProposal,
-} from "@hacado/ai-avo";
-import { useI18n } from "@hacado/i18n/client";
+} from "@hacado/ai-avo/contracts";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
@@ -31,6 +31,7 @@ import {
 import { GIFT_CARD_AI_ACTIONS, getGiftCardAiAction } from "./actions";
 import {
   GIFT_CARD_AI_SSE_DELTA,
+  GIFT_CARD_AI_SSE_MEDIA,
   GIFT_CARD_AI_SSE_PROGRESS,
   type GiftCardAiDeltaPayload,
   type GiftCardAiProgressPayload,
@@ -187,15 +188,13 @@ export function GiftCardAvoLauncher(props: {
           },
           {
             signal: input.signal,
+            requestId: input.requestId,
             onEvent: (event, data) => {
               if (event === GIFT_CARD_AI_SSE_PROGRESS) {
                 const payload = data as GiftCardAiProgressPayload | undefined;
                 if (!payload) return;
 
-                const label =
-                  payload.labelKey && tAll.has(payload.labelKey)
-                    ? String(tAll(payload.labelKey))
-                    : payload.label;
+                const label = resolveI18nLabel(tAll, payload, "admin");
 
                 if (label) input.onProgress?.(label);
                 return;
@@ -207,6 +206,26 @@ export function GiftCardAvoLauncher(props: {
                 if (looksLikeJsonPayload(payload.text)) return;
 
                 input.onTextDelta?.(payload.text);
+                return;
+              }
+
+              if (event === GIFT_CARD_AI_SSE_MEDIA) {
+                const media = data as {
+                  storageKey?: string;
+                  url?: string;
+                  labelKey?: string;
+                  viewport?: string;
+                };
+
+                if (media.storageKey && media.url && media.labelKey)
+                  input.onMedia?.(
+                    media as {
+                      storageKey: string;
+                      url: string;
+                      labelKey: string;
+                      viewport?: string;
+                    },
+                  );
               }
             },
           },

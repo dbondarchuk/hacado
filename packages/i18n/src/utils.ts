@@ -1,3 +1,5 @@
+export { resolveI18nLabel } from "./resolve-label";
+
 type MergeOptions = {
   override?: boolean;
   mergeArrays?: boolean;

@@ -8,6 +8,7 @@ export * from "./text-message";
 export * from "./activity.service";
 export * from "./asset-providers";
 export * from "./assets";
+export * from "./avo-worker.service";
 export * from "./billing";
 export * from "./booking.service";
 export * from "./catalog.service";

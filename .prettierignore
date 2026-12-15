@@ -1,5 +1,7 @@
 # Ignore artifacts:
 *.generated.ts
+*.generated.js
+*.generated.d.ts
 *.keys.d.ts
 build
 coverage

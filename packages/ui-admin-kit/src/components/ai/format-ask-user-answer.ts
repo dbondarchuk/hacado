@@ -1,7 +1,5 @@
+import { decodeAiAnswerValue, encodeAiAnswerValue } from "@hacado/types/ai";
 import { DateTime } from "luxon";
-
-const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
-const LABELED_VALUE_RE = /^(.+?)\s*[—–-]\s*(.+)$/u;
 
 export type AskUserDisplayPart =
   | { type: "text"; text: string }
@@ -37,124 +35,45 @@ function formatIsoValue(
     .toLocaleString(DateTime.DATETIME_MED_WITH_WEEKDAY, { locale });
 }
 
-function splitLabeledValue(
-  text: string,
-): { label: string; value: string } | null {
-  const match = text.trim().match(LABELED_VALUE_RE);
-  if (!match?.[1] || !match[2]) return null;
-
-  return { label: match[1].trim(), value: match[2].trim() };
-}
-
-function looksLikeEntityId(value: string): boolean {
-  return OBJECT_ID_RE.test(value.trim());
-}
-
-function partFromLabeledValue(
+function decodePart(
   text: string,
   timeZone: string,
   locale?: string,
 ): AskUserDisplayPart | null {
-  const labeled = splitLabeledValue(text);
-  if (!labeled) return null;
+  const answer = decodeAiAnswerValue(text);
+  if (!answer) return null;
 
-  const formattedValue = formatIsoValue(labeled.value, timeZone, locale);
+  const formatted = formatIsoValue(answer.value, timeZone, locale);
+  if (formatted) return { type: "text", text: formatted };
+  if (answer.label && answer.label !== answer.value)
+    return { type: "labeled", label: answer.label, value: answer.value };
 
-  if (formattedValue) {
-    return { type: "text", text: formattedValue };
-  }
-
-  if (looksLikeEntityId(labeled.value) || labeled.label !== labeled.value) {
-    return {
-      type: "labeled",
-      label: labeled.label,
-      value: labeled.value,
-    };
-  }
-
-  return null;
+  return { type: "text", text: answer.value };
 }
 
-function partsFromJson(
-  text: string,
-  timeZone: string,
-  locale?: string,
-): AskUserDisplayPart[] | null {
-  if (!text.startsWith("{")) return null;
-
-  try {
-    const parsed = JSON.parse(text) as Record<string, unknown>;
-    const entries = Object.entries(parsed).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
-    );
-
-    if (!entries.length) return null;
-
-    return entries.map(([, value]) => {
-      const labeled = partFromLabeledValue(value, timeZone, locale);
-
-      if (labeled) return labeled;
-
-      const formatted = formatIsoValue(value, timeZone, locale);
-
-      return { type: "text", text: formatted ?? value };
-    });
-  } catch {
-    return null;
-  }
-}
-
-/** Structured display parts for chat bubbles (name + muted id when present). */
+/** Only UI-marked answers receive structured formatting; typed text stays literal. */
 export function parseUserFacingAiAnswer(
   text: string,
   timeZone: string,
   locale?: string,
 ): AskUserDisplayPart[] {
-  const trimmed = text.trim();
-  if (!trimmed) return [{ type: "text", text }];
+  const direct = decodePart(text, timeZone, locale);
+  if (direct) return [direct];
 
-  const fromJson = partsFromJson(trimmed, timeZone, locale);
-  if (fromJson?.length) return fromJson;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const values = Object.values(parsed);
+      const parts = values.map((value) =>
+        typeof value === "string" ? decodePart(value, timeZone, locale) : null,
+      );
 
-  const lines = trimmed
-    .split(/\n+/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  if (lines.length >= 2) {
-    const last = lines[lines.length - 1]!;
-    const lastFormatted = formatIsoValue(last, timeZone, locale);
-
-    if (lastFormatted) {
-      const head = lines.slice(0, -1).join(" ").trim();
-      const headLabeled = partFromLabeledValue(head, timeZone, locale);
-
-      if (headLabeled?.type === "labeled") {
-        return [{ type: "text", text: lastFormatted }];
-      }
-
-      const labeled = head.match(LABELED_VALUE_RE);
-
-      if (labeled?.[2]) {
-        const labeledValue = formatIsoValue(labeled[2], timeZone, locale);
-        if (labeledValue) {
-          return [{ type: "text", text: labeledValue }];
-        }
-      }
-
-      if (head && !formatIsoValue(head, timeZone, locale)) {
-        return [{ type: "text", text: `${head} — ${lastFormatted}` }];
-      }
-
-      return [{ type: "text", text: lastFormatted }];
+      if (parts.length && parts.every((part) => part !== null))
+        return parts as AskUserDisplayPart[];
     }
+  } catch {
+    /* Ordinary chat text is not JSON. */
   }
-
-  const direct = formatIsoValue(trimmed, timeZone, locale);
-  if (direct) return [{ type: "text", text: direct }];
-
-  const labeled = partFromLabeledValue(trimmed, timeZone, locale);
-  if (labeled) return [labeled];
 
   return [{ type: "text", text }];
 }
@@ -187,7 +106,29 @@ export function formatLabeledAskUserValue(
 
   if (!trimmedValue) return "";
 
-  if (!trimmedLabel || trimmedLabel === trimmedValue) return trimmedValue;
+  return encodeAiAnswerValue(
+    trimmedValue,
+    trimmedLabel && trimmedLabel !== trimmedValue ? trimmedLabel : undefined,
+  );
+}
 
-  return `${trimmedLabel} - ${trimmedValue}`;
+/** Preserve field values and labels using the same protocol as option buttons. */
+export function formatStructuredAiAnswer(
+  values: Record<string, string>,
+  labels: Record<string, string>,
+): string {
+  const entries = Object.entries(values).filter(([, value]) => value.trim());
+  if (entries.length === 1) {
+    const [name, value] = entries[0]!;
+    return formatLabeledAskUserValue(value, labels[name]);
+  }
+
+  return JSON.stringify(
+    Object.fromEntries(
+      entries.map(([name, value]) => [
+        name,
+        formatLabeledAskUserValue(value, labels[name]),
+      ]),
+    ),
+  );
 }

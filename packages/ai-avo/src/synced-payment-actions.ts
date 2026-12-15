@@ -1,3 +1,4 @@
+import { decodeAiAnswerValue } from "@hacado/types/ai";
 import {
   syncedPaymentAssignablePaymentTypes,
   syncedPaymentStandalonePaymentTypes,
@@ -62,7 +63,7 @@ export const SYNCED_PAYMENT_ACTION_NOTES = [
   "Use only these canonical paymentAction values. Map user words through these aliases; do not invent others.",
   "approve / accept → confirm. Identify one payment with syncedPaymentId (inbox id from platform_searchSyncedPayments, field id) or externalId (provider capture id). Either one is enough.",
   "approve all / confirm all / approve all matched → confirmAll. Confirms every status=matched payment. Optional start, end (ISO transaction time), and externalId to limit the batch. Do not send syncedPaymentId.",
-  'If several payments match and the user did not name one, call platform_askUser with input kind syncedPayment (name syncedPaymentId). The answer looks like "Label - id"; use the id after the last " - " as syncedPaymentId. Do not ask them to paste an id.',
+  "If several payments match and the user did not name one, call platform_askUser with input kind syncedPayment (name syncedPaymentId). The answer uses __AVO_ANSWER_V1__: JSON; use its value field as syncedPaymentId. Do not ask them to paste an id.",
   "decline → reject.",
   "move → reassign. assign and reassign require appointmentId.",
   "detach / unlink → unassign.",
@@ -113,8 +114,11 @@ function stringField(payload: Record<string, unknown>, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** Selector answers are "Label - id". Keep a raw id or capture id unchanged. */
+/** Decode marked selector answers, retaining support for older saved answers. */
 function unwrapSelectorValue(value: string): string {
+  const answer = decodeAiAnswerValue(value);
+  if (answer) return answer.value;
+
   const marker = " - ";
   const index = value.lastIndexOf(marker);
   if (index <= 0) return value;

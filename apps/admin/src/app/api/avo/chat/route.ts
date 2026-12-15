@@ -4,15 +4,18 @@ import {
   getServicesContainer,
   getSession,
 } from "@/app/utils";
+import { storeAvoTurn } from "@/lib/avo/conversation-messages";
 import {
   getActiveConversation,
   saveActiveConversation,
   type StoredAvoMessage,
 } from "@/lib/avo/conversation-store";
+import { classifyAvoFailure } from "@/lib/avo/request-error";
 import { createAvoAgentToolDeps } from "@/lib/avo/specialist-agents";
 import {
   AVO_SSE_ASK_USER,
   AVO_SSE_DELTA,
+  AVO_SSE_MEDIA,
   AVO_SSE_PROGRESS,
   AVO_SSE_PROPOSAL,
   runAvoOrchestrator,
@@ -47,6 +50,14 @@ function createConversationId() {
 
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/chat")("POST");
+  const candidateId = request.headers.get("x-avo-request-id") ?? "";
+  const requestId = /^[a-zA-Z0-9-]{1,100}$/.test(candidateId)
+    ? candidateId
+    : createConversationId();
+
+  const startedAt = Date.now();
+
+  logger.debug({ requestId }, "Avo chat request received");
 
   try {
     const session = await getSession();
@@ -72,6 +83,7 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json()) as {
       message?: string;
+      userMessageId?: string;
       context?: AvoContext;
       history?: AvoChatRequest["history"];
       conversationId?: string;
@@ -93,6 +105,7 @@ export async function POST(request: NextRequest) {
       await services.configurationService.getConfiguration("general");
 
     const agentDeps = createAvoAgentToolDeps({
+      requestId,
       services,
       user,
       actor,
@@ -102,6 +115,19 @@ export async function POST(request: NextRequest) {
     const existing = await getActiveConversation(organizationId, user.id);
     const conversationId =
       body.conversationId?.trim() || existing?.id || createConversationId();
+
+    logger.debug(
+      {
+        requestId,
+        conversationId,
+        organizationId,
+        userId: user.id,
+        surface: body.context.surface,
+        historyCount: body.history?.length ?? 0,
+        messageChars: body.message.length,
+      },
+      "Avo chat prepared",
+    );
 
     const userMessage = body.message.trim();
     const requestContext: AvoContext = {
@@ -129,6 +155,7 @@ export async function POST(request: NextRequest) {
           const result = await runAvoOrchestrator({
             services,
             user,
+            requestId,
             request: {
               organizationId,
               message,
@@ -140,11 +167,18 @@ export async function POST(request: NextRequest) {
             agentDeps,
             signal: request.signal,
             onEvent: (event: string, data: unknown) => {
+              if (event !== AVO_SSE_DELTA)
+                logger.debug(
+                  { requestId, conversationId, event },
+                  "Avo stream event",
+                );
+
               if (
                 event === AVO_SSE_PROGRESS ||
                 event === AVO_SSE_DELTA ||
                 event === AVO_SSE_ASK_USER ||
-                event === AVO_SSE_PROPOSAL
+                event === AVO_SSE_PROPOSAL ||
+                event === AVO_SSE_MEDIA
               ) {
                 send(event, data);
               }
@@ -158,19 +192,26 @@ export async function POST(request: NextRequest) {
                 ? (result.text ?? result.askUser.question)
                 : "";
 
-          const priorStored = existing?.messages ?? [];
-          const nextStored: StoredAvoMessage[] = [
-            ...priorStored,
+          const priorStored =
+            existing?.id === conversationId ? existing.messages : [];
+
+          const nextStored: StoredAvoMessage[] = storeAvoTurn(
+            priorStored,
             {
-              id: createConversationId(),
+              id:
+                typeof body.userMessageId === "string" &&
+                /^[a-zA-Z0-9-]{1,100}$/.test(body.userMessageId)
+                  ? body.userMessageId
+                  : createConversationId(),
               role: "user",
               content: message,
               createdAt: Date.now(),
             },
             {
-              id: createConversationId(),
+              id: requestId,
               role: "assistant",
               content: assistantText,
+              durationMs: Date.now() - startedAt,
               askUser:
                 result.status === "waiting_for_user" ? result.askUser : null,
               proposals:
@@ -180,13 +221,24 @@ export async function POST(request: NextRequest) {
                   : undefined,
               createdAt: Date.now(),
             },
-          ];
+          );
 
           await saveActiveConversation(organizationId, user.id, {
             id: conversationId,
             messages: nextStored,
             updatedAt: new Date().toISOString(),
           });
+
+          logger.debug(
+            {
+              requestId,
+              conversationId,
+              status: result.status,
+              durationMs: Date.now() - startedAt,
+              responseChars: assistantText.length,
+            },
+            "Avo chat completed",
+          );
 
           if (!request.signal.aborted) {
             send("result", { ...result, conversationId });
@@ -197,11 +249,22 @@ export async function POST(request: NextRequest) {
           }
 
           logger.error(
-            { err: error, organizationId, userId: user.id },
+            {
+              err: error,
+              requestId,
+              conversationId,
+              organizationId,
+              userId: user.id,
+              durationMs: Date.now() - startedAt,
+            },
             "Avo chat failed",
           );
 
-          send("error", { message: "Avo request failed" });
+          send("error", {
+            message: "Avo request failed",
+            code: classifyAvoFailure(error),
+            requestId,
+          });
         } finally {
           controller.close();
         }
@@ -216,8 +279,18 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    logger.error({ err: error }, "Avo chat failed");
+    logger.error(
+      { err: error, requestId, durationMs: Date.now() - startedAt },
+      "Avo chat failed",
+    );
 
-    return NextResponse.json({ error: "Avo request failed" }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Avo request failed",
+        code: classifyAvoFailure(error),
+        requestId,
+      },
+      { status: 500 },
+    );
   }
 }

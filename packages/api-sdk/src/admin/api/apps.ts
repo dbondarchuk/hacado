@@ -166,6 +166,7 @@ export const processRequest = async <TResponse extends any = any>(
 };
 
 export type ProcessRequestStreamOptions = {
+  requestId?: string;
   signal?: AbortSignal;
   /** Called for every non-terminal SSE event (opaque to the platform). */
   onEvent?: (event: string, data: unknown) => void;
@@ -180,7 +181,9 @@ export const processRequestStream = async <TResponse = unknown>(
   data: unknown,
   options?: ProcessRequestStreamOptions,
 ): Promise<TResponse> => {
+  const requestId = options?.requestId ?? crypto.randomUUID();
   console.debug("Processing app request (SSE)", {
+    requestId,
     appId,
     hasData: !!data,
   });
@@ -193,6 +196,7 @@ export const processRequestStream = async <TResponse = unknown>(
       headers: {
         Accept: "text/event-stream",
         "Content-Type": "application/json",
+        "x-avo-request-id": requestId,
       },
       body: JSON.stringify(data),
       signal: options?.signal,
@@ -263,7 +267,7 @@ export const processRequestStream = async <TResponse = unknown>(
     );
   }
 
-  console.debug("App request stream completed", { appId });
+  console.debug("App request stream completed", { appId, requestId });
   return donePayload as TResponse;
 };
 

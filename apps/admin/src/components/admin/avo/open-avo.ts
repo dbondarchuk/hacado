@@ -1,6 +1,9 @@
 "use client";
 
-import type { AvoContext, AvoContextAttachment } from "@hacado/ai-avo";
+import type {
+  AvoContext,
+  AvoContextAttachment,
+} from "@hacado/ai-avo/contracts";
 import type { BuilderKind } from "@hacado/ai-builder-core/client";
 import { requestOpenAvo, type OpenAvoDetail } from "@hacado/ui-admin-kit/ai";
 

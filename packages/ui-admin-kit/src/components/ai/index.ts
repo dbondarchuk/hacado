@@ -35,7 +35,6 @@ export {
   type AskUserDisplayPart,
 } from "./format-ask-user-answer";
 
-export { formatElapsed } from "./format-elapsed";
 export { AiMessageBubble } from "./message-bubble";
 export { AiThinkingSteps } from "./thinking-steps";
 export type { AiChatMessage, AiChatStreamSegment } from "./types";

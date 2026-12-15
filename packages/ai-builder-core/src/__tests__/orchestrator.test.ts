@@ -36,6 +36,98 @@ describe("orchestrator", () => {
     });
   });
 
+  it("pauses every editor for specialist clarification and skips later mutations", async () => {
+    for (const builder of ["page", "email", "text-message"] as const) {
+      let modelCalls = 0;
+      const question = {
+        question: "Please provide a screenshot URL",
+        reason: "Reference site blocked inspection",
+        required: true,
+        kind: "clarification",
+        input: { kind: "text", name: "screenshotUrl", label: "Screenshot URL" },
+      };
+
+      registerAIProvider(
+        new MockAIProvider(async () => {
+          modelCalls += 1;
+          return {
+            text: "Inspecting reference",
+            toolCalls: [
+              { id: "inspect", name: "avo_runAgent", arguments: {} },
+              {
+                id: "mutate",
+                name: "proposeDocumentSettings",
+                arguments: { settings: { name: "Should not apply" } },
+              },
+            ],
+          };
+        }),
+      );
+
+      const document = {
+        id: "root",
+        type: "PageLayout",
+        data: { children: [] },
+      } as any;
+
+      const revision = computeDocumentRevision(document);
+      const adapter = createRegistryAdapter({
+        builder,
+        blocks: [
+          {
+            type: "PageLayout",
+            displayName: "Page",
+            category: "layout",
+            schema: z.object({ children: z.array(z.any()) }),
+          },
+        ],
+      });
+
+      const response = await runBuilderAIOrchestrator(
+        {
+          builder,
+          document,
+          documentRevision: revision,
+          selection: {
+            builder,
+            documentRevision: revision,
+            selectionType: "document",
+            selectedBlockIds: [],
+            selectedBlockTypes: [],
+          },
+          message: "Rewrite this text to say Welcome",
+        },
+        {
+          adapter,
+          organizationId: "org-1",
+          providerId: "mock",
+          services: {
+            connectedAppsService: { invokeAppsByScope: async () => {} },
+          } as any,
+          extraJobTools: [
+            {
+              definition: {
+                name: "avo_runAgent",
+                description: "Inspect reference",
+                inputSchema: { type: "object", properties: {} },
+              },
+              execute: async () => ({
+                status: "waiting_for_user",
+                askUser: question,
+              }),
+            },
+          ],
+        },
+      );
+
+      assert.equal(response.status, "waiting_for_user", builder);
+      assert.equal(response.askUser?.question, question.question, builder);
+      assert.equal(response.settingsProposal, undefined, builder);
+      assert.equal(response.proposal, undefined, builder);
+      assert.equal(modelCalls, 1, builder);
+    }
+  });
+
   it("runs tool loop and returns validated proposal", async () => {
     const events: unknown[] = [];
     setUsageTracker({

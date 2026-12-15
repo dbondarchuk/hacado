@@ -3,6 +3,7 @@ import type {
   ModifyAppointmentInformation,
   ModifyAppointmentType,
 } from "@hacado/types/booking";
+import type { CustomerOtpChannels } from "@hacado/types/configuration/customer-auth";
 
 export type AppointmentResponse = {
   appointment: Appointment;
@@ -54,7 +55,7 @@ export type AppointmentListResponse = {
 };
 
 export type AuthOptionsResponse = {
-  otpChannels: import("@hacado/types").CustomerOtpChannels;
+  otpChannels: CustomerOtpChannels;
 };
 
 export type ModifyInformation = ModifyAppointmentInformation;

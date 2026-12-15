@@ -1,3 +1,4 @@
+import type * as LucideReact from "lucide-react";
 import { DateTime } from "luxon";
 import satori from "satori";
 import { getFamilyFromStoredFont, SERVER_FONT_WEIGHTS } from "../fonts";
@@ -181,9 +182,9 @@ async function renderImageNode(el: ImageElement): Promise<object | null> {
   };
 }
 
-let lucideReactPromise: Promise<typeof import("lucide-react")> | null = null;
+let lucideReactPromise: Promise<typeof LucideReact> | null = null;
 
-function loadLucideReact(): Promise<typeof import("lucide-react")> {
+function loadLucideReact(): Promise<typeof LucideReact> {
   lucideReactPromise ??= import("lucide-react");
   return lucideReactPromise;
 }

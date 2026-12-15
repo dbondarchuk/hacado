@@ -1,6 +1,6 @@
 "use client";
 
-import type { AvoContext, AvoProposal } from "@hacado/ai-avo";
+import type { AvoContext, AvoProposal } from "@hacado/ai-avo/contracts";
 import { appointmentsApi } from "@hacado/api-sdk/admin/appointments";
 import { fallbackLanguage, useI18n } from "@hacado/i18n/client";
 import { CustomerAppointmentTextOffer } from "@hacado/types/apps";

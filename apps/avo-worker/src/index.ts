@@ -1,0 +1,210 @@
+import { getLoggerFactory } from "@hacado/logger";
+import { runWithLogContext } from "@hacado/logger/context";
+import { Worker } from "bullmq";
+import Redis from "ioredis";
+import { createServer } from "node:http";
+import {
+  captureOwnPage,
+  inspectSite,
+  validateInspectPayload,
+  validateOwnPagePayload,
+} from "./inspect";
+import { JobRegistry } from "./jobs";
+import { createAvoProxy } from "./proxy";
+
+const registry = new JobRegistry();
+registry.register("inspectSite", {
+  validate: validateInspectPayload,
+  execute: inspectSite,
+});
+
+registry.register("captureOwnPage", {
+  validate: validateOwnPagePayload,
+  execute: captureOwnPage,
+});
+
+const port = Number(process.env.AVO_WORKER_PORT || 5558);
+const proxyPort = Number(process.env.AVO_PROXY_PORT || 5559);
+const proxy = createAvoProxy();
+const concurrency = Number(process.env.AVO_WORKER_CONCURRENCY || 2);
+if (
+  !Number.isInteger(proxyPort) ||
+  proxyPort < 1 ||
+  proxyPort > 65535 ||
+  proxyPort === port ||
+  !Number.isInteger(port) ||
+  port < 1 ||
+  port > 65535 ||
+  !Number.isInteger(concurrency) ||
+  concurrency < 1 ||
+  concurrency > 8
+) {
+  throw new Error("Invalid Avo worker port or concurrency");
+}
+
+// Inspection refuses to launch Chromium until a controlled proxy is configured.
+const connection = new Redis({
+  host: process.env.REDIS_HOST || "localhost",
+  port: Number(process.env.REDIS_PORT || 6379),
+  username: process.env.REDIS_USERNAME || undefined,
+  password: process.env.REDIS_PASSWORD || undefined,
+  db: Number(process.env.REDIS_DB || 0),
+  maxRetriesPerRequest: null,
+});
+
+const controller = new AbortController();
+const worker = new Worker(
+  process.env.AVO_WORKER_QUEUE_NAME || "avo-worker",
+  async (bullJob) => {
+    const originId =
+      typeof bullJob.data.requestId === "string" &&
+      /^[a-zA-Z0-9-]{1,100}$/.test(bullJob.data.requestId)
+        ? bullJob.data.requestId
+        : String(bullJob.id);
+
+    return runWithLogContext(
+      { requestId: originId, jobId: bullJob.id },
+      async () => {
+        const { job, payload, organizationId, requestId } = registry.get(
+          bullJob.data,
+        );
+
+        const logger = getLoggerFactory("AvoWorker", organizationId, {
+          requestId,
+          jobId: bullJob.id,
+        })("executeJob");
+
+        logger.info(
+          { event: "function.enter", type: bullJob.name },
+          "Inspection job started",
+        );
+
+        try {
+          const result = await job.execute(
+            {
+              signal: controller.signal,
+              organizationId,
+              requestId: requestId ?? originId,
+              redis: connection,
+              cancelled: async () =>
+                (await connection.exists(`avo:cancel:${bullJob.id}`)) > 0,
+              progress: async (stage, labelKey) => {
+                logger.debug(
+                  { event: "function.progress", stage, labelKey },
+                  "Inspection job progressed",
+                );
+
+                await bullJob.updateProgress({ stage, labelKey });
+              },
+              screenshotProgress: async (screenshot) => {
+                await bullJob.updateProgress({
+                  stage: "capturing",
+                  labelKey: "avo.siteLook.screenshotReady",
+                  screenshot,
+                });
+              },
+            },
+            payload,
+          );
+
+          logger.info({ event: "function.return" }, "Inspection job returned");
+          return result;
+        } catch (err) {
+          logger.error(
+            { event: "function.error", err },
+            "Inspection job failed",
+          );
+
+          throw err;
+        }
+      },
+    );
+  },
+  { connection, concurrency, autorun: false },
+);
+
+worker.on("completed", (job) =>
+  getLoggerFactory("AvoWorker", job.data.organizationId, {
+    requestId: job.data.requestId,
+    jobId: job.id,
+  })("completed").debug({ jobId: job.id }, "Avo job completed"),
+);
+
+worker.on("failed", (job, error) =>
+  getLoggerFactory("AvoWorker", job?.data.organizationId, {
+    requestId: job?.data.requestId,
+    jobId: job?.id,
+  })("failed").error({ jobId: job?.id, error }, "Avo job failed"),
+);
+
+worker.on("error", (error) =>
+  getLoggerFactory("AvoWorker")("workerError").error(
+    { error },
+    "Avo worker error",
+  ),
+);
+
+const health = createServer((request, response) => {
+  if (request.url !== "/health") {
+    response.writeHead(404).end();
+    return;
+  }
+
+  response.writeHead(worker.isRunning() && proxy.server.listening ? 200 : 503, {
+    "content-type": "application/json",
+  });
+
+  response.end(
+    JSON.stringify({ status: worker.isRunning() ? "ok" : "unavailable" }),
+  );
+});
+
+health.listen(port, "0.0.0.0", () =>
+  getLoggerFactory("AvoWorker")("health").info(
+    { port, concurrency },
+    "Avo worker started",
+  ),
+);
+
+proxy.server.once("error", (error) => {
+  getLoggerFactory("AvoWorker")("proxy").error({ error }, "Avo proxy failed");
+  void shutdown().finally(() => {
+    process.exitCode = 1;
+  });
+});
+
+proxy.server.listen(proxyPort, "127.0.0.1", () => {
+  getLoggerFactory("AvoWorker")("proxy").debug(
+    { proxyPort },
+    "Local browser proxy ready",
+  );
+
+  void worker.run().catch((error) => {
+    getLoggerFactory("AvoWorker")("run").error(
+      { error },
+      "Avo worker stopped unexpectedly",
+    );
+
+    void shutdown().finally(() => {
+      process.exitCode = 1;
+    });
+  });
+});
+
+async function shutdown() {
+  const logger = getLoggerFactory("AvoWorker")("shutdown");
+  logger.info("Stopping Avo worker");
+  controller.abort();
+  health.close();
+  await worker.close();
+  proxy.close();
+  await connection.quit();
+}
+
+process.once("SIGTERM", () => {
+  void shutdown();
+});
+
+process.once("SIGINT", () => {
+  void shutdown();
+});

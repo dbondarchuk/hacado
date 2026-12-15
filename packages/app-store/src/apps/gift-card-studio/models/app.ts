@@ -1,3 +1,4 @@
+import { aiInstructionSchema } from "@hacado/types/ai";
 import {
   Prettify,
   zObjectId,
@@ -244,7 +245,7 @@ export const UpdateSettingsActionType =
 
 export const giftCardAiGenerateActionSchema = z.object({
   actionId: z.string().min(1),
-  instruction: z.string().max(4000).optional(),
+  instruction: aiInstructionSchema.optional(),
   designId: zObjectId().optional(),
   /** Current editor design; required fields may be missing on a blank canvas. */
   design: designDocumentSchema,

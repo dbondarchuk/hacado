@@ -1,12 +1,11 @@
 "use client";
 
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import {
   AiActionLink,
   AiChatShell,
   AiComposer,
   AiMessageBubble,
-  formatElapsed,
   useElapsedMs,
   type AiChatMessage,
   type AiChatStreamSegment,
@@ -15,6 +14,7 @@ import { renderAdminAskUserInput } from "@hacado/ui-admin/ai-ask-user-fields";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useWebsiteUrl } from "@hacado/ui/context";
+import { formatElapsed } from "@hacado/ui/utils";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -187,6 +187,7 @@ export function GiftCardAiPanel({
   );
 
   const tAll = useI18n();
+  const tUi = useI18n("ui");
   const websiteUrl = useWebsiteUrl();
   const form = useFormContext<{ name?: string }>();
   const replaceDesign = useEditorStore((state) => state.replaceDesign);
@@ -448,15 +449,13 @@ export function GiftCardAiPanel({
           },
           {
             signal: abortController.signal,
+            requestId: assistantId,
             onEvent: (event, data) => {
               if (event === GIFT_CARD_AI_SSE_PROGRESS) {
                 const payload = data as GiftCardAiProgressPayload | undefined;
                 if (!payload) return;
 
-                const label =
-                  payload.labelKey && tAll.has(payload.labelKey)
-                    ? String(tAll(payload.labelKey))
-                    : payload.label;
+                const label = resolveI18nLabel(tAll, payload, "admin");
 
                 if (!label) return;
 
@@ -683,12 +682,15 @@ export function GiftCardAiPanel({
 
   const onAnswerAskUser = useCallback(
     (messageId: string, answer: string) => {
+      const question = messages.find((message) => message.id === messageId)
+        ?.askUser?.question;
+
       patchAssistant(messageId, { askUserAnswered: true });
       void runAction("custom_instruction", answer, {
-        replyToQuestion: answer,
+        replyToQuestion: question ?? null,
       });
     },
-    [patchAssistant, runAction],
+    [messages, patchAssistant, runAction],
   );
 
   return (
@@ -732,7 +734,7 @@ export function GiftCardAiPanel({
               key={message.id}
               message={message}
               thinkingActive={loading && isLatestAssistant}
-              elapsedLabel={formatElapsed(elapsedMs)}
+              elapsedLabel={formatElapsed(elapsedMs, tUi)}
               renderAskUserInput={renderGiftCardAskUserInput}
               onAnswerAskUser={onAnswerAskUser}
               askUserDisabled={loading || disabled}

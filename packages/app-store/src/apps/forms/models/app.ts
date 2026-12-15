@@ -1,3 +1,4 @@
+import { aiInstructionSchema } from "@hacado/types/ai";
 import { zNonEmptyString, zObjectId, zTaggedUnion } from "@hacado/types/utils";
 import * as z from "zod";
 import {
@@ -174,7 +175,7 @@ export const ReassignFormResponsesActionType =
 
 export const formsAiGenerateActionSchema = z.object({
   actionId: z.string().min(1),
-  instruction: z.string().max(4000).optional(),
+  instruction: aiInstructionSchema.optional(),
   formId: zObjectId().optional(),
   name: z.string().optional(),
   notifications: formsNotificationSchema.optional(),

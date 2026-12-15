@@ -1,13 +1,13 @@
 import { AssetEntity } from "@hacado/types/assets";
 import { cn } from "@hacado/ui/cn";
 import { Dialog, DialogContent, DialogTrigger } from "@hacado/ui/dialog";
-import { ImageZoom } from "@hacado/ui/image-zoom";
 import { Link } from "@hacado/ui/link";
 import { mimeTypeToExtension } from "@hacado/utils/assets";
 import { buildPublicAssetSrcSet } from "@hacado/utils/file";
 import { FileIcon, Play } from "lucide-react";
 import React, { useMemo } from "react";
 import { DefaultExtensionType, defaultStyles } from "react-file-icon";
+import { ImagePreview } from "./image-preview";
 
 export const AssetPreviewSizes = {
   sm: {
@@ -76,35 +76,18 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
   return (
     <>
       {mimeType.startsWith("image/") ? (
-        <Dialog>
-          <DialogTrigger asChild>
-            <div className="w-full flex justify-center">
-              <img
-                alt={description || ""}
-                src={src}
-                srcSet={srcSet}
-                sizes={srcSet ? `${imageWidth}px` : undefined}
-                width={imageWidth}
-                height={imageHeight}
-                decoding="async"
-                className={cn("cursor-pointer", className)}
-              />
-            </div>
-          </DialogTrigger>
-          <DialogContent
-            className="max-w-7xl border-0 bg-transparent p-0 shadow-none"
-            closeClassName="bg-background"
-          >
-            <div className="relative h-[calc(100vh-220px)] w-full overflow-clip rounded-md bg-transparent shadow-none">
-              {/* <img
-                src={src}
-                alt={description || ""}
-                className="h-full w-full object-contain"
-              /> */}
-              <ImageZoom src={src} alt={description || ""} />
-            </div>
-          </DialogContent>
-        </Dialog>
+        <div className="flex w-full justify-center">
+          <ImagePreview
+            src={src}
+            alt={description || ""}
+            srcSet={srcSet}
+            sizes={srcSet ? `${imageWidth}px` : undefined}
+            width={imageWidth}
+            height={imageHeight}
+            decoding="async"
+            className={className}
+          />
+        </div>
       ) : mimeType.startsWith("video/") ? (
         <Dialog>
           <DialogTrigger asChild>

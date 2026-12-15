@@ -6,6 +6,7 @@ import {
   ConnectedOauthAppTokens,
 } from "@hacado/types/apps";
 import { decrypt, encrypt } from "@hacado/utils/server";
+import type { Db } from "mongodb";
 import { createHash, randomBytes } from "node:crypto";
 import { ResendAppData } from "./models";
 import { ResendAdminAllKeys } from "./translations/types";
@@ -319,7 +320,7 @@ export class ResendOAuthClient {
 }
 
 export async function loadConnectedApp(
-  getDbConnection: () => Promise<import("mongodb").Db>,
+  getDbConnection: () => Promise<Db>,
   appId: string,
 ): Promise<ConnectedAppData<ResendAppData, ConnectedOauthAppTokens> | null> {
   const db = await getDbConnection();

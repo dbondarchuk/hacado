@@ -8,7 +8,7 @@ import type {
   ProviderCapabilities,
 } from "../types";
 import { BuilderAIError, normalizeProviderError } from "./errors";
-import { splitInstructionsAndMessages } from "./messages";
+import { splitInstructionsAndMessages, withImageAttachments } from "./messages";
 import { summarizeGenerateRequest } from "./request-log";
 import { temperatureForModel } from "./sampling";
 import type { AIProvider } from "./types";
@@ -83,7 +83,7 @@ export class GatewayAIProvider implements AIProvider {
       const result = await generateText({
         model: gateway(input.model),
         instructions,
-        messages,
+        messages: withImageAttachments(messages, input.attachments),
         tools: toAiTools(input.tools),
         ...(typeof temperature === "number" ? { temperature } : {}),
         maxOutputTokens: input.maxOutputTokens,

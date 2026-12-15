@@ -1,3 +1,10 @@
+elapsed:
+  seconds: '{seconds} s'
+  minutes: '{minutes} min'
+  minutesSeconds: '{minutes} min {seconds} s'
+  hours: '{hours} h'
+  hoursMinutes: '{hours} h {minutes} min'
+  workedFor: A travaillé pendant {time}
 common:
   openMenu: Ouvrir le menu
   selectAll: Tout sélectionner

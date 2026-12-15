@@ -1,4 +1,4 @@
-import type { AvoProposal } from "@hacado/ai-avo";
+import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import type { AskUserRequest } from "@hacado/types/ai";
 import * as z from "zod";
 import {

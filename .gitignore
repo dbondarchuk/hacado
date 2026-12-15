@@ -49,6 +49,8 @@ next-env.d.ts
 .migrate-assets-state.json
 
 *.generated.ts
+*.generated.js
+*.generated.d.ts
 *.generated.json
 *.keys.d.ts
 
