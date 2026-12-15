@@ -25,7 +25,7 @@ import {
   useSelectedBlockType,
   useSetSelectedBlockId,
 } from "@hacado/builder/editor";
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import { useCallback, useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { runBuilderAIChat } from "./api";
@@ -512,13 +512,8 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
   }, [clearIdleProgressTimer, scheduleIdleFiller, setProgressSteps, t]);
 
   const resolveToolStepLabel = useCallback(
-    (step: { label: string; labelKey?: string }) => {
-      if (step.labelKey && tAll.has(step.labelKey)) {
-        return String(tAll(step.labelKey));
-      }
-
-      return step.label;
-    },
+    (step: { label: string; labelKey?: string }) =>
+      resolveI18nLabel(tAll, step, "admin"),
     [tAll],
   );
 

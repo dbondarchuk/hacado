@@ -6,7 +6,7 @@ import type {
   AvoProposal,
 } from "@hacado/ai-avo/contracts";
 import { createAppAskUserInputRenderer } from "@hacado/app-store/ask-user-inputs";
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import { AdminKeys } from "@hacado/i18n/keys";
 import {
   AiChatShell,
@@ -336,6 +336,7 @@ function useAvoModalDock(active: boolean) {
 
 export function AvoSidebar() {
   const t = useI18n("admin");
+  const tAll = useI18n();
   const tUi = useI18n("ui");
   const [images, setImages] = useState<File[]>([]);
   const restoredImagesRef = useRef<{
@@ -744,11 +745,7 @@ export function AvoSidebar() {
               onProgress: (payload) => {
                 if (payload.stepPhase !== "start") return;
 
-                noteProgress(
-                  payload.labelKey
-                    ? t(payload.labelKey as AdminKeys)
-                    : payload.label,
-                );
+                noteProgress(resolveI18nLabel(tAll, payload, "admin"));
               },
               onTextDelta: noteTextDelta,
               onMedia: noteMedia,
@@ -1000,6 +997,7 @@ export function AvoSidebar() {
       setMessages,
       surfaceAdapters,
       t,
+      tAll,
     ],
   );
 

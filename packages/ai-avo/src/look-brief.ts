@@ -60,13 +60,13 @@ function objectValue(value: unknown): Record<string, unknown> {
     : {};
 }
 
-function listValue(value: unknown): string[] {
+function listValue(value: unknown, limit = 100, maxItems = 12): string[] {
   const values = Array.isArray(value) ? value : [value];
   return values
     .filter((item): item is string => typeof item === "string")
-    .map((item) => item.trim().slice(0, 100))
+    .map((item) => item.trim().slice(0, limit))
     .filter(Boolean)
-    .slice(0, 12);
+    .slice(0, maxItems);
 }
 
 function textValue(value: unknown, limit: number): string | undefined {
@@ -143,6 +143,6 @@ export function parseLookBrief(value: unknown): LookBrief {
       style: textValue(imagery.style ?? raw.imagery, 300),
       searchQueries: listValue(imagery.searchQueries),
     },
-    notes: listValue(raw.notes).map((note) => note.slice(0, 400)),
+    notes: listValue(raw.notes, 400, 20),
   });
 }

@@ -12,3 +12,4 @@ export * from "./request-agents";
 export * from "./scope-gate";
 export * from "./synced-payment-actions";
 export * from "./types";
+export * from "./visual-reference";

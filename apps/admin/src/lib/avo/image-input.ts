@@ -2,12 +2,14 @@ import sharp from "sharp";
 
 export async function prepareAvoScreenshot(bytes: Buffer): Promise<Buffer> {
   return sharp(bytes, { limitInputPixels: 40_000_000 })
+    .rotate()
     .resize({
       width: 1200,
       height: 15000,
       fit: "inside",
       withoutEnlargement: true,
     })
+    .flatten({ background: "white" })
     .jpeg({ quality: 75 })
     .toBuffer();
 }
@@ -32,14 +34,5 @@ export async function prepareAvoImage(file: File): Promise<Buffer> {
   )
     throw new Error("Invalid image content");
 
-  return sharp(bytes)
-    .rotate()
-    .resize({
-      width: 1600,
-      height: 1600,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: 80 })
-    .toBuffer();
+  return prepareAvoScreenshot(bytes);
 }

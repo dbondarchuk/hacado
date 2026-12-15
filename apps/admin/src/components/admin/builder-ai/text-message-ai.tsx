@@ -12,7 +12,7 @@ import {
 } from "@hacado/ai-builder-core/client";
 import { TEXT_MESSAGE_AI_SENTINEL_DOCUMENT } from "@hacado/ai-builder-text-message";
 import type { AllKeys } from "@hacado/i18n";
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
 import { SplitButton } from "@hacado/ui/split-button";
@@ -322,13 +322,8 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   );
 
   const resolveToolStepLabel = useCallback(
-    (step: { label: string; labelKey?: string }) => {
-      if (step.labelKey && tAll.has(step.labelKey)) {
-        return tAll(step.labelKey);
-      }
-
-      return step.label;
-    },
+    (step: { label: string; labelKey?: string }) =>
+      resolveI18nLabel(tAll, step, "admin"),
     [tAll],
   );
 

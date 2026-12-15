@@ -1,6 +1,6 @@
 "use client";
 
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import {
   AiActionLink,
   AiChatShell,
@@ -455,10 +455,7 @@ export function GiftCardAiPanel({
                 const payload = data as GiftCardAiProgressPayload | undefined;
                 if (!payload) return;
 
-                const label =
-                  payload.labelKey && tAll.has(payload.labelKey)
-                    ? String(tAll(payload.labelKey))
-                    : payload.label;
+                const label = resolveI18nLabel(tAll, payload, "admin");
 
                 if (!label) return;
 

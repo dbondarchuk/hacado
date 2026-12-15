@@ -2,7 +2,7 @@
 
 import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
 import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
-import { useI18n } from "@hacado/i18n/client";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
@@ -397,10 +397,7 @@ export function BlogPostAiChrome({
                 const payload = data as BlogAiProgressPayload | undefined;
                 if (!payload) return;
 
-                const label =
-                  payload.labelKey && tAll.has(payload.labelKey)
-                    ? String(tAll(payload.labelKey))
-                    : payload.label;
+                const label = resolveI18nLabel(tAll, payload, "admin");
 
                 if (label) input.onProgress?.(label);
                 return;

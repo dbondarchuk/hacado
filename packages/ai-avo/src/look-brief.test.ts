@@ -25,3 +25,18 @@ test("normalizes prose fields returned by layout analysis", () => {
   assert.match(brief.imagery.style ?? "", /salon/);
   assert.equal(brief.composition.sections[0]?.layout.length, 200);
 });
+
+test("preserves detailed design notes within the schema's bounds", () => {
+  const notes = Array.from(
+    { length: 21 },
+    (_, index) =>
+      `${index}: ` +
+      "Detailed placement and typography observations. ".repeat(12),
+  );
+
+  const brief = parseLookBrief({ notes });
+
+  assert.equal(brief.notes.length, 20);
+  assert.equal(brief.notes[0], notes[0]!.slice(0, 400));
+  assert.equal(brief.notes[19], notes[19]!.slice(0, 400));
+});

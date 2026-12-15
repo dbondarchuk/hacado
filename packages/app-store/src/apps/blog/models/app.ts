@@ -1,3 +1,4 @@
+import { aiInstructionSchema } from "@hacado/types/ai";
 import { querySchema } from "@hacado/types/database";
 import { zObjectId, zTaggedUnion } from "@hacado/types/utils";
 import * as z from "zod";
@@ -202,7 +203,7 @@ export const RejectSelectedBlogCommentsActionType =
 
 export const blogAiGenerateActionSchema = z.object({
   actionId: z.string().min(1),
-  instruction: z.string().max(4000).optional(),
+  instruction: aiInstructionSchema.optional(),
   postId: zObjectId().optional(),
   title: z.string().optional(),
   slug: z.string().optional(),
