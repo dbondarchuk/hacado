@@ -39,15 +39,24 @@ import {
 } from "./models";
 import { GiftCardStudioSettings } from "./models/settings";
 
-const loggerFactory = (action: string) => ({
+const loggerFactory = (action: string, requestId?: string) => ({
   debug: (data: any, message: string) => {
-    console.debug(`[${action}] DEBUG:`, message, data);
+    console.debug(`[${action}] DEBUG:`, message, {
+      ...data,
+      ...(requestId ? { requestId } : {}),
+    });
   },
   info: (data: any, message: string) => {
-    console.log(`[${action}] INFO:`, message, data);
+    console.log(`[${action}] INFO:`, message, {
+      ...data,
+      ...(requestId ? { requestId } : {}),
+    });
   },
   error: (data: any, message: string) => {
-    console.error(`[${action}] ERROR:`, message, data);
+    console.error(`[${action}] ERROR:`, message, {
+      ...data,
+      ...(requestId ? { requestId } : {}),
+    });
   },
 });
 
@@ -392,11 +401,14 @@ export async function generateGiftCardDesignAi(
   appId: string,
   input: Omit<GiftCardAiGenerateAction, never>,
   options?: {
+    requestId?: string;
     signal?: AbortSignal;
     onEvent?: (event: string, data: unknown) => void;
   },
 ): Promise<GiftCardAiRunResult> {
-  const logger = loggerFactory("generateGiftCardDesignAi");
+  const requestId = options?.requestId ?? crypto.randomUUID();
+  const logger = loggerFactory("generateGiftCardDesignAi", requestId);
+
   logger.debug(
     { appId, actionId: input.actionId },
     "Generating gift card design AI proposal",
@@ -411,6 +423,7 @@ export async function generateGiftCardDesignAi(
       },
       {
         signal: options?.signal,
+        requestId,
         onEvent: options?.onEvent,
       },
     );

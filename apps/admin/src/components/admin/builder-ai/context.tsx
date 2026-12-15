@@ -226,7 +226,10 @@ function toApplyError(error: unknown, t: Translate): BuilderAIApplyError {
 }
 
 function createId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  );
 }
 
 const MAX_HISTORY_MESSAGES = 12;
@@ -694,6 +697,7 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
         const response = await runBuilderAIChat({
           builder: props.builder,
+          requestId: liveAssistantId,
           document,
           documentRevision,
           documentId: props.documentId,
@@ -741,6 +745,9 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
             );
           },
         });
+
+        if (response.status === "failed")
+          throw new Error(response.text || "Avo request failed");
 
         setConversationId(response.conversationId);
 
@@ -825,6 +832,7 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
           return;
         }
 
+        const { classifyAvoFailure } = await import("@/lib/avo/request-error");
         const failure = {
           message: t("ai.requestFailed"),
           details: err instanceof Error ? err.message : String(err),
@@ -838,6 +846,7 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
                   ...message,
                   content: message.content.trim() || t("ai.requestFailed"),
                   applyError: failure,
+                  requestError: classifyAvoFailure(err),
                 }
               : message,
           ),
@@ -953,6 +962,7 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
         const response = await runBuilderAIChat({
           builder: props.builder,
+          requestId: input.requestId,
           document: liveDocument,
           documentRevision,
           documentId: props.documentId,
@@ -982,9 +992,16 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
           onTextDelta: (text) => {
             input.onTextDelta?.(text);
           },
+          onMedia: (media) => input.onMedia?.(media),
         });
 
         setConversationId(response.conversationId);
+
+        if (response.status === "failed")
+          return {
+            status: "error",
+            message: response.text || t("ai.requestFailed"),
+          };
 
         if (response.status === "waiting_for_user" && response.askUser) {
           const askUser = response.askUser;
@@ -1057,13 +1074,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
             createdAt: Date.now(),
           },
         ]);
-
-        if (response.status === "failed" && !applied) {
-          return {
-            status: "error",
-            message: response.text || t("ai.requestFailed"),
-          };
-        }
 
         return {
           status: "completed",

@@ -1,6 +1,6 @@
 "use client";
 
-import type { AvoProposal } from "@hacado/ai-avo";
+import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";

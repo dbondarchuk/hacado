@@ -14,6 +14,7 @@ env:
   ADMIN_IMAGE_NAME: ${{ github.repository }}-admin
   NOTIFICATION_SENDER_IMAGE_NAME: ${{ github.repository }}-notification-sender
   JOB_PROCESSOR_IMAGE_NAME: ${{ github.repository }}-job-processor
+  AVO_WORKER_IMAGE_NAME: ${{ github.repository }}-avo-worker
   DOMAIN_CHECKER_IMAGE_NAME: ${{ github.repository }}-domain-checker
   LINK_SHORTENER_IMAGE_NAME: ${{ github.repository }}-link-shortener
   APP_EXTERNAL_SERVER_IMAGE_NAME: ${{ github.repository }}-app-external-server
@@ -225,6 +226,48 @@ jobs:
           subject-digest: ${{ steps.job-processor-push.outputs.digest }}
           push-to-registry: true
 
+  build-and-push-avo-worker-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Log in to the Container registry
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata for Avo Worker Docker image
+        id: avo-worker-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.AVO_WORKER_IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value={{branch}}-{{commit_date 'YYYYMMDD-HHmmss'}}
+            type=raw,value={{branch}}-latest
+            type=sha,format=long
+      - name: Build and push Avo Worker Docker image
+        id: avo-worker-push
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          file: apps/avo-worker/Dockerfile
+          push: true
+          tags: ${{ steps.avo-worker-meta.outputs.tags }}
+          labels: ${{ steps.avo-worker-meta.outputs.labels }}
+      - name: Generate artifact attestation for Avo Worker image
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.AVO_WORKER_IMAGE_NAME }}
+          subject-digest: ${{ steps.avo-worker-push.outputs.digest }}
+          push-to-registry: true
+
   build-and-push-app-external-server-image:
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
@@ -425,6 +468,7 @@ jobs:
       - build-and-push-admin-image
       - build-and-push-notification-sender-image
       - build-and-push-job-processor-image
+      - build-and-push-avo-worker-image
       - build-and-push-app-external-server-image
       - build-and-push-domain-checker-image
       - build-and-push-link-shortener-image

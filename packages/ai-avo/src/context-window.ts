@@ -1,0 +1,1 @@
+export const AVO_CONTEXT_MESSAGE_LIMIT = 24;

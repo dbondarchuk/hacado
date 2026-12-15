@@ -1,3 +1,5 @@
+import type { CustomerOtpChannels } from "../configuration/customer-auth";
+
 export type RequestOtpResult = {
   success: true;
   otpExpiresAt: number;
@@ -26,5 +28,5 @@ export type VerifyOtpPayload = {
 };
 
 export type CustomerAuthOptions = {
-  otpChannels: import("../configuration/customer-auth").CustomerOtpChannels;
+  otpChannels: CustomerOtpChannels;
 };

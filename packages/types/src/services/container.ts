@@ -3,6 +3,7 @@ import type { IAssetsStorage } from "../apps/assets/assets-storage";
 import type { IStockMediaProvider } from "../stock-media";
 import type { IActivityService } from "./activity.service";
 import type { IAssetsService } from "./assets.service";
+import type { IAvoWorkerService } from "./avo-worker.service";
 import type { IBillingService } from "./billing.service";
 import type { IBookingService } from "./booking.service";
 import type { ICatalogService } from "./catalog.service";
@@ -33,6 +34,7 @@ import type { ITemplatesService } from "./templates.service";
 import type { ITextMessageConfigurationService } from "./text-message-configuration.service";
 
 export type IServicesContainer = {
+  avoWorkerService: IAvoWorkerService;
   activityService: IActivityService;
   configurationService: IConfigurationService;
   assetsStorage: IAssetsStorage;

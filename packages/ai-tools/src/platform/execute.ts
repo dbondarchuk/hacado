@@ -1049,7 +1049,7 @@ async function executePlatformToolInner(
             ? "status was omitted, so this is the review queue (matched and unmatched) only. Pass status to include confirmed, rejected, or ignored."
             : "Results use the requested status filter.",
           "Each item id is syncedPaymentId. externalId is the provider capture id; pass either one for a single action. Approve every matched payment with paymentAction confirmAll (no syncedPaymentId). Aliases: approve=confirm, approve all=confirmAll.",
-          'If the user must choose, platform_askUser input kind syncedPayment. The answer is Label - id; use the id after the last " - ".',
+          "If the user must choose, platform_askUser input kind syncedPayment. Decode the __AVO_ANSWER_V1__: JSON answer and use its value field as syncedPaymentId.",
           'Call avo_getProposalSchemas({ kind:"generic", actions:["payment"] }) before avo_proposePaymentAction.',
           "Link the user to href. That is the inbox, not Financials Overview.",
           paginationHint(paging.hasMore),

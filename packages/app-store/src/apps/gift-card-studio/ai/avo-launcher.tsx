@@ -4,7 +4,7 @@ import type {
   AvoContext,
   AvoContextAttachment,
   AvoProposal,
-} from "@hacado/ai-avo";
+} from "@hacado/ai-avo/contracts";
 import { useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
@@ -31,6 +31,7 @@ import {
 import { GIFT_CARD_AI_ACTIONS, getGiftCardAiAction } from "./actions";
 import {
   GIFT_CARD_AI_SSE_DELTA,
+  GIFT_CARD_AI_SSE_MEDIA,
   GIFT_CARD_AI_SSE_PROGRESS,
   type GiftCardAiDeltaPayload,
   type GiftCardAiProgressPayload,
@@ -187,6 +188,7 @@ export function GiftCardAvoLauncher(props: {
           },
           {
             signal: input.signal,
+            requestId: input.requestId,
             onEvent: (event, data) => {
               if (event === GIFT_CARD_AI_SSE_PROGRESS) {
                 const payload = data as GiftCardAiProgressPayload | undefined;
@@ -207,6 +209,26 @@ export function GiftCardAvoLauncher(props: {
                 if (looksLikeJsonPayload(payload.text)) return;
 
                 input.onTextDelta?.(payload.text);
+                return;
+              }
+
+              if (event === GIFT_CARD_AI_SSE_MEDIA) {
+                const media = data as {
+                  storageKey?: string;
+                  url?: string;
+                  labelKey?: string;
+                  viewport?: string;
+                };
+
+                if (media.storageKey && media.url && media.labelKey)
+                  input.onMedia?.(
+                    media as {
+                      storageKey: string;
+                      url: string;
+                      labelKey: string;
+                      viewport?: string;
+                    },
+                  );
               }
             },
           },

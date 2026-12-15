@@ -1,3 +1,4 @@
+import { AI_ANSWER_VALUE_INSTRUCTION } from "@hacado/types/ai";
 import { contentLanguageInstruction } from "../context/language";
 import type { AssembledAIContext } from "../context/types";
 import type { AITask, BuilderKind } from "../types";
@@ -13,6 +14,7 @@ export function buildSharedAiProtocolPrompt(language = "en"): string {
     contentLanguageInstruction(language),
     "",
     "Protocol:",
+    `- ${AI_ANSWER_VALUE_INSTRUCTION}`,
     "- Use tools to discover facts and schemas. Do not assume context is preloaded.",
     "- Prefer tool data over guesses. Never invent ids, credentials, or business facts.",
     "- When a schema tool exists for what you are changing, call it and use only returned fields / default shapes - never invent aliases.",

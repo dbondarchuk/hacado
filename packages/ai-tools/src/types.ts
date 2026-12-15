@@ -1,4 +1,4 @@
-import type { AIToolDefinition } from "@hacado/ai-core";
+import type { AIToolDefinition } from "@hacado/ai-core/types";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
 

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { runSiteLook } from "./site-look";
 
 import { buildDemoTemplateArguments } from "@/app/api/templates/demo-arguments";
 import {
@@ -353,6 +354,37 @@ function normalizePlatformAgentId(agentId: string): string {
 const loggerFactory = getLoggerFactory("AdminAPI/avo/specialist-agents");
 
 const PLATFORM_AGENTS: AvoAgentListItem[] = [
+  {
+    id: "platform:site-look",
+    label: "Inspect website design reference",
+    description:
+      "Inspect a public website or direct screenshot image URL, show screenshots, and return a reusable visual Look Brief. Use intent:screenshot for a direct image link when a site blocks inspection. Does not edit any document or global styling.",
+    source: "platform",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string" },
+        intent: {
+          type: "string",
+          enum: ["look", "read", "own-page", "screenshot"],
+        },
+        pageId: { type: "string" },
+        forceRefresh: { type: "boolean" },
+        captureMode: {
+          type: "string",
+          enum: ["fullPage", "viewport", "section"],
+          description:
+            "Full page by default, visible viewport, or a named section",
+        },
+        sectionText: {
+          type: "string",
+          description:
+            "Visible text in the section to capture when captureMode is section",
+        },
+      },
+      required: [],
+    },
+  },
   {
     id: "platform:page",
     label: "Create or update website page",
@@ -1458,6 +1490,7 @@ async function runAppAgent(input: {
 }
 
 export function createAvoAgentToolDeps(input: {
+  requestId?: string;
   services: IServicesContainer;
   user: SessionUser;
   actor: EventSource;
@@ -1467,12 +1500,40 @@ export function createAvoAgentToolDeps(input: {
 
   return {
     async listAgents() {
+      const logger = getLoggerFactory(
+        "AdminAPI/avo/specialist-agents",
+        organizationId,
+      )("listAgents");
+
       const appAgents = await listAppAgents(services);
+
+      logger.debug(
+        {
+          platformCount: PLATFORM_AGENTS.length,
+          appCount: appAgents.length,
+        },
+        "Avo specialists discovered",
+      );
 
       return [...PLATFORM_AGENTS, ...appAgents];
     },
 
     async runAgent(runInput: AvoAgentRunInput): Promise<AvoAgentRunResult> {
+      const logger = getLoggerFactory(
+        "AdminAPI/avo/specialist-agents",
+        organizationId,
+      )("runAgent");
+
+      logger.debug(
+        {
+          agentId: runInput.agentId,
+          hasBrief: Boolean(runInput.brief),
+          inputKeys: Object.keys(runInput.input ?? {}),
+          aborted: runInput.signal?.aborted,
+        },
+        "Avo specialist started",
+      );
+
       const extra = { ...(runInput.input ?? {}) };
       const brief =
         runInput.brief?.trim() ||
@@ -1486,6 +1547,31 @@ export function createAvoAgentToolDeps(input: {
       const agentId = normalizePlatformAgentId(runInput.agentId);
 
       if (isPlatformAgentId(agentId)) {
+        if (agentId === "platform:site-look") {
+          const url =
+            asString(extra.url) ||
+            brief.match(/https?:\/\/[^\s)]+/i)?.[0] ||
+            "";
+
+          return runSiteLook({
+            requestId: input.requestId,
+            services,
+            url,
+            pageId: asString(extra.pageId),
+            intent: asString(extra.intent),
+            signal: runInput.signal,
+            language,
+            onEvent: runInput.onEvent,
+            forceRefresh: extra.forceRefresh === true,
+            captureMode:
+              extra.captureMode === "viewport" ||
+              extra.captureMode === "section"
+                ? extra.captureMode
+                : "fullPage",
+            sectionText: asString(extra.sectionText),
+          });
+        }
+
         if (!brief) {
           return {
             status: "error",

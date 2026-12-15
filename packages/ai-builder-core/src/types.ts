@@ -3,7 +3,7 @@ import type {
   AITask,
   BuilderKind,
   TokenUsage,
-} from "@hacado/ai-core";
+} from "@hacado/ai-core/types";
 import type {
   EditorHistoryEntry,
   TEditorBlock,
@@ -29,7 +29,7 @@ export type {
   NormalizedAIErrorCode,
   ProviderCapabilities,
   TokenUsage,
-} from "@hacado/ai-core";
+} from "@hacado/ai-core/types";
 
 export type BlockSearchHit = {
   type: string;

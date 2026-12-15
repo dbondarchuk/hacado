@@ -9,6 +9,7 @@ import {
   type TEquationElement,
 } from "@udecode/plate-math";
 import type { Descendant, TText } from "@udecode/slate";
+import type { VariantProps } from "class-variance-authority";
 import { ChevronRight, FileUp, RadicalIcon } from "lucide-react";
 import React from "react";
 
@@ -1024,7 +1025,7 @@ function renderRootBlocks(
 
 export type PlateStaticFastRendererProps = {
   value?: Value;
-} & import("class-variance-authority").VariantProps<typeof editorVariants> &
+} & VariantProps<typeof editorVariants> &
   Omit<React.HTMLAttributes<HTMLDivElement>, "children">;
 
 export const PlateStaticFastRenderer = React.forwardRef<

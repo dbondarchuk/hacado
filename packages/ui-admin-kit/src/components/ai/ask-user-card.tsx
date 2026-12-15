@@ -6,7 +6,10 @@ import { Button } from "@hacado/ui/button";
 import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { AiActionLink } from "./action-link";
 import type { AskUserInputChange } from "./ask-user-input-registry";
-import { formatLabeledAskUserValue } from "./format-ask-user-answer";
+import {
+  formatLabeledAskUserValue,
+  formatStructuredAiAnswer,
+} from "./format-ask-user-answer";
 
 const SELECT_DATE_VALUE = "select_date";
 
@@ -19,38 +22,8 @@ function collectInputs(askUser: AskUserRequest): AskUserInput[] {
   return inputs;
 }
 
-function formatStructuredAnswer(
-  values: Record<string, string>,
-  labels: Record<string, string>,
-): string {
-  const entries = Object.entries(values).filter(([, value]) => value.trim());
-
-  if (entries.length === 1) {
-    const [name, value] = entries[0]!;
-    return formatLabeledAskUserValue(value, labels[name]);
-  }
-
-  const payload: Record<string, string> = {};
-
-  for (const [name, value] of entries) {
-    payload[name] = formatLabeledAskUserValue(value, labels[name]);
-  }
-
-  return JSON.stringify(payload);
-}
-
 function isDateLikeInput(input: AskUserInput): boolean {
   return input.kind === "date" || input.kind === "datetime";
-}
-
-function looksLikeIsoDateTime(value: string): boolean {
-  const trimmed = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return true;
-
-  return (
-    /^\d{4}-\d{2}-\d{2}T/.test(trimmed) ||
-    Boolean(trimmed.includes("T") && Date.parse(trimmed))
-  );
 }
 
 function DefaultStructuredField(props: {
@@ -274,7 +247,7 @@ export function AiAskUserCard(props: {
       if (value) payload[input.name] = value;
     }
 
-    props.onAnswer(formatStructuredAnswer(payload, fieldLabels));
+    props.onAnswer(formatStructuredAiAnswer(payload, fieldLabels));
   };
 
   const startDatePick = () => {
@@ -319,13 +292,6 @@ export function AiAskUserCard(props: {
                   return;
                 }
 
-                // Keep ISO for the model; bubble formats it for people.
-                if (looksLikeIsoDateTime(option.value)) {
-                  const label = option.label.trim() || "Yes";
-                  props.onAnswer?.(`${label} - ${option.value.trim()}`);
-                  return;
-                }
-
                 props.onAnswer?.(
                   formatLabeledAskUserValue(option.value, option.label),
                 );
@@ -343,7 +309,7 @@ export function AiAskUserCard(props: {
               key={input.name}
               input={input}
               value={fieldValues[input.name] ?? ""}
-              required={Boolean(confirmWithDatePicker || input.required)}
+              required={confirmWithDatePicker || input.required !== false}
               disabled={props.disabled}
               onFieldChange={handleFieldChange}
               renderInput={props.renderInput}

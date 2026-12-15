@@ -39,6 +39,45 @@ export function splitInstructionsAndMessages(messages: AIMessage[]): {
   };
 }
 
+export function withImageAttachments(
+  messages: ReturnType<typeof toModelMessages>,
+  attachments: GenerateInput["attachments"],
+) {
+  if (!attachments?.length) return messages;
+
+  const copied = [...messages];
+  let lastUser = -1;
+  for (let index = copied.length - 1; index >= 0; index--) {
+    if (copied[index]?.role === "user") {
+      lastUser = index;
+      break;
+    }
+  }
+
+  if (lastUser < 0) throw new Error("Image attachments require a user message");
+
+  const message = copied[lastUser] as {
+    role: "user";
+    content: string | unknown[];
+  };
+
+  copied[lastUser] = {
+    ...message,
+    content: [
+      ...(typeof message.content === "string"
+        ? [{ type: "text", text: message.content }]
+        : message.content),
+      ...attachments.map((attachment) => ({
+        type: "image",
+        image: attachment.data,
+        mediaType: attachment.mediaType,
+      })),
+    ],
+  } as never;
+
+  return copied;
+}
+
 function toToolResultOutput(content: string) {
   try {
     return {

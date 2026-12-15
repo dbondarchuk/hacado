@@ -1,11 +1,10 @@
-import { getBaseLoggerFactory } from "@hacado/logger";
+import { getLoggerFactory } from "@hacado/logger";
 import type { BuilderAIUsageEvent, UsageTracker } from "./types";
-
-const logger = getBaseLoggerFactory({});
 
 const defaultTracker: UsageTracker = {
   track(event) {
-    logger.info(
+    const logger = getLoggerFactory("AIUsage", event.organizationId)("track");
+    return logger.info(
       {
         organizationId: event.organizationId,
         builder: event.builder,

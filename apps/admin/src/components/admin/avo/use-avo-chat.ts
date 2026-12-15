@@ -3,6 +3,7 @@
 import {
   AVO_SSE_ASK_USER,
   AVO_SSE_DELTA,
+  AVO_SSE_MEDIA,
   AVO_SSE_PROGRESS,
   AVO_SSE_PROPOSAL,
   type AvoChatResult,
@@ -48,10 +49,19 @@ export type AvoChatStreamHandlers = {
   onTextDelta?: (text: string) => void;
   onAskUser?: (askUser: AskUserRequest) => void;
   onProposal?: (proposal: AvoProposal) => void;
+  onMedia?: (media: {
+    kind: "screenshot";
+    storageKey: string;
+    url: string;
+    labelKey: string;
+    viewport: string;
+  }) => void;
 };
 
 export async function runAvoChat(input: {
   message: string;
+  requestId: string;
+  userMessageId: string;
   context: AvoContext;
   messages?: AvoChatMessage[];
   conversationId?: string;
@@ -60,19 +70,23 @@ export async function runAvoChat(input: {
   signal?: AbortSignal;
   handlers?: AvoChatStreamHandlers;
 }): Promise<AvoChatResult & { conversationId?: string }> {
-  const history = (input.messages ?? []).map((message) => ({
-    role: message.role,
-    content: message.content,
-  }));
+  const history = (input.messages ?? [])
+    .filter((message) => !message.deliveryFailed && !message.requestError)
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }));
 
   const response = await fetch("/api/avo/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
+      "x-avo-request-id": input.requestId,
     },
     body: JSON.stringify({
       message: input.message,
+      userMessageId: input.userMessageId,
       context: input.context,
       history,
       conversationId: input.conversationId,
@@ -85,7 +99,11 @@ export async function runAvoChat(input: {
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     throw new Error(
-      typeof payload.error === "string" ? payload.error : "Avo request failed",
+      typeof payload.code === "string"
+        ? payload.code
+        : typeof payload.error === "string"
+          ? payload.error
+          : "Avo request failed",
     );
   }
 
@@ -135,6 +153,31 @@ export async function runAvoChat(input: {
             : null;
 
         if (proposal) input.handlers?.onProposal?.(proposal);
+      } else if (frame.event === AVO_SSE_MEDIA) {
+        const media = data as {
+          kind?: string;
+          storageKey?: string;
+          url?: string;
+          labelKey?: string;
+          viewport?: string;
+        };
+
+        if (
+          media.kind === "screenshot" &&
+          media.storageKey &&
+          media.url &&
+          media.labelKey
+        ) {
+          input.handlers?.onMedia?.(
+            media as {
+              kind: "screenshot";
+              storageKey: string;
+              url: string;
+              labelKey: string;
+              viewport: string;
+            },
+          );
+        }
       } else if (frame.event === "result") {
         result = data as AvoChatResult & { conversationId?: string };
       } else if (frame.event === "error") {
@@ -144,7 +187,9 @@ export async function runAvoChat(input: {
   }
 
   if (streamError) {
-    throw new Error(streamError.message || "Avo request failed");
+    throw new Error(
+      streamError.code || streamError.message || "Avo request failed",
+    );
   }
 
   if (!result) {
@@ -157,11 +202,37 @@ export async function runAvoChat(input: {
 export async function persistAvoMessages(
   messages: AvoChatMessage[],
   conversationId?: string,
+  requestId?: string,
 ) {
   const response = await fetch("/api/avo/conversations", {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, conversationId }),
+    headers: {
+      "Content-Type": "application/json",
+      "x-avo-request-id":
+        requestId ??
+        [...messages].reverse().find((message) => message.role === "assistant")
+          ?.id ??
+        crypto.randomUUID(),
+    },
+    body: JSON.stringify({
+      messages: messages.map((message) => ({
+        ...message,
+        segments: message.segments?.flatMap(
+          (segment): NonNullable<AvoChatMessage["segments"]> => {
+            if (segment.type !== "media") return [segment];
+
+            const items = segment.items.filter(
+              (item) =>
+                !item.url.startsWith("blob:") &&
+                !item.storageKey.startsWith("pending-"),
+            );
+
+            return items.length ? [{ ...segment, items }] : [];
+          },
+        ),
+      })),
+      conversationId,
+    }),
   });
 
   if (!response.ok) {

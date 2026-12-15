@@ -1,8 +1,9 @@
+import { AVO_CONTEXT_MESSAGE_LIMIT } from "@hacado/ai-avo/context-window";
 import type {
   AvoContext,
   AvoContextAttachment,
   AvoProposal,
-} from "@hacado/ai-avo";
+} from "@hacado/ai-avo/contracts";
 import type { AskUserRequest } from "@hacado/types/ai";
 import type {
   AiChatMessage,
@@ -11,6 +12,22 @@ import type {
 
 export type AvoProposalOutcome = "applied" | "dismissed" | "ignored";
 
+export function removeAvoMessageMedia(
+  messages: AvoChatMessage[],
+  messageId: string,
+): AvoChatMessage[] {
+  return messages.map((message) =>
+    message.id === messageId
+      ? {
+          ...message,
+          segments: message.segments?.filter(
+            (segment) => segment.type !== "media",
+          ),
+        }
+      : message,
+  );
+}
+
 export type AvoChatMessage = AiChatMessage & {
   proposals?: AvoProposal[];
   /** @deprecated Prefer proposalStatuses; kept for older saved chats. */
@@ -18,6 +35,24 @@ export type AvoChatMessage = AiChatMessage & {
   proposalStatuses?: Record<string, AvoProposalOutcome>;
   attachment?: AvoContextAttachment | null;
 };
+
+export function pruneAvoMediaOutsideContext(
+  messages: AvoChatMessage[],
+): AvoChatMessage[] {
+  const cutoff = Math.max(0, messages.length - AVO_CONTEXT_MESSAGE_LIMIT);
+
+  return messages.map((message, index) =>
+    index < cutoff && message.segments
+      ? {
+          ...message,
+          imageAnalysis: undefined,
+          segments: message.segments.filter(
+            (segment) => segment.type !== "media",
+          ),
+        }
+      : message,
+  );
+}
 
 export function getAvoProposalOutcome(
   message: Pick<AvoChatMessage, "proposalStatuses" | "appliedProposalIds">,
@@ -70,11 +105,18 @@ export function markPendingAvoProposalsIgnored(
 
 export type AvoSurfaceTurnInput = {
   message: string;
+  requestId?: string;
   actionId?: string;
   attachment?: AvoContextAttachment | null;
   signal?: AbortSignal;
   onProgress?: (label: string) => void;
   onTextDelta?: (text: string) => void;
+  onMedia?: (media: {
+    storageKey: string;
+    url: string;
+    labelKey: string;
+    viewport?: string;
+  }) => void;
 };
 
 export type AvoSurfaceTurnResult =

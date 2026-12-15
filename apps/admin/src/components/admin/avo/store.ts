@@ -1,6 +1,9 @@
 "use client";
 
-import type { AvoContext, AvoContextAttachment } from "@hacado/ai-avo";
+import type {
+  AvoContext,
+  AvoContextAttachment,
+} from "@hacado/ai-avo/contracts";
 import { create } from "zustand";
 import type {
   AvoChatMessage,

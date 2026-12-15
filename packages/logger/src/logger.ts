@@ -1,6 +1,7 @@
 import pino from "pino";
 import { cache } from "react";
 import { getBaseLoggerFactory } from "./base-factory";
+import { readLogContext } from "./log-context";
 
 const _getLoggerFactory = cache(async (organizationId?: string | null) => {
   try {
@@ -9,6 +10,8 @@ const _getLoggerFactory = cache(async (organizationId?: string | null) => {
     const headersList = await headers();
     return getBaseLoggerFactory({
       correlationId: headersList.get("x-correlation-id"),
+      requestId:
+        headersList.get("x-avo-request-id") ?? readLogContext()?.requestId,
       sessionId: headersList.get("x-session-id"),
       organizationId: organizationId || headersList.get("x-organization-id"),
       userId: headersList.get("x-user-id"),
@@ -39,16 +42,17 @@ export type LoggerFactory = (functionName?: string) => pino.Logger;
 export type AppLogger = ReturnType<LoggerFactory>;
 
 export const getLoggerFactory = cache(
-  (moduleName: string, organizationId?: string | null): LoggerFactory => {
+  (
+    moduleName: string,
+    organizationId?: string | null,
+    context: { requestId?: string; jobId?: string } = {},
+  ): LoggerFactory => {
     return (functionName?: string) => {
       const logger: pino.Logger = new Proxy(
         _getLoggerFactory(organizationId).then((l) =>
-          l.child(
-            {},
-            {
-              msgPrefix: `[${moduleName}${functionName ? `:${functionName}` : ""}] `,
-            },
-          ),
+          l.child(context, {
+            msgPrefix: `[${moduleName}${functionName ? `:${functionName}` : ""}] `,
+          }),
         ),
         promiseHandler,
       );

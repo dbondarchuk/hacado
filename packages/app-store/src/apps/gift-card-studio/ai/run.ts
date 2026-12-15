@@ -31,6 +31,7 @@ import { resolveGiftCardContentLanguage } from "./brand-context";
 import {
   GIFT_CARD_AI_SSE_ASK_USER,
   GIFT_CARD_AI_SSE_DELTA,
+  GIFT_CARD_AI_SSE_MEDIA,
   GIFT_CARD_AI_SSE_PROGRESS,
 } from "./events";
 import {
@@ -313,7 +314,12 @@ export async function runGiftCardAiGenerate(input: {
     jobTools: editorAgentJobTools({
       signal: input.signal,
       language,
-      onEvent: (_event, data) => {
+      onEvent: (event, data) => {
+        if (event === "avo.media") {
+          input.emit(GIFT_CARD_AI_SSE_MEDIA, data);
+          return;
+        }
+
         if (data && typeof data === "object" && "label" in data) {
           input.emit(GIFT_CARD_AI_SSE_PROGRESS, data);
         }
@@ -464,10 +470,7 @@ export async function runGiftCardAiGenerate(input: {
           stepPhase: "done",
         });
 
-        if (
-          toolCall.name === "platform_askUser" &&
-          isAskUserResult(toolResult)
-        ) {
+        if (isAskUserResult(toolResult)) {
           logger.debug(
             {
               actionId: input.actionId,

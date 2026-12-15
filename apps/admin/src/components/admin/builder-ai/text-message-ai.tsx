@@ -122,7 +122,10 @@ function finalizeSegmentsWithSummary(
 }
 
 function createId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  );
 }
 
 function ensureConversationId(): string {
@@ -398,6 +401,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         const response = await runBuilderAIChat({
           builder: "text-message",
+          requestId: liveAssistantId,
           document,
           documentRevision,
           documentId: props.documentId,
@@ -447,6 +451,9 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         if (abortController.signal.aborted) return;
 
+        if (response.status === "failed")
+          throw new Error(response.text || t("ai.requestFailed"));
+
         const waitingForUser = response.status === "waiting_for_user";
 
         if (!waitingForUser && response.settingsProposal) {
@@ -479,6 +486,8 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
       } catch (error) {
         if (isAbortError(error) || abortController.signal.aborted) return;
 
+        const { classifyAvoFailure } = await import("@/lib/avo/request-error");
+
         setApplyError({
           message: t("ai.requestFailed"),
           details: error instanceof Error ? error.message : String(error),
@@ -490,6 +499,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
               ? {
                   ...entry,
                   content: entry.content.trim() || t("ai.requestFailed"),
+                  requestError: classifyAvoFailure(error),
                 }
               : entry,
           ),
@@ -565,6 +575,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         const response = await runBuilderAIChat({
           builder: "text-message",
+          requestId: input.requestId,
           document,
           documentRevision,
           documentId: props.documentId,
@@ -596,6 +607,12 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
         });
 
         setConversationId(response.conversationId);
+
+        if (response.status === "failed")
+          return {
+            status: "error",
+            message: response.text || t("ai.requestFailed"),
+          };
 
         if (response.status === "waiting_for_user" && response.askUser) {
           const askUser = response.askUser;

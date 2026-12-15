@@ -68,18 +68,16 @@
     "**/.turbo": true,
     "**/coverage": true
   },
-  "typescript.tsserver.watchOptions": {
-    "excludeDirectories": [
-      "**/node_modules",
-      "**/dist",
-      "**/build",
-      "**/.next/cache",
-      "**/.next/server",
-      "**/.next/static",
-      "**/.turbo",
-      "**/coverage"
-    ]
-  },
+  "js/ts.tsserver.watchOptions": "vscode",
+  "typescript.tsserver.watchOptions": "vscode",
+  "js/ts.preferences.includePackageJsonAutoImports": "off",
+  "typescript.preferences.includePackageJsonAutoImports": "off",
+  "js/ts.preferences.autoImportFileExcludePatterns": [
+    "**/*.generated.*",
+    "**/*.keys.d.ts"
+  ],
+  "js/ts.server.goMemLimit": "4GiB",
+  "js/ts.trace.server": "off",
   "js/ts.tsserver.log": "off",
   "js/ts.tsserver.maxMemory": 8192,
   "js/ts.tsdk.path": "node_modules/typescript/lib"

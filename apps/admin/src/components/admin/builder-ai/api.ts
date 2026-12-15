@@ -22,6 +22,12 @@ export type BuilderAIDocumentAction = {
 export type BuilderAIStreamHandlers = {
   onStep?: (step: AIToolStepEvent) => void;
   onTextDelta?: (text: string) => void;
+  onMedia?: (media: {
+    storageKey: string;
+    url: string;
+    labelKey: string;
+    viewport?: string;
+  }) => void;
   onResult?: (result: BuilderAIResponse) => void;
   onError?: (error: { message: string; code?: string }) => void;
 };
@@ -85,6 +91,7 @@ export async function runBuilderAIChat(input: {
   documentRevision: string;
   selection: SelectionContextPayload;
   message: string;
+  requestId?: string;
   /** Prior turns only - current `message` is appended by the orchestrator. */
   messages?: AIMessage[];
   actionId?: string;
@@ -95,6 +102,7 @@ export async function runBuilderAIChat(input: {
   documentSettings?: BuilderDocumentSettings;
   signal?: AbortSignal;
   onStep?: BuilderAIStreamHandlers["onStep"];
+  onMedia?: BuilderAIStreamHandlers["onMedia"];
   onTextDelta?: BuilderAIStreamHandlers["onTextDelta"];
 }): Promise<BuilderAIResponse> {
   const response = await fetch("/api/builder-ai/chat", {
@@ -102,6 +110,7 @@ export async function runBuilderAIChat(input: {
     headers: {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
+      "x-avo-request-id": input.requestId ?? crypto.randomUUID(),
     },
     body: JSON.stringify({
       ...input,
@@ -113,7 +122,7 @@ export async function runBuilderAIChat(input: {
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.error || "Avo request failed");
+    throw new Error(payload.code || payload.error || "Avo request failed");
   }
 
   if (!response.body) {
@@ -153,6 +162,23 @@ export async function runBuilderAIChat(input: {
             : "";
 
         if (text) input.onTextDelta?.(text);
+      } else if (frame.event === "media") {
+        const media = data as {
+          storageKey?: string;
+          url?: string;
+          labelKey?: string;
+          viewport?: string;
+        };
+
+        if (media.storageKey && media.url && media.labelKey)
+          input.onMedia?.(
+            media as {
+              storageKey: string;
+              url: string;
+              labelKey: string;
+              viewport?: string;
+            },
+          );
       } else if (frame.event === "result") {
         result = data as BuilderAIResponse;
       } else if (frame.event === "error") {
@@ -162,7 +188,9 @@ export async function runBuilderAIChat(input: {
   }
 
   if (streamError) {
-    throw new Error(streamError.message || "Avo request failed");
+    throw new Error(
+      streamError.code || streamError.message || "Avo request failed",
+    );
   }
 
   if (!result) {

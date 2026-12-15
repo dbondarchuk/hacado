@@ -10,6 +10,7 @@
     "lint:fix": "eslint . --fix"
   },
   "main": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./context": "./src/async-log-context.ts" },
   "devDependencies": {
     "pino-pretty": "^13.0.0"
   },

@@ -6,6 +6,7 @@ export const AVO_SSE_PROGRESS = "avo.progress" as const;
 export const AVO_SSE_DELTA = "avo.delta" as const;
 export const AVO_SSE_ASK_USER = "avo.ask-user" as const;
 export const AVO_SSE_PROPOSAL = "avo.proposal" as const;
+export const AVO_SSE_MEDIA = "avo.media" as const;
 
 export type AvoProgressPayload = {
   phase: "preparing" | "thinking" | "tool" | "parsing" | "scope" | "agent";

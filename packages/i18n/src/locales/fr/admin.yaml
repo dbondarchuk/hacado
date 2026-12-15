@@ -4567,6 +4567,17 @@ ai:
   askUserSubmit: Envoyer la réponse
 avo:
   title: Avo
+  siteLook:
+    screenshotLinkQuestion: Cloudflare a bloqué l’aperçu du site. Pouvez-vous coller un lien public vers une capture de la page ?
+    screenshotLinkReason: Le site bloque les aperçus automatisés.
+    screenshotLinkLabel: URL de la capture
+    navigating: Ouverture du site de référence…
+    capturing: Capture du design de référence…
+    extracting: Lecture de la mise en page visible…
+    screenshotReady: Capture d’écran prête
+    captureFailed: Impossible de prendre une capture. Essai de la vue suivante…
+    desktopScreenshot: Capture de référence sur ordinateur
+    mobileScreenshot: Capture de référence sur mobile
   progress:
     understanding: Je vois ce dont vous avez besoin…
     drafting: Je prépare une réponse…
@@ -4581,6 +4592,7 @@ avo:
     stillThinking: Je réfléchis encore - les bonnes idées prennent une seconde…
     catalog: Je feuillette le catalogue (poliment)…
   tools:
+    readingLink: Lecture du lien…
     searchingDocs: Recherche dans la documentation…
     loadingAppointment: Chargement du rendez-vous…
     checkingAvailability: Vérification des disponibilités…
@@ -4625,6 +4637,22 @@ avo:
   retry: Réessayer
   newChat: Nouvelle discussion
   errorGeneric: Une erreur s'est produite. Réessayez.
+  images:
+    dropHere: Déposez les images ici
+    add: Joindre des images
+    remove: Retirer l’image
+    invalid: Joignez jusqu’à 3 images PNG, JPEG ou WebP de 10 Mo maximum chacune.
+    reference: Image de référence
+    imageOnly: Analysez ces références visuelles.
+  requestFailure:
+    sendFailed: La demande a échoué. Votre brouillon a été restauré.
+    message: Avo n’a pas pu terminer cette demande. Veuillez réessayer.
+    contactSupport: Si le problème persiste, contactez le support et indiquez l’identifiant {id}.
+    messageId: 'ID : {id}'
+    rateLimit: Trop de demandes ont été envoyées. Veuillez patienter.
+    timeout: La demande a pris trop de temps.
+    blocked: Le site a bloqué la demande.
+    network: La connexion au réseau ou au service a échoué.
   formFilled: Le formulaire a été mis à jour pour vous.
   savedWithLink: "Enregistré. Ouvrir pour vérifier : {link}"
   openToReview: Ouvrir pour vérifier

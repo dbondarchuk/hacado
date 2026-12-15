@@ -2,6 +2,7 @@ import type { ValidationKeys } from "@hacado/i18n/keys";
 
 import * as z from "zod";
 import type { CustomerAppointmentTextOffer } from "../apps/text-message/customer-appointment-text";
+import type { BookingCatalogNode } from "../configuration/booking";
 import {
   appointmentRescheduleSchema,
   appointmentWithDepositCancellationSchema,
@@ -422,7 +423,7 @@ export type GetAppointmentOptionsResponse = {
   bookingRestriction?: BookingRestriction;
   /** Active staff members, for resolving `AppointmentOption.staff` assignments in the public booking UI. */
   members: PublicStaffMember[];
-  catalog?: import("../configuration/booking").BookingCatalogNode[];
+  catalog?: BookingCatalogNode[];
   packages?: AppointmentPackage[];
   requireCustomerOtp?: boolean;
   /** True when this organization has at least one redeemable customer package. */

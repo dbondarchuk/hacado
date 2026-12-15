@@ -4,7 +4,7 @@ import type {
   AvoContextSummary,
   AvoProposal,
   AvoSurfaceMode,
-} from "@hacado/ai-avo";
+} from "@hacado/ai-avo/contracts";
 import { usePathname } from "next/navigation";
 import { useRef, type DependencyList } from "react";
 import { useAvoSurface } from "./use-avo-surface";

@@ -2,12 +2,20 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import type { AskUserInput } from "@hacado/types/ai";
+import { ImagePreview } from "@hacado/ui-admin/image-preview";
 import { cn } from "@hacado/ui/cn";
 import { useTimeZone } from "@hacado/ui/context";
 import { Markdown } from "@hacado/ui/markdown";
-import { Check, Copy, RotateCcw } from "lucide-react";
+import {
+  TooltipResponsive,
+  TooltipResponsiveContent,
+  TooltipResponsiveTrigger,
+} from "@hacado/ui/tooltip-responsive";
+import { formatElapsed } from "@hacado/ui/utils";
+import { Check, Copy, Hash, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AiAskUserCard } from "./ask-user-card";
+import { finalizeMessageSegments } from "./finalize-message-segments";
 import {
   formatUserFacingAiAnswer,
   parseUserFacingAiAnswer,
@@ -34,7 +42,11 @@ function AssistantMarkdown(props: { text: string; className?: string }) {
   );
 }
 
-function CopyMessageButton(props: { text: string }) {
+function CopyMessageButton(props: {
+  text: string;
+  className?: string;
+  label?: string;
+}) {
   const t = useI18n("admin");
   const [copied, setCopied] = useState(false);
 
@@ -48,7 +60,10 @@ function CopyMessageButton(props: { text: string }) {
   return (
     <button
       type="button"
-      className="text-primary-foreground hover:text-primary-foreground/80 inline-flex size-5 items-center justify-center rounded-sm transition-colors"
+      className={cn(
+        "text-primary-foreground hover:text-primary-foreground/80 inline-flex size-5 items-center justify-center rounded-sm transition-colors",
+        props.className,
+      )}
       aria-label={copied ? t("ai.copied") : t("ai.copy")}
       onClick={() => {
         void navigator.clipboard.writeText(props.text).then(() => {
@@ -56,8 +71,48 @@ function CopyMessageButton(props: { text: string }) {
         });
       }}
     >
-      {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+      {props.label ? (
+        <span className="break-all text-left">{props.label}</span>
+      ) : null}
+      {copied ? (
+        <Check className="size-3 shrink-0" />
+      ) : (
+        <Copy className="size-3 shrink-0" />
+      )}
     </button>
+  );
+}
+
+function MessageIdTooltip(props: { id: string }) {
+  const t = useI18n("admin");
+  return (
+    <TooltipResponsive>
+      <TooltipResponsiveTrigger>
+        <button
+          type="button"
+          className={cn(
+            "inline-flex size-5 items-center justify-center rounded-sm",
+            "text-primary-foreground/60 hover:text-primary-foreground",
+          )}
+          aria-label={t("avo.requestFailure.messageId", {
+            id: props.id,
+          })}
+        >
+          <Hash className="size-3" />
+        </button>
+      </TooltipResponsiveTrigger>
+      <TooltipResponsiveContent side="top" className="z-[120]">
+        <div className="flex items-center gap-2">
+          <span className="select-all break-all text-xs">
+            {t("avo.requestFailure.messageId", { id: props.id })}
+          </span>
+          <CopyMessageButton
+            text={props.id}
+            className="shrink-0 text-inherit hover:text-inherit"
+          />
+        </div>
+      </TooltipResponsiveContent>
+    </TooltipResponsive>
   );
 }
 
@@ -124,6 +179,8 @@ export function AiMessageBubble(props: {
   retryLabel?: string;
 }) {
   const { message } = props;
+  const t = useI18n("admin");
+  const tUi = useI18n("ui");
   const timeZone = useTimeZone();
   const isUser = message.role === "user";
   const userDisplayText = useMemo(
@@ -134,7 +191,17 @@ export function AiMessageBubble(props: {
     [isUser, message.content, timeZone],
   );
 
-  const segments = message.segments;
+  const segments =
+    !isUser && !props.thinkingActive
+      ? finalizeMessageSegments(message.segments, message.content)
+      : message.segments;
+
+  const elapsedLabel = props.thinkingActive
+    ? props.elapsedLabel
+    : message.durationMs !== undefined
+      ? formatElapsed(message.durationMs, tUi)
+      : undefined;
+
   const hasSegments = Boolean(segments?.length);
   const thinkingSteps = !hasSegments
     ? props.thinkingActive
@@ -163,7 +230,7 @@ export function AiMessageBubble(props: {
           steps={thinkingSteps}
           active={props.thinkingActive}
           defaultOpen={props.thinkingActive}
-          elapsedLabel={props.elapsedLabel}
+          elapsedLabel={elapsedLabel}
         />
       ) : null}
       <div
@@ -187,11 +254,39 @@ export function AiMessageBubble(props: {
                     active={Boolean(props.thinkingActive && isLast)}
                     defaultOpen={Boolean(props.thinkingActive && isLast)}
                     elapsedLabel={
-                      props.thinkingActive && isLast
-                        ? props.elapsedLabel
-                        : undefined
+                      props.thinkingActive
+                        ? isLast
+                          ? elapsedLabel
+                          : undefined
+                        : segments!
+                              .slice(index + 1)
+                              .some((entry) => entry.type === "steps")
+                          ? undefined
+                          : elapsedLabel
                     }
                   />
+                );
+              }
+
+              if (segment.type === "media") {
+                return (
+                  <div key={`media-${index}`} className="flex flex-wrap gap-2">
+                    {segment.items.map((item) => (
+                      <div
+                        key={item.storageKey}
+                        className="border-border bg-muted/30 block w-36 overflow-hidden rounded-lg border"
+                      >
+                        <ImagePreview
+                          src={item.url}
+                          alt={t(item.labelKey as Parameters<typeof t>[0])}
+                          className="h-24 w-full object-cover object-top"
+                        />
+                        <span className="text-muted-foreground block px-2 py-1 text-[11px]">
+                          {t(item.labelKey as Parameters<typeof t>[0])}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 );
               }
 
@@ -242,6 +337,7 @@ export function AiMessageBubble(props: {
 
         {isUser && message.content ? (
           <div className="mt-1.5 flex items-center justify-end gap-2">
+            <MessageIdTooltip id={message.id} />
             {props.onRetry ? (
               <button
                 type="button"
@@ -261,6 +357,35 @@ export function AiMessageBubble(props: {
         ) : null}
 
         {props.children}
+        {message.deliveryFailed ? (
+          <p role="status" className="mt-1 text-xs">
+            {t("avo.requestFailure.sendFailed")}
+          </p>
+        ) : null}
+        {isUser
+          ? message.segments
+              ?.flatMap((segment) =>
+                segment.type === "media" ? segment.items : [],
+              )
+              .map((item) => (
+                <ImagePreview
+                  key={item.storageKey}
+                  src={item.url}
+                  alt={t(item.labelKey)}
+                  className="mt-2 h-24 w-32 rounded border object-cover"
+                />
+              ))
+          : null}
+
+        {message.requestError ? (
+          <div role="alert" className="text-destructive mt-2 text-xs">
+            <p>{t("avo.requestFailure.message")}</p>
+            {message.requestError !== "unknown" ? (
+              <p>{t(`avo.requestFailure.${message.requestError}`)}</p>
+            ) : null}
+            <p>{t("avo.requestFailure.contactSupport", { id: message.id })}</p>
+          </div>
+        ) : null}
 
         {message.askUser ? (
           <AiAskUserCard
@@ -284,6 +409,15 @@ export function AiMessageBubble(props: {
         {props.actions ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             {props.actions}
+          </div>
+        ) : null}
+        {!isUser ? (
+          <div className="mt-1 flex justify-end">
+            <CopyMessageButton
+              text={message.id}
+              label={t("avo.requestFailure.messageId", { id: message.id })}
+              className="h-auto w-auto gap-1.5 text-[10px] text-muted-foreground/60 hover:text-muted-foreground"
+            />
           </div>
         ) : null}
       </div>

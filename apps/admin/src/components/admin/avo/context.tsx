@@ -1,6 +1,10 @@
 "use client";
 
-import type { AvoContext } from "@hacado/ai-avo";
+import type {
+  AvoContext,
+  AvoContextAttachment,
+} from "@hacado/ai-avo/contracts";
+import type { AvoSurfaceBridgeRegistration } from "@hacado/ui-admin-kit/ai";
 import {
   subscribeAvoSurfaceBridge,
   subscribeOpenAvo,
@@ -47,14 +51,12 @@ type AvoContextValue = {
     prompt: string,
     options?: {
       autoSubmit?: boolean;
-      attachment?: import("@hacado/ai-avo").AvoContextAttachment | null;
+      attachment?: AvoContextAttachment | null;
     },
   ) => void;
   registerSurfaceAdapter: (adapter: AvoSurfaceAdapter) => () => void;
-  attachment: import("@hacado/ai-avo").AvoContextAttachment | null;
-  setAttachment: (
-    attachment: import("@hacado/ai-avo").AvoContextAttachment | null,
-  ) => void;
+  attachment: AvoContextAttachment | null;
+  setAttachment: (attachment: AvoContextAttachment | null) => void;
 };
 
 const AvoReactContext = createContext<AvoContextValue | null>(null);
@@ -104,10 +106,7 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
   const setAttachmentStore = useAvoStore((state) => state.setAttachment);
   const bridgeCleanupsRef = useRef(new Map<string, () => void>());
   const bridgeRegistrationsRef = useRef(
-    new Map<
-      string,
-      import("@hacado/ui-admin-kit/ai").AvoSurfaceBridgeRegistration
-    >(),
+    new Map<string, AvoSurfaceBridgeRegistration>(),
   );
 
   useEffect(() => {
@@ -160,9 +159,7 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
             ? {
                 runTurn: (
                   input: Parameters<
-                    NonNullable<
-                      import("@hacado/ui-admin-kit/ai").AvoSurfaceBridgeRegistration["runTurn"]
-                    >
+                    NonNullable<AvoSurfaceBridgeRegistration["runTurn"]>
                   >[0],
                 ) => {
                   const latest =

@@ -11,6 +11,7 @@ import {
   executeAskUser,
   parseAskUserArgs,
   PLATFORM_AI_TOOL_DEFINITIONS,
+  type AIToolsJobTool,
   type AIToolsSession,
 } from "@hacado/ai-tools";
 import type { TEditorBlock } from "@hacado/builder/editor-types";
@@ -78,6 +79,7 @@ export type OrchestratorOptions = {
   /** Organization services container — enables shared platform tools via @hacado/ai-tools. */
   services?: IServicesContainer;
   cache?: ToolResultCache;
+  extraJobTools?: AIToolsJobTool[];
   searchDesignPatterns?: (input: {
     query: string;
     limit?: number;
@@ -539,11 +541,18 @@ export async function runBuilderAIOrchestrator(
         consumer: `builder-ai:${request.builder}`,
         services: options.services,
         signal: options.abortSignal,
-        jobTools: jobToolDefinitions.map((definition) => ({
-          definition,
-          execute: (args) =>
-            executeBuilderAITool(definition.name, args, jobToolDepsRef.current),
-        })),
+        jobTools: [
+          ...jobToolDefinitions.map((definition) => ({
+            definition,
+            execute: (args: Record<string, unknown>) =>
+              executeBuilderAITool(
+                definition.name,
+                args,
+                jobToolDepsRef.current,
+              ),
+          })),
+          ...(options.extraJobTools ?? []),
+        ],
       });
     }
 
@@ -606,6 +615,7 @@ export async function runBuilderAIOrchestrator(
     while (correctionAttempt <= maxCorrections) {
       const resolved = resolveModelForTask(task, { escalate });
       const provider = getAIProvider(options.providerId ?? resolved.provider);
+
       lastModel = resolved.model;
       lastProvider = provider.id;
       let iteration = 0;
@@ -762,7 +772,12 @@ export async function runBuilderAIOrchestrator(
             createToolStepEvent(toolCall, "done", availableTools),
           );
 
-          if (isAskUserTool) {
+          if (
+            isAskUserTool ||
+            (toolResult &&
+              typeof toolResult === "object" &&
+              "askUser" in toolResult)
+          ) {
             const parsed =
               toolResult &&
               typeof toolResult === "object" &&

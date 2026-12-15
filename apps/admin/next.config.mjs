@@ -23,6 +23,8 @@ const nextConfig = {
     "@visulima/disposable-email-domains",
   ],
   experimental: {
+    // Three 10 MB image attachments plus multipart fields and headers.
+    proxyClientMaxBodySize: "150mb",
     // Cap static-generation workers; default (one per CPU) OOMs on large apps.
     cpus: 4,
     authInterrupts: true,

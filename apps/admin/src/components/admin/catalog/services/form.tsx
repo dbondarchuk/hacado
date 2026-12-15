@@ -5,7 +5,7 @@ import {
   applyProposalFieldsToForm,
   useAvoFormSurface,
 } from "@/components/admin/avo";
-import type { AvoProposal } from "@hacado/ai-avo";
+import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { bookingApi } from "@hacado/api-sdk/admin/booking";
 import { servicesApi } from "@hacado/api-sdk/admin/services";
 import { useI18n } from "@hacado/i18n/client";

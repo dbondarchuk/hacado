@@ -42,6 +42,8 @@ module.exports = [
       "**/.next/**",
       "next-env.d.ts",
       "**/*.generated.ts",
+      "**/*.generated.js",
+      "**/*.generated.d.ts",
       "**/*.keys.d.ts",
     ],
   },
@@ -58,6 +60,14 @@ module.exports = [
       // `eslint --fix` and save still apply it. Switch to "error" after a fix pass.
       "hacado/padding-lines": "warn",
       "react-hooks/rules-of-hooks": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSImportType",
+          message:
+            "Use a top-level import type declaration instead of an inline import() type.",
+        },
+      ],
       // Packages split into domain/component subpaths - ban the root barrel only.
       // Subpaths like `@hacado/types/booking` or `@hacado/ui/button` are allowed.
       "no-restricted-imports": [

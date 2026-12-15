@@ -13,6 +13,7 @@ export const PLATFORM_AGENT_IDS = [
   "platform:header",
   "platform:email",
   "platform:text-message",
+  "platform:site-look",
 ] as const;
 
 export type PlatformAgentId = (typeof PLATFORM_AGENT_IDS)[number];
@@ -117,6 +118,11 @@ export function forwardSpecialistAgentEvent(
   data: unknown,
 ): void {
   if (!onEvent) return;
+
+  if (event === "avo.media") {
+    onEvent("avo.media", data);
+    return;
+  }
 
   if (isProgressEventName(event)) {
     const payload =

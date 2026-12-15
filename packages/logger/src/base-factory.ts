@@ -1,8 +1,11 @@
 import pino from "pino";
 import { format } from "util";
+import { readLogContext } from "./log-context";
 
 export const getBaseLoggerFactory = ({
   correlationId,
+  requestId = readLogContext()?.requestId,
+  jobId = readLogContext()?.jobId,
   sessionId,
   organizationId,
   userId,
@@ -11,6 +14,8 @@ export const getBaseLoggerFactory = ({
   method,
 }: {
   correlationId?: string | null;
+  requestId?: string | null;
+  jobId?: string;
   sessionId?: string | null;
   organizationId?: string | null;
   userId?: string | null;
@@ -28,12 +33,24 @@ export const getBaseLoggerFactory = ({
         "secretKey",
         "clientId",
         "participant",
+        "*.password",
+        "*.secretKey",
+        "command.args",
+        "*.command.args",
+        "err.cause.command.args",
+        "error.cause.command.args",
+        "err.cause.password",
+        "err.cause.secretKey",
+        "error.cause.password",
+        "error.cause.secretKey",
       ],
-      censor: (str: any) =>
-        (str?.toString() as string)
-          .split("")
-          .map((c, index) => (index % 2 == 0 ? c : "#"))
-          .join(""),
+      censor: (str: any, path) =>
+        ["password", "secretKey", "args"].includes(String(path.at(-1)))
+          ? "[REDACTED]"
+          : (str?.toString() as string)
+              .split("")
+              .map((c, index) => (index % 2 == 0 ? c : "#"))
+              .join(""),
     },
     formatters: {
       level: (label) => {
@@ -41,6 +58,8 @@ export const getBaseLoggerFactory = ({
       },
       log: (obj) => ({
         ...obj,
+        ...(requestId ? { requestId } : {}),
+        ...(jobId ? { jobId } : {}),
         correlationId,
         sessionId,
         organizationId,

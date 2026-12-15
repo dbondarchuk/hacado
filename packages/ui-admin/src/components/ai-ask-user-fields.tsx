@@ -25,7 +25,7 @@ function AskUserDateTimeField(props: {
 }) {
   const timeZone = useTimeZone();
   const parsed = props.value
-    ? DateTime.fromISO(props.value, { setZone: true })
+    ? DateTime.fromISO(props.value, { setZone: true, zone: timeZone })
     : null;
 
   const dateValue = parsed?.isValid

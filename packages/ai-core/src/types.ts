@@ -131,6 +131,12 @@ export type AIToolResult = {
 export type GenerateInput = {
   task: AITask;
   messages: AIMessage[];
+  /** Ephemeral images for this generation call; never stored in chat history. */
+  attachments?: Array<{
+    type: "image";
+    data: Uint8Array;
+    mediaType: "image/png" | "image/jpeg" | "image/webp";
+  }>;
   tools?: AIToolDefinition[];
   temperature?: number;
   maxOutputTokens?: number;

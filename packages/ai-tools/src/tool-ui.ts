@@ -1,4 +1,4 @@
-import type { AIToolDefinition, AIToolUiMeta } from "@hacado/ai-core";
+import type { AIToolDefinition, AIToolUiMeta } from "@hacado/ai-core/types";
 import type { AIToolStepEvent, AIToolStepPhase } from "@hacado/types/ai";
 
 const DEFAULT_TOOL_UI: Required<AIToolUiMeta> = {

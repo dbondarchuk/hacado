@@ -1,4 +1,4 @@
-import type { AIToolDefinition } from "@hacado/ai-core";
+import type { AIToolDefinition } from "@hacado/ai-core/types";
 import { getLoggerFactory } from "@hacado/logger";
 import type { AppAIToolDefinition, IAIToolsProvider } from "@hacado/types/apps";
 import type { SubscriptionFeature } from "@hacado/types/billing";

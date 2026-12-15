@@ -8,15 +8,17 @@ import {
   CollapsibleTrigger,
 } from "@hacado/ui/collapsible";
 import { ChevronDown, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export function AiThinkingSteps(props: {
   steps: string[];
   active?: boolean;
   defaultOpen?: boolean;
   elapsedLabel?: string;
+  children?: ReactNode;
 }) {
   const t = useI18n("admin");
+  const tUi = useI18n("ui");
   const [open, setOpen] = useState(Boolean(props.defaultOpen ?? props.active));
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function AiThinkingSteps(props: {
     else setOpen(false);
   }, [props.active]);
 
-  if (!props.steps.length && !props.active) return null;
+  if (!props.steps.length && !props.active && !props.children) return null;
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="mb-1.5">
@@ -51,11 +53,13 @@ export function AiThinkingSteps(props: {
               "…"
             )}
           </span>
+        ) : props.elapsedLabel ? (
+          tUi("elapsed.workedFor", { time: props.elapsedLabel })
         ) : (
           t("ai.thoughtProcess")
         )}
       </CollapsibleTrigger>
-      {props.steps.length ? (
+      {props.steps.length || props.children ? (
         <CollapsibleContent className="mt-1.5 space-y-1 border-l border-border/50 pl-2.5">
           {props.steps.map((step, index) => (
             <div
@@ -70,6 +74,7 @@ export function AiThinkingSteps(props: {
               {step}
             </div>
           ))}
+          {props.children}
         </CollapsibleContent>
       ) : null}
     </Collapsible>

@@ -1,7 +1,7 @@
 "use client";
 
 import { builderKindToAvoSurface, useAvoSurface } from "@/components/admin/avo";
-import type { AvoContextAttachment } from "@hacado/ai-avo";
+import type { AvoContextAttachment } from "@hacado/ai-avo/contracts";
 import type {
   BuilderDocumentSettings,
   BuilderKind,

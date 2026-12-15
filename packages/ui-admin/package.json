@@ -50,6 +50,7 @@
     "./arguments-autocomplete": "./src/components/arguments-autocomplete.tsx",
     "./asset-file-card": "./src/components/asset-file-card.tsx",
     "./asset-preview": "./src/components/asset-preview.tsx",
+    "./image-preview": "./src/components/image-preview.tsx",
     "./asset-selector-input": "./src/components/asset-selector-input.tsx",
     "./assets-selector-dialog": "./src/components/assets-selector-dialog.tsx",
     "./color-picker-input": "./src/components/color-picker-input.tsx",

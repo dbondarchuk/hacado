@@ -1,3 +1,10 @@
+elapsed:
+  seconds: '{seconds} с'
+  minutes: '{minutes} хв'
+  minutesSeconds: '{minutes} хв {seconds} с'
+  hours: '{hours} год'
+  hoursMinutes: '{hours} год {minutes} хв'
+  workedFor: Працював протягом {time}
 common:
   openMenu: Відкрити меню
   selectAll: Вибрати все

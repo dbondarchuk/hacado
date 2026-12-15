@@ -1,4 +1,4 @@
-import type { AvoProposal } from "@hacado/ai-avo";
+import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { isValidObjectId } from "@hacado/types/utils";
 import type { UseFormReturn } from "react-hook-form";
 import type { AppointmentReminderUpdateModel } from "../models";

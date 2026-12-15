@@ -2,6 +2,7 @@ import { IServicesContainer } from "@hacado/types/services";
 import { cache } from "react";
 import { ActivityService } from "./activity.service";
 import { AssetsService } from "./assets";
+import { AvoWorkerService } from "./avo-worker.service";
 import { PolarBillingService } from "./billing/polar-billing.service";
 import { getPolarClient } from "./billing/utils";
 import { BookingService } from "./booking.service";
@@ -223,6 +224,7 @@ export const ServicesContainer: (
     );
 
     const services: IServicesContainer = {
+      avoWorkerService: new AvoWorkerService(organizationId, redisClient),
       activityService,
       configurationService,
       assetsStorage,

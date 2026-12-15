@@ -11,6 +11,7 @@ import {
   Sparkles,
   SplitSquareHorizontal,
 } from "lucide-react";
+import type { FluidPlacement } from "../blocks/fluid-layout/schema";
 import {
   FLUID_COLUMNS,
   FLUID_MOBILE_COLUMNS,
@@ -49,7 +50,7 @@ function leftOverlayPlacements(
   headingId: string,
   textId: string,
   buttonId: string,
-): Record<string, import("../blocks/fluid-layout/schema").FluidPlacement> {
+): Record<string, FluidPlacement> {
   return {
     [headingId]: {
       colStart: 2,
@@ -116,7 +117,7 @@ function splitCopyPlacements(
   headingId: string,
   textId: string,
   buttonId: string,
-): Record<string, import("../blocks/fluid-layout/schema").FluidPlacement> {
+): Record<string, FluidPlacement> {
   return {
     [headingId]: {
       colStart: 14,

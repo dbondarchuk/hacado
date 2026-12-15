@@ -17,6 +17,7 @@ export * from "./email-example";
 export * from "./empty-state";
 export * from "./field-selector";
 export * from "./gift-card-selector";
+export * from "./image-preview";
 export * from "./member-selector";
 export * from "./member-selector-compact";
 export * from "./name-identity-bar";

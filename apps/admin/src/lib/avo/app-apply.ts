@@ -1,4 +1,4 @@
-import type { AvoApplyResult } from "@hacado/ai-avo";
+import type { AvoApplyResult } from "@hacado/ai-avo/contracts";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
 

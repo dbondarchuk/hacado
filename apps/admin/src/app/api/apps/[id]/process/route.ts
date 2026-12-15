@@ -96,6 +96,7 @@ export async function POST(
 
       const actor = await getActor();
       const agentDeps = createAvoAgentToolDeps({
+        requestId: request.headers.get("x-avo-request-id") ?? undefined,
         services: servicesContainer,
         user: session.user,
         actor,
