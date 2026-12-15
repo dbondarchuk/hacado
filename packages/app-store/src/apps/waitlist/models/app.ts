@@ -33,6 +33,17 @@ export type GetWaitlistEntriesAction = z.infer<
 
 export const GetWaitlistEntriesActionType = "get-waitlist-entries" as const;
 
+export const getWaitlistSuggestedSlotsActionSchema = z.object({
+  ids: z.array(zObjectId()).min(1).max(100),
+});
+
+export type GetWaitlistSuggestedSlotsAction = z.infer<
+  typeof getWaitlistSuggestedSlotsActionSchema
+>;
+
+export const GetWaitlistSuggestedSlotsActionType =
+  "get-waitlist-suggested-slots" as const;
+
 // Get waitlist entry action
 
 export const getWaitlistEntryActionSchema = z.object({
@@ -147,6 +158,10 @@ export const GetWaitlistSmsTextActionType = "get-sms-text" as const;
 // Request action
 
 export const requestActionSchema = zTaggedUnion([
+  {
+    type: GetWaitlistSuggestedSlotsActionType,
+    data: getWaitlistSuggestedSlotsActionSchema,
+  },
   { type: GetWaitlistEntriesActionType, data: getWaitlistEntriesActionSchema },
   { type: GetWaitlistEntryActionType, data: getWaitlistEntryActionSchema },
   {

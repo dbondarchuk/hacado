@@ -9,8 +9,29 @@ import {
   GetWaitlistEntriesActionType,
   GetWaitlistEntryActionType,
   GetWaitlistSmsTextActionType,
+  GetWaitlistSuggestedSlotsActionType,
   WaitlistEntry,
 } from "./models";
+
+export async function getWaitlistSuggestedSlots(
+  appId: string,
+  ids: string[],
+): Promise<Record<string, string[]>> {
+  const suggestions = await appsApi.processRequest<
+    Record<string, (string | Date)[]>
+  >(appId, {
+    type: GetWaitlistSuggestedSlotsActionType,
+    ids,
+  });
+
+  // The API client revives ISO timestamps as Dates; offer links need ISO strings.
+  return Object.fromEntries(
+    Object.entries(suggestions).map(([id, slots]) => [
+      id,
+      slots.map((slot) => (slot instanceof Date ? slot.toISOString() : slot)),
+    ]),
+  );
+}
 
 const loggerFactory = (action: string) => ({
   debug: (data: any, message: string) => {

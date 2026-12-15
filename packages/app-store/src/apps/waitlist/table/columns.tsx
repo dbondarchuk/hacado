@@ -23,7 +23,7 @@ import {
 import { ColumnDef } from "@tanstack/react-table";
 import { CalendarPlus } from "lucide-react";
 import { DateTime } from "luxon";
-import { WaitlistEntry, WaitlistStatus } from "../models";
+import { WaitlistStatus } from "../models";
 import {
   WaitlistAdminKeys,
   WaitlistAdminNamespace,
@@ -31,8 +31,9 @@ import {
 } from "../translations/types";
 import { WaitlistDate } from "../views/components/waitlist-date";
 import { CellAction } from "./cell-action";
+import { WaitlistRowOffers, WaitlistTableRow } from "./row-offers";
 
-export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
+export const columns: ColumnDef<WaitlistTableRow>[] = [
   {
     id: "select",
     header: ({ table }) => {
@@ -146,11 +147,16 @@ export const columns: ColumnDef<WaitlistEntry & { appId: string }>[] = [
         "app_waitlist_admin",
       );
 
-      if (row.original.asSoonAsPossible) {
-        return t("view.asSoonAsPossible");
-      }
-
-      return <WaitlistDate entry={row.original} />;
+      return (
+        <div className="min-w-56 max-w-sm">
+          {row.original.asSoonAsPossible ? (
+            t("view.asSoonAsPossible")
+          ) : (
+            <WaitlistDate entry={row.original} />
+          )}
+          <WaitlistRowOffers entry={row.original} buttonClassName="w-full" />
+        </div>
+      );
     },
     id: "dateAndTime",
     header: () => {

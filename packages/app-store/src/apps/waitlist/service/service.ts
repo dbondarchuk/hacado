@@ -47,6 +47,8 @@ import {
   GetWaitlistEntryAction,
   GetWaitlistEntryActionType,
   GetWaitlistSmsTextActionType,
+  GetWaitlistSuggestedSlotsAction,
+  GetWaitlistSuggestedSlotsActionType,
   RequestAction,
   requestActionSchema,
   SetConfigurationAction,
@@ -70,6 +72,7 @@ import {
   ICustomerWaitlistTextMessage,
 } from "../customer-waitlist-text";
 import { demoWaitlistEntry } from "../demo-arguments";
+import { suggestSlotsForWaitlistEntries } from "../suggested-slot";
 import { WaitlistTemplates } from "../templates";
 import {
   WaitlistAdminAllKeys,
@@ -146,6 +149,12 @@ export class WaitlistConnectedApp
     }
 
     switch (data.type) {
+      case GetWaitlistSuggestedSlotsActionType:
+        return this.processGetWaitlistSuggestedSlotsRequest(
+          appData,
+          data,
+          user,
+        );
       case GetWaitlistEntryActionType:
         return this.processGetWaitlistEntryRequest(appData, data);
       case GetWaitlistEntriesActionType:
@@ -1008,6 +1017,78 @@ export class WaitlistConnectedApp
       logger.error(
         { appId: appData._id, error },
         "Error retrieving waitlist entry",
+      );
+
+      throw error;
+    }
+  }
+
+  private async processGetWaitlistSuggestedSlotsRequest(
+    appData: ConnectedAppData,
+    data: GetWaitlistSuggestedSlotsAction,
+    user: SessionUser,
+  ): Promise<Record<string, string[]>> {
+    const logger = this.loggerFactory(
+      "processGetWaitlistSuggestedSlotsRequest",
+    );
+
+    const context = { appId: appData._id, requestedCount: data.ids.length };
+    logger.debug(context, "Processing get waitlist suggested slots request");
+
+    try {
+      const repositoryService = this.getRepositoryService(
+        appData._id,
+        appData.organizationId,
+      );
+
+      logger.debug({ context }, "Getting waitlist entries");
+      const [{ items }, { timeZone }] = await Promise.all([
+        repositoryService.getWaitlistEntries({
+          ids: data.ids,
+          status: ["active"],
+          memberId: gateMemberIds(user, undefined),
+          limit: data.ids.length,
+        }),
+        this.props.services.configurationService.getConfiguration("general"),
+      ]);
+
+      logger.debug({ context }, "Suggesting slots for waitlist entries");
+      const suggestions = await suggestSlotsForWaitlistEntries(
+        items,
+        this.props.services.bookingService,
+        timeZone,
+      );
+
+      logger.debug(
+        { context, suggestionsLength: suggestions.size },
+        "Creating result",
+      );
+
+      const result = Object.fromEntries(
+        [...suggestions].map(([id, slots]) => [
+          id,
+          slots.map((slot) => slot.toISOString()),
+        ]),
+      );
+
+      logger.debug(
+        {
+          ...context,
+          eligibleCount: items.length,
+          matchedEntryCount: suggestions.size,
+          suggestedSlotCount: Object.values(result).reduce(
+            (count, slots) => count + slots.length,
+            0,
+          ),
+        },
+        "Successfully retrieved waitlist suggested slots",
+      );
+
+      return result;
+    } catch (error: unknown) {
+      logger.error(
+        { ...context, error },
+        "Error retrieving waitlist suggested slots",
       );
 
       throw error;

@@ -41,9 +41,11 @@ export function WaitlistOfferButtonsSkeleton({
 export function WaitlistOfferButtons({
   entryId,
   slots,
+  className,
 }: {
   entryId: string;
   slots: string[];
+  className?: string;
 }) {
   const t = useI18n<WaitlistAdminNamespace, WaitlistAdminKeys>(
     waitlistAdminNamespace,
@@ -73,7 +75,7 @@ export function WaitlistOfferButtons({
             button
             variant="default"
             size="sm"
-            className="rounded-full px-4"
+            className={cn("rounded-full px-4", className)}
           >
             {t("tab.offer", {
               slot: DateTime.fromJSDate(date, { zone: timeZone })

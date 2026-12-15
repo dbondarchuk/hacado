@@ -25,8 +25,7 @@ import {
 } from "../translations/types";
 import { WaitlistDate } from "../views/components/waitlist-date";
 import { CellAction } from "./cell-action";
-
-type WaitlistRow = WaitlistEntry & { appId: string };
+import { WaitlistRowOffers, WaitlistTableRow } from "./row-offers";
 
 function memberInitials(name: string) {
   return name
@@ -113,8 +112,8 @@ export function WaitlistMobileCard({
   data: entry,
   row,
 }: {
-  data: WaitlistRow;
-  row: Row<WaitlistRow>;
+  data: WaitlistTableRow;
+  row: Row<WaitlistTableRow>;
 }) {
   const t = useI18n<WaitlistAdminNamespace, WaitlistAdminKeys>(
     waitlistAdminNamespace,
@@ -201,6 +200,7 @@ export function WaitlistMobileCard({
           {t("table.columns.dateAndTime")}
         </p>
         <WaitlistDate entry={entry} />
+        <WaitlistRowOffers entry={entry} buttonClassName="w-full" />
       </div>
       {entry.note ? <NotePreview note={entry.note} /> : null}
       {entry.addons?.length ? (
@@ -257,6 +257,11 @@ export function WaitlistMobileCardSkeleton() {
           <Badge variant="outline" className="text-xs">
             Morning
           </Badge>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="h-8 w-36 rounded-full bg-muted" />
+          <div className="h-8 w-40 rounded-full bg-muted" />
+          <div className="h-8 w-32 rounded-full bg-muted" />
         </div>
       </div>
     </MobileRowCard>

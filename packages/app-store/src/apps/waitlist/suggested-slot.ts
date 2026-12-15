@@ -1,15 +1,55 @@
-import type { Availability } from "@hacado/types/booking";
+import type {
+  Appointment,
+  Availability,
+  GetAppointmentsQuery,
+} from "@hacado/types/booking";
+import type { Query, WithTotal } from "@hacado/types/database";
 import { DateTime } from "luxon";
 import {
   availabilityFetchRange,
+  hourBandForHour,
   waitlistDurationMinutes,
   waitlistEntryMatchesSlot,
 } from "../customer-waitlist-notifications/slot-match";
 import type { WaitlistEntry } from "./models";
 
 const MAX_SUGGESTED_SLOTS = 3;
+const PREFERRED_SLOT_SPACING_MS = 90 * 60_000;
+const SLOT_VARIETY_WINDOW_MS = 48 * 60 * 60_000;
+const APPOINTMENT_PROXIMITY_MS = 30 * 60_000;
+
+type AppointmentProximity = {
+  duration: number;
+  appointments: Pick<Appointment, "dateTime" | "endAt">[];
+};
+
+function appointmentGap(slot: Date, context?: AppointmentProximity): number {
+  if (!context) return Infinity;
+
+  const start = slot.getTime();
+  const end = start + context.duration * 60_000;
+  let closest = Infinity;
+
+  for (const appointment of context.appointments) {
+    const appointmentStart = appointment.dateTime.getTime();
+    const appointmentEnd = appointment.endAt.getTime();
+    const gap =
+      appointmentEnd <= start
+        ? start - appointmentEnd
+        : appointmentStart >= end
+          ? appointmentStart - end
+          : Infinity;
+
+    if (gap <= APPOINTMENT_PROXIMITY_MS) closest = Math.min(closest, gap);
+  }
+
+  return closest;
+}
 
 type BookingAvailability = {
+  getAppointments: (
+    query: Query & GetAppointmentsQuery,
+  ) => Promise<WithTotal<AppointmentProximity["appointments"][number]>>;
   getAvailability: (
     duration: number,
     memberId: string,
@@ -88,23 +128,112 @@ export function findMatchingSlots(
   slots: Date[],
   timeZone: string,
   limit = MAX_SUGGESTED_SLOTS,
+  proximity?: AppointmentProximity,
 ): Date[] {
-  const sorted = [...slots].sort((a, b) => a.getTime() - b.getTime());
-  const matches: Date[] = [];
-
-  for (const slot of sorted) {
-    if (!waitlistEntryMatchesSlot(entry, slot, timeZone)) {
-      continue;
-    }
-
-    matches.push(slot);
-
-    if (matches.length >= limit) {
-      break;
-    }
+  if (limit <= 0) {
+    return [];
   }
 
-  return matches;
+  const matches = [
+    ...new Map(slots.map((slot) => [slot.getTime(), slot])).values(),
+  ]
+    .filter(
+      (slot) =>
+        Number.isFinite(slot.getTime()) &&
+        waitlistEntryMatchesSlot(entry, slot, timeZone),
+    )
+    .sort((a, b) => a.getTime() - b.getTime());
+
+  const first = matches[0];
+
+  if (!first) {
+    return [];
+  }
+
+  const groupForSlot = (slot: Date) => {
+    const local = DateTime.fromJSDate(slot, { zone: timeZone });
+    return `${local.toISODate()}:${hourBandForHour(local.hour)}`;
+  };
+
+  const selected: Date[] = [];
+  const representedGroups = new Set<string>();
+  const nearby = matches
+    .filter(
+      (slot) => slot.getTime() <= first.getTime() + SLOT_VARIETY_WINDOW_MS,
+    )
+    .map((slot) => {
+      const day = DateTime.fromJSDate(slot, { zone: timeZone }).startOf("day");
+      const dayEnd = day.plus({ days: 1 }).toMillis();
+      const busyDay =
+        proximity?.appointments.some(
+          (appointment) =>
+            appointment.dateTime.getTime() < dayEnd &&
+            appointment.endAt.getTime() > day.toMillis(),
+        ) ?? false;
+
+      return {
+        slot,
+        group: groupForSlot(slot),
+        gap: appointmentGap(slot, proximity),
+        busyDay: Number(busyDay),
+      };
+    });
+
+  while (selected.length < limit && nearby.length > 0) {
+    let bestIndex = 0;
+    let bestScore = -1;
+    let bestGap = Infinity;
+    let bestBusyDay = -1;
+
+    for (const [index, candidate] of nearby.entries()) {
+      const distance = Math.min(
+        ...selected.map((slot) =>
+          Math.abs(slot.getTime() - candidate.slot.getTime()),
+        ),
+      );
+
+      const spacing = selected.length
+        ? Math.min(1, distance / PREFERRED_SLOT_SPACING_MS)
+        : 0;
+
+      // Prefer a new local day/time period with adequate spacing. When all
+      // remaining slots are close together, keep the best separation available.
+      const score =
+        spacing +
+        (spacing === 1 && !representedGroups.has(candidate.group) ? 1 : 0);
+
+      // Fill already busy local days first, then minimize gaps around existing
+      // appointments. Variety and chronological order resolve remaining ties.
+      if (
+        candidate.busyDay > bestBusyDay ||
+        (candidate.busyDay === bestBusyDay &&
+          (candidate.gap < bestGap ||
+            (candidate.gap === bestGap && score > bestScore)))
+      ) {
+        bestBusyDay = candidate.busyDay;
+        bestScore = score;
+        bestGap = candidate.gap;
+        bestIndex = index;
+      }
+    }
+
+    const candidate = nearby.splice(bestIndex, 1)[0]!;
+    selected.push(candidate.slot);
+    representedGroups.add(candidate.group);
+  }
+
+  // Only reach farther into the future when nearby matches cannot fill the offers.
+  if (selected.length < limit) {
+    selected.push(
+      ...matches
+        .filter(
+          (slot) => slot.getTime() > first.getTime() + SLOT_VARIETY_WINDOW_MS,
+        )
+        .slice(0, limit - selected.length),
+    );
+  }
+
+  return selected.sort((a, b) => a.getTime() - b.getTime());
 }
 
 export async function suggestSlotsForWaitlistEntries(
@@ -152,8 +281,44 @@ export async function suggestSlotsForWaitlistEntries(
         range,
       );
 
+      if (!slots.length) return;
+
+      let earliest = Infinity;
+      let latest = -Infinity;
+      for (const slot of slots) {
+        earliest = Math.min(earliest, slot.getTime());
+        latest = Math.max(latest, slot.getTime());
+      }
+
+      const { items: appointments } = await bookingService.getAppointments({
+        memberId: group.memberId,
+        status: ["pending", "confirmed"],
+        endRange: {
+          start: DateTime.fromMillis(earliest, { zone: timeZone })
+            .startOf("day")
+            .toJSDate(),
+        },
+        range: {
+          end: DateTime.fromMillis(
+            latest + group.duration * 60_000 + APPOINTMENT_PROXIMITY_MS,
+            { zone: timeZone },
+          )
+            .endOf("day")
+            .toJSDate(),
+        },
+      });
+
       for (const entry of group.entries) {
-        const matches = findMatchingSlots(entry, slots, timeZone);
+        const matches = findMatchingSlots(
+          entry,
+          slots,
+          timeZone,
+          MAX_SUGGESTED_SLOTS,
+          {
+            duration: group.duration,
+            appointments,
+          },
+        );
 
         if (matches.length > 0) {
           suggestions.set(entry._id, matches);
