@@ -27,14 +27,16 @@ const PromoCodeShortLabel: React.FC<{
   if (
     promoCode.startDate &&
     DateTime.fromJSDate(promoCode.startDate) > DateTime.now()
-  )
+  ) {
     active = false;
+  }
 
   if (
     promoCode.endDate &&
     DateTime.fromJSDate(promoCode.endDate) < DateTime.now()
-  )
+  ) {
     active = false;
+  }
 
   return row ? (
     <div className="flex flex-row gap-2 items-center">

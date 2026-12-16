@@ -67,8 +67,9 @@ export async function resolvePublicDestination(
     !["http:", "https:"].includes(url.protocol) ||
     url.username ||
     url.password
-  )
+  ) {
     throw new Error("Unsupported URL");
+  }
 
   const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (
@@ -85,8 +86,9 @@ export async function resolvePublicDestination(
   if (
     !addresses.length ||
     addresses.some(({ address }) => !isPublicIp(address))
-  )
+  ) {
     throw new Error("Private destination blocked");
+  }
 
   const address = addresses[0]!.address;
   getLoggerFactory("AvoWorkerNetwork", undefined, { requestId })(

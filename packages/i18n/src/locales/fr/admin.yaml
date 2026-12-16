@@ -4779,6 +4779,9 @@ avoInsights:
   more: Détails
   preview: Aperçu
   detectors:
+    upcoming-capacity: "Disponibilit?s ? venir"
+    staff-capacity: "Comparer les disponibilit?s de l??quipe"
+    repeat-cancellations: "Examiner les annulations r?p?t?es"
     tomorrow: Créneaux libres demain
     retention: Des clients pourraient revenir
     unpaid: Solde de rendez-vous impayé
@@ -4815,6 +4818,10 @@ avoInsights:
     halloween: Halloween
     christmas: Noël
   facts:
+    lowerMember: "Moins de cr?neaux : membre"
+    lowerOpenings: "Moins de cr?neaux"
+    higherMember: "Plus de cr?neaux : membre"
+    higherOpenings: "Plus de cr?neaux"
     recentVisits: "Visites confirmées au cours de la dernière année"
     packageCustomers: "Clients avec 3 visites ou plus en 90 jours"
     code: "Code de la carte-cadeau"
@@ -4833,8 +4840,9 @@ avoInsights:
     weeklyAverage: "Moyenne des 4 semaines précédentes"
     date: Date
     member: Membre
+    availableTimes: Heures disponibles
     openings: Créneaux
-    duration: Minutes
+    duration: Durée
     customer: Client
     visits: Visites estimées
     days: Jours

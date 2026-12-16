@@ -65,8 +65,9 @@ const Placeholder = ({
 
       const type = draggable.type as string;
       const blockDefinition = blocksDefinitions.find((b) => b.type === type);
-      if (allow && blockDefinition && !matchesRule(blockDefinition, allow))
+      if (allow && blockDefinition && !matchesRule(blockDefinition, allow)) {
         return false;
+      }
 
       return true;
     },

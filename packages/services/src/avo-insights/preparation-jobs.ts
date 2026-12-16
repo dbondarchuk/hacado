@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type {
   InsightAccess,
   InsightAsset,
@@ -25,9 +26,28 @@ export async function notifyInsightPreparationOutcome(
     insightCollections.preparationJobs,
   );
 
+  const logger = getLoggerFactory(
+    "AvoInsightsPreparation",
+    organizationId,
+  )("notifyOutcome");
+
   const job = await jobs.findOne({ _id: jobId, organizationId });
-  if (!job || job.notifiedAt || !["ready", "failed"].includes(job.status))
+  if (!job || job.notifiedAt || !["ready", "failed"].includes(job.status)) {
+    logger.debug(
+      {
+        jobId,
+        reason: !job
+          ? "job_not_found"
+          : job.notifiedAt
+            ? "already_notified"
+            : "job_incomplete",
+        status: job?.status,
+      },
+      "Insight preparation notification skipped",
+    );
+
     return;
+  }
 
   const results = (
     await db
@@ -36,7 +56,14 @@ export async function notifyInsightPreparationOutcome(
       .toArray()
   ).filter((p) => p.attemptId === job.attemptIds[p._id]);
 
-  if (!results.length) return;
+  if (!results.length) {
+    logger.warn(
+      { jobId, insightId: job.insightId, reason: "no_current_results" },
+      "Insight preparation notification skipped",
+    );
+
+    return;
+  }
 
   await services.eventService.emit(
     AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE,
@@ -51,6 +78,15 @@ export async function notifyInsightPreparationOutcome(
   );
 
   await jobs.updateOne({ _id: job._id }, { $set: { notifiedAt: new Date() } });
+  logger.debug(
+    {
+      jobId,
+      insightId: job.insightId,
+      readyCount: results.filter((p) => p.status === "ready").length,
+      failedCount: results.filter((p) => p.status === "failed").length,
+    },
+    "Insight preparation outcome published",
+  );
 }
 
 export async function queueInsightPreparation(
@@ -65,25 +101,63 @@ export async function queueInsightPreparation(
     regenerate?: boolean;
   },
 ) {
+  const logger = getLoggerFactory(
+    "AvoInsightsPreparation",
+    service.organizationId,
+  )("queue");
+
+  logger.debug(
+    {
+      event: "function.enter",
+      insightId: input.insightId,
+      assetCount: input.assets.length,
+      regenerate: !!input.regenerate,
+    },
+    "Insight preparation requested",
+  );
+
+  logger.debug(
+    { insightId: input.insightId, stage: "revalidate_insight" },
+    "Revalidating insight for preparation",
+  );
+
   const insight = await service.get(input.insightId, access, true);
-  if (insight.revision !== input.revision)
+  if (insight.revision !== input.revision) {
+    logger.warn(
+      { insightId: input.insightId, reason: "revision_changed" },
+      "Insight preparation rejected",
+    );
+
     throw new Error("Insight changed; review the current evidence");
+  }
+
+  logger.debug(
+    { insightId: insight._id, stage: "load_material_permissions" },
+    "Loading allowed insight materials",
+  );
 
   const allowed = await service.allowedAssets(insight, access);
   const materials = await service.materialDefinitions(access);
   if (
     !input.assets.length ||
     input.assets.some((asset) => !allowed.includes(asset))
-  )
-    throw new Error("Preparation is not available");
+  ) {
+    logger.warn(
+      { insightId: input.insightId, reason: "assets_unavailable" },
+      "Insight preparation rejected",
+    );
 
-  if (input.rememberSelection !== false)
+    throw new Error("Preparation is not available");
+  }
+
+  if (input.rememberSelection !== false) {
     await service.rememberMaterialSelection(
       insight._id,
       access,
       input.assets,
       input.brief,
     );
+  }
 
   const db = await getDbConnection();
   const preparations = db.collection<InsightPreparation>(
@@ -99,6 +173,11 @@ export async function queueInsightPreparation(
 
   for (const asset of [...new Set(input.assets)]) {
     // Reuse matching drafts; a changed brief creates a new version.
+    logger.debug(
+      { insightId: insight._id, asset, stage: "load_previous" },
+      "Loading previous insight preparations",
+    );
+
     const previous = await preparations
       .find({
         organizationId: service.organizationId,
@@ -124,6 +203,16 @@ export async function queueInsightPreparation(
         : undefined);
 
     if (reusable) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          asset,
+          preparationId: reusable._id,
+          status: reusable.status,
+        },
+        "Insight preparation reused",
+      );
+
       output.push(reusable);
       continue;
     }
@@ -141,6 +230,16 @@ export async function queueInsightPreparation(
       `${insight.revision}:${asset}:${briefHash}${generation}`,
     );
 
+    logger.debug(
+      {
+        insightId: insight._id,
+        asset,
+        preparationId: id,
+        stage: "load_attempt",
+      },
+      "Loading insight preparation attempt",
+    );
+
     const existing = await preparations.findOne({
       _id: id,
       organizationId: service.organizationId,
@@ -151,6 +250,16 @@ export async function queueInsightPreparation(
         !["queued", "preparing"].includes(existing.status) ||
         isInsightPreparationRunning(existing)
       ) {
+        logger.debug(
+          {
+            insightId: insight._id,
+            asset,
+            preparationId: id,
+            status: existing.status,
+          },
+          "Existing insight preparation retained",
+        );
+
         output.push(existing);
         continue;
       }
@@ -174,6 +283,16 @@ export async function queueInsightPreparation(
     };
 
     if (existing) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          asset,
+          preparationId: id,
+          stage: "claim_existing",
+        },
+        "Claiming existing insight preparation",
+      );
+
       const { _id: _recordId, ...values } = record;
       const claim = await preparations.updateOne(
         { _id: id, status: existing.status, updatedAt: existing.updatedAt },
@@ -181,14 +300,41 @@ export async function queueInsightPreparation(
       );
 
       if (!claim.modifiedCount) {
+        logger.debug(
+          { insightId: insight._id, asset, preparationId: id },
+          "Concurrent insight preparation claimed",
+        );
+
         output.push((await preparations.findOne({ _id: id }))!);
         continue;
       }
     } else {
       try {
+        logger.debug(
+          {
+            insightId: insight._id,
+            asset,
+            preparationId: id,
+            stage: "insert_attempt",
+          },
+          "Inserting insight preparation",
+        );
+
         await preparations.insertOne(record);
       } catch (error) {
-        if ((error as { code?: number }).code !== 11000) throw error;
+        if ((error as { code?: number }).code !== 11000) {
+          logger.error(
+            { err: error, insightId: insight._id, asset, preparationId: id },
+            "Insight preparation claim failed",
+          );
+
+          throw error;
+        }
+
+        logger.debug(
+          { insightId: insight._id, asset, preparationId: id },
+          "Concurrent insight preparation inserted",
+        );
 
         output.push((await preparations.findOne({ _id: id }))!);
         continue;
@@ -199,7 +345,18 @@ export async function queueInsightPreparation(
     output.push(record);
   }
 
-  if (!created.length) return output;
+  if (!created.length) {
+    logger.debug(
+      {
+        event: "function.return",
+        insightId: insight._id,
+        reusedCount: output.length,
+      },
+      "Insight preparations reused",
+    );
+
+    return output;
+  }
 
   const job: InsightPreparationJob = {
     _id: randomUUID(),
@@ -217,13 +374,33 @@ export async function queueInsightPreparation(
   };
 
   try {
+    logger.debug(
+      { insightId: insight._id, jobId: job._id, stage: "persist_job" },
+      "Persisting insight preparation job",
+    );
+
     await db
       .collection<InsightPreparationJob>(insightCollections.preparationJobs)
       .insertOne(job);
 
+    logger.debug(
+      { insightId: insight._id, jobId: job._id, stage: "enqueue_job" },
+      "Enqueueing insight preparation job",
+    );
+
     await service.services.avoWorkerService.prepareInsightMaterials(job._id);
   } catch (error) {
-    for (const record of created)
+    logger.error(
+      {
+        err: error,
+        insightId: insight._id,
+        jobId: job._id,
+        preparationCount: created.length,
+      },
+      "Unable to queue insight preparation",
+    );
+
+    for (const record of created) {
       await preparations.updateOne(
         { _id: record._id, attemptId: record.attemptId, status: "queued" },
         {
@@ -234,6 +411,7 @@ export async function queueInsightPreparation(
           },
         },
       );
+    }
 
     await db
       .collection<InsightPreparationJob>(insightCollections.preparationJobs)
@@ -253,7 +431,23 @@ export async function queueInsightPreparation(
         requiredPermissions: [{ resource: "settings", action: "update" }],
       },
     })
-    .catch(() => undefined);
+    .catch((error) =>
+      logger.warn(
+        { err: error, insightId: insight._id, jobId: job._id },
+        "Insight preparation dashboard notification failed",
+      ),
+    );
+
+  logger.debug(
+    {
+      event: "function.return",
+      insightId: insight._id,
+      jobId: job._id,
+      preparationCount: created.length,
+      reusedCount: output.length - created.length,
+    },
+    "Insight preparation queued",
+  );
 
   return output;
 }
@@ -266,20 +460,50 @@ export async function processInsightPreparationJob(
   prepare: (job: InsightPreparationJob) => Promise<void>,
   options: { finalAttempt?: boolean } = {},
 ) {
+  const logger = getLoggerFactory(
+    "AvoInsightsPreparation",
+    organizationId,
+  )("processJob");
+
+  const startedAt = Date.now();
+  logger.debug(
+    { event: "function.enter", jobId, finalAttempt: !!options.finalAttempt },
+    "Insight preparation job started",
+  );
+
   const db = await getDbConnection();
   const jobs = db.collection<InsightPreparationJob>(
     insightCollections.preparationJobs,
   );
 
+  logger.debug({ jobId, stage: "load_job" }, "Loading insight preparation job");
   const job = await jobs.findOne({ _id: jobId, organizationId });
-  if (!job) throw new Error("Preparation job not found for organization");
+  if (!job) {
+    logger.warn({ jobId }, "Insight preparation job not found");
+    throw new Error("Preparation job not found for organization");
+  }
 
   if (["ready", "failed"].includes(job.status)) {
+    logger.debug(
+      {
+        event: "function.return",
+        jobId,
+        insightId: job.insightId,
+        status: job.status,
+      },
+      "Insight preparation job already completed",
+    );
+
     await notifyInsightPreparationOutcome(services, jobId, organizationId);
     return;
   }
 
   // BullMQ exclusively owns execution and stalled-job recovery for this job ID.
+  logger.debug(
+    { jobId, insightId: job.insightId, stage: "mark_preparing" },
+    "Marking insight preparation job running",
+  );
+
   await jobs.updateOne(
     { _id: jobId, organizationId },
     { $set: { status: "preparing", updatedAt: new Date() } },
@@ -306,13 +530,18 @@ export async function processInsightPreparationJob(
           { $set: { updatedAt: new Date() } },
         ),
       ),
-    ]).catch(() => undefined);
+    ]).catch((error) =>
+      logger.error(
+        { err: error, jobId, insightId: job.insightId },
+        "Insight preparation heartbeat failed",
+      ),
+    );
   }, 15000);
 
   let finalInfrastructureFailure: { error: unknown } | undefined;
   try {
     // Recovery after a worker crash can resume its own unfinished material attempts.
-    for (const id of job.preparationIds)
+    for (const id of job.preparationIds) {
       await preparations.updateOne(
         {
           _id: id,
@@ -322,11 +551,34 @@ export async function processInsightPreparationJob(
         },
         { $set: { status: "queued", updatedAt: new Date() } },
       );
+    }
 
     try {
+      logger.debug(
+        { jobId, insightId: job.insightId, stage: "prepare_materials" },
+        "Running insight material preparation",
+      );
+
       await prepare(job);
     } catch (error) {
       const rejected = error instanceof InsightPreparationRejectedError;
+      if (rejected) {
+        logger.warn(
+          { jobId, insightId: job.insightId, reason: "preparation_rejected" },
+          "Insight preparation rejected",
+        );
+      } else {
+        logger.error(
+          {
+            err: error,
+            jobId,
+            insightId: job.insightId,
+            finalAttempt: !!options.finalAttempt,
+          },
+          "Insight preparation attempt failed",
+        );
+      }
+
       if (!rejected && !options.finalAttempt) {
         await jobs.updateOne(
           { _id: jobId, organizationId },
@@ -340,7 +592,7 @@ export async function processInsightPreparationJob(
       const message =
         error instanceof Error ? error.message : "Preparation failed";
 
-      for (const id of job.preparationIds)
+      for (const id of job.preparationIds) {
         await preparations.updateOne(
           {
             _id: id,
@@ -350,7 +602,13 @@ export async function processInsightPreparationJob(
           },
           { $set: { status: "failed", error: message, updatedAt: new Date() } },
         );
+      }
     }
+
+    logger.debug(
+      { jobId, insightId: job.insightId, stage: "load_results" },
+      "Loading insight preparation results",
+    );
 
     const results = (
       await preparations
@@ -358,8 +616,25 @@ export async function processInsightPreparationJob(
         .toArray()
     ).filter((p) => p.attemptId === job.attemptIds[p._id]);
 
-    if (results.some((p) => ["queued", "preparing"].includes(p.status)))
+    if (results.some((p) => ["queued", "preparing"].includes(p.status))) {
+      logger.error(
+        {
+          jobId,
+          insightId: job.insightId,
+          unfinishedCount: results.filter((p) =>
+            ["queued", "preparing"].includes(p.status),
+          ).length,
+        },
+        "Insight preparation has unfinished materials",
+      );
+
       throw new Error("Preparation has unfinished materials");
+    }
+
+    logger.debug(
+      { jobId, insightId: job.insightId, stage: "save_result" },
+      "Persisting insight preparation job result",
+    );
 
     await jobs.updateOne(
       { _id: jobId, organizationId },
@@ -371,6 +646,17 @@ export async function processInsightPreparationJob(
           updatedAt: new Date(),
         },
       },
+    );
+
+    logger.debug(
+      {
+        jobId,
+        insightId: job.insightId,
+        readyCount: results.filter((p) => p.status === "ready").length,
+        failedCount: results.filter((p) => p.status === "failed").length,
+        durationMs: Date.now() - startedAt,
+      },
+      "Insight preparation job finished",
     );
   } finally {
     clearInterval(heartbeat);

@@ -4779,6 +4779,9 @@ avoInsights:
   more: Más detalles
   preview: Vista previa
   detectors:
+    upcoming-capacity: "Disponibilidad pr?xima"
+    staff-capacity: "Comparar disponibilidad del equipo"
+    repeat-cancellations: "Revisar cancelaciones repetidas"
     tomorrow: Horarios libres mañana
     retention: Algunos clientes podrían volver
     unpaid: Saldo de cita pendiente
@@ -4815,6 +4818,10 @@ avoInsights:
     halloween: Halloween
     christmas: Navidad
   facts:
+    lowerMember: "Menos horarios: miembro"
+    lowerOpenings: "Menos horarios"
+    higherMember: "M?s horarios: miembro"
+    higherOpenings: "M?s horarios"
     recentVisits: "Visitas confirmadas en el último año"
     packageCustomers: "Clientes con 3 o más visitas en 90 días"
     code: "Código de la tarjeta regalo"
@@ -4833,8 +4840,9 @@ avoInsights:
     weeklyAverage: "Promedio de las 4 semanas anteriores"
     date: Fecha
     member: Miembro
+    availableTimes: Horarios disponibles
     openings: Huecos
-    duration: Minutos
+    duration: Duración
     customer: Cliente
     visits: Visitas estimadas
     days: Días

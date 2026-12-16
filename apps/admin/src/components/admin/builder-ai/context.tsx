@@ -741,8 +741,9 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
           },
         });
 
-        if (response.status === "failed")
+        if (response.status === "failed") {
           throw new Error(response.text || "Avo request failed");
+        }
 
         setConversationId(response.conversationId);
 
@@ -992,11 +993,12 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
         setConversationId(response.conversationId);
 
-        if (response.status === "failed")
+        if (response.status === "failed") {
           return {
             status: "error",
             message: response.text || t("ai.requestFailed"),
           };
+        }
 
         if (response.status === "waiting_for_user" && response.askUser) {
           const askUser = response.askUser;

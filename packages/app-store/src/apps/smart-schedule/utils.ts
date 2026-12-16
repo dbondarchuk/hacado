@@ -200,8 +200,8 @@ export function getAvailableTimeSlotsWithPriority({
   }
 
   for (
-    let day = start.startOf("day");
-    day <= end.startOf("day");
+    let day = start.setZone(timeZone).startOf("day");
+    day <= end.setZone(timeZone).startOf("day");
     day = day.plus({ days: 1 })
   ) {
     const dateKey = day.toISODate()!;
@@ -324,22 +324,30 @@ export function getAvailableTimeSlotsWithPriority({
           let priority = 0;
 
           if (slotMatchesCustom) priority += 3;
-          if (hasBreakBefore && !isToShiftStart && !anyOtherServiceCanFitBefore)
+          if (
+            hasBreakBefore &&
+            !isToShiftStart &&
+            !anyOtherServiceCanFitBefore
+          ) {
             priority += 1;
+          }
 
-          if (hasBreakAfter && !isToShiftEnd && !anyOtherServiceCanFitAfter)
+          if (hasBreakAfter && !isToShiftEnd && !anyOtherServiceCanFitAfter) {
             priority += 1;
+          }
 
           if (
             preferBackToBack &&
             adjacentToEvent &&
             !isToShiftStart &&
             !isToShiftEnd
-          )
+          ) {
             priority += 1;
+          }
 
-          if (lowerPriorityIfNoFollowingBooking && !anyOtherServiceCanFit)
+          if (lowerPriorityIfNoFollowingBooking && !anyOtherServiceCanFit) {
             priority -= 1;
+          }
 
           // if (allowSkipBreak && (!hasBreakBefore || !hasBreakAfter)) {
           //   priority -= 1;

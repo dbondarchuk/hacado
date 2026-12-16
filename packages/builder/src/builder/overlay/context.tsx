@@ -405,16 +405,18 @@ export function useBlockEditor(
         allowOnly &&
         blockDefinition &&
         !matchesRule(blockDefinition, allowOnly)
-      )
+      ) {
         return false;
+      }
 
       const allowedParents = blocks[type]?.allowedIn;
       if (
         allowedParents &&
         parentBlockDefinition &&
         !matchesRule(parentBlockDefinition, allowedParents)
-      )
+      ) {
         return false;
+      }
 
       // Direct fluid children (e.g. button) expose the fluid parent in DnD context.
       // Reject nestable drags on the shell so inner targets handle insertion.

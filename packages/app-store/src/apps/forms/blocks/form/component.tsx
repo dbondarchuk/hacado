@@ -47,10 +47,11 @@ function defaultAnswerValue(
 ): string | boolean | string[] | File | null | undefined {
   if (f.type === "checkbox") return false;
   if (f.type === "multiSelect") return [];
-  if ((f.type === "select" || f.type === "radio") && f.required)
+  if ((f.type === "select" || f.type === "radio") && f.required) {
     return (
       (f.data as { options?: { option: string }[] })?.options?.[0]?.option ?? ""
     );
+  }
 
   return undefined;
 }

@@ -13,8 +13,9 @@ export async function isCloudflareChallenge(
     (response?.status() ?? 0) >= 403 &&
     (headers?.["cf-ray"] ||
       headers?.server?.toLowerCase().includes("cloudflare"))
-  )
+  ) {
     return true;
+  }
 
   return page.evaluate(() => {
     const title = document.title.toLowerCase();

@@ -28,10 +28,11 @@ export async function runInspectionWithDeadline<T>(
   const stop = (reason: Error) => {
     if (disposed || controller.signal.aborted) return;
 
-    if (reason.name === "AbortError")
-      logger.info("Stopping cancelled inspection");
-    else
-      logger.error({ error: reason }, "Stopping inspection before completion");
+    if (reason.name === "AbortError") {
+      logger.debug("Stopping cancelled inspection");
+    } else {
+      logger.error({ err: reason }, "Stopping inspection before completion");
+    }
 
     controller.abort(reason);
     rejectStopped(reason);
@@ -55,8 +56,9 @@ export async function runInspectionWithDeadline<T>(
       stop(error instanceof Error ? error : new Error(String(error)));
     }
 
-    if (!disposed && !controller.signal.aborted)
+    if (!disposed && !controller.signal.aborted) {
       poll = setTimeout(checkCancellation, options.pollIntervalMs ?? 250);
+    }
   };
 
   try {

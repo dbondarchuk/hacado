@@ -100,8 +100,9 @@ export function AiComposer(props: {
           props.loading ||
           props.disabled ||
           !event.dataTransfer.types.includes("Files")
-        )
+        ) {
           return;
+        }
 
         event.preventDefault();
         dragDepth.current += 1;

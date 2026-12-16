@@ -816,10 +816,11 @@ class PaypalConnectedApp
   public getFormProps(
     appData: ConnectedAppData<PaypalConfiguration>,
   ): PaypalFormProps {
-    if (!appData.data)
+    if (!appData.data) {
       throw new ConnectedAppError(
         "app_paypal_admin.statusText.app_not_configured" satisfies PaypalAdminAllKeys,
       );
+    }
 
     const { secretKey, clientId, ...rest } = appData.data;
 

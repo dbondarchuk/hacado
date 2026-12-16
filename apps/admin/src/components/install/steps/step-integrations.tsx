@@ -533,8 +533,9 @@ export function StepIntegrations() {
                 !canConnectApp(CUSTOMER_WAITLIST_NOTIFICATIONS_APP_NAME)
               }
               onCheckedChange={(c) => {
-                if (!canConnectApp(CUSTOMER_WAITLIST_NOTIFICATIONS_APP_NAME))
+                if (!canConnectApp(CUSTOMER_WAITLIST_NOTIFICATIONS_APP_NAME)) {
                   return;
+                }
 
                 setP((prev) => ({
                   ...prev,

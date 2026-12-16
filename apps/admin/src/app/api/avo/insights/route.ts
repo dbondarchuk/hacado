@@ -92,7 +92,7 @@ const requestSchema = z.discriminatedUnion("operation", [
 function failure(error: unknown) {
   const message = error instanceof Error ? error.message : "Request failed";
   getLoggerFactory("AvoInsightsAPI")("request").error(
-    { error },
+    { err: error },
     "Insight request failed",
   );
 
@@ -112,11 +112,15 @@ function failure(error: unknown) {
 }
 
 export async function GET(request: NextRequest) {
+  let logger = getLoggerFactory("AvoInsightsAPI")("GET");
+  logger.debug({ event: "function.enter" }, "Insight request received");
   try {
     const { service, access, services } = await getInsightAccess();
+    logger = getLoggerFactory("AvoInsightsAPI", service.organizationId)("GET");
     const params = request.nextUrl.searchParams;
     const id = params.get("insight");
     if (id) {
+      logger.debug({ insightId: id }, "Loading insight details");
       const insight = await service.get(id, access, false, true);
       const actionable =
         insight.status === "active" &&
@@ -147,6 +151,11 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    logger.debug(
+      { view: params.get("view"), category: params.get("category") },
+      "Loading insight feed",
+    );
+
     const feed = await service.list(access, {
       memberId: params.get("member") ?? undefined,
       entityType: params.get("entityType") ?? undefined,
@@ -175,37 +184,59 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  let logger = getLoggerFactory("AvoInsightsAPI")("POST");
+  logger.debug({ event: "function.enter" }, "Insight operation received");
   try {
     const { service, access, services } = await getInsightAccess();
+    logger = getLoggerFactory("AvoInsightsAPI", service.organizationId)("POST");
     const parsed = requestSchema.safeParse(await request.json());
-    if (!parsed.success)
+    if (!parsed.success) {
+      logger.warn({ reason: "invalid_request" }, "Insight operation rejected");
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
 
     const input = parsed.data;
+    logger.debug(
+      { organizationId: service.organizationId, operation: input.operation },
+      "Insight operation validated",
+    );
+
     const rate = checkRateLimit({
       key: `avo-insights:${service.organizationId}:${access.user.id}:${input.operation}`,
       limit: input.operation === "prepare" ? 6 : 60,
       windowMs: 60_000,
     });
 
-    if (!rate.allowed)
+    if (!rate.allowed) {
+      logger.warn(
+        {
+          organizationId: service.organizationId,
+          operation: input.operation,
+          reason: "rate_limited",
+        },
+        "Insight operation rejected",
+      );
+
       return NextResponse.json(
         { error: "Rate limit exceeded" },
         { status: 429 },
       );
+    }
 
     if (input.operation === "settings") {
-      if (!hasPermission(access.user, "settings", "update"))
+      if (!hasPermission(access.user, "settings", "update")) {
         throw new Error("Forbidden");
+      }
 
       await service.setSettings(input);
-      if (input.enabled)
+      if (input.enabled) {
         await services.jobService.scheduleJob({
           type: "core",
           requestType: "avo-insights",
           executeAt: "now",
           payload: { force: true, trigger: "manual" },
         });
+      }
 
       return NextResponse.json({ ok: true });
     }
@@ -227,24 +258,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    if (input.operation === "prepare")
+    if (input.operation === "prepare") {
       return NextResponse.json(
         {
           preparations: await prepareInsight(input, request.signal),
         },
         { status: 202 },
       );
+    }
 
-    if (input.operation === "emailDraft")
+    if (input.operation === "emailDraft") {
       return NextResponse.json(
         await service.emailDraft(input.preparationId, access),
         { headers: { "Cache-Control": "private, no-store" } },
       );
+    }
 
-    if (input.operation === "sendEmail")
+    if (input.operation === "sendEmail") {
       return NextResponse.json({
         execution: await queueInsightEmail(service, access, input),
       });
+    }
 
     if (input.operation === "resolution") {
       await service.setResolved(
@@ -257,11 +291,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    if (input.operation === "execute")
+    if (input.operation === "execute") {
       return NextResponse.json(await executeInsight(input));
+    }
 
-    if (!(await service.settings()).enabled)
+    if (!(await service.settings()).enabled) {
       throw new Error("Insights are disabled");
+    }
 
     await services.jobService.scheduleJob({
       type: "core",

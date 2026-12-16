@@ -19,12 +19,14 @@ async function readScreenshot(
 ): Promise<Uint8Array> {
   if (
     !/^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(screenshot.storageKey)
-  )
+  ) {
     throw new Error("Inspection screenshot unavailable");
+  }
 
   const file = await services.assetsStorage.getFile(screenshot.storageKey);
-  if (!file || file.contentLength > 8_000_000)
+  if (!file || file.contentLength > 8_000_000) {
     throw new Error("Inspection screenshot unavailable");
+  }
 
   const chunks: Buffer[] = [];
   for await (const chunk of file.stream) chunks.push(Buffer.from(chunk));
@@ -54,17 +56,19 @@ export async function runSiteLook(input: {
     "Starting site design inspection",
   );
 
-  if (input.intent !== "own-page" && !/^https?:\/\//i.test(url))
+  if (input.intent !== "own-page" && !/^https?:\/\//i.test(url)) {
     return {
       status: "error",
       message: "A public HTTP or HTTPS URL is required.",
     };
+  }
 
   const emitMedia = (screenshot: AvoScreenshot) => {
     if (
       !/^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(screenshot.storageKey)
-    )
+    ) {
       return;
+    }
 
     onEvent?.("avo.media", {
       kind: "screenshot",
@@ -121,10 +125,11 @@ export async function runSiteLook(input: {
             },
           );
   } catch (error) {
-    if (!(error instanceof Error) || !error.message.includes(CHALLENGE_CODE))
+    if (!(error instanceof Error) || !error.message.includes(CHALLENGE_CODE)) {
       throw error;
+    }
 
-    logger.info({ url }, "Cloudflare challenge requires screenshot link");
+    logger.warn({ url }, "Cloudflare challenge requires screenshot link");
     const t = await getI18nAsync("admin");
     const question = t("avo.siteLook.screenshotLinkQuestion");
 

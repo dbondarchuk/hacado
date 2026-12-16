@@ -15,8 +15,9 @@ export const transitionStyle = {
       return `transition: ${value};`;
     }
 
-    if (value.properties.length === 0 || value.properties.includes("none"))
+    if (value.properties.length === 0 || value.properties.includes("none")) {
       return null;
+    }
 
     const properties = value.properties
       .map(

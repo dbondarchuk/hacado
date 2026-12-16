@@ -134,8 +134,9 @@ export const omit = <T extends NullishRecord, K extends keyof NonNullable<T>>(
   obj: T,
   keys: K[],
 ): OmitResult<T, K> => {
-  if (obj == null || typeof obj !== "object")
+  if (obj == null || typeof obj !== "object") {
     return obj as unknown as OmitResult<T, K>;
+  }
 
   const omitKeys = new Set<PropertyKey>(keys);
   return Object.fromEntries(
@@ -147,8 +148,9 @@ export const pick = <T extends NullishRecord, K extends keyof NonNullable<T>>(
   obj: T,
   keys: K[],
 ): PickResult<T, K> => {
-  if (obj == null || typeof obj !== "object")
+  if (obj == null || typeof obj !== "object") {
     return obj as unknown as PickResult<T, K>;
+  }
 
   const pickKeys = new Set<PropertyKey>(keys);
   return Object.fromEntries(

@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import {
   AvoInsightsService,
   InsightPreparationRejectedError,
@@ -19,8 +20,16 @@ export async function getInsightAccessForUser(
   sessionUser: SessionUser,
   services: IServicesContainer,
 ) {
-  if (!sessionUser?.organizationId || sessionUser.memberStatus !== "active")
+  const logger = getLoggerFactory(
+    "AvoInsightAccess",
+    sessionUser?.organizationId,
+  )("getInsightAccessForUser");
+
+  logger.debug({ event: "function.enter" }, "Checking insight access");
+  if (!sessionUser?.organizationId || sessionUser.memberStatus !== "active") {
+    logger.warn({ reason: "inactive_session" }, "Insight access rejected");
     throw new InsightPreparationRejectedError("Unauthorized");
+  }
 
   const [member, org] = await Promise.all([
     services.teamService.getMemberById(sessionUser.memberId),
@@ -33,8 +42,14 @@ export async function getInsightAccessForUser(
     member.userId !== sessionUser.id ||
     member.organizationId !== sessionUser.organizationId ||
     !org
-  )
+  ) {
+    logger.warn(
+      { reason: "membership_or_organization_unavailable" },
+      "Insight access rejected",
+    );
+
     throw new InsightPreparationRejectedError("Unauthorized");
+  }
 
   const user = {
     ...sessionUser,
@@ -48,8 +63,14 @@ export async function getInsightAccessForUser(
     feesExempt: org.feesExempt === true,
   };
 
-  if (!canUseAvoInsights(user))
+  if (!canUseAvoInsights(user)) {
+    logger.warn(
+      { reason: "permission_or_subscription" },
+      "Insight access rejected",
+    );
+
     throw new InsightPreparationRejectedError("Forbidden");
+  }
 
   const apps = (await getAccessibleConnectedApps(services, user)).filter(
     (a) =>
@@ -66,6 +87,11 @@ export async function getInsightAccessForUser(
     user,
     accessibleAppIds: new Set(apps.map((a) => a._id)),
   };
+
+  logger.debug(
+    { event: "function.return", accessibleAppCount: apps.length },
+    "Insight access granted",
+  );
 
   return {
     services,

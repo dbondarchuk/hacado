@@ -1158,10 +1158,7 @@ export async function executePlatformTool(
   const logger = getLoggerFactory("ai-tools")("executePlatformTool");
   const started = Date.now();
 
-  logger.debug(
-    { tool: name, argKeys: Object.keys(args) },
-    "Executing platform tool",
-  );
+  logger.debug({ tool: name }, "Executing platform tool");
 
   try {
     const result = await executePlatformToolInner(name, args, services);

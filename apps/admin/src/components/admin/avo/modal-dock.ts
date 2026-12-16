@@ -7,6 +7,33 @@ export type AvoModalDock = {
   mode: "side" | "overlay";
 };
 
+/** Grow a dock host for the chat without exceeding its own maximum height. */
+export function sizeAvoDockHost(host: HTMLElement) {
+  const originalValue = host.style.getPropertyValue("min-height");
+  const originalPriority = host.style.getPropertyPriority("min-height");
+  const currentMin = window.getComputedStyle(host).minHeight;
+  const min = CSS.supports("min-height", `max(0px, ${currentMin})`)
+    ? currentMin
+    : "0px";
+
+  return {
+    update() {
+      const currentMax = window.getComputedStyle(host).maxHeight;
+      const max = currentMax === "none" ? "100dvh" : currentMax;
+      host.style.setProperty(
+        "min-height",
+        `max(${min}, min(32rem, 85dvh, ${max}))`,
+        originalPriority,
+      );
+    },
+    restore() {
+      if (originalValue) {
+        host.style.setProperty("min-height", originalValue, originalPriority);
+      } else host.style.removeProperty("min-height");
+    },
+  };
+}
+
 /** Explicit hosts can expand to fit Avo; other dialogs retain automatic wide-modal docking. */
 export function findAvoModalDock(
   layers: Iterable<HTMLElement>,
@@ -22,8 +49,9 @@ export function findAvoModalDock(
       !layer.hasAttribute("data-avo-dock") &&
       width < minWidth &&
       width < WIDE_MODAL_MIN_PX
-    )
+    ) {
       continue;
+    }
 
     return {
       host: layer,

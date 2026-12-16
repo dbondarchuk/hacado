@@ -19,8 +19,9 @@ export async function prepareAvoImage(file: File): Promise<Buffer> {
     !file.size ||
     file.size > 10 * 1024 * 1024 ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-  )
+  ) {
     throw new Error("Invalid image");
+  }
 
   const bytes = Buffer.from(await file.arrayBuffer());
   const metadata = await sharp(bytes, {
@@ -31,8 +32,9 @@ export async function prepareAvoImage(file: File): Promise<Buffer> {
     !metadata.format ||
     !["jpeg", "png", "webp"].includes(metadata.format) ||
     file.type !== `image/${metadata.format}`
-  )
+  ) {
     throw new Error("Invalid image content");
+  }
 
   return prepareAvoScreenshot(bytes);
 }

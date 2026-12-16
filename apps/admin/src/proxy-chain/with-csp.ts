@@ -13,8 +13,9 @@ function buildCsp(frameAncestors: "'none'" | "'self'"): string {
 
 export const withCsp: MiddlewareProxy = (next) => {
   return async (request: NextRequest, event: NextFetchEvent) => {
-    if (request.nextUrl.pathname.startsWith("/_next"))
+    if (request.nextUrl.pathname.startsWith("/_next")) {
       return next(request, event);
+    }
 
     const allowSameOriginFrame =
       request.nextUrl.pathname.startsWith("/install/preview");

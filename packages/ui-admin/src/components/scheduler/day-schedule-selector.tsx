@@ -476,8 +476,9 @@ export const DayScheduleSelector: React.FC<DayScheduleSelectorProps> = ({
       !selectionStart ||
       !selectionEnd ||
       cellDimensions[selectionStart.day].width === 0
-    )
+    ) {
       return { display: "none" };
+    }
 
     const dayIndex = days.indexOf(selectionStart.day);
 
@@ -657,8 +658,9 @@ export const DayScheduleSelector: React.FC<DayScheduleSelectorProps> = ({
       !gridRef.current ||
       cellDimensions[dragState.day].height === 0 ||
       disabled
-    )
+    ) {
       return;
+    }
 
     const clientX =
       "touches" in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;

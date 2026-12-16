@@ -37,8 +37,9 @@ export async function resolveInsightEmailTarget(
       !appointment.customer ||
       appointment.customer.isDeleted ||
       !appointment.customer.email?.trim()
-    )
+    ) {
       return null;
+    }
 
     return {
       appointment,
@@ -71,22 +72,25 @@ export async function buildInsightEmailDraft(
   insight: InsightCandidate,
   preparation: InsightPreparation,
 ): Promise<InsightEmailDraft> {
-  if (getInsightEmailAction(insight) !== "customer-message")
+  if (getInsightEmailAction(insight) !== "customer-message") {
     throw new Error("This email is intended to create a reusable template");
+  }
 
   const resolved = await resolveInsightEmailTarget(services, insight);
-  if (!resolved)
+  if (!resolved) {
     throw new Error(
       "This customer does not have an available email address or the recipient changed",
     );
+  }
 
   const data = preparation.result?.data ?? {};
   const parsed = sendEmailCommunicationRequestSchema.shape.content.safeParse(
     data.content,
   );
 
-  if (!parsed.success)
+  if (!parsed.success) {
     throw new Error("This email draft is incomplete; prepare it again");
+  }
 
   const content = parsed.data;
   const subject = (data.settings as Record<string, unknown> | undefined)

@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type {
   AvoInsightDetector,
   InsightCandidate,
@@ -32,6 +33,19 @@ type CandidateInput = Partial<InsightCandidate> &
 
 const detectorEvents: Record<string, string[]> = {
   tomorrow: ["appointment.*", "schedule.changed", "settings.updated", "app.*"],
+  "upcoming-capacity": [
+    "appointment.*",
+    "schedule.changed",
+    "settings.updated",
+    "app.*",
+  ],
+  "staff-capacity": [
+    "appointment.*",
+    "schedule.changed",
+    "settings.updated",
+    "app.*",
+  ],
+  "repeat-cancellations": ["appointment.*", "customer.*"],
   retention: ["appointment.*", "customer.*"],
   unpaid: ["appointment.*", "payment.*", "customerPackage.*"],
   "no-show": ["appointment.statusChanged"],
@@ -98,6 +112,12 @@ async function rows<T extends Document>(
   filter: Filter<T> = {},
   limit = 20_000,
 ): Promise<T[]> {
+  const logger = getLoggerFactory(
+    "AvoInsightDetectors",
+    organizationId,
+  )("queryRows");
+
+  logger.debug({ collection, limit }, "Querying insight source records");
   const db = await getDbConnection();
   const result = await db
     .collection<T>(collection)
@@ -105,14 +125,25 @@ async function rows<T extends Document>(
     .limit(limit + 1)
     .toArray();
 
-  if (result.length > limit)
+  if (result.length > limit) {
+    logger.error({ collection, limit }, "Insight dataset exceeds limit");
     throw new Error(`Insight dataset exceeds limit: ${collection}`);
+  }
+
+  logger.debug(
+    { collection, count: result.length },
+    "Insight source records loaded",
+  );
 
   return result as T[];
 }
 
 export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
   const cache = new Map<string, Promise<unknown>>();
+  const logger = getLoggerFactory(
+    "AvoInsightDetectors",
+    ctx.organizationId,
+  )("detect");
 
   function memo<T>(key: string, read: () => Promise<T>): Promise<T> {
     if (!cache.has(key)) cache.set(key, read());
@@ -168,7 +199,18 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       events: detectorEvents[id] ?? [],
       validateAction,
       async detect() {
-        return (await detect()).map((item) => ({
+        logger.debug({ detectorId: id }, "Core insight detector started");
+        const candidates = await detect();
+        logger.debug(
+          {
+            detectorId: id,
+            count: candidates.length,
+            reason: candidates.length ? "candidates_found" : "no_candidates",
+          },
+          "Core insight detector returned",
+        );
+
+        return candidates.map((item) => ({
           detectorId: id,
           target: { type: "company" },
           materials: { email: { preferredAction: "create-template" } },
@@ -214,23 +256,37 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     const [all, people] = await Promise.all([appointments(), customers()]);
     const byCustomer = await memo("appointments-by-customer", async () => {
       const grouped = new Map<string, AppointmentEntity[]>();
-      for (const appointment of all)
+      for (const appointment of all) {
         grouped.set(appointment.customerId, [
           ...(grouped.get(appointment.customerId) ?? []),
           appointment,
         ]);
+      }
 
       return grouped;
     });
 
     const result: CandidateInput[] = [];
+    const skipped = {
+      bookingsDisabled: 0,
+      noVisit: 0,
+      outsideWindow: 0,
+      notQualified: 0,
+    };
+
     for (const customer of people) {
-      if (customer.dontAllowBookings) continue;
+      if (customer.dontAllowBookings) {
+        skipped.bookingsDisabled++;
+        continue;
+      }
 
       const related = byCustomer.get(customer._id) ?? [];
       const visits = visitHistory(related, ctx.now);
       const last = visits.at(-1);
-      if (!last) continue;
+      if (!last) {
+        skipped.noVisit++;
+        continue;
+      }
 
       const sinceEnd =
         (+ctx.now - (+new Date(last.dateTime) + last.totalDuration * 60_000)) /
@@ -259,10 +315,15 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       if (
         kind === "first-visit" &&
         (visits.length !== 1 || sinceEnd < 1 || sinceEnd > 3)
-      )
+      ) {
+        skipped.outsideWindow++;
         continue;
+      }
 
-      if (kind === "milestone" && sinceEnd > 7) continue;
+      if (kind === "milestone" && sinceEnd > 7) {
+        skipped.outsideWindow++;
+        continue;
+      }
 
       const lifetimeCount =
         kind === "retention"
@@ -276,14 +337,19 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                 dateTime: { $lte: last.dateTime },
               });
 
-      if (kind === "first-visit")
+      if (kind === "first-visit") {
         qualifies = lifetimeCount === 1 && sinceEnd >= 1 && sinceEnd <= 3;
+      }
 
-      if (kind === "milestone")
+      if (kind === "milestone") {
         qualifies =
           lifetimeCount > 0 && lifetimeCount % 10 === 0 && sinceEnd <= 7;
+      }
 
-      if (!qualifies) continue;
+      if (!qualifies) {
+        skipped.notQualified++;
+        continue;
+      }
 
       result.push({
         occurrenceKey: `${customer._id}:${last._id}`,
@@ -338,20 +404,45 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       });
     }
 
+    logger.debug(
+      {
+        detectorId: kind,
+        customerCount: people.length,
+        candidateCount: result.length,
+        skipped,
+      },
+      "Customer insight eligibility checked",
+    );
+
     return result;
   };
 
-  const definitions = [
-    detector("tomorrow", "scheduling", "interval", async () => {
-      const tomorrow = (await local()).plus({ days: 1 }).startOf("day");
-      const result: CandidateInput[] = [];
-      const history = visitHistory(await appointments(), ctx.now).filter(
-        (appointment) =>
-          +new Date(appointment.dateTime) >= +ctx.now - 90 * dayMs,
-      );
+  const capacityCandidates = async (
+    offsets: number[],
+    minimum: number,
+  ): Promise<CandidateInput[]> => {
+    const result: CandidateInput[] = [];
+    const skipped = {
+      noEligibleHistory: 0,
+      invalidDuration: 0,
+      noAvailability: 0,
+      belowThreshold: 0,
+      invalidHistoricalDuration: 0,
+    };
 
-      const catalog = await services();
-      for (const member of await ctx.services.teamService.getActiveMembers()) {
+    const history = visitHistory(await appointments(), ctx.now).filter(
+      (appointment) => +new Date(appointment.dateTime) >= +ctx.now - 90 * dayMs,
+    );
+
+    const catalog = await services();
+    const members = await ctx.services.teamService.getActiveMembers();
+    if (members.length * offsets.length > 1000) {
+      throw new Error("Insight availability query limit exceeded");
+    }
+
+    for (const offset of offsets) {
+      const tomorrow = (await local()).plus({ days: offset }).startOf("day");
+      for (const member of members) {
         const memberHistory = history.filter(
           (appointment) => appointment.memberId === member._id,
         );
@@ -387,7 +478,10 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           );
 
         const popular = ranked[0];
-        if (!popular) continue;
+        if (!popular) {
+          skipped.noEligibleHistory++;
+          continue;
+        }
 
         const service = popular.service;
         let baseDuration: number | undefined;
@@ -406,8 +500,10 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
               duration < service.durationMin ||
               duration > service.durationMax ||
               (duration - service.durationMin) % service.durationStep !== 0
-            )
+            ) {
+              skipped.invalidHistoricalDuration++;
               continue;
+            }
 
             durations.set(duration, {
               count: (durations.get(duration)?.count ?? 0) + 1,
@@ -428,7 +524,15 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           ),
         );
 
-        if (!duration || !Number.isFinite(duration) || duration <= 0) continue;
+        if (!duration || !Number.isFinite(duration) || duration <= 0) {
+          skipped.invalidDuration++;
+          continue;
+        }
+
+        logger.debug(
+          { memberId: member._id, duration, date: tomorrow.toISODate() },
+          "Querying capacity availability",
+        );
 
         const available = await ctx.services.bookingService.getAvailability(
           duration,
@@ -436,13 +540,23 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           { from: tomorrow.toJSDate(), to: tomorrow.endOf("day").toJSDate() },
         );
 
-        if (!available.length) continue;
+        if (!available.length) {
+          skipped.noAvailability++;
+          continue;
+        }
 
         // Select non-overlapping windows; availability contains overlapping starts.
         const starts: Date[] = [];
-        for (const start of [...available].sort((a, b) => +a - +b))
-          if (!starts.length || +start >= +starts.at(-1)! + duration * 60_000)
+        for (const start of [...available].sort((a, b) => +a - +b)) {
+          if (!starts.length || +start >= +starts.at(-1)! + duration * 60_000) {
             starts.push(start);
+          }
+        }
+
+        if (starts.length < minimum) {
+          skipped.belowThreshold++;
+          continue;
+        }
 
         result.push({
           occurrenceKey: `${member._id}:${tomorrow.toISODate()}`,
@@ -460,10 +574,11 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
               "admin.avoInsights.facts.date",
               "date",
             ),
-            openings: fact(
-              starts.length,
-              "admin.avoInsights.facts.openings",
-              "number",
+            openings: hiddenFact(starts.length),
+            availableTimes: fact(
+              JSON.stringify(starts.map((start) => start.toISOString())),
+              "admin.avoInsights.facts.availableTimes",
+              "time-list",
             ),
             duration: fact(
               duration,
@@ -487,8 +602,230 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           ],
         });
       }
+    }
 
-      return result;
+    logger.debug(
+      {
+        detectorId:
+          offsets.length === 1 && offsets[0] === 1
+            ? "tomorrow"
+            : "upcoming-capacity",
+        memberCount: members.length,
+        dayCount: offsets.length,
+        candidateCount: result.length,
+        skipped,
+      },
+      "Capacity insight eligibility checked",
+    );
+
+    return result;
+  };
+
+  const definitions = [
+    detector("tomorrow", "scheduling", "interval", () =>
+      capacityCandidates([1], 1),
+    ),
+    detector("upcoming-capacity", "scheduling", "daily", () =>
+      capacityCandidates(
+        Array.from({ length: 13 }, (_, i) => i + 2),
+        4,
+      ),
+    ),
+    detector("staff-capacity", "scheduling", "daily", async () => {
+      const members = await ctx.services.teamService.getActiveMembers();
+      const catalog = await services();
+      const start = (await local()).startOf("day");
+      const end = start.plus({ days: 6 }).endOf("day");
+      const results: CandidateInput[] = [];
+      let queries = 0;
+      for (const service of catalog) {
+        if (!service.name?.trim()) continue;
+
+        const assigned = members.filter((member) =>
+          service.staff?.some((a) => a.memberId === member._id),
+        );
+
+        if (assigned.length < 2) continue;
+
+        const counts: { member: (typeof members)[number]; count: number }[] =
+          [];
+
+        for (const member of assigned) {
+          const base =
+            service.durationType === "fixed"
+              ? service.duration
+              : service.durationMin;
+
+          const duration = effectiveStaffDuration(
+            base,
+            service.staff?.find((a) => a.memberId === member._id),
+          );
+
+          if (!duration || !Number.isFinite(duration) || duration <= 0) {
+            continue;
+          }
+
+          if (++queries > 1000) {
+            throw new Error("Insight availability query limit exceeded");
+          }
+
+          const available = await ctx.services.bookingService.getAvailability(
+            duration,
+            member._id,
+            { from: ctx.now, to: end.toJSDate() },
+          );
+
+          const starts: Date[] = [];
+          for (const item of [...available].sort((a, b) => +a - +b)) {
+            if (
+              !starts.length ||
+              +item >= +starts.at(-1)! + duration * 60_000
+            ) {
+              starts.push(item);
+            }
+          }
+
+          counts.push({ member, count: starts.length });
+        }
+
+        counts.sort(
+          (a, b) =>
+            a.count - b.count || a.member._id.localeCompare(b.member._id),
+        );
+
+        const low = counts[0],
+          high = counts.at(-1);
+
+        if (
+          !low ||
+          !high ||
+          low.member._id === high.member._id ||
+          high.count - low.count < 4 ||
+          high.count < low.count * 2
+        ) {
+          continue;
+        }
+
+        results.push({
+          occurrenceKey: service._id,
+          facts: {
+            service: fact(
+              service.name,
+              "admin.avoInsights.facts.service",
+              "text",
+            ),
+            lowerMember: fact(
+              low.member.name,
+              "admin.avoInsights.facts.lowerMember",
+              "text",
+            ),
+            lowerOpenings: fact(
+              low.count,
+              "admin.avoInsights.facts.lowerOpenings",
+              "number",
+            ),
+            higherMember: fact(
+              high.member.name,
+              "admin.avoInsights.facts.higherMember",
+              "text",
+            ),
+            higherOpenings: fact(
+              high.count,
+              "admin.avoInsights.facts.higherOpenings",
+              "number",
+            ),
+            periodEnd: fact(
+              factDate(end.toJSDate()),
+              "admin.avoInsights.facts.periodEnd",
+              "date",
+            ),
+          },
+          memberIds: [low.member._id, high.member._id],
+          entityRefs: [
+            { type: "service", id: service._id },
+            { type: "member", id: low.member._id },
+            { type: "member", id: high.member._id },
+          ],
+          actions: [
+            {
+              id: "review",
+              kind: "link",
+              href: "/dashboard?activeTab=calendar",
+            },
+          ],
+        });
+      }
+
+      return results;
+    }),
+    detector("repeat-cancellations", "operations", "daily", async () => {
+      const since = new Date(+ctx.now - 90 * dayMs);
+      const grouped = new Map<string, AppointmentEntity[]>();
+      for (const appointment of await appointments()) {
+        if (
+          appointment.status !== "canceled" ||
+          +new Date(appointment.dateTime) < +since ||
+          +new Date(appointment.dateTime) > +ctx.now ||
+          !appointment.customerId
+        ) {
+          continue;
+        }
+
+        const list = grouped.get(appointment.customerId) ?? [];
+        list.push(appointment);
+        grouped.set(appointment.customerId, list);
+      }
+
+      const people = new Map(
+        (await customers()).map((customer) => [customer._id, customer]),
+      );
+
+      return [...grouped].flatMap(([customerId, items]) => {
+        const customer = people.get(customerId);
+        if (!customer || items.length < 3) return [];
+
+        return [
+          {
+            occurrenceKey: customerId,
+            target: { type: "customer" as const, customerId },
+            facts: {
+              customer: fact(
+                customer.name,
+                "admin.avoInsights.facts.customer",
+                "text",
+              ),
+              count: fact(
+                items.length,
+                "admin.avoInsights.facts.count",
+                "number",
+              ),
+              periodStart: fact(
+                factDate(since),
+                "admin.avoInsights.facts.periodStart",
+                "date",
+              ),
+              periodEnd: fact(
+                factDate(ctx.now),
+                "admin.avoInsights.facts.periodEnd",
+                "date",
+              ),
+            },
+            memberIds: [...new Set(items.map((item) => item.memberId))],
+            entityRefs: [{ type: "customer" as const, id: customerId }],
+            permissions: [
+              { resource: "customer" as const, action: "read" as const },
+              { resource: "appointment" as const, action: "read" as const },
+            ],
+            actions: [
+              {
+                id: "review",
+                kind: "link" as const,
+                href: `/dashboard/customers/${customerId}/details`,
+              },
+            ],
+          },
+        ];
+      });
     }),
     detector(
       "retention",
@@ -781,16 +1118,18 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
             if (
               (p.expiresAt && +new Date(p.expiresAt) <= +ctx.now) ||
               !["active", "exhausted"].includes(p.status)
-            )
+            ) {
               return false;
+            }
 
-            if (id === "package-expiry")
+            if (id === "package-expiry") {
               return (
                 p.status === "active" &&
                 p.remainingCredits > 0 &&
                 !!p.expiresAt &&
                 +new Date(p.expiresAt) <= +ctx.now + 14 * dayMs
               );
+            }
 
             return (
               p.totalCredits > 0 &&
@@ -885,8 +1224,9 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         status: ["active"],
       });
 
-      if (cards.total > 1000)
+      if (cards.total > 1000) {
         throw new Error("Gift card insight limit exceeded");
+      }
 
       return cards.items
         .filter(
@@ -1143,8 +1483,9 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       return (await services()).flatMap((service) => {
         if (
           existing.some((p) => p.items.some((i) => i.serviceId === service._id))
-        )
+        ) {
           return [];
+        }
 
         const counts = new Map<string, number>();
         const matching = recent.filter((a) => a.service._id === service._id);

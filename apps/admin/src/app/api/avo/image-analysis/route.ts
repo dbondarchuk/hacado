@@ -17,8 +17,9 @@ export const maxDuration = 300;
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/image-analysis")("POST");
   const session = await getSession();
-  if (!session?.user?.id || !session.user.organizationId)
+  if (!session?.user?.id || !session.user.organizationId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const services = await getServicesContainer();
   const rate = checkRateLimit({
@@ -27,11 +28,13 @@ export async function POST(request: NextRequest) {
     windowMs: 60_000,
   });
 
-  if (!rate.allowed)
+  if (!rate.allowed) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
 
-  if (Number(request.headers.get("content-length") || 0) > 31 * 1024 * 1024)
+  if (Number(request.headers.get("content-length") || 0) > 31 * 1024 * 1024) {
     return NextResponse.json({ error: "Invalid images" }, { status: 413 });
+  }
 
   const savedKeys: string[] = [];
   try {
@@ -47,8 +50,9 @@ export async function POST(request: NextRequest) {
           file.size > 10 * 1024 * 1024 ||
           !["image/jpeg", "image/png", "image/webp"].includes(file.type),
       )
-    )
+    ) {
       return NextResponse.json({ error: "Invalid images" }, { status: 400 });
+    }
 
     logger.debug(
       { imageCount: files.length },
@@ -139,7 +143,7 @@ export async function POST(request: NextRequest) {
         .catch(() => undefined);
     }
 
-    logger.error({ error }, "Avo image analysis failed");
+    logger.error({ err: error }, "Avo image analysis failed");
     return NextResponse.json(
       { error: "Image analysis failed" },
       { status: 500 },

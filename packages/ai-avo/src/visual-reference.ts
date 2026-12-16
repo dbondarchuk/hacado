@@ -76,8 +76,9 @@ export async function analyzeVisualReference(input: {
     !lookBrief.composition.sections.length &&
     !analysis.transcription.text.trim() &&
     !analysis.transcription.uncertainParts.length
-  )
+  ) {
     throw new Error("Image analysis returned no observations or source text");
+  }
 
   return { lookBrief, transcription: analysis.transcription };
 }

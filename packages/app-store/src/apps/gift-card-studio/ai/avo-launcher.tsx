@@ -217,7 +217,7 @@ export function GiftCardAvoLauncher(props: {
                   viewport?: string;
                 };
 
-                if (media.storageKey && media.url && media.labelKey)
+                if (media.storageKey && media.url && media.labelKey) {
                   input.onMedia?.(
                     media as {
                       storageKey: string;
@@ -226,6 +226,7 @@ export function GiftCardAvoLauncher(props: {
                       viewport?: string;
                     },
                   );
+                }
               }
             },
           },

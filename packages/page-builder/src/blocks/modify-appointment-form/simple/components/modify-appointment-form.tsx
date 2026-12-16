@@ -241,8 +241,9 @@ export const ModifyAppointmentForm: React.FC<
       !appointment.allowed ||
       !appointment.duration ||
       !appointment.memberId
-    )
+    ) {
       return;
+    }
 
     if (errors.fetchTitle === "booking.availability.fetchFailedTitle") return;
 

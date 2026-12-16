@@ -1,4 +1,5 @@
 import { getActor } from "@/app/utils";
+import { getLoggerFactory } from "@hacado/logger";
 import {
   availableAppInsightActions,
   getInsightEmailAction,
@@ -47,13 +48,57 @@ export async function executeInsight(input: {
   insightActionId?: string;
 }) {
   const { service, access, services } = await getInsightAccess();
+  const logger = getLoggerFactory(
+    "AvoInsightActions",
+    service.organizationId,
+  )("execute");
+
+  const reject = (reason: string, message: string): never => {
+    logger.warn(
+      { insightId: input.insightId, action: input.action, reason },
+      "Insight action rejected",
+    );
+
+    throw new Error(message);
+  };
+
+  logger.debug(
+    {
+      event: "function.enter",
+      insightId: input.insightId,
+      action: input.action,
+      preparationId: input.preparationId,
+    },
+    "Insight action requested",
+  );
+
+  logger.debug(
+    { insightId: input.insightId, stage: "revalidate_insight" },
+    "Revalidating insight action",
+  );
+
   const insight = await service.get(input.insightId, access, true);
-  if (insight.revision !== input.revision)
-    throw new Error("Insight changed; review the current evidence");
+  if (insight.revision !== input.revision) {
+    reject("revision_changed", "Insight changed; review the current evidence");
+  }
+
+  logger.debug(
+    { insightId: input.insightId, stage: "connect_database" },
+    "Opening insight preparation collection",
+  );
 
   const db = await getDbConnection();
   const preparations = db.collection<InsightPreparation>(
     insightCollections.preparations,
+  );
+
+  logger.debug(
+    {
+      insightId: input.insightId,
+      preparationId: input.preparationId,
+      stage: "load_preparation",
+    },
+    "Loading prepared insight material",
   );
 
   const preparation = input.preparationId
@@ -66,23 +111,27 @@ export async function executeInsight(input: {
       })
     : null;
 
-  if (input.action !== "app" && !preparation)
-    throw new Error("Prepared content not found");
+  if (input.action !== "app" && !preparation) {
+    reject("preparation_unavailable", "Prepared content not found");
+  }
 
   if (
     preparation &&
     !(await service.allowedAssets(insight, access)).includes(preparation.asset)
-  )
-    throw new Error("Preparation is no longer accessible");
+  ) {
+    reject("material_inaccessible", "Preparation is no longer accessible");
+  }
 
   if (
     input.action === "save" &&
     preparation?.asset === "email" &&
     getInsightEmailAction(insight) !== "template"
-  )
-    throw new Error(
+  ) {
+    reject(
+      "customer_email_requires_review",
       "Open the communication dialog to edit and send this customer email",
     );
+  }
 
   const appAction =
     input.action === "app"
@@ -99,8 +148,9 @@ export async function executeInsight(input: {
         ).find((action) => action.id === input.insightActionId)
       : undefined;
 
-  if (input.action === "app" && !appAction)
-    throw new Error("Insight action is unavailable");
+  if (input.action === "app" && !appAction) {
+    reject("app_action_unavailable", "Insight action is unavailable");
+  }
 
   const _id = insightId(
     service.organizationId,
@@ -124,6 +174,16 @@ export async function executeInsight(input: {
     updatedAt: new Date(),
   };
 
+  logger.debug(
+    {
+      insightId: insight._id,
+      executionId: execution._id,
+      action: input.action,
+      stage: "claim_execution",
+    },
+    "Claiming insight action execution",
+  );
+
   const recorded = await runInsightExecution(
     executions,
     execution,
@@ -145,8 +205,9 @@ export async function executeInsight(input: {
         preparation!.asset === "page" ||
         preparation!.asset === "banner"
       ) {
-        if (!hasPermission(access.user, "page", "update"))
+        if (!hasPermission(access.user, "page", "update")) {
           throw new Error("Forbidden");
+        }
 
         const title = String(
           settings.title ??
@@ -165,10 +226,20 @@ export async function executeInsight(input: {
           publishDate: new Date(),
         });
 
-        if (!(await services.pagesService.checkUniqueSlug(page.slug)))
+        if (!(await services.pagesService.checkUniqueSlug(page.slug))) {
           throw new Error(
             "The destination URL is already in use. Prepare a fresh page before saving.",
           );
+        }
+
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: preparation!._id,
+            stage: "create_page",
+          },
+          "Creating insight page draft",
+        );
 
         const saved = await services.pagesService.createPage(page, actor);
         preparation!.result = {
@@ -177,8 +248,9 @@ export async function executeInsight(input: {
           editHref: `/dashboard/pages/${saved._id}`,
         };
       } else if (preparation!.asset === "email") {
-        if (!hasPermission(access.user, "communication", "send"))
+        if (!hasPermission(access.user, "communication", "send")) {
           throw new Error("Forbidden");
+        }
 
         const template = templateSchema.parse({
           name: `Avo ${String(insightFactValue(insight.facts.occasion) ?? insight.detectorId)} ${randomUUID().slice(0, 6)}`,
@@ -191,6 +263,15 @@ export async function executeInsight(input: {
           ),
           value: data.content,
         });
+
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: preparation!._id,
+            stage: "create_template",
+          },
+          "Creating insight email template",
+        );
 
         const saved = await services.templatesService.createTemplate(
           template,
@@ -217,12 +298,32 @@ export async function executeInsight(input: {
         preparation!.result = { ...preparation!.result, ...saved };
       }
 
-      if (preparation)
+      if (preparation) {
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: preparation._id,
+            stage: "persist_result",
+          },
+          "Saving insight action result",
+        );
+
         await preparations.updateOne(
           { _id: preparation._id },
           { $set: { result: preparation.result, updatedAt: new Date() } },
         );
+      }
     },
+  );
+
+  logger.debug(
+    {
+      event: "function.return",
+      insightId: insight._id,
+      executionId: recorded._id,
+      status: recorded.status,
+    },
+    "Insight action completed",
   );
 
   return { execution: recorded, preparation };

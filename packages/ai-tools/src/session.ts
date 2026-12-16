@@ -33,10 +33,6 @@ function parseAppToolName(
   };
 }
 
-function argKeys(args: Record<string, unknown>): string[] {
-  return Object.keys(args);
-}
-
 function isToolAllowedForUser(
   definition: AIToolDefinition,
   user: SessionUser | undefined,
@@ -266,10 +262,7 @@ export async function createAIToolsSession(
         return { error: "Tool not available for this user." };
       }
 
-      executeLogger.debug(
-        { tool: name, argKeys: argKeys(args) },
-        "Executing tool",
-      );
+      executeLogger.debug({ tool: name }, "Executing tool");
 
       try {
         let result: unknown;

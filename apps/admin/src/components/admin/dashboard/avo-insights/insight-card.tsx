@@ -118,7 +118,7 @@ export function InsightCard({
   let dateText = date ? formatFact(date) : undefined;
   if (date?.format === "datetime") {
     const parsed = new Date(date.value);
-    if (!Number.isNaN(+parsed))
+    if (!Number.isNaN(+parsed)) {
       dateText = new Intl.DateTimeFormat(locale, {
         month: "short",
         day: "numeric",
@@ -126,6 +126,7 @@ export function InsightCard({
         minute: "2-digit",
         timeZone,
       }).format(parsed);
+    }
   }
 
   const durationText =

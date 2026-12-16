@@ -45,8 +45,9 @@ function decodePart(
 
   const formatted = formatIsoValue(answer.value, timeZone, locale);
   if (formatted) return { type: "text", text: formatted };
-  if (answer.label && answer.label !== answer.value)
+  if (answer.label && answer.label !== answer.value) {
     return { type: "labeled", label: answer.label, value: answer.value };
+  }
 
   return { type: "text", text: answer.value };
 }
@@ -68,8 +69,9 @@ export function parseUserFacingAiAnswer(
         typeof value === "string" ? decodePart(value, timeZone, locale) : null,
       );
 
-      if (parts.length && parts.every((part) => part !== null))
+      if (parts.length && parts.every((part) => part !== null)) {
         return parts as AskUserDisplayPart[];
+      }
     }
   } catch {
     /* Ordinary chat text is not JSON. */

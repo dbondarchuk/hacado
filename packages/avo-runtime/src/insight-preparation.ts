@@ -3,6 +3,7 @@ import {
   resolveModelForTask,
   trackUsage,
 } from "@hacado/ai-core";
+import { getLoggerFactory } from "@hacado/logger";
 import {
   insightCollections,
   insightId,
@@ -26,6 +27,7 @@ import { memberEventSource } from "@hacado/types/events";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { createHash, randomUUID } from "node:crypto";
 import { getInsightAccessForUser } from "./insight-access";
+import { socialCaptionFacts, socialCaptionPrompt } from "./social-caption";
 import { createAvoAgentToolDeps } from "./specialist-agents";
 
 export async function runInsightPreparation(
@@ -40,20 +42,53 @@ export async function runInsightPreparation(
   expectedAttempts?: Record<string, string>,
 ) {
   const { service, services, access, apps } = background;
+  const logger = getLoggerFactory(
+    "AvoInsightsPreparation",
+    service.organizationId,
+  )("prepareMaterials");
+
+  logger.debug(
+    {
+      event: "function.enter",
+      insightId: input.insightId,
+      assetCount: input.assets.length,
+      background: !!expectedAttempts,
+    },
+    "Preparing insight materials",
+  );
 
   const org = await services.organizationService.getOrganization();
-  if (!org) throw new InsightPreparationRejectedError("Organization not found");
+  if (!org) {
+    logger.warn(
+      { insightId: input.insightId, reason: "organization_unavailable" },
+      "Insight material preparation rejected",
+    );
+
+    throw new InsightPreparationRejectedError("Organization not found");
+  }
 
   const websiteUrl = getWebsiteUrl(org);
   const insight = await service.get(input.insightId, access, true);
-  if (insight.revision !== input.revision)
+  if (insight.revision !== input.revision) {
+    logger.warn(
+      { insightId: input.insightId, reason: "revision_changed" },
+      "Insight material preparation rejected",
+    );
+
     throw new InsightPreparationRejectedError(
       "Insight changed; review the current evidence",
     );
+  }
 
   const allowed = await service.allowedAssets(insight, access);
-  if (!input.assets.length || input.assets.some((a) => !allowed.includes(a)))
+  if (!input.assets.length || input.assets.some((a) => !allowed.includes(a))) {
+    logger.warn(
+      { insightId: input.insightId, reason: "assets_unavailable" },
+      "Insight material preparation rejected",
+    );
+
     throw new InsightPreparationRejectedError("Preparation is not available");
+  }
 
   const actor = memberEventSource(access.user.memberId);
 
@@ -83,7 +118,7 @@ export async function runInsightPreparation(
     .slice(0, 12);
 
   const campaignKey = insight._id;
-  if (insight.detectorId === "seasonal")
+  if (insight.detectorId === "seasonal") {
     await db
       .collection<{
         _id: string;
@@ -108,6 +143,7 @@ export async function runInsightPreparation(
         },
         { upsert: true },
       );
+  }
 
   const output: InsightPreparation[] = [];
   let destination = "";
@@ -120,10 +156,12 @@ export async function runInsightPreparation(
       p.revision === insight.revision,
   );
 
-  if (page)
+  if (page) {
     destination = `Proposed campaign destination: ${websiteUrl}/${String((page.result?.data?.settings as Record<string, unknown>)?.slug ?? "")}. It is a draft until the owner publishes it.`;
+  }
 
   const prepareAsset = async (asset: InsightAsset): Promise<void> => {
+    const startedAt = Date.now();
     const queued = expectedAttempts
       ? await collection
           .find({
@@ -140,7 +178,14 @@ export async function runInsightPreparation(
       (p) => p.attemptId === expectedAttempts?.[p._id],
     );
 
-    if (expectedAttempts && !expected) return;
+    if (expectedAttempts && !expected) {
+      logger.debug(
+        { insightId: insight._id, asset, reason: "attempt_not_found" },
+        "Insight material skipped",
+      );
+
+      return;
+    }
 
     const id =
       expected?._id ??
@@ -155,8 +200,19 @@ export async function runInsightPreparation(
       organizationId: service.organizationId,
     });
 
-    if (expectedAttempts && existing?.attemptId !== expectedAttempts[id])
+    if (expectedAttempts && existing?.attemptId !== expectedAttempts[id]) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          preparationId: id,
+          asset,
+          reason: "attempt_superseded",
+        },
+        "Insight material skipped",
+      );
+
       return;
+    }
 
     if (
       existing?.status === "preparing" &&
@@ -172,6 +228,16 @@ export async function runInsightPreparation(
         },
       );
 
+      logger.warn(
+        {
+          insightId: insight._id,
+          preparationId: id,
+          asset,
+          reason: "stale_attempt",
+        },
+        "Insight material preparation interrupted",
+      );
+
       existing.status = "failed";
     }
 
@@ -180,6 +246,16 @@ export async function runInsightPreparation(
       existing.status !== "failed" &&
       existing.status !== "queued"
     ) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          preparationId: id,
+          asset,
+          status: existing.status,
+        },
+        "Existing insight material retained",
+      );
+
       output.push(existing);
       return;
     }
@@ -187,7 +263,15 @@ export async function runInsightPreparation(
     const now = new Date();
     const brief = [
       `Prepare ${asset} for ${general.name}. Language: ${access.user.language}. Business timezone: ${general.timeZone}.`,
-      `Opportunity: ${insight.detectorId}. Verified facts: ${JSON.stringify(insightFactValues(insight.facts))}.`,
+      `Opportunity: ${insight.detectorId}. Verified facts: ${JSON.stringify(
+        asset === "social"
+          ? socialCaptionFacts(
+              insightFactValues(insight.facts),
+              access.user.language,
+              general.timeZone,
+            )
+          : insightFactValues(insight.facts),
+      )}.`,
       "Use the real business context and catalog. Do not invent prices, discounts, availability, opening hours, or claims. Create reviewable content only. Do not publish or send.",
       input.brief
         ? `Owner's brief: ${input.brief}`
@@ -235,6 +319,11 @@ export async function runInsightPreparation(
       );
 
       if (!claimed.modifiedCount) {
+        logger.debug(
+          { insightId: insight._id, preparationId: id, asset },
+          "Concurrent insight material already claimed",
+        );
+
         output.push((await collection.findOne({ _id: id }))!);
         return;
       }
@@ -242,12 +331,29 @@ export async function runInsightPreparation(
       try {
         await collection.insertOne(preparation);
       } catch (error) {
-        if ((error as { code?: number }).code !== 11000) throw error;
+        if ((error as { code?: number }).code !== 11000) {
+          logger.error(
+            { err: error, insightId: insight._id, preparationId: id, asset },
+            "Insight material claim failed",
+          );
+
+          throw error;
+        }
+
+        logger.debug(
+          { insightId: insight._id, preparationId: id, asset },
+          "Concurrent insight material already inserted",
+        );
 
         output.push((await collection.findOne({ _id: id }))!);
         return;
       }
     }
+
+    logger.debug(
+      { insightId: insight._id, preparationId: id, asset },
+      "Insight material preparation started",
+    );
 
     try {
       if (asset === "social") {
@@ -258,8 +364,7 @@ export async function runInsightPreparation(
           messages: [
             {
               role: "system",
-              content:
-                "Write concise ready-to-review social captions using only supplied business facts. Return plain text. Never invent a destination URL.",
+              content: socialCaptionPrompt(insight.detectorId),
             },
             { role: "user", content: brief },
           ],
@@ -300,8 +405,19 @@ export async function runInsightPreparation(
           if (
             candidate.status !== "connected" ||
             !access.accessibleAppIds.has(candidate._id)
-          )
+          ) {
+            logger.debug(
+              {
+                insightId: insight._id,
+                asset,
+                appId: candidate._id,
+                reason: "app_unavailable",
+              },
+              "Insight material provider skipped",
+            );
+
             continue;
+          }
 
           const { service: provider } =
             await services.connectedAppsService.getAppService<IAvoInsightMaterialProvider>(
@@ -312,8 +428,19 @@ export async function runInsightPreparation(
             !provider
               .getInsightMaterialAssets(candidate)
               .some((material) => material.asset === asset)
-          )
+          ) {
+            logger.debug(
+              {
+                insightId: insight._id,
+                asset,
+                appId: candidate._id,
+                reason: "asset_unsupported",
+              },
+              "Insight material provider skipped",
+            );
+
             continue;
+          }
 
           app = apps.find((a) => a._id === candidate._id);
           result = await provider.prepareInsightMaterial(
@@ -330,10 +457,11 @@ export async function runInsightPreparation(
           break;
         }
 
-        if (!result && !["email", "page", "banner"].includes(asset))
+        if (!result && !["email", "page", "banner"].includes(asset)) {
           throw new Error("Required content app is unavailable");
+        }
 
-        if (!result)
+        if (!result) {
           result = await agents.runAgent({
             agentId: asset === "email" ? "platform:email" : "platform:page",
             brief,
@@ -341,13 +469,15 @@ export async function runInsightPreparation(
             language: access.user.language,
             signal,
           });
+        }
 
-        if (result.status !== "completed")
+        if (result.status !== "completed") {
           throw new Error(
             result.status === "error"
               ? result.message
               : "Builder needs more details; update your brief and retry",
           );
+        }
 
         preparation.result = {
           summary: result.summary ?? result.title,
@@ -368,7 +498,20 @@ export async function runInsightPreparation(
 
       preparation.status = "ready";
     } catch (error) {
-      if (isInsightPreparationInfrastructureError(error)) throw error;
+      const infrastructure = isInsightPreparationInfrastructureError(error);
+      logger.error(
+        {
+          insightId: insight._id,
+          preparationId: id,
+          asset,
+          infrastructure,
+          errorName: error instanceof Error ? error.name : "UnknownError",
+          durationMs: Date.now() - startedAt,
+        },
+        "Insight material preparation failed",
+      );
+
+      if (infrastructure) throw error;
 
       preparation.status = "failed";
       preparation.error =
@@ -390,6 +533,17 @@ export async function runInsightPreparation(
           updatedAt: preparation.updatedAt,
         },
       },
+    );
+
+    logger.debug(
+      {
+        insightId: insight._id,
+        preparationId: id,
+        asset,
+        status: preparation.status,
+        durationMs: Date.now() - startedAt,
+      },
+      "Insight material preparation finished",
     );
 
     output.push(preparation);
@@ -414,6 +568,15 @@ export async function runInsightPreparation(
   if (failure?.status === "rejected") throw failure.reason;
 
   output.sort((a, b) => selected.indexOf(a.asset) - selected.indexOf(b.asset));
+
+  logger.debug(
+    {
+      event: "function.return",
+      insightId: insight._id,
+      preparedCount: output.length,
+    },
+    "Insight materials processed",
+  );
 
   return output;
 }

@@ -1600,18 +1600,20 @@ export function createAvoAgentToolDeps(input: {
               "platform:text-message",
               "platform:site-look",
             ].includes(agentId)
-          )
+          ) {
             return {
               status: "error",
               message:
                 "This builder does not support private preparation. Review changes in its editor.",
             };
+          }
 
           if (
             agentId === "platform:page" &&
             !hasPermission(user, "page", "update")
-          )
+          ) {
             return { status: "error", message: "Forbidden" };
+          }
         } else {
           const parsed = parseAppAgentId(agentId);
           if (!parsed) return { status: "error", message: "Invalid app agent" };
@@ -1635,11 +1637,12 @@ export function createAvoAgentToolDeps(input: {
             ) ||
             app.status !== "connected" ||
             !providers.some((provider) => provider._id === app._id)
-          )
+          ) {
             return {
               status: "error",
               message: "This app is unavailable for private preparation",
             };
+          }
 
           const { service: provider } =
             await services.connectedAppsService.getAppService<IAvoInsightMaterialProvider>(
@@ -1660,8 +1663,9 @@ export function createAvoAgentToolDeps(input: {
                       material.feature,
                     )),
               )
-          )
+          ) {
             return { status: "error", message: "Forbidden" };
+          }
         }
       }
 
@@ -1672,11 +1676,12 @@ export function createAvoAgentToolDeps(input: {
             brief.match(/https?:\/\/[^\s)]+/i)?.[0] ||
             "";
 
-          if (!input.runSiteLook)
+          if (!input.runSiteLook) {
             return {
               status: "error",
               message: "Site inspection is unavailable in this context",
             };
+          }
 
           return input.runSiteLook({
             requestId: input.requestId,

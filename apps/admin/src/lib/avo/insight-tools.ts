@@ -102,8 +102,9 @@ export function createInsightChatTools(): AIToolsJobTool[] {
                   .max(200)
                   .refine(isInsightAsset)
                   .transform((value) => {
-                    if (!isInsightAsset(value))
+                    if (!isInsightAsset(value)) {
                       throw new Error("Invalid material");
+                    }
 
                     return value;
                   }),

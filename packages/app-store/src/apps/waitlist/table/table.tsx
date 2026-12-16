@@ -126,8 +126,9 @@ export const WaitlistTable: React.FC<{
         void loadOffers(items);
       } catch (e: any) {
         console.error(e);
-        if (active)
+        if (active) {
           toast.error(t("table.toast.error_loading_waitlist_entries"));
+        }
       } finally {
         if (active) setLoading(false);
       }

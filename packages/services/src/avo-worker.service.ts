@@ -38,23 +38,43 @@ export class AvoWorkerService implements IAvoWorkerService {
   }
 
   async prepareInsightMaterials(preparationJobId: string): Promise<void> {
-    const { queue } = clients(this.redis);
-    await queue.add(
-      "prepareInsightMaterials",
-      {
-        type: "prepareInsightMaterials",
-        organizationId: this.organizationId,
-        requestId: randomUUID(),
-        payload: { preparationJobId },
-      },
-      {
-        jobId: preparationJobId,
-        attempts: 3,
-        backoff: { type: "exponential", delay: 5000 },
-        removeOnComplete: { age: 86400, count: 1000 },
-        removeOnFail: { age: 86400, count: 1000 },
-      },
+    const logger = this.loggerFactory("prepareInsightMaterials");
+    logger.debug(
+      { event: "function.enter", preparationJobId },
+      "Queueing insight preparation",
     );
+
+    const { queue } = clients(this.redis);
+    try {
+      await queue.add(
+        "prepareInsightMaterials",
+        {
+          type: "prepareInsightMaterials",
+          organizationId: this.organizationId,
+          requestId: randomUUID(),
+          payload: { preparationJobId },
+        },
+        {
+          jobId: preparationJobId,
+          attempts: 3,
+          backoff: { type: "exponential", delay: 5000 },
+          removeOnComplete: { age: 86400, count: 1000 },
+          removeOnFail: { age: 86400, count: 1000 },
+        },
+      );
+
+      logger.debug(
+        { event: "function.return", preparationJobId },
+        "Insight preparation queued",
+      );
+    } catch (error) {
+      logger.error(
+        { event: "function.error", err: error, preparationJobId },
+        "Unable to queue insight preparation",
+      );
+
+      throw error;
+    }
   }
 
   inspectSite(
@@ -148,8 +168,13 @@ export class AvoWorkerService implements IAvoWorkerService {
     options.signal?.throwIfAborted();
 
     const cacheResult = async (result: AvoInspectionResult) => {
-      if (capturesMedia || options.signal?.aborted || result.screenshots.length)
+      if (
+        capturesMedia ||
+        options.signal?.aborted ||
+        result.screenshots.length
+      ) {
         return;
+      }
 
       try {
         await this.redis.set(cacheKey, JSON.stringify(result), "EX", 3600);
@@ -186,7 +211,7 @@ export class AvoWorkerService implements IAvoWorkerService {
       jobId: string;
       data: unknown;
     }) => {
-      if (changedId === job.id && data && typeof data === "object")
+      if (changedId === job.id && data && typeof data === "object") {
         if (!options.signal?.aborted) {
           logger.debug(
             {
@@ -199,6 +224,7 @@ export class AvoWorkerService implements IAvoWorkerService {
 
           options.onProgress?.(data as AvoWorkerProgress);
         }
+      }
     };
 
     events.on("progress", onProgress);
@@ -207,7 +233,7 @@ export class AvoWorkerService implements IAvoWorkerService {
         .set(`avo:cancel:${job.id}`, "1", "EX", 600)
         .catch((error) => {
           logger.warn(
-            { jobId: job.id, error },
+            { jobId: job.id, err: error },
             "Failed to cancel inspection job",
           );
         });
@@ -220,7 +246,7 @@ export class AvoWorkerService implements IAvoWorkerService {
 
     void aborted.catch(() => undefined);
     const onAbort = () => {
-      logger.info(
+      logger.debug(
         { event: "function.progress", jobId: job.id, stage: "cancelling" },
         "Cancelling inspection request",
       );
@@ -256,12 +282,13 @@ export class AvoWorkerService implements IAvoWorkerService {
           throw new Error("Avo inspection completed without a valid result");
         }
 
-        for (const screenshot of result.screenshots)
+        for (const screenshot of result.screenshots) {
           options.onProgress?.({
             stage: "capturing",
             labelKey: "avo.siteLook.screenshotReady",
             screenshot,
           });
+        }
 
         options.signal?.throwIfAborted();
         await cacheResult(result);

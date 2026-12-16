@@ -144,8 +144,9 @@ const DateTimeInput = React.forwardRef<HTMLInputElement, DateTimeInputProps>(
         selectedSegmentAt === undefined ||
         selectedSegmentAt < 0 ||
         selectedSegmentAt >= segments.length
-      )
+      ) {
         return undefined;
+      }
 
       return segments[selectedSegmentAt];
     }, [segments, selectedSegmentAt]);

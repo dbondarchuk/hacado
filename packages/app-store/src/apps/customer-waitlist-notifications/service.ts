@@ -109,8 +109,9 @@ export class CustomerWaitlistNotificationsConnectedApp
     if (
       kind !== "offer-opened-slot" ||
       insight.facts.notifierId?.value !== app._id
-    )
+    ) {
       throw new Error("Invalid waitlist insight action");
+    }
 
     await queueWaitlistInsightOffer(ctx, insight);
   }

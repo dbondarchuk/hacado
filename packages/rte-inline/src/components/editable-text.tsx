@@ -706,8 +706,9 @@ const EditableTextInner = forwardRef<
               el.contains(documentElement.activeElement),
             )
           )
-        )
+        ) {
           return;
+        }
 
         const selection = savedSelectionRef.current;
         if (!selection || !editorRef.current) return;

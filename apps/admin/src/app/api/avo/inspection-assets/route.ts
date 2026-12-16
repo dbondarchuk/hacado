@@ -8,8 +8,9 @@ export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/inspection-assets")("GET");
   try {
     const session = await getSession();
-    if (!session?.user?.id || !session.user.organizationId)
+    if (!session?.user?.id || !session.user.organizationId) {
       return new NextResponse(null, { status: 401 });
+    }
 
     const key = request.nextUrl.searchParams.get("key") || "";
     if (!/^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(key)) {
@@ -21,8 +22,9 @@ export async function GET(request: NextRequest) {
       `avo:image-owner:${session.user.organizationId}:${key}`,
     );
 
-    if (owner && owner !== session.user.id)
+    if (owner && owner !== session.user.id) {
       return new NextResponse(null, { status: 404 });
+    }
 
     logger.debug({ storageKey: key }, "Loading Avo inspection image");
     const file = await services.assetsStorage.getFile(key);
@@ -54,7 +56,7 @@ export async function GET(request: NextRequest) {
       },
     );
   } catch (error) {
-    logger.error({ error }, "Failed to load Avo inspection image");
+    logger.error({ err: error }, "Failed to load Avo inspection image");
     throw error;
   }
 }
@@ -62,8 +64,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/inspection-assets")("POST");
   const session = await getSession();
-  if (!session?.user?.id || !session.user.organizationId)
+  if (!session?.user?.id || !session.user.organizationId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const body = (await request.json().catch(() => null)) as {
     keys?: unknown;
@@ -78,8 +81,9 @@ export async function POST(request: NextRequest) {
         typeof key === "string" &&
         /^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(key),
     )
-  )
+  ) {
     return NextResponse.json({ error: "Invalid media keys" }, { status: 400 });
+  }
 
   const services = await getServicesContainer();
   logger.debug({ imageCount: keys.length }, "Releasing Avo inspection images");

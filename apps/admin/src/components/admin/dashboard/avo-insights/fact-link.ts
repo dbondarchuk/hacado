@@ -36,8 +36,9 @@ export function insightFactHref(insight: AvoInsight, key: string) {
       : undefined;
   }
 
-  if ((key === "service" || key === "date") && appointmentId)
+  if ((key === "service" || key === "date") && appointmentId) {
     return `/dashboard/appointments/${encodeURIComponent(appointmentId)}`;
+  }
 
   if (key === "service") {
     const id = ref("service");
@@ -49,8 +50,9 @@ export function insightFactHref(insight: AvoInsight, key: string) {
   if (
     (key === "name" && ref("customer-package")) ||
     (key === "code" && ref("gift-card"))
-  )
+  ) {
     return insight.actions.find(
       (action) => action.kind === "link" && action.href,
     )?.href;
+  }
 }

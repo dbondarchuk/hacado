@@ -7,8 +7,9 @@ export const withLocale: MiddlewareProxy = (next) => {
       /^(\/_next\/static|\/_next\/image|\/favicon.ico)/.test(
         request.nextUrl.pathname,
       )
-    )
+    ) {
       return next(request, event);
+    }
 
     const { nextUrl } = request;
     const locale = nextUrl.searchParams.get("lng");

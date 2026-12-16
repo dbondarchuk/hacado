@@ -20,29 +20,34 @@ export type InspectPayload = {
 };
 
 export function validateInspectPayload(value: unknown): InspectPayload {
-  if (!value || typeof value !== "object")
+  if (!value || typeof value !== "object") {
     throw new Error("Invalid inspection payload");
+  }
 
   const input = value as Record<string, unknown>;
-  if (typeof input.url !== "string" || input.url.length > 2048)
+  if (typeof input.url !== "string" || input.url.length > 2048) {
     throw new Error("Invalid inspection URL");
+  }
 
   const capture = (input.capture ?? {}) as Record<string, unknown>;
   const extract = (input.extract ?? {}) as Record<string, unknown>;
-  if (typeof capture !== "object" || typeof extract !== "object")
+  if (typeof capture !== "object" || typeof extract !== "object") {
     throw new Error("Invalid inspection options");
+  }
 
   const captureMode = input.captureMode ?? "fullPage";
-  if (!["fullPage", "viewport", "section"].includes(String(captureMode)))
+  if (!["fullPage", "viewport", "section"].includes(String(captureMode))) {
     throw new Error("Invalid capture mode");
+  }
 
   const sectionText =
     typeof input.sectionText === "string"
       ? input.sectionText.trim().slice(0, 200)
       : undefined;
 
-  if (captureMode === "section" && !sectionText)
+  if (captureMode === "section" && !sectionText) {
     throw new Error("Section text is required for focused capture");
+  }
 
   return {
     url: input.url,
@@ -77,8 +82,9 @@ type Context = Parameters<
 
 async function assertNotCancelled(context: Context) {
   context.signal.throwIfAborted();
-  if (context.signal.aborted || (await context.cancelled()))
+  if (context.signal.aborted || (await context.cancelled())) {
     throw new DOMException("Inspection cancelled", "AbortError");
+  }
 }
 
 async function extractPage(page: Page, extract: InspectPayload["extract"]) {
@@ -197,15 +203,17 @@ async function capturePage(
   );
 
   if (mode === "fullPage") {
-    if (pageHeight > 15000)
+    if (pageHeight > 15000) {
       throw new Error("Page is too long for a full-page screenshot");
+    }
 
     const scrollSteps = await page.evaluate(async () => {
       const step = Math.max(200, Math.floor(window.innerHeight * 0.75));
       let steps = 0;
       for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-        if (y > 15000)
+        if (y > 15000) {
           throw new Error("Page is too long for a full-page screenshot");
+        }
 
         // Let intersection-triggered content and animations settle before moving on.
         window.scrollTo({ top: y, behavior: "instant" });
@@ -232,8 +240,9 @@ async function capturePage(
       ),
     );
 
-    if (loadedHeight > 15000)
+    if (loadedHeight > 15000) {
       throw new Error("Page is too long for a full-page screenshot");
+    }
 
     const png = await page.screenshot({
       type: "png",
@@ -257,8 +266,9 @@ async function capturePage(
     await page.waitForTimeout(1000);
     const box = await target.boundingBox();
     if (!box) throw new Error("Requested section is not visible");
-    if (box.height > 8000 || box.width > size.width)
+    if (box.height > 8000 || box.width > size.width) {
       throw new Error("Requested section is too large to capture");
+    }
 
     const png = await target.screenshot({
       type: "png",
@@ -342,8 +352,9 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
           if (
             !payload.capture[viewport] &&
             (viewport !== "desktop" || payload.capture.mobile)
-          )
+          ) {
             continue;
+          }
 
           await assertNotCancelled(context);
           const size =
@@ -365,8 +376,9 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
             await page.route("**/*", async (route) => {
               try {
                 const request = route.request();
-                if (request.isNavigationRequest() && ++navigations > 10)
+                if (request.isNavigationRequest() && ++navigations > 10) {
                   throw new Error("Too many redirects");
+                }
 
                 await validatePublicUrl(request.url(), context.requestId);
                 await route.continue();
@@ -386,16 +398,18 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
               !/^image\/(?:png|jpeg|webp|gif)(?:;|$)/i.test(
                 navigation?.headers()["content-type"] || "",
               )
-            )
+            ) {
               throw new Error(
                 "Screenshot link must point directly to an image",
               );
+            }
 
             if (
               Number(navigation?.headers()["content-length"] || 0) >
               Number(process.env.AVO_PAGE_MAX_BYTES || 5_000_000)
-            )
+            ) {
               throw new Error("Reference page exceeds size limit");
+            }
 
             finalUrl = (await validatePublicUrl(page.url())).href;
             logger.debug(
@@ -408,7 +422,7 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
               .catch(() => undefined);
 
             if (await isCloudflareChallenge(page, navigation)) {
-              logger.info(
+              logger.warn(
                 { hostname: url.hostname },
                 "Cloudflare challenge detected",
               );
@@ -455,7 +469,7 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
                 publishedKeys.add(storageKey);
               } catch (error) {
                 logger.warn(
-                  { viewport, error },
+                  { viewport, err: error },
                   "Reference screenshot capture failed",
                 );
 
@@ -465,8 +479,9 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
                   payload.captureMode === "section" ||
                   (error instanceof Error &&
                     error.message.includes("too long for a full-page"))
-                )
+                ) {
                   throw error;
+                }
 
                 await context.progress(
                   "capturing",
@@ -489,10 +504,11 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
           !extracted ||
           ((payload.capture.desktop || payload.capture.mobile) &&
             !screenshots.length)
-        )
+        ) {
           throw new Error("No reference screenshot available");
+        }
 
-        logger.info(
+        logger.debug(
           { screenshotCount: screenshots.length, finalUrl },
           "Reference inspection completed",
         );
@@ -536,16 +552,18 @@ export function validateOwnPagePayload(value: unknown): {
   pageId: string;
   capture: InspectPayload["capture"];
 } {
-  if (!value || typeof value !== "object")
+  if (!value || typeof value !== "object") {
     throw new Error("Invalid own-page payload");
+  }
 
   const raw = value as {
     pageId?: unknown;
     capture?: InspectPayload["capture"];
   };
 
-  if (typeof raw.pageId !== "string" || !/^[a-f\d]{24}$/i.test(raw.pageId))
+  if (typeof raw.pageId !== "string" || !/^[a-f\d]{24}$/i.test(raw.pageId)) {
     throw new Error("Invalid page id");
+  }
 
   return {
     pageId: raw.pageId,
@@ -566,8 +584,9 @@ export async function captureOwnPage(
     services.organizationService.getOrganization(),
   ]);
 
-  if (!page?.published || !organization)
+  if (!page?.published || !organization) {
     throw new Error("Published page not found");
+  }
 
   const url = customerPageUrl(getWebsiteUrl(organization), page.slug, true);
   if (!url) throw new Error("Published page URL unavailable");

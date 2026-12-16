@@ -39,8 +39,9 @@ export const mergeObjects = <T extends object, U extends object>(
     // Case 3: Both arrays
     if (Array.isArray(targetValue) && Array.isArray(value)) {
       if (!mergeArrays) {
-        if (override)
+        if (override) {
           (result as any)[key] = deepClone ? deepCloneValue(value) : value;
+        }
 
         continue;
       }

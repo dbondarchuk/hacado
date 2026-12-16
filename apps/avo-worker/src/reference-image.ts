@@ -26,29 +26,34 @@ export async function readReferenceImage(
     "image/gif": "gif",
   };
 
-  if (!mediaType || !formats[mediaType])
+  if (!mediaType || !formats[mediaType]) {
     throw new Error("Screenshot link must point directly to an image");
+  }
 
   const maxBytes = Number(process.env.AVO_PAGE_MAX_BYTES || 5_000_000);
-  if (Number(headers["content-length"] || 0) > maxBytes)
+  if (Number(headers["content-length"] || 0) > maxBytes) {
     throw new Error("Reference image exceeds size limit");
+  }
 
   const bytes = await response.body();
-  if (!bytes.length || bytes.length > maxBytes)
+  if (!bytes.length || bytes.length > maxBytes) {
     throw new Error("Reference image exceeds size limit");
+  }
 
   const image = sharp(bytes, { limitInputPixels: 40_000_000 });
   const metadata = await image.metadata();
-  if (metadata.format !== formats[mediaType])
+  if (metadata.format !== formats[mediaType]) {
     throw new Error("Invalid reference image content");
+  }
 
   const maxOutputBytes = Math.min(
     Number(process.env.AVO_SCREENSHOT_MAX_BYTES || 8_000_000),
     8_000_000,
   );
 
-  if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1024)
+  if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1024) {
     throw new Error("Invalid screenshot size limit");
+  }
 
   let { data, info } = await image
     .rotate()

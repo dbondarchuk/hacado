@@ -140,8 +140,9 @@ export const MarketingBrowserCarouselConfiguration = deepMemo(
     const liveBlock = useBlock(selectedBlockId ?? "");
 
     const liveData = useMemo((): MarketingBrowserCarouselProps => {
-      if (liveBlock?.data)
+      if (liveBlock?.data) {
         return liveBlock.data as MarketingBrowserCarouselProps;
+      }
 
       return data;
     }, [liveBlock, data]);

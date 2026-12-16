@@ -64,7 +64,7 @@ export function InsightStatusBadge({
   }
 
   const presentation = statusPresentation[phase];
-  if (appearance === "dot")
+  if (appearance === "dot") {
     return (
       <span
         className="inline-flex items-center gap-2 text-sm text-muted-foreground"
@@ -81,6 +81,7 @@ export function InsightStatusBadge({
         {label(presentation.label)}
       </span>
     );
+  }
 
   return (
     <Badge

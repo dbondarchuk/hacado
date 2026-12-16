@@ -226,8 +226,9 @@ function getCaretCoordinates(
 
   if (isFirefox) {
     // Firefox lies about the overflow property for textareas: https://bugzilla.mozilla.org/show_bug.cgi?id=984275
-    if (element.scrollHeight > parseInt(computed.height))
+    if (element.scrollHeight > parseInt(computed.height)) {
       style.overflowY = "scroll";
+    }
   } else {
     style.overflow = "hidden"; // for Chrome to not render a scrollbar; IE keeps overflowY = 'scroll'
   }

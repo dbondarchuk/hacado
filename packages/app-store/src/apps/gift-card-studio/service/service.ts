@@ -170,8 +170,9 @@ export class GiftCardStudioConnectedApp
     input: { asset: InsightAsset; brief: string; websiteUrl: string },
     ctx: AIAgentRunContext,
   ): Promise<InsightMaterialPreparationResult> {
-    if (input.asset !== `app:${app._id}:design`)
+    if (input.asset !== `app:${app._id}:design`) {
       throw new Error("Unsupported material");
+    }
 
     const result = await this.runAgent(
       app,
@@ -199,8 +200,9 @@ export class GiftCardStudioConnectedApp
     asset: InsightAsset,
     data: Record<string, unknown>,
   ) {
-    if (asset !== `app:${app._id}:design`)
+    if (asset !== `app:${app._id}:design`) {
       throw new Error("Unsupported material");
+    }
 
     const { designSchemaBase } = await import("../models/design");
     const design = designSchemaBase.parse({
@@ -215,8 +217,9 @@ export class GiftCardStudioConnectedApp
       this.props.services,
     );
 
-    if (!(await repo.checkDesignNameUnique(design.name)))
+    if (!(await repo.checkDesignNameUnique(design.name))) {
       design.name = design.name.slice(0, 48) + "-" + Date.now().toString(36);
+    }
 
     const saved = await repo.createDesign(design);
     return {
@@ -229,8 +232,9 @@ export class GiftCardStudioConnectedApp
     asset: InsightAsset,
     data: Record<string, unknown>,
   ) {
-    if (asset !== `app:${app._id}:design`)
+    if (asset !== `app:${app._id}:design`) {
       throw new Error("Unsupported material");
+    }
 
     const { previewPreparedGiftCard } = await import("./insight-materials");
     return {

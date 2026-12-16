@@ -11,8 +11,9 @@ export function proxyRequestId(
   headers: IncomingHttpHeaders,
 ): string | undefined {
   const value = headers["proxy-authorization"];
-  if (typeof value !== "string" || !value.startsWith("Basic "))
+  if (typeof value !== "string" || !value.startsWith("Basic ")) {
     return undefined;
+  }
 
   const id = Buffer.from(value.slice(6), "base64")
     .toString("utf8")
@@ -46,8 +47,9 @@ export function createAvoProxy() {
         requestId,
       );
 
-      if (url.protocol !== "http:" || (url.port && url.port !== "80"))
+      if (url.protocol !== "http:" || (url.port && url.port !== "80")) {
         throw new Error("Unsupported proxy destination");
+      }
 
       logger.debug({ host: url.hostname }, "Allowed HTTP proxy request");
       const headers = { ...incoming.headers, host: url.host };
@@ -74,7 +76,11 @@ export function createAvoProxy() {
       );
 
       upstream.on("error", (error) => {
-        logger.warn({ error, host: url.hostname }, "Proxy upstream failed");
+        logger.warn(
+          { err: error, host: url.hostname },
+          "Proxy upstream failed",
+        );
+
         if (!outgoing.headersSent) outgoing.writeHead(502);
         outgoing.end();
       });
@@ -87,7 +93,7 @@ export function createAvoProxy() {
 
       incoming.pipe(upstream);
     } catch (error) {
-      logger.warn({ error }, "Blocked proxy request");
+      logger.warn({ err: error }, "Blocked proxy request");
       outgoing.writeHead(403).end();
     }
   });
@@ -114,8 +120,9 @@ export function createAvoProxy() {
         requestId,
       );
 
-      if (url.port && url.port !== "443")
+      if (url.port && url.port !== "443") {
         throw new Error("Unsupported proxy port");
+      }
 
       logger.debug({ host: url.hostname }, "Allowed HTTPS proxy tunnel");
       const upstream = netConnect({
@@ -134,7 +141,7 @@ export function createAvoProxy() {
       });
 
       upstream.on("error", (error) => {
-        logger.warn({ error, host: url.hostname }, "Proxy tunnel failed");
+        logger.warn({ err: error, host: url.hostname }, "Proxy tunnel failed");
         client.destroy();
       });
 
@@ -145,7 +152,7 @@ export function createAvoProxy() {
         client.destroy();
       });
     } catch (error) {
-      logger.warn({ error }, "Blocked proxy tunnel");
+      logger.warn({ err: error }, "Blocked proxy tunnel");
       client.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     }
   });

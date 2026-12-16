@@ -379,8 +379,9 @@ export function AppointmentReminderAiChrome({
                   | AppointmentRemindersAiDeltaPayload
                   | undefined;
 
-                if (!payload?.text || looksLikeJsonPayload(payload.text))
+                if (!payload?.text || looksLikeJsonPayload(payload.text)) {
                   return;
+                }
 
                 input.onTextDelta?.(payload.text);
               }

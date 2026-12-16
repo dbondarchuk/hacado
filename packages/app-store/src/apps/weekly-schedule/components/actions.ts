@@ -97,8 +97,9 @@ export const copyWeeklySchedule = async (
   memberId?: string,
 ) => {
   const fromSchedule = await getWeeklySchedule(appId, fromWeek, memberId);
-  if (fromSchedule.isDefault)
+  if (fromSchedule.isDefault) {
     throw new Error(`Week ${fromWeek} does not have custom schedule`);
+  }
 
   await appsApi.processRequest(appId, {
     type: "set-schedules",

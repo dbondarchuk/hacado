@@ -182,8 +182,9 @@ export const columns: ColumnDef<WaitlistTableRow>[] = [
       );
 
       if (!row.original.note) return null;
-      if (row.original.note.length <= 50)
+      if (row.original.note.length <= 50) {
         return <div className="whitespace-pre-wrap">{row.original.note}</div>;
+      }
 
       return (
         <div className="flex flex-col gap-1">

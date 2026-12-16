@@ -849,20 +849,32 @@ export function suggestWebsitePackId(
     cat.includes("spa") ||
     cat.includes("wellness") ||
     cat.includes("wellness")
-  )
+  ) {
     return "spa";
+  }
 
   if (cat.includes("coach")) return "coach";
   if (cat.includes("fit")) return "fitness";
   if (cat.includes("photo") || cat.includes("creative")) return "photography";
-  if (cat.includes("medic") || cat.includes("clinic") || cat.includes("health"))
+  if (
+    cat.includes("medic") ||
+    cat.includes("clinic") ||
+    cat.includes("health")
+  ) {
     return "clinic";
+  }
 
-  if (cat.includes("pet") || cat.includes("dog") || cat.includes("groom"))
+  if (cat.includes("pet") || cat.includes("dog") || cat.includes("groom")) {
     return "pet";
+  }
 
-  if (cat.includes("home") || cat.includes("clean") || cat.includes("handyman"))
+  if (
+    cat.includes("home") ||
+    cat.includes("clean") ||
+    cat.includes("handyman")
+  ) {
     return "home_services";
+  }
 
   return "professional";
 }

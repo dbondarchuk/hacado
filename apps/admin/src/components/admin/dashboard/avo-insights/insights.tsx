@@ -51,6 +51,8 @@ import {
 } from "@hacado/ui/responsive-dialog";
 import { toast } from "@hacado/ui/sonner";
 import { Textarea } from "@hacado/ui/textarea";
+import { formatInsightTimeList } from "@hacado/utils/insight-facts";
+import { durationToTime } from "@hacado/utils/time";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -91,23 +93,34 @@ export function AvoInsights({
   const timeZone = useTimeZone();
   const currencyFormat = useCurrencyFormat();
   const tAll = useI18n();
-  const displayFact = (fact: InsightFact) => {
+  const displayFact = (fact: InsightFact, key?: string) => {
     const { value, format } = fact;
-    if (format === "currency" && typeof value === "number")
-      return currencyFormat(value);
+    if (key === "duration" && typeof value === "number") {
+      return t("common.timeDuration", durationToTime(value));
+    }
 
-    if (format === "percent" && typeof value === "number")
+    if (format === "time-list" && typeof value === "string") {
+      return formatInsightTimeList(value, locale, timeZone) ?? "";
+    }
+
+    if (format === "currency" && typeof value === "number") {
+      return currencyFormat(value);
+    }
+
+    if (format === "percent" && typeof value === "number") {
       return new Intl.NumberFormat(locale, {
         style: "percent",
         maximumFractionDigits: 1,
       }).format(value / 100);
+    }
 
-    if (format === "number" && typeof value === "number")
+    if (format === "number" && typeof value === "number") {
       return new Intl.NumberFormat(locale).format(value);
+    }
 
     if (format === "date" || format === "datetime") {
       const date = new Date(value);
-      if (!Number.isNaN(+date))
+      if (!Number.isNaN(+date)) {
         return new Intl.DateTimeFormat(locale, {
           dateStyle: "medium",
           ...(format === "datetime" ? { timeStyle: "short" } : {}),
@@ -118,6 +131,7 @@ export function AvoInsights({
               ? "UTC"
               : timeZone,
         }).format(date);
+      }
     }
 
     return String(value);
@@ -125,10 +139,11 @@ export function AvoInsights({
 
   const label = (key: string) => t(`avoInsights.${key}` as never) as string;
   const factLabel = (key: string, fact: InsightFact) => {
-    if (fact.label)
+    if (fact.label) {
       return tAll.has(fact.label as never)
         ? tAll(fact.label as never)
         : fact.label;
+    }
 
     return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ");
   };
@@ -280,8 +295,9 @@ export function AvoInsights({
       if (detail) {
         const next = await avoInsights.get(detail.insight._id);
         setDetail(next);
-        if (askToResolve && next.insight.status === "active")
+        if (askToResolve && next.insight.status === "active") {
           setResolveAfterAction(true);
+        }
       }
 
       return true;
@@ -332,12 +348,12 @@ export function AvoInsights({
         result.preparations.some((item) =>
           ["queued", "preparing"].includes(item.status),
         )
-      )
+      ) {
         toast.info(label("preparationQueued"), {
           description: label("preparationInBackground"),
           duration: 8000,
         });
-      else toast.success(label("ready"));
+      } else toast.success(label("ready"));
     });
   };
 
@@ -378,8 +394,12 @@ export function AvoInsights({
   }, [feed, page, pageCount]);
 
   const unread = feed?.unread ?? 0;
-  if (compact && (error || (feed && (!feed.settings.enabled || !cards.length))))
+  if (
+    compact &&
+    (error || (feed && (!feed.settings.enabled || !cards.length)))
+  ) {
     return null;
+  }
 
   const insightHref = (id?: string) => {
     const query = new URLSearchParams(compact ? undefined : params.toString());
@@ -597,8 +617,9 @@ export function AvoInsights({
                           : undefined,
                       }),
                     )
-                  )
+                  ) {
                     setConfirmDismiss(false);
+                  }
                 })()
               }
             >
@@ -664,10 +685,10 @@ export function AvoInsights({
                             href={insightFactHref(detail.insight, key)!}
                             className="text-primary underline decoration-primary/60 underline-offset-4 hover:decoration-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
-                            {displayFact(value)}
+                            {displayFact(value, key)}
                           </Link>
                         ) : (
-                          displayFact(value)
+                          displayFact(value, key)
                         )}
                       </dd>
                     </div>
@@ -1040,6 +1061,7 @@ function PreparationReview({
           {(p.asset === "page" || p.asset === "banner") && (
             <InsightPagePreview
               document={data.content}
+              preparationId={p._id}
               title={label("preview")}
             />
           )}
@@ -1127,8 +1149,9 @@ function PreparationReview({
                 {...emailDraft.target}
                 initialMessage={emailDraft.message}
                 onSend={async (message) => {
-                  if (message.channel !== "email")
+                  if (message.channel !== "email") {
                     throw new Error("Only email is available for this insight");
+                  }
 
                   return avoInsights.sendEmail(
                     emailDraft.preparationId,

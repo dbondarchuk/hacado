@@ -38,10 +38,20 @@ export async function GET(request: NextRequest) {
       !(await service.allowedAssets(insight, access)).includes(
         preparation.asset,
       )
-    )
+    ) {
       return new NextResponse(null, { status: 403 });
+    }
 
     const data = preparation.result?.data ?? {};
+    if (preparation.asset === "page" || preparation.asset === "banner") {
+      const styling =
+        await services.configurationService.getConfiguration("styling");
+
+      return NextResponse.json(styling, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+
     if (preparation.asset.startsWith("app:")) {
       const { previewPreparedAppAsset } = await import(
         "@hacado/services/avo-insights"

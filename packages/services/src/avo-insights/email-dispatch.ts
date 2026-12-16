@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type {
   AvoInsight,
   InsightExecution,
@@ -26,6 +27,17 @@ export async function claimInsightEmailDispatch(
   services: IServicesContainer,
   email: EmailNotificationRequest,
 ): Promise<{ shouldSend: boolean; reason?: string; alreadyClaimed?: boolean }> {
+  const logger = getLoggerFactory(
+    "AvoInsightsEmail",
+    organizationId,
+  )("claimDispatch");
+
+  const executionId = email.idempotencyKey ?? "";
+  logger.debug(
+    { event: "function.enter", executionId },
+    "Checking insight email dispatch",
+  );
+
   const db = await getDbConnection();
   const executions = db.collection<InsightExecution>(
     insightCollections.executions,
@@ -36,15 +48,31 @@ export async function claimInsightEmailDispatch(
     organizationId,
   });
 
-  if (!execution)
-    return { shouldSend: false, reason: "Approval record is unavailable" };
+  if (!execution) {
+    logger.warn(
+      { executionId, reason: "approval_unavailable" },
+      "Insight email dispatch blocked",
+    );
 
-  if (execution.dispatchClaimedAt)
+    return { shouldSend: false, reason: "Approval record is unavailable" };
+  }
+
+  if (execution.dispatchClaimedAt) {
+    logger.warn(
+      {
+        executionId,
+        insightId: execution.insightId,
+        reason: "already_claimed",
+      },
+      "Insight email dispatch blocked",
+    );
+
     return {
       shouldSend: false,
       alreadyClaimed: true,
       reason: "An earlier delivery attempt requires reconciliation",
     };
+  }
 
   const insightService = new AvoInsightsService(organizationId, services);
   const [member, org, insight, preparation, settings] = await Promise.all([
@@ -86,12 +114,22 @@ export async function claimInsightEmailDispatch(
     insight.revision === execution.revision &&
     +insight.expiresAt > Date.now();
 
-  if (!eligible)
+  if (!eligible) {
+    logger.warn(
+      {
+        executionId,
+        insightId: execution.insightId,
+        reason: "approval_or_access_changed",
+      },
+      "Insight email dispatch blocked",
+    );
+
     return {
       shouldSend: false,
       reason:
         "The insight, recipient, approval, or sender access changed before delivery",
     };
+  }
 
   const recipient = await resolveInsightEmailTarget(services, insight);
   if (
@@ -104,11 +142,21 @@ export async function claimInsightEmailDispatch(
       "email",
       "send-to-target",
     ))
-  )
+  ) {
+    logger.warn(
+      {
+        executionId,
+        insightId: execution.insightId,
+        reason: "recipient_or_evidence_changed",
+      },
+      "Insight email dispatch blocked",
+    );
+
     return {
       shouldSend: false,
       reason: "The insight or recipient changed before delivery",
     };
+  }
 
   const claim = await executions.updateOne(
     {
@@ -117,6 +165,16 @@ export async function claimInsightEmailDispatch(
       dispatchClaimedAt: { $exists: false },
     },
     { $set: { dispatchClaimedAt: new Date() } },
+  );
+
+  logger.debug(
+    {
+      event: "function.return",
+      executionId,
+      insightId: execution.insightId,
+      claimed: !!claim.modifiedCount,
+    },
+    "Insight email dispatch claim checked",
   );
 
   return claim.modifiedCount

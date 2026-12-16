@@ -44,8 +44,9 @@ export function customerPageUrl(
   if (!clean || clean === "home") {
     try {
       const url = new URL(websiteUrl.trim());
-      if (url.protocol !== "https:" && url.protocol !== "http:")
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
         return undefined;
+      }
 
       if (
         !url.hostname ||

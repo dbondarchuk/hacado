@@ -154,8 +154,9 @@ export const CalendarCard: React.FC = () => {
       date &&
       (isDisabledDay(date) ||
         Luxon.fromJSDate(date) < Luxon.fromJSDate(minDate))
-    )
+    ) {
       setDate(minDate);
+    }
   }, [minDate, dateTime, date, isDisabledDay]);
 
   const isTimeSelected = React.useCallback(

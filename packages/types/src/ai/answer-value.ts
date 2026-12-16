@@ -21,8 +21,9 @@ export function decodeAiAnswerValue(
     if (
       typeof data.value !== "string" ||
       (data.label !== undefined && typeof data.label !== "string")
-    )
+    ) {
       return null;
+    }
 
     return {
       value: data.value,

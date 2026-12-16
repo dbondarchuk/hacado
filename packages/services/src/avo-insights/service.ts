@@ -46,8 +46,9 @@ import { InsightPreparationRejectedError } from "./errors";
 function summarizeMaterialStatus(
   jobs: Array<Pick<InsightPreparationJob, "status" | "createdAt">>,
 ) {
-  if (jobs.some((job) => job.status === "preparing"))
+  if (jobs.some((job) => job.status === "preparing")) {
     return "preparing" as const;
+  }
 
   if (jobs.some((job) => job.status === "queued")) return "queued" as const;
 
@@ -100,14 +101,16 @@ export function canReadInsight(insight: AvoInsight, access: InsightAccess) {
   if (
     user.organizationId !== insight.organizationId ||
     user.memberStatus !== "active"
-  )
+  ) {
     return false;
+  }
 
   if (
     !user.feesExempt &&
     !["active", "trialing"].includes(user.subscriptionStatus)
-  )
+  ) {
     return false;
+  }
 
   if (
     insight.feature &&
@@ -115,25 +118,29 @@ export function canReadInsight(insight: AvoInsight, access: InsightAccess) {
       user.subscriptionPlanTier ?? BillingPlanTier.Free,
       insight.feature,
     )
-  )
+  ) {
     return false;
+  }
 
   if (
     !insight.permissions.every((permission) =>
       meetsRequiredPermission(user, permission),
     )
-  )
+  ) {
     return false;
+  }
 
-  if (!insight.appIds.every((id) => access.accessibleAppIds.has(id)))
+  if (!insight.appIds.every((id) => access.accessibleAppIds.has(id))) {
     return false;
+  }
 
   if (
     insight.memberIds.length &&
     !hasPermission(user, "appointment", "readAll") &&
     insight.memberIds.some((id) => id !== user.memberId)
-  )
+  ) {
     return false;
+  }
 
   return true;
 }
@@ -200,10 +207,11 @@ export class AvoInsightsService {
       );
 
     if (settings.enabled) await this.ensureScheduler();
-    else
+    else {
       await this.services.jobService.removeRepeatableJob(
         `avo-insights-${this.organizationId}`,
       );
+    }
   }
   async ensureScheduler() {
     await this.services.jobService.scheduleRepeatableJob(
@@ -212,6 +220,11 @@ export class AvoInsightsService {
     );
   }
   async detectors(now: Date) {
+    const logger = getLoggerFactory(
+      "AvoInsights",
+      this.organizationId,
+    )("detectors");
+
     const settings = await this.settings();
     const coreDetectors = createCoreDetectors({
       organizationId: this.organizationId,
@@ -231,7 +244,13 @@ export class AvoInsightsService {
       !detector.feature ||
       (subscriptionActive && canUseFeature(plan, detector.feature));
 
-    const detectors = coreDetectors.filter(eligible);
+    // Keep the implementations available, but pause these low-value insights.
+    const pausedCoreDetectors = new Set(["tomorrow", "upcoming-capacity"]);
+    const detectors = coreDetectors.filter(
+      (detector) => eligible(detector) && !pausedCoreDetectors.has(detector.id),
+    );
+
+    const eligibleCoreCount = detectors.length;
 
     const apps = (
       await this.services.connectedAppsService.getAppsByScope(
@@ -255,10 +274,29 @@ export class AvoInsightsService {
           Partial<IAvoInsightProvider>
         >(app._id);
 
-      if (!service.getInsightDetectors) continue;
+      if (!service.getInsightDetectors) {
+        logger.debug(
+          { appId: app._id, reason: "provider_unavailable" },
+          "Insight provider skipped",
+        );
+
+        continue;
+      }
 
       for (const detector of service.getInsightDetectors(app)) {
-        if (!eligible(detector)) continue;
+        if (!eligible(detector)) {
+          logger.debug(
+            {
+              appId: app._id,
+              detectorId: detector.id,
+              feature: detector.feature,
+              reason: "feature_unavailable",
+            },
+            "Insight detector skipped",
+          );
+
+          continue;
+        }
 
         const id = `app:${app._id}:${detector.id}`;
         detectors.push({
@@ -275,6 +313,16 @@ export class AvoInsightsService {
       }
     }
 
+    logger.debug(
+      {
+        coreCount: coreDetectors.length,
+        eligibleCoreCount,
+        providerCount: apps.length,
+        detectorCount: detectors.length,
+      },
+      "Insight detectors discovered",
+    );
+
     return detectors;
   }
   async validateMaterialAction(
@@ -287,7 +335,22 @@ export class AvoInsightsService {
       (item) => item.id === insight.detectorId,
     );
 
-    if (!detector?.validateAction) return false;
+    if (!detector?.validateAction) {
+      getLoggerFactory(
+        "AvoInsights",
+        this.organizationId,
+      )("validateMaterialAction").debug(
+        {
+          detectorId: insight.detectorId,
+          asset,
+          kind,
+          reason: "validator_unavailable",
+        },
+        "Insight action validation rejected",
+      );
+
+      return false;
+    }
 
     return detector.validateAction(
       insight,
@@ -305,27 +368,88 @@ export class AvoInsightsService {
     } = {},
   ) {
     const now = options.now ?? new Date();
-    if (!(await this.settings()).enabled) return;
-
-    const org = await this.services.organizationService.getOrganization();
-    if (
-      !org ||
-      (!org.feesExempt &&
-        !["active", "trialing"].includes(org.polarSubscriptionStatus ?? ""))
-    )
-      return;
-
     const logger = getLoggerFactory(
       "AvoInsights",
       this.organizationId,
     )("evaluate");
 
+    const startedAt = Date.now();
+    logger.debug(
+      {
+        event: "function.enter",
+        trigger: options.trigger ?? "automatic",
+        sourceEvent: options.event,
+        detectorId: options.detectorId,
+        force: !!options.force,
+      },
+      "Insight evaluation started",
+    );
+
+    if (
+      !(
+        await this.settings().catch((error) => {
+          logger.error(
+            { event: "function.error", err: error },
+            "Unable to load insight settings",
+          );
+
+          throw error;
+        })
+      ).enabled
+    ) {
+      logger.debug(
+        { event: "function.return", reason: "disabled" },
+        "Insight evaluation skipped",
+      );
+
+      return;
+    }
+
+    const org = await this.services.organizationService
+      .getOrganization()
+      .catch((error) => {
+        logger.error(
+          { event: "function.error", err: error },
+          "Unable to load insight organization",
+        );
+
+        throw error;
+      });
+
+    if (
+      !org ||
+      (!org.feesExempt &&
+        !["active", "trialing"].includes(org.polarSubscriptionStatus ?? ""))
+    ) {
+      logger.debug(
+        { event: "function.return", reason: "subscription_inactive" },
+        "Insight evaluation skipped",
+      );
+
+      return;
+    }
+
     const lock = `avo:evaluation:${this.organizationId}`;
     const token = randomUUID();
     if (
-      !(await this.services.redisClient.set(lock, token, "PX", 300_000, "NX"))
-    )
+      !(await this.services.redisClient
+        .set(lock, token, "PX", 300_000, "NX")
+        .catch((error) => {
+          logger.error(
+            { event: "function.error", err: error },
+            "Unable to acquire insight evaluation lease",
+          );
+
+          throw error;
+        }))
+    ) {
+      logger.debug(
+        { event: "function.return", reason: "lease_held" },
+        "Insight evaluation skipped",
+      );
+
       return;
+    }
 
     const renewal = setInterval(() => {
       void this.services.redisClient
@@ -337,15 +461,25 @@ export class AvoInsightsService {
           300_000,
         )
         .catch((error) =>
-          logger.error({ error }, "Insight lease renewal failed"),
+          logger.error({ err: error }, "Insight lease renewal failed"),
         );
     }, 30_000);
 
     try {
+      logger.debug(
+        { stage: "load_configuration" },
+        "Loading insight evaluation configuration",
+      );
+
       const general =
         await this.services.configurationService.getConfiguration("general");
 
       const local = DateTime.fromJSDate(now, { zone: general.timeZone });
+      logger.debug(
+        { stage: "connect_database" },
+        "Opening insight evaluation collection",
+      );
+
       const db = await getDbConnection();
       const collection = db.collection<AvoInsight>(insightCollections.insights);
       const installedAppIds = (
@@ -353,6 +487,14 @@ export class AvoInsightsService {
       )
         .filter((a) => a.status === "connected")
         .map((a) => a._id);
+
+      logger.debug(
+        {
+          stage: "invalidate_disconnected_apps",
+          installedAppCount: installedAppIds.length,
+        },
+        "Invalidating inaccessible insight occurrences",
+      );
 
       await collection.updateMany(
         {
@@ -364,6 +506,14 @@ export class AvoInsightsService {
       );
 
       const detectors = await this.detectors(now);
+      logger.debug(
+        {
+          detectorCount: detectors.length,
+          installedAppCount: installedAppIds.length,
+        },
+        "Insight detectors loaded",
+      );
+
       const known = detectors.map((d) => d.id);
       await collection.updateMany(
         {
@@ -375,7 +525,15 @@ export class AvoInsightsService {
       );
 
       for (const detector of detectors) {
-        if (options.detectorId && detector.id !== options.detectorId) continue;
+        if (options.detectorId && detector.id !== options.detectorId) {
+          logger.debug(
+            { detectorId: detector.id, reason: "different_detector_requested" },
+            "Insight detector skipped",
+          );
+
+          continue;
+        }
+
         if (
           options.event &&
           !detector.events.some((pattern) =>
@@ -383,8 +541,18 @@ export class AvoInsightsService {
               ? options.event!.startsWith(pattern.slice(0, -1))
               : pattern === options.event,
           )
-        )
+        ) {
+          logger.debug(
+            {
+              detectorId: detector.id,
+              sourceEvent: options.event,
+              reason: "event_not_subscribed",
+            },
+            "Insight detector skipped",
+          );
+
           continue;
+        }
 
         const period =
           detector.cadence === "weekly"
@@ -407,14 +575,39 @@ export class AvoInsightsService {
         );
 
         if (scheduled) {
-          if (local.hour < 8) continue;
+          if (local.hour < 8) {
+            logger.debug(
+              { detectorId: detector.id, reason: "before_checkpoint" },
+              "Insight detector skipped",
+            );
+
+            continue;
+          }
+
           if (
             await db
               .collection(insightCollections.evaluations)
               .findOne({ _id: evaluationId as never, completed: true })
-          )
+          ) {
+            logger.debug(
+              { detectorId: detector.id, reason: "checkpoint_complete" },
+              "Insight detector skipped",
+            );
+
             continue;
+          }
         }
+
+        const detectorStartedAt = Date.now();
+        logger.debug(
+          {
+            detectorId: detector.id,
+            cadence: detector.cadence,
+            scheduled,
+            sourceEvent: options.event,
+          },
+          "Insight detector started",
+        );
 
         try {
           const candidates = await detector.detect({
@@ -424,8 +617,18 @@ export class AvoInsightsService {
           });
 
           // A lost lease must never overwrite a newer evaluation.
-          if ((await this.services.redisClient.get(lock)) !== token)
+          if ((await this.services.redisClient.get(lock)) !== token) {
             throw new Error("Insight evaluation lease lost");
+          }
+
+          logger.debug(
+            {
+              detectorId: detector.id,
+              candidateCount: candidates.length,
+              stage: "persist_candidates",
+            },
+            "Persisting insight detector results",
+          );
 
           const ids: string[] = [];
           for (const candidate of candidates) {
@@ -435,8 +638,18 @@ export class AvoInsightsService {
                 resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free,
                 candidate.feature,
               )
-            )
+            ) {
+              logger.debug(
+                {
+                  detectorId: detector.id,
+                  feature: candidate.feature,
+                  reason: "feature_unavailable",
+                },
+                "Insight candidate skipped",
+              );
+
               continue;
+            }
 
             const _id = insightId(
               this.organizationId,
@@ -479,6 +692,15 @@ export class AvoInsightsService {
             );
           }
 
+          logger.debug(
+            {
+              detectorId: detector.id,
+              persistedCount: ids.length,
+              stage: "resolve_missing",
+            },
+            "Resolving missing insight occurrences",
+          );
+
           await collection.updateMany(
             {
               organizationId: this.organizationId,
@@ -490,7 +712,7 @@ export class AvoInsightsService {
             { $set: { status: "resolved", updatedAt: now } },
           );
 
-          if (scheduled)
+          if (scheduled) {
             await db
               .collection<{
                 _id: string;
@@ -509,20 +731,38 @@ export class AvoInsightsService {
                 },
                 { upsert: true },
               );
+          }
 
-          logger.info(
-            { detectorId: detector.id, count: candidates.length },
+          logger.debug(
+            {
+              detectorId: detector.id,
+              cadence: detector.cadence,
+              scheduled,
+              count: candidates.length,
+              persistedCount: ids.length,
+              durationMs: Date.now() - detectorStartedAt,
+            },
             "Insight detector evaluated",
           );
         } catch (error) {
           logger.error(
-            { error, detectorId: detector.id },
+            {
+              err: error,
+              detectorId: detector.id,
+              cadence: detector.cadence,
+              durationMs: Date.now() - detectorStartedAt,
+            },
             "Insight detector failed; retaining previous findings",
           );
 
           if (options.detectorId) throw error;
         }
       }
+
+      logger.debug(
+        { stage: "expire_occurrences" },
+        "Expiring insight occurrences",
+      );
 
       await collection.updateMany(
         {
@@ -534,6 +774,11 @@ export class AvoInsightsService {
       );
 
       if ((options.trigger ?? "automatic") === "automatic") {
+        logger.debug(
+          { stage: "load_pending_notifications" },
+          "Loading pending insight notifications",
+        );
+
         const pending = await collection
           .find({
             organizationId: this.organizationId,
@@ -544,10 +789,20 @@ export class AvoInsightsService {
           .toArray();
 
         for (const insight of pending) {
-          if ((await this.services.redisClient.get(lock)) !== token)
+          if ((await this.services.redisClient.get(lock)) !== token) {
             throw new Error("Insight evaluation lease lost");
+          }
 
           try {
+            logger.debug(
+              {
+                insightId: insight._id,
+                detectorId: insight.detectorId,
+                stage: "publish_notification",
+              },
+              "Publishing insight detection event",
+            );
+
             await this.services.eventService.emit(
               AVO_INSIGHT_DETECTED_EVENT_TYPE,
               { insightId: insight._id, detectorId: insight.detectorId },
@@ -564,7 +819,11 @@ export class AvoInsightsService {
             );
           } catch (error) {
             logger.error(
-              { error, insightId: insight._id },
+              {
+                err: error,
+                insightId: insight._id,
+                detectorId: insight.detectorId,
+              },
               "New insight notification remains pending for retry",
             );
           }
@@ -574,6 +833,26 @@ export class AvoInsightsService {
       await this.services.dashboardNotificationsService.publishNotification({
         type: "avo-insights-changed",
       });
+
+      logger.debug(
+        {
+          event: "function.return",
+          durationMs: Date.now() - startedAt,
+          detectorCount: detectors.length,
+        },
+        "Insight evaluation finished",
+      );
+    } catch (error) {
+      logger.error(
+        {
+          event: "function.error",
+          err: error,
+          durationMs: Date.now() - startedAt,
+        },
+        "Insight evaluation failed",
+      );
+
+      throw error;
     } finally {
       clearInterval(renewal);
       await this.services.redisClient.eval(
@@ -595,8 +874,9 @@ export class AvoInsightsService {
       user.memberStatus !== "active" ||
       (!user.feesExempt &&
         !["active", "trialing"].includes(user.subscriptionStatus))
-    )
+    ) {
       return [{ $match: { _id: { $exists: false } } }];
+    }
 
     const allowedPermissions = Object.entries(teamPermissionStatements).flatMap(
       ([resource, actions]) =>
@@ -652,20 +932,23 @@ export class AvoInsightsService {
     if (
       (user.subscriptionPlanTier ?? BillingPlanTier.Free) ===
       BillingPlanTier.Free
-    )
+    ) {
       conditions.push({ feature: { $nin: [...FREE_TIER_DISABLED_FEATURES] } });
+    }
 
-    if (!hasPermission(user, "appointment", "readAll"))
+    if (!hasPermission(user, "appointment", "readAll")) {
       conditions.push({
         $expr: { $setIsSubset: ["$memberIds", [user.memberId]] },
       });
+    }
 
-    if (options.memberId)
+    if (options.memberId) {
       conditions.push({
         $or: [{ memberIds: { $size: 0 } }, { memberIds: options.memberId }],
       });
+    }
 
-    if (options.entityId)
+    if (options.entityId) {
       conditions.push({
         entityRefs: {
           $elemMatch: {
@@ -674,9 +957,11 @@ export class AvoInsightsService {
           },
         },
       });
+    }
 
-    if (options.category && options.category !== "all")
+    if (options.category && options.category !== "all") {
       conditions.push({ category: options.category });
+    }
 
     const viewFilter =
       options.view === "dismissed"
@@ -747,6 +1032,18 @@ export class AvoInsightsService {
     access: InsightAccess,
     options: InsightFeedOptions = {},
   ): Promise<InsightFeed> {
+    const logger = getLoggerFactory("AvoInsights", this.organizationId)("list");
+    logger.debug(
+      {
+        event: "function.enter",
+        view: options.view,
+        category: options.category,
+        page: options.page,
+        limit: options.limit,
+      },
+      "Loading insight feed",
+    );
+
     const empty: InsightFeed = {
       groups: [],
       total: 0,
@@ -754,11 +1051,19 @@ export class AvoInsightsService {
       dismissible: 0,
     };
 
-    if (!(await this.settings()).enabled) return empty;
+    if (!(await this.settings()).enabled) {
+      logger.debug(
+        { event: "function.return", reason: "disabled" },
+        "Insight feed skipped",
+      );
+
+      return empty;
+    }
 
     const page = Math.max(1, Math.floor(options.page ?? 1));
     const limit = Math.min(100, Math.max(1, Math.floor(options.limit ?? 10)));
     const pipeline = this.feedPipeline(access, options);
+    logger.debug({ page, limit }, "Querying insight feed aggregation");
     const [result] = await (
       await getDbConnection()
     )
@@ -963,28 +1268,54 @@ export class AvoInsightsService {
     revalidate = false,
     allowInactive = false,
   ) {
-    if (!(await this.settings()).enabled)
-      throw new InsightPreparationRejectedError("Insights are disabled");
+    const logger = getLoggerFactory("AvoInsights", this.organizationId)("get");
+    logger.debug(
+      { event: "function.enter", insightId: id, revalidate, allowInactive },
+      "Loading insight",
+    );
 
+    if (!(await this.settings()).enabled) {
+      logger.warn(
+        { insightId: id, reason: "disabled" },
+        "Insight request rejected",
+      );
+
+      throw new InsightPreparationRejectedError("Insights are disabled");
+    }
+
+    logger.debug({ insightId: id }, "Opening insight collection");
     const collection = (await getDbConnection()).collection<AvoInsight>(
       insightCollections.insights,
     );
 
+    logger.debug({ insightId: id }, "Querying insight record");
     let insight = await collection.findOne({
       _id: id,
       organizationId: this.organizationId,
     });
 
-    if (!insight || !canReadInsight(insight, access))
+    if (!insight || !canReadInsight(insight, access)) {
+      logger.warn(
+        { insightId: id, reason: "unavailable_or_inaccessible" },
+        "Insight request rejected",
+      );
+
       throw new InsightPreparationRejectedError("Insight not found");
+    }
 
     if (revalidate) {
+      logger.debug(
+        { insightId: id, detectorId: insight.detectorId },
+        "Revalidating insight",
+      );
+
       await this.evaluate({
         detectorId: insight.detectorId,
         force: true,
         trigger: "revalidation",
       });
 
+      logger.debug({ insightId: id }, "Reloading insight after revalidation");
       insight = await collection.findOne({
         _id: id,
         organizationId: this.organizationId,
@@ -996,13 +1327,39 @@ export class AvoInsightsService {
       !canReadInsight(insight, access) ||
       (!allowInactive &&
         (insight.status !== "active" || +insight.expiresAt <= Date.now()))
-    )
+    ) {
+      logger.warn(
+        { insightId: id, reason: "not_actionable" },
+        "Insight request rejected",
+      );
+
       throw new InsightPreparationRejectedError(
         "Insight is no longer actionable",
       );
+    }
 
-    if (revalidate && Date.now() - +insight.evaluatedAt > 30_000)
+    if (revalidate && Date.now() - +insight.evaluatedAt > 30_000) {
+      logger.warn(
+        {
+          insightId: id,
+          detectorId: insight.detectorId,
+          reason: "revalidation_busy",
+        },
+        "Insight request rejected",
+      );
+
       throw new Error("Insight evaluation is busy; please retry");
+    }
+
+    logger.debug(
+      {
+        event: "function.return",
+        insightId: id,
+        detectorId: insight.detectorId,
+        status: insight.status,
+      },
+      "Insight loaded",
+    );
 
     return insight;
   }
@@ -1114,11 +1471,13 @@ export class AvoInsightsService {
     if (!preparation) throw new Error("Prepared email not found");
 
     const insight = await this.get(preparation.insightId, access, true);
-    if (insight.revision !== preparation.revision)
+    if (insight.revision !== preparation.revision) {
       throw new Error("Insight changed; review the current evidence");
+    }
 
-    if (!(await this.allowedAssets(insight, access)).includes("email"))
+    if (!(await this.allowedAssets(insight, access)).includes("email")) {
       throw new Error("Email preparation is no longer accessible");
+    }
 
     return buildInsightEmailDraft(this.services, insight, preparation);
   }
@@ -1128,20 +1487,57 @@ export class AvoInsightsService {
     revision: string,
     resolved: boolean,
   ) {
-    const insight = await this.get(id, access, !resolved, true);
-    if (insight.revision !== revision)
-      throw new Error("Insight changed; review the current evidence");
+    const logger = getLoggerFactory(
+      "AvoInsights",
+      this.organizationId,
+    )("setResolved");
 
-    if (resolved && insight.status === "resolved") return insight;
-    if (resolved && insight.status !== "active")
+    logger.debug(
+      { event: "function.enter", insightId: id, resolved },
+      "Updating insight resolution",
+    );
+
+    const insight = await this.get(id, access, !resolved, true);
+    if (insight.revision !== revision) {
+      logger.warn(
+        { insightId: id, reason: "revision_changed" },
+        "Insight resolution rejected",
+      );
+
+      throw new Error("Insight changed; review the current evidence");
+    }
+
+    if (resolved && insight.status === "resolved") {
+      logger.debug(
+        { insightId: id, reason: "already_resolved" },
+        "Insight resolution unchanged",
+      );
+
+      return insight;
+    }
+
+    if (resolved && insight.status !== "active") {
+      logger.warn(
+        { insightId: id, reason: "inactive" },
+        "Insight resolution rejected",
+      );
+
       throw new Error("This insight is no longer active");
+    }
 
     if (
       !resolved &&
       (!insight.manualResolution || +insight.expiresAt <= Date.now())
-    )
-      throw new Error("This insight cannot be reopened");
+    ) {
+      logger.warn(
+        { insightId: id, reason: "cannot_reopen" },
+        "Insight resolution rejected",
+      );
 
+      throw new Error("This insight cannot be reopened");
+    }
+
+    logger.debug({ insightId: id, resolved }, "Persisting insight resolution");
     const changed = await (await getDbConnection())
       .collection<AvoInsight>(insightCollections.insights)
       .updateOne(
@@ -1163,12 +1559,24 @@ export class AvoInsightsService {
             },
       );
 
-    if (!changed.matchedCount && !changed.modifiedCount)
-      throw new Error("Insight changed; refresh and retry");
+    if (!changed.matchedCount && !changed.modifiedCount) {
+      logger.warn(
+        { insightId: id, reason: "concurrent_change" },
+        "Insight resolution rejected",
+      );
 
+      throw new Error("Insight changed; refresh and retry");
+    }
+
+    logger.debug({ insightId: id }, "Publishing insight resolution change");
     await this.services.dashboardNotificationsService.publishNotification({
       type: "avo-insights-changed",
     });
+
+    logger.debug(
+      { event: "function.return", insightId: id, resolved },
+      "Insight resolution updated",
+    );
   }
   async materialStatus(id: string, revision: string) {
     const jobs = await (

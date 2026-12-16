@@ -138,8 +138,9 @@ export class PaymentLinksConnectedApp
   }
   public prepareInsightMaterial: IAvoInsightMaterialProvider["prepareInsightMaterial"] =
     async (app, input): Promise<InsightMaterialPreparationResult> => {
-      if (input.asset !== `app:${app._id}:payment-link` || !input.insight)
+      if (input.asset !== `app:${app._id}:payment-link` || !input.insight) {
         throw new Error("Unsupported material");
+      }
 
       const data = await paymentLinkDraft(this.props.services, input.insight);
       return {
@@ -150,8 +151,9 @@ export class PaymentLinksConnectedApp
     };
   public saveInsightMaterial: IAvoInsightMaterialProvider["saveInsightMaterial"] =
     async (app, asset, data, context) => {
-      if (asset !== `app:${app._id}:payment-link`)
+      if (asset !== `app:${app._id}:payment-link`) {
         throw new Error("Unsupported material");
+      }
 
       return savePaymentLinkInsight(
         this.props.services,

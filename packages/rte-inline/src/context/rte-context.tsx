@@ -139,8 +139,9 @@ export function RTEProvider({
       formatValue?: string | number | boolean | "inherit",
     ) => {
       const selection = defaultView.getSelection();
-      if (!selection || selection.rangeCount === 0 || !editorRef.current)
+      if (!selection || selection.rangeCount === 0 || !editorRef.current) {
         return;
+      }
 
       const range = selection.getRangeAt(0);
       const start = getTextOffset(
@@ -366,8 +367,9 @@ export function RTEProvider({
   );
 
   const restoreSelection = useCallback(() => {
-    if (!editorRef.current || !savedSelectionRef.current)
+    if (!editorRef.current || !savedSelectionRef.current) {
       return Promise.resolve();
+    }
 
     return new Promise<void>((resolve) => {
       setTimeout(() => {

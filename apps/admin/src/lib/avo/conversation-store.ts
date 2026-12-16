@@ -13,8 +13,11 @@ function mediaKeys(messages: StoredAvoMessage[]): Set<string> {
       if (segment.type !== "media") continue;
 
       for (const item of segment.items) {
-        if (/^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(item.storageKey))
+        if (
+          /^private\/avo-inspections\/[a-f\d-]+\.png$/i.test(item.storageKey)
+        ) {
           keys.add(item.storageKey);
+        }
       }
     }
   }
@@ -70,7 +73,11 @@ export async function getActiveConversation(
 
     return parsed;
   } catch (error) {
-    logger.warn({ error, userId }, "Could not parse saved Avo conversation");
+    logger.warn(
+      { err: error, userId },
+      "Could not parse saved Avo conversation",
+    );
+
     return null;
   }
 }
@@ -111,7 +118,7 @@ export async function saveActiveConversation(
     );
   } catch (error) {
     logger.error(
-      { error, conversationId: conversation.id },
+      { err: error, conversationId: conversation.id },
       "Failed to save Avo conversation",
     );
 

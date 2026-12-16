@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type { AvoInsight } from "@hacado/types/avo-insights";
 import {
   BillingPlanTier,
@@ -21,6 +22,16 @@ export async function detectedInsightNotificationContext(
   organizationId: string,
   insightId: string,
 ) {
+  const logger = getLoggerFactory(
+    "AvoInsightsNotification",
+    organizationId,
+  )("detectedContext");
+
+  logger.debug(
+    { event: "function.enter", insightId },
+    "Resolving insight notification audience",
+  );
+
   const insight = await (await getDbConnection())
     .collection<AvoInsight>(insightCollections.insights)
     .findOne({
@@ -33,8 +44,18 @@ export async function detectedInsightNotificationContext(
   if (
     !insight ||
     !(await new AvoInsightsService(organizationId, services).settings()).enabled
-  )
+  ) {
+    logger.debug(
+      {
+        event: "function.return",
+        insightId,
+        reason: "unavailable_or_disabled",
+      },
+      "Insight notification skipped",
+    );
+
     return null;
+  }
 
   const [org, members, installed] = await Promise.all([
     services.organizationService.getOrganization(),
@@ -42,7 +63,18 @@ export async function detectedInsightNotificationContext(
     services.connectedAppsService.getApps(),
   ]);
 
-  if (!org) return null;
+  if (!org) {
+    logger.debug(
+      {
+        event: "function.return",
+        insightId,
+        reason: "organization_unavailable",
+      },
+      "Insight notification skipped",
+    );
+
+    return null;
+  }
 
   const plan = resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free;
   const apps = installed
@@ -90,7 +122,24 @@ export async function detectedInsightNotificationContext(
     })
     .map((member) => member._id);
 
-  if (!memberIds.length) return null;
+  if (!memberIds.length) {
+    logger.debug(
+      { event: "function.return", insightId, reason: "no_recipients" },
+      "Insight notification skipped",
+    );
+
+    return null;
+  }
+
+  logger.debug(
+    {
+      event: "function.return",
+      insightId,
+      detectorId: insight.detectorId,
+      recipientCount: memberIds.length,
+    },
+    "Insight notification audience resolved",
+  );
 
   return {
     insight,

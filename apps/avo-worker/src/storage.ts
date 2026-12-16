@@ -61,7 +61,7 @@ export async function saveScreenshot(
     );
   } catch (error) {
     logger.error(
-      { error, storageKey },
+      { err: error, storageKey },
       "Failed to store inspection screenshot",
     );
 

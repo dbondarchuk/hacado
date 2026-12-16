@@ -49,6 +49,7 @@ export type InsightFactFormat =
   | "currency"
   | "date"
   | "datetime"
+  | "time-list"
   | "percent";
 
 export type InsightFact = {

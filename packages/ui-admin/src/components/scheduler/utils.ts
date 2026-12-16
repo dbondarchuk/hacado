@@ -14,8 +14,9 @@ export const formatTime = (
   // Note: This function is used in non-React contexts, so we can't use useI18n here
   // The AM/PM values should be passed from the calling component
   if (hour === 0) return `12:${minute.padStart(2, "0")} ${amLabel}`;
-  if (hour < 12)
+  if (hour < 12) {
     return `${hour.toString().padStart(2, "0")}:${minute.padStart(2, "0")} ${amLabel}`;
+  }
 
   if (hour === 12) return `12:${minute.padStart(2, "0")} ${pmLabel}`;
 

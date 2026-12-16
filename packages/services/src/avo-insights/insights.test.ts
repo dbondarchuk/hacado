@@ -70,9 +70,9 @@ before(() => {
 });
 
 after(() => {
-  if (originalCssLoader)
+  if (originalCssLoader) {
     requireForRender.extensions[".css"] = originalCssLoader;
-  else delete requireForRender.extensions[".css"];
+  } else delete requireForRender.extensions[".css"];
 
   if (originalReact) renderGlobals.React = originalReact;
   else delete renderGlobals.React;
@@ -95,7 +95,11 @@ function matches(row: Row, filter: Row): boolean {
           ? +new Date(a) === +new Date(b)
           : a === b;
 
-    if (expected && typeof expected === "object" && !(expected instanceof Date))
+    if (
+      expected &&
+      typeof expected === "object" &&
+      !(expected instanceof Date)
+    ) {
       return Object.entries(expected).every(([op, v]: [string, any]) => {
         if (op === "$gte") return actual >= v;
         if (op === "$gt") return actual > v;
@@ -103,17 +107,19 @@ function matches(row: Row, filter: Row): boolean {
         if (op === "$lte") return actual <= v;
         if (op === "$ne") return !eq(actual, v);
         if (op === "$exists") return (actual !== undefined) === v;
-        if (op === "$elemMatch")
+        if (op === "$elemMatch") {
           return (
             Array.isArray(actual) &&
             actual.some((item) => matches({ item }, { item: v }))
           );
+        }
 
         if (op === "$in") return v.some((item: any) => eq(actual, item));
         if (op === "$nin") return !v.some((item: any) => eq(actual, item));
 
         return eq(actual?.[op], v);
       });
+    }
 
     return eq(actual, expected);
   });
@@ -156,8 +162,9 @@ const db = {
             : [aggregates.shift() ?? {}],
         ),
       async insertOne(row: Row) {
-        if (rows.some((r) => r._id === row._id))
+        if (rows.some((r) => r._id === row._id)) {
           throw Object.assign(new Error("Duplicate"), { code: 11000 });
+        }
 
         rows.push(structuredClone(row));
       },
@@ -175,8 +182,9 @@ const db = {
         return { modifiedCount: 1 };
       },
       async updateMany(filter: Row, update: Row) {
-        for (const row of rows.filter((r) => matches(r, filter)))
+        for (const row of rows.filter((r) => matches(r, filter))) {
           Object.assign(row, structuredClone(update.$set));
+        }
       },
     };
   },
@@ -367,9 +375,9 @@ describe("insight defaults and discovery", () => {
       if (previous === undefined) delete process.env.AVO_INSIGHTS_ENABLED;
       else process.env.AVO_INSIGHTS_ENABLED = previous;
 
-      if (previousIds === undefined)
+      if (previousIds === undefined) {
         delete process.env.AVO_INSIGHTS_ORGANIZATIONS;
-      else process.env.AVO_INSIGHTS_ORGANIZATIONS = previousIds;
+      } else process.env.AVO_INSIGHTS_ORGANIZATIONS = previousIds;
     }
   });
 
@@ -414,9 +422,9 @@ describe("insight defaults and discovery", () => {
       if (previous === undefined) delete process.env.AVO_INSIGHTS_ENABLED;
       else process.env.AVO_INSIGHTS_ENABLED = previous;
 
-      if (previousIds === undefined)
+      if (previousIds === undefined) {
         delete process.env.AVO_INSIGHTS_ORGANIZATIONS;
-      else process.env.AVO_INSIGHTS_ORGANIZATIONS = previousIds;
+      } else process.env.AVO_INSIGHTS_ORGANIZATIONS = previousIds;
     }
   });
 });
@@ -494,6 +502,44 @@ describe("holiday calendar", () => {
 });
 
 describe("core insight detectors", () => {
+  it("pauses capacity insights without disabling waitlist providers", async () => {
+    apps = [
+      row({
+        _id: "waitlist-install",
+        name: "waitlist",
+        status: "connected",
+        scopes: ["avo-insight-provider"],
+        provider: {
+          getInsightDetectors: () => [
+            {
+              id: "waitlist",
+              cadence: "interval",
+              events: ["appointment.*"],
+              detect: async () => [],
+            },
+          ],
+        },
+      }),
+    ];
+
+    const registered = await new AvoInsightsService(
+      organizationId,
+      services,
+    ).detectors(now);
+
+    assert.ok(!registered.some((detector) => detector.id === "tomorrow"));
+    assert.ok(
+      !registered.some((detector) => detector.id === "upcoming-capacity"),
+    );
+
+    assert.ok(registered.some((detector) => detector.id === "staff-capacity"));
+    assert.ok(
+      registered.some(
+        (detector) => detector.id === "app:waitlist-install:waitlist",
+      ),
+    );
+  });
+
   it("routes declared provider events without a core app-name allowlist", async () => {
     const queued: unknown[] = [];
     const app = row({
@@ -627,17 +673,135 @@ describe("core insight detectors", () => {
       },
     } as unknown as IServicesContainer);
 
-    for (const detector of await gated.detectors(now))
+    for (const detector of await gated.detectors(now)) {
       if (detector.id.includes("extension")) await detector.detect(context());
+    }
 
     assert.equal(calls, 0);
   });
 
-  it("registers fifteen distinct core detectors without AI", () => {
+  it("registers eighteen distinct core detectors without AI", () => {
     assert.equal(
       new Set(createCoreDetectors(context()).map((d) => d.id)).size,
-      15,
+      18,
     );
+  });
+
+  it("finds upcoming capacity only when four non-overlapping slots fit", async () => {
+    data.services = [
+      row({
+        _id: "service",
+        name: "Treatment",
+        durationType: "fixed",
+        duration: 60,
+        staff: [{ memberId: "member" }],
+      }),
+    ];
+
+    data.appointments = [appointment("visit", 1)];
+    availability = Array.from(
+      { length: 4 },
+      (_, i) => new Date(`2026-06-17T${14 + i}:00:00Z`),
+    );
+
+    const customized = {
+      ...services,
+      bookingService: {
+        ...services.bookingService,
+        getAvailability: async (
+          _duration: number,
+          _member: string,
+          range: { from: Date; to: Date },
+        ) =>
+          availability.filter(
+            (start) => +start >= +range.from && +start <= +range.to,
+          ),
+      },
+    } as unknown as IServicesContainer;
+
+    const ctx = { ...context(), services: customized };
+    const detector = createCoreDetectors(ctx).find(
+      (item) => item.id === "upcoming-capacity",
+    )!;
+
+    const findings = await detector.detect(ctx);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.facts.date?.value, "2026-06-17");
+    assert.equal(findings[0]?.facts.openings?.value, 4);
+    assert.equal(findings[0]?.facts.openings?.isVisible, false);
+    assert.equal(findings[0]?.facts.availableTimes?.format, "time-list");
+    assert.deepEqual(
+      JSON.parse(String(findings[0]?.facts.availableTimes?.value)),
+      availability.map((start) => start.toISOString()),
+    );
+
+    const revision = candidateRevision(findings[0]!);
+    availability = availability.map((start) => new Date(+start + 15 * 60_000));
+    assert.notEqual(
+      candidateRevision((await detector.detect(ctx))[0]!),
+      revision,
+    );
+
+    availability = availability.slice(0, 3);
+    assert.equal((await detector.detect(ctx)).length, 0);
+  });
+
+  it("detects a material same-service staff capacity difference", async () => {
+    data.services = [
+      row({
+        _id: "service",
+        name: "Treatment",
+        durationType: "fixed",
+        duration: 60,
+        staff: [{ memberId: "low" }, { memberId: "high" }],
+      }),
+    ];
+
+    const customized = {
+      ...services,
+      teamService: {
+        ...services.teamService,
+        getActiveMembers: async () => [
+          { _id: "low", name: "Low" },
+          { _id: "high", name: "High" },
+        ],
+      },
+      bookingService: {
+        ...services.bookingService,
+        getAvailability: async (_duration: number, member: string) =>
+          Array.from(
+            { length: member === "high" ? 6 : 2 },
+            (_, i) => new Date(+now + i * 3600000),
+          ),
+      },
+    } as unknown as IServicesContainer;
+
+    const ctx = { ...context(), services: customized };
+    const detector = createCoreDetectors(ctx).find(
+      (item) => item.id === "staff-capacity",
+    )!;
+
+    const findings = await detector.detect(ctx);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.facts.higherOpenings?.value, 6);
+    assert.equal(findings[0]?.facts.lowerOpenings?.value, 2);
+  });
+
+  it("detects three recent cancellations for a customer and clears when below threshold", async () => {
+    data.customers = [row({ _id: "customer", name: "Sam" })];
+    data.appointments = [
+      appointment("a", 1, "customer", "canceled"),
+      appointment("b", 30, "customer", "canceled"),
+      appointment("c", 90, "customer", "canceled"),
+      appointment("old", 91, "customer", "canceled"),
+    ];
+
+    const findings = await detect("repeat-cancellations");
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.facts.count?.value, 3);
+    data.appointments.pop();
+    data.appointments.pop();
+    assert.equal((await detect("repeat-cancellations")).length, 0);
   });
 
   it("counts non-overlapping tomorrow windows and ignores closed days", async () => {
@@ -658,7 +822,13 @@ describe("core insight detectors", () => {
       new Date("2026-06-16T15:00Z"),
     ];
 
-    assert.equal((await detect("tomorrow"))[0]?.facts.openings?.value, 2);
+    const tomorrow = (await detect("tomorrow"))[0];
+    assert.equal(tomorrow?.facts.openings?.value, 2);
+    assert.deepEqual(
+      JSON.parse(String(tomorrow?.facts.availableTimes?.value)),
+      ["2026-06-16T14:00:00.000Z", "2026-06-16T15:00:00.000Z"],
+    );
+
     availability = [];
     assert.equal((await detect("tomorrow")).length, 0);
   });
@@ -1216,6 +1386,27 @@ describe("access and insight lifecycle", () => {
     subscriptionPlanTier: "studio",
   } as SessionUser;
 
+  it("invalidates existing paused capacity insights during evaluation", async () => {
+    const records = ["tomorrow", "upcoming-capacity"].map((detectorId) => ({
+      ...insight(),
+      _id: detectorId,
+      detectorId,
+    }));
+
+    data[insightCollections.insights] = records;
+
+    await new AvoInsightsService(organizationId, services).evaluate({
+      now,
+      detectorId: "not-registered",
+      trigger: "revalidation",
+    });
+
+    assert.deepEqual(
+      records.map((record) => record.status),
+      ["invalidated", "invalidated"],
+    );
+  });
+
   it("keeps stored materials reviewable after an insight resolves while blocking new actions", async () => {
     const record = { ...insight(), status: "resolved" as const };
     data[insightCollections.insights] = [record];
@@ -1623,7 +1814,7 @@ describe("access and insight lifecycle", () => {
     assert.equal(emitted.length, 2);
   });
 
-  for (const trigger of ["manual", "revalidation"] as const)
+  for (const trigger of ["manual", "revalidation"] as const) {
     it(`does not notify for ${trigger} discovery or notify later about that already discovered insight`, async () => {
       let events = 0;
       let refreshes = 0;
@@ -1660,6 +1851,7 @@ describe("access and insight lifecycle", () => {
       assert.equal(events, 0);
       assert.equal(refreshes, 2);
     });
+  }
 
   it("retries pending event delivery on automatic evaluation, keeping manual refresh silent", async () => {
     let fail = true;
@@ -1722,8 +1914,9 @@ describe("access and insight lifecycle", () => {
     if (
       typeof definition.dashboardNotification !== "function" ||
       typeof definition.pushNotification !== "function"
-    )
+    ) {
       throw new Error("Missing channels");
+    }
 
     const envelope = {
       id: "new-event",
@@ -2204,22 +2397,26 @@ describe("access and insight lifecycle", () => {
     "preparation",
     "settings",
     "revision",
-  ] as const)
+  ] as const) {
     it(`blocks delivery after its ${change} changes`, async () => {
       const email = pendingReminder();
-      if (change === "target")
+      if (change === "target") {
         data[insightCollections.insights]![0]!.target.appointmentId = "other";
+      }
 
-      if (change === "preferred action")
+      if (change === "preferred action") {
         data[insightCollections.insights]![0]!.materials.email.preferredAction =
           "create-template";
+      }
 
       if (change === "preparation") data[insightCollections.preparations] = [];
-      if (change === "settings")
+      if (change === "settings") {
         data[insightCollections.settings]![0]!.enabled = false;
+      }
 
-      if (change === "revision")
+      if (change === "revision") {
         data[insightCollections.insights]![0]!.revision = "changed";
+      }
 
       assert.equal(
         (await claimInsightEmailDispatch(organizationId, services, email))
@@ -2232,6 +2429,7 @@ describe("access and insight lifecycle", () => {
         undefined,
       );
     });
+  }
 
   function emailApproval() {
     pendingReminder();
@@ -2419,20 +2617,23 @@ describe("access and insight lifecycle", () => {
     "material",
     "access",
     "intent",
-  ] as const)
+  ] as const) {
     it(`rejects email approval when ${change} no longer matches`, async () => {
       const ctx = emailApproval();
       if (change === "revision") ctx.input.revision = "old";
       if (change === "balance") data.appointments[0]!.totalPrice = 0;
-      if (change === "organization")
+      if (change === "organization") {
         data[insightCollections.preparations]![0]!.organizationId = "other";
+      }
 
-      if (change === "material")
+      if (change === "material") {
         data[insightCollections.preparations]![0]!.status = "failed";
+      }
 
       if (change === "access") ctx.service.allowedAssets = async () => [];
-      if (change === "intent")
+      if (change === "intent") {
         data[insightCollections.insights]![0]!.detectorId = "retention";
+      }
 
       await assert.rejects(
         queueInsightEmail(ctx.service, ctx.access, ctx.input),
@@ -2441,6 +2642,7 @@ describe("access and insight lifecycle", () => {
       assert.equal(ctx.sent.length, 0);
       assert.equal(data[insightCollections.executions]!.length, 0);
     });
+  }
 
   it("does not repeat an email when the queue outcome is uncertain", async () => {
     const ctx = emailApproval();
@@ -2485,7 +2687,7 @@ describe("access and insight lifecycle", () => {
     );
   });
 
-  for (const role of ["staff", "coordinator"] as const)
+  for (const role of ["staff", "coordinator"] as const) {
     it(`skips delivery after the approving member becomes ${role}`, async () => {
       const email = pendingReminder();
       const restricted = {
@@ -2506,6 +2708,7 @@ describe("access and insight lifecycle", () => {
         false,
       );
     });
+  }
 });
 
 describe("background material preparation", () => {
@@ -2702,8 +2905,9 @@ describe("background material preparation", () => {
       !definition.recordActivity ||
       !definition.dashboardNotification ||
       !definition.pushNotification
-    )
+    ) {
       throw new Error("Missing outcome handlers");
+    }
 
     const activity = await definition.recordActivity(
       envelope,
@@ -2818,8 +3022,9 @@ describe("background material preparation", () => {
     assert.ok(ctx.queued[0]?.preparationJobId);
     const job = data[insightCollections.preparationJobs]![0]!;
     assert.equal(job.preparationIds.length, 2);
-    for (const record of results)
+    for (const record of results) {
       assert.equal(job.attemptIds[record._id], record.attemptId);
+    }
   });
 
   it("remembers each user's latest material selection and brief, including when materials already exist", async () => {

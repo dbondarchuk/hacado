@@ -170,7 +170,7 @@ export async function runBuilderAIChat(input: {
           viewport?: string;
         };
 
-        if (media.storageKey && media.url && media.labelKey)
+        if (media.storageKey && media.url && media.labelKey) {
           input.onMedia?.(
             media as {
               storageKey: string;
@@ -179,6 +179,7 @@ export async function runBuilderAIChat(input: {
               viewport?: string;
             },
           );
+        }
       } else if (frame.event === "result") {
         result = data as BuilderAIResponse;
       } else if (frame.event === "error") {

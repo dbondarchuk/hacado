@@ -82,7 +82,7 @@ export const BookingWithWaitlist: React.FC<
     );
   }
 
-  if (!response)
+  if (!response) {
     return (
       <div className={className} id={id} {...props}>
         <Skeleton className="w-full h-48" />
@@ -90,6 +90,7 @@ export const BookingWithWaitlist: React.FC<
         <Skeleton className="w-full h-48" />
       </div>
     );
+  }
 
   const locked = applyBookingLocks(response.options, response.members ?? [], {
     lockServiceId,

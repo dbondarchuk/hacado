@@ -58,8 +58,9 @@ export const FloatingToolbar = forwardRef<HTMLDivElement, FloatingToolbarProps>(
 
       // Keep within viewport bounds
       if (x < 10) x = 10;
-      if (x + rect.width > viewportWidth - 10)
+      if (x + rect.width > viewportWidth - 10) {
         x = viewportWidth - rect.width - 10;
+      }
 
       // If toolbar would be above viewport, show it below
       if (y < 10) y = position.top + 60;

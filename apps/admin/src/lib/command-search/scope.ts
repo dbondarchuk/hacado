@@ -188,8 +188,9 @@ export function scopesForHref(href: string): CommandSearchScope[] {
     return ["gift-card-studio", "gift-card-designs"];
   }
 
-  if (path.includes("/dashboard/blog/comments"))
+  if (path.includes("/dashboard/blog/comments")) {
     return ["blog", "blog-comments"];
+  }
 
   if (path.includes("/dashboard/blog")) return ["blog", "blog-posts"];
   if (path.includes("/dashboard/forms")) return ["forms"];

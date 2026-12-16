@@ -105,8 +105,9 @@ export const AppStore: React.FC<AppStoreProps> = ({}) => {
           !app.category.some(
             (c) => c.toLocaleLowerCase() === category.toLocaleLowerCase(),
           )
-        )
+        ) {
           return false;
+        }
 
         if (search.length === 0) return true;
 

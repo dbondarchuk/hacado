@@ -10,8 +10,9 @@ export const orderStyle = {
   icon: ({ className }) => <ListOrdered className={className} />,
   defaultValue: 0,
   renderToCSS: (value) => {
-    if (value === null || typeof value === "undefined" || value === 0)
+    if (value === null || typeof value === "undefined" || value === 0) {
       return null;
+    }
 
     return `order: ${value};`;
   },

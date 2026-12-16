@@ -43,8 +43,9 @@ function paintToCss(paint: Paint | undefined, fallback: string): string {
       : `radial-gradient(circle, ${colors.join(", ")})`;
   }
 
-  if (paint.type === "image" && paint.image?.src)
+  if (paint.type === "image" && paint.image?.src) {
     return `url(${paint.image.src})`;
+  }
 
   return fallback;
 }
@@ -53,8 +54,9 @@ function backgroundToCss(
   bg: CanvasBackground | undefined,
 ): React.CSSProperties {
   if (!bg) return { backgroundColor: "transparent" };
-  if (bg.type === "color")
+  if (bg.type === "color") {
     return { backgroundColor: bg.color ?? "transparent" };
+  }
 
   if (bg.type === "gradient" && bg.gradient) {
     const { type, colors, angle } = bg.gradient;
@@ -363,8 +365,9 @@ async function renderElement(
   if (el.type === "image") return renderImageNode(el as ImageElement);
   if (el.type === "icon") return renderIconNode(el as IconElement);
   if (el.type === "shape") return renderShapeNode(el as ShapeElement);
-  if (el.type === "group")
+  if (el.type === "group") {
     return renderGroupNode(el as GroupElement, allElements, fields);
+  }
 
   return null;
 }

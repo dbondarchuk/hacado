@@ -512,8 +512,9 @@ export function CanvasWorkspace({
         design.elements.some(
           (el) => el.type === "group" && el.children?.includes(element.id),
         )
-      )
+      ) {
         return null;
+      }
 
       if (element.type === "group") {
         const groupElement = element as any;

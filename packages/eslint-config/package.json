@@ -8,7 +8,7 @@
   },
   "main": "./index.js",
   "scripts": {
-    "test": "node --test rules/padding-lines.test.js"
+    "test": "node --test rules/*.test.js"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.5.0",

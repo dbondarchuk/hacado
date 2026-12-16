@@ -15,14 +15,14 @@ const findChildrenProps = (
 
   const result: { children: any; property: string }[] = [];
   for (const prop of Object.keys(obj)) {
-    if (prop === "children" && Array.isArray(obj[prop]))
+    if (prop === "children" && Array.isArray(obj[prop])) {
       result.push({ children: obj[prop], property: parentProps.join(".") });
-    else if (prop === "cellBlocks" && Array.isArray(obj[prop]))
+    } else if (prop === "cellBlocks" && Array.isArray(obj[prop])) {
       result.push({
         children: obj[prop],
         property: [...parentProps, prop].join("."),
       });
-    else if (prop === "cells") {
+    } else if (prop === "cells") {
       coerceArray<unknown>(obj[prop]).forEach(
         (item: unknown, index: number) => {
           if (isSlotLikeObject(item)) {
@@ -55,9 +55,9 @@ const findChildrenProp = (obj: any): any[] => {
   const result = [];
   for (const prop of Object.keys(obj)) {
     if (prop === "children" && Array.isArray(obj[prop])) result.push(obj);
-    else if (prop === "cellBlocks" && Array.isArray(obj[prop]))
+    else if (prop === "cellBlocks" && Array.isArray(obj[prop])) {
       result.push({ children: obj[prop] });
-    else result.push(...findChildrenProp(obj[prop]));
+    } else result.push(...findChildrenProp(obj[prop]));
   }
 
   return result;
@@ -228,8 +228,9 @@ export const moveBlockToIndexInLevel = (
 const regenerateIds = (block: any) => {
   if (!block || typeof block !== "object") return;
 
-  if ("id" in block && "type" in block && "data" in block)
+  if ("id" in block && "type" in block && "data" in block) {
     block.id = generateId();
+  }
 
   for (const value of Object.values(block)) {
     regenerateIds(value);
@@ -404,12 +405,13 @@ const recursiveFindParentBlock = (
   parentProperty: string,
   index = 0,
 ): { block: TEditorBlock; property: string; index: number } | null => {
-  if (block.id === blockId)
+  if (block.id === blockId) {
     return {
       block: parent,
       property: parentProperty,
       index,
     };
+  }
 
   const childrenProps = findChildrenProps(block.data, []);
   for (const { children, property } of childrenProps || []) {

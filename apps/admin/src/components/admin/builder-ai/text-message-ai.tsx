@@ -446,8 +446,9 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         if (abortController.signal.aborted) return;
 
-        if (response.status === "failed")
+        if (response.status === "failed") {
           throw new Error(response.text || t("ai.requestFailed"));
+        }
 
         const waitingForUser = response.status === "waiting_for_user";
 
@@ -603,11 +604,12 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
         setConversationId(response.conversationId);
 
-        if (response.status === "failed")
+        if (response.status === "failed") {
           return {
             status: "error",
             message: response.text || t("ai.requestFailed"),
           };
+        }
 
         if (response.status === "waiting_for_user" && response.askUser) {
           const askUser = response.askUser;

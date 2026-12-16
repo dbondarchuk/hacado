@@ -1,7 +1,7 @@
 import type { IServicesContainer } from "@hacado/types/services";
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { waitlistInsightDetectors } from "./insights";
+import { findWaitlistDemand, waitlistInsightDetectors } from "./insights";
 
 type Row = Record<string, any>;
 const data: Record<string, Row[]> = {};
@@ -25,7 +25,11 @@ function matches(row: Row, filter: Row): boolean {
           ? +new Date(a) === +new Date(b)
           : a === b;
 
-    if (expected && typeof expected === "object" && !(expected instanceof Date))
+    if (
+      expected &&
+      typeof expected === "object" &&
+      !(expected instanceof Date)
+    ) {
       return Object.entries(expected).every(([op, v]: [string, any]) => {
         if (op === "$gte") return actual >= v;
         if (op === "$gt") return actual > v;
@@ -33,17 +37,19 @@ function matches(row: Row, filter: Row): boolean {
         if (op === "$lte") return actual <= v;
         if (op === "$ne") return !eq(actual, v);
         if (op === "$exists") return (actual !== undefined) === v;
-        if (op === "$elemMatch")
+        if (op === "$elemMatch") {
           return (
             Array.isArray(actual) &&
             actual.some((item) => matches({ item }, { item: v }))
           );
+        }
 
         if (op === "$in") return v.some((item: any) => eq(actual, item));
         if (op === "$nin") return !v.some((item: any) => eq(actual, item));
 
         return eq(actual?.[op], v);
       });
+    }
 
     return eq(actual, expected);
   });
@@ -137,6 +143,74 @@ beforeEach(() => {
 });
 
 describe("waitlist insights", () => {
+  it("reports demand only when three entries have no matching slot", async () => {
+    const app = row({
+      _id: "waitlist-app",
+      name: "waitlist",
+      status: "connected",
+    });
+
+    data.waitlist = Array.from({ length: 3 }, (_, i) =>
+      row({
+        _id: `entry-${i}`,
+        appId: app._id,
+        optionId: "service",
+        memberId: "member",
+        customerId: `customer-${i}`,
+        status: "active",
+        asSoonAsPossible: true,
+        service: { name: "Treatment", duration: 60 },
+      }),
+    );
+
+    assert.equal(
+      (await findWaitlistDemand(context(), app as never))[0]?.facts.matches
+        ?.value,
+      3,
+    );
+
+    availability = [new Date(+now + 3600000)];
+    assert.equal((await findWaitlistDemand(context(), app as never)).length, 0);
+    availability = [];
+    data.waitlist.pop();
+    assert.equal((await findWaitlistDemand(context(), app as never)).length, 0);
+  });
+
+  it("checks waitlist date and time preferences against availability", async () => {
+    const app = row({
+      _id: "waitlist-app",
+      name: "waitlist",
+      status: "connected",
+    });
+
+    data.waitlist = Array.from({ length: 3 }, (_, i) =>
+      row({
+        _id: `entry-${i}`,
+        appId: app._id,
+        optionId: "service",
+        memberId: "member",
+        status: "active",
+        asSoonAsPossible: false,
+        dates: [{ date: "2026-06-16", time: ["morning"] }],
+        service: { name: "Treatment", duration: 60 },
+      }),
+    );
+
+    availability = [new Date("2026-06-16T19:00:00Z")];
+    assert.equal((await findWaitlistDemand(context(), app as never)).length, 1);
+    availability = [new Date("2026-06-16T14:00:00Z")];
+    assert.equal((await findWaitlistDemand(context(), app as never)).length, 0);
+    assert.equal(
+      (
+        await findWaitlistDemand(context(), {
+          ...app,
+          status: "disconnected",
+        } as never)
+      ).length,
+      0,
+    );
+  });
+
   it("finds waitlist matches and excludes already offered or occupied starts", async () => {
     apps = [
       row({ _id: "waitlist-app", name: "waitlist", status: "connected" }),

@@ -43,8 +43,9 @@ const OverlayBlockContent = memo(
       activeDragBlock.parentBlockId === blockId &&
       activeDragBlock.parentProperty === property &&
       activeDragBlock.index === index
-    )
+    ) {
       return null;
+    }
 
     return (
       <AnimatePresence>

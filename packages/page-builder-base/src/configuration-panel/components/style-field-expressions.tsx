@@ -96,11 +96,13 @@ function useHintText() {
         );
       }
 
-      if (hint.color)
+      if (hint.color) {
         parts.push(t("builder.pageBuilder.styles.expression.hint.color"));
+      }
 
-      if (hint.boolean)
+      if (hint.boolean) {
         parts.push(t("builder.pageBuilder.styles.expression.hint.boolean"));
+      }
 
       if (hint.keywords?.length) {
         const shown = hint.keywords

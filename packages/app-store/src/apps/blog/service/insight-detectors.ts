@@ -1,3 +1,4 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type { ConnectedAppData, IConnectedAppProps } from "@hacado/types/apps";
 import type { InsightCandidate } from "@hacado/types/avo-insights";
 import { defineInsightDetector, fact } from "@hacado/utils/insight-facts";
@@ -33,11 +34,21 @@ export function blogInsightDetectors(
       cadence: "daily",
       events: ["blog.post.*", "app.*"],
       async detect(ctx) {
+        const logger = getLoggerFactory(
+          "AvoBlogInsights",
+          ctx.organizationId,
+        )("detect");
+
         async function rows<T>(
           organizationId: string,
           collection: string,
           filter: Record<string, unknown>,
         ) {
+          logger.debug(
+            { appId: app._id, collection },
+            "Querying blog insight source",
+          );
+
           const values = await (
             await props.getDbConnection()
           )
@@ -46,8 +57,14 @@ export function blogInsightDetectors(
             .limit(20001)
             .toArray();
 
-          if (values.length > 20000)
+          if (values.length > 20000) {
+            logger.error(
+              { appId: app._id, collection, limit: 20000 },
+              "Blog insight dataset exceeds limit",
+            );
+
             throw new Error("Blog insight dataset exceeds limit");
+          }
 
           return values as T[];
         }
@@ -71,7 +88,18 @@ export function blogInsightDetectors(
               ...posts.map((p) => +new Date(p.publicationDate)),
             );
 
-            if (posts.length && +ctx.now - latest >= 30 * dayMs)
+            if (!posts.length || +ctx.now - latest < 30 * dayMs) {
+              logger.debug(
+                {
+                  appId: app._id,
+                  postCount: posts.length,
+                  reason: posts.length ? "recent_post" : "no_published_posts",
+                },
+                "Blog insight skipped",
+              );
+            }
+
+            if (posts.length && +ctx.now - latest >= 30 * dayMs) {
               result.push({
                 occurrenceKey: `${app._id}:${latest}`,
                 facts: {
@@ -103,7 +131,13 @@ export function blogInsightDetectors(
                   },
                 ],
               });
+            }
           }
+
+          logger.debug(
+            { appId: app._id, candidateCount: result.length },
+            "Blog insight evaluated",
+          );
 
           return result;
         })();

@@ -570,8 +570,9 @@ export async function runAvoOrchestrator(
 
       usage = mergeUsage(usage, summary.usage);
       finalResponseText = summary.text?.trim() ?? "";
-      if (!finalResponseText)
+      if (!finalResponseText) {
         throw new Error("Avo did not return a completion summary");
+      }
     }
 
     const text = executedTools ? finalResponseText : assistantText.trim();

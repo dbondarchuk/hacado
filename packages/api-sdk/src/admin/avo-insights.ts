@@ -12,6 +12,7 @@ import type {
   InsightView,
 } from "@hacado/types/avo-insights";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
+import type { StylingConfiguration } from "@hacado/types/configuration/styling";
 
 async function request<T>(url: string, body?: unknown): Promise<T> {
   const response = await fetch(url, {
@@ -32,6 +33,10 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export const avoInsights = {
+  previewPageStyling: (preparationId: string) =>
+    request<StylingConfiguration>(
+      `/api/avo/insights/preview?id=${encodeURIComponent(preparationId)}`,
+    ),
   previewEmail: (preparationId: string) =>
     request<{ html: string; subject: string; args: Record<string, unknown> }>(
       `/api/avo/insights/preview?id=${encodeURIComponent(preparationId)}`,
@@ -80,10 +85,11 @@ export const avoInsights = {
       },
     );
 
-    if (result.execution.status !== "queued")
+    if (result.execution.status !== "queued") {
       throw new Error(
         "This delivery is pending or uncertain. Review the communication logs before trying again.",
       );
+    }
 
     return result;
   },
@@ -151,10 +157,11 @@ export const avoInsights = {
       insightActionId,
     });
 
-    if (result.execution.status !== "queued")
+    if (result.execution.status !== "queued") {
       throw new Error(
         "This action is pending or its outcome is uncertain. Review the existing action before trying again.",
       );
+    }
 
     return result;
   },

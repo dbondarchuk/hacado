@@ -30,7 +30,11 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useAvo } from "./context";
-import { findAvoModalDock, type AvoModalDock } from "./modal-dock";
+import {
+  findAvoModalDock,
+  sizeAvoDockHost,
+  type AvoModalDock,
+} from "./modal-dock";
 import { AvoProposalCard } from "./proposal-card";
 import { useAvoStore } from "./store";
 import {
@@ -251,14 +255,22 @@ function useAvoModalDock(active: boolean) {
     }
 
     let currentHost: HTMLElement | null = null;
+    let currentSizing: ReturnType<typeof sizeAvoDockHost> | null = null;
 
     const apply = (next: AvoModalDock | null) => {
       if (currentHost && currentHost !== next?.host) {
+        currentSizing?.restore();
+        currentSizing = null;
         currentHost.removeAttribute("data-avo-docked");
       }
 
       if (next) {
         next.host.dataset.avoDocked = next.mode;
+        if (currentHost !== next.host) {
+          currentSizing = sizeAvoDockHost(next.host);
+        }
+
+        currentSizing?.update();
       }
 
       currentHost = next?.host ?? null;
@@ -308,6 +320,7 @@ function useAvoModalDock(active: boolean) {
       observer.disconnect();
       window.removeEventListener("resize", onResize);
       currentHost?.removeAttribute("data-avo-docked");
+      currentSizing?.restore();
     };
   }, [active]);
 
@@ -759,8 +772,9 @@ export function AvoSidebar() {
             result.status === "completed" &&
             !result.text?.trim() &&
             !result.proposals?.length
-          )
+          ) {
             throw new Error("empty_response");
+          }
 
           const assistantText =
             result.status === "completed" || result.status === "off_topic"
@@ -854,7 +868,7 @@ export function AvoSidebar() {
               : [],
           );
 
-          if (mediaKeys.length)
+          if (mediaKeys.length) {
             await fetch("/api/avo/inspection-assets", {
               method: "POST",
               headers: {
@@ -864,6 +878,7 @@ export function AvoSidebar() {
               body: JSON.stringify({ keys: mediaKeys }),
               keepalive: true,
             }).catch(() => undefined);
+          }
 
           setMessages((current) => {
             const live = current.find((entry) => entry.id === liveAssistantId);
@@ -872,8 +887,9 @@ export function AvoSidebar() {
               Boolean(live?.segments?.length) ||
               Boolean(live?.proposals?.length);
 
-            if (hasContent)
+            if (hasContent) {
               return removeAvoMessageMedia(current, liveAssistantId);
+            }
 
             return current.filter((entry) => entry.id !== liveAssistantId);
           });
@@ -901,7 +917,7 @@ export function AvoSidebar() {
           }
 
           if (restoredFiles.length) setImages(restoredFiles);
-          if (userMessage.imageAnalysis)
+          if (userMessage.imageAnalysis) {
             restoredImagesRef.current = {
               files: restoredFiles,
               reference: {
@@ -909,6 +925,7 @@ export function AvoSidebar() {
                 segments: userMessage.segments,
               },
             };
+          }
 
           const { classifyAvoFailure } = await import(
             "@/lib/avo/request-error"

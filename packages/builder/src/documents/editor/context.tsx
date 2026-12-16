@@ -690,8 +690,9 @@ function buildIndexes(
     depth: number,
     currentPath: string = "",
   ) => {
-    if (!block || typeof block !== "object" || !("id" in block) || !block.id)
+    if (!block || typeof block !== "object" || !("id" in block) || !block.id) {
       return;
+    }
 
     // Add current block to indexes
     indexes[block.id] = {
@@ -947,8 +948,9 @@ export const EditorStateProvider: FC<
 
 export const useEditorStateStore = () => {
   const store = useContext(EditorStateContext);
-  if (!store)
+  if (!store) {
     throw new Error("Missing EditorStateContext.Provider in the tree");
+  }
 
   return store;
 };

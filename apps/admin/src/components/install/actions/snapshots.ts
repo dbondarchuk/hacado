@@ -157,13 +157,14 @@ export async function getInstallWorkspaceSnapshot(): Promise<InstallWorkspaceSer
     if (fs.success) out.secondaryFont = fs.data;
   }
 
-  if (brand?.logo && typeof brand.logo === "string")
+  if (brand?.logo && typeof brand.logo === "string") {
     out.installLogo = brand.logo;
-  else if (
+  } else if (
     typeof legacyGeneral?.logo === "string" &&
     legacyGeneral.logo.length > 0
-  )
+  ) {
     out.installLogo = legacyGeneral.logo;
+  }
 
   logger.debug({ orgId }, "Resolved workspace snapshot");
   return out;

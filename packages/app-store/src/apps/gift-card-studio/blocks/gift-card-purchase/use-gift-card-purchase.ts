@@ -212,8 +212,9 @@ export function useGiftCardPurchase({
       !fromName ||
       !email ||
       !phone
-    )
+    ) {
       return;
+    }
 
     try {
       setIsLoading(true);
@@ -248,8 +249,9 @@ export function useGiftCardPurchase({
       !formValues.email ||
       !formValues.phone ||
       !payment?.intent?._id
-    )
+    ) {
       return;
+    }
 
     try {
       setIsLoading(true);

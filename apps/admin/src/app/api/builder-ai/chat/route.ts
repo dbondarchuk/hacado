@@ -310,8 +310,9 @@ export async function POST(request: NextRequest) {
             !response.askUser &&
             !response.proposal &&
             !response.settingsProposal
-          )
+          ) {
             throw new Error("Builder Avo returned an empty response");
+          }
 
           if (!request.signal.aborted) {
             logger[response.status === "failed" ? "warn" : "debug"](

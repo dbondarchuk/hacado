@@ -27,23 +27,34 @@ On a phone, the dashboard tabs use a menu. Open the current tab's menu and choos
 
 | Area           | Examples                                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Scheduling** | Openings tomorrow and available slots that match a connected waitlist.                                                     |
+| **Scheduling** | Differences in staff availability and opportunities from a connected waitlist.                                                     |
 | **Customers**  | Customers who may be due to return, first-visit follow-ups, birthdays, milestones, and packages nearing renewal or expiry. |
 | **Marketing**  | Upcoming occasions, older gift cards with a remaining balance, and a blog that may need a new post.                        |
-| **Operations** | Outstanding appointment balances, no-show patterns, and late cancellations.                                                |
+| **Operations** | Outstanding appointment balances, no-show patterns, late cancellations, and repeat cancellations by a customer.                                                |
 | **Growth**     | Changes in weekly revenue or booking conversion, and opportunities to offer a service package.                             |
 
 Connected apps supply their own opportunities. An empty feed can mean there is nothing actionable or not enough business history for a recommendation yet.
 
-### Openings tomorrow
+### Openings tomorrow (paused)
+
+The Openings tomorrow and Upcoming appointment capacity insights are currently paused.
 
 This insight looks for tomorrow's bookable capacity for each active staff member, using your business time zone. It selects their most-booked, currently assigned service from completed appointments in the last **90 days**. Canceled appointments, no-shows, appointments still in progress, and future bookings do not count. If two services have the same count, the most recently completed booking breaks the tie.
 
-The card shows the **service name**, staff member, date, duration, and number of openings. Fixed services use the current duration, including a staff-specific override. Flexible services use the most commonly booked duration that is still valid for that service, with a staff override taking precedence. Add-on time is not included in that typical service duration.
+The card shows the **service name**, staff member, date, duration, and available start times. Fixed services use the current duration, including a staff-specific override. Flexible services use the most commonly booked duration that is still valid for that service, with a staff override taking precedence. Add-on time is not included in that typical service duration.
 
-Openings are non-overlapping booking slots for the selected service, rather than a count of separate gaps. For example, a two-hour free window can fit **two 60-minute appointments**. Hacado checks the staff member's schedule, busy times, and booking rules. If there is no qualifying service history or no opening long enough for the selected service, the insight is not shown.
+The displayed times are non-overlapping bookable starts for the selected service. Other overlapping start times may also be available in the calendar. For example, a two-hour free window can fit **two 60-minute appointments**. Hacado checks the staff member's schedule, busy times, and booking rules. If there is no qualifying service history or no opening long enough for the selected service, the insight is not shown.
 
 Use the card's **...** menu to review the related calendar. Open the card itself to check the evidence or prepare an email template or social caption. Nothing is sent or posted automatically.
+
+### Other scheduling and cancellation insights
+
+- **Upcoming appointment capacity (paused)** shows a team member's day two to 14 days ahead when their most-booked assigned service has at least four non-overlapping bookable slots. It uses the same service history and duration rules as Openings tomorrow.
+- **Compare team availability** highlights a service when one assigned team member has at least twice as many bookable slots as another over the next seven days, with a difference of at least four slots. Flexible services use their minimum duration, unless a staff duration override applies.
+- **Waitlist demand** appears when at least three active entries for a service want appointments in the next seven days and none has a matching bookable slot. It requires the waitlist app and accounts for each entry's team member, duration, and date and time preferences.
+- **Repeat cancellations** highlights a customer with at least three canceled appointments scheduled in the past 90 days. Review the customer's history for context.
+
+These insights are checked daily and after relevant business changes. Availability reflects booking rules when checked and can change before you act.
 
 ## Filter and refresh the feed
 

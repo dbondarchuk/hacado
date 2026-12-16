@@ -34,12 +34,13 @@ export function InsightEmailPreview({
     };
   }, [preparationId]);
 
-  if (failed)
+  if (failed) {
     return (
       <p role="alert" className="text-sm text-destructive">
         {t("avoInsights.previewUnavailable")}
       </p>
     );
+  }
 
   if (!preview) return <Skeleton className="h-96 w-full" />;
 

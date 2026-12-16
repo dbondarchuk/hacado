@@ -105,8 +105,9 @@ const ApplePaySection: React.FC<{
     if (
       typeof ApplePaySession === "undefined" ||
       !ApplePaySession.canMakePayments()
-    )
+    ) {
       return;
+    }
 
     window.paypal
       .Applepay()

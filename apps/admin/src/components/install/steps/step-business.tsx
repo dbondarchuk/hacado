@@ -86,8 +86,9 @@ export function StepBusiness() {
   const slugIssue = p.slug ? getOrganizationSlugIssue(p.slug) : "too_short";
 
   const validateStep1 = () => {
-    if (!p.businessName.trim() || p.businessName.trim().length < 2)
+    if (!p.businessName.trim() || p.businessName.trim().length < 2) {
       return false;
+    }
 
     if (!p.industry) return false;
     if (slugIssue || slugCheck !== "available") return false;

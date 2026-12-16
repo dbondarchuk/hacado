@@ -194,11 +194,12 @@ export async function POST(request: NextRequest) {
               : [],
             signal: request.signal,
             onEvent: (event: string, data: unknown) => {
-              if (event !== AVO_SSE_DELTA)
+              if (event !== AVO_SSE_DELTA) {
                 logger.debug(
                   { requestId, conversationId, event },
                   "Avo stream event",
                 );
+              }
 
               if (
                 event === AVO_SSE_PROGRESS ||

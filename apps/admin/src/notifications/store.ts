@@ -94,8 +94,9 @@ function maxSeverityInPreview(
     if (
       previewItem.actor.kind === "member" &&
       previewItem.actor.memberId === memberId
-    )
+    ) {
       continue;
+    }
 
     const s = preview[i].severity ?? "info";
     if (SEVERITY_RANK[s] > SEVERITY_RANK[max]) max = s;

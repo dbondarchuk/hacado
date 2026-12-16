@@ -15,8 +15,9 @@ export function finalizeMessageSegments(
   if (
     texts.some((text) => normalize(text) === normalized) ||
     normalize(texts.join(" ")) === normalized
-  )
+  ) {
     return segments;
+  }
 
   const streamed = texts.join("").trim();
   const tail =

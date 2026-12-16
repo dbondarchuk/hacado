@@ -551,7 +551,7 @@ export function PropertiesPanel() {
             }
 
             if (v === "color") onChange({ type: "color", color: "#cccccc" });
-            else if (v === "gradient")
+            else if (v === "gradient") {
               onChange({
                 type: "gradient",
                 gradient: {
@@ -560,8 +560,9 @@ export function PropertiesPanel() {
                   angle: 0,
                 },
               });
-            else if (v === "image")
+            } else if (v === "image") {
               onChange({ type: "image", image: { src: "", fit: "cover" } });
+            }
           }}
         >
           <SelectTrigger className="h-8 text-sm">
@@ -924,10 +925,11 @@ export function PropertiesPanel() {
           size="sm"
           className="w-full"
           onChange={(value) => {
-            if (value)
+            if (value) {
               updateElement(element.id, {
                 icon: value as IconElement["icon"],
               });
+            }
           }}
         />
       </div>

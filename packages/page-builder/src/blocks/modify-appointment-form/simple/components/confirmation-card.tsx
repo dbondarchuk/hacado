@@ -21,14 +21,16 @@ const isPaymentBranch = (
   appointment: ModifyAppointmentInformation,
 ): boolean => {
   if (!appointment?.allowed) return false;
-  if (appointment.type === "cancel" && appointment.action === "payment")
+  if (appointment.type === "cancel" && appointment.action === "payment") {
     return true;
+  }
 
   if (
     appointment.type === "reschedule" &&
     appointment.action === "paymentRequired"
-  )
+  ) {
     return true;
+  }
 
   return false;
 };
@@ -43,14 +45,16 @@ const getPaymentAmount = (
   appointment: ModifyAppointmentInformation,
 ): number | undefined => {
   if (!appointment?.allowed) return undefined;
-  if (appointment.type === "cancel" && appointment.action === "payment")
+  if (appointment.type === "cancel" && appointment.action === "payment") {
     return appointment.paymentAmount;
+  }
 
   if (
     appointment.type === "reschedule" &&
     appointment.action === "paymentRequired"
-  )
+  ) {
     return appointment.paymentAmount;
+  }
 
   return undefined;
 };

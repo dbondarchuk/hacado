@@ -898,7 +898,10 @@ export class OutlookConnectedApp
   ) {
     return await client
       .api("/me/calendarview")
-      .query(`startDateTime=${start.toISO()}&endDateTime=${end.toISO()}`)
+      .query({
+        startDateTime: encodeURIComponent(start.toISO()!),
+        endDateTime: encodeURIComponent(end.toISO()!),
+      })
       .expand(
         `singleValueExtendedProperties($filter=id eq '${uidPropertyName}')`,
       )

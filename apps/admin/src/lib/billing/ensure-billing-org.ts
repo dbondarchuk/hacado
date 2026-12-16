@@ -138,8 +138,9 @@ async function ensureOwnerMemberForOrganization(
     const $set: Record<string, unknown> = {};
     if (!existing.name && profile.name) $set.name = profile.name;
     if (!existing.phone && profile.phone) $set.phone = profile.phone;
-    if (!existing.language && profile.language)
+    if (!existing.language && profile.language) {
       $set.language = profile.language;
+    }
 
     if (!existing.email && profile.email) $set.email = profile.email;
     if (!existing.image && profile.image) $set.image = profile.image;

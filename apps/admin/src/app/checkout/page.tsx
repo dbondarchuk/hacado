@@ -45,17 +45,21 @@ function formatPriceParts(
 
   if (product.isRecurring && product.recurringInterval) {
     const interval = product.recurringInterval;
-    if (interval === "month")
+    if (interval === "month") {
       return { amount, period: t("checkout.pricePerMonth") };
+    }
 
-    if (interval === "year")
+    if (interval === "year") {
       return { amount, period: t("checkout.pricePerYear") };
+    }
 
-    if (interval === "week")
+    if (interval === "week") {
       return { amount, period: t("checkout.pricePerWeek") };
+    }
 
-    if (interval === "day")
+    if (interval === "day") {
       return { amount, period: t("checkout.pricePerDay") };
+    }
   }
 
   return { amount, period: "" };

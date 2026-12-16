@@ -114,8 +114,9 @@ export async function replaceServices(
   for (const id of oldIds) {
     const opt = await services.catalogService.getService(id);
     const addonIds = opt?.addons?.map((a) => a.id).filter(Boolean) ?? [];
-    if (addonIds.length)
+    if (addonIds.length) {
       await services.catalogService.deleteAddons(addonIds, source);
+    }
   }
 
   const staff = [{ memberId }];
@@ -186,24 +187,27 @@ export async function replaceServices(
 
       newIds.push(created._id);
     } catch (e) {
-      if (newIds.length)
+      if (newIds.length) {
         await services.catalogService.deleteServices(newIds, source);
+      }
 
       if (e instanceof ServiceLimitReachedError) {
         return { ok: false, code: "service_limit_reached" };
       }
 
       const msg = e instanceof Error ? e.message : "";
-      if (msg.includes("Name already exists"))
+      if (msg.includes("Name already exists")) {
         return { ok: false, code: "duplicate_name" };
+      }
 
       logger.error({ msg }, "Create failed");
       return { ok: false, code: "create_failed" };
     }
   }
 
-  if (oldIds.length)
+  if (oldIds.length) {
     await services.catalogService.deleteServices(oldIds, source);
+  }
 
   const fresh =
     (await services.configurationService.getConfiguration("booking")) ?? null;

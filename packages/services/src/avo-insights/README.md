@@ -1,7 +1,7 @@
 # Proactive Avo
 
 Proactive Avo evaluates business data without calling a model. Its dashboard tab is
-`/dashboard?activeTab=avo-insights`. The launch registry combines 15 core detectors with app-owned blog and waitlist
+`/dashboard?activeTab=avo-insights`. The registry contains 18 core detectors (including two paused capacity detectors) alongside app-owned blog and waitlist
 detectors. Apps implement `avo-insight-provider`; each owns its queries and labels.
 Feature and subscription checks run before detector execution, including financials.
 

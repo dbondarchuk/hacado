@@ -901,8 +901,9 @@ export class CustomersService extends BaseService implements ICustomersService {
 
       notes.add(customer.note);
       if (!avatar && customer.avatar) avatar = customer.avatar;
-      if (!dateOfBirth && customer.dateOfBirth)
+      if (!dateOfBirth && customer.dateOfBirth) {
         dateOfBirth = customer.dateOfBirth;
+      }
     }
 
     const [name, ...knownNames] = Array.from(nameSet);

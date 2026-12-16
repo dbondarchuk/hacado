@@ -298,8 +298,9 @@ export const UserAuthForm = ({
                     if (e.key !== "Enter") return;
 
                     e.preventDefault();
-                    if (otp.length === 6 && !verificationLoading)
+                    if (otp.length === 6 && !verificationLoading) {
                       void onVerifyEmail();
+                    }
                   }}
                 >
                   <InputOTPGroup>

@@ -121,8 +121,9 @@ function stringFromDescendants(nodes: Descendant[]): string {
   let s = "";
   for (const n of nodes) {
     if (Text.isText(n)) s += n.text;
-    else if (Element.isElement(n) && n.children)
+    else if (Element.isElement(n) && n.children) {
       s += stringFromDescendants(n.children as Descendant[]);
+    }
   }
 
   return s;
@@ -154,7 +155,7 @@ function collectHeadings(nodes: Descendant[]): Heading[] {
 
       if (isHeading(n)) {
         const title = stringFromDescendants(n.children as Descendant[]);
-        if (title)
+        if (title) {
           out.push({
             depth: HEADING_DEPTH[n.type as string] ?? 1,
             id: (n as { id?: string }).id ?? title,
@@ -162,6 +163,7 @@ function collectHeadings(nodes: Descendant[]): Heading[] {
             title,
             type: n.type,
           });
+        }
       }
 
       if (n.children) walk(n.children as Descendant[]);
@@ -223,14 +225,17 @@ function renderTextMarks(
 
   const style: React.CSSProperties = {};
   if (typeof rest.color === "string") style.color = rest.color;
-  if (typeof rest.backgroundColor === "string")
+  if (typeof rest.backgroundColor === "string") {
     style.backgroundColor = rest.backgroundColor as string;
+  }
 
-  if (typeof rest.fontSize === "string")
+  if (typeof rest.fontSize === "string") {
     style.fontSize = rest.fontSize as string;
+  }
 
-  if (typeof rest.fontFamily === "string")
+  if (typeof rest.fontFamily === "string") {
     style.fontFamily = rest.fontFamily as string;
+  }
 
   if (
     typeof rest.fontWeight === "string" ||
@@ -369,12 +374,13 @@ function renderPhrasing(
         if (isToday) label = "Today";
         else if (isYesterday) label = "Yesterday";
         else if (isTomorrow) label = "Tomorrow";
-        else
+        else {
           label = elementDate.toLocaleDateString(undefined, {
             day: "numeric",
             month: "long",
             year: "numeric",
           });
+        }
       }
 
       return (

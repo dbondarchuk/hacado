@@ -51,8 +51,9 @@ export async function assertCanAccessConnectedApp(
       withAppTarget(services, app),
       await owners(services),
     )
-  )
+  ) {
     throw new Error("Forbidden");
+  }
 
   return app;
 }

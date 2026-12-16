@@ -59,6 +59,8 @@ module.exports = [
       // Warning so existing code does not fail `yarn lint` (image builds run it).
       // `eslint --fix` and save still apply it. Switch to "error" after a fix pass.
       "hacado/padding-lines": "warn",
+      // Existing violations remain warnings; ESLint can add the braces with --fix.
+      curly: ["warn", "multi-line"],
       "react-hooks/rules-of-hooks": "off",
       "no-restricted-syntax": [
         "error",

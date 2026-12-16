@@ -1,14 +1,26 @@
+import { getLoggerFactory } from "@hacado/logger";
 import type { IServicesContainer } from "@hacado/types/services";
 
 export async function previewPreparedGiftCard(
   value: unknown,
   services: IServicesContainer,
 ) {
+  const logger = getLoggerFactory("AvoGiftCardInsight")("preview");
+  logger.debug(
+    { event: "function.enter" },
+    "Preparing gift card insight preview",
+  );
+
   const { designSchemaBase } = await import("../models/design");
 
   const { renderGiftCard } = await import("../designer/lib/render/render");
 
   const design = designSchemaBase.parse(value);
+  logger.debug(
+    { stage: "render_preview" },
+    "Rendering gift card insight preview",
+  );
+
   return renderGiftCard({
     design: design.design,
     format: "png",
@@ -21,6 +33,11 @@ export async function preparedGiftCardDemoFields(services: IServicesContainer) {
 
   const { formatAmountWithCurrency } = await import("@hacado/utils/currency");
   const { DateTime } = await import("luxon");
+  getLoggerFactory("AvoGiftCardInsight")("demoFields").debug(
+    { stage: "load_configuration" },
+    "Loading gift card insight preview configuration",
+  );
+
   const { general, brand } =
     await services.configurationService.getConfigurations("general", "brand");
 
@@ -43,6 +60,12 @@ export async function resolvePreparedGiftCardImages(
   services: IServicesContainer,
   websiteUrl: string,
 ) {
+  const logger = getLoggerFactory("AvoGiftCardInsight")("resolveImages");
+  logger.debug(
+    { event: "function.enter" },
+    "Resolving gift card insight images",
+  );
+
   const { designSchemaBase } = await import("../models/design");
 
   const { giftCardAiProposalSchema } = await import("../ai/schema");
@@ -62,6 +85,11 @@ export async function resolvePreparedGiftCardImages(
     proposal,
     websiteUrl,
     async (query) => {
+      logger.debug(
+        { stage: "search_stock_images" },
+        "Searching images for gift card insight",
+      );
+
       const result = await services.stockMediaProvider.searchImages({
         query,
         count: 1,
@@ -69,6 +97,11 @@ export async function resolvePreparedGiftCardImages(
 
       return result.items[0]?.url;
     },
+  );
+
+  logger.debug(
+    { event: "function.return" },
+    "Gift card insight images resolved",
   );
 
   return { ...data, design: { ...payload, design } };

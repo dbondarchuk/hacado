@@ -36,8 +36,9 @@ export class JobRegistry {
     name: string,
     job: AvoWorkerJob<TPayload, TResult>,
   ): void {
-    if (!name || this.jobs.has(name))
+    if (!name || this.jobs.has(name)) {
       throw new Error(`Duplicate or empty Avo job type: ${name}`);
+    }
 
     this.jobs.set(name, job);
   }
@@ -48,8 +49,9 @@ export class JobRegistry {
     organizationId: string;
     requestId?: string;
   } {
-    if (!envelope || typeof envelope !== "object")
+    if (!envelope || typeof envelope !== "object") {
       throw new Error("Invalid Avo job envelope");
+    }
 
     const value = envelope as Partial<JobEnvelope>;
     if (

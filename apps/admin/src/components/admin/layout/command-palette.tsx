@@ -113,8 +113,9 @@ export function CommandPaletteProvider({
 
         setRemote(data.groups ?? []);
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError")
+        if (error instanceof DOMException && error.name === "AbortError") {
           return;
+        }
 
         setRemote([]);
       } finally {

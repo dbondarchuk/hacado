@@ -244,7 +244,7 @@ export class BullMQNotificationWorker extends BaseBullMQClient {
         );
 
         if (!decision.shouldSend) {
-          if (!decision.alreadyClaimed && emailData.communicationLogId)
+          if (!decision.alreadyClaimed && emailData.communicationLogId) {
             await this.getServices(
               organizationId,
             ).communicationLogsService.update(emailData.communicationLogId, {
@@ -252,6 +252,7 @@ export class BullMQNotificationWorker extends BaseBullMQClient {
               reason: decision.reason,
               retryable: false,
             });
+          }
 
           return;
         }

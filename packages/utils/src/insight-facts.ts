@@ -22,6 +22,37 @@ export function hiddenFact(value: string | number): InsightFact {
   return { value, isVisible: false };
 }
 
+/** Format ISO start times in the business time zone, using the viewer's locale. */
+export function formatInsightTimeList(
+  value: string,
+  locale: string,
+  timeZone: string,
+): string | undefined {
+  try {
+    const values: unknown = JSON.parse(value);
+    if (!Array.isArray(values) || !values.length) return undefined;
+
+    const dates = values.map((item) =>
+      typeof item === "string" ? new Date(item) : new Date(NaN),
+    );
+
+    if (dates.some((date) => Number.isNaN(+date))) return undefined;
+
+    const formatter = new Intl.DateTimeFormat(locale, {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+    });
+
+    return new Intl.ListFormat(locale, {
+      style: "long",
+      type: "conjunction",
+    }).format(dates.map((date) => formatter.format(date)));
+  } catch {
+    return undefined;
+  }
+}
+
 export function defineInsightDetector(input: {
   id: string;
   label: AllKeys;

@@ -76,7 +76,7 @@ const worker = new Worker(
           jobId: bullJob.id,
         })("executeJob");
 
-        logger.info(
+        logger.debug(
           { event: "function.enter", type: bullJob.name },
           "Avo job started",
         );
@@ -111,7 +111,7 @@ const worker = new Worker(
             payload,
           );
 
-          logger.info({ event: "function.return" }, "Avo job returned");
+          logger.debug({ event: "function.return" }, "Avo job returned");
           return result;
         } catch (err) {
           logger.error({ event: "function.error", err }, "Avo job failed");
@@ -140,7 +140,7 @@ worker.on("failed", (job, error) =>
 
 worker.on("error", (error) =>
   getLoggerFactory("AvoWorker")("workerError").error(
-    { error },
+    { err: error },
     "Avo worker error",
   ),
 );
@@ -168,7 +168,11 @@ health.listen(port, "0.0.0.0", () =>
 );
 
 proxy.server.once("error", (error) => {
-  getLoggerFactory("AvoWorker")("proxy").error({ error }, "Avo proxy failed");
+  getLoggerFactory("AvoWorker")("proxy").error(
+    { err: error },
+    "Avo proxy failed",
+  );
+
   void shutdown().finally(() => {
     process.exitCode = 1;
   });
@@ -182,7 +186,7 @@ proxy.server.listen(proxyPort, "127.0.0.1", () => {
 
   void worker.run().catch((error) => {
     getLoggerFactory("AvoWorker")("run").error(
-      { error },
+      { err: error },
       "Avo worker stopped unexpectedly",
     );
 

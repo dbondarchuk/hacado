@@ -94,6 +94,36 @@ test("core packages and insight tests do not import app implementations or appli
   assert.deepEqual(violations, []);
 });
 
+test("Avo client components and browser contracts do not import the server logger", () => {
+  const files = [
+    ...sourceFiles(path.join(root, "apps/admin/src/components/admin/avo")),
+    ...sourceFiles(
+      path.join(root, "apps/admin/src/components/admin/dashboard/avo-insights"),
+    ),
+    path.join(root, "packages/ai-avo/src/contracts.ts"),
+    path.join(root, "packages/ai-avo/src/context-window.ts"),
+    path.join(root, "packages/api-sdk/src/admin/avo-insights.ts"),
+    path.join(root, "packages/ui-admin-kit/src/components/ai/avo-bridge.ts"),
+  ];
+  const violations = files
+    .filter((file) => {
+      const source = ts.createSourceFile(
+        file,
+        fs.readFileSync(file, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      return source.statements.some(
+        (statement) =>
+          ts.isImportDeclaration(statement) &&
+          ts.isStringLiteral(statement.moduleSpecifier) &&
+          statement.moduleSpecifier.text === "@hacado/logger",
+      );
+    })
+    .map((file) => path.relative(root, file));
+  assert.deepEqual(violations, []);
+});
+
 test("generated translations load at runtime and resolve to small declarations in TypeScript", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "hacado-i18n-"));
   try {

@@ -5089,6 +5089,9 @@ avoInsights:
   more: More details
   preview: Preview
   detectors:
+    upcoming-capacity: "Upcoming appointment capacity"
+    staff-capacity: "Compare team availability"
+    repeat-cancellations: "Review repeat cancellations"
     tomorrow: Openings tomorrow
     retention: Customers may be ready to return
     unpaid: Outstanding appointment balance
@@ -5125,6 +5128,10 @@ avoInsights:
     halloween: Halloween
     christmas: Christmas
   facts:
+    lowerMember: "Fewer openings: team member"
+    lowerOpenings: "Fewer openings"
+    higherMember: "More openings: team member"
+    higherOpenings: "More openings"
     recentVisits: "Confirmed visits in the past year"
     packageCustomers: "Customers with 3+ visits in 90 days"
     code: "Gift card code"
@@ -5143,8 +5150,9 @@ avoInsights:
     weeklyAverage: "Previous 4-week average"
     date: Date
     member: Team member
+    availableTimes: Available times
     openings: Openings
-    duration: Minutes
+    duration: Duration
     customer: Customer
     visits: Estimated visits
     days: Days

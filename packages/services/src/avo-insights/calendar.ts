@@ -141,15 +141,17 @@ export function upcomingOccasions(input: {
         days < 0 ||
         days > input.settings.leadDays ||
         input.settings.disabledOccasions.includes(entry.id)
-      )
+      ) {
         continue;
+      }
 
       if (
         result.some(
           (value) => value.date === entry.date && value.name === entry.name,
         )
-      )
+      ) {
         continue;
+      }
 
       result.push({
         ...entry,

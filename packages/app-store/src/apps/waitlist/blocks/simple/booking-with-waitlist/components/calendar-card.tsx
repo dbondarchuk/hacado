@@ -354,8 +354,9 @@ export const CalendarCard: React.FC = () => {
       date &&
       (isDisabledDay(date) ||
         DateTime.fromJSDate(date) < DateTime.fromJSDate(minDate))
-    )
+    ) {
       setDate(minDate);
+    }
   }, [minDate, dateTime, date, isDisabledDay]);
 
   const isTimeSelected = React.useCallback(

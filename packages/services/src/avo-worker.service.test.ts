@@ -49,8 +49,9 @@ test(
         jobs.push({ id: job.id!, requestId: job.data.requestId });
         if (jobs.length === 2) twoJobsStarted();
         await gate;
-        if (await connection.exists(`avo:cancel:${job.id}`))
+        if (await connection.exists(`avo:cancel:${job.id}`)) {
           throw new Error("Inspection cancelled");
+        }
 
         return {
           url: job.data.payload.url,

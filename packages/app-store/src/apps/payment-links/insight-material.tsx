@@ -50,7 +50,7 @@ export function PaymentLinkInsightMaterial({
 
   if (id) {
     if (payment) return <PaymentCard payment={payment} />;
-    if (error)
+    if (error) {
       return (
         <div role="alert" className="space-y-2">
           <p className="text-sm text-destructive">{t("insights.loadError")}</p>
@@ -63,6 +63,7 @@ export function PaymentLinkInsightMaterial({
           </Button>
         </div>
       );
+    }
 
     return <Spinner />;
   }

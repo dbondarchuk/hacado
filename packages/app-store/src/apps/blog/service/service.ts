@@ -137,8 +137,9 @@ export class BlogConnectedApp
     input: { asset: InsightAsset; brief: string; websiteUrl: string },
     ctx: AIAgentRunContext,
   ): Promise<InsightMaterialPreparationResult> {
-    if (input.asset !== `app:${app._id}:post`)
+    if (input.asset !== `app:${app._id}:post`) {
       throw new Error("Unsupported material");
+    }
 
     const result = await this.runAgent(
       app,
@@ -147,7 +148,7 @@ export class BlogConnectedApp
       ctx,
     );
 
-    if (result.status === "completed")
+    if (result.status === "completed") {
       return {
         ...result,
         presentation: {
@@ -158,6 +159,7 @@ export class BlogConnectedApp
           markdown: String(result.data?.contentMarkdown ?? ""),
         },
       };
+    }
 
     return result;
   }
@@ -166,8 +168,9 @@ export class BlogConnectedApp
     asset: InsightAsset,
     data: Record<string, unknown>,
   ) {
-    if (asset !== `app:${app._id}:post`)
+    if (asset !== `app:${app._id}:post`) {
       throw new Error("Unsupported material");
+    }
 
     const { blogPostSchema } = await import("../models/blog-post");
     const post = blogPostSchema.parse({
@@ -182,8 +185,9 @@ export class BlogConnectedApp
       this.props.services,
     );
 
-    if (!(await repo.checkBlogPostSlugUnique(post.slug)))
+    if (!(await repo.checkBlogPostSlugUnique(post.slug))) {
       post.slug += "-" + Date.now().toString(36);
+    }
 
     const saved = await repo.createBlogPost(post);
     return { id: saved._id, editHref: "/dashboard/blog/edit?id=" + saved._id };

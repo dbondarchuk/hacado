@@ -276,8 +276,9 @@ export const Schedule: React.FC<
     initialStep = "addons";
   } else if (isOnlyWaitlist) {
     initialStep = "waitlist-form";
-  } else if (appointmentOption.durationType === "fixed")
+  } else if (appointmentOption.durationType === "fixed") {
     initialStep = "calendar";
+  }
 
   const [step, setStep] = React.useState<StepType>(initialStep);
   const [dateTime, setDateTime] = React.useState<DateTime | undefined>(

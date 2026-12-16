@@ -779,8 +779,9 @@ export default class CaldavConnectedApp
 
       const calendar = calendars.find((c) => {
         if (!c.displayName) return false;
-        if (typeof c.displayName === "string")
+        if (typeof c.displayName === "string") {
           return c.displayName === calendarName;
+        }
 
         return Object.keys(c.displayName)[0] === calendarName;
       });

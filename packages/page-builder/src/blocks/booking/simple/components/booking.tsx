@@ -55,7 +55,7 @@ export const Booking: React.FC<
     };
   }, [isEditor, loadOptions]);
 
-  if (!response)
+  if (!response) {
     return (
       <div className={className} id={id} {...props}>
         <Skeleton className="w-full h-48" />
@@ -63,6 +63,7 @@ export const Booking: React.FC<
         <Skeleton className="w-full h-48" />
       </div>
     );
+  }
 
   const locked = applyBookingLocks(response.options, response.members ?? [], {
     lockServiceId,

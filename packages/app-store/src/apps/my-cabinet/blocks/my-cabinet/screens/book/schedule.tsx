@@ -444,8 +444,9 @@ export const Schedule: React.FC<
 
   const getAppointmentRequest = useCallback(
     (paymentIntentIdOverride?: string): AppointmentRequest | null => {
-      if (!dateTime || !duration || !selectedAppointmentOption?._id)
+      if (!dateTime || !duration || !selectedAppointmentOption?._id) {
         return null;
+      }
 
       return {
         dateTime: LuxonDateTime.fromObject(

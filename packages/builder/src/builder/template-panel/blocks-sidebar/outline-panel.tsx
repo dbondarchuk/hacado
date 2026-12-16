@@ -89,7 +89,7 @@ const DocumentOutlineItem: React.FC<DocumentOutlineItemProps> = memo(
       return null;
     }
 
-    if (!schema)
+    if (!schema) {
       return (
         <div
           ref={outlineItemRef}
@@ -116,6 +116,7 @@ const DocumentOutlineItem: React.FC<DocumentOutlineItemProps> = memo(
           </div>
         </div>
       );
+    }
 
     return !schema ? null : (
       <>
