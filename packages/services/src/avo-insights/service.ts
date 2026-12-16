@@ -16,6 +16,7 @@ import type {
 } from "@hacado/types/avo-insights";
 import {
   BillingPlanTier,
+  FREE_TIER_DISABLED_FEATURES,
   getMinimumPlanTierForApp,
   meetsMinimumPlanTier,
 } from "@hacado/types/billing";
@@ -24,6 +25,8 @@ import {
   systemEventSource,
 } from "@hacado/types/events";
 import type { IServicesContainer } from "@hacado/types/services";
+import type { RequiredPermission } from "@hacado/types/users";
+import { teamPermissionStatements } from "@hacado/types/users";
 import {
   canUseAvoInsights,
   hasPermission,
@@ -31,6 +34,7 @@ import {
 } from "@hacado/utils/permissions";
 import { canUseFeature } from "@hacado/utils/subscription";
 import { DateTime } from "luxon";
+import type { AnyBulkWriteOperation, Document } from "mongodb";
 import { createHash, randomUUID } from "node:crypto";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
@@ -137,6 +141,26 @@ export function canReadInsight(insight: AvoInsight, access: InsightAccess) {
 
   return true;
 }
+
+export type InsightFeedOptions = {
+  memberId?: string;
+  entityType?: string;
+  entityId?: string;
+  view?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type InsightFeed = {
+  groups: Array<{
+    insight: InsightView;
+    related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
+  }>;
+  total: number;
+  unread: number;
+  dismissible: number;
+};
 
 export class AvoInsightsService {
   constructor(
@@ -546,120 +570,378 @@ export class AvoInsightsService {
       );
     }
   }
-  async list(
+  private feedPipeline(
     access: InsightAccess,
-    options: {
-      memberId?: string;
-      entityType?: string;
-      entityId?: string;
-      view?: string;
-    } = {},
-  ): Promise<InsightView[]> {
-    if (!(await this.settings()).enabled) return [];
+    options: InsightFeedOptions,
+  ): Document[] {
+    const user = access.user;
+    if (
+      !canUseAvoInsights(user) ||
+      user.organizationId !== this.organizationId ||
+      user.memberStatus !== "active" ||
+      (!user.feesExempt &&
+        !["active", "trialing"].includes(user.subscriptionStatus))
+    )
+      return [{ $match: { _id: { $exists: false } } }];
 
-    const db = await getDbConnection();
-    const all = await db
-      .collection<AvoInsight>(insightCollections.insights)
-      .find({
-        organizationId: this.organizationId,
-        ...(options.view === "resolved"
-          ? { status: "resolved" as const }
-          : options.view === "all"
-            ? {
-                $or: [
-                  { status: "active" as const, expiresAt: { $gt: new Date() } },
-                  { status: "resolved" as const },
-                ],
-              }
-            : { status: "active" as const, expiresAt: { $gt: new Date() } }),
-      })
-      .limit(2001)
-      .toArray();
-
-    if (all.length > 2000) throw new Error("Insight feed exceeds limit");
-
-    const preferences = await db
-      .collection<InsightPreference>(insightCollections.preferences)
-      .find({
-        organizationId: this.organizationId,
-        memberId: access.user.memberId,
-      })
-      .toArray();
-
-    const jobs = await db
-      .collection<InsightPreparationJob>(insightCollections.preparationJobs)
-      .find(
-        {
-          organizationId: this.organizationId,
-          insightId: { $in: all.map((insight) => insight._id) },
-        },
-        { projection: { insightId: 1, revision: 1, status: 1, createdAt: 1 } },
-      )
-      .toArray();
-
-    const revisions = new Map(
-      all.map((insight) => [insight._id, insight.revision]),
+    const allowedPermissions = Object.entries(teamPermissionStatements).flatMap(
+      ([resource, actions]) =>
+        actions.flatMap((action) =>
+          meetsRequiredPermission(user, {
+            resource,
+            action,
+          } as RequiredPermission)
+            ? [`${resource}:${action}`]
+            : [],
+        ),
     );
 
-    const perInsight = new Map<string, InsightPreparationJob[]>();
-    for (const job of jobs)
-      if (revisions.get(job.insightId) === job.revision)
-        perInsight.set(job.insightId, [
-          ...(perInsight.get(job.insightId) ?? []),
-          job,
-        ]);
+    const now = new Date();
+    const status =
+      options.view === "resolved"
+        ? { status: "resolved" }
+        : options.view === "all"
+          ? {
+              $or: [
+                { status: "active", expiresAt: { $gt: now } },
+                { status: "resolved" },
+              ],
+            }
+          : { status: "active", expiresAt: { $gt: now } };
 
-    const now = Date.now();
-    return all
-      .filter((i) => canReadInsight(i, access))
-      .filter(
-        (i) =>
-          !options.memberId ||
-          i.memberIds.length === 0 ||
-          i.memberIds.includes(options.memberId),
+    const conditions: Document[] = [
+      { organizationId: this.organizationId },
+      status,
+      { $expr: { $setIsSubset: ["$appIds", [...access.accessibleAppIds]] } },
+      {
+        $expr: {
+          $setIsSubset: [
+            {
+              $map: {
+                input: "$permissions",
+                as: "permission",
+                in: {
+                  $concat: [
+                    "$$permission.resource",
+                    ":",
+                    "$$permission.action",
+                  ],
+                },
+              },
+            },
+            allowedPermissions,
+          ],
+        },
+      },
+    ];
+
+    if (
+      (user.subscriptionPlanTier ?? BillingPlanTier.Free) ===
+      BillingPlanTier.Free
+    )
+      conditions.push({ feature: { $nin: [...FREE_TIER_DISABLED_FEATURES] } });
+
+    if (!hasPermission(user, "appointment", "readAll"))
+      conditions.push({
+        $expr: { $setIsSubset: ["$memberIds", [user.memberId]] },
+      });
+
+    if (options.memberId)
+      conditions.push({
+        $or: [{ memberIds: { $size: 0 } }, { memberIds: options.memberId }],
+      });
+
+    if (options.entityId)
+      conditions.push({
+        entityRefs: {
+          $elemMatch: {
+            id: options.entityId,
+            ...(options.entityType ? { type: options.entityType } : {}),
+          },
+        },
+      });
+
+    if (options.category && options.category !== "all")
+      conditions.push({ category: options.category });
+
+    const viewFilter =
+      options.view === "dismissed"
+        ? { dismissed: true }
+        : options.view === "snoozed"
+          ? { dismissed: false, snoozedUntil: { $gt: now } }
+          : options.view === "all" || options.view === "resolved"
+            ? {}
+            : {
+                dismissed: false,
+                $or: [{ snoozedUntil: null }, { snoozedUntil: { $lte: now } }],
+              };
+
+    return [
+      { $match: { $and: conditions } },
+      {
+        $lookup: {
+          from: insightCollections.preferences,
+          let: { insightId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                organizationId: this.organizationId,
+                memberId: user.memberId,
+                $expr: { $eq: ["$insightId", "$$insightId"] },
+              },
+            },
+            { $limit: 1 },
+          ],
+          as: "_preference",
+        },
+      },
+      { $set: { _preference: { $arrayElemAt: ["$_preference", 0] } } },
+      {
+        $set: {
+          dismissed: { $ifNull: ["$_preference.dismissed", false] },
+          snoozedUntil: { $ifNull: ["$_preference.snoozedUntil", null] },
+          unread: {
+            $and: [
+              { $eq: ["$status", "active"] },
+              {
+                $ne: [
+                  { $ifNull: ["$_preference.readRevision", null] },
+                  "$revision",
+                ],
+              },
+            ],
+          },
+          stale: {
+            $and: [
+              { $eq: ["$status", "active"] },
+              {
+                $gt: [
+                  { $subtract: [now, "$evaluatedAt"] },
+                  { $ifNull: ["$staleAfterMs", 36 * 3600000] },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      { $unset: "_preference" },
+      { $match: viewFilter },
+    ];
+  }
+
+  async list(
+    access: InsightAccess,
+    options: InsightFeedOptions = {},
+  ): Promise<InsightFeed> {
+    const empty: InsightFeed = {
+      groups: [],
+      total: 0,
+      unread: 0,
+      dismissible: 0,
+    };
+
+    if (!(await this.settings()).enabled) return empty;
+
+    const page = Math.max(1, Math.floor(options.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Math.floor(options.limit ?? 10)));
+    const pipeline = this.feedPipeline(access, options);
+    const [result] = await (
+      await getDbConnection()
+    )
+      .collection<AvoInsight>(insightCollections.insights)
+      .aggregate<{
+        groups: InsightFeed["groups"];
+        totals: Array<{ total: number }>;
+        counts: Array<{ unread: number; dismissible: number }>;
+      }>(
+        [
+          ...pipeline,
+          {
+            $facet: {
+              groups: [
+                { $sort: { createdAt: -1, _id: 1 } },
+                {
+                  $group: {
+                    _id: {
+                      status: "$status",
+                      key: { $ifNull: ["$groupKey", "$_id"] },
+                    },
+                    insight: { $first: "$$ROOT" },
+                    related: {
+                      $push: {
+                        detectorId: "$detectorId",
+                        detectorLabel: "$detectorLabel",
+                      },
+                    },
+                  },
+                },
+                { $sort: { "insight.createdAt": -1, "insight._id": 1 } },
+                { $skip: (page - 1) * limit },
+                { $limit: limit },
+                {
+                  $set: {
+                    related: {
+                      $slice: [
+                        "$related",
+                        1,
+                        {
+                          $max: [1, { $subtract: [{ $size: "$related" }, 1] }],
+                        },
+                      ],
+                    },
+                  },
+                },
+                {
+                  $lookup: {
+                    from: insightCollections.preparationJobs,
+                    let: {
+                      insightId: "$insight._id",
+                      revision: "$insight.revision",
+                    },
+                    pipeline: [
+                      {
+                        $match: {
+                          organizationId: this.organizationId,
+                          $expr: {
+                            $and: [
+                              { $eq: ["$insightId", "$$insightId"] },
+                              { $eq: ["$revision", "$$revision"] },
+                            ],
+                          },
+                        },
+                      },
+                      { $sort: { createdAt: -1 } },
+                      {
+                        $group: {
+                          _id: null,
+                          latest: { $first: "$status" },
+                          preparing: {
+                            $max: {
+                              $cond: [{ $eq: ["$status", "preparing"] }, 1, 0],
+                            },
+                          },
+                          queued: {
+                            $max: {
+                              $cond: [{ $eq: ["$status", "queued"] }, 1, 0],
+                            },
+                          },
+                        },
+                      },
+                    ],
+                    as: "_jobs",
+                  },
+                },
+                {
+                  $set: {
+                    "insight.materialStatus": {
+                      $let: {
+                        vars: { jobs: { $arrayElemAt: ["$_jobs", 0] } },
+                        in: {
+                          $switch: {
+                            branches: [
+                              {
+                                case: { $eq: ["$$jobs.preparing", 1] },
+                                then: "preparing",
+                              },
+                              {
+                                case: { $eq: ["$$jobs.queued", 1] },
+                                then: "queued",
+                              },
+                            ],
+                            default: "$$jobs.latest",
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+                { $project: { _id: 0, insight: 1, related: 1 } },
+              ],
+              totals: [
+                {
+                  $group: {
+                    _id: {
+                      status: "$status",
+                      key: { $ifNull: ["$groupKey", "$_id"] },
+                    },
+                  },
+                },
+                { $count: "total" },
+              ],
+              counts: [
+                {
+                  $group: {
+                    _id: null,
+                    unread: { $sum: { $cond: ["$unread", 1, 0] } },
+                    dismissible: { $sum: { $cond: ["$dismissed", 0, 1] } },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        { allowDiskUse: true },
       )
-      .filter(
-        (i) =>
-          !options.entityId ||
-          i.entityRefs.some(
-            (ref) =>
-              ref.id === options.entityId &&
-              (!options.entityType || ref.type === options.entityType),
-          ),
-      )
-      .map((insight) => {
-        const pref = preferences.find((p) => p.insightId === insight._id);
-        return {
-          ...insight,
-          unread:
-            insight.status === "active" &&
-            pref?.readRevision !== insight.revision,
-          materialStatus: summarizeMaterialStatus(
-            perInsight.get(insight._id) ?? [],
-          ),
-          dismissed: pref?.dismissed ?? false,
-          snoozedUntil: pref?.snoozedUntil,
-          stale:
-            insight.status === "active" &&
-            now - +insight.evaluatedAt > (insight.staleAfterMs ?? 36 * 3600000),
-        };
-      })
-      .filter((i) =>
-        options.view === "dismissed"
-          ? i.dismissed
-          : options.view === "snoozed"
-            ? !i.dismissed && !!i.snoozedUntil && +i.snoozedUntil > now
-            : options.view === "all" || options.view === "resolved"
-              ? true
-              : !i.dismissed && (!i.snoozedUntil || +i.snoozedUntil <= now),
-      )
-      .sort(
-        (a, b) =>
-          ({ urgent: 0, high: 1, normal: 2 })[a.priority] -
-            { urgent: 0, high: 1, normal: 2 }[b.priority] ||
-          +a.expiresAt - +b.expiresAt ||
-          +b.updatedAt - +a.updatedAt,
-      );
+      .toArray();
+
+    return {
+      groups: result?.groups ?? [],
+      total: result?.totals[0]?.total ?? 0,
+      unread: result?.counts[0]?.unread ?? 0,
+      dismissible: result?.counts[0]?.dismissible ?? 0,
+    };
+  }
+
+  async dismissFiltered(
+    access: InsightAccess,
+    options: InsightFeedOptions = {},
+  ) {
+    if (!(await this.settings()).enabled) return;
+
+    const db = await getDbConnection();
+    const cursor = db
+      .collection<AvoInsight>(insightCollections.insights)
+      .aggregate<{ _id: string }>([
+        ...this.feedPipeline(access, options),
+        { $match: { dismissed: false } },
+        { $project: { _id: 1 } },
+      ])
+      .batchSize(200);
+
+    const preferences = db.collection<InsightPreference>(
+      insightCollections.preferences,
+    );
+
+    let operations: AnyBulkWriteOperation<InsightPreference>[] = [];
+    for await (const item of cursor) {
+      operations.push({
+        updateOne: {
+          filter: {
+            organizationId: this.organizationId,
+            memberId: access.user.memberId,
+            insightId: item._id,
+          },
+          update: {
+            $set: { dismissed: true },
+            $setOnInsert: {
+              _id: insightId(
+                this.organizationId,
+                access.user.memberId,
+                item._id,
+              ),
+            },
+          },
+          upsert: true,
+        },
+      });
+
+      if (operations.length === 200) {
+        await preferences.bulkWrite(operations);
+        operations = [];
+      }
+    }
+
+    if (operations.length) await preferences.bulkWrite(operations);
   }
   async get(
     id: string,

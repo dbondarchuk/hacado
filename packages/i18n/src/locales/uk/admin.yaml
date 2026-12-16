@@ -4673,6 +4673,12 @@ memberSelector:
   requestFailed: Запит на отримання членів команди не виконано
 
 avoInsights:
+  allStatuses: "Усі статуси"
+  allCategories: "Усі категорії"
+  dismissFiltered: "Приховати відфільтровані рекомендації"
+  dismissFilteredDescription: "Приховати для вас усі рекомендації, що відповідають фільтрам, на всіх сторінках?"
+  previousPage: "Назад"
+  nextPage: "Далі"
   cardActions: "Дії з рекомендацією"
   snoozeMenuTitle: "Відкласти"
   snoozeThreeDays: "Відкласти на 3 дні"
@@ -4741,7 +4747,7 @@ avoInsights:
   evidence: Що помітив Avo
   updated: Остання перевірка
   stale: Потрібна нова перевірка
-  visitEstimate: Візити оцінюються за минулими підтвердженими записами.
+  visitEstimate: "Візити враховують підтверджені завершені записи. Для рекомендацій щодо повернення враховується лише останній рік."
   materials: Матеріали
   brief: Ваше завдання
   briefHint: Опишіть аудиторію, вибрані послуги та затверджену пропозицію.
@@ -4807,6 +4813,8 @@ avoInsights:
     halloween: Гелловін
     christmas: Різдво
   facts:
+    recentVisits: "Підтверджені візити за останній рік"
+    packageCustomers: "Клієнти з 3 або більше візитами за 90 днів"
     code: "Код подарункової картки"
     amount: "Початкова вартість"
     issuedAt: "Дата випуску"

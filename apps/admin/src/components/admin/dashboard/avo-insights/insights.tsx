@@ -17,7 +17,9 @@ import {
   visibleInsightFacts,
 } from "@hacado/types/avo-insights";
 import { SendCommunicationDialog } from "@hacado/ui-admin-kit/communications";
+import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import { TabEmptyState } from "@hacado/ui-admin-kit/page";
+import { useDataTableFilterPresentation } from "@hacado/ui-admin/data-table";
 import { SwitchCard } from "@hacado/ui-admin/switch-card";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
@@ -53,12 +55,14 @@ import {
   LoaderCircle,
   RefreshCw,
   Sparkles,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useId, useState } from "react";
 import { InsightEmailPreview } from "./email-preview";
+import { insightFactHref } from "./fact-link";
 import { InsightCard } from "./insight-card";
 import { InsightPagePreview } from "./page-preview";
 import { AvoInsightsSkeleton } from "./skeleton";
@@ -129,6 +133,9 @@ export function AvoInsights({
 
   const params = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const [page, setPage] = useState(1);
+  const [confirmDismiss, setConfirmDismiss] = useState(false);
   const [feed, setFeed] = useState<Feed>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -146,6 +153,9 @@ export function AvoInsights({
       setFeed(
         await avoInsights.list({
           view,
+          category,
+          page: String(compact ? 1 : page),
+          limit: String(compact ? 3 : 10),
           ...(memberId ? { member: memberId } : {}),
           ...(entityId
             ? { entityId, entityType: entityType ?? "customer" }
@@ -157,7 +167,7 @@ export function AvoInsights({
     } catch {
       setError("error");
     }
-  }, [view, memberId, entityId, entityType]);
+  }, [view, category, page, compact, memberId, entityId, entityType]);
 
   useEffect(() => {
     void load();
@@ -245,12 +255,12 @@ export function AvoInsights({
 
   const navigate = (values: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
-    next.set("activeTab", "avo-insights");
+    if (!entityId) next.set("activeTab", "avo-insights");
     Object.entries(values).forEach(([key, value]) =>
       value ? next.set(key, value) : next.delete(key),
     );
 
-    router.push(`/dashboard?${next}`);
+    router.push(`${entityId ? pathname : "/dashboard"}?${next}`);
   };
 
   const perform = async (
@@ -352,29 +362,31 @@ export function AvoInsights({
     }
   };
 
-  const filtered = (feed?.items ?? []).filter(
-    (i) => category === "all" || i.category === category,
-  );
+  const cards = feed?.groups ?? [];
+  const pageCount = Math.max(1, Math.ceil((feed?.total ?? 0) / 10));
+  const currentPage = Math.min(page, pageCount);
+  const dismissible = feed?.dismissible ?? 0;
 
-  const groups = new Map<string, InsightView[]>();
-  for (const item of filtered) {
-    const key = `${item.status}:${item.groupKey ?? item._id}`;
-    groups.set(key, [...(groups.get(key) ?? []), item]);
-  }
+  useEffect(() => {
+    setPage(1);
+  }, [view, category, entityId, memberId]);
 
-  const cards = [...groups.values()];
-  const unread = (feed?.items ?? []).filter((i) => i.unread).length;
+  useEffect(() => {
+    if (feed && page > pageCount) setPage(pageCount);
+  }, [feed, page, pageCount]);
+
+  const unread = feed?.unread ?? 0;
   if (compact && (error || (feed && (!feed.settings.enabled || !cards.length))))
     return null;
 
   const insightHref = (id?: string) => {
     const query = new URLSearchParams(compact ? undefined : params.toString());
-    query.set("activeTab", "avo-insights");
+    if (!entityId) query.set("activeTab", "avo-insights");
     if (memberId) query.set("member", memberId);
     if (id) query.set("insight", id);
     else query.delete("insight");
 
-    return `/dashboard?${query}`;
+    return `${entityId ? pathname : "/dashboard"}?${query}`;
   };
 
   return (
@@ -400,7 +412,13 @@ export function AvoInsights({
           </>
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-2">
+            <ResponsiveFilterBar
+              className="min-w-0"
+              activeCount={
+                Number(view !== "active") + Number(category !== "all")
+              }
+              onReset={() => navigate({ avoView: "", avoCategory: "" })}
+            >
               <InsightFilter
                 label={label("status")}
                 value={view}
@@ -410,14 +428,17 @@ export function AvoInsights({
                   "snoozed",
                   "dismissed",
                   "all",
-                ].map((value) => ({ value, label: label(value) }))}
+                ].map((value) => ({
+                  value,
+                  label: label(value === "all" ? "allStatuses" : value),
+                }))}
                 onChange={(value) => navigate({ avoView: value })}
               />
               <InsightFilter
                 label={label("category")}
                 value={category}
                 options={[
-                  { value: "all", label: label("all") },
+                  { value: "all", label: label("allCategories") },
                   ...insightCategories.map((value) => ({
                     value,
                     label: label(`categories.${value}`),
@@ -425,16 +446,37 @@ export function AvoInsights({
                 ]}
                 onChange={(value) => navigate({ avoCategory: value })}
               />
+            </ResponsiveFilterBar>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy || !dismissible}
+                onClick={() => setConfirmDismiss(true)}
+                aria-label={label("dismissFiltered")}
+                title={label("dismissFiltered")}
+                className="max-md:w-8 max-md:px-0"
+              >
+                <X className="size-4" />
+                <span className="max-md:hidden">
+                  {label("dismissFiltered")}
+                </span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy || !feed?.settings.enabled}
+                onClick={() => void refresh()}
+                aria-label={label("refresh")}
+                title={label("refresh")}
+                className="max-md:w-8 max-md:px-0"
+              >
+                <RefreshCw
+                  className={busy ? "size-4 animate-spin" : "size-4"}
+                />
+                <span className="max-md:hidden">{label("refresh")}</span>
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || !feed?.settings.enabled}
-              onClick={() => void refresh()}
-            >
-              <RefreshCw className={busy ? "size-4 animate-spin" : "size-4"} />
-              {label("refresh")}
-            </Button>
           </>
         )}
       </div>
@@ -473,8 +515,8 @@ export function AvoInsights({
         />
       )}
       <div className={compact ? "grid gap-3 @4xl:grid-cols-3" : "grid gap-4"}>
-        {(compact ? cards.slice(0, 3) : cards).map((group) => {
-          const item = group[0]!;
+        {cards.map((group) => {
+          const item = group.insight;
           return (
             <InsightCard
               key={item._id}
@@ -484,13 +526,11 @@ export function AvoInsights({
                   ? tAll(item.detectorLabel)
                   : label(`detectors.${item.detectorId}`)
               }
-              relatedTitles={group
-                .slice(1)
-                .map((related) =>
-                  related.detectorLabel
-                    ? tAll(related.detectorLabel)
-                    : label(`detectors.${related.detectorId}`),
-                )}
+              relatedTitles={group.related.map((related) =>
+                related.detectorLabel
+                  ? tAll(related.detectorLabel)
+                  : label(`detectors.${related.detectorId}`),
+              )}
               href={insightHref(item._id)}
               compact={compact}
               busy={busy}
@@ -504,6 +544,67 @@ export function AvoInsights({
           );
         })}
       </div>
+      {!compact && pageCount > 1 && (
+        <div className="flex items-center justify-end gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage <= 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            {label("previousPage")}
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            {currentPage} / {pageCount}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage >= pageCount}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            {label("nextPage")}
+          </Button>
+        </div>
+      )}
+      <Dialog open={confirmDismiss} onOpenChange={setConfirmDismiss}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{label("dismissFiltered")}</DialogTitle>
+            <DialogDescription>
+              {label("dismissFilteredDescription")} ({dismissible})
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDismiss(false)}>
+              {label("close")}
+            </Button>
+            <Button
+              disabled={busy || !dismissible}
+              onClick={() =>
+                void (async () => {
+                  if (
+                    await perform(() =>
+                      avoInsights.dismissMany({
+                        view,
+                        category,
+                        memberId,
+                        entityId,
+                        entityType: entityId
+                          ? (entityType ?? "customer")
+                          : undefined,
+                      }),
+                    )
+                  )
+                    setConfirmDismiss(false);
+                })()
+              }
+            >
+              {label("dismiss")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ResponsiveDialog
         open={!!detail}
         onOpenChange={(value) => {
@@ -556,7 +657,16 @@ export function AvoInsights({
                         {factLabel(key, value)}
                       </dt>
                       <dd className="break-words text-sm">
-                        {displayFact(value)}
+                        {insightFactHref(detail.insight, key) ? (
+                          <Link
+                            href={insightFactHref(detail.insight, key)!}
+                            className="text-primary underline decoration-primary/60 underline-offset-4 hover:decoration-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {displayFact(value)}
+                          </Link>
+                        ) : (
+                          displayFact(value)
+                        )}
                       </dd>
                     </div>
                   ),
@@ -1041,6 +1151,36 @@ function InsightFilter({
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
+  const presentation = useDataTableFilterPresentation();
+  const name = useId();
+  if (presentation === "inline") {
+    return (
+      <fieldset className="space-y-2">
+        <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {label}
+        </legend>
+        <div className="flex flex-col gap-1 rounded-md border p-2">
+          {options.map((option) => (
+            <label
+              key={option.value}
+              className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={value === option.value}
+                onChange={() => onChange(option.value)}
+                className="accent-primary"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -6,7 +6,6 @@ import type { AdminKeys } from "@hacado/i18n/keys";
 import {
   Appointment,
   AppointmentStatus,
-  getPaymentServiceAmount,
   isAppointmentCoveredByPackage,
   isClosedAppointmentStatus,
   isSettledPayment,
@@ -29,6 +28,7 @@ import { use12HourFormat } from "@hacado/ui/hooks";
 import { Link } from "@hacado/ui/link";
 import { toastPromise } from "@hacado/ui/sonner";
 import { Textarea } from "@hacado/ui/textarea";
+import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { durationToTime } from "@hacado/utils/time";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -79,10 +79,6 @@ export const AppointmentDetails = ({
   };
 
   const duration = durationToTime(appointment.totalDuration);
-  const paidPayments = appointment.payments?.filter(
-    (payment) => payment.status === "paid",
-  );
-
   const syncedPayment = appointment.payments?.find(
     (payment) =>
       payment.method === "in-person-card" && payment.source === "synced",
@@ -106,21 +102,8 @@ export const AppointmentDetails = ({
         0,
       ) || 0;
 
-  const totalAmountLeft = appointment.totalPrice
-    ? Math.max(
-        0,
-        appointment.totalPrice -
-          (paidPayments
-            ?.filter(
-              (payment) =>
-                payment.type === "payment" || payment.type === "deposit",
-            )
-            .reduce(
-              (sum, payment) => sum + getPaymentServiceAmount(payment),
-              0,
-            ) || 0),
-      )
-    : 0;
+  const totalAmountLeft =
+    getAppointmentPaymentInformation(appointment).amountLeft;
 
   const { name, email, phone, ...restFields } = appointment.fields;
 

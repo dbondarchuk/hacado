@@ -4985,6 +4985,12 @@ avo:
   appliedUpdateCustomer: Customer updated.
 
 avoInsights:
+  allStatuses: "All statuses"
+  allCategories: "All categories"
+  dismissFiltered: "Dismiss filtered insights"
+  dismissFilteredDescription: "Dismiss all matching insights for you? This includes insights on every page."
+  previousPage: "Previous"
+  nextPage: "Next"
   cardActions: "Insight actions"
   snoozeMenuTitle: "Snooze"
   snoozeThreeDays: "Snooze for 3 days"
@@ -5053,7 +5059,7 @@ avoInsights:
   evidence: What Avo found
   updated: Last checked
   stale: Needs a fresh check
-  visitEstimate: Visits are estimated from past confirmed appointments.
+  visitEstimate: "Visits are based on confirmed, completed appointments. For return suggestions, only the past year is included."
   materials: Materials
   brief: Your brief
   briefHint: Describe your audience, selected services, and any offer you have approved.
@@ -5119,6 +5125,8 @@ avoInsights:
     halloween: Halloween
     christmas: Christmas
   facts:
+    recentVisits: "Confirmed visits in the past year"
+    packageCustomers: "Customers with 3+ visits in 90 days"
     code: "Gift card code"
     amount: "Original value"
     issuedAt: "Issued"

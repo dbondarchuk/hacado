@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
+import { insightFactHref } from "./fact-link";
 import { InsightStatusBadge } from "./status-badge";
 
 const sourceLabels: Record<string, string> = {
@@ -77,6 +78,18 @@ export function InsightCard({
     primary?.[0] === "balance" && visible.get("amount")?.format === "currency"
       ? visible.get("amount")
       : undefined;
+
+  const linkedFact = (text: string, href?: string) =>
+    href ? (
+      <Link
+        href={href}
+        className="relative z-20 text-primary underline decoration-primary/60 underline-offset-4 hover:decoration-primary focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {text}
+      </Link>
+    ) : (
+      text
+    );
 
   const customer = visible.get("customer");
   const service = visible.get("service");
@@ -271,7 +284,10 @@ export function InsightCard({
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
                   {customer && (
                     <span className="font-semibold">
-                      {formatFact(customer)}
+                      {linkedFact(
+                        formatFact(customer),
+                        insightFactHref(insight, "customer"),
+                      )}
                     </span>
                   )}
                   {customer && service && (
@@ -281,7 +297,10 @@ export function InsightCard({
                   )}
                   {service && (
                     <span className="text-muted-foreground">
-                      {formatFact(service)}
+                      {linkedFact(
+                        formatFact(service),
+                        insightFactHref(insight, "service"),
+                      )}
                     </span>
                   )}
                 </div>
@@ -289,7 +308,7 @@ export function InsightCard({
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-muted-foreground">
                 {dateText && (
                   <span>
-                    {dateText}
+                    {linkedFact(dateText, insightFactHref(insight, "date"))}
                     {durationText && <> ({durationText})</>}
                   </span>
                 )}
@@ -299,7 +318,12 @@ export function InsightCard({
                     {(dateText || durationText) && (
                       <span aria-hidden>&middot;</span>
                     )}
-                    <span>{formatFact(member)}</span>
+                    <span>
+                      {linkedFact(
+                        formatFact(member),
+                        insightFactHref(insight, "member"),
+                      )}
+                    </span>
                   </>
                 )}
               </div>
@@ -312,7 +336,12 @@ export function InsightCard({
                   <dt className="inline text-muted-foreground">
                     {factLabel(key, fact)}:{" "}
                   </dt>
-                  <dd className="inline break-words">{formatFact(fact)}</dd>
+                  <dd className="inline break-words">
+                    {linkedFact(
+                      formatFact(fact),
+                      insightFactHref(insight, key),
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

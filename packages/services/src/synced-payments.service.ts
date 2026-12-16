@@ -1,6 +1,5 @@
 import {
   Appointment,
-  getPaymentServiceAmount,
   HydratedSyncedPayment,
   PaymentUpdateModel,
   SyncedPayment,
@@ -42,6 +41,7 @@ import {
   ISyncedPaymentsService,
 } from "@hacado/types/services";
 import { round2 } from "@hacado/utils/currency";
+import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { Filter, ObjectId, Sort, UpdateFilter } from "mongodb";
 import { SYNCED_PAYMENTS_COLLECTION_NAME } from "./collections";
 import { getDbConnection } from "./database";
@@ -56,36 +56,9 @@ const DEFAULT_STANDALONE_PAYMENT_TYPE: SyncedPaymentStandalonePaymentType =
 const DEFAULT_MATCH_WINDOW_MINUTES = 120;
 const MAX_SUGGESTIONS = 5;
 
-/**
- * Computes the outstanding service balance of an appointment, using the same
- * rules as the canonical balance formula in `get-arguments.ts`: total price
- * minus the net (amount - refunds) of every paid payment that is not a fee or
- * a tip.
- */
-const computeRemainingBalance = (appointment: Appointment): number => {
-  if (!appointment.totalPrice) {
-    return 0;
-  }
-
-  const paid = (appointment.payments || [])
-    .filter(
-      (payment) =>
-        payment.status === "paid" &&
-        payment.type !== "rescheduleFee" &&
-        payment.type !== "cancellationFee" &&
-        payment.type !== "tips",
-    )
-    .reduce((sum, payment) => {
-      const refunded = (payment.refunds || []).reduce(
-        (acc, refund) => acc + refund.amount,
-        0,
-      );
-
-      return sum + Math.max(0, getPaymentServiceAmount(payment) - refunded);
-    }, 0);
-
-  return round2(appointment.totalPrice - paid);
-};
+/** Use the same outstanding balance as appointments and payment links. */
+const computeRemainingBalance = (appointment: Appointment): number =>
+  getAppointmentPaymentInformation(appointment).amountLeft;
 
 export class SyncedPaymentsService
   extends BaseService

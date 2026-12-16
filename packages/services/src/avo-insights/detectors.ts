@@ -299,7 +299,9 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           ),
           visits: fact(
             lifetimeCount,
-            "admin.avoInsights.facts.visits",
+            kind === "retention"
+              ? "admin.avoInsights.facts.recentVisits"
+              : "admin.avoInsights.facts.visits",
             "number",
           ),
           days: fact(
@@ -1126,7 +1128,11 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                     "admin.avoInsights.facts.service",
                     "text",
                   ),
-                  count: fact(count, "admin.avoInsights.facts.count", "number"),
+                  count: fact(
+                    count,
+                    "admin.avoInsights.facts.packageCustomers",
+                    "number",
+                  ),
                 },
                 memberIds: [...new Set(matching.map((a) => a.memberId))],
                 feature: "packages" as const,

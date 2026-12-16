@@ -4675,6 +4675,12 @@ avo:
   appliedUpdateCustomer: Client mis à jour.
 
 avoInsights:
+  allStatuses: "Tous les statuts"
+  allCategories: "Toutes les catégories"
+  dismissFiltered: "Ignorer les suggestions filtrées"
+  dismissFilteredDescription: "Ignorer toutes les suggestions correspondantes pour vous, sur toutes les pages ?"
+  previousPage: "Précédent"
+  nextPage: "Suivant"
   cardActions: "Actions de la recommandation"
   snoozeMenuTitle: "Reporter"
   snoozeThreeDays: "Reporter de 3 jours"
@@ -4743,7 +4749,7 @@ avoInsights:
   evidence: Ce qu’Avo a remarqué
   updated: Dernière vérification
   stale: Vérification nécessaire
-  visitEstimate: Les visites sont estimées à partir des rendez-vous confirmés passés.
+  visitEstimate: "Les visites correspondent aux rendez-vous confirmés et terminés. Pour les suggestions de retour, seule la dernière année est prise en compte."
   materials: Contenus
   brief: Vos instructions
   briefHint: Décrivez votre audience, les services choisis et toute offre approuvée.
@@ -4809,6 +4815,8 @@ avoInsights:
     halloween: Halloween
     christmas: Noël
   facts:
+    recentVisits: "Visites confirmées au cours de la dernière année"
+    packageCustomers: "Clients avec 3 visites ou plus en 90 jours"
     code: "Code de la carte-cadeau"
     amount: "Valeur initiale"
     issuedAt: "Émise le"

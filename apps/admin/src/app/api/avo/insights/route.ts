@@ -37,6 +37,16 @@ const requestSchema = z.discriminatedUnion("operation", [
       .default("tomorrow"),
   }),
   z.object({
+    operation: z.literal("dismissMany"),
+    memberId: z.string().optional(),
+    entityType: z.string().optional(),
+    entityId: z.string().optional(),
+    view: z
+      .enum(["active", "resolved", "all", "dismissed", "snoozed"])
+      .optional(),
+    category: z.string().optional(),
+  }),
+  z.object({
     operation: z.literal("prepare"),
     insightId: z.string().min(1),
     revision: z.string().min(1),
@@ -137,18 +147,21 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const items = await service.list(access, {
+    const feed = await service.list(access, {
       memberId: params.get("member") ?? undefined,
       entityType: params.get("entityType") ?? undefined,
       entityId: params.get("entityId") ?? undefined,
       view: params.get("view") ?? undefined,
+      category: params.get("category") ?? undefined,
+      page: Math.min(1_000_000, Math.max(1, Number(params.get("page")) || 1)),
+      limit: Math.min(100, Math.max(1, Number(params.get("limit")) || 10)),
     });
 
     const general =
       await services.configurationService.getConfiguration("general");
 
     return NextResponse.json({
-      items,
+      ...feed,
       settings: await service.settings(),
       canManage: hasPermission(access.user, "settings", "update"),
       regionalOccasions: regionalOccasionOptions(
@@ -193,6 +206,12 @@ export async function POST(request: NextRequest) {
           executeAt: "now",
           payload: { force: true, trigger: "manual" },
         });
+
+      return NextResponse.json({ ok: true });
+    }
+
+    if (input.operation === "dismissMany") {
+      await service.dismissFiltered(access, input);
 
       return NextResponse.json({ ok: true });
     }

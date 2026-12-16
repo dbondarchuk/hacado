@@ -1,3 +1,6 @@
+# Production service layout reconciled with the deployed stack.
+# Detection runs in job-processor; material generation runs in avo-worker.
+# Keep shared Avo queue, billing-plan map, encryption, and AI settings in sync.
 version: "3.9"
 services:
   hacado-app:
@@ -144,6 +147,16 @@ services:
   hacado-avo-worker:
     image: "ghcr.io/dbondarchuk/hacado-avo-worker:${VERSION:-latest}"
     environment:
+      # Match admin for calendar revalidation and generated asset URLs.
+      - "TZ=${TZ:-America/New_York}"
+      - "APPS_EXTERNAL_DOMAIN=${APPS_EXTERNAL_DOMAIN:-apps.hacado.com}"
+      - "S3_PUBLIC_URL_BASE=${S3_PUBLIC_URL_BASE:-}"
+      - "OUTLOOK_APP_CLIENT_ID=${OUTLOOK_APP_CLIENT_ID}"
+      - "OUTLOOK_APP_CLIENT_SECRET=${OUTLOOK_APP_CLIENT_SECRET}"
+      - "GOOGLE_CALENDAR_APP_CLIENT_ID=${GOOGLE_CALENDAR_APP_CLIENT_ID}"
+      - "GOOGLE_CALENDAR_APP_CLIENT_SECRET=${GOOGLE_CALENDAR_APP_CLIENT_SECRET}"
+      - "ZOOM_APP_CLIENT_ID=${ZOOM_APP_CLIENT_ID}"
+      - "ZOOM_APP_CLIENT_SECRET=${ZOOM_APP_CLIENT_SECRET}"
       - "AVO_INSIGHTS_ENABLED=${AVO_INSIGHTS_ENABLED:-true}"
       - "AVO_INSIGHTS_ORGANIZATIONS=${AVO_INSIGHTS_ORGANIZATIONS:-}"
       - "REDIS_HOST=${REDIS_HOST:-redis}"
@@ -194,7 +207,13 @@ services:
     pids_limit: 256
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5558/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5558/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3

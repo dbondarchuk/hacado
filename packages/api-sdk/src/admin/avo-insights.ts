@@ -38,7 +38,13 @@ export const avoInsights = {
     ),
   list: (params: Record<string, string> = {}) =>
     request<{
-      items: InsightView[];
+      groups: Array<{
+        insight: InsightView;
+        related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
+      }>;
+      total: number;
+      unread: number;
+      dismissible: number;
       settings: InsightSettings;
       canManage: boolean;
       regionalOccasions?: Array<{ id: string; name: string }>;
@@ -99,6 +105,13 @@ export const avoInsights = {
       action,
       snoozeDuration,
     }),
+  dismissMany: (filters: {
+    memberId?: string;
+    entityId?: string;
+    entityType?: string;
+    view?: string;
+    category?: string;
+  }) => request("/api/avo/insights", { operation: "dismissMany", ...filters }),
   settings: (settings: InsightSettings) =>
     request("/api/avo/insights", { operation: "settings", ...settings }),
   refresh: () => request("/api/avo/insights", { operation: "refresh" }),

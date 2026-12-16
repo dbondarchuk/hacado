@@ -64,6 +64,7 @@ const appointmentsTab = "appointments";
 const paymentsTab = "payments";
 const filesTab = "files";
 const communicationsTab = "communications";
+const insightsTab = "avo-insights";
 
 const packagesTab = "packages";
 const staticTabs = [
@@ -73,6 +74,7 @@ const staticTabs = [
   packagesTab,
   filesTab,
   communicationsTab,
+  insightsTab,
 ] as const;
 
 const baseScrollableTabs = [
@@ -80,6 +82,7 @@ const baseScrollableTabs = [
   communicationsTab,
   filesTab,
   packagesTab,
+  insightsTab,
 ];
 
 type StaticTab = (typeof staticTabs)[number];
@@ -135,7 +138,8 @@ export default async function CustomerPage(props: Props) {
   const visibleStaticTabs = staticTabs.filter(
     (tab) =>
       (tab !== packagesTab || canUsePackages) &&
-      (tab !== paymentsTab || canUsePayments),
+      (tab !== paymentsTab || canUsePayments) &&
+      (tab !== insightsTab || canUseAvoInsights(session.user)),
   );
 
   const allTabValues = [...visibleStaticTabs, ...dynamicTabHrefs];
@@ -222,6 +226,7 @@ export default async function CustomerPage(props: Props) {
     [packagesTab]: t("catalog.packages.customer.title"),
     [filesTab]: t("customers.files"),
     [communicationsTab]: t("customers.communications"),
+    [insightsTab]: t("avoInsights.title"),
   };
 
   const getTabLabel = (tabValue: string) =>
@@ -242,9 +247,6 @@ export default async function CustomerPage(props: Props) {
     <PageContainer scrollable={scrollableTabs.includes(activeTab)}>
       <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
-        {!customer.isDeleted && canUseAvoInsights(session.user) && (
-          <AvoInsights compact entityId={customer._id} entityType="customer" />
-        )}
         <TabsViaUrl
           value={activeTab}
           usePath={path}
@@ -294,6 +296,11 @@ export default async function CustomerPage(props: Props) {
               />
             )}
           </TabsContent>
+          {activeTab === insightsTab && canUseAvoInsights(session.user) && (
+            <TabsContent value={insightsTab} className="mt-0">
+              <AvoInsights entityId={customer._id} entityType="customer" />
+            </TabsContent>
+          )}
           {activeTab === appointmentsTab && (
             <TabsContent
               value={appointmentsTab}

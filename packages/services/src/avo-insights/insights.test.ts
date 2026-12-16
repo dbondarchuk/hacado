@@ -15,6 +15,7 @@ import type {
   IServicesContainer,
 } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
+import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { DateTime, Settings } from "luxon";
 import type { Collection } from "mongodb";
 import assert from "node:assert/strict";
@@ -851,6 +852,55 @@ describe("core insight detectors", () => {
     assert.equal((await detect("retention")).length, 0);
   });
 
+  it("counts collected tips toward the outstanding balance and rounds fractional cents", () => {
+    const payment = (amount: number, tipAmount = 0) => ({
+      amount,
+      tipAmount,
+      type: "payment" as const,
+      status: "paid" as const,
+    });
+
+    assert.equal(
+      getAppointmentPaymentInformation({
+        totalPrice: 90,
+        payments: [payment(108, 18)],
+      } as any).amountLeft,
+      0,
+    );
+
+    assert.equal(
+      getAppointmentPaymentInformation({
+        totalPrice: 90,
+        payments: [payment(58, 18)],
+      } as any).amountLeft,
+      32,
+    );
+
+    assert.equal(
+      getAppointmentPaymentInformation({
+        totalPrice: 90,
+        payments: [payment(85), { ...payment(30), type: "tips" }],
+      } as any).amountLeft,
+      0,
+    );
+
+    assert.equal(
+      getAppointmentPaymentInformation({
+        totalPrice: 90,
+        payments: [{ ...payment(115, 30), refunds: [{ amount: 30 }] }],
+      } as any).amountLeft,
+      5,
+    );
+
+    assert.equal(
+      getAppointmentPaymentInformation({
+        totalPrice: 0.3,
+        payments: [payment(0.1), payment(0.2)],
+      } as any).amountLeft,
+      0,
+    );
+  });
+
   it("finds unpaid appointments and excludes package coverage", async () => {
     data.appointments = [appointment("a", 2)];
     data.appointments[0]!.service.name = "Massage";
@@ -866,6 +916,25 @@ describe("core insight detectors", () => {
     );
 
     data.appointments[0]!.packageUsage = { customerPackageId: "package" };
+    assert.equal((await detect("unpaid")).length, 0);
+  });
+
+  it("does not flag an appointment when a payment and tip cover its price", async (testContext) => {
+    data.appointments = [appointment("paid-with-tip", 2)];
+    testContext.mock.method(
+      services.bookingService,
+      "getAppointment",
+      async () =>
+        ({
+          ...data.appointments[0],
+          customer: { name: "Sam", email: "sam@example.com" },
+          payments: [
+            { amount: 85, status: "paid", type: "payment" },
+            { amount: 30, status: "paid", type: "tips" },
+          ],
+        }) as any,
+    );
+
     assert.equal((await detect("unpaid")).length, 0);
   });
 
@@ -1810,15 +1879,28 @@ describe("access and insight lifecycle", () => {
       };
 
     await service.preference("insight", first, "read");
-    assert.equal((await service.list(first))[0]?.unread, false);
-    assert.equal((await service.list(second))[0]?.unread, true);
-    await service.preference("insight", first, "snooze");
-    assert.equal((await service.list(first)).length, 0);
-    assert.equal((await service.list(second)).length, 1);
+    await service.preference("insight", second, "snooze");
     await service.preference("insight", first, "dismiss");
-    assert.equal((await service.list(first, { view: "dismissed" })).length, 1);
+    const preferences = data[insightCollections.preferences]!;
+    assert.equal(
+      preferences.find((p) => p.memberId === "member")?.dismissed,
+      true,
+    );
+
+    assert.equal(
+      preferences.find((p) => p.memberId === "other-member")?.dismissed,
+      undefined,
+    );
+
     await service.preference("insight", first, "restore");
-    assert.equal((await service.list(first)).length, 1);
+    assert.equal(
+      preferences.find((p) => p.memberId === "member")?.dismissed,
+      false,
+    );
+
+    assert.ok(
+      preferences.find((p) => p.memberId === "other-member")?.snoozedUntil,
+    );
   });
 
   it("executes concurrent duplicate approvals once", async () => {

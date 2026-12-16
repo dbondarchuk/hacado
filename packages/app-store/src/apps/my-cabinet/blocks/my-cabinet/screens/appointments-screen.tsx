@@ -22,6 +22,7 @@ import { Combobox, IComboboxItem } from "@hacado/ui/combobox";
 import { useCurrencyFormat } from "@hacado/ui/context";
 import { Skeleton } from "@hacado/ui/skeleton";
 import { toast } from "@hacado/ui/sonner";
+import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { durationToTime } from "@hacado/utils/time";
 import { getTimeZones } from "@vvo/tzdb";
 import {
@@ -169,14 +170,7 @@ const AppointmentItem = ({
   const amountLeftToPay = useMemo(() => {
     if (coveredByPackage || item.totalPrice == null) return null;
 
-    const paid = (item.payments ?? [])
-      .filter((p) => p.type === "deposit" || p.type === "payment")
-      .reduce((sum, p) => {
-        const refunded = p.refunds?.reduce((r, ref) => r + ref.amount, 0) ?? 0;
-        return sum + p.amount - refunded;
-      }, 0);
-
-    const left = item.totalPrice - paid;
+    const left = getAppointmentPaymentInformation(item).amountLeft;
     return left > 0 ? left : null;
   }, [coveredByPackage, item.totalPrice, item.payments]);
 

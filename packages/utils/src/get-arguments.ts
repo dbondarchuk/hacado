@@ -31,7 +31,7 @@ import { capitalize } from "./string";
 import { durationToTime } from "./time";
 import { toAbsoluteWebsiteUrl } from "./website";
 
-/** Collectible service balance, including refunds and package coverage. */
+/** Collectible appointment balance after settled charges, tips, refunds and package coverage. */
 export function getAppointmentPaymentInformation(
   appointment: Pick<Appointment, "totalPrice" | "payments" | "packageUsage">,
 ) {
@@ -39,15 +39,14 @@ export function getAppointmentPaymentInformation(
     .filter(
       (p) =>
         isSettledPayment(p) &&
-        !["tips", "rescheduleFee", "cancellationFee"].includes(p.type),
+        !["rescheduleFee", "cancellationFee"].includes(p.type),
     )
     .reduce(
       (sum, p) =>
         sum +
         Math.max(
           0,
-          getPaymentServiceAmount(p) -
-            (p.refunds ?? []).reduce((n, r) => n + r.amount, 0),
+          p.amount - (p.refunds ?? []).reduce((n, r) => n + r.amount, 0),
         ),
       0,
     );
@@ -55,7 +54,10 @@ export function getAppointmentPaymentInformation(
   return {
     amountLeft: isAppointmentCoveredByPackage(appointment)
       ? 0
-      : Math.max(0, (appointment.totalPrice ?? 0) - paid),
+      : Math.max(
+          0,
+          Math.round(((appointment.totalPrice ?? 0) - paid) * 100) / 100,
+        ),
   };
 }
 
@@ -262,18 +264,7 @@ export const getArguments = <
   );
 
   const totalAmountLeftToPay = appointment?.totalPrice
-    ? Math.max(
-        0,
-        appointment.totalPrice -
-          (settledPayments
-            ?.filter(
-              (payment) =>
-                payment.type !== "rescheduleFee" &&
-                payment.type !== "cancellationFee" &&
-                payment.type !== "tips",
-            )
-            .reduce((sum, payment) => sum + payment.amountLeft, 0) || 0),
-      )
+    ? getAppointmentPaymentInformation(appointment).amountLeft
     : undefined;
 
   const subTotal =

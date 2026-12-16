@@ -10,19 +10,33 @@ export function createInsightChatTools(): AIToolsJobTool[] {
       definition: {
         name: "avo_listInsights",
         description:
-          "List current evidence-based Avo insights visible to this member. Load these before discussing business opportunities.",
-        inputSchema: { type: "object", properties: {} },
+          "List current evidence-based Avo insights visible to this member, newest first. Use page to load more when hasMore is true.",
+        inputSchema: {
+          type: "object",
+          properties: { page: { type: "integer", minimum: 1 } },
+        },
       },
-      execute: async () => {
+      execute: async (args) => {
         const { service, access } = await getInsightAccess();
-        return (await service.list(access)).map((i) => ({
-          id: i._id,
-          detectorId: i.detectorId,
-          category: i.category,
-          facts: insightFactValues(i.facts),
-          revision: i.revision,
-          href: `/dashboard?activeTab=avo-insights&insight=${i._id}`,
-        }));
+        const page = Math.min(
+          1_000_000,
+          Math.max(1, Math.floor(Number(args.page) || 1)),
+        );
+
+        const feed = await service.list(access, { limit: 100, page });
+        return {
+          page,
+          total: feed.total,
+          hasMore: page * 100 < feed.total,
+          insights: feed.groups.map(({ insight: i }) => ({
+            id: i._id,
+            detectorId: i.detectorId,
+            category: i.category,
+            facts: insightFactValues(i.facts),
+            revision: i.revision,
+            href: `/dashboard?activeTab=avo-insights&insight=${i._id}`,
+          })),
+        };
       },
     },
     {
