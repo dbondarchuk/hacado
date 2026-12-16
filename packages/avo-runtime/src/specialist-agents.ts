@@ -994,7 +994,14 @@ async function runPlatformBuilderAgent(input: {
     kind === "text-message"
       ? buildTextMessageSystemPrompt(language)
       : kind === "email"
-        ? buildEmailSystemPrompt(language)
+        ? [
+            buildEmailSystemPrompt(language),
+            hints.directCustomerMessage === true
+              ? `This is a one-off message to a specific customer, not a reusable marketing template. Use the verified facts in the brief. A concise, simple email layout is appropriate. Do not invent a payment URL or add an unrelated booking or website button. ${hints.hasDestinationSlot === true ? "Follow the brief's exact button URL marker; the verified destination will be added after review." : "A verified payment link can be added after it is created."} Create the email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings.`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n")
         : buildPageSystemPrompt(
             kind === "footer" ? "footer" : "page",
             language,
@@ -1058,8 +1065,15 @@ async function runPlatformBuilderAgent(input: {
             }
           : kind === "email"
             ? {
-                needsFix: emailNeedsQualityFix,
-                nudge: EMAIL_QUALITY_NUDGE,
+                needsFix: (gateInput) =>
+                  emailNeedsQualityFix({
+                    ...gateInput,
+                    directCustomerMessage: hints.directCustomerMessage === true,
+                  }),
+                nudge:
+                  hints.directCustomerMessage === true
+                    ? "Create the customer email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings. Use verified facts; do not invent a payment URL. A simple readable layout is sufficient."
+                    : EMAIL_QUALITY_NUDGE,
               }
             : undefined,
       maxToolIterations: 12,

@@ -159,7 +159,8 @@ test("app material preparation uses the queued regeneration record and passes ve
       "export const getDbConnection = async () => globalThis.__avoPreparationTestDb;",
     "@hacado/ai-core":
       'export const getAIProvider = () => {throw new Error("App material must not call AI")}; export const resolveModelForTask = getAIProvider; export const trackUsage = getAIProvider;',
-    "./specialist-agents": "export const createAvoAgentToolDeps = () => ({});",
+    "./specialist-agents":
+      "export const createAvoAgentToolDeps = () => ({runAgent: (...args) => globalThis.__avoPreparationTestAgent(...args)});",
   };
 
   const result = await build({
@@ -324,6 +325,55 @@ test("app material preparation uses the queued regeneration record and passes ve
     );
 
     assert.equal(runs, 1);
+    const email = {
+      ...regenerated,
+      _id: "queued-email",
+      asset: "email",
+      status: "queued",
+      attemptId: "email-attempt",
+      result: undefined,
+    };
+    rows.push(email);
+    insight.target = {
+      type: "appointment",
+      appointmentId: "appointment",
+      customerId: "customer",
+    };
+    insight.materials = { email: { preferredAction: "send-to-target" } };
+    background.service.allowedAssets = async () => ["email", asset];
+    provider.resolveInsightDestination = async () => ({ url: "https://example.com/link" });
+    const attempts = [];
+    globalThis.__avoPreparationTestAgent = async (request) => {
+      attempts.push(request);
+      return attempts.length === 1
+        ? {
+            status: "error",
+            message: "I couldn't produce valid document changes.",
+          }
+        : {
+            status: "completed",
+            data: {
+              content: {
+                id: "root",
+                type: "EmailLayout",
+                data: { children: [] },
+              },
+            },
+          };
+    };
+    await compiled.exports.runInsightPreparation(
+      { ...input, assets: ["email", asset] },
+      undefined,
+      background,
+      { "queued-email": "email-attempt" },
+    );
+    assert.equal(email.status, "ready");
+    assert.equal(attempts.length, 2);
+    assert.equal(attempts[0].input.directCustomerMessage, true);
+    assert.equal(attempts[0].input.hasDestinationSlot, true);
+    assert.match(attempts[0].brief, /\{\{insightDestination\}\}/);
+    assert.match(attempts[1].brief, /document and settings proposal tools/);
+    background.service.allowedAssets = async () => [asset];
     regenerated.status = "queued";
     provider.prepareInsightMaterial = async () => {
       throw Object.assign(new Error("Connection lost"), {
@@ -341,5 +391,6 @@ test("app material preparation uses the queued regeneration record and passes ve
     assert.equal(original.status, "ready");
   } finally {
     delete globalThis.__avoPreparationTestDb;
+    delete globalThis.__avoPreparationTestAgent;
   }
 });

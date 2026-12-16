@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import {
   paymentLinkDraft,
   paymentLinkInsightMaterials,
+  resolvePaymentLinkInsightDestination,
   savePaymentLinkInsight,
   supportsPaymentLinkInsight,
 } from "./insights";
@@ -199,6 +200,50 @@ describe("Payment Links insight materials", () => {
     assert.equal(ctx.counts().created, 1);
     assert.equal(ctx.counts().sent, 0);
     assert.equal(ctx.payments[0]!.customerId, "customer");
+  });
+
+  it("resolves only a current, matching, unexpired payment destination", async () => {
+    const ctx = setup();
+    const draft = await paymentLinkDraft(ctx.services, insight);
+    const saved = await savePaymentLinkInsight(
+      ctx.services,
+      ctx.provider,
+      app,
+      draft,
+      context,
+    );
+
+    const payment = ctx.payments[0]!;
+    const services = {
+      ...ctx.services,
+      organizationService: {
+        getOrganization: async () => ({ slug: "studio" }),
+      },
+      paymentsService: {
+        ...ctx.services.paymentsService,
+        getPayment: async () => payment,
+      },
+    } as unknown as IServicesContainer;
+
+    const resolve = () =>
+      resolvePaymentLinkInsightDestination(
+        services,
+        app,
+        "app:link-app:payment-link",
+        saved.id,
+        insight,
+      );
+
+    assert.match((await resolve())!.url, /\/payment\?id=/);
+    if (payment.method !== "payment-link") {
+      throw new Error("Wrong payment method");
+    }
+
+    payment.status = "cancelled";
+    assert.equal(await resolve(), null);
+    payment.status = "pending";
+    payment.expiresAt = new Date(0);
+    assert.equal(await resolve(), null);
   });
 
   it("does not reuse expired links and cleans up a failed new link", async () => {

@@ -18,6 +18,8 @@ export type CoreInsightAsset = "page" | "email" | "banner" | "social";
 /** App materials are namespaced by installation ID and app-local material ID. */
 export type AppInsightAsset = `app:${string}:${string}`;
 export type InsightAsset = CoreInsightAsset | AppInsightAsset;
+/** A private builder marker, replaced with an approved app destination before review. */
+export const INSIGHT_DESTINATION_PLACEHOLDER = "{{insightDestination}}";
 export type InsightMaterialDefinition = {
   asset: InsightAsset;
   label: AllKeys;
@@ -267,6 +269,12 @@ export type InsightExecution = {
   organizationId: string;
   insightId: string;
   preparationId?: string;
+  destination?: {
+    asset: InsightAsset;
+    appId: string;
+    savedId: string;
+    url: string;
+  };
   revision: string;
   memberId: string;
   status: "executing" | "queued" | "failed" | "unknown";

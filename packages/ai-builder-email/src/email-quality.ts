@@ -161,16 +161,28 @@ export function emailNeedsQualityFix(input: {
   documentSettings?: BuilderDocumentSettings;
   proposal?: DocumentProposal;
   settingsProposal?: DocumentSettingsProposal;
+  /** One-off customer messages may use verified facts and a simple layout. */
+  directCustomerMessage?: boolean;
 }): boolean {
   if (input.builder !== "email") return false;
-  if (looksLikeSubjectOnlyAsk(input.message)) return false;
-  if (!looksLikeEmailBodyCreate(input.message)) return false;
+  if (!input.directCustomerMessage && looksLikeSubjectOnlyAsk(input.message)) {
+    return false;
+  }
+
+  if (
+    !input.directCustomerMessage &&
+    !looksLikeEmailBodyCreate(input.message)
+  ) {
+    return false;
+  }
 
   if (!isValidOpsProposal(input.proposal)) return true;
 
   const nameEmpty = !String(input.documentSettings?.name ?? "").trim();
 
   if (nameEmpty && !settingsHasName(input.settingsProposal)) return true;
+
+  if (input.directCustomerMessage) return false;
 
   if (
     looksLikeAppointmentEmailAsk(input.message) &&

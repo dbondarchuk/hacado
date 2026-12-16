@@ -73,6 +73,7 @@ import { demoPaymentLink } from "./demo-arguments";
 import {
   paymentLinkDraft,
   paymentLinkInsightMaterials,
+  resolvePaymentLinkInsightDestination,
   savePaymentLinkInsight,
   supportsPaymentLinkInsight,
 } from "./insights";
@@ -163,6 +164,16 @@ export class PaymentLinksConnectedApp
         context,
       );
     };
+  public resolveInsightDestination: NonNullable<
+    IAvoInsightMaterialProvider["resolveInsightDestination"]
+  > = (app, asset, savedId, insight) =>
+    resolvePaymentLinkInsightDestination(
+      this.props.services,
+      app,
+      asset,
+      savedId,
+      insight,
+    );
   public async getDemoArguments(): Promise<DemoArguments> {
     const organization =
       await this.props.services.organizationService.getOrganization();

@@ -201,6 +201,10 @@ copyable. Approved unpaid-appointment reminders and individual return-visit
 messages can be sent from the insight review. Return messages use the existing
 individual communication flow; email marketing consent and unsubscribe controls
 are not currently available. Waitlist approvals enter the existing configured offer queue.
+An app material may implement `resolveInsightDestination` to expose and revalidate
+a saved customer-facing URL. The email editor adds the latest accessible destination
+after the material is saved; approval and dispatch resolve it again through the app.
+Payment links remain explicit approval actions and are not created by preparation.
 The email editor submits the edited content with its preparation and revision to
 the insight approval endpoint. Approval reloads the recipient and insight evidence
 and claims a durable execution before queuing. Delivery rechecks sender access,

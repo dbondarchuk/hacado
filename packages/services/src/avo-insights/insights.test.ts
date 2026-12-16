@@ -29,6 +29,12 @@ import {
   savePreparedAppAsset,
 } from "./app-materials";
 import { normalizeRegion, upcomingOccasions } from "./calendar";
+import {
+  destinationBlockId,
+  destinationReference,
+  findInsightDestination,
+  placeDestinationButton,
+} from "./destinations";
 import { createCoreDetectors, visitHistory } from "./detectors";
 import { queueInsightEmail } from "./email-approval";
 import { claimInsightEmailDispatch } from "./email-dispatch";
@@ -2374,6 +2380,176 @@ describe("access and insight lifecycle", () => {
     );
   });
 
+  it("passes a saved app destination into an editable block and blocks delivery when it expires", async () => {
+    const email = pendingReminder();
+    let available = true;
+    apps = [
+      row({
+        _id: "destination-app",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset: "app:destination-app:link",
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () =>
+            available ? { url: "https://example.com/customer-link" } : null,
+        },
+      }),
+    ];
+
+    const record = data[insightCollections.insights]![0] as AvoInsight;
+    const preparation = row({
+      _id: "app-material",
+      insightId: "insight",
+      revision: "approved",
+      asset: "app:destination-app:link",
+      status: "ready",
+      result: { id: "saved", data: { appId: "destination-app" } },
+    });
+
+    const destination = await findInsightDestination(services, record, [
+      preparation as any,
+    ]);
+
+    assert.ok(destination);
+    const block = { id: destinationBlockId(destination), data: {} };
+    assert.deepEqual(destinationReference(block), {
+      appId: "destination-app",
+      asset: "app:destination-app:link",
+      savedId: "saved",
+    });
+
+    data[insightCollections.executions]![0]!.destination = destination;
+    available = false;
+    assert.equal(
+      (await claimInsightEmailDispatch(organizationId, services, email))
+        .shouldSend,
+      false,
+    );
+
+    assert.equal(
+      data[insightCollections.executions]![0]!.dispatchClaimedAt,
+      undefined,
+    );
+  });
+
+  it("blocks delivery if the destination URL differs from the approved URL", async () => {
+    const email = pendingReminder();
+    apps = [
+      row({
+        _id: "destination-app",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset: "app:destination-app:link",
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () => ({
+            url: "https://studio.worker-domain/payment?id=valid",
+          }),
+        },
+      }),
+    ];
+
+    data[insightCollections.executions]![0]!.destination = {
+      appId: "destination-app",
+      asset: "app:destination-app:link",
+      savedId: "saved",
+      url: "https://studio.example.com/payment?id=valid",
+    };
+
+    const decision = await claimInsightEmailDispatch(
+      organizationId,
+      services,
+      email,
+    );
+
+    assert.equal(decision.shouldSend, false);
+    assert.equal(
+      decision.reason,
+      "The linked material changed before delivery",
+    );
+
+    assert.equal(
+      data[insightCollections.executions]![0]!.dispatchClaimedAt,
+      undefined,
+    );
+  });
+
+  it("binds a planned destination button in place and adds older drafts' buttons before the footer", () => {
+    const destination = {
+      appId: "destination-app",
+      asset: "app:destination-app:link" as const,
+      savedId: "saved",
+      url: "https://example.com/customer-link",
+      buttonLabels: { en: "Pay now", fr: "Payez maintenant" },
+    };
+
+    const planned = {
+      id: "root",
+      type: "EmailLayout",
+      data: {
+        children: [
+          { id: "intro", type: "Text", data: { props: { value: [] } } },
+          {
+            id: "planned",
+            type: "Button",
+            data: {
+              props: { text: "Pay securely", url: "{{insightDestination}}" },
+            },
+          },
+          {
+            id: "footer",
+            type: "Text",
+            data: { props: { value: [{ text: "Best regards" }] } },
+          },
+        ],
+      },
+    };
+
+    const bound = placeDestinationButton(
+      planned,
+      destination,
+      "fr",
+    ) as typeof planned;
+
+    assert.equal(bound.data.children[1]!.data.props.url, destination.url);
+    assert.equal(bound.data.children[1]!.data.props.text, "Pay securely");
+    assert.deepEqual(destinationReference(bound), {
+      appId: destination.appId,
+      asset: destination.asset,
+      savedId: destination.savedId,
+    });
+
+    const old = structuredClone(planned);
+    old.data.children.splice(1, 1);
+    const updated = placeDestinationButton(
+      old,
+      destination,
+      "fr",
+    ) as typeof planned;
+
+    assert.deepEqual(
+      updated.data.children.map((block) => block.type),
+      ["Text", "Button", "Text"],
+    );
+
+    assert.equal(updated.data.children[1]!.data.props.text, "Payez maintenant");
+    assert.equal(updated.data.children[1]!.data.props.url, destination.url);
+    assert.equal(old.data.children.length, 2);
+  });
+
   it("keeps an approved delivery valid when the owner marks the insight resolved", async () => {
     const email = pendingReminder();
     const record = data[insightCollections.insights]![0]!;
@@ -2499,6 +2675,114 @@ describe("access and insight lifecycle", () => {
         )
       ).shouldSend,
       true,
+    );
+  });
+
+  it("includes an approved app link in the email and revalidates it on send", async () => {
+    const ctx = emailApproval();
+    let available = true;
+    apps = [
+      row({
+        _id: "destination-app",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset: "app:destination-app:link",
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () =>
+            available ? { url: "https://example.com/customer-link" } : null,
+        },
+      }),
+    ];
+
+    const asset = "app:destination-app:link" as const;
+    ctx.service.allowedAssets = async () => ["email", asset];
+    ctx.access.accessibleAppIds.add("destination-app");
+    data[insightCollections.preparations]![0]!.result = {
+      data: {
+        content: ctx.input.message.content,
+        settings: { subject: "Reminder" },
+      },
+    };
+
+    data[insightCollections.preparations]!.push(
+      row({
+        _id: "app-material",
+        insightId: "insight",
+        revision: "approved",
+        asset,
+        status: "ready",
+        result: { id: "saved", data: { appId: "destination-app" } },
+      }),
+    );
+
+    const draft = await ctx.service.emailDraft("email-material", ctx.access);
+    assert.equal(
+      (draft.message.content.data as any).children[0].type,
+      "Button",
+    );
+
+    assert.match(
+      JSON.stringify(draft.message.content),
+      /https:\/\/example.com\/customer-link/,
+    );
+
+    const execution = await queueInsightEmail(ctx.service, ctx.access, {
+      ...ctx.input,
+      message: draft.message,
+    });
+
+    assert.equal(execution.destination?.savedId, "saved");
+    assert.match(
+      ctx.sent[0]!.email.body,
+      /https:\/\/example.com\/customer-link/,
+    );
+
+    available = false;
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      false,
+    );
+  });
+
+  it("does not expose a planned button until its destination is created", async () => {
+    const ctx = emailApproval();
+    data[insightCollections.preparations]![0]!.result = {
+      data: {
+        content: {
+          id: "root",
+          type: "EmailLayout",
+          data: {
+            children: [
+              {
+                id: "button",
+                type: "Button",
+                data: {
+                  props: { text: "Pay now", url: "{{insightDestination}}" },
+                },
+              },
+            ],
+          },
+        },
+        settings: { subject: "Reminder" },
+      },
+    };
+
+    await assert.rejects(
+      ctx.service.emailDraft("email-material", ctx.access),
+      /Create the linked material/,
     );
   });
 

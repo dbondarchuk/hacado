@@ -1054,6 +1054,9 @@ export async function runBuilderAIOrchestrator(
         durationMs: Date.now() - started,
         hasProposal: Boolean(hasOpsProposal && !qualityIncomplete),
         hasSettings: Boolean(hasSettings),
+        hasValidOperations: hasOpsProposal,
+        qualityIncomplete,
+        hasValidationWarnings: failedWarnings.length > 0,
         askUser: Boolean(askUser),
         validationIssueCount:
           status === "failed" ? lastValidationIssues.length : 0,

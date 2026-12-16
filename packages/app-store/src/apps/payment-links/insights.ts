@@ -12,6 +12,7 @@ import { insightFactValue } from "@hacado/types/avo-insights";
 import type { IServicesContainer } from "@hacado/types/services";
 import { round2 } from "@hacado/utils/currency";
 import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
+import { getWebsiteUrl } from "@hacado/utils/website";
 import { randomBytes } from "node:crypto";
 
 export function paymentLinkInsightMaterials(
@@ -284,4 +285,97 @@ export async function savePaymentLinkInsight(
     id: payment._id,
     editHref: `/dashboard/appointments/${draft.appointmentId}`,
   };
+}
+
+export async function resolvePaymentLinkInsightDestination(
+  services: IServicesContainer,
+  app: ConnectedAppData,
+  asset: string,
+  savedId: string,
+  insight: InsightCandidate,
+): Promise<{ url: string; buttonLabels?: Record<string, string> } | null> {
+  const logger = getLoggerFactory(
+    "AvoPaymentLinkInsight",
+    app.organizationId,
+  )("resolveDestination");
+
+  logger.debug(
+    { appId: app._id, savedId },
+    "Resolving insight payment destination",
+  );
+
+  if (asset !== `app:${app._id}:payment-link`) {
+    logger.warn(
+      { appId: app._id, asset },
+      "Unsupported insight payment destination",
+    );
+
+    return null;
+  }
+
+  try {
+    const draft = await paymentLinkDraft(services, insight);
+    logger.debug(
+      { appId: app._id, savedId },
+      "Loading payment for insight destination",
+    );
+
+    const payment = await services.paymentsService.getPayment(savedId);
+    if (
+      !payment ||
+      payment.method !== "payment-link" ||
+      payment.appId !== app._id ||
+      payment.status !== "pending" ||
+      payment.type !== "payment" ||
+      payment.appointmentId !== draft.appointmentId ||
+      payment.customerId !== draft.customerId ||
+      Math.round(payment.amount * 100) !== Math.round(draft.amount * 100) ||
+      !payment.publicId ||
+      (payment.expiresAt && +new Date(payment.expiresAt) <= Date.now())
+    ) {
+      logger.warn(
+        { appId: app._id, savedId },
+        "Insight payment destination is no longer valid",
+      );
+
+      return null;
+    }
+
+    logger.debug(
+      { appId: app._id },
+      "Loading organization for insight destination",
+    );
+
+    const org = await services.organizationService.getOrganization();
+    if (!org) {
+      logger.error(
+        { appId: app._id },
+        "Organization unavailable for insight destination",
+      );
+
+      throw new Error("Organization not found");
+    }
+
+    logger.debug(
+      { appId: app._id, savedId },
+      "Insight payment destination resolved",
+    );
+
+    return {
+      url: `${getWebsiteUrl(org)}/payment?id=${encodeURIComponent(payment.publicId)}`,
+      buttonLabels: {
+        en: "Pay now",
+        fr: "Payez maintenant",
+        es: "Pagar ahora",
+        uk: "Сплатити зараз",
+      },
+    };
+  } catch (error) {
+    logger.error(
+      { err: error, appId: app._id, savedId },
+      "Failed to resolve insight payment destination",
+    );
+
+    throw error;
+  }
 }

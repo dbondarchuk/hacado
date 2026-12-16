@@ -20,6 +20,7 @@ import type {
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import {
+  INSIGHT_DESTINATION_PLACEHOLDER,
   insightFactValues,
   isInsightPreparationRunning,
 } from "@hacado/types/avo-insights";
@@ -401,6 +402,7 @@ export async function runInsightPreparation(
 
         let app: (typeof apps)[number] | undefined;
         let result: InsightMaterialPreparationResult | undefined;
+        let hasDestinationMaterial = false;
         for (const candidate of installed) {
           if (
             candidate.status !== "connected" ||
@@ -424,11 +426,31 @@ export async function runInsightPreparation(
               candidate._id,
             );
 
+          const definitions = provider.getInsightMaterialAssets(candidate);
           if (
-            !provider
-              .getInsightMaterialAssets(candidate)
-              .some((material) => material.asset === asset)
+            asset === "email" &&
+            provider.resolveInsightDestination &&
+            definitions.some(
+              (material) =>
+                selected.includes(material.asset) ||
+                previous.some(
+                  (p) =>
+                    p.asset === material.asset &&
+                    p.status === "ready" &&
+                    !!p.result?.id &&
+                    p.revision === insight.revision,
+                ),
+            )
           ) {
+            logger.debug(
+              { insightId: insight._id, appId: candidate._id },
+              "Found destination-capable insight material",
+            );
+
+            hasDestinationMaterial = true;
+          }
+
+          if (!definitions.some((material) => material.asset === asset)) {
             logger.debug(
               {
                 insightId: insight._id,
@@ -462,13 +484,45 @@ export async function runInsightPreparation(
         }
 
         if (!result) {
-          result = await agents.runAgent({
+          const directCustomerMessage =
+            asset === "email" &&
+            insight.materials?.email?.preferredAction === "send-to-target" &&
+            (insight.target?.type === "customer" ||
+              insight.target?.type === "appointment");
+
+          const agentInput = {
             agentId: asset === "email" ? "platform:email" : "platform:page",
-            brief,
-            input: { prepareOnly: true, persist: false },
+            brief:
+              directCustomerMessage && hasDestinationMaterial
+                ? `${brief}\nA customer-facing link may be created after review. Include a natural call to action and a Button in the appropriate place in the email; set its URL to exactly ${INSIGHT_DESTINATION_PLACEHOLDER}. Do not invent a payment link.`
+                : brief,
+            input: {
+              prepareOnly: true,
+              persist: false,
+              directCustomerMessage,
+              hasDestinationSlot:
+                directCustomerMessage && hasDestinationMaterial,
+            },
             language: access.user.language,
             signal,
-          });
+          };
+
+          result = await agents.runAgent(agentInput);
+          if (
+            asset === "email" &&
+            result.status === "error" &&
+            !signal?.aborted
+          ) {
+            logger.warn(
+              { insightId: insight._id, preparationId: id },
+              "Retrying failed insight email generation",
+            );
+
+            result = await agents.runAgent({
+              ...agentInput,
+              brief: `${agentInput.brief}\nCreate a complete email body and subject using the builder's document and settings proposal tools. Keep the layout simple and use only verified facts.`,
+            });
+          }
         }
 
         if (result.status !== "completed") {
@@ -505,6 +559,7 @@ export async function runInsightPreparation(
           preparationId: id,
           asset,
           infrastructure,
+          err: error,
           errorName: error instanceof Error ? error.name : "UnknownError",
           durationMs: Date.now() - startedAt,
         },

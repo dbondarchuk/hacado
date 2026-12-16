@@ -15,6 +15,7 @@ import {
 import { canUseFeature } from "@hacado/utils/subscription";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
+import { resolveInsightDestination } from "./destinations";
 import {
   getInsightEmailAction,
   resolveInsightEmailTarget,
@@ -156,6 +157,43 @@ export async function claimInsightEmailDispatch(
       shouldSend: false,
       reason: "The insight or recipient changed before delivery",
     };
+  }
+
+  if (execution.destination) {
+    logger.debug(
+      { executionId, appId: execution.destination.appId },
+      "Rechecking insight destination before delivery",
+    );
+
+    try {
+      const current = await resolveInsightDestination(
+        services,
+        insight,
+        execution.destination,
+      );
+
+      if (current.url !== execution.destination.url) {
+        logger.warn(
+          { executionId, reason: "destination_changed" },
+          "Insight email dispatch blocked",
+        );
+
+        return {
+          shouldSend: false,
+          reason: "The linked material changed before delivery",
+        };
+      }
+    } catch (error) {
+      logger.error(
+        { err: error, executionId },
+        "Insight destination validation failed before delivery",
+      );
+
+      return {
+        shouldSend: false,
+        reason: "The linked material is no longer available",
+      };
+    }
   }
 
   const claim = await executions.updateOne(

@@ -50,6 +50,8 @@ Check the wording, dates, prices, links, and images in each preview. A draft may
 | Gift card design, when Gift Card Studio is connected           | Save the design and review it in the design editor before making it available.                                         |
 | **Payment link**, when the app and payment setup are available | Review the balance and choose **Create payment link**. Creating the link does not send it to the customer.             |
 
+For an outstanding-balance reminder, create the payment link first, then choose **Edit and send email**. The email editor includes a payment button so you can review it before sending. If the email editor was already open, close and reopen it after creating the link. Avo checks the link and balance again before delivery.
+
 Saved materials show **Open editor** when an editor is available. Publishing remains a separate action in that editor. Social captions are not posted automatically.
 
 Read **[Website pages](/docs/website/pages)**, **[Email templates](/docs/communications/templates/emails)**, or the connected app's guide for the final editing and publishing steps.

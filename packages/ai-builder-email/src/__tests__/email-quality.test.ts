@@ -137,6 +137,34 @@ describe("email quality gate", () => {
     );
   });
 
+  it("accepts a simple one-off customer reminder but still requires a body", () => {
+    const input = {
+      builder: "email" as const,
+      task: "document_generation" as const,
+      message: "Prepare an outstanding balance reminder",
+      documentSettings: { name: "Balance reminder" },
+      directCustomerMessage: true,
+    };
+
+    assert.equal(emailNeedsQualityFix({ ...input, proposal: undefined }), true);
+    assert.equal(
+      emailNeedsQualityFix({
+        ...input,
+        proposal: textOnlyProposal("Hello Sam, your balance is $20."),
+      }),
+      false,
+    );
+
+    assert.equal(
+      emailNeedsQualityFix({
+        ...input,
+        directCustomerMessage: false,
+        proposal: textOnlyProposal("Hello Sam, your balance is $20."),
+      }),
+      true,
+    );
+  });
+
   it("accepts richer layouts with a Button CTA", () => {
     const rich = opsProposal([
       { id: "h1", type: "Heading", text: "Reminder" },

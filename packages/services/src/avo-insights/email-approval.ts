@@ -12,6 +12,10 @@ import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getDbConnection } from "../database";
 import {
+  destinationReference,
+  resolveInsightDestination,
+} from "./destinations";
+import {
   getInsightEmailAction,
   resolveInsightEmailTarget,
 } from "./email-materials";
@@ -161,6 +165,51 @@ export async function queueInsightEmail(
   const { appointment, customer, customerId } = resolved;
 
   logger.debug(
+    { insightId: insight._id, stage: "resolve_destination" },
+    "Checking linked insight material",
+  );
+
+  const reference = destinationReference(message.content);
+  let usedDestination;
+  if (reference) {
+    const materials = await service.preparations(insight._id, access);
+    if (
+      !materials.some(
+        (p) =>
+          p.asset === reference.asset &&
+          p.revision === insight.revision &&
+          p.status === "ready" &&
+          p.result?.id === reference.savedId &&
+          p.result.data?.appId === reference.appId,
+      )
+    ) {
+      logger.warn(
+        { insightId: insight._id, appId: reference.appId },
+        "Insight email destination is unavailable",
+      );
+
+      throw new Error(
+        "The linked material is no longer accessible; reopen the email draft",
+      );
+    }
+
+    usedDestination = await resolveInsightDestination(
+      services,
+      insight,
+      reference,
+    );
+
+    if (!JSON.stringify(message.content).includes(usedDestination.url)) {
+      logger.warn(
+        { insightId: insight._id, appId: reference.appId },
+        "Insight email destination changed",
+      );
+
+      throw new Error("The linked destination changed; reopen the email draft");
+    }
+  }
+
+  logger.debug(
     { insightId: insight._id, stage: "load_template_context" },
     "Loading insight email configuration",
   );
@@ -224,6 +273,7 @@ export async function queueInsightEmail(
     organizationId: service.organizationId,
     insightId: insight._id,
     preparationId: preparation._id,
+    ...(usedDestination ? { destination: usedDestination } : {}),
     revision: insight.revision,
     memberId: access.user.memberId,
     status: "executing",

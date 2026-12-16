@@ -14,6 +14,7 @@ import type {
   InsightSettings,
   InsightView,
 } from "@hacado/types/avo-insights";
+import { INSIGHT_DESTINATION_PLACEHOLDER } from "@hacado/types/avo-insights";
 import {
   BillingPlanTier,
   FREE_TIER_DISABLED_FEATURES,
@@ -39,6 +40,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
 import { insightMaterialCatalog } from "./app-materials";
+import { findInsightDestination, placeDestinationButton } from "./destinations";
 import { createCoreDetectors } from "./detectors";
 import { buildInsightEmailDraft } from "./email-materials";
 import { InsightPreparationRejectedError } from "./errors";
@@ -1479,7 +1481,71 @@ export class AvoInsightsService {
       throw new Error("Email preparation is no longer accessible");
     }
 
-    return buildInsightEmailDraft(this.services, insight, preparation);
+    const logger = getLoggerFactory(
+      "AvoInsights",
+      this.organizationId,
+    )("emailDraft");
+
+    logger.debug(
+      { preparationId, insightId: insight._id },
+      "Building insight email draft",
+    );
+
+    const draft = await buildInsightEmailDraft(
+      this.services,
+      insight,
+      preparation,
+    );
+
+    const destination = await findInsightDestination(
+      this.services,
+      insight,
+      await this.preparations(insight._id, access),
+    );
+
+    if (
+      destination ||
+      JSON.stringify(draft.message.content).includes(
+        INSIGHT_DESTINATION_PLACEHOLDER,
+      )
+    ) {
+      if (!destination) {
+        logger.warn(
+          { preparationId, insightId: insight._id },
+          "Insight email destination has not been created",
+        );
+
+        throw new Error(
+          "Create the linked material before opening this email, or prepare an email without it",
+        );
+      }
+
+      let language = access.user.language;
+      if (destination?.buttonLabels) {
+        logger.debug(
+          { preparationId, insightId: insight._id },
+          "Loading business language for destination button",
+        );
+
+        const { brand } =
+          await this.services.configurationService.getConfigurations("brand");
+
+        language = brand.language;
+      }
+
+      draft.message.content = placeDestinationButton(
+        draft.message.content,
+        destination,
+        language,
+      );
+    }
+
+    logger.debug(
+      { preparationId, insightId: insight._id, hasDestination: !!destination },
+      "Insight email draft built",
+    );
+
+    return draft;
   }
   async setResolved(
     id: string,
