@@ -3,14 +3,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Grid2x2 } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const gridAutoFlowKeys = [
-  "row",
-  "column",
-  "dense",
-  "row dense",
-  "column dense",
-] as const;
+import {
+  gridAutoFlowKeys,
+  GridAutoFlowSchema,
+  gridAutoFlowStyleDefinition,
+} from "./grid-auto-flow.definition";
 
 const gridAutoFlowKeyMap = {
   row: "row",
@@ -20,14 +17,9 @@ const gridAutoFlowKeyMap = {
   "column dense": "column_dense",
 } as const;
 
-const GridAutoFlowSchema = z.enum(gridAutoFlowKeys);
-
 export const gridAutoFlowStyle = {
-  name: "gridAutoFlow",
-  label: "builder.pageBuilder.styles.properties.gridAutoFlow",
-  description: "CSS grid-auto-flow",
-  category: "layout",
-  schema: GridAutoFlowSchema,
+  ...gridAutoFlowStyleDefinition,
+
   icon: ({ className }) => <Grid2x2 className={className} />,
   defaultValue: "row",
   renderToCSS: (value) => {

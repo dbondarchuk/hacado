@@ -1,6 +1,6 @@
 import { AllKeys } from "@hacado/i18n";
 import * as z from "zod";
-import { AllStylesNames } from "./styles";
+import type { AllStylesNames } from "./definitions";
 import { Breakpoint, StateWithTarget } from "./zod";
 
 // Style category union type

@@ -1,10 +1,20 @@
 import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
-import { COLORS } from "@hacado/page-builder-base/style";
+import {
+  backgroundVideoStyle,
+  COLORS,
+  getAllStylesWithAdditionalStyles,
+  getStylesSchema,
+} from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 import { ButtonPropsDefaults } from "../button/defaults";
 import { InlineContainerPropsDefaults } from "../inline-container/defaults";
-import { zStyles } from "./styles";
+
+const styleDefinitions = getAllStylesWithAdditionalStyles({
+  backgroundVideo: backgroundVideoStyle,
+});
+
+const zStyles = getStylesSchema(styleDefinitions);
 
 export const PageHeroPropsSchema = z.object({
   style: zStyles.describe(

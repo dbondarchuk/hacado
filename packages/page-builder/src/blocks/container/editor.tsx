@@ -6,7 +6,8 @@ import {
   BlockStyle,
   useClassName,
 } from "@hacado/page-builder-base/helpers";
-import { ContainerProps, styles } from "./schema";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
+import { ContainerProps } from "./schema";
 
 export const ContainerEditor = ({ style, props }: ContainerProps) => {
   const currentBlock = useCurrentBlock<ContainerProps>();

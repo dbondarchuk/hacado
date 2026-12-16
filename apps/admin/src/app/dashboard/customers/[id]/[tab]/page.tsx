@@ -8,6 +8,7 @@ import {
   CustomerIdentityHeader,
 } from "@/components/admin/customers/form";
 import { CustomerSmsConsent } from "@/components/admin/customers/sms-consent";
+import { AvoInsights } from "@/components/admin/dashboard/avo-insights/insights";
 import PageContainer from "@/components/admin/layout/page-container";
 import { PaymentsTable } from "@/components/admin/payments/table/table";
 import { PaymentsTableAction } from "@/components/admin/payments/table/table-action";
@@ -44,7 +45,7 @@ import {
   TabsTrigger,
   TabsViaUrl,
 } from "@hacado/ui/tabs";
-import { hasPermission } from "@hacado/utils/permissions";
+import { canUseAvoInsights, hasPermission } from "@hacado/utils/permissions";
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -241,6 +242,9 @@ export default async function CustomerPage(props: Props) {
     <PageContainer scrollable={scrollableTabs.includes(activeTab)}>
       <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col gap-4">
         <Breadcrumbs items={breadcrumbItems} />
+        {!customer.isDeleted && canUseAvoInsights(session.user) && (
+          <AvoInsights compact entityId={customer._id} entityType="customer" />
+        )}
         <TabsViaUrl
           value={activeTab}
           usePath={path}

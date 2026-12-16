@@ -2,17 +2,13 @@ import { Paintbrush } from "lucide-react";
 import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-input";
 import { COLORS, getColorStyle } from "../../helpers/colors";
 import { StyleDefinition } from "../../types";
-import { zColor } from "../../zod";
-
-const ColorSchema = zColor;
+import { ColorSchema, colorStyleDefinition } from "./color.definition";
 
 export const colorStyle = {
-  name: "color",
-  label: "builder.pageBuilder.styles.properties.color",
-  description: "Text color; prefer brand/design tokens",
-  category: "typography",
+  ...colorStyleDefinition,
+
   icon: ({ className }) => <Paintbrush className={className} />,
-  schema: ColorSchema,
+
   defaultValue: COLORS.foreground.value,
   renderToCSS: (value) => {
     if (!value) return null;

@@ -23,6 +23,7 @@ export const PaymentLinksApp: App<
   category: ["apps.categories.payment"],
   scope: [
     "payment-link",
+    "avo-insight-material-provider",
     "public-page-provider",
     "communication-templates-provider",
     "demo-arguments-provider",

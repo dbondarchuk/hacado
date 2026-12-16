@@ -2,16 +2,11 @@ import { PanelRightOpen } from "lucide-react";
 import { FourSideValuesInput } from "../../../style-inputs/four-side-values-input";
 import { StyleDefinition } from "../../types";
 import { renderFourSideValuesCss } from "../../utils";
-import { zFourSideValues } from "../../zod";
-
-const MarginSchema = zFourSideValues;
+import { MarginSchema, marginStyleDefinition } from "./margin.definition";
 
 export const marginStyle = {
-  name: "margin",
-  label: "builder.pageBuilder.styles.properties.margin",
-  description: "CSS margin (top/right/bottom/left)",
-  category: "spacing",
-  schema: MarginSchema,
+  ...marginStyleDefinition,
+
   icon: ({ className }) => <PanelRightOpen className={className} />,
   defaultValue: {
     top: "auto",

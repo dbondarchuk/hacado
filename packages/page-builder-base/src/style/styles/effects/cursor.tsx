@@ -3,30 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { MousePointer } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const cursorKeys = [
-  "auto",
-  "default",
-  "pointer",
-  "text",
-  "wait",
-  "move",
-  "not-allowed",
-  "help",
-  "crosshair",
-  "grab",
-  "grabbing",
-] as const;
-
-const CursorSchema = z.enum(cursorKeys);
+import {
+  cursorKeys,
+  CursorSchema,
+  cursorStyleDefinition,
+} from "./cursor.definition";
 
 export const cursorStyle = {
-  name: "cursor",
-  label: "builder.pageBuilder.styles.properties.cursor",
-  description: "CSS cursor",
-  category: "effects",
+  ...cursorStyleDefinition,
+
   icon: ({ className }) => <MousePointer className={className} />,
-  schema: CursorSchema,
+
   defaultValue: "auto",
   renderToCSS: (value) => {
     if (!value) return null;

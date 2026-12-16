@@ -1,6 +1,6 @@
 import { generateId as generateBlockId } from "@hacado/builder/helpers";
 import { TReaderBlock } from "@hacado/builder/reader";
-import { deserializeMarkdown } from "@hacado/rte";
+import { deserializeMarkdown } from "@hacado/rte/markdown";
 
 export type EmailTemplateButton = {
   text: string;

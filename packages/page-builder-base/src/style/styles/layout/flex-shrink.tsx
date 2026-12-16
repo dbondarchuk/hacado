@@ -1,16 +1,15 @@
 import { Minimize2 } from "lucide-react";
-import * as z from "zod";
+import {
+  FlexShrinkSchema,
+  flexShrinkStyleDefinition,
+} from "./flex-shrink.definition";
+
 import { RawNumberInput } from "../../../style-inputs/base/raw-number-input";
 import { StyleDefinition } from "../../types";
 
-const FlexShrinkSchema = z.coerce.number<number>().min(0).int();
-
 export const flexShrinkStyle = {
-  name: "flexShrink",
-  label: "builder.pageBuilder.styles.properties.flexShrink",
-  description: "CSS flex-shrink",
-  category: "layout",
-  schema: FlexShrinkSchema,
+  ...flexShrinkStyleDefinition,
+
   icon: ({ className }) => <Minimize2 className={className} />,
   defaultValue: 1,
   renderToCSS: (value) => {

@@ -3,18 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Crop } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const overflowKeys = ["visible", "hidden", "scroll", "auto", "clip"] as const;
-
-const OverflowSchema = z.enum(overflowKeys);
+import {
+  overflowKeys,
+  OverflowSchema,
+  overflowStyleDefinition,
+} from "./overflow.definition";
 
 export const overflowStyle = {
-  name: "overflow",
-  label: "builder.pageBuilder.styles.properties.overflow",
-  description: "CSS overflow clipping/scroll",
-  category: "layout",
+  ...overflowStyleDefinition,
+
   icon: ({ className }) => <Crop className={className} />,
-  schema: OverflowSchema,
+
   defaultValue: "visible",
   renderToCSS: (value) => {
     if (!value) return null;

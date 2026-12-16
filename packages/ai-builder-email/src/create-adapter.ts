@@ -1,17 +1,18 @@
 import {
-  catalogFromEditorBlocks,
+  catalogFromSchemas,
   createAdapterFromCatalog,
-  type BuilderAIAdapter,
 } from "@hacado/ai-builder-core";
-import { EditorBlocks } from "@hacado/email-builder/blocks";
-import { EditorBlocksSchema as EmailSchemas } from "@hacado/email-builder/blocks/schema";
+import { EditorBlocksDefinition } from "@hacado/email-builder/blocks/ai-catalog-meta";
+import { EditorBlockDefaults } from "@hacado/email-builder/blocks/defaults";
+import { EditorBlocksSchema } from "@hacado/email-builder/blocks/schema";
 
-export function createEmailBuilderAIAdapter(): BuilderAIAdapter {
+export function createEmailBuilderAIAdapter() {
   return createAdapterFromCatalog({
     builder: "email",
-    blocks: catalogFromEditorBlocks({
-      schemas: EmailSchemas,
-      editors: EditorBlocks,
+    blocks: catalogFromSchemas({
+      schemas: EditorBlocksSchema,
+      defaults: EditorBlockDefaults,
+      meta: EditorBlocksDefinition,
       providerName: "core",
     }),
     styles: [],

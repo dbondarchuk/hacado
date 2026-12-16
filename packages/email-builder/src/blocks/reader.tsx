@@ -1,19 +1,19 @@
 import { ReaderDocumentBlocksDictionary } from "@hacado/builder/reader";
-import { AvatarReader } from "./avatar";
-import { Button } from "./button";
-import { ColumnsContainerReader } from "./columns-container";
-import { ConditionalContainerReader } from "./conditional-container";
-import { ContainerReader } from "./container";
-import { CustomHTML } from "./custom-html";
-import { DividerReader } from "./divider";
-import { EmailLayoutReader } from "./email-layout";
-import { ForeachContainerReader } from "./foreach-container";
-import { Heading } from "./heading";
-import { ImageReader } from "./image";
+import { AvatarReader } from "./avatar/reader";
+import { Button } from "./button/reader";
+import { ColumnsContainerReader } from "./columns-container/reader";
+import { ConditionalContainerReader } from "./conditional-container/reader";
+import { ContainerReader } from "./container/reader";
+import { CustomHTML } from "./custom-html/reader";
+import { DividerReader } from "./divider/reader";
+import { EmailLayoutReader } from "./email-layout/reader";
+import { ForeachContainerReader } from "./foreach-container/reader";
+import { Heading } from "./heading/reader";
+import { ImageReader } from "./image/reader";
 import { OnlineMeetingReader } from "./online-meeting/reader";
 import { EditorBlocksSchema } from "./schema";
-import { SpacerReader } from "./spacer";
-import { TextReader } from "./text";
+import { SpacerReader } from "./spacer/reader";
+import { TextReader } from "./text/reader";
 
 export const ReaderBlocks: ReaderDocumentBlocksDictionary<
   typeof EditorBlocksSchema

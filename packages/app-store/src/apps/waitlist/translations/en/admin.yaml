@@ -217,3 +217,14 @@ validation:
     dates:
       required: Dates are required
       max: Dates must be no more than 30 dates
+
+
+insights:
+  detectedDescription: "An available appointment matches customers on your waitlist. Review the opening."
+  availableSlot: An opening matches your waitlist
+  facts:
+    matches: Matching customers
+    date: Available time
+    windowEnd: Available until
+    member: Team member
+    duration: Duration

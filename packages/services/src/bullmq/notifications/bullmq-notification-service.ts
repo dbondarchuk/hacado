@@ -344,6 +344,18 @@ export class BullMQNotificationService
     data: EmailNotificationRequest,
     options: { delay?: number; priority?: number; attempts?: number },
   ): Promise<Job> {
+    const jobId = data.idempotencyKey
+      ? `email_${this.organizationId}_${data.idempotencyKey}`
+      : undefined;
+
+    if (jobId) {
+      const existing = await this.getQueue(
+        this.config.queues.email.name,
+      ).getJob(jobId);
+
+      if (existing) return existing;
+    }
+
     const communicationLogId = await this.communicationLogsService.create({
       direction: "outbound",
       channel: "email",
@@ -355,6 +367,9 @@ export class BullMQNotificationService
       subject: data.email.subject,
       text: convert(data.email.body, { wordwrap: 130 }),
       html: data.email.body,
+      ...(data.idempotencyKey
+        ? { data: { insightExecutionId: data.idempotencyKey } }
+        : {}),
       appointmentId: data.appointmentId,
       customerId: data.customerId,
       status: "preparing",
@@ -373,7 +388,12 @@ export class BullMQNotificationService
         {
           priority: options.priority || 0,
           delay: options.delay || 0,
-          ...(options.attempts ? { attempts: options.attempts } : {}),
+          ...(jobId ? { jobId } : {}),
+          ...(data.retryPolicy === "no-automatic-retry"
+            ? { attempts: 1 }
+            : options.attempts
+              ? { attempts: options.attempts }
+              : {}),
         },
       );
     } catch (error) {

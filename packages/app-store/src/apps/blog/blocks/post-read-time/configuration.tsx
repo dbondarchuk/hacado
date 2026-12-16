@@ -4,6 +4,7 @@ import { SelectInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { RawNumberInput } from "@hacado/page-builder-base/style-inputs";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback, useMemo } from "react";
@@ -21,11 +22,7 @@ import {
   READ_TIME_FORMAT_KEYS,
   ReadTimeFormatKey,
 } from "./formats";
-import {
-  BlogPostReadTimeProps,
-  BlogPostReadTimePropsDefaults,
-  styles,
-} from "./schema";
+import { BlogPostReadTimeProps, BlogPostReadTimePropsDefaults } from "./schema";
 
 export const BlogPostReadTimeConfiguration = deepMemo(
   ({

@@ -217,3 +217,14 @@ validation:
     dates:
       required: Des dates sont requises
       max: Les dates ne doivent pas dépasser 30 dates
+
+
+insights:
+  detectedDescription: "Un créneau disponible correspond à des clients de votre liste d’attente. Consultez-le."
+  availableSlot: Un créneau correspond à votre liste d’attente
+  facts:
+    matches: Clients correspondants
+    date: Créneau disponible
+    windowEnd: Disponible jusqu’au
+    member: Membre de l’équipe
+    duration: Durée

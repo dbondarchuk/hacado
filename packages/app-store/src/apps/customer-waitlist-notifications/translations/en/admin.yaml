@@ -79,3 +79,6 @@ statusText:
   error_sending_email_notification_for_new_waitlist_entry: Error sending email notification for new waitlist entry
   email_app_not_configured: Email sender default app is not configured
   error_processing_configuration: Error processing configuration
+
+insights:
+  offer: Offer this opening

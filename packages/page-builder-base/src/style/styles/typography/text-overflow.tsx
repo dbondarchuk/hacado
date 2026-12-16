@@ -3,18 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { TextInitial } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const textOverflowKeys = ["clip", "ellipsis"] as const;
-
-const TextOverflowSchema = z.enum(textOverflowKeys);
+import {
+  textOverflowKeys,
+  TextOverflowSchema,
+  textOverflowStyleDefinition,
+} from "./text-overflow.definition";
 
 export const textOverflowStyle = {
-  name: "textOverflow",
-  label: "builder.pageBuilder.styles.properties.textOverflow",
-  description: "CSS text-overflow (ellipsis clipping)",
-  category: "typography",
+  ...textOverflowStyleDefinition,
+
   icon: ({ className }) => <TextInitial className={className} />,
-  schema: TextOverflowSchema,
+
   defaultValue: "clip",
   renderToCSS: (value) => {
     if (!value || value === "clip") return null;

@@ -1,9 +1,9 @@
 import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import type { I18nFn } from "@hacado/i18n";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 import { MarketingFeatureItemPropsDefaults } from "../marketing-feature-item/schema";
-import { zStyles } from "./styles";
 
 export const MarketingFeaturesShowcasePropsSchema = z.object({
   style: zStyles.describe(

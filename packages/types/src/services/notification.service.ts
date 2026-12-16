@@ -14,6 +14,9 @@ export type EmailNotificationRequest<
   CustomKeys extends string | undefined = undefined,
 > = {
   email: Email;
+  /** Stable action key for explicitly approved proactive email. */
+  idempotencyKey?: string;
+  retryPolicy?: "no-automatic-retry";
   handledBy:
     | AllKeys<T, CustomKeys>
     | {

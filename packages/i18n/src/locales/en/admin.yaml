@@ -3932,6 +3932,7 @@ communications:
   requestError: There was a problem with your request.
   sendNewMessage: Send new message
   sendNewMessageDescription: Send a new email to the customer
+  recipient: "Recipient"
   closeDialogWarning: You will lose all content if you close the dialog
   contentNotValid: Content is not valid
   messageSent: Your message was successfully sent.
@@ -4365,6 +4366,8 @@ payment:
     manageSyncedPayment: Manage
     copyLink: Copy link
     showQrCode: Show QR code
+    sendLink: "Send"
+    sendLinkDescription: "Send the payment link to the customer"
     resendLink: Resend
     cancelLink: Cancel link
     linkCopied: Payment link copied
@@ -4980,3 +4983,162 @@ avo:
   appliedReassign: Appointment reassigned.
   appliedCreateCustomer: Customer created.
   appliedUpdateCustomer: Customer updated.
+
+avoInsights:
+  regenerate: "Regenerate"
+  preserveMaterials: "Completed materials are kept and locked while the brief is unchanged. Failed materials can be retried. Changing the brief generates new versions of selected materials. Use Regenerate to try again with the same brief; previous versions are kept."
+  new: "New"
+  resolved: "Resolved"
+  expired: "Expired"
+  unavailable: "Unavailable"
+  status: "Status"
+  markResolved: "Mark resolved"
+  reopen: "Reopen insight"
+  reopened: "Insight reopened"
+  resolutionSaved: "Insight marked as resolved"
+  resolvePromptTitle: "Mark this insight resolved?"
+  resolvePromptDescription: "The action is complete. Move this insight to Resolved for your organization, or keep it open for more work."
+  keepOpen: "Keep open"
+  editAndSend: "Edit and send email"
+  createTemplate: "Create email template"
+  noResolved: "No resolved insights yet"
+  noResolvedDescription: "Insights you mark resolved, or that clear automatically, will appear here."
+  newInsight: New Avo insight
+  savedMaterialsOnly: "This opportunity is no longer active. Your saved materials remain available for review."
+  preparationQueued: "Materials queued"
+  preparationInBackground: "Avo is preparing your materials in the background. You can close this dialog and return later. We’ll notify you when they’re ready."
+  preparationFinished: "Your insight materials are ready"
+  preparationFinishedWithErrors: "Your material preparation needs review"
+  preparationFinishedDescription: "{readyCount} ready · {failedCount} need attention"
+  refreshing: "Refreshing your insights"
+  refreshingDescription: "This may take a few minutes. Your insights will update automatically when the check is complete."
+  refreshFailed: "Unable to start the refresh. Please try again."
+  settingsDescription: "Manage proactive business insights and upcoming seasonal opportunities."
+  emptyDescription: "Avo checks your business regularly. New opportunities will appear here when there is something to act on."
+  disabledTitle: "Proactive insights are turned off"
+  disabledDescription: "Enable insights in Settings to see opportunities for your business."
+  settingsSaved: "Insight settings saved"
+  seasonalSettings: "Seasonal opportunities"
+  occasionsTitle: "Occasions to plan for"
+  regionalTitle: "Regional holidays"
+  title: Avo Insights
+  recommended: Recommended for you
+  viewAll: View all insights
+  empty: No actionable insights right now.
+  loading: Loading insights…
+  review: Review
+  prepare: Prepare materials
+  preparing: Preparing…
+  discuss: Discuss with Avo
+  dismiss: Dismiss
+  snooze: Tomorrow morning
+  restore: Restore
+  active: Active
+  dismissed: Dismissed
+  snoozed: Snoozed
+  all: All
+  category: Category
+  evidence: What Avo found
+  updated: Last checked
+  stale: Needs a fresh check
+  visitEstimate: Visits are estimated from past confirmed appointments.
+  materials: Materials
+  brief: Your brief
+  briefHint: Describe your audience, selected services, and any offer you have approved.
+  save: Save draft and review
+  send: Approve email send
+  offer: Approve waitlist offer
+  openEditor: Open editor
+  copy: Copy text
+  ready: Ready for review
+  failed: Preparation failed
+  queued: Action recorded
+  unknown: Delivery uncertain; review communication logs before retrying.
+  settings: Insight settings
+  enabled: Enable proactive insights
+  enable: Enable insights
+  leadDays: Preparation lead time
+  disabledOccasions: Disabled occasion IDs (comma separated)
+  regionalOccasions: Regional occasion IDs (comma separated)
+  saveSettings: Save settings
+  refresh: Refresh
+  close: Close
+  error: Unable to load insights.
+  draftNote: Materials stay private until you approve saving. Publish from the editor. Promotional emails are drafts only.
+  prepareSelected: Prepare selected materials
+  unread: Unread
+  retry: Retry
+  more: More details
+  preview: Preview
+  detectors:
+    tomorrow: Openings tomorrow
+    retention: Customers may be ready to return
+    unpaid: Outstanding appointment balance
+    no-show: Review your no-show pattern
+    late-cancellation: Review late cancellations
+    first-visit: Follow up after a first visit
+    birthday: Upcoming customer birthday
+    milestone: Celebrate a customer milestone
+    package-renewal: A package may need renewal
+    package-expiry: A package is expiring soon
+    gift-balance: An older gift card has a remaining balance
+    revenue: Weekly revenue has declined
+    conversion: Booking conversion has declined
+    package-opportunity: Consider a service package
+    seasonal: Prepare for an upcoming occasion
+  categories:
+    scheduling: Scheduling
+    customers: Customers
+    marketing: Marketing
+    operations: Operations
+    growth: Growth
+  assets:
+    page: Landing page
+    email: Email
+    banner: Website banner
+    social: Social captions
+  occasions:
+    new-year: New Year's Day
+    valentine: Valentine's Day
+    mothers-day: Mother's Day
+    fathers-day: Father's Day
+    national-day: National day
+    thanksgiving: Thanksgiving
+    halloween: Halloween
+    christmas: Christmas
+  facts:
+    code: "Gift card code"
+    amount: "Original value"
+    issuedAt: "Issued"
+    expiresAt: "Expires"
+    purchasedAt: "Purchased"
+    lastVisit: "Last appointment"
+    periodStart: "Period starts"
+    periodEnd: "Period ends"
+    baselineStart: "Comparison starts"
+    baselineEnd: "Comparison ends"
+    packageName: "Package"
+    ageDays: "Days since issue"
+    daysSinceVisit: "Days since last visit"
+    weeklyAverage: "Previous 4-week average"
+    date: Date
+    member: Team member
+    openings: Openings
+    duration: Minutes
+    customer: Customer
+    visits: Estimated visits
+    days: Days
+    count: Count
+    total: Total
+    rate: Rate (%)
+    name: Name
+    remaining: Remaining credits
+    balance: Balance
+    currency: Currency
+    current: Current
+    baseline: Baseline
+    sessions: Booking starts
+    service: Service
+    occasion: Occasion
+    country: Country
+  previewUnavailable: Preview unavailable. You can save this as a private draft and review it in the editor.

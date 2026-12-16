@@ -3,29 +3,19 @@ import { Combobox } from "@hacado/ui/combobox";
 import { AlignVerticalJustifyCenter } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const verticalAlignKeys = [
-  "baseline",
-  "sub",
-  "super",
-  "text-top",
-  "text-bottom",
-  "middle",
-  "top",
-  "bottom",
-] as const;
-
-const VerticalAlignSchema = z.enum(verticalAlignKeys);
+import {
+  verticalAlignKeys,
+  VerticalAlignSchema,
+  verticalAlignStyleDefinition,
+} from "./vertical-align.definition";
 
 export const verticalAlignStyle = {
-  name: "verticalAlign",
-  label: "builder.pageBuilder.styles.properties.verticalAlign",
-  description: "CSS vertical-align",
+  ...verticalAlignStyleDefinition,
+
   icon: ({ className }: { className?: string }) => (
     <AlignVerticalJustifyCenter className={className} />
   ),
-  category: "layout" as const,
-  schema: VerticalAlignSchema,
+
   defaultValue: "baseline",
   renderToCSS: (
     value: z.infer<typeof VerticalAlignSchema> | null | undefined,

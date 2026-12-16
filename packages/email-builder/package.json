@@ -14,7 +14,8 @@
     "./blocks": "./src/blocks/index.tsx",
     "./blocks/schema": "./src/blocks/schema.ts",
     "./blocks/defaults": "./src/blocks/defaults.ts",
-    "./static": "./src/static/index.tsx"
+    "./static": "./src/static/index.tsx",
+    "./blocks/ai-catalog-meta": "./src/blocks/index.definition.ts"
   },
   "devDependencies": {
     "@hacado/eslint-config": "*",

@@ -3,18 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { PointerOff } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const pointerEventsKeys = ["auto", "none"] as const;
-
-const PointerEventsSchema = z.enum(pointerEventsKeys);
+import {
+  pointerEventsKeys,
+  PointerEventsSchema,
+  pointerEventsStyleDefinition,
+} from "./pointer-events.definition";
 
 export const pointerEventsStyle = {
-  name: "pointerEvents",
-  label: "builder.pageBuilder.styles.properties.pointerEvents",
-  description: "CSS pointer-events",
-  category: "effects",
+  ...pointerEventsStyleDefinition,
+
   icon: ({ className }) => <PointerOff className={className} />,
-  schema: PointerEventsSchema,
+
   defaultValue: "auto",
   renderToCSS: (value) => {
     if (!value || value === "auto") return null;

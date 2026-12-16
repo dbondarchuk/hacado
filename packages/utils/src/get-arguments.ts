@@ -31,6 +31,34 @@ import { capitalize } from "./string";
 import { durationToTime } from "./time";
 import { toAbsoluteWebsiteUrl } from "./website";
 
+/** Collectible service balance, including refunds and package coverage. */
+export function getAppointmentPaymentInformation(
+  appointment: Pick<Appointment, "totalPrice" | "payments" | "packageUsage">,
+) {
+  const paid = (appointment.payments ?? [])
+    .filter(
+      (p) =>
+        isSettledPayment(p) &&
+        !["tips", "rescheduleFee", "cancellationFee"].includes(p.type),
+    )
+    .reduce(
+      (sum, p) =>
+        sum +
+        Math.max(
+          0,
+          getPaymentServiceAmount(p) -
+            (p.refunds ?? []).reduce((n, r) => n + r.amount, 0),
+        ),
+      0,
+    );
+
+  return {
+    amountLeft: isAppointmentCoveredByPackage(appointment)
+      ? 0
+      : Math.max(0, (appointment.totalPrice ?? 0) - paid),
+  };
+}
+
 const AppointmentStatusTexts: Record<
   AppointmentStatus,
   Partial<Record<Language, string>>

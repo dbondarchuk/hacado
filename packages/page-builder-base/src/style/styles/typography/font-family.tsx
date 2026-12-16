@@ -6,15 +6,13 @@ import {
 } from "../../../style-inputs/helpers/font-family";
 import { StyleDefinition } from "../../types";
 import { FontFamilyPicker } from "./font-family-picker";
+import { fontFamilyStyleDefinition } from "./font-family.definition";
 
 export const fontFamilyStyle = {
-  name: "fontFamily",
-  label: "builder.pageBuilder.styles.properties.fontFamily",
-  description:
-    "Font family: prefer PRIMARY/SECONDARY/TERTIARY brand tokens; catalog Google family names allowed as accents; system stacks as fallback",
-  category: "typography",
+  ...fontFamilyStyleDefinition,
+
   icon: ({ className }) => <Type className={className} />,
-  schema: zFontFamilyValue,
+
   defaultValue: "INHERIT",
   renderToCSS: (value) => {
     if (!value) return null;

@@ -3,7 +3,7 @@ import {
   backgroundVideoStyle,
   getAllStylesWithAdditionalStyles,
   getStylesSchema,
-} from "@hacado/page-builder-base/style";
+} from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 
 export const styles = getAllStylesWithAdditionalStyles({

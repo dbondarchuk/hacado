@@ -7,11 +7,11 @@ import {
   embeddedSlotSchema,
   migrateContainerSlot,
   type EmbeddedSlotData,
-} from "@hacado/page-builder-base/slots";
+} from "@hacado/page-builder-base/slots/schema";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
 import { equalColWidthPercents } from "./grid-utils";
-import { zStyles } from "./styles";
 
 const zEmbeddedCell = embeddedSlotSchema(zStyles);
 

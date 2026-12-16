@@ -29,13 +29,15 @@
     "./template-preview-entries": "./src/template-preview-entries.ts",
     "./setup": "./src/setup.tsx",
     "./images": "./src/images.ts",
+    "./insight-materials": "./src/insight-materials.tsx",
     "./payment-forms": "./src/payment-forms.tsx",
     "./public-page-renderers": "./src/public-page-renderers.tsx",
     "./exports": "./src/exports.ts",
     "./app-events": "./src/app-events/index.ts",
     "./utils": "./src/utils.ts",
     "./public-discovery": "./src/lib/public-discovery/index.ts",
-    "./ask-user-inputs": "./src/ask-user-inputs.tsx"
+    "./ask-user-inputs": "./src/ask-user-inputs.tsx",
+    "./blocks/ai-catalog": "./src/blocks/ai-catalog.ts"
   },
   "devDependencies": {
     "@hacado/eslint-config": "*",
@@ -89,6 +91,7 @@
     "satori": "^0.25.0",
     "stripe": "^17.3.0",
     "ts-ics": "2.4.0",
-    "tsdav": "2.1.2"
+    "tsdav": "2.1.2",
+    "@hacado/ai-builder-core": "*"
   }
 }

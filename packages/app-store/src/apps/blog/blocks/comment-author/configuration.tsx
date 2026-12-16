@@ -2,10 +2,11 @@
 
 import { ConfigurationProps } from "@hacado/builder/types";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { blogTextShortcuts } from "../text-shortcuts";
-import { BlogCommentAuthorProps, styles } from "./schema";
+import { BlogCommentAuthorProps } from "./schema";
 
 export const BlogCommentAuthorConfiguration = deepMemo(
   ({

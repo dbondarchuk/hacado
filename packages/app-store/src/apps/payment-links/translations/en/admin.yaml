@@ -98,3 +98,10 @@ emails:
     tipLine: |
       **Tip:** {tip}
     viewPayment: View payment
+
+insights:
+  material: "Payment link"
+  create: "Create payment link"
+  draftDescription: "Create a payment link for this outstanding balance. Nothing is sent automatically. After creating it, you can copy, send, show its QR code, or cancel it."
+  loadError: "Could not load the payment link."
+  retry: "Try again"

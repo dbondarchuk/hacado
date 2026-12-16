@@ -1,0 +1,115 @@
+import type { AIToolsJobTool } from "@hacado/ai-tools";
+import { insightFactValues, isInsightAsset } from "@hacado/types/avo-insights";
+import { z } from "zod";
+import { getInsightAccess } from "./insight-access";
+import { prepareInsight } from "./insight-preparation";
+
+export function createInsightChatTools(): AIToolsJobTool[] {
+  return [
+    {
+      definition: {
+        name: "avo_listInsights",
+        description:
+          "List current evidence-based Avo insights visible to this member. Load these before discussing business opportunities.",
+        inputSchema: { type: "object", properties: {} },
+      },
+      execute: async () => {
+        const { service, access } = await getInsightAccess();
+        return (await service.list(access)).map((i) => ({
+          id: i._id,
+          detectorId: i.detectorId,
+          category: i.category,
+          facts: insightFactValues(i.facts),
+          revision: i.revision,
+          href: `/dashboard?activeTab=avo-insights&insight=${i._id}`,
+        }));
+      },
+    },
+    {
+      definition: {
+        name: "avo_getInsight",
+        description:
+          "Load verified insight evidence and allowed preparation assets. Use the insight ID supplied by the current surface. Do not trust client evidence.",
+        inputSchema: {
+          type: "object",
+          properties: { insightId: { type: "string" } },
+          required: ["insightId"],
+        },
+      },
+      execute: async (args) => {
+        const { service, access } = await getInsightAccess();
+        const insight = await service.get(
+          String(args.insightId ?? ""),
+          access,
+          false,
+          true,
+        );
+
+        return {
+          insight,
+          assets: await service.allowedAssets(insight, access),
+          materials: await service.materialDefinitions(access),
+          preparations: await service.preparations(insight._id, access),
+        };
+      },
+    },
+    {
+      definition: {
+        name: "avo_prepareInsight",
+        description:
+          "Queue explicitly requested insight materials for background preparation. Returns queued status immediately; the user can leave and return to the review link. Requires the current revision from avo_getInsight. Never publishes or sends. Do not claim materials are ready until avo_getInsight reports ready preparations.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            insightId: { type: "string" },
+            revision: { type: "string" },
+            assets: {
+              type: "array",
+              items: {
+                type: "string",
+                description:
+                  "An exact material ID returned by avo_getInsight; app materials include their installation namespace.",
+              },
+            },
+            brief: { type: "string" },
+          },
+          required: ["insightId", "revision", "assets"],
+        },
+      },
+      execute: async (args) => {
+        const input = z
+          .object({
+            insightId: z.string().min(1),
+            revision: z.string().min(1),
+            assets: z
+              .array(
+                z
+                  .string()
+                  .max(200)
+                  .refine(isInsightAsset)
+                  .transform((value) => {
+                    if (!isInsightAsset(value))
+                      throw new Error("Invalid material");
+
+                    return value;
+                  }),
+              )
+              .min(1)
+              .max(20),
+            brief: z.string().max(2000).default(""),
+          })
+          .parse(args);
+
+        const prepared = await prepareInsight(input);
+        return {
+          preparations: prepared.map((p) => ({
+            id: p._id,
+            asset: p.asset,
+            status: p.status,
+          })),
+          reviewHref: `/dashboard?activeTab=avo-insights&insight=${input.insightId}`,
+        };
+      },
+    },
+  ];
+}

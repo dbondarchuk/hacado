@@ -47,6 +47,13 @@ export function canManageTeam(user: SessionUser | null | undefined): boolean {
   return hasPermission(user, "team", "invite");
 }
 
+/** Proactive business insights and their organization settings are administrative. */
+export function canUseAvoInsights(
+  user: SessionUser | null | undefined,
+): boolean {
+  return user?.role === "owner" || user?.role === "admin";
+}
+
 /** Role rank for hierarchy checks (higher number = more privileged). */
 export const USER_ROLE_RANK = {
   owner: 4,

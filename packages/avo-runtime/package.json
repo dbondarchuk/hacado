@@ -1,0 +1,37 @@
+{
+  "name": "@hacado/avo-runtime",
+  "version": "0.0.1",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    "./specialist-agents": "./src/specialist-agents.ts",
+    "./insight-access": "./src/insight-access.ts",
+    "./insight-preparation": "./src/insight-preparation.ts",
+    "./demo-arguments": "./src/demo-arguments.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@hacado/ai-avo": "*",
+    "@hacado/ai-builder-core": "*",
+    "@hacado/ai-builder-email": "*",
+    "@hacado/ai-builder-page": "*",
+    "@hacado/ai-builder-text-message": "*",
+    "@hacado/ai-core": "*",
+    "@hacado/app-store": "*",
+    "@hacado/builder": "*",
+    "@hacado/email-builder": "*",
+    "@hacado/logger": "*",
+    "@hacado/page-builder": "*",
+    "@hacado/services": "*",
+    "@hacado/types": "*",
+    "@hacado/utils": "*"
+  },
+  "devDependencies": {
+    "@hacado/typescript-config": "*",
+    "@hacado/eslint-config": "*",
+    "typescript": "6.0.2"
+  }
+}

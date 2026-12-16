@@ -3,7 +3,7 @@ import {
   generateId,
   generateId as generateLinkId,
 } from "@hacado/builder/helpers";
-import { COLORS } from "@hacado/page-builder-base/style";
+import { COLORS } from "@hacado/page-builder-base/style/colors";
 
 const InlineContainerPropsDefaults = {
   style: {

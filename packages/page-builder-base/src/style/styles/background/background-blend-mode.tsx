@@ -1,39 +1,19 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Combobox } from "@hacado/ui/combobox";
 import { Palette } from "lucide-react";
-import * as z from "zod";
+import {
+  BackgroundBlendModeSchema,
+  backgroundBlendModeStyleDefinition,
+  options,
+} from "./background-blend-mode.definition";
+
 import { StyleDefinition } from "../../types";
 
-const options = [
-  "normal",
-  "multiply",
-  "screen",
-  "overlay",
-  "darken",
-  "lighten",
-  "color-dodge",
-  "color-burn",
-  "hard-light",
-  "soft-light",
-  "difference",
-  "exclusion",
-  "hue",
-  "saturation",
-  "color",
-  "luminosity",
-  "initial",
-  "inherit",
-] as const;
-
-const BackgroundBlendModeSchema = z.enum(options);
-
 export const backgroundBlendModeStyle = {
-  name: "backgroundBlendMode",
-  label: "builder.pageBuilder.styles.properties.backgroundBlendMode",
-  description: "CSS background-blend-mode",
-  category: "background",
+  ...backgroundBlendModeStyleDefinition,
+
   icon: ({ className }) => <Palette className={className} />,
-  schema: BackgroundBlendModeSchema,
+
   defaultValue: "normal",
   renderToCSS: (value) => {
     if (!value) return null;

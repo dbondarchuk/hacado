@@ -6,6 +6,7 @@ import {
   ReplaceOriginalColors,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { useTimeZone, useUseClientTimezone } from "@hacado/ui/context";
 import { Skeleton } from "@hacado/ui/skeleton";
@@ -19,7 +20,7 @@ import {
 } from "../../translations/types";
 import { checkSessionAction } from "./actions";
 import { CustomerProfileContext } from "./customer-profile-context";
-import { MyCabinetBlockReaderProps, styles } from "./schema";
+import { MyCabinetBlockReaderProps } from "./schema";
 import { AppointmentsScreen } from "./screens/appointments-screen";
 import { AuthScreen } from "./screens/auth-screen";
 import { BookScreen } from "./screens/book-screen";

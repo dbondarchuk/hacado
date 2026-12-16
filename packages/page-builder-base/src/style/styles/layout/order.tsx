@@ -1,16 +1,12 @@
 import { ListOrdered } from "lucide-react";
-import * as z from "zod";
+import { OrderSchema, orderStyleDefinition } from "./order.definition";
+
 import { RawNumberInput } from "../../../style-inputs/base/raw-number-input";
 import { StyleDefinition } from "../../types";
 
-const OrderSchema = z.coerce.number<number>().int();
-
 export const orderStyle = {
-  name: "order",
-  label: "builder.pageBuilder.styles.properties.order",
-  description: "CSS order for flex/grid item",
-  category: "layout",
-  schema: OrderSchema,
+  ...orderStyleDefinition,
+
   icon: ({ className }) => <ListOrdered className={className} />,
   defaultValue: 0,
   renderToCSS: (value) => {

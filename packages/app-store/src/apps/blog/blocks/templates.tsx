@@ -7,7 +7,7 @@ import {
 import { TemplatesConfiguration } from "@hacado/builder/types";
 import { AllKeys, I18nFn } from "@hacado/i18n";
 import { TEXT_SIZE_PRESETS } from "@hacado/page-builder-base/shortcuts/common";
-import { COLORS } from "@hacado/page-builder-base/style";
+import { COLORS } from "@hacado/page-builder-base/style/colors";
 import {
   ArrowLeftRight,
   CalendarClock,

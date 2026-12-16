@@ -6,6 +6,7 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { zNonEmptyString } from "@hacado/types/utils";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
@@ -36,7 +37,6 @@ import { requestBlogCommentsRefetch } from "../comments-container/comments-refet
 import {
   BlogPostCommentFormDisplayConfig,
   BlogPostCommentFormProps,
-  styles,
 } from "./schema";
 
 type BlogPostCommentFormComponentProps = {

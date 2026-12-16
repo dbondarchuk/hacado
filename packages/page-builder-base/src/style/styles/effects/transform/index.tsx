@@ -2,6 +2,7 @@ import { Move } from "lucide-react";
 import { StyleDefinition } from "../../../types";
 import { renderRawNumberWithUnitCss } from "../../../utils";
 import { TransformConfiguration } from "./configuration";
+import { transformStyleDefinition } from "./index.definition";
 import {
   getFixedFunctionUnit,
   getFunctionValueCount,
@@ -28,11 +29,8 @@ const renderTransformFunctionValue = (
 };
 
 export const transformStyle = {
-  name: "transform",
-  label: "builder.pageBuilder.styles.properties.transform",
-  description: "CSS transform (translate/rotate/scale/skew)",
-  category: "effects",
-  schema: TransformSchema,
+  ...transformStyleDefinition,
+
   icon: ({ className }) => <Move className={className} />,
   defaultValue: "none",
   renderToCSS: (value) => {

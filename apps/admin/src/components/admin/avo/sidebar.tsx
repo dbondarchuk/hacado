@@ -19,6 +19,7 @@ import { renderAdminAskUserInput } from "@hacado/ui-admin/ai-ask-user-fields";
 import { cn } from "@hacado/ui/cn";
 import { formatElapsed } from "@hacado/ui/utils";
 import { Link2, Sparkles, SquarePen, X } from "lucide-react";
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -29,6 +30,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useAvo } from "./context";
+import { findAvoModalDock, type AvoModalDock } from "./modal-dock";
 import { AvoProposalCard } from "./proposal-card";
 import { useAvoStore } from "./store";
 import {
@@ -224,40 +226,6 @@ function appliedConfirmationText(
   return `${base}\n\n[${t("avo.openToReview")}](${editHref})`;
 }
 
-const WIDE_MODAL_LAYER_RATIO = 0.7;
-// Composer dialogs cap around 1400px, so a wide monitor can make that less than
-// 70% of the viewport. Still treat anything clearly larger than a small dialog
-// (max-w-lg) as a dock target.
-const WIDE_MODAL_MIN_PX = 960;
-const SIDE_DOCK_MIN_VIEWPORT = 768;
-
-type AvoModalDock = {
-  host: HTMLElement;
-  mode: "side" | "overlay";
-};
-
-function findWideModalDock(): AvoModalDock | null {
-  const minWidth = window.innerWidth * WIDE_MODAL_LAYER_RATIO;
-  const layers = document.querySelectorAll<HTMLElement>("[data-modal-layer]");
-
-  for (const layer of layers) {
-    if (layer.hasAttribute("data-image-preview-dialog")) continue;
-
-    const width = layer.getBoundingClientRect().width;
-
-    if (width < minWidth && width < WIDE_MODAL_MIN_PX) {
-      continue;
-    }
-
-    return {
-      host: layer,
-      mode: window.innerWidth < SIDE_DOCK_MIN_VIEWPORT ? "overlay" : "side",
-    };
-  }
-
-  return null;
-}
-
 function isAvoInternalMutation(
   mutation: MutationRecord,
   currentHost: HTMLElement | null,
@@ -305,6 +273,13 @@ function useAvoModalDock(active: boolean) {
     };
 
     const sync = (mutations?: MutationRecord[]) => {
+      // A docked conversation belongs to its dialog. Closing that dialog must
+      // close Avo rather than moving the panel back onto the dashboard.
+      if (currentHost && !currentHost.isConnected) {
+        useAvoStore.getState().setOpen(false);
+        return;
+      }
+
       if (
         mutations?.length &&
         mutations.every((mutation) =>
@@ -314,7 +289,12 @@ function useAvoModalDock(active: boolean) {
         return;
       }
 
-      apply(findWideModalDock());
+      apply(
+        findAvoModalDock(
+          document.querySelectorAll<HTMLElement>("[data-modal-layer]"),
+          window.innerWidth,
+        ),
+      );
     };
 
     const onResize = () => sync();
@@ -1201,6 +1181,15 @@ export function AvoSidebar() {
           {t("avo.title")}
         </span>
         <div className="flex items-center gap-0.5">
+          <Link
+            href="/dashboard?activeTab=avo-insights"
+            className="text-muted-foreground hover:text-foreground rounded-full p-1.5"
+            title={t("avoInsights.title")}
+            aria-label={t("avoInsights.title")}
+            onClick={() => setOpen(false)}
+          >
+            <Sparkles className="size-4" />
+          </Link>
           <button
             type="button"
             className="text-muted-foreground hover:text-foreground rounded-full p-1.5 disabled:opacity-50"

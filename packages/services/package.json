@@ -11,6 +11,7 @@
     "test": "node --import tsx --test src/short-links/helpers.test.ts src/short-links/service.test.ts src/booking-tracking/tracker.test.ts src/booking-tracking/summarize.test.ts src/activity.service.test.ts src/text-message/sms.test.ts src/stock-media/stock-media.provider.test.ts src/avo-worker.service.test.ts"
   },
   "exports": {
+    "./avo-insights": "./src/avo-insights/index.ts",
     ".": "./src/index.ts",
     "./activity": "./src/activity.service.ts",
     "./asset-providers": "./src/asset-providers/index.ts",
@@ -75,6 +76,7 @@
     "@hacado/utils": "*",
     "@polar-sh/sdk": "^0.47.1",
     "bullmq": "^5.0.0",
+    "date-holidays": "3.26.5",
     "html-to-text": "^9.0.5",
     "ioredis": "^5.3.2",
     "mongodb": "^7.5.0",

@@ -23,18 +23,19 @@ import {
   createEmailBuilderAIAdapter,
   EMAIL_QUALITY_NUDGE,
   emailNeedsQualityFix,
-} from "@hacado/ai-builder-email";
+} from "@hacado/ai-builder-email/server";
 import {
   buildPageSystemPrompt,
   createPageBuilderAIAdapter,
   searchLiveDesignPatterns,
-} from "@hacado/ai-builder-page";
+} from "@hacado/ai-builder-page/server";
 import {
   buildTextMessageSystemPrompt,
   createTextMessageBuilderAIAdapter,
   TEXT_MESSAGE_QUALITY_NUDGE,
   textMessageNeedsQualityFix,
 } from "@hacado/ai-builder-text-message";
+import { getAppBlockCatalog } from "@hacado/app-store/blocks/ai-catalog";
 import { getLoggerFactory } from "@hacado/logger";
 import { getRedisClient } from "@hacado/services/bullmq";
 import type { AIStreamEvent } from "@hacado/types/ai";
@@ -173,7 +174,7 @@ export async function POST(request: NextRequest) {
         ? createEmailBuilderAIAdapter()
         : createPageBuilderAIAdapter({
             builder,
-            apps: connectedApps,
+            additionalBlocks: getAppBlockCatalog(connectedApps, builder),
           });
 
     // Language only — business/catalog/apps/chrome are loaded via platform tools.

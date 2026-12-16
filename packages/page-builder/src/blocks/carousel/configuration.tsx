@@ -16,8 +16,9 @@ import {
 import { deepMemo } from "@hacado/ui/utils";
 import { Repeat1 } from "lucide-react";
 import { useCallback } from "react";
-import { CarouselProps, styles } from "./schema";
+import { CarouselProps } from "./schema";
 import { carouselShortcuts } from "./shortcuts";
+import { styles } from "./styles";
 
 export const CarouselConfiguration = deepMemo(
   ({

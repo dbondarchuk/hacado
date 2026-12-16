@@ -2,19 +2,13 @@ import { StyleDefinition } from "@hacado/page-builder-base/style";
 import { RawNumberInput } from "@hacado/page-builder-base/style-inputs";
 import { Percent } from "lucide-react";
 import * as z from "zod";
-
-const CarouselChildrenItemsPerSlideSchema = z.coerce
-  .number<number>()
-  .min(1)
-  .max(12)
-  .int();
+import {
+  CarouselChildrenItemsPerSlideSchema,
+  carouselChildrenItemsPerSlideStyle as definition,
+} from "./carousel-children-items-per-slide.definition";
 
 export const carouselChildrenItemsPerSlideStyle = {
-  name: "carouselChildrenItemsPerSlide",
-  label:
-    "builder.pageBuilder.blocks.carousel.styles.carouselChildrenItemsPerSlide",
-  category: "layout",
-  schema: CarouselChildrenItemsPerSlideSchema,
+  ...definition,
   icon: ({ className }: { className?: string }) => (
     <Percent className={className} />
   ),

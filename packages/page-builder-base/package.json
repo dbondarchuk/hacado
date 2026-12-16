@@ -15,15 +15,20 @@
     "./context": "./src/context/index.ts",
     "./header": "./src/header/index.tsx",
     "./helpers": "./src/helpers/index.ts",
+    "./icon-names": "./src/icon-names.mjs",
     "./plain-text": "./src/plain-text/index.ts",
     "./reader": "./src/reader.ts",
     "./shortcuts": "./src/shortcuts/index.tsx",
     "./shortcuts/common": "./src/shortcuts/common/index.ts",
     "./slot-panel": "./src/slots/configuration-panel.tsx",
     "./slots": "./src/slots-base.ts",
+    "./slots/schema": "./src/slots/embedded-slot.ts",
     "./style": "./src/style/index.ts",
+    "./style/definitions": "./src/style/definitions.ts",
+    "./style/colors": "./src/style/helpers/colors.ts",
     "./style-inputs": "./src/style-inputs/index.ts",
-    "./toolbars": "./src/toolbars/index.ts"
+    "./toolbars": "./src/toolbars/index.ts",
+    "./style/fonts": "./src/style-inputs/helpers/font-family.ts"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -65,6 +65,8 @@ import {
   ASSET_CREATED_EVENT_TYPE,
   ASSET_DELETED_EVENT_TYPE,
   ASSET_UPDATED_EVENT_TYPE,
+  AVO_INSIGHT_DETECTED_EVENT_TYPE,
+  AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE,
   COMMUNICATION_FAILED_EVENT_TYPE,
   CUSTOMER_CREATED_EVENT_TYPE,
   CUSTOMER_DELETED_EVENT_TYPE,
@@ -481,6 +483,14 @@ export type CommunicationFailedPayload = {
 
 /** Maps core platform event type strings to their payload shapes (services emits). */
 export type CoreEventPayloadByType = {
+  [AVO_INSIGHT_DETECTED_EVENT_TYPE]: { insightId: string; detectorId: string };
+  [AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE]: {
+    insightId: string;
+    memberId: string;
+    jobId: string;
+    readyCount: number;
+    failedCount: number;
+  };
   [CUSTOMER_CREATED_EVENT_TYPE]: CustomerCreatedPayload;
   [CUSTOMER_UPDATED_EVENT_TYPE]: CustomerUpdatedPayload;
   [CUSTOMER_DELETED_EVENT_TYPE]: CustomerDeletedPayload;

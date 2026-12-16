@@ -1,5 +1,9 @@
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import type {
+  IAvoInsightMaterialProvider,
+  InsightMaterialPreparationResult,
+} from "@hacado/types/apps";
 import {
   AIAgentDescriptor,
   AIAgentRunContext,
@@ -25,6 +29,11 @@ import {
   PageSeoArguments,
   SitemapUrlEntry,
 } from "@hacado/types/apps";
+import type {
+  AppInsightMaterialDefinition,
+  IAvoInsightProvider,
+  InsightAsset,
+} from "@hacado/types/avo-insights";
 import { EventSource } from "@hacado/types/events";
 import { Page } from "@hacado/types/pages";
 import { SessionUser } from "@hacado/types/users";
@@ -88,6 +97,7 @@ import {
 } from "../translations/types";
 import { provideBlogPageSeoArguments } from "./blog-page-seo-args";
 import { expandBlogPlaceholderPageSitemapItems } from "./blog-sitemap";
+import { blogInsightDetectors } from "./insight-detectors";
 import { getBlogPendingCommentsBadges } from "./pending-comments-badge";
 import {
   BLOG_COMMENTS_COLLECTION_NAME,
@@ -103,8 +113,82 @@ export class BlogConnectedApp
     IPageSeoArgumentsProvider,
     ICommandSearchProvider,
     IAIToolsProvider,
-    IAIAgentProvider
+    IAIAgentProvider,
+    IAvoInsightMaterialProvider,
+    IAvoInsightProvider
 {
+  public getInsightDetectors(app: ConnectedAppData) {
+    return blogInsightDetectors(app, this.props);
+  }
+
+  public getInsightMaterialAssets(
+    app: ConnectedAppData,
+  ): AppInsightMaterialDefinition[] {
+    return [
+      {
+        asset: `app:${app._id}:post`,
+        label: "app_blog_admin.insights.material",
+        permissions: [{ resource: "page", action: "update" }],
+      },
+    ];
+  }
+  public async prepareInsightMaterial(
+    app: ConnectedAppData,
+    input: { asset: InsightAsset; brief: string; websiteUrl: string },
+    ctx: AIAgentRunContext,
+  ): Promise<InsightMaterialPreparationResult> {
+    if (input.asset !== `app:${app._id}:post`)
+      throw new Error("Unsupported material");
+
+    const result = await this.runAgent(
+      app,
+      "create-post",
+      { brief: input.brief, prepareOnly: true, persist: false },
+      ctx,
+    );
+
+    if (result.status === "completed")
+      return {
+        ...result,
+        presentation: {
+          kind: "markdown",
+          title: String(
+            (result.data?.post as Record<string, unknown>)?.title ?? "",
+          ),
+          markdown: String(result.data?.contentMarkdown ?? ""),
+        },
+      };
+
+    return result;
+  }
+  public async saveInsightMaterial(
+    app: ConnectedAppData,
+    asset: InsightAsset,
+    data: Record<string, unknown>,
+  ) {
+    if (asset !== `app:${app._id}:post`)
+      throw new Error("Unsupported material");
+
+    const { blogPostSchema } = await import("../models/blog-post");
+    const post = blogPostSchema.parse({
+      ...(data.post as object),
+      isPublished: false,
+    });
+
+    const repo = new BlogRepositoryService(
+      app._id,
+      app.organizationId,
+      this.props.getDbConnection,
+      this.props.services,
+    );
+
+    if (!(await repo.checkBlogPostSlugUnique(post.slug)))
+      post.slug += "-" + Date.now().toString(36);
+
+    const saved = await repo.createBlogPost(post);
+    return { id: saved._id, editHref: "/dashboard/blog/edit?id=" + saved._id };
+  }
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -1295,6 +1379,18 @@ export class BlogConnectedApp
             ? { type: "member" as const, memberId }
             : { type: "custom" as const, name: "Author" },
       };
+
+      if (input.prepareOnly === true) {
+        return {
+          status: "completed",
+          title,
+          summary: proposal.summary,
+          data: {
+            post: { ...postPayload, isPublished: false },
+            contentMarkdown: proposal.contentMarkdown,
+          },
+        };
+      }
 
       if (existing) {
         const updated = await repositoryService.updateBlogPost(

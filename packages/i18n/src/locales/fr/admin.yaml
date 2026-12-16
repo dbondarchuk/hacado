@@ -3670,6 +3670,7 @@ communications:
   requestError: Il y a eu un problème avec votre demande.
   sendNewMessage: Envoyer un nouveau message
   sendNewMessageDescription: Envoyer un nouvel e-mail au client
+  recipient: "Destinataire"
   closeDialogWarning: Vous perdrez tout le contenu si vous fermez la boîte de dialogue
   contentNotValid: Le contenu n'est pas valide
   messageSent: Votre message a été envoyé avec succès.
@@ -4096,6 +4097,8 @@ payment:
     manageSyncedPayment: Gérer
     copyLink: Copier le lien
     showQrCode: Afficher le code QR
+    sendLink: "Envoyer"
+    sendLinkDescription: "Envoyer le lien de paiement au client"
     resendLink: Renvoyer
     cancelLink: Annuler le lien
     linkCopied: Lien de paiement copié
@@ -4670,3 +4673,162 @@ avo:
   appliedReassign: Rendez-vous réassigné.
   appliedCreateCustomer: Client créé.
   appliedUpdateCustomer: Client mis à jour.
+
+avoInsights:
+  regenerate: "Régénérer"
+  preserveMaterials: "Les contenus terminés sont conservés et verrouillés tant que les consignes ne changent pas. Les contenus en échec peuvent être relancés. Modifier les consignes crée de nouvelles versions des contenus sélectionnés. Utilisez Régénérer pour réessayer avec les mêmes consignes ; les versions précédentes sont conservées."
+  new: "Nouveau"
+  resolved: "Résolu"
+  expired: "Expiré"
+  unavailable: "Indisponible"
+  status: "Statut"
+  markResolved: "Marquer comme résolu"
+  reopen: "Rouvrir la suggestion"
+  reopened: "Suggestion rouverte"
+  resolutionSaved: "Suggestion marquée comme résolue"
+  resolvePromptTitle: "Marquer cette suggestion comme résolue ?"
+  resolvePromptDescription: "L’action est terminée. Déplacez cette suggestion vers les suggestions résolues de votre organisation, ou gardez-la ouverte."
+  keepOpen: "Garder ouverte"
+  editAndSend: "Modifier et envoyer l’e-mail"
+  createTemplate: "Créer un modèle d’e-mail"
+  noResolved: "Aucune suggestion résolue"
+  noResolvedDescription: "Les suggestions résolues manuellement ou automatiquement apparaîtront ici."
+  newInsight: Nouvelle suggestion Avo
+  savedMaterialsOnly: "Cette occasion n’est plus active. Vos supports enregistrés restent disponibles pour consultation."
+  preparationQueued: "Supports en attente"
+  preparationInBackground: "Avo prépare vos supports en arrière-plan. Vous pouvez fermer cette fenêtre et revenir plus tard. Nous vous avertirons lorsqu’ils seront prêts."
+  preparationFinished: "Les supports de votre conseil sont prêts"
+  preparationFinishedWithErrors: "La préparation de vos supports nécessite une vérification"
+  preparationFinishedDescription: "{readyCount} prêts · {failedCount} à vérifier"
+  refreshing: "Actualisation de vos conseils"
+  refreshingDescription: "Cela peut prendre quelques minutes. Vos conseils seront mis à jour automatiquement une fois la vérification terminée."
+  refreshFailed: "Impossible de lancer l’actualisation. Veuillez réessayer."
+  settingsDescription: "Gérez les conseils proactifs et les occasions saisonnières à venir."
+  emptyDescription: "Avo analyse régulièrement votre activité. De nouvelles occasions apparaîtront ici lorsqu’une action sera utile."
+  disabledTitle: "Les conseils proactifs sont désactivés"
+  disabledDescription: "Activez les conseils dans les paramètres pour voir les occasions pour votre entreprise."
+  settingsSaved: "Paramètres des conseils enregistrés"
+  seasonalSettings: "Occasions saisonnières"
+  occasionsTitle: "Occasions à préparer"
+  regionalTitle: "Fêtes régionales"
+  title: Avo Insights
+  recommended: Recommandé pour vous
+  viewAll: Voir tous les conseils
+  empty: Aucun conseil pertinent pour le moment.
+  loading: Chargement…
+  review: Examiner
+  prepare: Préparer les contenus
+  preparing: Préparation…
+  discuss: Discuter avec Avo
+  dismiss: Ignorer
+  snooze: Demain matin
+  restore: Restaurer
+  active: Actifs
+  dismissed: Ignorés
+  snoozed: Reportés
+  all: Tous
+  category: Catégorie
+  evidence: Ce qu’Avo a remarqué
+  updated: Dernière vérification
+  stale: Vérification nécessaire
+  visitEstimate: Les visites sont estimées à partir des rendez-vous confirmés passés.
+  materials: Contenus
+  brief: Vos instructions
+  briefHint: Décrivez votre audience, les services choisis et toute offre approuvée.
+  save: Enregistrer un brouillon et examiner
+  send: Approuver l’envoi du courriel
+  offer: Approuver l’offre à la liste d’attente
+  openEditor: Ouvrir l’éditeur
+  copy: Copier le texte
+  ready: Prêt à examiner
+  failed: Échec de préparation
+  queued: Action enregistrée
+  unknown: Livraison incertaine ; consultez le journal des communications.
+  settings: Paramètres des conseils
+  enabled: Activer les conseils proactifs
+  enable: Activer les conseils
+  leadDays: Délai de préparation
+  disabledOccasions: Occasions désactivées (identifiants séparés par virgules)
+  regionalOccasions: Occasions régionales (identifiants séparés par virgules)
+  saveSettings: Enregistrer les paramètres
+  refresh: Actualiser
+  close: Fermer
+  error: Impossible de charger les conseils.
+  draftNote: Les contenus restent privés jusqu’à votre approbation. Publiez dans l’éditeur. Les courriels promotionnels restent des brouillons.
+  prepareSelected: Préparer les contenus sélectionnés
+  unread: Non lus
+  retry: Réessayer
+  more: Détails
+  preview: Aperçu
+  detectors:
+    tomorrow: Créneaux libres demain
+    retention: Des clients pourraient revenir
+    unpaid: Solde de rendez-vous impayé
+    no-show: Examinez les absences
+    late-cancellation: Examinez les annulations tardives
+    first-visit: Faites un suivi après une première visite
+    birthday: Anniversaire d’un client à venir
+    milestone: Soulignez une étape client
+    package-renewal: Un forfait pourrait être renouvelé
+    package-expiry: Un forfait expire bientôt
+    gift-balance: Une ancienne carte-cadeau conserve un solde
+    revenue: Les revenus hebdomadaires ont baissé
+    conversion: La conversion des réservations a baissé
+    package-opportunity: Envisagez un forfait de services
+    seasonal: Préparez une occasion à venir
+  categories:
+    scheduling: Planning
+    customers: Clients
+    marketing: Marketing
+    operations: Opérations
+    growth: Croissance
+  assets:
+    page: Page de campagne
+    email: Courriel
+    banner: Bannière du site
+    social: Légendes sociales
+  occasions:
+    new-year: Jour de l’An
+    valentine: Saint-Valentin
+    mothers-day: Fête des Mères
+    fathers-day: Fête des Pères
+    national-day: Fête nationale
+    thanksgiving: Action de grâce
+    halloween: Halloween
+    christmas: Noël
+  facts:
+    code: "Code de la carte-cadeau"
+    amount: "Valeur initiale"
+    issuedAt: "Émise le"
+    expiresAt: "Expiration"
+    purchasedAt: "Achat"
+    lastVisit: "Dernier rendez-vous"
+    periodStart: "Début de la période"
+    periodEnd: "Fin de la période"
+    baselineStart: "Début de la comparaison"
+    baselineEnd: "Fin de la comparaison"
+    packageName: "Forfait"
+    ageDays: "Jours depuis l’émission"
+    daysSinceVisit: "Jours depuis la dernière visite"
+    weeklyAverage: "Moyenne des 4 semaines précédentes"
+    date: Date
+    member: Membre
+    openings: Créneaux
+    duration: Minutes
+    customer: Client
+    visits: Visites estimées
+    days: Jours
+    count: Nombre
+    total: Total
+    rate: Taux (%)
+    name: Nom
+    remaining: Crédits restants
+    balance: Solde
+    currency: Devise
+    current: Actuel
+    baseline: Référence
+    sessions: Réservations commencées
+    service: Service
+    occasion: Occasion
+    country: Pays
+  previewUnavailable: Aperçu indisponible. Vous pouvez enregistrer un brouillon privé et l’examiner dans l’éditeur.

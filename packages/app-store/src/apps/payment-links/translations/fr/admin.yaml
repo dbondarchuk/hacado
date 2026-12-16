@@ -92,3 +92,10 @@ emails:
     tipLine: "**Conseil :** {tip}"
     viewPayment: Voir le paiement
 
+
+insights:
+  material: "Lien de paiement"
+  create: "Créer le lien de paiement"
+  draftDescription: "Créez un lien de paiement pour ce solde restant dû. Aucun message n’est envoyé automatiquement. Vous pourrez ensuite copier ou envoyer le lien, afficher son code QR ou l’annuler."
+  loadError: "Impossible de charger le lien de paiement."
+  retry: "Réessayer"

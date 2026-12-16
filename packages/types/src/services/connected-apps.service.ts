@@ -16,6 +16,10 @@ import type { EventSource } from "../events/envelope";
 import type { SessionUser } from "../users/session-user";
 
 export interface IConnectedAppsService {
+  /** Catalog metadata without importing app registrations into consumers. */
+  getAppMetadata(
+    appName: string,
+  ): Pick<App, "target" | "minimumPlanTier"> | undefined;
   getProcessCriticalGrant(
     appId: string,
     data: unknown,

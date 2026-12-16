@@ -5,20 +5,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Move } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const predefinedOptions = [
-  "center",
-  "top",
-  "bottom",
-  "left",
-  "right",
-  "top-left",
-  "top-right",
-  "bottom-left",
-  "bottom-right",
-  "initial",
-  "inherit",
-] as const;
+import {
+  BackgroundPositionSchema,
+  backgroundPositionStyleDefinition,
+  predefinedOptions,
+} from "./background-position.definition";
 
 const optionsMap: Record<(typeof predefinedOptions)[number], BuilderKeys> = {
   "top-left": "pageBuilder.styles.backgroundPosition.topLeft",
@@ -35,26 +26,16 @@ const optionsMap: Record<(typeof predefinedOptions)[number], BuilderKeys> = {
 };
 
 // Schema for custom X/Y coordinates
-const CustomPositionSchema = z.object({
-  x: z.number().min(0).max(100).optional().nullable(),
-  y: z.number().min(0).max(100).optional().nullable(),
-});
 
 // Union schema for both predefined and custom values
-const BackgroundPositionSchema = z.union([
-  z.enum(predefinedOptions),
-  CustomPositionSchema,
-]);
 
 type BackgroundPositionValue = z.infer<typeof BackgroundPositionSchema>;
 
 export const backgroundPositionStyle = {
-  name: "backgroundPosition",
-  label: "builder.pageBuilder.styles.properties.backgroundPosition",
-  description: "CSS background-position",
-  category: "background",
+  ...backgroundPositionStyleDefinition,
+
   icon: ({ className }) => <Move className={className} />,
-  schema: BackgroundPositionSchema,
+
   defaultValue: "center" as BackgroundPositionValue,
   renderToCSS: (value) => {
     if (!value) return null;

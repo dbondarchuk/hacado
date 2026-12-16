@@ -4,30 +4,23 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Proportions } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const predefinedOptions = ["initial", "inherit", "unset"] as const;
+import {
+  AspectRatioSchema,
+  aspectRatioStyleDefinition,
+  predefinedOptions,
+} from "./aspect-ratio.definition";
 
 // Schema for custom X/Y coordinates
-const CustomAspectRatioSchema = z.object({
-  x: z.number().min(1).max(100).optional().nullable(),
-  y: z.number().min(1).max(100).optional().nullable(),
-});
 
 // Union schema for both predefined and custom values
-const AspectRatioSchema = z.union([
-  z.enum(predefinedOptions),
-  CustomAspectRatioSchema,
-]);
 
 type AspectRatioValue = z.infer<typeof AspectRatioSchema>;
 
 export const aspectRatioStyle = {
-  name: "aspectRatio",
-  label: "builder.pageBuilder.styles.properties.aspectRatio",
-  description: "CSS aspect-ratio",
-  category: "layout",
+  ...aspectRatioStyleDefinition,
+
   icon: ({ className }) => <Proportions className={className} />,
-  schema: AspectRatioSchema,
+
   defaultValue: { x: 1, y: 1 } as AspectRatioValue,
   renderToCSS: (value) => {
     if (!value) return null;

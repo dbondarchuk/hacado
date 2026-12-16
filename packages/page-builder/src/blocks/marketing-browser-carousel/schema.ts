@@ -1,9 +1,9 @@
 import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import type { I18nFn } from "@hacado/i18n";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { zStyles } from "./styles";
 
 export const marketingBrowserCarouselSlideSchema = z.object({
   id: z.string().describe("Stable id for this slide"),

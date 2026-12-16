@@ -4,15 +4,11 @@ import { AllOrSidesInput } from "../../../style-inputs/all-or-sides-input";
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
 import { renderAllOrPerSideCss, renderRawNumberWithUnitCss } from "../../utils";
+import { type NumberValueWithUnit, PerSideKey } from "../../zod";
 import {
-  type NumberValueWithUnit,
-  PerSideKey,
-  zAllOrPerSide,
-  zNumberValueWithUnit,
-} from "../../zod";
-
-const BorderWidthItemSchema = zNumberValueWithUnit;
-const BorderWidthSchema = zAllOrPerSide(BorderWidthItemSchema);
+  BorderWidthSchema,
+  borderWidthStyleDefinition,
+} from "./border-width.definition";
 
 const defaultBorderWidth: NumberValueWithUnit = { value: 1, unit: "px" };
 
@@ -24,12 +20,10 @@ const turn: Record<PerSideKey, string> = {
 };
 
 export const borderWidthStyle = {
-  name: "borderWidth",
-  label: "builder.pageBuilder.styles.properties.borderWidth",
-  description: "CSS border-width",
+  ...borderWidthStyleDefinition,
+
   icon: ({ className }) => <Square className={className} />,
-  category: "border",
-  schema: BorderWidthSchema,
+
   defaultValue: defaultBorderWidth,
   renderToCSS: (value) =>
     renderAllOrPerSideCss(value, "border-width", renderRawNumberWithUnitCss),

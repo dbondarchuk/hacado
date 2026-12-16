@@ -1,4 +1,5 @@
 import { getLoggerFactory } from "@hacado/logger";
+import { reconcileInsightSchedulers } from "@hacado/services/avo-insights";
 import {
   BullMQJobConfig,
   BullMQJobWorker,
@@ -47,7 +48,18 @@ export async function startBullMQJobProcessorApp(): Promise<void> {
       ServicesContainer(organizationId),
     );
 
+    const reconcileInsights = () =>
+      reconcileInsightSchedulers(ServicesContainer).catch((error) =>
+        logger.error({ error }, "Failed to reconcile Avo schedulers"),
+      );
+
+    await reconcileInsights();
+    const insightSchedulerTimer = setInterval(() => {
+      void reconcileInsights();
+    }, 60 * 60_000);
+
     const gracefulShutdown = async (signal: string) => {
+      clearInterval(insightSchedulerTimer);
       logger.info(
         { signal },
         "Received shutdown signal, stopping workers gracefully",

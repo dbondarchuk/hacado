@@ -8,18 +8,17 @@ import {
   InputGroupInputClasses,
 } from "@hacado/ui/input-group";
 import { Rows3 } from "lucide-react";
-import * as z from "zod";
+import {
+  GridTemplateRowsSchema,
+  gridTemplateRowsStyleDefinition,
+} from "./grid-template-rows.definition";
+
 import { StyleDefinition } from "../../types";
 import { GridTemplateTracksDialog } from "./grid-template-tracks-dialog";
 
-const GridTemplateRowsSchema = z.string();
-
 export const gridTemplateRowsStyle = {
-  name: "gridTemplateRows",
-  label: "builder.pageBuilder.styles.properties.gridTemplateRows",
-  description: "CSS grid-template-rows",
-  category: "layout",
-  schema: GridTemplateRowsSchema,
+  ...gridTemplateRowsStyleDefinition,
+
   icon: ({ className }) => <Rows3 className={className} />,
   defaultValue: "repeat(auto-fit, minmax(150px, 1fr))",
   renderToCSS: (value) => {

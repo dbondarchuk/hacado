@@ -4,6 +4,7 @@ import {
   renderResolvedEmailTemplate,
   resolveEmailTemplate,
 } from "@hacado/services/resolve-email-template";
+import type { IAvoInsightActionProvider } from "@hacado/types/apps";
 import {
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -20,6 +21,10 @@ import {
   RespondResult,
   TextMessageReply,
 } from "@hacado/types/apps";
+import type {
+  InsightCandidate,
+  InsightDetectorContext,
+} from "@hacado/types/avo-insights";
 import { BookingConfiguration } from "@hacado/types/configuration/booking";
 import { BrandConfiguration } from "@hacado/types/configuration/brand";
 import { GeneralConfiguration } from "@hacado/types/configuration/general";
@@ -58,6 +63,7 @@ import {
 } from "../waitlist/models/events";
 import { WaitlistEntry } from "../waitlist/models/waitlist";
 import { verifyWaitlistOfferToken } from "../waitlist/waitlist-offer-token";
+import { queueWaitlistInsightOffer } from "./insights";
 import { CustomerWaitlistNotificationsJobProcessor } from "./job-processor";
 import {
   CustomerWaitlistNotificationsConfiguration,
@@ -88,8 +94,26 @@ export class CustomerWaitlistNotificationsConnectedApp
     ICommunicationTemplatesProvider,
     IDemoArgumentsProvider,
     ITextMessageResponder,
-    ICustomerWaitlistTextMessage
+    ICustomerWaitlistTextMessage,
+    IAvoInsightActionProvider
 {
+  public getInsightActionKinds() {
+    return ["offer-opened-slot"];
+  }
+  public async executeInsightAction(
+    app: ConnectedAppData,
+    kind: string,
+    insight: InsightCandidate,
+    ctx: InsightDetectorContext,
+  ) {
+    if (
+      kind !== "offer-opened-slot" ||
+      insight.facts.notifierId?.value !== app._id
+    )
+      throw new Error("Invalid waitlist insight action");
+
+    await queueWaitlistInsightOffer(ctx, insight);
+  }
   protected readonly loggerFactory: LoggerFactory;
   protected readonly jobProcessor: CustomerWaitlistNotificationsJobProcessor;
 

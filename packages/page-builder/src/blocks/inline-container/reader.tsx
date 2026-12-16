@@ -5,7 +5,8 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { cn } from "@hacado/ui/cn";
-import { InlineContainerReaderProps, styles } from "./schema";
+import { InlineContainerReaderProps } from "./schema";
+import { styles } from "./styles";
 
 export const InlineContainerReader = ({
   style,

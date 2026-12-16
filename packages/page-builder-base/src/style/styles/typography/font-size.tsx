@@ -2,16 +2,14 @@ import { ALargeSmall } from "lucide-react";
 import { FontSizeInput } from "../../../style-inputs/font-size-input";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitCss } from "../../utils";
-import { zNumberValueWithUnit } from "../../zod";
-
-const FontSizeSchema = zNumberValueWithUnit;
+import {
+  FontSizeSchema,
+  fontSizeStyleDefinition,
+} from "./font-size.definition";
 
 export const fontSizeStyle = {
-  name: "fontSize",
-  label: "builder.pageBuilder.styles.properties.fontSize",
-  description: "CSS font-size",
-  category: "typography",
-  schema: FontSizeSchema,
+  ...fontSizeStyleDefinition,
+
   icon: ({ className }) => <ALargeSmall className={className} />,
   defaultValue: { value: 16, unit: "px" },
   renderToCSS: (value) => {

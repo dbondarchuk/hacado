@@ -3,13 +3,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { WholeWord } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const wordBreakKeys = [
-  "normal",
-  "break-all",
-  "keep-all",
-  "break-word",
-] as const;
+import {
+  wordBreakKeys,
+  WordBreakSchema,
+  wordBreakStyleDefinition,
+} from "./word-break.definition";
 
 const wordBreakKeyMap = {
   normal: "normal",
@@ -18,15 +16,11 @@ const wordBreakKeyMap = {
   "break-word": "break_word",
 } as const;
 
-const WordBreakSchema = z.enum(wordBreakKeys);
-
 export const wordBreakStyle = {
-  name: "wordBreak",
-  label: "builder.pageBuilder.styles.properties.wordBreak",
-  description: "CSS word-break for long words/URLs",
-  category: "typography",
+  ...wordBreakStyleDefinition,
+
   icon: ({ className }) => <WholeWord className={className} />,
-  schema: WordBreakSchema,
+
   defaultValue: "normal",
   renderToCSS: (value) => {
     if (!value || value === "normal") return null;

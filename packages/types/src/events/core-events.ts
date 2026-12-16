@@ -1,4 +1,7 @@
+export const AVO_INSIGHT_DETECTED_EVENT_TYPE = "avoInsight.detected" as const;
 /** Core platform event type strings (emitted from @hacado/services). Payload shape is per event. */
+export const AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE =
+  "avoInsight.materialsPrepared" as const;
 
 export const CUSTOMER_CREATED_EVENT_TYPE = "customer.created" as const;
 export const CUSTOMER_UPDATED_EVENT_TYPE = "customer.updated" as const;

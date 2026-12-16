@@ -10,9 +10,11 @@ import {
   validateOwnPagePayload,
 } from "./inspect";
 import { JobRegistry } from "./jobs";
+import { prepareInsightMaterials } from "./prepare-insight";
 import { createAvoProxy } from "./proxy";
 
 const registry = new JobRegistry();
+registry.register("prepareInsightMaterials", prepareInsightMaterials);
 registry.register("inspectSite", {
   validate: validateInspectPayload,
   execute: inspectSite,
@@ -76,13 +78,15 @@ const worker = new Worker(
 
         logger.info(
           { event: "function.enter", type: bullJob.name },
-          "Inspection job started",
+          "Avo job started",
         );
 
         try {
           const result = await job.execute(
             {
               signal: controller.signal,
+              finalAttempt:
+                bullJob.attemptsMade + 1 >= (bullJob.opts.attempts ?? 1),
               organizationId,
               requestId: requestId ?? originId,
               redis: connection,
@@ -91,7 +95,7 @@ const worker = new Worker(
               progress: async (stage, labelKey) => {
                 logger.debug(
                   { event: "function.progress", stage, labelKey },
-                  "Inspection job progressed",
+                  "Avo job progressed",
                 );
 
                 await bullJob.updateProgress({ stage, labelKey });
@@ -107,13 +111,10 @@ const worker = new Worker(
             payload,
           );
 
-          logger.info({ event: "function.return" }, "Inspection job returned");
+          logger.info({ event: "function.return" }, "Avo job returned");
           return result;
         } catch (err) {
-          logger.error(
-            { event: "function.error", err },
-            "Inspection job failed",
-          );
+          logger.error({ event: "function.error", err }, "Avo job failed");
 
           throw err;
         }

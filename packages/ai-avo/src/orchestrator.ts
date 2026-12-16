@@ -308,7 +308,16 @@ export async function runAvoOrchestrator(
     services,
     user,
     signal,
-    jobTools,
+    jobTools: [
+      ...jobTools.filter(
+        (tool) =>
+          !(
+            request.context.surface === "avo-insights" ||
+            request.context.entityType === "avo-insight"
+          ) || tool.definition.name !== "avo_proposeSendCommunication",
+      ),
+      ...(input.insightTools ?? []),
+    ],
   });
 
   const routingPreferences = collectToolRoutingPreferences(session.definitions);

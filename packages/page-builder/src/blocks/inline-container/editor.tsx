@@ -8,7 +8,8 @@ import {
   useResizeBlockStyles,
 } from "@hacado/page-builder-base/helpers";
 import { INLINE_CHILDREN_ALLOW } from "../child-allow";
-import { InlineContainerProps, styles } from "./schema";
+import { InlineContainerProps } from "./schema";
+import { styles } from "./styles";
 
 export const InlineContainerEditor = ({
   style,

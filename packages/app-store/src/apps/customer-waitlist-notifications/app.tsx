@@ -26,6 +26,7 @@ export const CustomerWaitlistNotificationsApp: App<
     MEMBER_PROFILE_UPDATED_EVENT_TYPE,
   ],
   scope: [
+    "avo-insight-action-provider",
     "event-subscriber",
     "scheduled",
     "communication-templates-provider",

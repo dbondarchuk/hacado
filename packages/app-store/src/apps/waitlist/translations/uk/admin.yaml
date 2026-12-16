@@ -217,3 +217,14 @@ validation:
     dates:
       required: Дати обов'язкові
       max: Максимум 30 дат
+
+
+insights:
+  detectedDescription: "Вільний час підходить клієнтам у вашому списку очікування. Перегляньте його."
+  availableSlot: Вільний час підходить клієнтам у списку очікування
+  facts:
+    matches: Відповідні клієнти
+    date: Вільний час
+    windowEnd: Доступно до
+    member: Працівник
+    duration: Тривалість

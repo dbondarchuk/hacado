@@ -50,6 +50,7 @@ function absolutizePaint(
 export async function resolveGiftCardProposalImages(
   proposal: GiftCardAiProposal,
   websiteUrl: string,
+  search: (query: string) => Promise<string | undefined> = resolveStockUrl,
 ): Promise<Design> {
   const design = structuredClone(proposal.design) as Design;
   const queryById = new Map(
@@ -61,7 +62,7 @@ export async function resolveGiftCardProposalImages(
       if (element.type === "image") {
         const query = queryById.get(element.id);
         if (query?.trim()) {
-          const url = await resolveStockUrl(query);
+          const url = await search(query);
           if (url) {
             element.src = url;
             return;
@@ -86,7 +87,7 @@ export async function resolveGiftCardProposalImages(
     let src: string | undefined;
 
     if (proposal.canvasBackgroundImageQuery?.trim()) {
-      src = await resolveStockUrl(proposal.canvasBackgroundImageQuery);
+      src = await search(proposal.canvasBackgroundImageQuery);
     }
 
     src =

@@ -1,21 +1,14 @@
 import { RulerDimensionLine } from "lucide-react";
-import {} from "../../../style-inputs/base/raw-number-input-with-units";
+import { WidthSchema, widthStyleDefinition } from "./width.definition";
+
 import { RawNumberInputWithUnitsAndKeywords } from "../../../style-inputs/base/raw-number-input-with-units-and-keywords";
 import { widthOrHeightOptions } from "../../../style-inputs/base/types";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitOrKeywordCss } from "../../utils";
-import { getZNumberValueWithUnitOrKeyword } from "../../zod";
-
-const WidthSchema = getZNumberValueWithUnitOrKeyword(
-  widthOrHeightOptions.map((option) => option.value),
-);
 
 export const widthStyle = {
-  name: "width",
-  label: "builder.pageBuilder.styles.properties.width",
-  description: "CSS width",
-  category: "layout",
-  schema: WidthSchema,
+  ...widthStyleDefinition,
+
   icon: ({ className }) => <RulerDimensionLine className={className} />,
   defaultValue: { value: 100, unit: "%" },
   renderToCSS: (value) => {

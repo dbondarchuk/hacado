@@ -5,7 +5,8 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { cn } from "@hacado/ui/cn";
-import { GridContainerReaderProps, styles } from "./schema";
+import { GridContainerReaderProps } from "./schema";
+import { styles } from "./styles";
 
 export const GridContainerReader = ({
   style,

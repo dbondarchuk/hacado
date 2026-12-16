@@ -429,3 +429,13 @@ validation:
     maxParagraphs:
       validation: Le nombre maximum de paragraphes est obligatoire et doit être un nombre entier compris entre 1 et 10
 
+
+
+insights:
+  detectedDescription: "Votre dernier article a été publié il y a plus d’un mois. Préparez une nouvelle lecture."
+  material: Article de blog
+  stalePost: Votre blog est prêt pour un nouvel article
+  facts:
+    postTitle: Dernier article
+    lastPublished: Dernière publication
+    daysSincePublished: Jours depuis la publication

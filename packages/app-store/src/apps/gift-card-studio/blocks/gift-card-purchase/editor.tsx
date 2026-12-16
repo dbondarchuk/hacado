@@ -7,12 +7,12 @@ import {
   useClassName,
 } from "@hacado/page-builder-base/helpers";
 import { BlockStyle } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { GiftCardPurchaseBlockReader } from "./reader-component";
 import {
   GiftCardPurchaseBlockProps,
   GiftCardPurchaseBlockReaderProps,
-  styles,
 } from "./schema";
 
 export const GiftCardPurchaseBlockEditor = ({

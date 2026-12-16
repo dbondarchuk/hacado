@@ -7,6 +7,7 @@ import { useI18n } from "@hacado/i18n/client";
 import {
   SendCommunicationRequest,
   sendCommunicationRequestSchema,
+  type EmailCommunicationDraft,
 } from "@hacado/types/communication";
 import { ArgumentsAutocomplete } from "@hacado/ui-admin/arguments-autocomplete";
 import { useArguments } from "@hacado/ui-admin/hooks";
@@ -45,6 +46,9 @@ import { useCommunicationBuilderAI } from "./builder-ai-context";
 
 export type SendCommunicationDialogProps = {
   children?: React.ReactNode;
+  initialMessage?: EmailCommunicationDraft;
+  /** Optional server-backed workflow for reviewing and sending a supplied draft. */
+  onSend?: (message: SendCommunicationRequest) => Promise<unknown>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onSuccess?: () => void;
@@ -59,7 +63,15 @@ export type SendCommunicationDialogProps = {
 
 export const SendCommunicationDialog: React.FC<
   SendCommunicationDialogProps
-> = ({ children, onSuccess, open, onOpenChange, ...rest }) => {
+> = ({
+  children,
+  onSuccess,
+  open,
+  onOpenChange,
+  initialMessage,
+  onSend,
+  ...rest
+}) => {
   const t = useI18n("admin");
   const builderAI = useCommunicationBuilderAI();
   const [isOpen, setIsOpen] = React.useState(open ?? false);
@@ -89,16 +101,37 @@ export const SendCommunicationDialog: React.FC<
   }, [open]);
 
   const args = useArguments(rest);
+  const customerId = "customerId" in rest ? rest.customerId : undefined;
+  const appointmentId =
+    "appointmentId" in rest ? rest.appointmentId : undefined;
+
+  const initialValues = React.useMemo(
+    () =>
+      ({
+        ...(customerId !== undefined ? { customerId } : { appointmentId }),
+        content: null,
+        channel: "email",
+        ...(initialMessage ? structuredClone(initialMessage) : {}),
+      }) as SendCommunicationRequest,
+    [customerId, appointmentId, initialMessage],
+  );
 
   const form = useForm<SendCommunicationRequest>({
     resolver: zodResolver(sendCommunicationRequestSchema),
     mode: "all",
-    defaultValues: {
-      ...rest,
-      content: null as any,
-      channel: "email",
-    } as Partial<SendCommunicationRequest> as SendCommunicationRequest,
+    defaultValues: initialValues,
   });
+
+  const wasOpen = React.useRef(false);
+  const sending = React.useRef(false);
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      form.reset(structuredClone(initialValues));
+      setContentKey(Date.now().toString());
+    }
+
+    wasOpen.current = isOpen;
+  }, [isOpen, initialValues, form]);
 
   const { setError, trigger } = form;
   const onEmailBuilderValidChange = React.useCallback(
@@ -129,21 +162,27 @@ export const SendCommunicationDialog: React.FC<
   };
 
   const onSubmit = async (data: SendCommunicationRequest) => {
+    if (sending.current) return;
+
+    sending.current = true;
     try {
       setLoading(true);
 
-      const promise = communicationsApi.sendCustomerMessage(data);
+      const promise = onSend
+        ? onSend(data)
+        : communicationsApi.sendCustomerMessage(data);
 
       await toastPromise(promise, {
         success: t("communications.messageSent"),
         error: t("communications.requestError"),
       });
 
-      setIsOpen(false);
+      close();
       onSuccess?.();
     } catch (error: any) {
       console.error(error);
     } finally {
+      sending.current = false;
       setLoading(false);
     }
   };
@@ -193,6 +232,7 @@ export const SendCommunicationDialog: React.FC<
     <Dialog open={isOpen} onOpenChange={onDialogOpenChange}>
       {!!children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent
+        data-avo-dock=""
         className="flex h-[min(1000px,100dvh)] max-h-[100dvh] w-full flex-col gap-3 overflow-hidden p-4 sm:max-w-[min(96vw,1400px)] sm:p-6"
         closeClassName="top-3 right-3"
       >
@@ -209,8 +249,22 @@ export const SendCommunicationDialog: React.FC<
               <DialogTitle className="truncate text-lg sm:text-xl">
                 {t("communications.sendNewMessage")}
               </DialogTitle>
-              <DialogDescription className="sr-only">
-                {t("communications.sendNewMessageDescription")}
+              <DialogDescription className="break-words text-sm">
+                {t("communications.recipient")}:{" "}
+                {args.customer ? (
+                  <>
+                    <span className="font-medium text-foreground">
+                      {args.customer.name}
+                    </span>{" "}
+                    <span>
+                      {channel === "email"
+                        ? args.customer.email
+                        : args.customer.phone}
+                    </span>
+                  </>
+                ) : (
+                  <Spinner className="inline-block size-3" />
+                )}
               </DialogDescription>
             </div>
 
@@ -368,9 +422,15 @@ export const SendCommunicationDialog: React.FC<
 
         <DialogFooter className="shrink-0">
           <DialogClose asChild>
-            <Button variant="secondary">{t("common.buttons.close")}</Button>
+            <Button variant="secondary" disabled={loading}>
+              {t("common.buttons.close")}
+            </Button>
           </DialogClose>
-          <Button variant="primary" onClick={form.handleSubmit(onSubmit)}>
+          <Button
+            variant="primary"
+            disabled={loading}
+            onClick={form.handleSubmit(onSubmit)}
+          >
             {loading ? <Spinner /> : <Send />} {t("communications.send")}
           </Button>
         </DialogFooter>

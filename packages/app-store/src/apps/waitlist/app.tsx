@@ -12,6 +12,7 @@ export const WaitlistApp: App<"app_waitlist_admin", WaitlistAdminKeys> = {
   subscribeTo: ["waitlist.*", APPOINTMENT_CREATED_EVENT_TYPE],
   scope: [
     "dashboard-tab",
+    "avo-insight-provider",
     "ui-components",
     "waitlist",
     "event-subscriber",

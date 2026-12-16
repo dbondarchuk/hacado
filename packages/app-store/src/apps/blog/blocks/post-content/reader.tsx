@@ -3,12 +3,13 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { PlateStaticEditor } from "@hacado/rte/static";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
 import { BlogPublicAllKeys } from "../../translations/types";
 import { resolveBlogPostDisplayContent } from "./resolve-display-content";
-import { BlogPostContentReaderProps, styles } from "./schema";
+import { BlogPostContentReaderProps } from "./schema";
 
 export const BlogPostContentReader = ({
   props,

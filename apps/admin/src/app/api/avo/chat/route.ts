@@ -10,6 +10,8 @@ import {
   saveActiveConversation,
   type StoredAvoMessage,
 } from "@/lib/avo/conversation-store";
+import { getInsightAccess } from "@/lib/avo/insight-access";
+import { createInsightChatTools } from "@/lib/avo/insight-tools";
 import { classifyAvoFailure } from "@/lib/avo/request-error";
 import { createAvoAgentToolDeps } from "@/lib/avo/specialist-agents";
 import {
@@ -24,6 +26,8 @@ import {
 } from "@hacado/ai-avo";
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
+import { insightFactValues } from "@hacado/types/avo-insights";
+import { canUseAvoInsights } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -110,6 +114,9 @@ export async function POST(request: NextRequest) {
       user,
       actor,
       organizationId,
+      preparationOnly:
+        body.context.surface === "avo-insights" ||
+        body.context.entityType === "avo-insight",
     });
 
     const existing = await getActiveConversation(organizationId, user.id);
@@ -138,6 +145,23 @@ export async function POST(request: NextRequest) {
       language,
     };
 
+    if (requestContext.entityType === "avo-insight") {
+      const { service, access } = await getInsightAccess();
+      const insight = await service.get(
+        requestContext.entityId ?? "",
+        access,
+        false,
+        true,
+      );
+
+      requestContext.summary = {
+        insightId: insight._id,
+        detectorId: insight.detectorId,
+        facts: insightFactValues(insight.facts),
+        revision: insight.revision,
+      };
+    }
+
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         const send = (event: string, data: unknown) => {
@@ -165,6 +189,9 @@ export async function POST(request: NextRequest) {
               language,
             },
             agentDeps,
+            insightTools: canUseAvoInsights(user)
+              ? createInsightChatTools()
+              : [],
             signal: request.signal,
             onEvent: (event: string, data: unknown) => {
               if (event !== AVO_SSE_DELTA)

@@ -1,16 +1,15 @@
 import { ArrowLeftRight } from "lucide-react";
-import * as z from "zod";
+import {
+  FlexGrowSchema,
+  flexGrowStyleDefinition,
+} from "./flex-grow.definition";
+
 import { RawNumberInput } from "../../../style-inputs/base/raw-number-input";
 import { StyleDefinition } from "../../types";
 
-const FlexGrowSchema = z.coerce.number<number>().min(0).int();
-
 export const flexGrowStyle = {
-  name: "flexGrow",
-  label: "builder.pageBuilder.styles.properties.flexGrow",
-  description: "CSS flex-grow",
-  category: "layout",
-  schema: FlexGrowSchema,
+  ...flexGrowStyleDefinition,
+
   icon: ({ className }) => <ArrowLeftRight className={className} />,
   defaultValue: 0,
   renderToCSS: (value) => {

@@ -4,15 +4,13 @@ import { Combobox } from "@hacado/ui/combobox";
 import { LucideIcon } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
+import { GridLineSchema } from "./grid-line.definition";
 
 const gridLineNumbers = [
   -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
 ] as const;
 
-export const GridLineSchema = z.union([
-  z.literal("auto"),
-  z.coerce.number<number>().int(),
-]);
+export { GridLineSchema } from "./grid-line.definition";
 
 export type GridLineValue = z.infer<typeof GridLineSchema>;
 

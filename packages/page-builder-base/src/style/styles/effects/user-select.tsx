@@ -3,18 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { TextSelect } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const userSelectKeys = ["auto", "none", "text", "all"] as const;
-
-const UserSelectSchema = z.enum(userSelectKeys);
+import {
+  userSelectKeys,
+  UserSelectSchema,
+  userSelectStyleDefinition,
+} from "./user-select.definition";
 
 export const userSelectStyle = {
-  name: "userSelect",
-  label: "builder.pageBuilder.styles.properties.userSelect",
-  description: "CSS user-select",
-  category: "effects",
+  ...userSelectStyleDefinition,
+
   icon: ({ className }) => <TextSelect className={className} />,
-  schema: UserSelectSchema,
+
   defaultValue: "auto",
   renderToCSS: (value) => {
     if (!value || value === "auto") return null;

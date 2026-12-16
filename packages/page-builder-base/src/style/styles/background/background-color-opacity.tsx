@@ -1,22 +1,17 @@
 import { Blend } from "lucide-react";
-import * as z from "zod";
+import {
+  BackgroundColorOpacitySchema,
+  backgroundColorOpacityStyleDefinition,
+} from "./background-color-opacity.definition";
+
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
-
-const BackgroundColorOpacitySchema = z.coerce
-  .number<number>()
-  .min(0)
-  .max(100)
-  .int();
 
 export const BackgroundColorOpacityVar = "background-color-opacity";
 
 export const backgroundColorOpacityStyle = {
-  name: "backgroundColorOpacity",
-  label: "builder.pageBuilder.styles.properties.backgroundColorOpacity",
-  description: "Background color opacity overlay",
-  category: "background",
-  schema: BackgroundColorOpacitySchema,
+  ...backgroundColorOpacityStyleDefinition,
+
   icon: ({ className }) => <Blend className={className} />,
   defaultValue: 100,
   renderToCSS: (value) => {

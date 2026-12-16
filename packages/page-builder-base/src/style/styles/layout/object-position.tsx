@@ -4,21 +4,18 @@ import { Move } from "lucide-react";
 import * as z from "zod";
 import { FieldExpressionSlot } from "../../../style-inputs/field-expression-slot";
 import { FieldExpressionsControl, StyleDefinition } from "../../types";
-
-const ObjectPositionSchema = z.object({
-  x: z.number().min(0).max(100).optional().nullable(),
-  y: z.number().min(0).max(100).optional().nullable(),
-});
+import {
+  ObjectPositionSchema,
+  objectPositionStyleDefinition,
+} from "./object-position.definition";
 
 export const objectPositionStyle = {
-  name: "objectPosition",
-  label: "builder.pageBuilder.styles.properties.objectPosition",
-  description: "CSS object-position",
+  ...objectPositionStyleDefinition,
+
   icon: ({ className }: { className?: string }) => (
     <Move className={className} />
   ),
-  category: "layout" as const,
-  schema: ObjectPositionSchema,
+
   defaultValue: { x: 50, y: 50 },
   renderToCSS: (
     value: z.infer<typeof ObjectPositionSchema> | null | undefined,

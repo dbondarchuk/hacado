@@ -6,6 +6,7 @@ import {
   generateClassName,
   ReplaceOriginalColors,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { Spinner } from "@hacado/ui/spinner";
 import {
@@ -14,7 +15,7 @@ import {
   formsAdminNamespace,
 } from "../../translations/types";
 import { FormBlockComponent } from "./component";
-import { FormBlockProps, FormBlockPropsDefaults, styles } from "./schema";
+import { FormBlockProps, FormBlockPropsDefaults } from "./schema";
 import { useFormById } from "./use-form-by-id";
 
 type FormBlockEditorWrapperProps = {

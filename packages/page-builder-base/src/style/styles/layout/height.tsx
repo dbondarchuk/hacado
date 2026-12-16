@@ -1,22 +1,14 @@
-import type { BaseAllKeys } from "@hacado/i18n/keys";
+import { HeightSchema, heightStyleDefinition } from "./height.definition";
 
 import { Ruler } from "lucide-react";
 import { RawNumberInputWithUnitsAndKeywords } from "../../../style-inputs/base/raw-number-input-with-units-and-keywords";
 import { widthOrHeightOptions } from "../../../style-inputs/base/types";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitOrKeywordCss } from "../../utils";
-import { getZNumberValueWithUnitOrKeyword } from "../../zod";
-
-const HeightSchema = getZNumberValueWithUnitOrKeyword(
-  widthOrHeightOptions.map((option) => option.value),
-);
 
 export const heightStyle = {
-  name: "height",
-  label: "builder.pageBuilder.styles.properties.height" satisfies BaseAllKeys,
-  description: "CSS height",
-  category: "layout",
-  schema: HeightSchema,
+  ...heightStyleDefinition,
+
   icon: ({ className }) => <Ruler className={className} />,
   defaultValue: { value: 100, unit: "%" },
   renderToCSS: (value) => {

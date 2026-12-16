@@ -3,26 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { LayoutGrid } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const displayKeys = [
-  "block",
-  "inline",
-  "inline-block",
-  "flex",
-  "inline-flex",
-  "grid",
-  "none",
-] as const;
-
-const DisplaySchema = z.enum(displayKeys);
+import {
+  displayKeys,
+  DisplaySchema,
+  displayStyleDefinition,
+} from "./display.definition";
 
 export const displayStyle = {
-  name: "display",
-  label: "builder.pageBuilder.styles.properties.display",
-  description: "CSS display (block/flex/grid/none/…)",
+  ...displayStyleDefinition,
+
   icon: ({ className }) => <LayoutGrid className={className} />,
-  category: "layout",
-  schema: DisplaySchema,
+
   defaultValue: "block",
   renderToCSS: (value: any) => {
     if (!value) return null;

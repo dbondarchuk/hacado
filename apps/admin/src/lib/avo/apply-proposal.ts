@@ -1422,6 +1422,14 @@ export async function applyGenericProposal(
   const action = asString(payload.action);
 
   if (action === "sendCommunication") {
+    const auth = await requirePermission(
+      "communication",
+      "send",
+      getLoggerFactory("AvoCommunication")("apply"),
+    );
+
+    if (!auth.ok) return errorResult("Forbidden");
+
     return applySendCommunication(services, member, websiteUrl, payload);
   }
 

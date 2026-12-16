@@ -11,6 +11,7 @@ import {
   TextMessageNotificationRequest,
 } from "@hacado/types/services";
 import { Job } from "bullmq";
+import { claimInsightEmailDispatch } from "../../avo-insights/email-dispatch";
 import { createDefaultEmailService } from "../../email/factory";
 import { emitCommunicationFailed } from "../../events/emit-communication-failed";
 import {
@@ -230,9 +231,33 @@ export class BullMQNotificationWorker extends BaseBullMQClient {
     }
 
     const notificationService = this.getNotificationService(organizationId);
-    await this.markSending(organizationId, emailData.communicationLogId, job);
 
     try {
+      if (
+        emailData.idempotencyKey &&
+        emailData.retryPolicy === "no-automatic-retry"
+      ) {
+        const decision = await claimInsightEmailDispatch(
+          organizationId,
+          this.getServices(organizationId),
+          emailData,
+        );
+
+        if (!decision.shouldSend) {
+          if (!decision.alreadyClaimed && emailData.communicationLogId)
+            await this.getServices(
+              organizationId,
+            ).communicationLogsService.update(emailData.communicationLogId, {
+              status: "skipped",
+              reason: decision.reason,
+              retryable: false,
+            });
+
+          return;
+        }
+      }
+
+      await this.markSending(organizationId, emailData.communicationLogId, job);
       logger.info(
         {
           jobId: job.id,

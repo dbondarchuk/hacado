@@ -11,7 +11,8 @@ import {
 } from "@hacado/ui/carousel";
 import { cn } from "@hacado/ui/cn";
 import { memo } from "react";
-import { CarouselProps, styles } from "./schema";
+import { CarouselProps } from "./schema";
+import { styles } from "./styles";
 
 const CarouselItemWrapper = memo(
   ({ children }: { children: React.ReactNode }) => (

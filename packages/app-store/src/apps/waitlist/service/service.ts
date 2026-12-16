@@ -19,6 +19,7 @@ import {
   IDemoArgumentsProvider,
   IEventSubscriber,
 } from "@hacado/types/apps";
+import type { IAvoInsightProvider } from "@hacado/types/avo-insights";
 import {
   Appointment,
   BOOKING_TRACKING_STEP_EVENT_TYPE,
@@ -60,6 +61,7 @@ import {
   WaitlistRequest,
   waitlistRequestSchema,
 } from "../models";
+import { waitlistInsightDetectors } from "./insights";
 
 import {
   executeWaitlistAiTool,
@@ -93,8 +95,13 @@ export class WaitlistConnectedApp
     IDemoArgumentsProvider,
     ICommunicationTemplatesProvider,
     ICommandSearchProvider,
-    IAIToolsProvider
+    IAIToolsProvider,
+    IAvoInsightProvider
 {
+  public getInsightDetectors(app: ConnectedAppData) {
+    return waitlistInsightDetectors(app);
+  }
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {

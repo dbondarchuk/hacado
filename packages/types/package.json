@@ -10,6 +10,7 @@
     "lint:fix": "eslint . --fix"
   },
   "exports": {
+    "./avo-insights": "./src/avo-insights/index.ts",
     ".": "./src/index.ts",
     "./activity": "./src/activity/index.ts",
     "./admin": "./src/admin/index.ts",

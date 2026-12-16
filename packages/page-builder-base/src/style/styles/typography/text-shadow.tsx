@@ -6,22 +6,16 @@ import * as z from "zod";
 import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-input";
 import { getColorStyle } from "../../helpers/colors";
 import { StyleDefinition } from "../../types";
-import { zColor } from "../../zod";
-
-const TextShadowSchema = z.object({
-  x: z.number().default(0),
-  y: z.number().default(0),
-  blur: z.number().default(0),
-  color: zColor,
-});
+import {
+  TextShadowSchema,
+  textShadowStyleDefinition,
+} from "./text-shadow.definition";
 
 export const textShadowStyle = {
-  name: "textShadow",
-  label: "builder.pageBuilder.styles.properties.textShadow",
-  description: "CSS text-shadow",
-  category: "typography",
+  ...textShadowStyleDefinition,
+
   icon: ({ className }) => <Type className={className} />,
-  schema: TextShadowSchema,
+
   defaultValue: {
     x: 0,
     y: 1,

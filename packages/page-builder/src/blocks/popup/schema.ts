@@ -1,6 +1,6 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
-import { zStyles } from "./styles";
 
 export const showPopupType = ["always", "one-time", "on-click"] as const;
 export const overlayType = ["blur", "default"] as const;

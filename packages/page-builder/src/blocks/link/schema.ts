@@ -1,9 +1,11 @@
 import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
-import { COLORS } from "@hacado/page-builder-base/style";
+import {
+  COLORS,
+  ALL_STYLES_SCHEMA as zStyles,
+} from "@hacado/page-builder-base/style/definitions";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { zStyles } from "./styles";
 
 export const LinkPropsSchema = z.object({
   props: z

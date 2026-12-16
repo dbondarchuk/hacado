@@ -79,3 +79,6 @@ statusText:
   error_sending_email_notification_for_new_waitlist_entry: Erreur lors de l'envoi d'une notification par e-mail pour une nouvelle entrée sur la liste d'attente
   email_app_not_configured: L'application par défaut de l'expéditeur d'e-mail n'est pas configurée
   error_processing_configuration: Configuration du traitement des erreurs
+
+insights:
+  offer: Proposer ce créneau

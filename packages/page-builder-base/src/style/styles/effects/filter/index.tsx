@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import { StyleDefinition } from "../../../types";
 import { renderRawNumberWithUnitCss } from "../../../utils";
 import { FilterConfiguration } from "./configuration";
+import { filterStyleDefinition } from "./index.definition";
 import {
   FilterFunctionValue,
   FilterSchema,
@@ -27,11 +28,8 @@ const renderFilterFunctionValue = (
 };
 
 export const filterStyle = {
-  name: "filter",
-  label: "builder.pageBuilder.styles.properties.filter",
-  description: "CSS filter effects (blur, brightness, etc.)",
-  category: "effects",
-  schema: FilterSchema,
+  ...filterStyleDefinition,
+
   icon: ({ className }) => <Sparkles className={className} />,
   defaultValue: "none",
   renderToCSS: (value) => {

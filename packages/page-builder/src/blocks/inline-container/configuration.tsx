@@ -4,8 +4,9 @@ import { ConfigurationProps } from "@hacado/builder/types";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
-import { InlineContainerProps, styles } from "./schema";
+import { InlineContainerProps } from "./schema";
 import { inlineContainerShortcuts } from "./shortcuts";
+import { styles } from "./styles";
 
 export const InlineContainerConfiguration = deepMemo(
   ({

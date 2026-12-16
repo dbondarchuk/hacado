@@ -217,3 +217,14 @@ validation:
     dates:
       required: Se requieren fechas
       max: Las fechas no deben tener más de 30 fechas.
+
+
+insights:
+  detectedDescription: "Un horario disponible coincide con clientes de tu lista de espera. Revísalo."
+  availableSlot: Un horario disponible coincide con tu lista de espera
+  facts:
+    matches: Clientes que coinciden
+    date: Horario disponible
+    windowEnd: Disponible hasta
+    member: Miembro del equipo
+    duration: Duración

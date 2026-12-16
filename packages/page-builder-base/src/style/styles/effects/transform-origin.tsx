@@ -3,18 +3,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Crosshair } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const transformOriginKeys = [
-  "center",
-  "top",
-  "top left",
-  "top right",
-  "left",
-  "right",
-  "bottom",
-  "bottom left",
-  "bottom right",
-] as const;
+import {
+  transformOriginKeys,
+  TransformOriginSchema,
+  transformOriginStyleDefinition,
+} from "./transform-origin.definition";
 
 const transformOriginKeyMap = {
   center: "center",
@@ -28,15 +21,11 @@ const transformOriginKeyMap = {
   "bottom right": "bottom_right",
 } as const;
 
-const TransformOriginSchema = z.enum(transformOriginKeys);
-
 export const transformOriginStyle = {
-  name: "transformOrigin",
-  label: "builder.pageBuilder.styles.properties.transformOrigin",
-  description: "CSS transform-origin",
-  category: "effects",
+  ...transformOriginStyleDefinition,
+
   icon: ({ className }) => <Crosshair className={className} />,
-  schema: TransformOriginSchema,
+
   defaultValue: "center",
   renderToCSS: (value) => {
     if (!value || value === "center") return null;

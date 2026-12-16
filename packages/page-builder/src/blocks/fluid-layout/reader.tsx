@@ -13,8 +13,8 @@ import {
   FLUID_TABLET_COLUMNS,
   FLUID_TABLET_MAX_WIDTH,
   FluidLayoutReaderProps,
-  styles,
 } from "./schema";
+import { styles } from "./styles";
 import { getGridRowCount, placementsForChildIds } from "./utils";
 
 function squareRowCss(columns: number, gap: number): string {

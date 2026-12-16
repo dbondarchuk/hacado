@@ -541,14 +541,16 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
               <Copy /> {tAdmin("payment.card.copyLink")}
             </Button>
             <ResendPaymentLinkDialog payment={payment} onSuccess={onUpdate}>
-              <Button
-                variant="secondary"
-                size="md"
-                className="w-full"
-                disabled={linkActionLoading}
-              >
-                <Send /> {tAdmin("payment.card.resendLink")}
-              </Button>
+              {(sendLabel) => (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="w-full"
+                  disabled={linkActionLoading}
+                >
+                  <Send /> {sendLabel}
+                </Button>
+              )}
             </ResendPaymentLinkDialog>
             <Button
               variant="destructive"

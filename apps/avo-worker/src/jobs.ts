@@ -12,6 +12,7 @@ export interface AvoWorkerJob<TPayload, TResult> {
   execute(
     context: {
       signal: AbortSignal;
+      finalAttempt?: boolean;
       organizationId: string;
       requestId?: string;
       redis: Redis;

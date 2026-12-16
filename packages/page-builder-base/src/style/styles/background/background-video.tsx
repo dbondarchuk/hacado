@@ -4,21 +4,18 @@ import { Label } from "@hacado/ui/label";
 import { Video } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const BackgroundVideoSchema = z.object({
-  src: z.string().optional(),
-  poster: z.string().optional(),
-});
+import {
+  BackgroundVideoSchema,
+  backgroundVideoStyleDefinition,
+} from "./background-video.definition";
 
 export type BackgroundVideoValue = z.infer<typeof BackgroundVideoSchema>;
 
 export const backgroundVideoStyle = {
-  name: "backgroundVideo",
-  label: "builder.pageBuilder.styles.properties.backgroundVideo",
-  description: "Background video asset",
-  category: "background",
+  ...backgroundVideoStyleDefinition,
+
   icon: ({ className }) => <Video className={className} />,
-  schema: BackgroundVideoSchema,
+
   defaultValue: {},
   renderToCSS: (value) => {
     if (!value?.src) return null;

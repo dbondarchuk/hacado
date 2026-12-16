@@ -2,16 +2,13 @@ import {
   catalogFromSchemas,
   createAdapterFromCatalog,
   mergeBlockCatalogs,
-  resolveCatalogDefaultValue,
   type BlockCatalogEntry,
   type BuilderAIAdapter,
   type BuilderKind,
 } from "@hacado/ai-builder-core";
-import { AppsBlocksEditors } from "@hacado/app-store/blocks/editors";
 import { PAGE_BLOCK_AI_CATALOG_META } from "@hacado/page-builder/blocks/ai-catalog-meta";
 import { EditorBlockDefaults } from "@hacado/page-builder/blocks/defaults";
 import { EditorBlocksSchema as PageSchemas } from "@hacado/page-builder/blocks/schema";
-import type { ConnectedAppRef } from "./connected-apps";
 import {
   designTokensFromPageBuilder,
   styleCatalogFromPageBuilder,
@@ -23,54 +20,10 @@ export {
   styleCatalogFromPageBuilder,
 } from "./style-catalog";
 
-/**
- * Build AI catalog entries from installed apps using each app's editor registry
- * (capabilities, tags, allowedIn/allowedChildren) - not a parallel hand-maintained map.
- */
-function appBlockCatalog(
-  apps: ConnectedAppRef[] | undefined,
-  builder: "page" | "footer",
-): BlockCatalogEntry[] {
-  if (!apps?.length) return [];
-
-  return apps.flatMap((app) => {
-    const catalog = AppsBlocksEditors[app.appName];
-
-    if (!catalog) return [];
-
-    return Object.entries(catalog)
-      .filter(([, entry]) => {
-        if (builder === "footer") return entry.allowedInFooter;
-
-        return true;
-      })
-      .map(([type, entry]) => {
-        const editor = entry.editor;
-
-        return {
-          type,
-          displayName: String(editor?.displayName ?? type),
-          category: String(editor?.category ?? "apps"),
-          tags: editor?.tags,
-          capabilities: editor?.capabilities,
-          aiCapabilities: editor?.aiCapabilities,
-          allowedIn: editor?.allowedIn,
-          allowedChildren: editor?.allowedChildren,
-          allowedBuilderTypes: editor?.allowedBuilderTypes,
-          hideInBlocksPanel: editor?.hideInBlocksPanel,
-          description: editor?.aiDescription,
-          providerName: app.appName,
-          schema: entry.schema,
-          defaultValue: resolveCatalogDefaultValue(editor?.defaultValue),
-          defaultMetadata: entry.defaultMetadata?.(app.appName, app.appId),
-        } satisfies BlockCatalogEntry;
-      });
-  });
-}
-
 export function createPageBuilderAIAdapter(input: {
   builder: Extract<BuilderKind, "page" | "footer">;
-  apps?: ConnectedAppRef[];
+  /** App catalogs are composed by the caller; the adapter has no app-store dependency. */
+  additionalBlocks?: BlockCatalogEntry[];
 }): BuilderAIAdapter {
   // Do not import `@hacado/page-builder/blocks` here — that registry is
   // `"use client"` and AI capabilities would be missing in API routes.
@@ -81,18 +34,17 @@ export function createPageBuilderAIAdapter(input: {
     meta: PAGE_BLOCK_AI_CATALOG_META,
   });
 
-  const apps = appBlockCatalog(
-    input.apps,
-    input.builder === "footer" ? "footer" : "page",
-  );
+  const additionalBlocks = input.additionalBlocks ?? [];
 
   return createAdapterFromCatalog({
     builder: input.builder,
-    blocks: mergeBlockCatalogs(core, apps),
+    blocks: mergeBlockCatalogs(core, additionalBlocks),
     styles: styleCatalogFromPageBuilder(),
     designTokens: designTokensFromPageBuilder(),
-    cacheKeyPrefix: `${input.builder}:${(input.apps ?? [])
-      .map((app) => app.appName)
+    cacheKeyPrefix: `${input.builder}:${additionalBlocks
+      .map((block) =>
+        JSON.stringify([block.providerName, block.type, block.defaultMetadata]),
+      )
       .sort()
       .join(",")}`,
   });

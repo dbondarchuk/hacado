@@ -5,6 +5,7 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import {
   BlogPublicKeys,
@@ -12,11 +13,7 @@ import {
   blogPublicNamespace,
 } from "../../translations/types";
 import { getReadingTimeLabel } from "./formats";
-import {
-  BlogPostReadTimeProps,
-  BlogPostReadTimePropsDefaults,
-  styles,
-} from "./schema";
+import { BlogPostReadTimeProps, BlogPostReadTimePropsDefaults } from "./schema";
 
 type BlogPostReadTimeComponentProps = {
   props: BlogPostReadTimeProps["props"];

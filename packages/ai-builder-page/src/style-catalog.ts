@@ -8,8 +8,8 @@ import {
   breakpoints,
   COLORS_LIST,
   states,
-} from "@hacado/page-builder-base/style";
-import { FONT_FAMILIES } from "@hacado/page-builder-base/style-inputs";
+} from "@hacado/page-builder-base/style/definitions";
+import { FONT_FAMILIES } from "@hacado/page-builder-base/style/fonts";
 
 const breakpointHint = `Responsive tokens (${breakpoints.join(", ")}). Always an array of tokens - never a bare string like "mobile".`;
 
