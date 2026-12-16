@@ -3,18 +3,14 @@ import { RawNumberInputWithUnitsAndKeywords } from "../../../style-inputs/base/r
 import { widthOrHeightOptions } from "../../../style-inputs/base/types";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitOrKeywordCss } from "../../utils";
-import { getZNumberValueWithUnitOrKeyword } from "../../zod";
-
-const MaxHeightSchema = getZNumberValueWithUnitOrKeyword(
-  widthOrHeightOptions.map((option) => option.value),
-);
+import {
+  MaxHeightSchema,
+  maxHeightStyleDefinition,
+} from "./max-height.definition";
 
 export const maxHeightStyle = {
-  name: "maxHeight",
-  label: "builder.pageBuilder.styles.properties.maxHeight",
-  description: "CSS max-height",
-  category: "layout",
-  schema: MaxHeightSchema,
+  ...maxHeightStyleDefinition,
+
   icon: ({ className }) => <RulerDimensionLine className={className} />,
   defaultValue: { value: 100, unit: "%" },
   renderToCSS: (value) => {

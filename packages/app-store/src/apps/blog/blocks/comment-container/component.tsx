@@ -4,10 +4,11 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { BlogCommentPublic } from "../../models";
 import { BlogPublicAllKeys } from "../../translations/types";
-import { BlogCommentContainerReaderProps, styles } from "./schema";
+import { BlogCommentContainerReaderProps } from "./schema";
 
 type BlogCommentContainerComponentProps = {
   comment: BlogCommentPublic | null;

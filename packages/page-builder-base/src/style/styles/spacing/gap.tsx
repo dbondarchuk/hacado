@@ -2,16 +2,11 @@ import { RulerDimensionLine } from "lucide-react";
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitCss } from "../../utils";
-import { zNumberValueWithUnit } from "../../zod";
-
-const GapSchema = zNumberValueWithUnit;
+import { GapSchema, gapStyleDefinition } from "./gap.definition";
 
 export const gapStyle = {
-  name: "gap",
-  label: "builder.pageBuilder.styles.properties.gap",
-  description: "CSS gap for flex/grid",
-  category: "spacing",
-  schema: GapSchema,
+  ...gapStyleDefinition,
+
   icon: ({ className }) => <RulerDimensionLine className={className} />,
   defaultValue: { value: 0.5, unit: "rem" },
   renderToCSS: (value) => {

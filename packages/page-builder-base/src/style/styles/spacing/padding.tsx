@@ -2,18 +2,13 @@ import { PanelLeftClose } from "lucide-react";
 import { FourSideValuesInput } from "../../../style-inputs/four-side-values-input";
 import { StyleDefinition } from "../../types";
 import { renderFourSideValuesCss } from "../../utils";
-import { zFourSideValues } from "../../zod";
-
-const PaddingSchema = zFourSideValues;
+import { PaddingSchema, paddingStyleDefinition } from "./padding.definition";
 
 const notAllowedGlobalKeywords = ["auto" as const];
 
 export const paddingStyle = {
-  name: "padding",
-  label: "builder.pageBuilder.styles.properties.padding",
-  description: "CSS padding (top/right/bottom/left)",
-  category: "spacing",
-  schema: PaddingSchema,
+  ...paddingStyleDefinition,
+
   icon: ({ className }) => <PanelLeftClose className={className} />,
   defaultValue: {
     top: null,

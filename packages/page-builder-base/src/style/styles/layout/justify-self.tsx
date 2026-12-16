@@ -3,17 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { AlignHorizontalSpaceAround } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const justifySelfKeys = ["auto", "start", "end", "center", "stretch"] as const;
-
-const JustifySelfSchema = z.enum(justifySelfKeys);
+import {
+  justifySelfKeys,
+  JustifySelfSchema,
+  justifySelfStyleDefinition,
+} from "./justify-self.definition";
 
 export const justifySelfStyle = {
-  name: "justifySelf",
-  label: "builder.pageBuilder.styles.properties.justifySelf",
-  description: "CSS justify-self for grid item",
-  category: "layout",
-  schema: JustifySelfSchema,
+  ...justifySelfStyleDefinition,
+
   icon: ({ className }) => <AlignHorizontalSpaceAround className={className} />,
   defaultValue: "auto",
   renderToCSS: (value) => {

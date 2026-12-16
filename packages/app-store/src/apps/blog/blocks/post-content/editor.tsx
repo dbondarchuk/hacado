@@ -4,6 +4,7 @@ import { useCurrentBlock, useEditorArgs } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { PlateStaticEditor } from "@hacado/rte";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
@@ -13,11 +14,7 @@ import {
   blogPublicNamespace,
 } from "../../translations/types";
 import { resolveBlogPostDisplayContent } from "./resolve-display-content";
-import {
-  BlogPostContentProps,
-  BlogPostContentPropsDefaults,
-  styles,
-} from "./schema";
+import { BlogPostContentProps, BlogPostContentPropsDefaults } from "./schema";
 
 export const BlogPostContentEditor = ({
   props,

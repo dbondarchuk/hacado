@@ -1,27 +1,19 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Combobox } from "@hacado/ui/combobox";
 import { Scissors } from "lucide-react";
-import * as z from "zod";
+import {
+  BackgroundClipSchema,
+  backgroundClipStyleDefinition,
+  options,
+} from "./background-clip.definition";
+
 import { StyleDefinition } from "../../types";
 
-const options = [
-  "border-box",
-  "padding-box",
-  "content-box",
-  "text",
-  "initial",
-  "inherit",
-] as const;
-
-const BackgroundClipSchema = z.enum(options);
-
 export const backgroundClipStyle = {
-  name: "backgroundClip",
-  label: "builder.pageBuilder.styles.properties.backgroundClip",
-  description: "CSS background-clip",
-  category: "background",
+  ...backgroundClipStyleDefinition,
+
   icon: ({ className }) => <Scissors className={className} />,
-  schema: BackgroundClipSchema,
+
   defaultValue: "border-box",
   renderToCSS: (value) => {
     if (!value) return null;

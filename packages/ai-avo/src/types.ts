@@ -1,3 +1,4 @@
+import type { AIToolsJobTool } from "@hacado/ai-tools";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
 import type { AvoAgentToolDeps } from "./agents";
@@ -15,4 +16,5 @@ export type RunAvoOrchestratorInput = {
   onEvent?: (event: string, data: unknown) => void;
   /** On-demand specialist agents (platform + discovered apps). */
   agentDeps?: AvoAgentToolDeps;
+  insightTools?: AIToolsJobTool[];
 };

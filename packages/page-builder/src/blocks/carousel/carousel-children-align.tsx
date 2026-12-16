@@ -6,15 +6,12 @@ import {
 import { Combobox } from "@hacado/ui/combobox";
 import { AlignLeft } from "lucide-react";
 import * as z from "zod";
+import {
+  carouselChildrenAlignKeys,
+  CarouselChildrenAlignSchema,
+  carouselChildrenAlignStyle as definition,
+} from "./carousel-children-align.definition";
 
-const carouselChildrenAlignKeys = [
-  "left",
-  "center",
-  "right",
-  "justify",
-] as const;
-
-const CarouselChildrenAlignSchema = z.enum(carouselChildrenAlignKeys);
 const carouselChildrenAlignToJustifyItemsMap: Record<
   typeof CarouselChildrenAlignSchema._output,
   typeof justifyItemsStyle.schema._output
@@ -26,10 +23,7 @@ const carouselChildrenAlignToJustifyItemsMap: Record<
 };
 
 export const carouselChildrenAlignStyle = {
-  name: "carouselChildrenAlign",
-  label: "builder.pageBuilder.blocks.carousel.styles.carouselChildrenAlign",
-  category: "layout",
-  schema: CarouselChildrenAlignSchema,
+  ...definition,
   icon: ({ className }: { className?: string }) => (
     <AlignLeft className={className} />
   ),

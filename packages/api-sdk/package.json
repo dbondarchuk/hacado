@@ -27,6 +27,7 @@
     "@hacado/utils": "*"
   },
   "exports": {
+    "./admin/avo-insights": "./src/admin/avo-insights.ts",
     ".": "./src/index.ts",
     "./admin/utils": "./src/admin/api/utils.ts",
     "./client/utils": "./src/client/api/utils.ts",

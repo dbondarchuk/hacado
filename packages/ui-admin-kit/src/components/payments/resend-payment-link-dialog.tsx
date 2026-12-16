@@ -4,7 +4,11 @@ import { customersApi } from "@hacado/api-sdk/admin/customers";
 import { paymentsApi } from "@hacado/api-sdk/admin/payments";
 import { useI18n } from "@hacado/i18n/client";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
-import { Payment, PaymentSummary } from "@hacado/types/booking";
+import {
+  hasSentPaymentLink,
+  Payment,
+  PaymentSummary,
+} from "@hacado/types/booking";
 import { Button } from "@hacado/ui/button";
 import {
   Form,
@@ -54,7 +58,7 @@ type ResendFormValues = z.infer<typeof resendSchema>;
 
 export type ResendPaymentLinkDialogProps = {
   payment: Payment | PaymentSummary;
-  children: React.ReactNode;
+  children: React.ReactNode | ((label: string) => React.ReactNode);
   onSuccess?: (payment: Payment) => void;
 };
 
@@ -65,6 +69,12 @@ export const ResendPaymentLinkDialog = ({
 }: ResendPaymentLinkDialogProps) => {
   const t = useI18n("admin");
   const [open, setOpen] = useState(false);
+  const [sentPaymentId, setSentPaymentId] = useState<string>();
+  const wasSent = sentPaymentId === payment._id || hasSentPaymentLink(payment);
+  const sendLabel = t(
+    wasSent ? "payment.card.resendLink" : "payment.card.sendLink",
+  );
+
   const [loading, setLoading] = useState(false);
   const [emailDestinations, setEmailDestinations] = useState<string[]>([]);
   const [phoneDestinations, setPhoneDestinations] = useState<string[]>([]);
@@ -201,6 +211,7 @@ export const ResendPaymentLinkDialog = ({
         },
       );
 
+      setSentPaymentId(payment._id);
       setOpen(false);
       onSuccess?.(result.payment);
     } catch (error) {
@@ -212,12 +223,18 @@ export const ResendPaymentLinkDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onDialogOpenChange}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger asChild>
+        {typeof children === "function" ? children(sendLabel) : children}
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("payment.card.resendLink")}</DialogTitle>
+          <DialogTitle>{sendLabel}</DialogTitle>
           <DialogDescription>
-            {t("payment.card.resendLinkDescription")}
+            {t(
+              wasSent
+                ? "payment.card.resendLinkDescription"
+                : "payment.card.sendLinkDescription",
+            )}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -327,7 +344,7 @@ export const ResendPaymentLinkDialog = ({
             onClick={form.handleSubmit(onSubmit)}
           >
             {loading ? <Spinner /> : null}
-            {t("payment.card.resendLink")}
+            {t("payment.card.sendLink")}
           </Button>
         </DialogFooter>
       </DialogContent>

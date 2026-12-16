@@ -9,6 +9,91 @@ import { writeGeneratedFile } from "../packages/i18n/scripts/generate-locales-fr
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
+function sourceFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory()
+      ? sourceFiles(file)
+      : /\.tsx?$/.test(entry.name)
+        ? [file]
+        : [];
+  });
+}
+
+test("workspace package exports use explicit file paths without custom resolution conditions", () => {
+  const manifests = [path.join(root, "package.json")];
+  for (const directory of ["apps", "packages"]) {
+    for (const entry of fs.readdirSync(path.join(root, directory), {
+      withFileTypes: true,
+    })) {
+      const manifest = path.join(root, directory, entry.name, "package.json");
+      if (entry.isDirectory() && fs.existsSync(manifest))
+        manifests.push(manifest);
+    }
+  }
+  for (const file of manifests) {
+    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!manifest.exports || typeof manifest.exports === "string") continue;
+    for (const [subpath, target] of Object.entries(manifest.exports)) {
+      assert.equal(
+        typeof target,
+        "string",
+        `${path.relative(root, file)} export ${subpath} must name a file`,
+      );
+    }
+  }
+});
+
+test("core packages and insight tests do not import app implementations or application aliases", () => {
+  const directories = [
+    "ai-core",
+    "ai-builder-core",
+    "ai-builder-email",
+    "ai-builder-page",
+    "ai-avo",
+    "types",
+    "utils",
+  ].map((name) => path.join(root, "packages", name, "src"));
+  directories.push(path.join(root, "packages/services/src/avo-insights"));
+  const files = directories.flatMap(sourceFiles);
+  files.push(
+    path.join(
+      root,
+      "packages/services/src/events/handlers/avo-insights-handler.ts",
+    ),
+  );
+  const violations = [];
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      fs.readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    function visit(node) {
+      if (ts.isStringLiteral(node)) {
+        const specifier = node.text;
+        const resolved = specifier.startsWith(".")
+          ? path
+              .relative(root, path.resolve(path.dirname(file), specifier))
+              .replaceAll("\\", "/")
+          : specifier;
+        if (
+          specifier.startsWith("@/") ||
+          specifier === "@hacado/app-store" ||
+          specifier.startsWith("@hacado/app-store/") ||
+          /^(?:apps\/|packages\/app-store\/)/.test(resolved)
+        ) {
+          violations.push(`${path.relative(root, file)}: ${specifier}`);
+        }
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+  }
+  assert.deepEqual(violations, []);
+});
+
 test("generated translations load at runtime and resolve to small declarations in TypeScript", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "hacado-i18n-"));
   try {

@@ -1,0 +1,345 @@
+const assert = require("node:assert/strict");
+const { build } = require("esbuild");
+const Module = require("node:module");
+const path = require("node:path");
+const { test } = require("node:test");
+
+test("core builder exports load without app registrations, editor components, or custom conditions", async () => {
+  for (const suffix of ["", "/server"]) {
+    const result = await build({
+      stdin: {
+        contents: `
+          export { createPageBuilderAIAdapter } from "@hacado/ai-builder-page${suffix}";
+          export { createEmailBuilderAIAdapter } from "@hacado/ai-builder-email${suffix}";
+        `,
+        resolveDir: path.resolve(__dirname, ".."),
+      },
+      bundle: true,
+      platform: "node",
+      format: "cjs",
+      target: "node22",
+      write: false,
+      metafile: true,
+    });
+
+    const forbidden = Object.keys(result.metafile.inputs).filter((file) =>
+      /^apps\/|packages\/app-store\/|packages\/ui(?:-admin(?:-kit)?)?\/|\/configuration\.tsx$|\/editor\.tsx$/.test(
+        file.replaceAll("\\", "/"),
+      ),
+    );
+    assert.deepEqual(forbidden, []);
+
+    const filename = path.resolve(__dirname, "core-builder-smoke.cjs");
+    const compiled = new Module(filename, module);
+    compiled.filename = filename;
+    compiled.paths = Module._nodeModulePaths(__dirname);
+    compiled.require = (id) => {
+      assert.ok(id !== "next" && !id.startsWith("next/"), id);
+      return require(id);
+    };
+    compiled._compile(result.outputFiles[0].text, filename);
+    assert.ok(
+      compiled.exports
+        .createPageBuilderAIAdapter({ builder: "page" })
+        .getSchemas().Heading,
+    );
+    assert.ok(
+      compiled.exports.createEmailBuilderAIAdapter().getSchemas().Heading,
+    );
+  }
+});
+
+test("worker builders expose usable core and app schemas without browser or Next.js imports", async () => {
+  const result = await build({
+    stdin: {
+      contents: `
+        import { createPageBuilderAIAdapter as createAdapter } from "@hacado/ai-builder-page/server";
+        import { getAppBlockCatalog } from "@hacado/app-store/blocks/ai-catalog";
+        export const createPageBuilderAIAdapter = ({apps, builder}) => createAdapter({builder, additionalBlocks: getAppBlockCatalog(apps, builder)});
+        export { createEmailBuilderAIAdapter } from "@hacado/ai-builder-email/server";
+      `,
+      resolveDir: path.resolve(__dirname, ".."),
+    },
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: "node22",
+    alias: { "lucide-react/dynamic": "lucide-react/dynamic.mjs" },
+    write: false,
+    outfile: "avo-builder-smoke.cjs",
+    loader: { ".css": "empty" },
+  });
+
+  const filename = path.resolve(__dirname, "avo-builder-smoke.cjs");
+  const compiled = new Module(filename, module);
+  compiled.filename = filename;
+  compiled.paths = Module._nodeModulePaths(__dirname);
+  compiled.require = (id) => {
+    assert.ok(id !== "next" && !id.startsWith("next/"), id);
+    return require(id);
+  };
+
+  compiled._compile(result.outputFiles[0].text, filename);
+
+  const page = compiled.exports.createPageBuilderAIAdapter({
+    builder: "page",
+    apps: [
+      { appId: "blog-install", appName: "blog" },
+      { appId: "gift-install", appName: "gift-card-studio" },
+      { appId: "waitlist-install", appName: "waitlist" },
+    ],
+  });
+
+  const schemas = page.getSchemas();
+  for (const name of [
+    "Heading",
+    "PageLayout",
+    "BlogPostTitle",
+    "GiftCardPurchase",
+    "BookingModern",
+  ])
+    assert.ok(schemas[name], name);
+
+  const blocks = await page.getBlockSchemas({
+    blockTypes: ["Heading", "GiftCardPurchase"],
+  });
+
+  assert.equal(blocks.length, 2);
+  assert.ok(blocks.every((block) => block.defaultValue));
+  const styles = await page.getStyleSchema({
+    properties: ["fontSize", "backgroundColor"],
+  });
+
+  assert.equal(styles.length, 2);
+  assert.equal(
+    (
+      await page.getStyleSchema({
+        properties: [
+          "gridColumnStart",
+          "gridColumnEnd",
+          "gridRowStart",
+          "gridRowEnd",
+        ],
+      })
+    ).length,
+    4,
+  );
+
+  const headingStyles = blocks.find(
+    (block) => block.type === "Heading",
+  ).supportedStyles;
+
+  assert.ok(headingStyles.some((style) => style.name === "gridColumnStart"));
+  assert.ok(!headingStyles.some((style) => style.name === "objectFit"));
+  assert.equal(
+    blocks.find((block) => block.type === "GiftCardPurchase").defaultMetadata
+      .giftCardStudioAppId,
+    "gift-install",
+  );
+
+  assert.ok((await page.getDesignTokens()).length > 0);
+
+  const email = compiled.exports.createEmailBuilderAIAdapter();
+  const emailBlocks = await email.getBlockSchemas({
+    blockTypes: ["Heading", "Button", "EmailLayout"],
+  });
+
+  assert.equal(emailBlocks.length, 3);
+  assert.ok(emailBlocks.every((block) => block.defaultValue));
+  assert.ok(
+    (await email.getBlockAICapabilities({ blockType: "Heading" })).length > 0,
+  );
+});
+
+test("app material preparation uses the queued regeneration record and passes verified insight context", async () => {
+  const stubs = {
+    "@hacado/services/avo-insights":
+      'export const insightCollections = {preparations:"preparations",campaigns:"campaigns"}; export const insightId = () => "canonical-original"; export {InsightPreparationRejectedError, isInsightPreparationInfrastructureError} from "./packages/services/src/avo-insights/errors.ts";',
+    "@hacado/services/database":
+      "export const getDbConnection = async () => globalThis.__avoPreparationTestDb;",
+    "@hacado/ai-core":
+      'export const getAIProvider = () => {throw new Error("App material must not call AI")}; export const resolveModelForTask = getAIProvider; export const trackUsage = getAIProvider;',
+    "./specialist-agents": "export const createAvoAgentToolDeps = () => ({});",
+  };
+
+  const result = await build({
+    stdin: {
+      contents:
+        'export {runInsightPreparation} from "@hacado/avo-runtime/insight-preparation";',
+      resolveDir: path.resolve(__dirname, ".."),
+    },
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: "node22",
+    write: false,
+    plugins: [
+      {
+        name: "preparation-boundaries",
+        setup(builder) {
+          builder.onResolve({ filter: /.*/ }, (args) =>
+            stubs[args.path]
+              ? { path: args.path, namespace: "boundary" }
+              : undefined,
+          );
+
+          builder.onLoad({ filter: /.*/, namespace: "boundary" }, (args) => ({
+            contents: stubs[args.path],
+            loader: "js",
+            resolveDir: path.resolve(__dirname, ".."),
+          }));
+        },
+      },
+    ],
+  });
+
+  const filename = path.resolve(__dirname, "avo-preparation-test.cjs");
+  const compiled = new Module(filename, module);
+  compiled.filename = filename;
+  compiled.paths = Module._nodeModulePaths(__dirname);
+  compiled._compile(result.outputFiles[0].text, filename);
+  const asset = "app:custom:link";
+  const original = {
+    _id: "canonical-original",
+    organizationId: "org",
+    insightId: "insight",
+    revision: "rev",
+    asset,
+    status: "ready",
+    result: { data: { text: "Keep original" } },
+  };
+
+  const regenerated = {
+    ...original,
+    _id: "queued-new-version",
+    status: "queued",
+    attemptId: "attempt-2",
+    updatedAt: new Date(),
+  };
+
+  delete regenerated.result;
+  const rows = [original, regenerated];
+  const matches = (row, query) =>
+    Object.entries(query).every(([key, value]) =>
+      value && typeof value === "object" && "$in" in value
+        ? value.$in.includes(row[key])
+        : row[key] === value,
+    );
+
+  const collection = {
+    find: (query) => ({
+      toArray: async () => rows.filter((row) => matches(row, query)),
+    }),
+    findOne: async (query) => rows.find((row) => matches(row, query)),
+    updateOne: async (query, update) => {
+      const row = rows.find((row) => matches(row, query));
+      if (!row) return { modifiedCount: 0 };
+
+      Object.assign(row, update.$set);
+      return { modifiedCount: 1 };
+    },
+  };
+
+  globalThis.__avoPreparationTestDb = { collection: () => collection };
+  const insight = {
+    _id: "insight",
+    revision: "rev",
+    detectorId: "unpaid",
+    facts: { balance: { value: 20 } },
+  };
+
+  let runs = 0;
+  const provider = {
+    getInsightMaterialAssets: () => [{ asset }],
+    prepareInsightMaterial: async (_app, input) => {
+      runs++;
+      assert.equal(input.insight, insight);
+      return {
+        status: "completed",
+        presentation: { kind: "app", appName: "custom" },
+        data: { amount: 20 },
+      };
+    },
+  };
+
+  const services = {
+    organizationService: {
+      getOrganization: async () => ({ slug: "example", domain: "example.com" }),
+    },
+    configurationService: {
+      getConfiguration: async () => ({
+        name: "Business",
+        timeZone: "America/Toronto",
+      }),
+    },
+    connectedAppsService: {
+      getAppsByScope: async () => [{ _id: "custom", status: "connected" }],
+      getAppService: async () => ({ service: provider }),
+    },
+  };
+
+  const background = {
+    service: {
+      organizationId: "org",
+      get: async () => insight,
+      allowedAssets: async () => [asset],
+      preparations: async () => rows,
+    },
+    services,
+    access: {
+      user: { memberId: "owner", id: "owner", language: "en" },
+      accessibleAppIds: new Set(["custom"]),
+    },
+    apps: [{ _id: "custom" }],
+  };
+
+  const input = {
+    insightId: "insight",
+    revision: "rev",
+    assets: [asset],
+    brief: "Updated brief",
+  };
+
+  try {
+    const output = await compiled.exports.runInsightPreparation(
+      input,
+      undefined,
+      background,
+      { "queued-new-version": "attempt-2" },
+    );
+
+    assert.equal(output[0]._id, "queued-new-version");
+    assert.equal(regenerated.status, "ready");
+    assert.equal(regenerated.result.data.amount, 20);
+    assert.equal(original.result.data.text, "Keep original");
+    assert.equal(runs, 1);
+    assert.deepEqual(
+      await compiled.exports.runInsightPreparation(
+        input,
+        undefined,
+        background,
+        { "queued-new-version": "old-attempt" },
+      ),
+      [],
+    );
+
+    assert.equal(runs, 1);
+    regenerated.status = "queued";
+    provider.prepareInsightMaterial = async () => {
+      throw Object.assign(new Error("Connection lost"), {
+        name: "MongoNetworkError",
+      });
+    };
+    await assert.rejects(
+      compiled.exports.runInsightPreparation(input, undefined, background, {
+        "queued-new-version": "attempt-2",
+      }),
+      { name: "MongoNetworkError" },
+    );
+    assert.equal(regenerated.status, "preparing");
+    assert.equal(regenerated.error, undefined);
+    assert.equal(original.status, "ready");
+  } finally {
+    delete globalThis.__avoPreparationTestDb;
+  }
+});

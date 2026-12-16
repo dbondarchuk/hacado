@@ -1,5 +1,5 @@
 import { generateId } from "@hacado/builder/helpers";
-import { COLORS } from "@hacado/page-builder-base/style";
+import { COLORS } from "@hacado/page-builder-base/style/colors";
 import { ButtonPropsDefaults } from "../button/defaults";
 import { InlineContainerPropsDefaults } from "../inline-container/defaults";
 import type { PopupProps } from "./schema";

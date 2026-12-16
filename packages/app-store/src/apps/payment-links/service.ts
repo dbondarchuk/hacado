@@ -5,6 +5,10 @@ import {
   renderResolvedEmailTemplate,
   resolveEmailTemplate,
 } from "@hacado/services/resolve-email-template";
+import type {
+  IAvoInsightMaterialProvider,
+  InsightMaterialPreparationResult,
+} from "@hacado/types/apps";
 import {
   ApiRequest,
   ApiResponse,
@@ -27,6 +31,7 @@ import {
   PublicPageClaim,
   SendPaymentLinkRequest,
 } from "@hacado/types/apps";
+import type { InsightCandidate } from "@hacado/types/avo-insights";
 import {
   CollectPayment,
   Payment,
@@ -65,6 +70,12 @@ import { randomBytes } from "crypto";
 import { DateTime } from "luxon";
 import { PAYMENT_LINK_VERIFIED_COOKIE } from "./const";
 import { demoPaymentLink } from "./demo-arguments";
+import {
+  paymentLinkDraft,
+  paymentLinkInsightMaterials,
+  savePaymentLinkInsight,
+  supportsPaymentLinkInsight,
+} from "./insights";
 import { getPaymentLinkSms } from "./messages";
 import { PaymentLinksSettings, paymentLinksSettingsSchema } from "./models";
 import {
@@ -100,6 +111,7 @@ export class PaymentLinksConnectedApp
   implements
     IConnectedApp,
     IPaymentLinkProvider,
+    IAvoInsightMaterialProvider,
     IPublicPageProvider,
     ICommunicationTemplatesProvider,
     IDemoArgumentsProvider,
@@ -114,6 +126,41 @@ export class PaymentLinksConnectedApp
     );
   }
 
+  public getInsightMaterialAssets: IAvoInsightMaterialProvider["getInsightMaterialAssets"] =
+    (app) => paymentLinkInsightMaterials(app);
+  public getInsightMaterialAssetsForInsight(
+    app: ConnectedAppData,
+    insight: InsightCandidate,
+  ) {
+    return supportsPaymentLinkInsight(insight)
+      ? paymentLinkInsightMaterials(app)
+      : [];
+  }
+  public prepareInsightMaterial: IAvoInsightMaterialProvider["prepareInsightMaterial"] =
+    async (app, input): Promise<InsightMaterialPreparationResult> => {
+      if (input.asset !== `app:${app._id}:payment-link` || !input.insight)
+        throw new Error("Unsupported material");
+
+      const data = await paymentLinkDraft(this.props.services, input.insight);
+      return {
+        status: "completed",
+        presentation: { kind: "app", appName: app.name },
+        data,
+      };
+    };
+  public saveInsightMaterial: IAvoInsightMaterialProvider["saveInsightMaterial"] =
+    async (app, asset, data, context) => {
+      if (asset !== `app:${app._id}:payment-link`)
+        throw new Error("Unsupported material");
+
+      return savePaymentLinkInsight(
+        this.props.services,
+        this,
+        app,
+        data,
+        context,
+      );
+    };
   public async getDemoArguments(): Promise<DemoArguments> {
     const organization =
       await this.props.services.organizationService.getOrganization();

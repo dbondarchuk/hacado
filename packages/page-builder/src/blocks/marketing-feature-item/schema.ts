@@ -6,14 +6,14 @@ import {
   embeddedSlotSchema,
   migratePropsSlots,
   migrateSlotValue,
-} from "@hacado/page-builder-base/slots";
+} from "@hacado/page-builder-base/slots/schema";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 import { GridContainerPropsDefaults } from "../grid-container/defaults";
 import { HeadingPropsDefaults } from "../heading/defaults";
 import { IconPropsDefaults } from "../icon/defaults";
 import { InlineContainerPropsDefaults } from "../inline-container/defaults";
 import { TextPropsDefaults } from "../text/defaults";
-import { zStyles } from "./styles";
 
 const SLOT_KEYS = [
   "cardIcon",

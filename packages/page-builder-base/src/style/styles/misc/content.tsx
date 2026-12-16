@@ -1,19 +1,15 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Input } from "@hacado/ui/input";
 import { Quote } from "lucide-react";
-import * as z from "zod";
+import { ContentSchema, contentStyleDefinition } from "./content.definition";
+
 import { StyleDefinition } from "../../types";
 
-const ContentSchema = z.string();
-
 export const contentStyle = {
-  name: "content",
-  label: "builder.pageBuilder.styles.properties.content",
-  description: "CSS content for ::before/::after",
-  category: "misc",
+  ...contentStyleDefinition,
+
   icon: ({ className }) => <Quote className={className} />,
-  schema: ContentSchema,
-  allowExpression: false,
+
   defaultValue: '""',
   renderToCSS: (value) => {
     if (value === null || typeof value === "undefined") return null;

@@ -1,16 +1,15 @@
 import { Percent } from "lucide-react";
-import * as z from "zod";
+import {
+  FlexBasisSchema,
+  flexBasisStyleDefinition,
+} from "./flex-basis.definition";
+
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
 
-const FlexBasisSchema = z.coerce.number<number>().min(0).max(100).int();
-
 export const flexBasisStyle = {
-  name: "flexBasis",
-  label: "builder.pageBuilder.styles.properties.flexBasis",
-  description: "CSS flex-basis",
-  category: "effects",
-  schema: FlexBasisSchema,
+  ...flexBasisStyleDefinition,
+
   icon: ({ className }) => <Percent className={className} />,
   defaultValue: 100,
   renderToCSS: (value) => {

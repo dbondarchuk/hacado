@@ -4,9 +4,10 @@ import {
   isImageGenerationEnabled,
   type BuilderKind,
 } from "@hacado/ai-builder-core";
-import { createEmailBuilderAIAdapter } from "@hacado/ai-builder-email";
-import { createPageBuilderAIAdapter } from "@hacado/ai-builder-page";
+import { createEmailBuilderAIAdapter } from "@hacado/ai-builder-email/server";
+import { createPageBuilderAIAdapter } from "@hacado/ai-builder-page/server";
 import { createTextMessageBuilderAIAdapter } from "@hacado/ai-builder-text-message";
+import { getAppBlockCatalog } from "@hacado/app-store/blocks/ai-catalog";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -104,7 +105,10 @@ export async function GET(request: NextRequest) {
         ? createTextMessageBuilderAIAdapter()
         : builder === "email"
           ? createEmailBuilderAIAdapter()
-          : createPageBuilderAIAdapter({ builder, apps });
+          : createPageBuilderAIAdapter({
+              builder,
+              additionalBlocks: getAppBlockCatalog(apps, builder),
+            });
 
     if (blockType) {
       const capabilities = await adapter.getBlockAICapabilities({ blockType });

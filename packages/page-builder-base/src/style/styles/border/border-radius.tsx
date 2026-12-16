@@ -7,15 +7,11 @@ import {
   renderAllOrPerCornerCss,
   renderRawNumberWithUnitCss,
 } from "../../utils";
+import { type NumberValueWithUnit, PerCornerKey } from "../../zod";
 import {
-  type NumberValueWithUnit,
-  PerCornerKey,
-  zAllOrPerCorner,
-  zNumberValueWithUnit,
-} from "../../zod";
-
-const BorderRadiusItemSchema = zNumberValueWithUnit;
-const BorderRadiusSchema = zAllOrPerCorner(BorderRadiusItemSchema);
+  BorderRadiusSchema,
+  borderRadiusStyleDefinition,
+} from "./border-radius.definition";
 
 const defaultBorderRadius: NumberValueWithUnit = { value: 0, unit: "%" };
 
@@ -28,12 +24,10 @@ const turn: Record<PerCornerKey | "all", string> = {
 };
 
 export const borderRadiusStyle = {
-  name: "borderRadius",
-  label: "builder.pageBuilder.styles.properties.borderRadius",
-  description: "CSS border-radius",
+  ...borderRadiusStyleDefinition,
+
   icon: ({ className }) => <SquareRoundCorner className={className} />,
-  category: "border",
-  schema: BorderRadiusSchema,
+
   defaultValue: defaultBorderRadius,
   renderToCSS: (value) =>
     renderAllOrPerCornerCss(value, "border-radius", renderRawNumberWithUnitCss),

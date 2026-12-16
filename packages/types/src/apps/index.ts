@@ -1,3 +1,4 @@
+export type { AvoInsightDetector, IAvoInsightProvider } from "../avo-insights";
 export * from "./ai-agent-provider";
 export * from "./ai-tools-provider";
 export * from "./app";
@@ -6,6 +7,8 @@ export * from "./app-target";
 export * from "./asset-provider";
 export * from "./assets";
 export * from "./availability-provider";
+export * from "./avo-insight-action-provider";
+export * from "./avo-insight-material-provider";
 export * from "./calendars";
 export * from "./command-search-provider";
 export * from "./communication-templates-provider";

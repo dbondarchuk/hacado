@@ -109,3 +109,8 @@ export const sendCommunicationRequestSchema = z
 export type SendCommunicationRequest = z.infer<
   typeof sendCommunicationRequestSchema
 >;
+
+export type EmailCommunicationDraft = Pick<
+  Extract<SendCommunicationRequest, { channel: "email" }>,
+  "channel" | "subject" | "content"
+>;

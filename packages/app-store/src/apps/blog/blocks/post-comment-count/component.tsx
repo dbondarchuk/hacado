@@ -2,8 +2,9 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
-import { BlogPostCommentCountProps, styles } from "./schema";
+import { BlogPostCommentCountProps } from "./schema";
 
 type BlogPostCommentCountComponentProps = {
   label: string;

@@ -3,7 +3,7 @@ import {
   ALL_STYLES,
   COLORS,
   getStylesSchema,
-} from "@hacado/page-builder-base/style";
+} from "@hacado/page-builder-base/style/definitions";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
 

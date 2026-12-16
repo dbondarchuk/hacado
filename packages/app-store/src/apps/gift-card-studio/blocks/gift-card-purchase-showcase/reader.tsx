@@ -4,9 +4,10 @@ import {
   ReaderEmbeddedSlotChildren,
   ReplaceOriginalColors,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { GiftCardPurchaseShowcaseReader } from "./reader-component";
-import { GiftCardPurchaseShowcaseBlockReaderProps, styles } from "./schema";
+import { GiftCardPurchaseShowcaseBlockReaderProps } from "./schema";
 
 export const GiftCardPurchaseShowcaseBlockReaderWrapper = (
   props: GiftCardPurchaseShowcaseBlockReaderProps & {

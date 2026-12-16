@@ -1,10 +1,10 @@
 import { generateId } from "@hacado/builder/helpers";
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import type { I18nFn } from "@hacado/i18n";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 import { ContainerPropsDefaults } from "../container/defaults";
 import { ImagePropsDefaults } from "../image/defaults";
-import { zStyles } from "./styles";
 
 export const MarketingScrollingLogosPropsSchema = z.object({
   style: zStyles.describe(

@@ -48,6 +48,7 @@ export type AvoInspectSitePayload = {
 };
 
 export interface IAvoWorkerService {
+  prepareInsightMaterials(preparationJobId: string): Promise<void>;
   inspectSite(
     input: AvoInspectSitePayload,
     options?: {

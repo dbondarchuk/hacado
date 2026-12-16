@@ -52,6 +52,9 @@ export type AppScope = Extandable<
   | "customer-appointment-text-message"
   | "ai-tools-provider"
   | "ai-agent-provider"
+  | "avo-insight-action-provider"
+  | "avo-insight-material-provider"
+  | "avo-insight-provider"
   | "asset-provider"
 >;
 

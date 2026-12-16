@@ -17,19 +17,11 @@ import * as z from "zod";
 import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-input";
 import { COLORS, getColorStyle } from "../../helpers/colors";
 import { StyleDefinition } from "../../types";
-import { zColor } from "../../zod";
-
-const gradientDirectionOptions = [
-  "to-right",
-  "to-left",
-  "to-top",
-  "to-bottom",
-  "to-top-right",
-  "to-top-left",
-  "to-bottom-right",
-  "to-bottom-left",
-  "custom",
-] as const;
+import {
+  BackgroundImageSchema,
+  backgroundImageStyleDefinition,
+  gradientDirectionOptions,
+} from "./background-image.definition";
 
 const gradientDirectionOptionsLabels: Record<GradientDirection, BuilderKeys> = {
   "to-right": "pageBuilder.styles.backgroundImage.toRight",
@@ -45,15 +37,6 @@ const gradientDirectionOptionsLabels: Record<GradientDirection, BuilderKeys> = {
 
 type GradientDirection = (typeof gradientDirectionOptions)[number];
 
-const BackgroundImageSchema = z.object({
-  type: z.enum(["url", "gradient", "none"]),
-  value: z.string().optional(),
-  gradientType: z.enum(["linear", "radial"]).optional(),
-  gradientDirection: z.enum(gradientDirectionOptions).optional(),
-  gradientAngle: z.coerce.number<number>().min(0).max(360).optional(),
-  gradientColors: z.array(zColor).optional(),
-});
-
 const getLinearGradientDirection = (
   value: z.infer<typeof BackgroundImageSchema>,
 ) => {
@@ -65,12 +48,10 @@ const getLinearGradientDirection = (
 };
 
 export const backgroundImageStyle = {
-  name: "backgroundImage",
-  label: "builder.pageBuilder.styles.properties.backgroundImage",
-  description: "Background image, gradient, or asset URL",
-  category: "background",
+  ...backgroundImageStyleDefinition,
+
   icon: ({ className }) => <Image className={className} />,
-  schema: BackgroundImageSchema,
+
   defaultValue: {
     type: "none",
   },

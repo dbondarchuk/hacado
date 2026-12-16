@@ -5,33 +5,20 @@ import * as z from "zod";
 import { AllOrSidesInput } from "../../../style-inputs/all-or-sides-input";
 import { StyleDefinition } from "../../types";
 import { renderAllOrPerSideCss } from "../../utils";
-import { zAllOrPerSide } from "../../zod";
-
-const borderStyleKeys = [
-  "solid",
-  "dashed",
-  "dotted",
-  "double",
-  "groove",
-  "ridge",
-  "inset",
-  "outset",
-  "none",
-  "hidden",
-] as const;
-
-const BorderStyleItemSchema = z.enum(borderStyleKeys);
-const BorderStyleSchema = zAllOrPerSide(BorderStyleItemSchema);
+import {
+  BorderStyleItemSchema,
+  borderStyleKeys,
+  BorderStyleSchema,
+  borderStyleStyleDefinition,
+} from "./border-style.definition";
 
 const defaultBorderStyle = "solid" as const;
 
 export const borderStyleStyle = {
-  name: "borderStyle",
-  label: "builder.pageBuilder.styles.properties.borderStyle",
-  description: "CSS border-style",
-  category: "border",
+  ...borderStyleStyleDefinition,
+
   icon: ({ className }) => <Square className={className} />,
-  schema: BorderStyleSchema,
+
   defaultValue: defaultBorderStyle,
   renderToCSS: (value) =>
     renderAllOrPerSideCss(value, "border-style", (style) => style),

@@ -1,5 +1,8 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
-import { zColorNullable, zFontFamily } from "@hacado/page-builder-base/style";
+import {
+  zColorNullable,
+  zFontFamily,
+} from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 
 export const PageLayoutPropsSchema = z.object({

@@ -2,19 +2,13 @@ import { useI18n } from "@hacado/i18n/client";
 import type { BuilderKeys } from "@hacado/i18n/keys";
 import { Combobox } from "@hacado/ui/combobox";
 import { Repeat } from "lucide-react";
-import * as z from "zod";
-import { StyleDefinition } from "../../types";
+import {
+  BackgroundRepeatSchema,
+  backgroundRepeatStyleDefinition,
+  options,
+} from "./background-repeat.definition";
 
-const options = [
-  "repeat",
-  "no-repeat",
-  "repeat-x",
-  "repeat-y",
-  "space",
-  "round",
-  "initial",
-  "inherit",
-] as const;
+import { StyleDefinition } from "../../types";
 
 const optionsMap: Record<(typeof options)[number], BuilderKeys> = {
   repeat: "pageBuilder.styles.backgroundRepeat.repeat",
@@ -27,15 +21,11 @@ const optionsMap: Record<(typeof options)[number], BuilderKeys> = {
   inherit: "pageBuilder.styles.backgroundRepeat.inherit",
 };
 
-const BackgroundRepeatSchema = z.enum(options);
-
 export const backgroundRepeatStyle = {
-  name: "backgroundRepeat",
-  label: "builder.pageBuilder.styles.properties.backgroundRepeat",
-  description: "CSS background-repeat",
-  category: "background",
+  ...backgroundRepeatStyleDefinition,
+
   icon: ({ className }) => <Repeat className={className} />,
-  schema: BackgroundRepeatSchema,
+
   defaultValue: "repeat",
   renderToCSS: (value) => {
     if (!value) return null;

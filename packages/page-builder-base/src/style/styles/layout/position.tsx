@@ -3,24 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Pin } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const positionKeys = [
-  "static",
-  "relative",
-  "absolute",
-  "fixed",
-  "sticky",
-] as const;
-
-const PositionSchema = z.enum(positionKeys);
+import {
+  positionKeys,
+  PositionSchema,
+  positionStyleDefinition,
+} from "./position.definition";
 
 export const positionStyle = {
-  name: "position",
-  label: "builder.pageBuilder.styles.properties.position",
-  description: "CSS position (static/relative/absolute/fixed/sticky)",
+  ...positionStyleDefinition,
+
   icon: ({ className }) => <Pin className={className} />,
-  category: "layout",
-  schema: PositionSchema,
+
   defaultValue: "static",
   renderToCSS: (value) => {
     if (!value) return null;

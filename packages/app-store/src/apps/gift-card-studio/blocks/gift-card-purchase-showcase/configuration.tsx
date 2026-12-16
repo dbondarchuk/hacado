@@ -8,6 +8,7 @@ import {
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { SlotOrBlockStylesPanel } from "@hacado/page-builder-base/slot-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { Button } from "@hacado/ui/button";
 import { Input } from "@hacado/ui/input";
 import { Label } from "@hacado/ui/label";
@@ -25,7 +26,7 @@ import {
   MAX_AMOUNT_PRESETS,
   nextPresetAmount,
 } from "./presets";
-import { GiftCardPurchaseShowcaseBlockProps, styles } from "./schema";
+import { GiftCardPurchaseShowcaseBlockProps } from "./schema";
 
 const SLOT_KEYS = ["title", "abovePreview", "belowPreview"] as const;
 

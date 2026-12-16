@@ -6,24 +6,16 @@ import * as z from "zod";
 import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-input";
 import { getColorStyle } from "../../helpers/colors";
 import { StyleDefinition } from "../../types";
-import { zColor } from "../../zod";
-
-const BoxShadowSchema = z.object({
-  x: z.number().default(0),
-  y: z.number().default(0),
-  blur: z.number().default(0),
-  spread: z.number().default(0),
-  color: zColor,
-  inset: z.boolean().default(false),
-});
+import {
+  BoxShadowSchema,
+  boxShadowStyleDefinition,
+} from "./box-shadow.definition";
 
 export const boxShadowStyle = {
-  name: "boxShadow",
-  label: "builder.pageBuilder.styles.properties.boxShadow",
-  description: "CSS box-shadow",
-  category: "effects",
+  ...boxShadowStyleDefinition,
+
   icon: ({ className }) => <Box className={className} />,
-  schema: BoxShadowSchema,
+
   defaultValue: {
     x: 0,
     y: 1,

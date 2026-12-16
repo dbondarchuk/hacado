@@ -3,10 +3,10 @@ import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import {
   getAllStylesWithAdditionalStyles,
   getStylesSchema,
-} from "@hacado/page-builder-base/style";
+} from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
-import { carouselChildrenAlignStyle } from "./carousel-children-align";
-import { carouselChildrenItemsPerSlideStyle } from "./carousel-children-items-per-slide";
+import { carouselChildrenAlignStyle } from "./carousel-children-align.definition";
+import { carouselChildrenItemsPerSlideStyle } from "./carousel-children-items-per-slide.definition";
 
 export const styles = getAllStylesWithAdditionalStyles({
   carouselChildrenItemsPerSlide: carouselChildrenItemsPerSlideStyle,

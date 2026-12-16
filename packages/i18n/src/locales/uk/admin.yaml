@@ -3668,6 +3668,7 @@ communications:
   requestError: Виникла проблема з вашим запитом.
   sendNewMessage: Надіслати нове повідомлення
   sendNewMessageDescription: Надіслати новий email клієнту
+  recipient: "Одержувач"
   closeDialogWarning: Ви втратите весь вміст, якщо закриєте діалог
   contentNotValid: Вміст недійсний
   messageSent: Ваше повідомлення було успішно надіслано.
@@ -4094,6 +4095,8 @@ payment:
     manageSyncedPayment: Керувати
     copyLink: Копіювати посилання
     showQrCode: Показати QR-код
+    sendLink: "Надіслати"
+    sendLinkDescription: "Надіслати клієнту платіжне посилання"
     resendLink: Надіслати знову
     cancelLink: Скасувати посилання
     linkCopied: Посилання на оплату скопійовано
@@ -4668,3 +4671,174 @@ memberSelector:
   placeholder: Виберіть члена команди
   unassigned: Непризначений
   requestFailed: Запит на отримання членів команди не виконано
+
+avoInsights:
+  cardActions: "Дії з рекомендацією"
+  snoozeMenuTitle: "Відкласти"
+  snoozeThreeDays: "Відкласти на 3 дні"
+  dismissInsight: "Приховати рекомендацію"
+  reviewAppointment: "Переглянути запис"
+  reviewCustomer: "Переглянути клієнта"
+  reviewGiftCard: "Переглянути подарункову картку"
+  reviewPackage: "Переглянути пакет"
+  reviewSource: "Переглянути об’єкт"
+  ofTotal: "із загальних {total}"
+  snoozeTomorrow: "Відкласти до завтра"
+  snoozeNextWeek: "Відкласти до наступного тижня"
+  regenerate: "Створити знову"
+  preserveMaterials: "Готові матеріали зберігаються й блокуються, поки вказівки не змінено. Невдалі спроби можна повторити. Зміна вказівок створює нові версії вибраних матеріалів. Натисніть «Створити знову», щоб повторити з тими самими вказівками; попередні версії зберігаються."
+  new: "Нове"
+  resolved: "Вирішено"
+  expired: "Термін минув"
+  unavailable: "Недоступно"
+  status: "Статус"
+  markResolved: "Позначити як вирішене"
+  reopen: "Відкрити знову"
+  reopened: "Пораду відкрито знову"
+  resolutionSaved: "Пораду позначено як вирішену"
+  resolvePromptTitle: "Позначити цю пораду як вирішену?"
+  resolvePromptDescription: "Дію виконано. Перемістіть цю пораду до вирішених для вашої організації або залиште відкритою для подальшої роботи."
+  keepOpen: "Залишити відкритою"
+  editAndSend: "Редагувати й надіслати лист"
+  createTemplate: "Створити шаблон листа"
+  noResolved: "Ще немає вирішених порад"
+  noResolvedDescription: "Тут з’являться поради, вирішені вручну або автоматично."
+  newInsight: Нова порада від Avo
+  savedMaterialsOnly: "Ця можливість більше не активна. Збережені матеріали залишаються доступними для перегляду."
+  preparationQueued: "Матеріали в черзі"
+  preparationInBackground: "Avo готує матеріали у фоновому режимі. Можете закрити це вікно й повернутися пізніше. Ми повідомимо, коли вони будуть готові."
+  preparationFinished: "Матеріали до вашої поради готові"
+  preparationFinishedWithErrors: "Підготовка матеріалів потребує перевірки"
+  preparationFinishedDescription: "{readyCount} готові · {failedCount} потребують уваги"
+  refreshing: "Оновлюємо ваші поради"
+  refreshingDescription: "Це може тривати кілька хвилин. Поради оновляться автоматично після завершення перевірки."
+  refreshFailed: "Не вдалося розпочати оновлення. Спробуйте ще раз."
+  settingsDescription: "Керуйте проактивними порадами для бізнесу та майбутніми сезонними можливостями."
+  emptyDescription: "Avo регулярно перевіряє ваш бізнес. Нові можливості з’являться тут, коли буде нагода діяти."
+  disabledTitle: "Проактивні поради вимкнено"
+  disabledDescription: "Увімкніть поради в налаштуваннях, щоб бачити можливості для вашого бізнесу."
+  settingsSaved: "Налаштування порад збережено"
+  seasonalSettings: "Сезонні можливості"
+  occasionsTitle: "Події для підготовки"
+  regionalTitle: "Регіональні свята"
+  title: Інсайти Avo
+  recommended: Рекомендовано для вас
+  viewAll: Усі інсайти
+  empty: Зараз немає актуальних рекомендацій.
+  loading: Завантаження…
+  review: Переглянути
+  prepare: Підготувати матеріали
+  preparing: Підготовка…
+  discuss: Обговорити з Avo
+  dismiss: Відхилити
+  snooze: Завтра вранці
+  restore: Відновити
+  active: Активні
+  dismissed: Відхилені
+  snoozed: Відкладені
+  all: Усі
+  category: Категорія
+  evidence: Що помітив Avo
+  updated: Остання перевірка
+  stale: Потрібна нова перевірка
+  visitEstimate: Візити оцінюються за минулими підтвердженими записами.
+  materials: Матеріали
+  brief: Ваше завдання
+  briefHint: Опишіть аудиторію, вибрані послуги та затверджену пропозицію.
+  save: Зберегти чернетку й переглянути
+  send: Підтвердити надсилання листа
+  offer: Підтвердити пропозицію зі списку
+  openEditor: Відкрити редактор
+  copy: Копіювати текст
+  ready: Готово до перегляду
+  failed: Помилка підготовки
+  queued: Дію записано
+  unknown: Статус доставки невідомий. Перевірте журнал повідомлень.
+  settings: Налаштування інсайтів
+  enabled: Увімкнути проактивні інсайти
+  enable: Увімкнути інсайти
+  leadDays: Час підготовки
+  disabledOccasions: Вимкнені свята (ID через кому)
+  regionalOccasions: Регіональні свята (ID через кому)
+  saveSettings: Зберегти налаштування
+  refresh: Оновити
+  close: Закрити
+  error: Не вдалося завантажити інсайти.
+  draftNote: Матеріали приватні до підтвердження збереження. Публікуйте в редакторі. Рекламні листи залишаються чернетками.
+  prepareSelected: Підготувати вибрані матеріали
+  unread: Непрочитані
+  retry: Повторити
+  more: Докладніше
+  preview: Попередній перегляд
+  detectors:
+    tomorrow: Вільний час завтра
+    retention: Клієнтам може бути час повернутися
+    unpaid: Несплачений залишок за запис
+    no-show: Перегляньте випадки неявки
+    late-cancellation: Перегляньте пізні скасування
+    first-visit: Напишіть після першого візиту
+    birthday: Наближається день народження клієнта
+    milestone: Відзначте досягнення клієнта
+    package-renewal: Пакет може потребувати поновлення
+    package-expiry: Термін пакета скоро закінчується
+    gift-balance: На давній подарунковій картці є залишок
+    revenue: Тижневий дохід знизився
+    conversion: Конверсія бронювань знизилася
+    package-opportunity: Розгляньте пакет послуг
+    seasonal: Підготуйтеся до майбутнього свята
+  categories:
+    scheduling: Розклад
+    customers: Клієнти
+    marketing: Маркетинг
+    operations: Операції
+    growth: Розвиток
+  assets:
+    page: Цільова сторінка
+    email: Лист
+    banner: Банер сайту
+    social: Дописи для соцмереж
+  occasions:
+    new-year: Новий рік
+    valentine: День святого Валентина
+    mothers-day: День матері
+    fathers-day: День батька
+    national-day: Національне свято
+    thanksgiving: День подяки
+    halloween: Гелловін
+    christmas: Різдво
+  facts:
+    code: "Код подарункової картки"
+    amount: "Початкова вартість"
+    issuedAt: "Дата випуску"
+    expiresAt: "Діє до"
+    purchasedAt: "Дата придбання"
+    lastVisit: "Останній запис"
+    periodStart: "Початок періоду"
+    periodEnd: "Кінець періоду"
+    baselineStart: "Початок порівняння"
+    baselineEnd: "Кінець порівняння"
+    packageName: "Пакет"
+    ageDays: "Днів від випуску"
+    daysSinceVisit: "Днів від останнього візиту"
+    weeklyAverage: "Середнє за попередні 4 тижні"
+    date: Дата
+    member: Співробітник
+    openings: Вільні вікна
+    duration: Хвилини
+    customer: Клієнт
+    visits: Оцінка візитів
+    days: Днів
+    count: Кількість
+    total: Усього
+    rate: Частка (%)
+    name: Назва
+    remaining: Залишок кредитів
+    balance: Залишок
+    currency: Валюта
+    current: Зараз
+    baseline: Базове значення
+    sessions: Початки бронювань
+    service: Послуга
+    occasion: Свято
+    country: Країна
+  previewUnavailable: Перегляд недоступний. Збережіть приватну чернетку та перегляньте її в редакторі.

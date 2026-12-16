@@ -3,18 +3,14 @@ import { RawNumberInputWithUnitsAndKeywords } from "../../../style-inputs/base/r
 import { widthOrHeightOptions } from "../../../style-inputs/base/types";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitOrKeywordCss } from "../../utils";
-import { getZNumberValueWithUnitOrKeyword } from "../../zod";
-
-const MinWidthSchema = getZNumberValueWithUnitOrKeyword(
-  widthOrHeightOptions.map((option) => option.value),
-);
+import {
+  MinWidthSchema,
+  minWidthStyleDefinition,
+} from "./min-width.definition";
 
 export const minWidthStyle = {
-  name: "minWidth",
-  label: "builder.pageBuilder.styles.properties.minWidth",
-  description: "CSS min-width",
-  category: "layout",
-  schema: MinWidthSchema,
+  ...minWidthStyleDefinition,
+
   icon: ({ className }) => <RulerDimensionLine className={className} />,
   defaultValue: { value: 0, unit: "px" },
   renderToCSS: (value) => {

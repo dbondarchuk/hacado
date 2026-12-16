@@ -1,17 +1,17 @@
-import { AvatarPropsSchema } from "./avatar";
-import { ButtonPropsSchema } from "./button";
-import { ColumnsContainerPropsSchema } from "./columns-container";
-import { ConditionalContainerPropsSchema } from "./conditional-container";
-import { ContainerPropsSchema } from "./container";
+import { AvatarPropsSchema } from "./avatar/schema";
+import { ButtonPropsSchema } from "./button/schema";
+import { ColumnsContainerPropsSchema } from "./columns-container/schema";
+import { ConditionalContainerPropsSchema } from "./conditional-container/schema";
+import { ContainerPropsSchema } from "./container/schema";
 import { CustomHTMLPropsSchema } from "./custom-html/schema";
-import { DividerPropsSchema } from "./divider";
+import { DividerPropsSchema } from "./divider/schema";
 import EmailLayoutPropsSchema from "./email-layout/schema";
-import { ForeachContainerPropsSchema } from "./foreach-container";
-import { HeadingPropsSchema } from "./heading";
-import { ImagePropsSchema } from "./image";
+import { ForeachContainerPropsSchema } from "./foreach-container/schema";
+import { HeadingPropsSchema } from "./heading/schema";
+import { ImagePropsSchema } from "./image/schema";
 import { OnlineMeetingPropsSchema } from "./online-meeting/schema";
-import { SpacerPropsSchema } from "./spacer";
-import { TextPropsSchema } from "./text";
+import { SpacerPropsSchema } from "./spacer/schema";
+import { TextPropsSchema } from "./text/schema";
 
 export const EditorBlocksSchema = {
   Avatar: AvatarPropsSchema,

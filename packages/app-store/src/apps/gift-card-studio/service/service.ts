@@ -2,6 +2,10 @@ import { checkRateLimit } from "@hacado/ai-core";
 import { getLocale } from "@hacado/i18n/server";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
+import type {
+  IAvoInsightMaterialProvider,
+  InsightMaterialPreparationResult,
+} from "@hacado/types/apps";
 import {
   AIAgentDescriptor,
   AIAgentRunContext,
@@ -27,6 +31,10 @@ import {
   IPaymentProcessor,
   IScheduled,
 } from "@hacado/types/apps";
+import type {
+  AppInsightMaterialDefinition,
+  InsightAsset,
+} from "@hacado/types/avo-insights";
 import {
   CollectPayment,
   PaymentIntentUpdateModel,
@@ -142,8 +150,97 @@ export class GiftCardStudioConnectedApp
     IEventSubscriber,
     ICommandSearchProvider,
     IAIToolsProvider,
-    IAIAgentProvider
+    IAIAgentProvider,
+    IAvoInsightMaterialProvider
 {
+  public getInsightMaterialAssets(
+    app: ConnectedAppData,
+  ): AppInsightMaterialDefinition[] {
+    return [
+      {
+        asset: `app:${app._id}:design`,
+        label: "app_gift-card-studio_admin.insights.material",
+        permissions: [{ resource: "giftCard", action: "update" }],
+        feature: "giftCards",
+      },
+    ];
+  }
+  public async prepareInsightMaterial(
+    app: ConnectedAppData,
+    input: { asset: InsightAsset; brief: string; websiteUrl: string },
+    ctx: AIAgentRunContext,
+  ): Promise<InsightMaterialPreparationResult> {
+    if (input.asset !== `app:${app._id}:design`)
+      throw new Error("Unsupported material");
+
+    const result = await this.runAgent(
+      app,
+      "create-design",
+      { brief: input.brief, prepareOnly: true, persist: false },
+      ctx,
+    );
+
+    if (result.status === "completed") {
+      const { resolvePreparedGiftCardImages } = await import(
+        "./insight-materials"
+      );
+
+      result.data = await resolvePreparedGiftCardImages(
+        result.data ?? {},
+        this.props.services,
+        input.websiteUrl,
+      );
+    }
+
+    return { ...result, presentation: { kind: "image" } };
+  }
+  public async saveInsightMaterial(
+    app: ConnectedAppData,
+    asset: InsightAsset,
+    data: Record<string, unknown>,
+  ) {
+    if (asset !== `app:${app._id}:design`)
+      throw new Error("Unsupported material");
+
+    const { designSchemaBase } = await import("../models/design");
+    const design = designSchemaBase.parse({
+      ...(data.design as object),
+      isArchived: true,
+    });
+
+    const repo = new GiftCardStudioRepositoryService(
+      app._id,
+      app.organizationId,
+      this.props.getDbConnection,
+      this.props.services,
+    );
+
+    if (!(await repo.checkDesignNameUnique(design.name)))
+      design.name = design.name.slice(0, 48) + "-" + Date.now().toString(36);
+
+    const saved = await repo.createDesign(design);
+    return {
+      id: saved._id,
+      editHref: "/dashboard/gift-card-studio/edit?id=" + saved._id,
+    };
+  }
+  public async previewInsightMaterial(
+    app: ConnectedAppData,
+    asset: InsightAsset,
+    data: Record<string, unknown>,
+  ) {
+    if (asset !== `app:${app._id}:design`)
+      throw new Error("Unsupported material");
+
+    const { previewPreparedGiftCard } = await import("./insight-materials");
+    return {
+      content: new Uint8Array(
+        await previewPreparedGiftCard(data.design, this.props.services),
+      ),
+      contentType: "image/png",
+    };
+  }
+
   protected readonly loggerFactory: LoggerFactory;
 
   public async getDemoArguments(): Promise<DemoArguments> {
@@ -2411,6 +2508,19 @@ export class GiftCardStudioConnectedApp
         design: proposal.design ?? design,
         isArchived: existing?.isArchived ?? false,
       };
+
+      if (input.prepareOnly === true) {
+        return {
+          status: "completed",
+          title: finalName,
+          summary: proposal.summary,
+          data: {
+            design: { ...designPayload, isArchived: true },
+            imageQueries: proposal.imageQueries,
+            canvasBackgroundImageQuery: proposal.canvasBackgroundImageQuery,
+          },
+        };
+      }
 
       if (existing) {
         const updated = await repositoryService.updateDesign(

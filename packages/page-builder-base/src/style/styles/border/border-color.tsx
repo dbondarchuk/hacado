@@ -4,20 +4,18 @@ import { ColorExtendedInput } from "../../../style-inputs/base/color-exteneded-i
 import { COLORS, getColorStyle } from "../../helpers/colors";
 import { StyleDefinition } from "../../types";
 import { renderAllOrPerSideCss } from "../../utils";
-import { zAllOrPerSide, zColor } from "../../zod";
-
-const BorderColorItemSchema = zColor;
-const BorderColorSchema = zAllOrPerSide(BorderColorItemSchema);
+import {
+  BorderColorSchema,
+  borderColorStyleDefinition,
+} from "./border-color.definition";
 
 const defaultBorderColor = COLORS.primary.value;
 
 export const borderColorStyle = {
-  name: "borderColor",
-  label: "builder.pageBuilder.styles.properties.borderColor",
-  description: "CSS border-color; prefer brand/design tokens",
+  ...borderColorStyleDefinition,
+
   icon: ({ className }) => <Brush className={className} />,
-  category: "border",
-  schema: BorderColorSchema,
+
   defaultValue: defaultBorderColor,
   renderToCSS: (value) =>
     renderAllOrPerSideCss(value, "border-color", getColorStyle),

@@ -2,8 +2,9 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
-import { BlogPostAuthorProps, styles } from "./schema";
+import { BlogPostAuthorProps } from "./schema";
 
 type BlogPostAuthorComponentProps = {
   label: string;

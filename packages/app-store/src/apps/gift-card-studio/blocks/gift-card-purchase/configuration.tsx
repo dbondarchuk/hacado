@@ -4,6 +4,7 @@ import { AppSelectorInput, BooleanInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { GIFT_CARD_STUDIO_APP_NAME } from "../../const";
@@ -15,7 +16,6 @@ import {
 import {
   GiftCardPurchaseBlockProps,
   GiftCardPurchaseBlockPropsDefaults,
-  styles,
 } from "./schema";
 
 export const GiftCardPurchaseBlockConfiguration = deepMemo(

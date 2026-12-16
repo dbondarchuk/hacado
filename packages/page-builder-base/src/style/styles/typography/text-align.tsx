@@ -3,16 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { AlignLeft } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const textAlignKeys = ["left", "center", "right", "justify"] as const;
-const TextAlignSchema = z.enum(textAlignKeys);
+import {
+  textAlignKeys,
+  TextAlignSchema,
+  textAlignStyleDefinition,
+} from "./text-align.definition";
 
 export const textAlignStyle = {
-  name: "textAlign",
-  label: "builder.pageBuilder.styles.properties.textAlign",
-  description: "CSS text-align",
-  category: "typography",
-  schema: TextAlignSchema,
+  ...textAlignStyleDefinition,
+
   icon: ({ className }) => <AlignLeft className={className} />,
   defaultValue: "left",
   renderToCSS: (value) => {

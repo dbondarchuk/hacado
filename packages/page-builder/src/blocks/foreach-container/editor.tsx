@@ -10,9 +10,10 @@ import { evaluate } from "@hacado/builder/helpers";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
-import { ForeachContainerProps, styles } from "./schema";
+import { ForeachContainerProps } from "./schema";
 import { foreachItemArgs, sliceForeachArray } from "./utils";
 
 const ADDITIONAL_RENDERERS = 2;

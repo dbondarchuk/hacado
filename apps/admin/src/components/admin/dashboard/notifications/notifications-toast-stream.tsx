@@ -122,6 +122,11 @@ export const NotificationsToastStream: React.FC = () => {
     // Handle incoming messages
     eventSource.onmessage = (event) => {
       const data = JSON.parse(event.data) as DashboardNotification;
+      if (data.type === "avo-insights-changed") {
+        window.dispatchEvent(new Event("avo-insights-changed"));
+        router.refresh();
+      }
+
       if (data.badges) {
         setBadges((prev) => {
           return (

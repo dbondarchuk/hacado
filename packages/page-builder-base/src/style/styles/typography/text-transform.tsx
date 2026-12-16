@@ -3,25 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Type } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const textTransformKeys = [
-  "none",
-  "capitalize",
-  "uppercase",
-  "lowercase",
-  "full-width",
-  "full-size-kana",
-] as const;
-
-const TextTransformSchema = z.enum(textTransformKeys);
+import {
+  textTransformKeys,
+  TextTransformSchema,
+  textTransformStyleDefinition,
+} from "./text-transform.definition";
 
 export const textTransformStyle = {
-  name: "textTransform",
-  label: "builder.pageBuilder.styles.properties.textTransform",
-  description: "CSS text-transform (uppercase/lowercase/capitalize)",
-  category: "typography",
+  ...textTransformStyleDefinition,
+
   icon: ({ className }) => <Type className={className} />,
-  schema: TextTransformSchema,
+
   defaultValue: "none",
   renderToCSS: (value) => {
     if (!value) return null;

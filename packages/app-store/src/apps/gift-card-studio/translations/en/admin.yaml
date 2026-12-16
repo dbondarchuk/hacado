@@ -545,3 +545,6 @@ emails:
       **Customer:** {customerName} ({customerEmail})
       **Recipient:** {recipientName} ({recipientEmail})
     view: View purchase
+
+insights:
+  material: Gift card design

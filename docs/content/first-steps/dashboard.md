@@ -14,20 +14,20 @@ The left menu groups everyday work. Click a label to open that area. Some rows o
 
 ![Side menu with Overview, Appointments, Financials, Customers, Website, and Settings](/img/first-steps/dashboard-sidebar.png)
 
-| Group | What it is for |
-| --- | --- |
-| **Overview** | The **Dashboard** home you are on now. |
+| Group            | What it is for                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| **Overview**     | The **Dashboard** home you are on now.                                                     |
 | **Appointments** | Every booking, your weekly hours under **Schedule**, and bookable items under **Catalog**. |
-| **Financials** | Money in and out. You can leave this for later. |
-| **Customers** | People who have booked or that you added by hand. |
-| **Website** | Public pages, images, and site appearance. |
-| **Settings** | Brand, booking rules, messages, and apps. |
+| **Financials**   | Money in and out. You can leave this for later.                                            |
+| **Customers**    | People who have booked or that you added by hand.                                          |
+| **Website**      | Public pages, images, and site appearance.                                                 |
+| **Settings**     | Brand, booking rules, messages, and apps.                                                  |
 
 Your name at the bottom opens your personal account. **View website** at the top opens your public booking site.
 
 ## The tabs
 
-On the dashboard home, three tabs sit under the greeting. Installed apps can add more tabs later; this tour covers the ones that are always there.
+On the dashboard home, tabs sit under the greeting. Owners and admins also have **Avo Insights**, and installed apps can add more tabs.
 
 ![Overview, Calendar, and Pending Appointments tabs](/img/first-steps/dashboard-tabs.png)
 
@@ -65,6 +65,10 @@ When there are pending requests, use **Review** on that banner to jump to the Pe
 To close a request with a reason, or to refund a payment while you do, open the appointment. See [Confirming, declining, and canceling](/docs/appointments/confirming-declining-and-canceling).
 
 If you turn on **Auto-confirm bookings** in payments settings, new bookings skip this list and land as confirmed. You can still open any booking later under **Appointments**.
+
+### Avo Insights
+
+Owners and admins can open **Avo Insights** to review business opportunities, check what Avo found, and prepare materials. Recommendations can also appear as **Recommended for you** on **Overview**. Click a card to open its review dialog, or use its **...** menu to snooze, dismiss, or inspect the related record. **Refresh** on the full feed requests a new check in the background. Read **[Avo Insights](/docs/avo/insights)** for the full workflow.
 
 ## What to do next
 

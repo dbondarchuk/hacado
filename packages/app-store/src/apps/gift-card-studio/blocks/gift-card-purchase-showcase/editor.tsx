@@ -8,13 +8,13 @@ import {
   useClassName,
 } from "@hacado/page-builder-base/helpers";
 import { BlockStyle } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { normalizeAmountPresets } from "./presets";
 import { GiftCardPurchaseShowcaseReader } from "./reader-component";
 import {
   GiftCardPurchaseShowcaseBlockProps,
   GiftCardPurchaseShowcaseBlockReaderProps,
-  styles,
 } from "./schema";
 
 export const GiftCardPurchaseShowcaseBlockEditor = ({

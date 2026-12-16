@@ -4,6 +4,7 @@ import {
   audienceCards,
   competitorColumns,
   competitorRows,
+  DOCS_URL,
   featuredFeatures,
   featureGroups,
   homeFaqs,
@@ -129,9 +130,9 @@ export function homePage() {
     },
     ai: {
       kicker: "Avo",
-      titleLead: "Describe the page.",
-      titleEm: "Avo builds it.",
-      body: "Ask Avo in chat for a website page, an email, an SMS, or a gift card. Avo writes it into the editor, and you keep editing. Drag and drop still works when you want full control.",
+      titleLead: "Build with Avo.",
+      titleEm: "See what needs attention.",
+      body: "Ask Avo for a website page, an email, an SMS, or a gift card, then keep editing. Avo Insights also checks your business for open slots, outstanding balances, and upcoming occasions. Review what it found and choose your next step.",
       bullets: [
         {
           href: "/features/website-builder",
@@ -157,10 +158,54 @@ export function homePage() {
       signupUrl: SIGNUP_URL,
       signupLabel: "Try Avo on Free",
       secondaryLinks: [
+        { href: "#avo-insights", label: "Avo Insights" },
         { href: "/features/website-builder", label: "Website builder" },
         { href: "/features/notifications", label: "Email & SMS" },
         { href: "/features/gift-cards", label: "Gift cards" },
       ],
+    },
+    insights: {
+      titleLead: "Avo Insights.",
+      titleEm: "From opportunity to draft.",
+      body: "Open slots, clients who may be ready to return, outstanding balances, and upcoming occasions in one dashboard feed. Avo checks your business in the background so you can review the opportunity and choose your next step.",
+      opportunities: [
+        {
+          title: "Gaps in tomorrow's calendar",
+          body: "Spot open time before the day starts. With Waitlist connected, review matching requests and approve an offer through your existing rules.",
+        },
+        {
+          title: "Clients ready for a follow-up",
+          body: "See who may be due to return, whose birthday is coming up, or which package is nearing renewal. Use the visit history to plan a personal follow-up.",
+        },
+        {
+          title: "Balances that need attention",
+          body: "Review the appointment and remaining balance, then prepare an email reminder. Hacado checks the balance and recipient again before delivery.",
+        },
+        {
+          title: "Seasonal work, planned early",
+          body: "Choose occasions and how early to prepare. Draft landing pages, email templates, website banners, and social captions before the date arrives.",
+        },
+      ],
+      steps: [
+        {
+          title: "Review what Avo found",
+          body: "Check the names, dates, amounts, and related records. Discuss the insight with Avo when you want help deciding what to do.",
+        },
+        {
+          title: "Prepare the materials",
+          body: "Choose your drafts and add a brief. Preparation runs in the background, so you can keep working and return when it is ready.",
+        },
+        {
+          title: "Choose what happens next",
+          body: "Save a draft, finish editing, or approve an available action. You review before publishing or sending; promotional emails stay as templates.",
+        },
+      ],
+      controls:
+        "Work on an insight now, snooze it until tomorrow morning, or dismiss it from your feed. Mark it resolved for the team once it is handled.",
+      availability:
+        "Available insights and materials depend on your plan, permissions, and connected apps.",
+      href: `${DOCS_URL}/docs/avo/insights`,
+      linkLabel: "Read the Avo Insights guide",
     },
     stepsKicker: "How it works",
     stepsTitleLead: "Live",

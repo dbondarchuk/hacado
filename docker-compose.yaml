@@ -6,6 +6,17 @@ services:
       dockerfile: apps/admin/Dockerfile
     image: ghcr.io/dbondarchuk/hacado-admin:latest
     environment:
+      - POLAR_BILLING_PLANS=${POLAR_BILLING_PLANS:-}
+      - AI_PROVIDER=${AI_PROVIDER:-gateway}
+      - AI_GATEWAY_API_KEY=${AI_GATEWAY_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - AI_IMAGE_GENERATION_ENABLED=${AI_IMAGE_GENERATION_ENABLED:-false}
+      - AI_RATE_LIMIT=${AI_RATE_LIMIT:-30}
+      - AI_RATE_WINDOW_MS=${AI_RATE_WINDOW_MS:-60000}
+      - UNSPLASH_ACCESS_KEY=${UNSPLASH_ACCESS_KEY:-}
+      - PEXELS_API_KEY=${PEXELS_API_KEY:-}
+      - AVO_INSIGHTS_ENABLED=${AVO_INSIGHTS_ENABLED:-true}
+      - AVO_INSIGHTS_ORGANIZATIONS=${AVO_INSIGHTS_ORGANIZATIONS:-}
       - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/hacado?retryWrites=true&w=majority}
       - MONGODB_DB=${MONGODB_DB}
       - TZ=${TZ:-America/New_York}
@@ -211,6 +222,10 @@ services:
       dockerfile: apps/job-processor/Dockerfile
     image: ghcr.io/dbondarchuk/hacado-job-processor:latest
     environment:
+      - POLAR_BILLING_PLANS=${POLAR_BILLING_PLANS:-}
+      - AVO_WORKER_QUEUE_NAME=${AVO_WORKER_QUEUE_NAME:-avo-worker}
+      - AVO_INSIGHTS_ENABLED=${AVO_INSIGHTS_ENABLED:-true}
+      - AVO_INSIGHTS_ORGANIZATIONS=${AVO_INSIGHTS_ORGANIZATIONS:-}
       - TZ=${TZ:-America/New_York}
       - REDIS_HOST=${REDIS_HOST:-redis}
       - REDIS_PORT=${REDIS_PORT:-6379}
@@ -396,6 +411,8 @@ services:
       dockerfile: apps/avo-worker/Dockerfile
     image: ghcr.io/dbondarchuk/hacado-avo-worker:latest
     environment:
+      - AVO_INSIGHTS_ENABLED=${AVO_INSIGHTS_ENABLED:-true}
+      - AVO_INSIGHTS_ORGANIZATIONS=${AVO_INSIGHTS_ORGANIZATIONS:-}
       - REDIS_HOST=${REDIS_HOST:-redis}
       - REDIS_PORT=${REDIS_PORT:-6379}
       - REDIS_USERNAME=${REDIS_USERNAME:-}
@@ -413,6 +430,17 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - AVO_WORKER_QUEUE_NAME=${AVO_WORKER_QUEUE_NAME:-avo-worker}
       - AVO_WORKER_CONCURRENCY=${AVO_WORKER_CONCURRENCY:-2}
+      - ADMIN_DOMAIN=${ADMIN_DOMAIN:-app.hacado.com}
+      - SECRET_KEY=${SECRET_KEY:-uw8iDFHFNjbIU8gPGMByTLiFfXJex7E1}
+      - POLAR_BILLING_PLANS=${POLAR_BILLING_PLANS:-}
+      - AI_PROVIDER=${AI_PROVIDER:-gateway}
+      - AI_GATEWAY_API_KEY=${AI_GATEWAY_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - AI_IMAGE_GENERATION_ENABLED=${AI_IMAGE_GENERATION_ENABLED:-false}
+      - AI_RATE_LIMIT=${AI_RATE_LIMIT:-30}
+      - AI_RATE_WINDOW_MS=${AI_RATE_WINDOW_MS:-60000}
+      - UNSPLASH_ACCESS_KEY=${UNSPLASH_ACCESS_KEY:-}
+      - PEXELS_API_KEY=${PEXELS_API_KEY:-}
       - AVO_INSPECTION_TIMEOUT_MS=${AVO_INSPECTION_TIMEOUT_MS:-75000}
     init: true
     security_opt:

@@ -8,6 +8,8 @@ Avo is the assistant built into your Hacado admin. Ask it a question in plain la
 
 Avo can also help you write. Inside the email builder and the text message editor, it rewrites copy, fills gaps, and changes the tone. Those editors are covered in **[In the editors](/docs/avo/in-the-editors)**.
 
+Owners and admins can also use **[Avo Insights](/docs/avo/insights)** on the dashboard. It checks business data for opportunities, such as an outstanding balance or an upcoming occasion, and lets you review the evidence before preparing drafts or approving a next step.
+
 ## Where to find Avo
 
 **Ask Avo** is the button in the top bar of the admin. Click it to open the Avo panel.
@@ -49,6 +51,7 @@ Avo proposes changes. It does not save them without you. Read **[Reviewing chang
 ## Related
 
 - **[Using Avo](/docs/avo/using-avo)** - open Avo, ask a question, and attach what you are working on.
+- **[Avo Insights](/docs/avo/insights)** - review business opportunities and prepare materials.
 - **[Reviewing changes](/docs/avo/reviewing-changes)** - apply, discard, and check what Avo changed.
 - **[In the editors](/docs/avo/in-the-editors)** - Avo inside email and text message editors.
 - **[Good to know](/docs/avo/good-to-know)** - limits and habits that keep Avo useful.

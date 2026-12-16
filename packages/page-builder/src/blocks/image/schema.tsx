@@ -1,7 +1,19 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import {
+  getAllStylesWithAdditionalStyles,
+  getStylesSchema,
+  objectFitStyle,
+  objectPositionStyle,
+} from "@hacado/page-builder-base/style/definitions";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { zStyles } from "./styles";
+
+const styleDefinitions = getAllStylesWithAdditionalStyles({
+  objectFit: objectFitStyle,
+  objectPosition: objectPositionStyle,
+});
+
+const zStyles = getStylesSchema(styleDefinitions);
 
 export const ImagePropsSchema = z.object({
   style: zStyles

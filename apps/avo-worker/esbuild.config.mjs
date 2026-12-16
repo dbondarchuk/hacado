@@ -3,6 +3,7 @@ import { build, context } from "esbuild";
 const options = {
   entryPoints: ["src/index.ts"],
   bundle: true,
+  alias: { "lucide-react/dynamic": "lucide-react/dynamic.mjs" },
   platform: "node",
   target: "node22",
   format: "cjs",
@@ -21,7 +22,6 @@ const options = {
     "next/navigation",
     "next/image",
     "next/link",
-    "lucide-react/dynamic",
   ],
 };
 

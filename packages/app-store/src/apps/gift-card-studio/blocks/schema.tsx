@@ -1,6 +1,10 @@
 import { EditorDocumentBlocksDictionary } from "@hacado/builder/types";
 import { Gem, Gift } from "lucide-react";
-import { GiftCardStudioAdminAllKeys } from "../translations/types";
+import {
+  GiftCardStudioBlocksDefaultMetadata,
+  GiftCardStudioEditorsDefinition,
+} from "./schema.definition";
+
 import {
   GiftCardStudioBlocksAllowedInFooter,
   GiftCardStudioBlocksSchema,
@@ -8,51 +12,28 @@ import {
 import {
   GiftCardPurchaseBlockConfiguration,
   GiftCardPurchaseBlockEditor,
-  GiftCardPurchaseBlockPropsDefaults,
 } from "./gift-card-purchase";
 import {
   GiftCardPurchaseShowcaseBlockConfiguration,
   GiftCardPurchaseShowcaseBlockEditor,
-  GiftCardPurchaseShowcaseBlockPropsDefaults,
 } from "./gift-card-purchase-showcase";
 
 export { GiftCardStudioBlocksAllowedInFooter, GiftCardStudioBlocksSchema };
-
-export const GiftCardStudioBlocksDefaultMetadata = (
-  _appName: string,
-  appId: string,
-): Record<string, unknown> => ({
-  giftCardStudioAppId: appId,
-});
 
 export const GiftCardStudioEditors: EditorDocumentBlocksDictionary<
   typeof GiftCardStudioBlocksSchema
 > = {
   GiftCardPurchase: {
-    displayName:
-      "app_gift-card-studio_admin.block.giftCardPurchase.displayName" satisfies GiftCardStudioAdminAllKeys,
+    ...GiftCardStudioEditorsDefinition.GiftCardPurchase,
     icon: <Gift />,
     Configuration: GiftCardPurchaseBlockConfiguration,
     Editor: GiftCardPurchaseBlockEditor as any,
-    defaultValue: GiftCardPurchaseBlockPropsDefaults,
-    category:
-      "app_gift-card-studio_admin.block.giftCardPurchase.category" satisfies GiftCardStudioAdminAllKeys,
-    capabilities: ["block"],
-    tags: ["gift-card"],
-    allowedBuilderTypes: ["page"],
   },
   GiftCardPurchaseShowcase: {
-    displayName:
-      "app_gift-card-studio_admin.block.giftCardPurchaseShowcase.displayName" satisfies GiftCardStudioAdminAllKeys,
+    ...GiftCardStudioEditorsDefinition.GiftCardPurchaseShowcase,
     icon: <Gem />,
     Configuration: GiftCardPurchaseShowcaseBlockConfiguration,
     Editor: GiftCardPurchaseShowcaseBlockEditor as any,
-    defaultValue: GiftCardPurchaseShowcaseBlockPropsDefaults,
-    category:
-      "app_gift-card-studio_admin.block.giftCardPurchase.category" satisfies GiftCardStudioAdminAllKeys,
-    capabilities: ["block"],
-    tags: ["gift-card"],
-    allowedBuilderTypes: ["page"],
   },
 };
 

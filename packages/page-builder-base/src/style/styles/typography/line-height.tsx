@@ -2,16 +2,15 @@ import { TextCursor } from "lucide-react";
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitCss } from "../../utils";
-import { unitsWithUnitless, zNumberValueWithUnitOrUnitless } from "../../zod";
-
-const LineHeightSchema = zNumberValueWithUnitOrUnitless;
+import { unitsWithUnitless } from "../../zod";
+import {
+  LineHeightSchema,
+  lineHeightStyleDefinition,
+} from "./line-height.definition";
 
 export const lineHeightStyle = {
-  name: "lineHeight",
-  label: "builder.pageBuilder.styles.properties.lineHeight",
-  description: "CSS line-height",
-  category: "typography",
-  schema: LineHeightSchema,
+  ...lineHeightStyleDefinition,
+
   icon: ({ className }) => <TextCursor className={className} />,
   defaultValue: { value: 1.125, unit: "" },
   renderToCSS: (value) => {

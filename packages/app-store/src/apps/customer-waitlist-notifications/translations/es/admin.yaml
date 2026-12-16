@@ -79,3 +79,6 @@ statusText:
   error_sending_email_notification_for_new_waitlist_entry: Error al enviar una notificación por correo electrónico para una nueva entrada en la lista de espera
   email_app_not_configured: La aplicación predeterminada del remitente de correo electrónico no está configurada
   error_processing_configuration: Configuración de procesamiento de errores
+
+insights:
+  offer: Ofrecer este horario

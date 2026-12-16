@@ -3,24 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { AlignHorizontalJustifyCenter } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const justifyContentKeys = [
-  "flex-start",
-  "flex-end",
-  "center",
-  "space-between",
-  "space-around",
-  "space-evenly",
-] as const;
-
-const JustifyContentSchema = z.enum(justifyContentKeys);
+import {
+  justifyContentKeys,
+  JustifyContentSchema,
+  justifyContentStyleDefinition,
+} from "./justify-content.definition";
 
 export const justifyContentStyle = {
-  name: "justifyContent",
-  label: "builder.pageBuilder.styles.properties.justifyContent",
-  description: "CSS justify-content for flex/grid",
-  category: "layout",
-  schema: JustifyContentSchema,
+  ...justifyContentStyleDefinition,
+
   icon: ({ className }) => (
     <AlignHorizontalJustifyCenter className={className} />
   ),

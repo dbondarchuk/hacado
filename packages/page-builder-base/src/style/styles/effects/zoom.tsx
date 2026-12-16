@@ -1,16 +1,12 @@
 import { ZoomIn } from "lucide-react";
-import * as z from "zod";
+import { ZoomSchema, zoomStyleDefinition } from "./zoom.definition";
+
 import { RawNumberInputWithUnit } from "../../../style-inputs/base/raw-number-input-with-units";
 import { StyleDefinition } from "../../types";
 
-const ZoomSchema = z.coerce.number<number>().min(0);
-
 export const zoomStyle = {
-  name: "zoom",
-  label: "builder.pageBuilder.styles.properties.zoom",
-  description: "CSS zoom scale",
-  category: "effects",
-  schema: ZoomSchema,
+  ...zoomStyleDefinition,
+
   icon: ({ className }) => <ZoomIn className={className} />,
   defaultValue: 100,
   renderToCSS: (value) => {

@@ -57,6 +57,15 @@ export class ConnectedAppsService
   extends BaseService
   implements IConnectedAppsService
 {
+  public getAppMetadata(
+    appName: string,
+  ): Pick<App, "target" | "minimumPlanTier"> | undefined {
+    const app = ServiceAvailableApps[appName];
+    return app
+      ? { target: app.target, minimumPlanTier: app.minimumPlanTier }
+      : undefined;
+  }
+
   public constructor(
     organizationId: string,
     protected readonly getServices: (

@@ -4,6 +4,7 @@ import { useCurrentBlock, useEditorArgs } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import {
   BlogPublicKeys,
@@ -11,7 +12,7 @@ import {
   blogPublicNamespace,
 } from "../../translations/types";
 import { blogCommentFixtures } from "../comment-fixtures";
-import { BlogCommentAuthorProps, styles } from "./schema";
+import { BlogCommentAuthorProps } from "./schema";
 
 export const BlogCommentAuthorEditor = ({ style }: BlogCommentAuthorProps) => {
   const currentBlock = useCurrentBlock<BlogCommentAuthorProps>();

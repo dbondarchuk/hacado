@@ -1,6 +1,8 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
+    "AVO_INSIGHTS_ENABLED",
+    "AVO_INSIGHTS_ORGANIZATIONS",
     "NEXT_RUNTIME",
     "PUBLIC_DOMAIN",
     "ADMIN_DOMAIN",

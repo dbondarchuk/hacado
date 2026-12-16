@@ -1,6 +1,7 @@
 import { Aperture } from "lucide-react";
 import { StyleDefinition } from "../../types";
 import { renderRawNumberWithUnitCss } from "../../utils";
+import { backdropFilterStyleDefinition } from "./backdrop-filter.definition";
 import { FilterConfiguration } from "./filter/configuration";
 import {
   FilterFunctionValue,
@@ -26,11 +27,8 @@ const renderFilterFunctionValue = (
 };
 
 export const backdropFilterStyle = {
-  name: "backdropFilter",
-  label: "builder.pageBuilder.styles.properties.backdropFilter",
-  description: "CSS backdrop-filter",
-  category: "effects",
-  schema: FilterSchema,
+  ...backdropFilterStyleDefinition,
+
   icon: ({ className }) => <Aperture className={className} />,
   defaultValue: "none",
   renderToCSS: (value) => {

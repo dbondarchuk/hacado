@@ -6,7 +6,8 @@ import {
   BlockStyle,
   useClassName,
 } from "@hacado/page-builder-base/helpers";
-import { GridContainerProps, styles } from "./schema";
+import { GridContainerProps } from "./schema";
+import { styles } from "./styles";
 
 export const GridContainerEditor = ({ style, props }: GridContainerProps) => {
   const currentBlock = useCurrentBlock<GridContainerProps>();

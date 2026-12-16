@@ -3,9 +3,10 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { BlogPublicAllKeys } from "../../translations/types";
-import { BlogCommentBodyReaderProps, styles } from "./schema";
+import { BlogCommentBodyReaderProps } from "./schema";
 
 export const BlogCommentBodyDisplay = ({
   style,

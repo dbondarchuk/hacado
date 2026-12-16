@@ -3,22 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { ArrowUpDown } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const flexDirectionKeys = [
-  "row",
-  "row-reverse",
-  "column",
-  "column-reverse",
-] as const;
-
-const FlexDirectionSchema = z.enum(flexDirectionKeys);
+import {
+  flexDirectionKeys,
+  FlexDirectionSchema,
+  flexDirectionStyleDefinition,
+} from "./flex-direction.definition";
 
 export const flexDirectionStyle = {
-  name: "flexDirection",
-  label: "builder.pageBuilder.styles.properties.flexDirection",
-  description: "CSS flex-direction",
-  category: "layout",
-  schema: FlexDirectionSchema,
+  ...flexDirectionStyleDefinition,
+
   icon: ({ className }) => <ArrowUpDown className={className} />,
   defaultValue: "row",
   renderToCSS: (value) => {

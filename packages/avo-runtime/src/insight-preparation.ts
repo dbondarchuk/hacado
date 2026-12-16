@@ -1,0 +1,419 @@
+import {
+  getAIProvider,
+  resolveModelForTask,
+  trackUsage,
+} from "@hacado/ai-core";
+import {
+  insightCollections,
+  insightId,
+  InsightPreparationRejectedError,
+  isInsightPreparationInfrastructureError,
+} from "@hacado/services/avo-insights";
+import { getDbConnection } from "@hacado/services/database";
+import type {
+  IAvoInsightMaterialProvider,
+  InsightMaterialPreparationResult,
+} from "@hacado/types/apps";
+import type {
+  InsightAsset,
+  InsightPreparation,
+} from "@hacado/types/avo-insights";
+import {
+  insightFactValues,
+  isInsightPreparationRunning,
+} from "@hacado/types/avo-insights";
+import { memberEventSource } from "@hacado/types/events";
+import { getWebsiteUrl } from "@hacado/utils/website";
+import { createHash, randomUUID } from "node:crypto";
+import { getInsightAccessForUser } from "./insight-access";
+import { createAvoAgentToolDeps } from "./specialist-agents";
+
+export async function runInsightPreparation(
+  input: {
+    insightId: string;
+    revision: string;
+    assets: InsightAsset[];
+    brief: string;
+  },
+  signal: AbortSignal | undefined,
+  background: Awaited<ReturnType<typeof getInsightAccessForUser>>,
+  expectedAttempts?: Record<string, string>,
+) {
+  const { service, services, access, apps } = background;
+
+  const org = await services.organizationService.getOrganization();
+  if (!org) throw new InsightPreparationRejectedError("Organization not found");
+
+  const websiteUrl = getWebsiteUrl(org);
+  const insight = await service.get(input.insightId, access, true);
+  if (insight.revision !== input.revision)
+    throw new InsightPreparationRejectedError(
+      "Insight changed; review the current evidence",
+    );
+
+  const allowed = await service.allowedAssets(insight, access);
+  if (!input.assets.length || input.assets.some((a) => !allowed.includes(a)))
+    throw new InsightPreparationRejectedError("Preparation is not available");
+
+  const actor = memberEventSource(access.user.memberId);
+
+  const agents = createAvoAgentToolDeps({
+    services,
+    user: access.user,
+    actor,
+    organizationId: service.organizationId,
+    preparationOnly: true,
+  });
+
+  const db = await getDbConnection();
+  const collection = db.collection<InsightPreparation>(
+    insightCollections.preparations,
+  );
+
+  const general =
+    await services.configurationService.getConfiguration("general");
+
+  const selected = [...new Set(input.assets)].sort(
+    (a, b) => Number(b === "page") - Number(a === "page"),
+  );
+
+  const briefHash = createHash("sha256")
+    .update(input.brief)
+    .digest("hex")
+    .slice(0, 12);
+
+  const campaignKey = insight._id;
+  if (insight.detectorId === "seasonal")
+    await db
+      .collection<{
+        _id: string;
+        organizationId: string;
+        insightId: string;
+        memberId: string;
+        brief: string;
+        assets: InsightAsset[];
+        updatedAt: Date;
+      }>(insightCollections.campaigns)
+      .updateOne(
+        { _id: campaignKey },
+        {
+          $set: {
+            organizationId: service.organizationId,
+            insightId: insight._id,
+            memberId: access.user.memberId,
+            brief: input.brief,
+            assets: selected,
+            updatedAt: new Date(),
+          },
+        },
+        { upsert: true },
+      );
+
+  const output: InsightPreparation[] = [];
+  let destination = "";
+  const previous = await service.preparations(insight._id, access);
+  const page = previous.find(
+    (p) =>
+      p.asset === "page" &&
+      p.status === "ready" &&
+      p.ownerBrief === input.brief &&
+      p.revision === insight.revision,
+  );
+
+  if (page)
+    destination = `Proposed campaign destination: ${websiteUrl}/${String((page.result?.data?.settings as Record<string, unknown>)?.slug ?? "")}. It is a draft until the owner publishes it.`;
+
+  const prepareAsset = async (asset: InsightAsset): Promise<void> => {
+    const queued = expectedAttempts
+      ? await collection
+          .find({
+            organizationId: service.organizationId,
+            insightId: insight._id,
+            revision: insight.revision,
+            asset,
+            _id: { $in: Object.keys(expectedAttempts) },
+          })
+          .toArray()
+      : [];
+
+    const expected = queued.find(
+      (p) => p.attemptId === expectedAttempts?.[p._id],
+    );
+
+    if (expectedAttempts && !expected) return;
+
+    const id =
+      expected?._id ??
+      insightId(
+        service.organizationId,
+        insight._id,
+        `${insight.revision}:${asset}:${briefHash}`,
+      );
+
+    const existing = await collection.findOne({
+      _id: id,
+      organizationId: service.organizationId,
+    });
+
+    if (expectedAttempts && existing?.attemptId !== expectedAttempts[id])
+      return;
+
+    if (
+      existing?.status === "preparing" &&
+      !isInsightPreparationRunning(existing)
+    ) {
+      await collection.updateOne(
+        { _id: id, status: "preparing", updatedAt: existing.updatedAt },
+        {
+          $set: {
+            status: "failed",
+            error: "Preparation was interrupted. Retry this material.",
+          },
+        },
+      );
+
+      existing.status = "failed";
+    }
+
+    if (
+      existing &&
+      existing.status !== "failed" &&
+      existing.status !== "queued"
+    ) {
+      output.push(existing);
+      return;
+    }
+
+    const now = new Date();
+    const brief = [
+      `Prepare ${asset} for ${general.name}. Language: ${access.user.language}. Business timezone: ${general.timeZone}.`,
+      `Opportunity: ${insight.detectorId}. Verified facts: ${JSON.stringify(insightFactValues(insight.facts))}.`,
+      "Use the real business context and catalog. Do not invent prices, discounts, availability, opening hours, or claims. Create reviewable content only. Do not publish or send.",
+      input.brief
+        ? `Owner's brief: ${input.brief}`
+        : "No promotional discount has been approved.",
+      destination,
+      asset === "banner"
+        ? "Create a compact website announcement section only, for the owner to review and place on their site."
+        : "",
+      asset === "email" && insight.detectorId === "unpaid"
+        ? "This is a transactional outstanding-balance reminder, not a promotion."
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const preparation: InsightPreparation = {
+      _id: id,
+      organizationId: service.organizationId,
+      insightId: insight._id,
+      revision: insight.revision,
+      memberId: access.user.memberId,
+      asset,
+      brief,
+      ownerBrief: input.brief,
+      attemptId: existing?.attemptId ?? randomUUID(),
+      status: "preparing",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    if (existing) {
+      const claimed = await collection.updateOne(
+        {
+          _id: id,
+          attemptId: existing.attemptId,
+          status: { $in: ["failed", "queued"] },
+        },
+        {
+          $set: {
+            status: "preparing",
+            updatedAt: now,
+            attemptId: preparation.attemptId,
+          },
+        },
+      );
+
+      if (!claimed.modifiedCount) {
+        output.push((await collection.findOne({ _id: id }))!);
+        return;
+      }
+    } else {
+      try {
+        await collection.insertOne(preparation);
+      } catch (error) {
+        if ((error as { code?: number }).code !== 11000) throw error;
+
+        output.push((await collection.findOne({ _id: id }))!);
+        return;
+      }
+    }
+
+    try {
+      if (asset === "social") {
+        const model = resolveModelForTask("copywriting");
+        const result = await getAIProvider(model.provider).generate({
+          task: "copywriting",
+          model: model.model,
+          messages: [
+            {
+              role: "system",
+              content:
+                "Write concise ready-to-review social captions using only supplied business facts. Return plain text. Never invent a destination URL.",
+            },
+            { role: "user", content: brief },
+          ],
+          maxOutputTokens: 1500,
+          abortSignal: signal,
+        });
+
+        await trackUsage({
+          organizationId: service.organizationId,
+          builder: "text-message",
+          task: "copywriting",
+          provider: result.provider,
+          model: result.model,
+          success: true,
+          usage: result.usage,
+          modelCalls: 1,
+          toolCalls: 0,
+          retries: 0,
+          escalations: 0,
+          durationMs: result.durationMs,
+          timestamp: new Date().toISOString(),
+          workflow: "avo-insights",
+          operationType: "social",
+        });
+
+        preparation.result = {
+          summary: result.text,
+          data: { text: result.text },
+        };
+      } else {
+        const installed = await services.connectedAppsService.getAppsByScope(
+          "avo-insight-material-provider",
+        );
+
+        let app: (typeof apps)[number] | undefined;
+        let result: InsightMaterialPreparationResult | undefined;
+        for (const candidate of installed) {
+          if (
+            candidate.status !== "connected" ||
+            !access.accessibleAppIds.has(candidate._id)
+          )
+            continue;
+
+          const { service: provider } =
+            await services.connectedAppsService.getAppService<IAvoInsightMaterialProvider>(
+              candidate._id,
+            );
+
+          if (
+            !provider
+              .getInsightMaterialAssets(candidate)
+              .some((material) => material.asset === asset)
+          )
+            continue;
+
+          app = apps.find((a) => a._id === candidate._id);
+          result = await provider.prepareInsightMaterial(
+            candidate,
+            { asset, brief, websiteUrl, insight },
+            {
+              signal,
+              language: access.user.language,
+              userId: access.user.id,
+              memberId: access.user.memberId,
+            },
+          );
+
+          break;
+        }
+
+        if (!result && !["email", "page", "banner"].includes(asset))
+          throw new Error("Required content app is unavailable");
+
+        if (!result)
+          result = await agents.runAgent({
+            agentId: asset === "email" ? "platform:email" : "platform:page",
+            brief,
+            input: { prepareOnly: true, persist: false },
+            language: access.user.language,
+            signal,
+          });
+
+        if (result.status !== "completed")
+          throw new Error(
+            result.status === "error"
+              ? result.message
+              : "Builder needs more details; update your brief and retry",
+          );
+
+        preparation.result = {
+          summary: result.summary ?? result.title,
+          presentation: result.presentation,
+          data: { ...result.data, ...(app ? { appId: app._id } : {}) },
+        };
+
+        if (asset === "page") {
+          const settings = {
+            ...((result.data?.settings as Record<string, unknown>) ?? {}),
+            slug: `seasonal-${id.slice(0, 12)}`,
+          };
+
+          preparation.result.data = { ...preparation.result.data, settings };
+          destination = `Proposed destination: ${websiteUrl}/${settings.slug}. This page is unpublished; review the destination before publishing other materials.`;
+        }
+      }
+
+      preparation.status = "ready";
+    } catch (error) {
+      if (isInsightPreparationInfrastructureError(error)) throw error;
+
+      preparation.status = "failed";
+      preparation.error =
+        error instanceof Error ? error.message : "Preparation failed";
+    }
+
+    preparation.updatedAt = new Date();
+    await collection.updateOne(
+      {
+        _id: id,
+        organizationId: service.organizationId,
+        attemptId: preparation.attemptId,
+      },
+      {
+        $set: {
+          status: preparation.status,
+          result: preparation.result,
+          error: preparation.error,
+          updatedAt: preparation.updatedAt,
+        },
+      },
+    );
+
+    output.push(preparation);
+  };
+
+  if (selected.includes("page")) {
+    await prepareAsset("page");
+  }
+
+  const remaining = selected.filter((asset) => asset !== "page");
+  let next = 0;
+  const outcomes = await Promise.allSettled(
+    Array.from({ length: Math.min(2, remaining.length) }, async () => {
+      while (next < remaining.length) {
+        const asset = remaining[next++]!;
+        await prepareAsset(asset);
+      }
+    }),
+  );
+
+  const failure = outcomes.find((outcome) => outcome.status === "rejected");
+  if (failure?.status === "rejected") throw failure.reason;
+
+  output.sort((a, b) => selected.indexOf(a.asset) - selected.indexOf(b.asset));
+
+  return output;
+}

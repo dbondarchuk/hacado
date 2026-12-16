@@ -20,7 +20,7 @@ Use it for a balance that comes up after the visit, a deposit that was missed, o
 | Copies | One |
 | Outside account | Your payment app. Connect Stripe, Square, or PayPal under **Default apps** first. |
 | Also needs | A default email sender. A default text message sender if you send links by text. |
-| Scopes | Payment Link, Public Page Provider, Communication Templates Provider, Demo Arguments Provider, Event Subscriber |
+| Scopes | Payment Link, Public Page Provider, Communication Templates Provider, Demo Arguments Provider, Event Subscriber, Insight Material Provider |
 | Subscribed events | Payment paid |
 | Blocks | None |
 
@@ -82,6 +82,12 @@ When Hacado connects the app, the card shows **Connected** and the status **Succ
 
 ![The new payment in the list, with the status Pending](/img/apps/payment-links-pending-payment.png)
 
+### Create a link from an Avo insight
+
+Owners and admins can prepare a **Payment link** material from an eligible outstanding-balance insight. Preparation produces a draft for review. Choosing **Create payment link** creates or reuses a pending link without sending it. The saved material includes the same payment card controls as Payments, so you can return to copy, send, show a QR code, or cancel the link.
+
+See [Preparing insight materials](/docs/avo/preparing-insight-materials#prepare-a-payment-link) for the steps.
+
 ### Send the link by text
 
 **Use this when:** The customer is more likely to read a text than an email.
@@ -109,7 +115,7 @@ The customer reads the built-in text as a normal text message. The built-in text
 ![The Payment link QR code dialog, with Copy and Download](/img/apps/payment-links-qr-code.png)
 
 - **Copy link** copies the public link to paste into a message of your own.
-- **Resend** sends the link again by email or text.
+- **Send** sends the link by email or text. After the first successful send, this action is labeled **Resend**. The dialog's primary button always says **Send**. Copying a link or showing its QR code does not change the send label.
 - **Cancel link** cancels the payment. The row stays in the list with the status **Cancelled**. See [Cancelled and expired links](#canceled-and-expired-links).
 
 ### Customer verifies and pays

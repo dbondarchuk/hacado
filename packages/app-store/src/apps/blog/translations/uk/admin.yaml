@@ -428,3 +428,13 @@ validation:
   postContent:
     maxParagraphs:
       validation: Максимальна кількість абзаців повинна бути цілим числом від 1 до 10
+
+
+insights:
+  detectedDescription: "Останню публікацію опубліковано понад місяць тому. Підготуйте щось нове для читачів."
+  material: Публікація в блозі
+  stalePost: Час для нової публікації у блозі
+  facts:
+    postTitle: Остання публікація
+    lastPublished: Дата останньої публікації
+    daysSincePublished: Днів від публікації

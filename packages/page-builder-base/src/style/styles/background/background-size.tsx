@@ -1,19 +1,19 @@
 import { useI18n } from "@hacado/i18n/client";
 import { Combobox } from "@hacado/ui/combobox";
 import { Maximize2 } from "lucide-react";
-import * as z from "zod";
+import {
+  BackgroundSizeSchema,
+  backgroundSizeStyleDefinition,
+  options,
+} from "./background-size.definition";
+
 import { StyleDefinition } from "../../types";
 
-const options = ["auto", "cover", "contain", "initial", "inherit"] as const;
-const BackgroundSizeSchema = z.enum(options);
-
 export const backgroundSizeStyle = {
-  name: "backgroundSize",
-  label: "builder.pageBuilder.styles.properties.backgroundSize",
-  description: "CSS background-size",
-  category: "background",
+  ...backgroundSizeStyleDefinition,
+
   icon: ({ className }) => <Maximize2 className={className} />,
-  schema: BackgroundSizeSchema,
+
   defaultValue: "auto",
   renderToCSS: (value) => {
     if (!value) return null;

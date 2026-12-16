@@ -3,26 +3,19 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Image as ImageIcon } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const objectFitKeys = [
-  "fill",
-  "contain",
-  "cover",
-  "none",
-  "scale-down",
-] as const;
-
-const ObjectFitSchema = z.enum(objectFitKeys);
+import {
+  objectFitKeys,
+  ObjectFitSchema,
+  objectFitStyleDefinition,
+} from "./object-fit.definition";
 
 export const objectFitStyle = {
-  name: "objectFit",
-  label: "builder.pageBuilder.styles.properties.objectFit",
-  description: "CSS object-fit for replaced content",
+  ...objectFitStyleDefinition,
+
   icon: ({ className }: { className?: string }) => (
     <ImageIcon className={className} />
   ),
-  category: "layout" as const,
-  schema: ObjectFitSchema,
+
   defaultValue: "cover",
   renderToCSS: (value: z.infer<typeof ObjectFitSchema> | null | undefined) => {
     if (!value) return null;

@@ -17,6 +17,8 @@ export const BlogApp: App<"app_blog_admin", BlogAdminKeys> = {
     "page-seo-arguments-provider",
     "ai-tools-provider",
     "ai-agent-provider",
+    "avo-insight-material-provider",
+    "avo-insight-provider",
   ],
   type: "complex",
   target: "company",

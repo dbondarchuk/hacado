@@ -38,19 +38,20 @@ export function featuresHubPage() {
     slug: "features",
     headerName: HERO_HEADER_NAME,
     description:
-      "Website builder, calendar, appointments, payments, client messages, gift cards, add-ons, discounts, packages, staff and client records. Avo can write your pages and messages.",
+      "Website builder, calendar, payments, client messages, gift cards, packages, and team tools. Avo drafts pages and messages; Avo Insights helps you spot business opportunities and prepare your next step.",
     keywords: keywords(
       "features",
       "scheduling",
       "payments",
       "website builder",
       "Avo",
+      "Avo Insights",
     ),
     children: [
       pageHero({
         eyebrow: "Features",
         title: "A website, a calendar, payments and reminders in one place",
-        body: "Website builder, calendar, appointments, payments, client messages, gift cards, add-ons, discounts, packages, staff and client records. Avo can write your pages and messages.",
+        body: "Website builder, calendar, appointments, payments, client messages, gift cards, add-ons, discounts, packages, staff and client records. Avo writes pages and messages. Avo Insights helps you spot business opportunities and prepare your next step.",
         image: "/assets/photos/features-hub-calendar-desk.jpg",
         overlay: true,
       }),

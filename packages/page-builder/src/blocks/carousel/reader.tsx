@@ -11,7 +11,8 @@ import {
   CarouselPrevious,
 } from "@hacado/ui/carousel";
 import { cn } from "@hacado/ui/cn";
-import { CarouselReaderProps, styles } from "./schema";
+import { CarouselReaderProps } from "./schema";
+import { styles } from "./styles";
 
 export const CarouselReader = ({
   style,

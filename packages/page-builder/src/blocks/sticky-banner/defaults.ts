@@ -1,5 +1,5 @@
 import { generateId } from "@hacado/builder/helpers";
-import { COLORS } from "@hacado/page-builder-base/style";
+import { COLORS } from "@hacado/page-builder-base/style/colors";
 import { ContainerPropsDefaults } from "../container/defaults";
 import type { StickyBannerProps } from "./schema";
 

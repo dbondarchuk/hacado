@@ -3,24 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { AlignVerticalSpaceAround } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const alignSelfKeys = [
-  "auto",
-  "flex-start",
-  "flex-end",
-  "center",
-  "baseline",
-  "stretch",
-] as const;
-
-const AlignSelfSchema = z.enum(alignSelfKeys);
+import {
+  alignSelfKeys,
+  AlignSelfSchema,
+  alignSelfStyleDefinition,
+} from "./align-self.definition";
 
 export const alignSelfStyle = {
-  name: "alignSelf",
-  label: "builder.pageBuilder.styles.properties.alignSelf",
-  description: "CSS align-self for flex/grid item",
-  category: "layout",
-  schema: AlignSelfSchema,
+  ...alignSelfStyleDefinition,
+
   icon: ({ className }) => <AlignVerticalSpaceAround className={className} />,
   defaultValue: "auto",
   renderToCSS: (value) => {

@@ -3,8 +3,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { WrapText } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const overflowWrapKeys = ["normal", "break-word", "anywhere"] as const;
+import {
+  overflowWrapKeys,
+  OverflowWrapSchema,
+  overflowWrapStyleDefinition,
+} from "./overflow-wrap.definition";
 
 const overflowWrapKeyMap = {
   normal: "normal",
@@ -12,15 +15,11 @@ const overflowWrapKeyMap = {
   anywhere: "anywhere",
 } as const;
 
-const OverflowWrapSchema = z.enum(overflowWrapKeys);
-
 export const overflowWrapStyle = {
-  name: "overflowWrap",
-  label: "builder.pageBuilder.styles.properties.overflowWrap",
-  description: "CSS overflow-wrap / word-wrap",
-  category: "typography",
+  ...overflowWrapStyleDefinition,
+
   icon: ({ className }) => <WrapText className={className} />,
-  schema: OverflowWrapSchema,
+
   defaultValue: "normal",
   renderToCSS: (value) => {
     if (!value || value === "normal") return null;

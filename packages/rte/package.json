@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/index.tsx",
     "./static": "./src/static.tsx",
+    "./markdown": "./src/components/editor/deserialize-markdown.tsx",
     "./plain-text": "./src/components/editor/plate-static-plain-text.ts",
     "./plate-value": "./src/plate-value/index.ts"
   },

@@ -428,3 +428,13 @@ validation:
   postContent:
     maxParagraphs:
       validation: Max paragraphs is required and must be an integer between 1 and 10
+
+
+insights:
+  detectedDescription: "Your latest article was published over a month ago. Prepare something new for your readers."
+  material: Blog article
+  stalePost: Your blog is ready for a new post
+  facts:
+    postTitle: Latest post
+    lastPublished: Last published
+    daysSincePublished: Days since publication

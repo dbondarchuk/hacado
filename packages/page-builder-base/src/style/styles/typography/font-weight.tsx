@@ -3,20 +3,10 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Bold } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const FontWeightSchema = z.enum([
-  "normal",
-  "bold",
-  "100",
-  "200",
-  "300",
-  "400",
-  "500",
-  "600",
-  "700",
-  "800",
-  "900",
-]);
+import {
+  FontWeightSchema,
+  fontWeightStyleDefinition,
+} from "./font-weight.definition";
 
 const fontWeightKeys = [
   "normal",
@@ -33,11 +23,8 @@ const fontWeightKeys = [
 ] as const;
 
 export const fontWeightStyle = {
-  name: "fontWeight",
-  label: "builder.pageBuilder.styles.properties.fontWeight",
-  description: "CSS font-weight",
-  category: "typography",
-  schema: FontWeightSchema,
+  ...fontWeightStyleDefinition,
+
   icon: ({ className }) => <Bold className={className} />,
   defaultValue: "normal",
   renderToCSS: (value) => {

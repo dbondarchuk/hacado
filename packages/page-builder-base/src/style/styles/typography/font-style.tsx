@@ -3,17 +3,16 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Italic } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const FontStyleSchema = z.enum(["normal", "italic", "oblique"]);
+import {
+  FontStyleSchema,
+  fontStyleStyleDefinition,
+} from "./font-style.definition";
 
 const fontStyleKeys = ["normal", "italic", "oblique"] as const;
 
 export const fontStyleStyle = {
-  name: "fontStyle",
-  label: "builder.pageBuilder.styles.properties.fontStyle",
-  description: "CSS font-style (normal/italic)",
-  category: "typography",
-  schema: FontStyleSchema,
+  ...fontStyleStyleDefinition,
+
   icon: ({ className }) => <Italic className={className} />,
   defaultValue: "normal",
   renderToCSS: (value) => {

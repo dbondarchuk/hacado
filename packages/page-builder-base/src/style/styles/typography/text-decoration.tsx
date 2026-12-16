@@ -3,23 +3,17 @@ import { Combobox } from "@hacado/ui/combobox";
 import { Underline } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const textDecorationKeys = [
-  "none",
-  "underline",
-  "overline",
-  "line-through",
-] as const;
-
-const TextDecorationSchema = z.enum(textDecorationKeys);
+import {
+  textDecorationKeys,
+  TextDecorationSchema,
+  textDecorationStyleDefinition,
+} from "./text-decoration.definition";
 
 export const textDecorationStyle = {
-  name: "textDecoration",
-  label: "builder.pageBuilder.styles.properties.textDecoration",
-  description: "CSS text-decoration (underline, etc.)",
-  category: "typography",
+  ...textDecorationStyleDefinition,
+
   icon: ({ className }) => <Underline className={className} />,
-  schema: TextDecorationSchema,
+
   defaultValue: "none",
   renderToCSS: (value) => {
     if (!value) return null;

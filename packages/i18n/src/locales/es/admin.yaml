@@ -3670,6 +3670,7 @@ communications:
   requestError: Hubo un problema con tu solicitud.
   sendNewMessage: Enviar nuevo mensaje
   sendNewMessageDescription: Enviar un nuevo correo electrónico al cliente
+  recipient: "Destinatario"
   closeDialogWarning: Perderás todo el contenido si cierras el diálogo.
   contentNotValid: El contenido no es válido.
   messageSent: Su mensaje fue enviado exitosamente.
@@ -4096,6 +4097,8 @@ payment:
     manageSyncedPayment: Administrar
     copyLink: Copiar enlace
     showQrCode: Mostrar código QR
+    sendLink: "Enviar"
+    sendLinkDescription: "Enviar el enlace de pago al cliente"
     resendLink: Reenviar
     cancelLink: Cancelar enlace
     linkCopied: Enlace de pago copiado
@@ -4670,3 +4673,174 @@ avo:
   appliedReassign: Cita reasignada.
   appliedCreateCustomer: Cliente creado.
   appliedUpdateCustomer: Cliente actualizado.
+
+avoInsights:
+  cardActions: "Acciones de la recomendación"
+  snoozeMenuTitle: "Posponer"
+  snoozeThreeDays: "Posponer durante 3 días"
+  dismissInsight: "Descartar recomendación"
+  reviewAppointment: "Revisar cita"
+  reviewCustomer: "Revisar cliente"
+  reviewGiftCard: "Revisar tarjeta de regalo"
+  reviewPackage: "Revisar paquete"
+  reviewSource: "Revisar elemento"
+  ofTotal: "de {total} en total"
+  snoozeTomorrow: "Posponer hasta mañana"
+  snoozeNextWeek: "Posponer hasta la próxima semana"
+  regenerate: "Regenerar"
+  preserveMaterials: "Los materiales completados se conservan y bloquean mientras no cambien las instrucciones. Los fallidos se pueden reintentar. Cambiar las instrucciones genera nuevas versiones de los materiales seleccionados. Usa Regenerar para volver a intentarlo con las mismas instrucciones; se conservan las versiones anteriores."
+  new: "Nuevo"
+  resolved: "Resuelto"
+  expired: "Vencido"
+  unavailable: "No disponible"
+  status: "Estado"
+  markResolved: "Marcar como resuelto"
+  reopen: "Reabrir sugerencia"
+  reopened: "Sugerencia reabierta"
+  resolutionSaved: "Sugerencia marcada como resuelta"
+  resolvePromptTitle: "¿Marcar esta sugerencia como resuelta?"
+  resolvePromptDescription: "La acción se completó. Mueve esta sugerencia a Resueltas para tu organización o mantenla abierta para seguir trabajando."
+  keepOpen: "Mantener abierta"
+  editAndSend: "Editar y enviar correo"
+  createTemplate: "Crear plantilla de correo"
+  noResolved: "Aún no hay sugerencias resueltas"
+  noResolvedDescription: "Las sugerencias resueltas manualmente o de forma automática aparecerán aquí."
+  newInsight: Nueva sugerencia de Avo
+  savedMaterialsOnly: "Esta oportunidad ya no está activa. Tus materiales guardados siguen disponibles para revisión."
+  preparationQueued: "Materiales en cola"
+  preparationInBackground: "Avo está preparando tus materiales en segundo plano. Puedes cerrar este diálogo y volver más tarde. Te avisaremos cuando estén listos."
+  preparationFinished: "Los materiales de tu recomendación están listos"
+  preparationFinishedWithErrors: "La preparación de tus materiales necesita revisión"
+  preparationFinishedDescription: "{readyCount} listos · {failedCount} requieren atención"
+  refreshing: "Actualizando tus recomendaciones"
+  refreshingDescription: "Esto puede tardar unos minutos. Tus recomendaciones se actualizarán automáticamente cuando termine la revisión."
+  refreshFailed: "No se pudo iniciar la actualización. Inténtalo de nuevo."
+  settingsDescription: "Gestiona las recomendaciones proactivas y las próximas oportunidades de temporada."
+  emptyDescription: "Avo revisa tu negocio con regularidad. Las nuevas oportunidades aparecerán aquí cuando haya algo que hacer."
+  disabledTitle: "Las recomendaciones proactivas están desactivadas"
+  disabledDescription: "Activa las recomendaciones en Configuración para ver oportunidades para tu negocio."
+  settingsSaved: "Configuración de recomendaciones guardada"
+  seasonalSettings: "Oportunidades de temporada"
+  occasionsTitle: "Celebraciones para preparar"
+  regionalTitle: "Festivos regionales"
+  title: Avo Insights
+  recommended: Recomendado para usted
+  viewAll: Ver todos los consejos
+  empty: No hay consejos relevantes por ahora.
+  loading: Cargando…
+  review: Revisar
+  prepare: Preparar materiales
+  preparing: Preparando…
+  discuss: Hablar con Avo
+  dismiss: Descartar
+  snooze: Mañana por la mañana
+  restore: Restaurar
+  active: Activos
+  dismissed: Descartados
+  snoozed: Pospuestos
+  all: Todos
+  category: Categoría
+  evidence: Qué encontró Avo
+  updated: Última revisión
+  stale: Requiere revisión
+  visitEstimate: Las visitas se estiman a partir de citas confirmadas pasadas.
+  materials: Materiales
+  brief: Sus instrucciones
+  briefHint: Describa la audiencia, los servicios y cualquier oferta aprobada.
+  save: Guardar borrador y revisar
+  send: Aprobar envío de correo
+  offer: Aprobar oferta a lista de espera
+  openEditor: Abrir editor
+  copy: Copiar texto
+  ready: Listo para revisar
+  failed: Error de preparación
+  queued: Acción registrada
+  unknown: Entrega incierta; revise el registro de comunicaciones.
+  settings: Configuración de consejos
+  enabled: Activar consejos proactivos
+  enable: Activar consejos
+  leadDays: Anticipación
+  disabledOccasions: Ocasiones desactivadas (ID separados por comas)
+  regionalOccasions: Ocasiones regionales (ID separados por comas)
+  saveSettings: Guardar configuración
+  refresh: Actualizar
+  close: Cerrar
+  error: No se pudieron cargar los consejos.
+  draftNote: Los materiales son privados hasta aprobar su guardado. Publique desde el editor. Los correos promocionales son borradores.
+  prepareSelected: Preparar materiales seleccionados
+  unread: Sin leer
+  retry: Reintentar
+  more: Más detalles
+  preview: Vista previa
+  detectors:
+    tomorrow: Horarios libres mañana
+    retention: Algunos clientes podrían volver
+    unpaid: Saldo de cita pendiente
+    no-show: Revise las ausencias
+    late-cancellation: Revise las cancelaciones tardías
+    first-visit: Haga seguimiento de la primera visita
+    birthday: Próximo cumpleaños de un cliente
+    milestone: Celebre un hito de un cliente
+    package-renewal: Un paquete podría renovarse
+    package-expiry: Un paquete vence pronto
+    gift-balance: Una tarjeta antigua conserva saldo
+    revenue: Los ingresos semanales disminuyeron
+    conversion: La conversión de reservas disminuyó
+    package-opportunity: Considere un paquete de servicios
+    seasonal: Prepare una próxima ocasión
+  categories:
+    scheduling: Agenda
+    customers: Clientes
+    marketing: Marketing
+    operations: Operaciones
+    growth: Crecimiento
+  assets:
+    page: Página de campaña
+    email: Correo
+    banner: Banner del sitio
+    social: Texto para redes
+  occasions:
+    new-year: Año Nuevo
+    valentine: San Valentín
+    mothers-day: Día de la Madre
+    fathers-day: Día del Padre
+    national-day: Fiesta nacional
+    thanksgiving: Acción de Gracias
+    halloween: Halloween
+    christmas: Navidad
+  facts:
+    code: "Código de la tarjeta regalo"
+    amount: "Valor original"
+    issuedAt: "Fecha de emisión"
+    expiresAt: "Vencimiento"
+    purchasedAt: "Fecha de compra"
+    lastVisit: "Última cita"
+    periodStart: "Inicio del período"
+    periodEnd: "Fin del período"
+    baselineStart: "Inicio de la comparación"
+    baselineEnd: "Fin de la comparación"
+    packageName: "Paquete"
+    ageDays: "Días desde la emisión"
+    daysSinceVisit: "Días desde la última visita"
+    weeklyAverage: "Promedio de las 4 semanas anteriores"
+    date: Fecha
+    member: Miembro
+    openings: Huecos
+    duration: Minutos
+    customer: Cliente
+    visits: Visitas estimadas
+    days: Días
+    count: Cantidad
+    total: Total
+    rate: Tasa (%)
+    name: Nombre
+    remaining: Créditos restantes
+    balance: Saldo
+    currency: Moneda
+    current: Actual
+    baseline: Referencia
+    sessions: Reservas iniciadas
+    service: Servicio
+    occasion: Ocasión
+    country: País
+  previewUnavailable: Vista previa no disponible. Puede guardar un borrador privado y revisarlo en el editor.

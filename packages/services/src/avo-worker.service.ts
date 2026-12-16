@@ -37,6 +37,26 @@ export class AvoWorkerService implements IAvoWorkerService {
     this.loggerFactory = getLoggerFactory("AvoWorkerService", organizationId);
   }
 
+  async prepareInsightMaterials(preparationJobId: string): Promise<void> {
+    const { queue } = clients(this.redis);
+    await queue.add(
+      "prepareInsightMaterials",
+      {
+        type: "prepareInsightMaterials",
+        organizationId: this.organizationId,
+        requestId: randomUUID(),
+        payload: { preparationJobId },
+      },
+      {
+        jobId: preparationJobId,
+        attempts: 3,
+        backoff: { type: "exponential", delay: 5000 },
+        removeOnComplete: { age: 86400, count: 1000 },
+        removeOnFail: { age: 86400, count: 1000 },
+      },
+    );
+  }
+
   inspectSite(
     input: AvoInspectSitePayload,
     options: {

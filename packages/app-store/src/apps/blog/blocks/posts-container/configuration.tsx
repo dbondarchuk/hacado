@@ -4,6 +4,7 @@ import { AppSelectorInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { RawNumberInput } from "@hacado/page-builder-base/style-inputs";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
@@ -14,7 +15,7 @@ import {
   blogAdminNamespace,
 } from "../../translations/types";
 import { containerShortcuts } from "../shortcuts";
-import { BlogPostsContainerProps, styles } from "./schema";
+import { BlogPostsContainerProps } from "./schema";
 
 export const BlogPostsContainerConfiguration = deepMemo(
   ({

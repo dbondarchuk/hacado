@@ -79,3 +79,6 @@ statusText:
   error_sending_email_notification_for_new_waitlist_entry: Помилка надсилання email сповіщення про новий запис черги
   email_app_not_configured: Додаток відправника email за замовчуванням не налаштований
   error_processing_configuration: Помилка обробки конфігурації
+
+insights:
+  offer: Запропонувати цей час

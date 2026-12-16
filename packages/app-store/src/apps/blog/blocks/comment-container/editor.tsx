@@ -8,9 +8,10 @@ import {
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { useMemo } from "react";
 import { blogCommentFixtures } from "../comment-fixtures";
-import { BlogCommentContainerProps, styles } from "./schema";
+import { BlogCommentContainerProps } from "./schema";
 
 export const BlogCommentContainerEditor = ({
   style,

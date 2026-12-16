@@ -1,4 +1,5 @@
 import type { EventDefinition } from "@hacado/types/events";
+import { AVO_INSIGHT_EVENT_DEFINITIONS } from "./avo-insights/avo-insight-event-definitions";
 
 import { ADDON_EVENT_DEFINITIONS } from "./addon/addon-event-definitions";
 import { APP_EVENT_DEFINITIONS } from "./app/app-event-definitions";
@@ -29,6 +30,7 @@ import { SMS_VERIFICATION_EVENT_DEFINITIONS } from "./text-message/sms-verificat
 
 /** Core platform event definitions, grouped by domain under `definitions/` */
 export const DOMAIN_EVENT_DEFINITIONS: Record<string, EventDefinition> = {
+  ...AVO_INSIGHT_EVENT_DEFINITIONS,
   ...APP_EVENT_DEFINITIONS,
   ...AUTH_EVENT_DEFINITIONS,
   ...APPOINTMENT_EVENT_DEFINITIONS,

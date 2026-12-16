@@ -1,17 +1,14 @@
 import { Layers } from "lucide-react";
-import * as z from "zod";
+import { ZIndexSchema, zIndexStyleDefinition } from "./z-index.definition";
+
 import { RawNumberInput } from "../../../style-inputs/base/raw-number-input";
 import { StyleDefinition } from "../../types";
 
-const ZIndexSchema = z.coerce.number<number>().int();
-
 export const zIndexStyle = {
-  name: "zIndex",
-  label: "builder.pageBuilder.styles.properties.zIndex",
-  description: "CSS z-index stacking order",
-  category: "layout",
+  ...zIndexStyleDefinition,
+
   icon: ({ className }) => <Layers className={className} />,
-  schema: ZIndexSchema,
+
   defaultValue: 0,
   renderToCSS: (value) => {
     if (value === null || typeof value === "undefined") return null;

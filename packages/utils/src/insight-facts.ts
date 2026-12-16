@@ -1,0 +1,72 @@
+import type { AllKeys } from "@hacado/i18n";
+import type {
+  AvoInsightDetector,
+  InsightCandidate,
+  InsightCategory,
+  InsightDetectorContext,
+  InsightFact,
+  InsightFactFormat,
+  InsightNotifications,
+} from "@hacado/types/avo-insights";
+import type { SubscriptionFeature } from "@hacado/types/billing";
+
+export function fact(
+  value: string | number,
+  label: AllKeys,
+  format: InsightFactFormat = "text",
+): InsightFact {
+  return { value, label, format };
+}
+
+export function hiddenFact(value: string | number): InsightFact {
+  return { value, isVisible: false };
+}
+
+export function defineInsightDetector(input: {
+  id: string;
+  label: AllKeys;
+  category: InsightCategory;
+  cadence: AvoInsightDetector["cadence"];
+  notifications: InsightNotifications;
+  feature?: SubscriptionFeature;
+  events: string[];
+  detect: (
+    context: InsightDetectorContext,
+  ) => Promise<
+    Array<
+      Partial<InsightCandidate> &
+        Pick<InsightCandidate, "occurrenceKey" | "facts">
+    >
+  >;
+}): AvoInsightDetector {
+  return {
+    id: input.id,
+    cadence: input.cadence,
+    feature: input.feature,
+    events: input.events,
+    async detect(ctx) {
+      return (await input.detect(ctx)).map((candidate) => ({
+        detectorId: input.id,
+        notifications: input.notifications,
+        staleAfterMs:
+          input.cadence === "interval"
+            ? 3600000
+            : input.cadence === "weekly"
+              ? 8 * 86400000
+              : 36 * 3600000,
+        detectorLabel: input.label,
+        category: input.category,
+        priority: "normal",
+        entityRefs: [],
+        memberIds: [],
+        appIds: [],
+        permissions: [],
+        actions: [],
+        expiresAt: new Date(
+          +ctx.now + (input.cadence === "weekly" ? 8 : 2) * 86400000,
+        ),
+        ...candidate,
+      }));
+    },
+  };
+}

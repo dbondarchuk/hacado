@@ -4,6 +4,7 @@ import { AppSelectorInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { FormSelector } from "../../components/form-selector";
@@ -13,7 +14,7 @@ import {
   FormsAdminNamespace,
   formsAdminNamespace,
 } from "../../translations/types";
-import { FormBlockProps, FormBlockPropsDefaults, styles } from "./schema";
+import { FormBlockProps, FormBlockPropsDefaults } from "./schema";
 
 export const FormBlockConfiguration = deepMemo(
   ({

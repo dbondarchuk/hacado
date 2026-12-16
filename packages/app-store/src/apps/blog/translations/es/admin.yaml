@@ -429,3 +429,13 @@ validation:
     maxParagraphs:
       validation: Se requiere un máximo de párrafos y debe ser un número entero entre 1 y 10.
 
+
+
+insights:
+  detectedDescription: "Tu último artículo se publicó hace más de un mes. Prepara algo nuevo para tus lectores."
+  material: Artículo del blog
+  stalePost: Tu blog está listo para una nueva publicación
+  facts:
+    postTitle: Última publicación
+    lastPublished: Fecha de publicación
+    daysSincePublished: Días desde la publicación

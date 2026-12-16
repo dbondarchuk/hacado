@@ -3,8 +3,9 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
-import { BlogCommentNavigationButtonProps, styles } from "./schema";
+import { BlogCommentNavigationButtonProps } from "./schema";
 
 type BlogCommentNavigationButtonComponentProps = {
   direction: "prev" | "next";

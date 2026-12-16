@@ -150,6 +150,17 @@ export type EditorialHomeInput = {
     signupLabel: string;
     secondaryLinks: { href: string; label: string }[];
   };
+  insights: {
+    titleLead: string;
+    titleEm: string;
+    body: string;
+    opportunities: { title: string; body: string }[];
+    steps: { title: string; body: string }[];
+    controls: string;
+    availability: string;
+    href: string;
+    linkLabel: string;
+  };
   featuresKicker: string;
   featuresTitleLead: string;
   featuresTitleEm: string;
@@ -952,6 +963,89 @@ function aiBand(input: EditorialHomeInput) {
   );
 }
 
+function insightsBand(input: EditorialHomeInput) {
+  const insights = input.insights;
+  return withEntrance(
+    pageWidth(
+      [
+        centeredCopy([
+          displayTitle("h2", insights.titleLead, insights.titleEm, titleSize),
+          text(insights.body, {
+            color: sv(C.mutedFg),
+            fontSize: size(1.02),
+            textAlign: sv("center"),
+          }),
+        ]),
+        grid(
+          insights.opportunities.map((item) =>
+            container(
+              [
+                heading("h3", item.title, { fontSize: size(1.2) }),
+                text(item.body, { color: sv(C.mutedFg) }),
+              ],
+              {
+                padding: pad(1.5, 1.5, 1.5, 1.5),
+                gap: gap(0.75),
+                backgroundColor: sv(C.muted),
+                borderRadius: radius(20),
+              },
+            ),
+          ),
+          "repeat(2, minmax(0, 1fr))",
+          {
+            gridTemplateColumns: [
+              { value: "1fr" },
+              { value: "repeat(2, minmax(0, 1fr))", breakpoint: ["md"] },
+            ],
+            gap: gap(1),
+            width: size(100, "%"),
+            alignItems: sv("stretch"),
+          },
+        ),
+        grid(
+          insights.steps.map((item, index) =>
+            container(
+              [
+                inlineText(String(index + 1).padStart(2, "0"), {
+                  fontSize: size(0.85),
+                  fontWeight: sv("500"),
+                  color: sv(C.primary),
+                }),
+                heading("h3", item.title, { fontSize: size(1.1) }),
+                text(item.body, { color: sv(C.mutedFg) }),
+              ],
+              { gap: gap(0.75) },
+            ),
+          ),
+          "repeat(3, minmax(0, 1fr))",
+          {
+            gridTemplateColumns: [
+              { value: "1fr" },
+              { value: "repeat(3, minmax(0, 1fr))", breakpoint: ["md"] },
+            ],
+            gap: gap(1.5),
+            width: size(100, "%"),
+            alignItems: sv("flex-start"),
+          },
+        ),
+        centeredCopy([
+          text(insights.controls, { textAlign: sv("center") }),
+          text(insights.availability, {
+            color: sv(C.mutedFg),
+            fontSize: size(0.85),
+            textAlign: sv("center"),
+          }),
+          link(insights.linkLabel, insights.href, {
+            textDecoration: sv("underline"),
+            fontSize: size(0.95),
+          }),
+        ]),
+      ],
+      "avo-insights",
+    ),
+  );
+}
+
 function audienceList(input: EditorialHomeInput) {
   return withEntrance(
     pageWidth(
@@ -1147,8 +1241,9 @@ export function buildEditorialHome(input: EditorialHomeInput) {
     demo(input),
     trust(input),
     aiBand(input),
-    featureSuite(input),
+    insightsBand(input),
     templateShowcase(input),
+    featureSuite(input),
     audienceList(input),
     quote(input),
     withEntrance(

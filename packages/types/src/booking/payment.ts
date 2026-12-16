@@ -379,3 +379,11 @@ export type PaymentExportRow = Prettify<
 >;
 
 export const PAYMENTS_EXPORT_MAX_ROWS = 10_000;
+
+/** Copying a link or viewing its QR code does not count as sending it. */
+export function hasSentPaymentLink(payment: Payment | PaymentSummary): boolean {
+  return (
+    payment.method === "payment-link" &&
+    Boolean(payment.sentToEmail?.trim() || payment.sentToPhone?.trim())
+  );
+}

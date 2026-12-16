@@ -2,16 +2,11 @@ import { Move } from "lucide-react";
 import { FourSideValuesInput } from "../../../style-inputs/four-side-values-input";
 import { StyleDefinition } from "../../types";
 import { renderFourSideValuesCss } from "../../utils";
-import { zFourSideValues } from "../../zod";
-
-const InsetSchema = zFourSideValues;
+import { InsetSchema, insetStyleDefinition } from "./inset.definition";
 
 export const insetStyle = {
-  name: "inset",
-  label: "builder.pageBuilder.styles.properties.inset",
-  description: "CSS inset (top/right/bottom/left shorthand)",
-  category: "layout",
-  schema: InsetSchema,
+  ...insetStyleDefinition,
+
   icon: ({ className }) => <Move className={className} />,
   defaultValue: {
     top: { value: 0, unit: "px" },

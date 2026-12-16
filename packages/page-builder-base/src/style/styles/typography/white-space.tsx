@@ -3,15 +3,11 @@ import { Combobox } from "@hacado/ui/combobox";
 import { WrapText } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const whiteSpaceKeys = [
-  "normal",
-  "nowrap",
-  "pre",
-  "pre-wrap",
-  "pre-line",
-  "break-spaces",
-] as const;
+import {
+  whiteSpaceKeys,
+  WhiteSpaceSchema,
+  whiteSpaceStyleDefinition,
+} from "./white-space.definition";
 
 const whiteSpaceKeyMap = {
   normal: "normal",
@@ -22,15 +18,11 @@ const whiteSpaceKeyMap = {
   "break-spaces": "break_spaces",
 } as const;
 
-const WhiteSpaceSchema = z.enum(whiteSpaceKeys);
-
 export const whiteSpaceStyle = {
-  name: "whiteSpace",
-  label: "builder.pageBuilder.styles.properties.whiteSpace",
-  description: "CSS white-space (how whitespace collapses/wraps)",
-  category: "typography",
+  ...whiteSpaceStyleDefinition,
+
   icon: ({ className }) => <WrapText className={className} />,
-  schema: WhiteSpaceSchema,
+
   defaultValue: "normal",
   renderToCSS: (value) => {
     if (!value || value === "normal") return null;

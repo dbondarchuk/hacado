@@ -3,17 +3,15 @@ import { Combobox } from "@hacado/ui/combobox";
 import { WrapText } from "lucide-react";
 import * as z from "zod";
 import { StyleDefinition } from "../../types";
-
-const flexWrapKeys = ["nowrap", "wrap", "wrap-reverse"] as const;
-
-const FlexWrapSchema = z.enum(flexWrapKeys);
+import {
+  flexWrapKeys,
+  FlexWrapSchema,
+  flexWrapStyleDefinition,
+} from "./flex-wrap.definition";
 
 export const flexWrapStyle = {
-  name: "flexWrap",
-  label: "builder.pageBuilder.styles.properties.flexWrap",
-  description: "CSS flex-wrap",
-  category: "layout",
-  schema: FlexWrapSchema,
+  ...flexWrapStyleDefinition,
+
   icon: ({ className }) => <WrapText className={className} />,
   defaultValue: "nowrap",
   renderToCSS: (value) => {

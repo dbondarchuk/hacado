@@ -4,6 +4,7 @@ import { AppSelectorInput, BooleanInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { WAITLIST_APP_NAME } from "../../../waitlist/const";
@@ -13,11 +14,7 @@ import {
   MyCabinetAdminNamespace,
   myCabinetAdminNamespace,
 } from "../../translations/types";
-import {
-  MyCabinetBlockProps,
-  MyCabinetBlockPropsDefaults,
-  styles,
-} from "./schema";
+import { MyCabinetBlockProps, MyCabinetBlockPropsDefaults } from "./schema";
 
 export const MyCabinetBlockConfiguration = deepMemo(
   ({

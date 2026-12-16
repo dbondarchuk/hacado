@@ -1,14 +1,12 @@
 import { Clock } from "lucide-react";
 import { StyleDefinition } from "../../../types";
 import { TransitionConfiguration } from "./configuration";
+import { transitionStyleDefinition } from "./index.definition";
 import { TransitionSchema } from "./schema";
 
 export const transitionStyle = {
-  name: "transition",
-  label: "builder.pageBuilder.styles.properties.transition",
-  description: "CSS transition shorthand",
-  category: "effects",
-  schema: TransitionSchema,
+  ...transitionStyleDefinition,
+
   icon: ({ className }) => <Clock className={className} />,
   defaultValue: "all 0.3s ease",
   renderToCSS: (value) => {

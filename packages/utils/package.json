@@ -63,7 +63,8 @@
     "./subscription": "./src/subscription.ts",
     "./time": "./src/time.ts",
     "./time-slot": "./src/time-slot.ts",
-    "./website": "./src/website.ts"
+    "./website": "./src/website.ts",
+    "./insight-facts": "./src/insight-facts.ts"
   },
   "devDependencies": {
     "@hacado/eslint-config": "*",

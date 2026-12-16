@@ -61,8 +61,8 @@ import {
   FluidLayoutProps,
   FluidPlacement,
   FluidPlacementOverrides,
-  styles,
 } from "./schema";
+import { styles } from "./styles";
 import {
   bringForward as bringForwardUtil,
   bringToFront as bringToFrontUtil,

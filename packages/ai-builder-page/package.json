@@ -11,11 +11,11 @@
   },
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
   },
   "dependencies": {
     "@hacado/ai-builder-core": "*",
-    "@hacado/app-store": "*",
     "@hacado/page-builder": "*",
     "@hacado/page-builder-base": "*"
   },

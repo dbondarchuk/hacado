@@ -24,7 +24,7 @@ export const featureGroups: {
   {
     id: "core",
     title: "Run the book",
-    body: "A booking website, calendar, payments, client reminders, gift cards, and tools for your team and clients. Avo can write your pages and messages.",
+    body: "A booking website, calendar, payments, client reminders, gift cards, and tools for your team and clients. Avo writes pages and messages, while Avo Insights highlights open slots, outstanding balances, and upcoming occasions for you to review.",
   },
   {
     id: "grow",

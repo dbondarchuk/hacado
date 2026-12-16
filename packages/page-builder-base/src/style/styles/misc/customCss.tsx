@@ -1,18 +1,17 @@
 import { Textarea } from "@hacado/ui/textarea";
 import { Code } from "lucide-react";
-import * as z from "zod";
+import {
+  CustomCSSSchema,
+  customCssStyleDefinition,
+} from "./customCss.definition";
+
 import { StyleDefinition } from "../../types";
 
-const CustomCSSSchema = z.string();
-
 export const customCssStyle = {
-  name: "customCss",
-  label: "builder.pageBuilder.styles.properties.customCss",
-  description: "Raw custom CSS declarations (use sparingly)",
-  category: "misc",
+  ...customCssStyleDefinition,
+
   icon: ({ className }) => <Code className={className} />,
-  schema: CustomCSSSchema,
-  allowExpression: false,
+
   defaultValue: "",
   renderToCSS: (value) => {
     if (value === null || typeof value === "undefined") return null;

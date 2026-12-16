@@ -546,3 +546,6 @@ emails:
       **Destinataire :** {recipientName} ({recipientEmail})
     view: Voir l'achat
 
+
+insights:
+  material: Modèle de carte cadeau

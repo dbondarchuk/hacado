@@ -3,17 +3,13 @@ import { Checkbox } from "@hacado/ui/checkbox";
 import { Label } from "@hacado/ui/label";
 import { EyeOff } from "lucide-react";
 import { useId } from "react";
-import * as z from "zod";
+import { HideSchema, hideStyleDefinition } from "./hide.definition";
+
 import { StyleDefinition } from "../../types";
 
-const HideSchema = z.coerce.boolean<boolean>();
-
 export const hideStyle = {
-  name: "hide",
-  label: "builder.pageBuilder.styles.properties.hide",
-  description: "Hide the element (display none / visibility helper)",
-  category: "layout",
-  schema: HideSchema,
+  ...hideStyleDefinition,
+
   icon: ({ className }) => <EyeOff className={className} />,
   defaultValue: false,
   renderToCSS: (value, isEditor) => {

@@ -7,6 +7,7 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
+import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { CustomerOtpForm } from "@hacado/ui/customer-otp-form";
@@ -28,7 +29,7 @@ import {
 } from "../../translations/types";
 import { FormNotFoundWarning } from "./form-not-found";
 import { getPublicFieldComponent } from "./public-form-fields";
-import { FormBlockReaderProps, styles } from "./schema";
+import { FormBlockReaderProps } from "./schema";
 
 type FormBlockComponentProps = {
   form: FormModel | null;

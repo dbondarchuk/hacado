@@ -92,3 +92,10 @@ emails:
     tipLine: "**Consejo:** {tip}"
     viewPayment: Ver pago
 
+
+insights:
+  material: "Enlace de pago"
+  create: "Crear enlace de pago"
+  draftDescription: "Crea un enlace de pago para este saldo pendiente. No se enviará nada automáticamente. Después podrás copiarlo, enviarlo, mostrar su código QR o cancelarlo."
+  loadError: "No se pudo cargar el enlace de pago."
+  retry: "Reintentar"

@@ -239,12 +239,14 @@ export function PaymentCellAction({
                 payment={payment}
                 onSuccess={() => router.refresh()}
               >
-                <DropdownMenuItem
-                  onSelect={(event) => event.preventDefault()}
-                  disabled={loading}
-                >
-                  <Send className="size-3.5" /> {t("payment.card.resendLink")}
-                </DropdownMenuItem>
+                {(sendLabel) => (
+                  <DropdownMenuItem
+                    onSelect={(event) => event.preventDefault()}
+                    disabled={loading}
+                  >
+                    <Send className="size-3.5" /> {sendLabel}
+                  </DropdownMenuItem>
+                )}
               </ResendPaymentLinkDialog>
               <DropdownMenuItem onClick={onCancelLink} disabled={loading}>
                 <XCircle className="size-3.5" /> {t("payment.card.cancelLink")}

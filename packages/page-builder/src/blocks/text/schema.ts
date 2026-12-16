@@ -1,8 +1,8 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
+import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import { plateBodyValueSchema } from "@hacado/rte/plate-value";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { zStyles } from "./styles";
 
 export const TextPropsSchema = z.object({
   props: z

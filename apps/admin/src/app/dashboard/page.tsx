@@ -1,3 +1,5 @@
+import { AvoInsights } from "@/components/admin/dashboard/avo-insights/insights";
+import { AvoInsightsUnreadBadge } from "@/components/admin/dashboard/avo-insights/unread-badge";
 import { EventsCalendar } from "@/components/admin/dashboard/calendar/events-calendar";
 import { DashboardGreeting } from "@/components/admin/dashboard/greeting/greeting";
 import { DashboardKpiStrip } from "@/components/admin/dashboard/kpi/kpi-strip";
@@ -32,9 +34,11 @@ import {
 import {
   canSeeAllCalendarMembers,
   canUpdateAppointments,
+  canUseAvoInsights,
   canViewFinancials,
   resolveCalendarMemberId,
 } from "@hacado/utils/permissions";
+import { Sparkles } from "lucide-react";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -81,6 +85,8 @@ export default async function Page(params: Params) {
   const tAdmin = await getI18nAsync("admin");
   const t = await getI18nAsync();
   const session = await getSession();
+  const showInsights = canUseAvoInsights(session?.user);
+  if (activeTab === "avo-insights" && !showInsights) redirect("/dashboard");
   const showFinancialKpis =
     sessionCanUseFeature(session, "financials") &&
     canViewFinancials(session?.user);
@@ -162,6 +168,15 @@ export default async function Page(params: Params) {
               <TabsTrigger value="overview">
                 {tAdmin("dashboard.tabs.overview")}
               </TabsTrigger>
+              {showInsights && (
+                <TabsTrigger value="avo-insights">
+                  <Sparkles className="size-4 text-primary mr-1" />
+                  {tAdmin("avoInsights.title")}
+                  <Suspense>
+                    <AvoInsightsUnreadBadge />
+                  </Suspense>
+                </TabsTrigger>
+              )}
               <TabsTrigger value="calendar">
                 {tAdmin("dashboard.tabs.calendar")}
               </TabsTrigger>
@@ -236,9 +251,19 @@ export default async function Page(params: Params) {
                     />
                   </Suspense>
                 </div>
+                {showInsights && <AvoInsights compact memberId={memberId} />}
                 <Suspense fallback={<NeedsAttentionSkeleton />}>
                   <NeedsAttentionSection />
                 </Suspense>
+              </TabsContent>
+            )}
+            {activeTab === "avo-insights" && showInsights && (
+              <TabsContent
+                value="avo-insights"
+                className="space-y-5 @container"
+              >
+                {showMemberFilter ? <DashboardMemberFilter /> : null}
+                <AvoInsights memberId={memberId} />
               </TabsContent>
             )}
             {activeTab === "calendar" && (
@@ -246,6 +271,13 @@ export default async function Page(params: Params) {
                 value="calendar"
                 className="space-y-5 @container [contain:layout]"
               >
+                {showInsights && (
+                  <AvoInsights
+                    compact
+                    memberId={memberId}
+                    category="scheduling"
+                  />
+                )}
                 <EventsCalendar
                   memberId={memberId}
                   initialDate={date}

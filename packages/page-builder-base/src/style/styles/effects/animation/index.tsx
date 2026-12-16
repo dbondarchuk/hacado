@@ -1,14 +1,12 @@
 import { Play } from "lucide-react";
 import { StyleDefinition } from "../../../types";
 import { AnimationConfiguration } from "./configuration";
+import { animationStyleDefinition } from "./index.definition";
 import { AnimationSchema } from "./schema";
 
 export const animationStyle = {
-  name: "animation",
-  label: "builder.pageBuilder.styles.properties.animation",
-  description: "CSS animation settings (name, duration, easing, etc.)",
-  category: "effects",
-  schema: AnimationSchema,
+  ...animationStyleDefinition,
+
   icon: ({ className }) => <Play className={className} />,
   defaultValue: {
     name: "none",
