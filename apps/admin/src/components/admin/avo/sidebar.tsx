@@ -1178,18 +1178,23 @@ export function AvoSidebar() {
 
   const dock = useAvoModalDock(open);
 
-  if (!open) return null;
-
   const sidebar = (
     <aside
       data-avo-sidebar=""
+      aria-hidden={!open || undefined}
+      inert={!open}
       className={cn(
         "border-border/70 bg-background flex flex-col border-l shadow-lg",
         dock?.mode === "overlay" &&
           "pointer-events-auto absolute inset-0 z-[60] w-full",
         dock?.mode === "side" &&
           "pointer-events-auto absolute inset-y-0 right-0 z-[60] w-[min(100%,380px)]",
-        !dock && "fixed inset-y-0 right-0 z-[50] w-[min(100%,380px)]",
+        !dock &&
+          "fixed inset-y-0 right-0 z-[50] w-[min(100%,380px)] overflow-hidden transition-transform duration-300 ease-in-out motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:shrink-0 md:self-start md:transition-[width]",
+        !dock &&
+          (open
+            ? "translate-x-0 md:w-[380px]"
+            : "pointer-events-none translate-x-full md:w-0 md:translate-x-0 md:border-l-0"),
       )}
     >
       <div className="border-border/70 flex shrink-0 items-center justify-between border-b px-3 py-2">
