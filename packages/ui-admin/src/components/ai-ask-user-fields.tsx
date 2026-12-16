@@ -5,6 +5,7 @@ import type { AskUserInput } from "@hacado/types/ai";
 import type { AskUserInputChange } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
+import { use12HourFormat } from "@hacado/ui/hooks";
 import { DateTimeInput } from "@hacado/ui/time-picker";
 import { DateTime } from "luxon";
 import { AddonSelector } from "./addon-selector";
@@ -24,6 +25,7 @@ function AskUserDateTimeField(props: {
   disabled?: boolean;
 }) {
   const timeZone = useTimeZone();
+  const uses12HourFormat = use12HourFormat();
   const parsed = props.value
     ? DateTime.fromISO(props.value, { setZone: true, zone: timeZone })
     : null;
@@ -43,6 +45,7 @@ function AskUserDateTimeField(props: {
       disabled={props.disabled}
       timeZone={timeZone}
       hideTime={props.kind === "date"}
+      use12HourFormat={uses12HourFormat}
       clearable
       className="h-8 min-w-0 w-full text-[11px]"
       onChange={(next) => {

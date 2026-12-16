@@ -51,6 +51,7 @@ import {
   isSubscriptionPastDueError,
   SubscriptionPastDueDialog,
 } from "./subscription-past-due-dialog";
+import { SuggestedAppointmentTimes } from "./suggested-times";
 
 export type AppointmentRescheduleDialogProps = DialogProps & {
   appointment: Appointment;
@@ -230,6 +231,14 @@ export const AppointmentRescheduleDialog: React.FC<
                               commitOnChange
                             />
                           </FormControl>
+                          <SuggestedAppointmentTimes
+                            memberId={propAppointment.memberId}
+                            duration={duration}
+                            appointmentId={propAppointment._id}
+                            disabled={loading}
+                            enabled={openDialog}
+                            onSelect={(date) => field.onChange(date)}
+                          />
                           <FormMessage />
                         </FormItem>
                       )}

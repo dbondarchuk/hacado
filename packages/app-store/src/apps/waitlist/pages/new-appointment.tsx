@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createSerializer, parseAsJson } from "nuqs/server";
 import { useEffect } from "react";
 import { getWaitlistEntry } from "../views/components/actions";
+import { waitlistPreferredSuggestions } from "../waitlist-offer-prefill";
 
 export const serialize = createSerializer({
   fromValue: parseAsJson((value) => value),
@@ -40,6 +41,7 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
   const searchParams = useSearchParams();
   const id = searchParams?.get("id");
   const slotParam = searchParams?.get("slot") ?? null;
+  const suggestedParam = searchParams?.get("suggested") ?? null;
   const router = useRouter();
 
   useEffect(() => {
@@ -57,6 +59,13 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
         return;
       }
 
+      const preferredSuggestions = waitlistPreferredSuggestions(
+        entry,
+        suggestedParam,
+      );
+
+      const offeredDuration = entry.duration ?? entry.service.duration;
+
       const value = {
         optionId: entry.service._id,
         addonsIds: entry.addons?.map((addon) => addon._id),
@@ -67,7 +76,8 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
           email: entry.email,
           phone: entry.phone,
         },
-        totalDuration: entry.duration,
+        totalDuration: offeredDuration,
+        ...(preferredSuggestions ? { preferredSuggestions } : {}),
         ...(slot ? { dateTime: slot.toISOString() } : {}),
       };
 
@@ -80,7 +90,7 @@ export const WaitlistNewAppointmentPage: React.FC<{ appId: string }> = ({
     };
 
     fn();
-  }, [id, slotParam, appId, router]);
+  }, [id, slotParam, suggestedParam, appId, router]);
 
   return <Skeleton className="w-full h-[70vh]" />;
 };

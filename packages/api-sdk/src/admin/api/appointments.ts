@@ -21,6 +21,29 @@ import {
 } from "../search-params/appointments";
 import { fetchAdminApi } from "./utils";
 
+export async function getSuggestedTimes(input: {
+  memberId: string;
+  duration: number;
+  appointmentId?: string;
+  preferred?: readonly string[];
+  signal?: AbortSignal;
+}): Promise<Date[]> {
+  const params = new URLSearchParams({
+    memberId: input.memberId,
+    duration: String(input.duration),
+  });
+
+  if (input.appointmentId) params.set("appointmentId", input.appointmentId);
+  for (const slot of input.preferred ?? []) params.append("preferred", slot);
+  const response = await fetchAdminApi(
+    `/appointments/suggested-times?${params}`,
+    { method: "GET", cache: "no-store", signal: input.signal },
+  );
+
+  const data = await response.json<{ slots: (string | Date)[] }>();
+  return data.slots.map((slot) => new Date(slot));
+}
+
 export function getAppointments(
   searchParams: AppointmentsSearchParams & { referenceDate: Date },
 ): Promise<WithTotal<AppointmentWithReferenceDateDistance>>;

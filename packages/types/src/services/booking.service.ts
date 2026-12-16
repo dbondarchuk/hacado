@@ -21,7 +21,7 @@ export interface IBookingService {
   getAvailability(
     duration: number,
     memberId: string,
-    options?: { from?: Date; to?: Date },
+    options?: { from?: Date; to?: Date; excludeAppointmentId?: string },
   ): Promise<Availability>;
   getBusyEventsInTimeFrame(
     start: Date,

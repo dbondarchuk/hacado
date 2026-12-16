@@ -912,6 +912,10 @@ syncedPayments:
       reject: Reject
       ignore: Ignore
 appointments:
+  suggestedTimes:
+    label: Suggested times
+    empty: No available times found in the next two weeks.
+    error: Unable to load suggested times.
   title: Appointments
   scheduleAppointment: Schedule appointment
   empty: No appointments found.

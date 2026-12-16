@@ -61,6 +61,7 @@
     "./string": "./src/string.ts",
     "./strip-object": "./src/strip-object.ts",
     "./subscription": "./src/subscription.ts",
+    "./suggested-slots": "./src/suggested-slots.ts",
     "./time": "./src/time.ts",
     "./time-slot": "./src/time-slot.ts",
     "./website": "./src/website.ts",

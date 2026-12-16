@@ -908,6 +908,10 @@ syncedPayments:
       reject: Rechazar
       ignore: Ignorar
 appointments:
+  suggestedTimes:
+    label: Horarios sugeridos
+    empty: No hay horarios disponibles en las próximas dos semanas.
+    error: No se pudieron cargar los horarios sugeridos.
   title: Equipo
   scheduleAppointment: Agendar cita
   empty: No se encontraron citas.

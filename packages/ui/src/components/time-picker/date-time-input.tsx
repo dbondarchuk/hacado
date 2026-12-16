@@ -440,7 +440,7 @@ const DateTimeInput = React.forwardRef<HTMLInputElement, DateTimeInputProps>(
         )}
         <input
           ref={mergeRefs(inputRef)}
-          className="font-mono flex-grow min-w-0 bg-background py-1 pe-2 text-base focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="border-y border-input font-mono flex-grow min-w-0 bg-background h-8 px-2 py-1.5 text-base focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onClick={onClick}

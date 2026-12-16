@@ -3,20 +3,22 @@
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { cn } from "@hacado/ui/cn";
 import { useTimeZone } from "@hacado/ui/context";
-import { use12HourFormat } from "@hacado/ui/hooks";
 import { Link } from "@hacado/ui/link";
 import { Skeleton } from "@hacado/ui/skeleton";
+import { SMS_DATETIME } from "@hacado/utils/sms-date";
+import { DEFAULT_SUGGESTED_SLOT_COUNT } from "@hacado/utils/suggested-slots";
 import { DateTime } from "luxon";
 import {
   WaitlistAdminKeys,
   waitlistAdminNamespace,
   WaitlistAdminNamespace,
 } from "../../translations/types";
+import { waitlistOfferAppointmentHref } from "../../waitlist-offer-prefill";
 
 const OFFER_SKELETON_WIDTHS = ["w-36", "w-40", "w-32"] as const;
 
 export function WaitlistOfferButtonsSkeleton({
-  count = 3,
+  count = DEFAULT_SUGGESTED_SLOT_COUNT,
   className,
 }: {
   count?: number;
@@ -53,12 +55,6 @@ export function WaitlistOfferButtons({
 
   const locale = useLocale();
   const timeZone = useTimeZone();
-  const uses12HourFormat = use12HourFormat();
-  const createHref = `/dashboard/waitlist/appointment/new?id=${entryId}`;
-  const offerFormat = uses12HourFormat
-    ? "EEE, MMM d · h:mm a"
-    : "EEE, MMM d · HH:mm";
-
   if (slots.length === 0) {
     return null;
   }
@@ -71,7 +67,7 @@ export function WaitlistOfferButtons({
         return (
           <Link
             key={slot}
-            href={`${createHref}&slot=${encodeURIComponent(slot)}`}
+            href={waitlistOfferAppointmentHref(entryId, slot, slots)}
             button
             variant="default"
             size="sm"
@@ -80,7 +76,7 @@ export function WaitlistOfferButtons({
             {t("tab.offer", {
               slot: DateTime.fromJSDate(date, { zone: timeZone })
                 .setLocale(locale)
-                .toFormat(offerFormat),
+                .toLocaleString(SMS_DATETIME),
             })}
           </Link>
         );

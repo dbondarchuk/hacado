@@ -104,6 +104,7 @@ import {
   isSubscriptionPastDueError,
   SubscriptionPastDueDialog,
 } from "./subscription-past-due-dialog";
+import { SuggestedAppointmentTimes } from "./suggested-times";
 
 const AVO_APPOINTMENT_SURFACE = "appointment";
 
@@ -221,6 +222,13 @@ export const appointmentFromSchema = z.object({
   fields: z.record(z.string(), z.any()).optional(),
   dateTime: z.coerce.date<Date>().optional(),
   totalDuration: z.number().optional(),
+  preferredSuggestions: z
+    .object({
+      slots: z.array(z.string()).max(4),
+      duration: z.number().int().positive(),
+      memberId: z.string().min(1),
+    })
+    .optional(),
   totalPrice: z.number().optional(),
   note: z.string().optional(),
   status: z.string().optional(),
@@ -908,6 +916,19 @@ export const AppointmentScheduleForm: React.FC<
     [selectedAddonIds],
   );
 
+  const initialWaitlistSelection = React.useRef(
+    !isEdit &&
+      from?.preferredSuggestions &&
+      from.totalDuration === from.preferredSuggestions.duration &&
+      selectedMemberId === from.preferredSuggestions.memberId
+      ? {
+          optionId: selectedOptionId,
+          memberId: selectedMemberId,
+          addonsKey: selectedAddonIdsKey,
+        }
+      : null,
+  );
+
   React.useEffect(() => {
     form.setValue("acknowledgeUnassignedMember", false);
     if (unassignedIssues.needsAcknowledgement && selectedMemberId) {
@@ -965,7 +986,20 @@ export const AppointmentScheduleForm: React.FC<
 
     price -= priceDiscount;
 
-    form.setValue("totalDuration", duration);
+    const initialSelection = initialWaitlistSelection.current;
+    if (
+      initialSelection &&
+      (initialSelection.optionId !== selectedOptionId ||
+        initialSelection.memberId !== selectedMemberId ||
+        initialSelection.addonsKey !== selectedAddonIdsKey)
+    ) {
+      initialWaitlistSelection.current = null;
+    }
+
+    if (!initialWaitlistSelection.current) {
+      form.setValue("totalDuration", duration);
+    }
+
     form.setValue(
       "totalPrice",
       usingPackage ? 0 : Math.max(formatAmount(price || 0), 0) || undefined,
@@ -975,6 +1009,8 @@ export const AppointmentScheduleForm: React.FC<
   }, [
     selectedOption,
     selectedAddons,
+    selectedOptionId,
+    selectedAddonIdsKey,
     selectedMemberId,
     discount,
     form,
@@ -1105,30 +1141,6 @@ export const AppointmentScheduleForm: React.FC<
               />
               <FormField
                 control={form.control}
-                name="dateTime"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabelWithRequiredIndicator required>
-                      {t("appointments.form.dateTime")}
-                    </FormLabelWithRequiredIndicator>
-                    <FormControl>
-                      <DateTimePicker
-                        use12HourFormat={uses12HourFormat}
-                        disabled={loading}
-                        commitOnChange
-                        min={new Date()}
-                        timeZone={timeZone}
-                        {...field}
-                        className="flex w-full"
-                        minutesDivisibleBy={5}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="addons"
                 render={({ field }) => (
                   <FormItem>
@@ -1155,6 +1167,21 @@ export const AppointmentScheduleForm: React.FC<
               />
               <FormField
                 control={form.control}
+                name="totalDuration"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabelWithRequiredIndicator required>
+                      {t("appointments.form.duration")}
+                    </FormLabelWithRequiredIndicator>
+                    <FormControl>
+                      <DurationInput disabled={loading} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="memberId"
                 render={({ field }) => (
                   <FormItem>
@@ -1168,6 +1195,40 @@ export const AppointmentScheduleForm: React.FC<
                         disabled={loading}
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="dateTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabelWithRequiredIndicator required>
+                      {t("appointments.form.dateTime")}
+                    </FormLabelWithRequiredIndicator>
+                    <FormControl>
+                      <DateTimePicker
+                        use12HourFormat={uses12HourFormat}
+                        disabled={loading}
+                        commitOnChange
+                        min={new Date()}
+                        timeZone={timeZone}
+                        {...field}
+                        className="flex w-full"
+                        minutesDivisibleBy={5}
+                      />
+                    </FormControl>
+                    <SuggestedAppointmentTimes
+                      memberId={selectedMemberId}
+                      duration={duration}
+                      preferredSuggestions={
+                        isEdit ? undefined : from?.preferredSuggestions
+                      }
+                      appointmentId={isEdit ? id : undefined}
+                      disabled={loading}
+                      onSelect={(date) => field.onChange(date)}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -1281,21 +1342,6 @@ export const AppointmentScheduleForm: React.FC<
                         }}
                         allowClear
                       />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="totalDuration"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabelWithRequiredIndicator required>
-                      {t("appointments.form.duration")}
-                    </FormLabelWithRequiredIndicator>
-                    <FormControl>
-                      <DurationInput disabled={loading} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

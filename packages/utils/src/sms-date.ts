@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 
-const SMS_DATETIME = {
+export const SMS_DATETIME = {
   weekday: "short",
   month: "short",
   day: "numeric",

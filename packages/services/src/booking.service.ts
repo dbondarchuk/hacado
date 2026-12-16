@@ -192,7 +192,7 @@ export class BookingService extends BaseService implements IBookingService {
   public async getAvailability(
     duration: number,
     memberId: string,
-    options?: { from?: Date; to?: Date },
+    options?: { from?: Date; to?: Date; excludeAppointmentId?: string },
   ): Promise<Availability> {
     const logger = this.loggerFactory("getAvailability");
     logger.debug({ duration, memberId, options }, "Getting availability");
@@ -230,9 +230,19 @@ export class BookingService extends BaseService implements IBookingService {
       return [];
     }
 
-    const scoped = options?.from != null || options?.to != null;
+    const scoped =
+      options?.from != null ||
+      options?.to != null ||
+      !!options?.excludeAppointmentId;
+
     const events = scoped
-      ? await this.getBusyTimes(requestedFrom, requestedTo, config, memberId)
+      ? await this.getBusyTimes(
+          requestedFrom,
+          requestedTo,
+          config,
+          memberId,
+          options?.excludeAppointmentId,
+        )
       : await this.getBusyEvents({ memberId });
 
     const schedule = await this.scheduleService.getSchedule(
@@ -2010,6 +2020,7 @@ export class BookingService extends BaseService implements IBookingService {
     end: DateTime,
     config: BookingConfiguration,
     memberId?: string,
+    excludeAppointmentId?: string,
   ) {
     const logger = this.loggerFactory("getBusyTimes");
 
@@ -2020,6 +2031,10 @@ export class BookingService extends BaseService implements IBookingService {
     const closedUids = new Set(
       closedAppointments.map((id) => getIcsEventUid(id, url)),
     );
+
+    if (excludeAppointmentId) {
+      closedUids.add(getIcsEventUid(excludeAppointmentId, url));
+    }
 
     logger.debug(
       { start, end, closedAppointments, closedUids },
@@ -2040,7 +2055,13 @@ export class BookingService extends BaseService implements IBookingService {
 
     const apps = await this.appsService.getAppsData(appIds);
 
-    const dbEventsPromise = this.getDbBusyTimes(start, end, memberId);
+    const dbEventsPromise = this.getDbBusyTimes(
+      start,
+      end,
+      memberId,
+      excludeAppointmentId,
+    );
+
     const appsPromises = apps.map(async (app) => {
       logger.debug(
         { appId: app._id, appName: app.name, start, end },
@@ -2194,6 +2215,7 @@ export class BookingService extends BaseService implements IBookingService {
     start: DateTime,
     end: DateTime,
     memberId?: string,
+    excludeAppointmentId?: string,
   ): Promise<Period[]> {
     const logger = this.loggerFactory("getDbBusyTimes");
 
@@ -2204,6 +2226,7 @@ export class BookingService extends BaseService implements IBookingService {
       .collection<AppointmentEntity>(APPOINTMENTS_COLLECTION_NAME)
       .find({
         organizationId: this.organizationId,
+        ...(excludeAppointmentId ? { _id: { $ne: excludeAppointmentId } } : {}),
         dateTime: {
           $gte: start.minus({ days: 1 }).toJSDate(),
           $lte: end.plus({ days: 1 }).toJSDate(),

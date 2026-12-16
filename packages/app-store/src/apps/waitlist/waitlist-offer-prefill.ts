@@ -3,7 +3,76 @@ import type {
   HourNumbers,
   MinuteNumbers,
 } from "@hacado/types/booking";
+import { DEFAULT_SUGGESTED_SLOT_COUNT } from "@hacado/utils/suggested-slots";
 import { DateTime as LuxonDateTime } from "luxon";
+
+export function waitlistOfferAppointmentHref(
+  entryId: string,
+  slot: string,
+  slots: string[],
+): string {
+  const params = new URLSearchParams({
+    id: entryId,
+    slot,
+    suggested: JSON.stringify(slots.slice(0, DEFAULT_SUGGESTED_SLOT_COUNT)),
+  });
+
+  return `/dashboard/waitlist/appointment/new?${params}`;
+}
+
+/** Only carry a small, valid list of timezone-qualified offers from a URL. */
+export function parseWaitlistSuggestedSlots(raw: string | null): string[] {
+  if (!raw || raw.length > 1000) return [];
+
+  try {
+    const values: unknown = JSON.parse(raw);
+    if (!Array.isArray(values)) return [];
+
+    const unique = new Set<string>();
+    for (const value of values.slice(0, DEFAULT_SUGGESTED_SLOT_COUNT * 2)) {
+      if (
+        typeof value !== "string" ||
+        !/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/i.test(value)
+      ) {
+        continue;
+      }
+
+      const timestamp = Date.parse(value);
+      if (Number.isFinite(timestamp)) {
+        unique.add(new Date(timestamp).toISOString());
+      }
+
+      if (unique.size >= DEFAULT_SUGGESTED_SLOT_COUNT) break;
+    }
+
+    return [...unique];
+  } catch {
+    return [];
+  }
+}
+
+export function waitlistPreferredSuggestions(
+  entry: {
+    memberId?: string;
+    duration?: number;
+    service: { duration?: number };
+  },
+  raw: string | null,
+) {
+  const slots = parseWaitlistSuggestedSlots(raw);
+  const duration = entry.duration ?? entry.service.duration;
+  if (
+    !entry.memberId ||
+    !duration ||
+    !Number.isInteger(duration) ||
+    duration < 1 ||
+    !slots.length
+  ) {
+    return undefined;
+  }
+
+  return { slots, duration, memberId: entry.memberId };
+}
 
 /** Client `fetchWithJson` revives ISO strings to `Date`; the offer API may return either. */
 export function waitlistOfferSlotToDateTime(

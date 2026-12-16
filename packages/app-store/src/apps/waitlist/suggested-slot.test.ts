@@ -136,7 +136,7 @@ describe("findMatchingSlots", () => {
       (_, index) => new Date(start + index * 15 * 60_000),
     );
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), [
       slot("09:00"),
       slot("10:30"),
       slot("12:00"),
@@ -151,7 +151,7 @@ describe("findMatchingSlots", () => {
       slot("10:00", "2026-12-17"),
     ];
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), [
       slot("09:00"),
       slot("14:00"),
       slot("10:00", "2026-12-17"),
@@ -163,7 +163,7 @@ describe("findMatchingSlots", () => {
       slot(time),
     );
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), [
       slot("11:45"),
       slot("13:15"),
       slot("14:45"),
@@ -176,7 +176,7 @@ describe("findMatchingSlots", () => {
     );
 
     // Toronto: 9 AM, 10:30 AM, 11 AM, noon, 4 PM.
-    assert.deepEqual(findMatchingSlots(asap, available, "America/Toronto"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "America/Toronto", 3), [
       slot("14:00"),
       slot("17:00"),
       slot("21:00"),
@@ -221,7 +221,7 @@ describe("findMatchingSlots", () => {
       slot(time),
     );
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), [
       slot("09:00"),
       slot("09:30"),
       slot("10:00"),
@@ -238,7 +238,7 @@ describe("findMatchingSlots", () => {
     const nearby = ["09:00", "09:15", "09:30"].map((time) => slot(time));
     const available = [...nearby, slot("14:00", "2026-12-23")];
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), nearby);
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), nearby);
   });
 
   it("anchors the 48-hour variety window to the earliest match", () => {
@@ -250,7 +250,7 @@ describe("findMatchingSlots", () => {
       slot("09:01", "2026-12-18"),
     ];
 
-    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), [
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC", 3), [
       slot("09:00"),
       slot("09:30"),
       slot("09:00", "2026-12-18"),
@@ -261,6 +261,7 @@ describe("findMatchingSlots", () => {
         asap,
         available.filter((_, index) => index !== 3),
         "UTC",
+        3,
       ),
       [slot("09:00"), slot("09:15"), slot("09:30")],
     );
@@ -274,10 +275,7 @@ describe("findMatchingSlots", () => {
       slot("11:30", "2026-12-23"),
     ];
 
-    assert.deepEqual(
-      findMatchingSlots(asap, available, "UTC"),
-      available.slice(0, 3),
-    );
+    assert.deepEqual(findMatchingSlots(asap, available, "UTC"), available);
   });
 
   it("deduplicates and sorts starts without changing the input", () => {
@@ -366,6 +364,7 @@ describe("suggestSlotsForWaitlistEntries", () => {
     for (const entry of entries) {
       assert.deepEqual(suggestions.get(entry._id), [
         slot("09:00"),
+        slot("09:15"),
         slot("10:30"),
         slot("12:00"),
       ]);
