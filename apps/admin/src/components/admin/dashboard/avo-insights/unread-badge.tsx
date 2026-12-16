@@ -6,8 +6,11 @@ export async function AvoInsightsUnreadBadge() {
   const count = (await service.list(access, { limit: 1 })).unread;
 
   return count ? (
-    <Badge variant="secondary" className="ml-1">
-      {count > 99 ? "99+" : count}
+    <Badge
+      variant="default"
+      className="ml-1 shrink-0 -translate-y-1 scale-75 px-1.5 py-0 text-[12px]"
+    >
+      {count > 9 ? "9+" : count}
     </Badge>
   ) : null;
 }

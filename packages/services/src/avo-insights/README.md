@@ -76,6 +76,35 @@ choosing recipients. Dashboard toasts and browser push deep-link to the insight.
 
 ## Preparation and approval
 
+Every insight declares a primary `target` (`company`, `customer`,
+`appointment`, or `member`) and a preferred action for any suggested material.
+For example, an individual return insight can declare:
+
+```ts
+target: { type: "customer", customerId: customer._id },
+materials: { email: { preferredAction: "send-to-target" } },
+```
+
+Email currently supports sending to customer and appointment targets, or creating
+a reusable template. Company and member targets use templates until their own
+delivery workflows exist. `entityRefs` remain the related records used for links
+and filtering; hidden facts are not recipient identifiers. Target and preference
+changes alter the insight revision and require a fresh review of prepared content.
+
+Preferences can also use an app's namespaced material asset as the key, with an
+app-defined action name. App material providers receive the insight during
+discovery and preparation, and app material views receive its target and that
+asset's preferred action. The app remains responsible for implementing its own
+actions; declaring a preference does not execute one.
+
+Detectors that prefer email `send-to-target` must implement `validateAction`. The
+service invokes the owning detector at approval and again before dispatch, and
+rejects the action if the detector is unavailable or has no validator. Validators
+own opportunity-specific checks, such as an unpaid balance or a subsequent
+booking; the email material resolves the current target and does not switch on
+detector IDs. App detectors can implement the same callback through
+`defineInsightDetector`.
+
 Each detector or app supplies presentation metadata with its facts:
 
 ```ts
@@ -168,15 +197,16 @@ posts, gift card designs, banners, emails, and captions are prepared privately.
 Saving creates an unpublished page/post, archived gift card design, or email
 template; owners review and publish in existing editors. Banner preparation is a
 standalone draft section, never a modification to a live homepage. Social text is
-copyable. Promotional/rebooking email sending awaits marketing consent and
-unsubscribe support. Only approved unpaid-appointment reminders can send from
-the insight review. Waitlist approvals enter the existing configured offer queue.
+copyable. Approved unpaid-appointment reminders and individual return-visit
+messages can be sent from the insight review. Return messages use the existing
+individual communication flow; email marketing consent and unsubscribe controls
+are not currently available. Waitlist approvals enter the existing configured offer queue.
 The email editor submits the edited content with its preparation and revision to
-the insight approval endpoint. Approval reloads the appointment, recipient, and
-unpaid balance and claims a durable execution before queuing. Delivery rechecks
-the evidence and sender access and claims the dispatch once. Marking the insight
-resolved after approval preserves the queued reminder; payment or recipient
-changes block it.
+the insight approval endpoint. Approval reloads the recipient and insight evidence
+and claims a durable execution before queuing. Delivery rechecks sender access,
+the recipient, and either the unpaid balance or subsequent bookings, then claims
+the dispatch once. Marking the insight resolved after approval preserves the
+queued message; relevant payment, booking, or recipient changes block it.
 
 Execution records are claimed before side effects. Duplicate approvals do not
 repeat an action. An uncertain result is retained for manual reconciliation in

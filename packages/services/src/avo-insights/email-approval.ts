@@ -1,19 +1,19 @@
+import type { BaseAllKeys } from "@hacado/i18n/keys";
 import type {
   InsightAccess,
   InsightExecution,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
-import { insightFactValue } from "@hacado/types/avo-insights";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
-import {
-  getAppointmentPaymentInformation,
-  getArguments,
-} from "@hacado/utils/get-arguments";
+import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getDbConnection } from "../database";
-import { getInsightEmailAction } from "./email-materials";
+import {
+  getInsightEmailAction,
+  resolveInsightEmailTarget,
+} from "./email-materials";
 import { runInsightExecution } from "./execution";
 import { AvoInsightsService, insightCollections, insightId } from "./service";
 
@@ -57,27 +57,16 @@ export async function queueInsightEmail(
     throw new Error("Email preparation is no longer accessible");
 
   const services = service.services;
-  const appointment = await services.bookingService.getAppointment(
-    String(insightFactValue(insight.facts.appointmentId)),
-  );
-
-  const balance =
-    appointment && getAppointmentPaymentInformation(appointment).amountLeft;
-
+  const resolved = await resolveInsightEmailTarget(services, insight);
   if (
-    !appointment ||
-    appointment.status !== "confirmed" ||
-    appointment.customer.isDeleted ||
-    !appointment.customer.email?.trim() ||
-    appointment.customerId !== insightFactValue(insight.facts.customerId) ||
-    typeof balance !== "number" ||
-    !Number.isFinite(balance) ||
-    balance <= 0 ||
-    balance !== insightFactValue(insight.facts.balance)
+    !resolved ||
+    !(await service.validateMaterialAction(insight, "email", "send-to-target"))
   )
     throw new Error(
-      "The balance or recipient changed; refresh and review the insight",
+      "The insight, recipient, balance or booking changed; refresh and review the insight",
     );
+
+  const { appointment, customer, customerId } = resolved;
 
   const [config, org, member] = await Promise.all([
     services.configurationService.getConfigurations(
@@ -94,8 +83,8 @@ export async function queueInsightEmail(
   if (!org) throw new Error("Organization not found");
 
   const args = getArguments({
-    appointment,
-    customer: appointment.customer,
+    appointment: appointment ?? undefined,
+    customer,
     config,
     locale: config.brand.language,
     adminUrl: getAdminUrl(),
@@ -134,13 +123,15 @@ export async function queueInsightEmail(
     execution,
     async () => {
       await services.notificationService.sendEmail({
-        email: { ...email, to: appointment.customer.email },
+        email: { ...email, to: customer.email! },
         idempotencyKey: execution._id,
         retryPolicy: "no-automatic-retry",
-        handledBy: "apps.communications.handledBy.appointment",
+        handledBy: appointment
+          ? ("apps.communications.handledBy.appointment" satisfies BaseAllKeys)
+          : ("apps.communications.handledBy.customer" satisfies BaseAllKeys),
         participantType: "customer",
-        appointmentId: appointment._id,
-        customerId: appointment.customerId,
+        appointmentId: appointment?._id,
+        customerId,
         memberId: access.user.memberId,
       });
     },

@@ -4,25 +4,66 @@ import type {
   InsightEmailDraft,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
-import { insightFactValue } from "@hacado/types/avo-insights";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
 import type { IServicesContainer } from "@hacado/types/services";
 
-/** Explicit template intent wins even when an insight references a customer. */
+/** Choose the supported email action from the declared target and preference. */
 export function getInsightEmailAction(
-  insight: Pick<InsightCandidate, "detectorId" | "facts" | "emailAction">,
+  insight: InsightCandidate,
 ): InsightEmailAction {
-  // Marketing materials remain templates until consent/unsubscribe is supported.
-  if (insight.detectorId !== "unpaid" || insight.emailAction === "template")
-    return "template";
-
-  return [insight.facts.appointmentId].some(
-    (fact) =>
-      typeof insightFactValue(fact) === "string" &&
-      String(insightFactValue(fact)).trim(),
-  )
+  const { target, materials } = insight;
+  return materials?.email?.preferredAction === "send-to-target" &&
+    (target?.type === "customer" || target?.type === "appointment") &&
+    !!target.customerId &&
+    (target.type !== "appointment" || !!target.appointmentId)
     ? "customer-message"
     : "template";
+}
+
+/** Resolve the current recipient within the organization's services. */
+export async function resolveInsightEmailTarget(
+  services: IServicesContainer,
+  insight: InsightCandidate,
+) {
+  const { target } = insight;
+  if (target?.type === "appointment") {
+    const appointment = await services.bookingService.getAppointment(
+      target.appointmentId,
+    );
+
+    if (
+      !appointment ||
+      appointment.customerId !== target.customerId ||
+      !appointment.customer ||
+      appointment.customer.isDeleted ||
+      !appointment.customer.email?.trim()
+    )
+      return null;
+
+    return {
+      appointment,
+      customer: appointment.customer,
+      customerId: target.customerId,
+      draftTarget: { appointmentId: appointment._id },
+    };
+  }
+
+  if (target?.type === "customer") {
+    const customer = await services.customersService.getCustomer(
+      target.customerId,
+    );
+
+    if (!customer || customer.isDeleted || !customer.email?.trim()) return null;
+
+    return {
+      appointment: null,
+      customer,
+      customerId: target.customerId,
+      draftTarget: { customerId: target.customerId },
+    };
+  }
+
+  return null;
 }
 
 export async function buildInsightEmailDraft(
@@ -33,28 +74,11 @@ export async function buildInsightEmailDraft(
   if (getInsightEmailAction(insight) !== "customer-message")
     throw new Error("This email is intended to create a reusable template");
 
-  const appointmentId = insightFactValue(insight.facts.appointmentId);
-  const customerId = insightFactValue(insight.facts.customerId);
-  let target: InsightEmailDraft["target"];
-  let customer;
-  if (typeof appointmentId === "string" && appointmentId) {
-    const appointment =
-      await services.bookingService.getAppointment(appointmentId);
-
-    if (!appointment || (customerId && appointment.customerId !== customerId))
-      throw new Error(
-        "The insight recipient changed; refresh and review the insight",
-      );
-
-    customer = appointment.customer;
-    target = { appointmentId: appointment._id };
-  } else if (typeof customerId === "string" && customerId) {
-    customer = await services.customersService.getCustomer(customerId);
-    target = { customerId };
-  } else throw new Error("This insight does not identify a single customer");
-
-  if (!customer || customer.isDeleted || !customer.email?.trim())
-    throw new Error("This customer does not have an available email address");
+  const resolved = await resolveInsightEmailTarget(services, insight);
+  if (!resolved)
+    throw new Error(
+      "This customer does not have an available email address or the recipient changed",
+    );
 
   const data = preparation.result?.data ?? {};
   const parsed = sendEmailCommunicationRequestSchema.shape.content.safeParse(
@@ -71,7 +95,7 @@ export async function buildInsightEmailDraft(
   return {
     preparationId: preparation._id,
     revision: preparation.revision,
-    target,
+    target: resolved.draftTarget,
     message: {
       channel: "email",
       subject: typeof subject === "string" ? subject : "",

@@ -4772,7 +4772,7 @@ avoInsights:
   refresh: Actualiser
   close: Fermer
   error: Impossible de charger les conseils.
-  draftNote: Les contenus restent privés jusqu’à votre approbation. Publiez dans l’éditeur. Les courriels promotionnels restent des brouillons.
+  draftNote: Les contenus restent privés jusqu’à votre approbation pour les enregistrer ou les envoyer. Publiez dans l’éditeur.
   prepareSelected: Préparer les contenus sélectionnés
   unread: Non lus
   retry: Réessayer

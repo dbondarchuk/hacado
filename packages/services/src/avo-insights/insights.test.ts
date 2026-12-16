@@ -847,7 +847,18 @@ describe("core insight detectors", () => {
       appointment("c", 60),
     ];
 
-    assert.equal((await detect("retention")).length, 1);
+    const retention = await detect("retention");
+    assert.equal(retention.length, 1);
+    assert.equal(
+      retention[0]?.materials.email?.preferredAction,
+      "send-to-target",
+    );
+
+    assert.deepEqual(retention[0]?.target, {
+      type: "customer",
+      customerId: "customer",
+    });
+
     data.appointments.push(appointment("future", -2));
     assert.equal((await detect("retention")).length, 0);
   });
@@ -1172,6 +1183,8 @@ describe("access and insight lifecycle", () => {
       },
     },
     occurrenceKey: "episode",
+    target: { type: "company" },
+    materials: { email: { preferredAction: "create-template" } },
     category: "customers",
     priority: "normal",
     facts: { count: { value: 1 } },
@@ -1292,35 +1305,133 @@ describe("access and insight lifecycle", () => {
     }
   });
 
-  it("keeps email intent separate from material content revisions", () => {
+  it("selects email behavior from the target and preferred action and includes both in the revision", () => {
     assert.equal(getInsightEmailAction(candidate), "template");
-    const recipient = {
+    const recipient: InsightCandidate = {
       ...candidate,
-      detectorId: "unpaid",
-      facts: {
-        appointmentId: { value: "appointment" },
-        customerId: { value: "customer" },
-      },
+      detectorId: "any-detector",
+      target: { type: "customer", customerId: "customer" },
+      materials: { email: { preferredAction: "send-to-target" } },
     };
 
     assert.equal(getInsightEmailAction(recipient), "customer-message");
     assert.equal(
-      getInsightEmailAction({ ...recipient, emailAction: "template" }),
+      getInsightEmailAction({ ...recipient, detectorId: "another-detector" }),
+      "customer-message",
+    );
+
+    assert.equal(
+      getInsightEmailAction({
+        ...recipient,
+        materials: { email: { preferredAction: "create-template" } },
+      }),
+      "template",
+    );
+
+    assert.equal(
+      getInsightEmailAction({ ...recipient, target: { type: "company" } }),
       "template",
     );
 
     assert.equal(
       getInsightEmailAction({
         ...recipient,
-        detectorId: "retention",
-        emailAction: "customer-message",
+        target: { type: "member", memberId: "member" },
       }),
       "template",
     );
 
+    assert.notEqual(
+      candidateRevision(recipient),
+      candidateRevision({
+        ...recipient,
+        target: { type: "customer", customerId: "other" },
+      }),
+    );
+
+    assert.notEqual(
+      candidateRevision(recipient),
+      candidateRevision({
+        ...recipient,
+        materials: { email: { preferredAction: "create-template" } },
+      }),
+    );
+  });
+
+  it("delegates material action validation to the insight detector and fails closed", async () => {
+    const service = new AvoInsightsService(organizationId, services);
+    service.detectors = async () => [
+      {
+        id: "app:example:custom",
+        cadence: "daily",
+        events: [],
+        detect: async () => [],
+        validateAction: async (value, action, context) =>
+          value.target.type === "customer" &&
+          action.asset === "email" &&
+          action.kind === "send-to-target" &&
+          context.organizationId === organizationId,
+      },
+    ];
+
+    const appInsight: InsightCandidate = {
+      ...candidate,
+      detectorId: "app:example:custom",
+      target: { type: "customer", customerId: "customer" },
+      materials: {
+        email: { preferredAction: "send-to-target" },
+        "app:example:brochure": { preferredAction: "save-draft" },
+      },
+    };
+
     assert.equal(
-      candidateRevision(candidate),
-      candidateRevision({ ...candidate, emailAction: "template" }),
+      appInsight.materials["app:example:brochure"]?.preferredAction,
+      "save-draft",
+    );
+
+    assert.equal(
+      await service.validateMaterialAction(
+        appInsight,
+        "email",
+        "send-to-target",
+      ),
+      true,
+    );
+
+    assert.equal(
+      await service.validateMaterialAction(
+        appInsight,
+        "page",
+        "send-to-target",
+      ),
+      false,
+    );
+
+    assert.equal(
+      await service.validateMaterialAction(
+        { ...appInsight, detectorId: "unknown" },
+        "email",
+        "send-to-target",
+      ),
+      false,
+    );
+
+    service.detectors = async () => [
+      {
+        id: appInsight.detectorId,
+        cadence: "daily",
+        events: [],
+        detect: async () => [],
+      },
+    ];
+
+    assert.equal(
+      await service.validateMaterialAction(
+        appInsight,
+        "email",
+        "send-to-target",
+      ),
+      false,
     );
   });
 
@@ -1350,6 +1461,12 @@ describe("access and insight lifecycle", () => {
     const recipient = {
       ...candidate,
       detectorId: "unpaid",
+      target: {
+        type: "appointment" as const,
+        appointmentId: "appointment",
+        customerId: "customer",
+      },
+      materials: { email: { preferredAction: "send-to-target" as const } },
       facts: {
         appointmentId: { value: "appointment" },
         customerId: { value: "customer" },
@@ -1376,7 +1493,10 @@ describe("access and insight lifecycle", () => {
     await assert.rejects(
       buildInsightEmailDraft(
         scoped,
-        { ...recipient, emailAction: "template" },
+        {
+          ...recipient,
+          materials: { email: { preferredAction: "create-template" } },
+        },
         preparation as any,
       ),
       /reusable template/,
@@ -1994,6 +2114,12 @@ describe("access and insight lifecycle", () => {
       {
         ...insight(),
         detectorId: "unpaid",
+        target: {
+          type: "appointment",
+          appointmentId: "unpaid",
+          customerId: "customer",
+        },
+        materials: { email: { preferredAction: "send-to-target" } },
         facts: {
           balance: { value: 90 },
           appointmentId: { value: "unpaid" },
@@ -2034,6 +2160,7 @@ describe("access and insight lifecycle", () => {
       retryPolicy: "no-automatic-retry",
       email: { to: "sam@example.com", subject: "Balance", body: "Reminder" },
       appointmentId: "unpaid",
+      customerId: "customer",
       participantType: "customer",
       handledBy: "apps.communications.handledBy.appointment",
     } as EmailNotificationRequest;
@@ -2073,6 +2200,7 @@ describe("access and insight lifecycle", () => {
 
   for (const change of [
     "target",
+    "preferred action",
     "preparation",
     "settings",
     "revision",
@@ -2080,8 +2208,11 @@ describe("access and insight lifecycle", () => {
     it(`blocks delivery after its ${change} changes`, async () => {
       const email = pendingReminder();
       if (change === "target")
-        data[insightCollections.insights]![0]!.facts.appointmentId.value =
-          "other";
+        data[insightCollections.insights]![0]!.target.appointmentId = "other";
+
+      if (change === "preferred action")
+        data[insightCollections.insights]![0]!.materials.email.preferredAction =
+          "create-template";
 
       if (change === "preparation") data[insightCollections.preparations] = [];
       if (change === "settings")
@@ -2171,6 +2302,114 @@ describe("access and insight lifecycle", () => {
       ).shouldSend,
       true,
     );
+  });
+
+  it("queues a return message for the customer and rechecks new bookings before delivery", async () => {
+    const ctx = emailApproval();
+    data.appointments = [];
+    data[insightCollections.insights]![0]!.detectorId = "retention";
+    data[insightCollections.insights]![0]!.target = {
+      type: "customer",
+      customerId: "customer",
+    };
+
+    data[insightCollections.insights]![0]!.facts = {
+      customerId: { value: "customer" },
+      lastVisit: { value: new Date(Date.now() - 60 * 86400000).toISOString() },
+    };
+
+    ctx.service.services.customersService = {
+      getCustomer: async () => ({
+        _id: "customer",
+        name: "Sam",
+        email: "sam@example.com",
+      }),
+    } as any;
+
+    const draft = await buildInsightEmailDraft(
+      ctx.service.services,
+      data[insightCollections.insights]![0] as InsightCandidate,
+      {
+        ...data[insightCollections.preparations]![0],
+        result: { data: { content: ctx.input.message.content } },
+      } as any,
+    );
+
+    assert.deepEqual(draft.target, { customerId: "customer" });
+    const execution = await queueInsightEmail(
+      ctx.service,
+      ctx.access,
+      ctx.input,
+    );
+
+    assert.equal(ctx.sent[0]!.email.to, "sam@example.com");
+    assert.equal(ctx.sent[0]!.customerId, "customer");
+    assert.equal(ctx.sent[0]!.appointmentId, undefined);
+    assert.equal(ctx.sent[0]!.idempotencyKey, execution._id);
+
+    data.appointments.push({
+      ...appointment("new-booking", -2),
+      dateTime: new Date(Date.now() + 2 * 86400000),
+    });
+
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      false,
+    );
+
+    data.appointments = [];
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      true,
+    );
+  });
+
+  it("does not approve a return message when the customer has already booked", async () => {
+    const ctx = emailApproval();
+    data[insightCollections.insights]![0]!.detectorId = "retention";
+    data[insightCollections.insights]![0]!.target = {
+      type: "customer",
+      customerId: "customer",
+    };
+
+    data[insightCollections.insights]![0]!.facts = {
+      customerId: { value: "customer" },
+      lastVisit: { value: new Date(Date.now() - 60 * 86400000).toISOString() },
+    };
+
+    ctx.service.services.customersService = {
+      getCustomer: async () => ({
+        _id: "customer",
+        name: "Sam",
+        email: "sam@example.com",
+      }),
+    } as any;
+
+    data.appointments = [
+      {
+        ...appointment("new-booking", -2),
+        dateTime: new Date(Date.now() + 2 * 86400000),
+      },
+    ];
+
+    await assert.rejects(
+      queueInsightEmail(ctx.service, ctx.access, ctx.input),
+      /booking changed/,
+    );
+
+    assert.equal(ctx.sent.length, 0);
   });
 
   for (const change of [
@@ -2354,6 +2593,10 @@ describe("background material preparation", () => {
         },
       },
       occurrenceKey: "one",
+      target: { type: "company" },
+      materials: {
+        [`app:${app._id}:brochure`]: { preferredAction: "save-draft" },
+      },
       category: "marketing",
       priority: "normal",
       facts: {},
@@ -2379,7 +2622,9 @@ describe("background material preparation", () => {
         _app: unknown,
         insight: InsightCandidate,
       ) =>
-        insight.facts.offer?.value === 1
+        insight.facts.offer?.value === 1 &&
+        insight.target.type === "company" &&
+        insight.materials[asset]?.preferredAction === "save-draft"
           ? provider.getInsightMaterialAssets()
           : [],
     });

@@ -5082,7 +5082,7 @@ avoInsights:
   refresh: Refresh
   close: Close
   error: Unable to load insights.
-  draftNote: Materials stay private until you approve saving. Publish from the editor. Promotional emails are drafts only.
+  draftNote: Materials stay private until you approve saving or sending. Publish from the editor.
   prepareSelected: Prepare selected materials
   unread: Unread
   retry: Retry

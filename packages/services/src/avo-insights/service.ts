@@ -86,11 +86,7 @@ export function insightId(
 
 export function candidateRevision(candidate: InsightCandidate) {
   // Freshness/expiry is deliberately outside the revision: daily refreshes must not invalidate approvals or unread state.
-  const {
-    expiresAt: _expiry,
-    emailAction: _emailAction,
-    ...content
-  } = candidate;
+  const { expiresAt: _expiry, ...content } = candidate;
 
   return createHash("sha256")
     .update(JSON.stringify(content))
@@ -280,6 +276,24 @@ export class AvoInsightsService {
     }
 
     return detectors;
+  }
+  async validateMaterialAction(
+    insight: InsightCandidate,
+    asset: InsightAsset,
+    kind: string,
+  ) {
+    const now = new Date();
+    const detector = (await this.detectors(now)).find(
+      (item) => item.id === insight.detectorId,
+    );
+
+    if (!detector?.validateAction) return false;
+
+    return detector.validateAction(
+      insight,
+      { asset, kind },
+      { organizationId: this.organizationId, services: this.services, now },
+    );
   }
   async evaluate(
     options: {

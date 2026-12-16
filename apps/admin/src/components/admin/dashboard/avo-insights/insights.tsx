@@ -8,7 +8,9 @@ import type {
   InsightEmailAction,
   InsightEmailDraft,
   InsightFact,
+  InsightMaterialPreferences,
   InsightPreparation,
+  InsightTarget,
   InsightView,
 } from "@hacado/types/avo-insights";
 import {
@@ -835,6 +837,8 @@ export function AvoInsights({
                   key={prep._id}
                   preparation={prep}
                   emailAction={detail.emailAction}
+                  target={detail.insight.target}
+                  materialPreferences={detail.insight.materials}
                   preparing={preparing}
                   onEmailSent={() =>
                     void perform(async () => {}, undefined, true)
@@ -910,6 +914,8 @@ export function AvoInsights({
 function PreparationReview({
   preparation: p,
   emailAction,
+  target,
+  materialPreferences,
   preparing,
   onEmailSent,
   busy,
@@ -921,6 +927,8 @@ function PreparationReview({
 }: {
   preparation: InsightPreparation;
   emailAction: InsightEmailAction;
+  target?: InsightTarget;
+  materialPreferences?: InsightMaterialPreferences;
   preparing: boolean;
   onEmailSent: () => void;
   busy: boolean;
@@ -1020,6 +1028,8 @@ function PreparationReview({
       {p.status === "ready" && AppMaterial && (
         <AppMaterial
           preparation={p}
+          target={target}
+          preferredAction={materialPreferences?.[p.asset]?.preferredAction}
           busy={busy}
           allowActions={allowActions}
           onSave={() => onExecute("save")}

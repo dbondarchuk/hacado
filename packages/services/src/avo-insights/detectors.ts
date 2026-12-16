@@ -21,7 +21,10 @@ import { getDbConnection } from "../database";
 import { createFinancialOverviewQueries } from "../financials";
 import { availableInsightMaterialAssets } from "./app-materials";
 import { upcomingOccasions } from "./calendar";
-import { getInsightEmailAction } from "./email-materials";
+import {
+  validateReturnAction,
+  validateUnpaidAction,
+} from "./core-action-validation";
 
 type Context = InsightDetectorContext & { settings: InsightSettings };
 type CandidateInput = Partial<InsightCandidate> &
@@ -156,16 +159,19 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     category: InsightCandidate["category"],
     cadence: AvoInsightDetector["cadence"],
     detect: () => Promise<CandidateInput[]>,
+    validateAction?: AvoInsightDetector["validateAction"],
   ): AvoInsightDetector {
     return {
       id,
       cadence,
       feature: detectorFeatures[id],
       events: detectorEvents[id] ?? [],
+      validateAction,
       async detect() {
         return (await detect()).map((item) => ({
           detectorId: id,
-          emailAction: getInsightEmailAction({ ...item, detectorId: id }),
+          target: { type: "company" },
+          materials: { email: { preferredAction: "create-template" } },
           notifications: {
             dashboard: {
               title: { key: "admin.avoInsights.newInsight" },
@@ -281,6 +287,13 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
 
       result.push({
         occurrenceKey: `${customer._id}:${last._id}`,
+        target: { type: "customer", customerId: customer._id },
+        materials: {
+          email: {
+            preferredAction:
+              kind === "retention" ? "send-to-target" : "create-template",
+          },
+        },
         facts: {
           customer: fact(
             customer.name,
@@ -433,6 +446,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
 
         result.push({
           occurrenceKey: `${member._id}:${tomorrow.toISODate()}`,
+          target: { type: "member", memberId: member._id },
           facts: {
             service: fact(
               service.name,
@@ -476,96 +490,112 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
 
       return result;
     }),
-    detector("retention", "customers", "daily", () =>
-      customerCandidates("retention"),
+    detector(
+      "retention",
+      "customers",
+      "daily",
+      () => customerCandidates("retention"),
+      validateReturnAction,
     ),
-    detector("unpaid", "operations", "daily", async () => {
-      const result: CandidateInput[] = [];
-      const list = (await appointments()).filter(
-        (a) =>
-          a.status === "confirmed" &&
-          a.totalPrice &&
-          +new Date(a.dateTime) + a.totalDuration * 60_000 <=
-            +ctx.now - dayMs &&
-          !a.packageUsage,
-      );
-
-      for (const item of list) {
-        const appointment = await ctx.services.bookingService.getAppointment(
-          item._id,
+    detector(
+      "unpaid",
+      "operations",
+      "daily",
+      async () => {
+        const result: CandidateInput[] = [];
+        const list = (await appointments()).filter(
+          (a) =>
+            a.status === "confirmed" &&
+            a.totalPrice &&
+            +new Date(a.dateTime) + a.totalDuration * 60_000 <=
+              +ctx.now - dayMs &&
+            !a.packageUsage,
         );
 
-        if (!appointment) continue;
+        for (const item of list) {
+          const appointment = await ctx.services.bookingService.getAppointment(
+            item._id,
+          );
 
-        const payment = getAppointmentPaymentInformation(appointment);
-        if (payment.amountLeft <= 0) continue;
+          if (!appointment) continue;
 
-        result.push({
-          occurrenceKey: item._id,
-          facts: {
-            appointmentId: hiddenFact(item._id),
-            customer: fact(
-              appointment.customer.name,
-              "admin.avoInsights.facts.customer",
-              "text",
-            ),
-            customerId: hiddenFact(appointment.customerId),
-            service: fact(
-              appointment.service?.name ?? "",
-              "admin.avoInsights.facts.service",
-              "text",
-            ),
-            member: fact(
-              appointment.member?.name ?? "",
-              "admin.avoInsights.facts.member",
-              "text",
-            ),
-            date: fact(
-              factDate(appointment.dateTime),
-              "admin.avoInsights.facts.date",
-              "datetime",
-            ),
-            duration: fact(
-              appointment.totalDuration,
-              "admin.avoInsights.facts.duration",
-              "number",
-            ),
-            ...(typeof appointment.totalPrice === "number"
-              ? {
-                  amount: fact(
-                    appointment.totalPrice,
-                    "admin.avoInsights.facts.total",
-                    "currency",
-                  ),
-                }
-              : {}),
-            balance: fact(
-              payment.amountLeft,
-              "admin.avoInsights.facts.balance",
-              "currency",
-            ),
-            currency: hiddenFact((await general()).currency),
-          },
-          memberIds: [item.memberId],
-          feature: "payments",
-          permissions: [{ resource: "billing", action: "read" }],
-          entityRefs: [
-            { type: "appointment", id: item._id },
-            { type: "customer", id: item.customerId },
-          ],
-          actions: [
-            {
-              id: "review",
-              kind: "link",
-              href: `/dashboard/appointments/${item._id}`,
+          const payment = getAppointmentPaymentInformation(appointment);
+          if (payment.amountLeft <= 0) continue;
+
+          result.push({
+            occurrenceKey: item._id,
+            target: {
+              type: "appointment",
+              appointmentId: item._id,
+              customerId: item.customerId,
             },
-            { id: "prepare", kind: "prepare", assets: ["email"] },
-          ],
-        });
-      }
+            materials: { email: { preferredAction: "send-to-target" } },
+            facts: {
+              appointmentId: hiddenFact(item._id),
+              customer: fact(
+                appointment.customer.name,
+                "admin.avoInsights.facts.customer",
+                "text",
+              ),
+              customerId: hiddenFact(appointment.customerId),
+              service: fact(
+                appointment.service?.name ?? "",
+                "admin.avoInsights.facts.service",
+                "text",
+              ),
+              member: fact(
+                appointment.member?.name ?? "",
+                "admin.avoInsights.facts.member",
+                "text",
+              ),
+              date: fact(
+                factDate(appointment.dateTime),
+                "admin.avoInsights.facts.date",
+                "datetime",
+              ),
+              duration: fact(
+                appointment.totalDuration,
+                "admin.avoInsights.facts.duration",
+                "number",
+              ),
+              ...(typeof appointment.totalPrice === "number"
+                ? {
+                    amount: fact(
+                      appointment.totalPrice,
+                      "admin.avoInsights.facts.total",
+                      "currency",
+                    ),
+                  }
+                : {}),
+              balance: fact(
+                payment.amountLeft,
+                "admin.avoInsights.facts.balance",
+                "currency",
+              ),
+              currency: hiddenFact((await general()).currency),
+            },
+            memberIds: [item.memberId],
+            feature: "payments",
+            permissions: [{ resource: "billing", action: "read" }],
+            entityRefs: [
+              { type: "appointment", id: item._id },
+              { type: "customer", id: item.customerId },
+            ],
+            actions: [
+              {
+                id: "review",
+                kind: "link",
+                href: `/dashboard/appointments/${item._id}`,
+              },
+              { id: "prepare", kind: "prepare", assets: ["email"] },
+            ],
+          });
+        }
 
-      return result;
-    }),
+        return result;
+      },
+      validateUnpaidAction,
+    ),
     detector("no-show", "operations", "daily", async () => {
       const recent = (await appointments()).filter(
         (a) =>
@@ -715,6 +745,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         return [
           {
             occurrenceKey: `${customer._id}:${date.year}`,
+            target: { type: "customer", customerId: customer._id },
             facts: {
               customer: fact(
                 customer.name,
@@ -776,6 +807,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           })
           .map((p) => ({
             occurrenceKey: p._id,
+            target: { type: "customer", customerId: p.customerId },
             expiresAt: new Date(
               Math.min(
                 +ctx.now + 2 * dayMs,
@@ -865,6 +897,9 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         )
         .map((c) => ({
           occurrenceKey: c._id,
+          target: c.customerId
+            ? { type: "customer", customerId: c.customerId }
+            : { type: "company" },
           expiresAt: new Date(
             Math.min(
               +ctx.now + 2 * dayMs,
@@ -1164,7 +1199,6 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
 
       const appAssets = await availableInsightMaterialAssets(ctx.services);
       return occasions.map((occasion) => ({
-        emailAction: "template" as const,
         occurrenceKey: `${occasion.country}:${occasion.region ?? ""}:${occasion.id}:${occasion.date}`,
         facts: {
           occasion: fact(

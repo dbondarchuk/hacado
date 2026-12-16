@@ -4772,7 +4772,7 @@ avoInsights:
   refresh: Actualizar
   close: Cerrar
   error: No se pudieron cargar los consejos.
-  draftNote: Los materiales son privados hasta aprobar su guardado. Publique desde el editor. Los correos promocionales son borradores.
+  draftNote: Los materiales son privados hasta que apruebe guardarlos o enviarlos. Publique desde el editor.
   prepareSelected: Preparar materiales seleccionados
   unread: Sin leer
   retry: Reintentar

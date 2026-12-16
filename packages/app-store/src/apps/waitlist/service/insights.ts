@@ -210,6 +210,7 @@ export async function findWaitlistOpportunities(
 
       result.push({
         occurrenceKey: key,
+        target: { type: "member", memberId: window.memberId },
         priority: "high",
         facts: {
           matches: {

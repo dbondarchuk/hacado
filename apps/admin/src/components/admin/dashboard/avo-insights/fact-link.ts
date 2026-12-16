@@ -4,10 +4,20 @@ export function insightFactHref(insight: AvoInsight, key: string) {
   const ref = (type: string) =>
     insight.entityRefs.find((item) => item.type === type)?.id;
 
-  const appointmentId = ref("appointment");
+  const appointmentId =
+    ref("appointment") ??
+    (insight.target?.type === "appointment"
+      ? insight.target.appointmentId
+      : undefined);
 
   if (key === "customer") {
-    const id = ref("customer");
+    const id =
+      ref("customer") ??
+      (insight.target?.type === "customer" ||
+      insight.target?.type === "appointment"
+        ? insight.target.customerId
+        : undefined);
+
     return id
       ? `/dashboard/customers/${encodeURIComponent(id)}/details`
       : undefined;
@@ -16,6 +26,9 @@ export function insightFactHref(insight: AvoInsight, key: string) {
   if (key === "member") {
     const id =
       ref("member") ??
+      (insight.target?.type === "member"
+        ? insight.target.memberId
+        : undefined) ??
       (insight.memberIds.length === 1 ? insight.memberIds[0] : undefined);
 
     return id

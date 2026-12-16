@@ -30,6 +30,7 @@ export function defineInsightDetector(input: {
   notifications: InsightNotifications;
   feature?: SubscriptionFeature;
   events: string[];
+  validateAction?: AvoInsightDetector["validateAction"];
   detect: (
     context: InsightDetectorContext,
   ) => Promise<
@@ -44,6 +45,7 @@ export function defineInsightDetector(input: {
     cadence: input.cadence,
     feature: input.feature,
     events: input.events,
+    validateAction: input.validateAction,
     async detect(ctx) {
       return (await input.detect(ctx)).map((candidate) => ({
         detectorId: input.id,
@@ -62,6 +64,8 @@ export function defineInsightDetector(input: {
         appIds: [],
         permissions: [],
         actions: [],
+        target: { type: "company" },
+        materials: { email: { preferredAction: "create-template" } },
         expiresAt: new Date(
           +ctx.now + (input.cadence === "weekly" ? 8 : 2) * 86400000,
         ),

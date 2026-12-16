@@ -3,7 +3,6 @@ import type {
   InsightExecution,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
-import { insightFactValue } from "@hacado/types/avo-insights";
 import type {
   EmailNotificationRequest,
   IServicesContainer,
@@ -12,10 +11,13 @@ import {
   teamRolePermissions,
   type TeamRolePermissions,
 } from "@hacado/types/users";
-import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { canUseFeature } from "@hacado/utils/subscription";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
+import {
+  getInsightEmailAction,
+  resolveInsightEmailTarget,
+} from "./email-materials";
 import { AvoInsightsService, insightCollections } from "./service";
 
 /** Recheck at delivery, and claim before contacting a provider so stalled jobs cannot resend blindly. */
@@ -44,28 +46,23 @@ export async function claimInsightEmailDispatch(
       reason: "An earlier delivery attempt requires reconciliation",
     };
 
-  const [member, org, insight, appointment, preparation, settings] =
-    await Promise.all([
-      services.teamService.getMemberById(execution.memberId),
-      services.organizationService.getOrganization(),
-      db
-        .collection<AvoInsight>(insightCollections.insights)
-        .findOne({ _id: execution.insightId, organizationId }),
-      email.appointmentId
-        ? services.bookingService.getAppointment(email.appointmentId)
-        : null,
-      db
-        .collection<InsightPreparation>(insightCollections.preparations)
-        .findOne({
-          _id: execution.preparationId ?? "",
-          organizationId,
-          insightId: execution.insightId,
-          asset: "email",
-          status: "ready",
-          revision: execution.revision,
-        }),
-      new AvoInsightsService(organizationId, services).settings(),
-    ]);
+  const insightService = new AvoInsightsService(organizationId, services);
+  const [member, org, insight, preparation, settings] = await Promise.all([
+    services.teamService.getMemberById(execution.memberId),
+    services.organizationService.getOrganization(),
+    db
+      .collection<AvoInsight>(insightCollections.insights)
+      .findOne({ _id: execution.insightId, organizationId }),
+    db.collection<InsightPreparation>(insightCollections.preparations).findOne({
+      _id: execution.preparationId ?? "",
+      organizationId,
+      insightId: execution.insightId,
+      asset: "email",
+      status: "ready",
+      revision: execution.revision,
+    }),
+    insightService.settings(),
+  ]);
 
   const permissions = member
     ? (teamRolePermissions[member.role] as TeamRolePermissions)
@@ -78,28 +75,39 @@ export async function claimInsightEmailDispatch(
     org &&
     (org.feesExempt ||
       ["active", "trialing"].includes(org.polarSubscriptionStatus ?? "")) &&
-    canUseFeature(resolvePlanTierFromOrganization(org), "payments") &&
-    insight?.detectorId === "unpaid" &&
+    (!insight?.feature ||
+      canUseFeature(resolvePlanTierFromOrganization(org), insight.feature)) &&
+    !!insight &&
+    getInsightEmailAction(insight) === "customer-message" &&
     (insight.status === "active" ||
       (insight.status === "resolved" && !!insight.manualResolution)) &&
     settings.enabled &&
     !!preparation &&
     insight.revision === execution.revision &&
-    +insight.expiresAt > Date.now() &&
-    appointment?.status === "confirmed" &&
-    appointment._id === insightFactValue(insight.facts.appointmentId) &&
-    appointment.customerId === insightFactValue(insight.facts.customerId) &&
-    !appointment.customer.isDeleted &&
-    appointment.customer.email === email.email.to &&
-    getAppointmentPaymentInformation(appointment).amountLeft > 0 &&
-    getAppointmentPaymentInformation(appointment).amountLeft ===
-      insightFactValue(insight.facts.balance);
+    +insight.expiresAt > Date.now();
 
   if (!eligible)
     return {
       shouldSend: false,
       reason:
-        "The balance, recipient, approval, or sender access changed before delivery",
+        "The insight, recipient, approval, or sender access changed before delivery",
+    };
+
+  const recipient = await resolveInsightEmailTarget(services, insight);
+  if (
+    !recipient ||
+    email.customerId !== recipient.customerId ||
+    email.appointmentId !== recipient.appointment?._id ||
+    email.email.to !== recipient.customer.email ||
+    !(await insightService.validateMaterialAction(
+      insight,
+      "email",
+      "send-to-target",
+    ))
+  )
+    return {
+      shouldSend: false,
+      reason: "The insight or recipient changed before delivery",
     };
 
   const claim = await executions.updateOne(

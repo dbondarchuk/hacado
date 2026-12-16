@@ -121,6 +121,18 @@ export type InsightMaterialSelection = {
 };
 
 export type InsightEmailAction = "customer-message" | "template";
+export type InsightTarget =
+  | { type: "company" }
+  | { type: "customer"; customerId: string }
+  | { type: "appointment"; appointmentId: string; customerId: string }
+  | { type: "member"; memberId: string };
+
+export type InsightMaterialPreferences = Partial<
+  Record<InsightAsset, { preferredAction: string }>
+> & {
+  email?: { preferredAction: "send-to-target" | "create-template" };
+};
+
 export type InsightEmailDraft = {
   preparationId: string;
   revision: string;
@@ -131,7 +143,9 @@ export type InsightEmailDraft = {
 export type InsightCandidate = {
   detectorId: string;
   notifications: InsightNotifications;
-  emailAction?: InsightEmailAction;
+  /** Primary subject; entityRefs still describe all related records. */
+  target: InsightTarget;
+  materials: InsightMaterialPreferences;
   detectorLabel?: AllKeys;
   staleAfterMs?: number;
   occurrenceKey: string;
@@ -272,6 +286,12 @@ export interface AvoInsightDetector {
   feature?: SubscriptionFeature;
   events: string[];
   detect(context: InsightDetectorContext): Promise<InsightCandidate[]>;
+  /** Required for direct email sending; called at approval and delivery. */
+  validateAction?(
+    insight: InsightCandidate,
+    action: { asset: InsightAsset; kind: string },
+    context: InsightDetectorContext,
+  ): Promise<boolean>;
 }
 
 export interface IAvoInsightProvider {
