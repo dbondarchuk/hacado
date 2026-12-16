@@ -15,7 +15,7 @@ import type {
   IServicesContainer,
 } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
-import { DateTime } from "luxon";
+import { DateTime, Settings } from "luxon";
 import type { Collection } from "mongodb";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -312,6 +312,7 @@ beforeEach(() => {
   Object.keys(data).forEach((k) => delete data[k]);
   apps = [];
   availability = [];
+  requestedDuration = 0;
   stillFree = true;
   aggregates = [];
   leases.clear();
@@ -642,12 +643,14 @@ describe("core insight detectors", () => {
     data.services = [
       row({
         _id: "service",
+        name: "Popular treatment",
         durationType: "fixed",
         duration: 60,
         staff: [{ memberId: "member" }],
       }),
     ];
 
+    data.appointments = [appointment("recent-service", 1)];
     availability = [
       new Date("2026-06-16T14:00Z"),
       new Date("2026-06-16T14:30Z"),
@@ -663,14 +666,176 @@ describe("core insight detectors", () => {
     data.services = [
       row({
         _id: "service",
+        name: "Popular treatment",
         durationType: "fixed",
         duration: 60,
         staff: [{ memberId: "member", durationOverride: 90 }],
       }),
     ];
 
+    data.appointments = [appointment("recent-service", 1)];
     await detect("tomorrow");
     assert.equal(requestedDuration, 90);
+  });
+
+  it("uses each member's most popular recent completed service instead of the shortest", async () => {
+    data.services = [
+      row({
+        _id: "short",
+        name: "Quick treatment",
+        durationType: "fixed",
+        duration: 30,
+        staff: [{ memberId: "member" }],
+      }),
+      row({
+        _id: "popular",
+        name: "Signature treatment",
+        durationType: "fixed",
+        duration: 90,
+        staff: [{ memberId: "member" }],
+      }),
+    ];
+
+    data.appointments = [
+      { ...appointment("popular-1", 1), service: { _id: "popular" } },
+      { ...appointment("popular-2", 2), service: { _id: "popular" } },
+      { ...appointment("short-1", 1), service: { _id: "short" } },
+      ...Array.from({ length: 5 }, (_, i) => ({
+        ...appointment("canceled-" + i, 1, "customer", "canceled"),
+        service: { _id: "short" },
+      })),
+      ...Array.from({ length: 5 }, (_, i) => ({
+        ...appointment("no-show-" + i, 1, "customer", "noShow"),
+        service: { _id: "short" },
+      })),
+      ...Array.from({ length: 5 }, (_, i) => ({
+        ...appointment("old-" + i, 100),
+        service: { _id: "short" },
+      })),
+      ...Array.from({ length: 5 }, (_, i) => ({
+        ...appointment("other-member-" + i, 1),
+        memberId: "other",
+        service: { _id: "short" },
+      })),
+      { ...appointment("future", -1), service: { _id: "short" } },
+      { ...appointment("ongoing", 0), service: { _id: "short" } },
+    ];
+
+    availability = [
+      new Date("2026-06-16T14:00Z"),
+      new Date("2026-06-16T14:30Z"),
+      new Date("2026-06-16T15:00Z"),
+    ];
+
+    const [result] = await detect("tomorrow");
+    assert.equal(requestedDuration, 90);
+    assert.equal(result?.facts.service?.value, "Signature treatment");
+    assert.equal(
+      result?.facts.service?.label,
+      "admin.avoInsights.facts.service",
+    );
+
+    assert.equal(result?.facts.serviceId?.value, "popular");
+    assert.equal(result?.facts.serviceId?.isVisible, false);
+    assert.equal(result?.facts.openings?.value, 1);
+    assert.equal(result?.facts.duration?.value, 90);
+  });
+
+  it("does not guess a popular service when there is no eligible history", async () => {
+    data.services = [
+      row({
+        _id: "service",
+        name: "Treatment",
+        durationType: "fixed",
+        duration: 60,
+        staff: [{ memberId: "member" }],
+      }),
+    ];
+
+    availability = [new Date("2026-06-16T14:00Z")];
+    assert.deepEqual(await detect("tomorrow"), []);
+    assert.equal(requestedDuration, 0);
+    data.appointments = [
+      appointment("old", 100),
+      { ...appointment("removed", 1), service: { _id: "removed-service" } },
+    ];
+
+    assert.deepEqual(await detect("tomorrow"), []);
+    assert.equal(requestedDuration, 0);
+  });
+
+  it("breaks popularity ties by the most recent completed appointment", async () => {
+    data.services = [
+      row({
+        _id: "older",
+        name: "Older favourite",
+        durationType: "fixed",
+        duration: 30,
+        staff: [{ memberId: "member" }],
+      }),
+      row({
+        _id: "recent",
+        name: "Recent favourite",
+        durationType: "fixed",
+        duration: 60,
+        staff: [{ memberId: "member" }],
+      }),
+    ];
+
+    data.appointments = [
+      { ...appointment("older", 5), service: { _id: "older" } },
+      { ...appointment("recent", 1), service: { _id: "recent" } },
+    ];
+
+    availability = [new Date("2026-06-16T14:00Z")];
+    assert.equal(
+      (await detect("tomorrow"))[0]?.facts.service?.value,
+      "Recent favourite",
+    );
+
+    data.services.reverse();
+    assert.equal(
+      (await detect("tomorrow"))[0]?.facts.service?.value,
+      "Recent favourite",
+    );
+  });
+
+  it("uses the popular flexible service's typical duration without counting addons", async () => {
+    data.services = [
+      row({
+        _id: "service",
+        name: "Flexible treatment",
+        durationType: "flexible",
+        durationMin: 30,
+        durationMax: 120,
+        durationStep: 30,
+        staff: [{ memberId: "member" }],
+      }),
+    ];
+
+    data.appointments = [
+      {
+        ...appointment("long-1", 1),
+        service: { _id: "service", duration: 90 },
+        totalDuration: 150,
+      },
+      {
+        ...appointment("long-2", 2),
+        service: { _id: "service", duration: 90 },
+        totalDuration: 150,
+      },
+      {
+        ...appointment("short", 3),
+        service: { _id: "service", duration: 30 },
+        totalDuration: 30,
+      },
+    ];
+
+    availability = [new Date("2026-06-16T14:00Z")];
+    const [result] = await detect("tomorrow");
+    assert.equal(requestedDuration, 90);
+    assert.equal(result?.facts.duration?.value, 90);
+    assert.equal(result?.facts.service?.value, "Flexible treatment");
   });
 
   it("requires repeat history for retention and suppresses customers with a future booking", async () => {
@@ -1592,6 +1757,35 @@ describe("access and insight lifecycle", () => {
       });
     }
   }
+
+  it("snoozes until local 8am tomorrow or seven days later across daylight saving", async () => {
+    const previousNow = Settings.now;
+    Settings.now = () => Date.parse("2026-03-07T17:00:00Z");
+    try {
+      data[insightCollections.insights] = [insight()];
+      const service = new AvoInsightsService(organizationId, services);
+      const access = { user, accessibleAppIds: new Set<string>() };
+      await service.preference("insight", access, "snooze");
+      assert.equal(
+        data[insightCollections.preferences]![0]!.snoozedUntil.toISOString(),
+        "2026-03-08T12:00:00.000Z",
+      );
+
+      await service.preference("insight", access, "snooze", "three-days");
+      assert.equal(
+        data[insightCollections.preferences]![0]!.snoozedUntil.toISOString(),
+        "2026-03-10T12:00:00.000Z",
+      );
+
+      await service.preference("insight", access, "snooze", "next-week");
+      assert.equal(
+        data[insightCollections.preferences]![0]!.snoozedUntil.toISOString(),
+        "2026-03-14T12:00:00.000Z",
+      );
+    } finally {
+      Settings.now = previousNow;
+    }
+  });
 
   it("keeps read, dismissal, and snooze state separate between members", async () => {
     const current = new Date();

@@ -714,14 +714,17 @@ export class AvoInsightsService {
     id: string,
     access: InsightAccess,
     action: "read" | "dismiss" | "snooze" | "restore",
+    snoozeDuration: "tomorrow" | "three-days" | "next-week" = "tomorrow",
   ) {
     const insight = await this.get(id, access, false, true);
     const general =
       await this.services.configurationService.getConfiguration("general");
 
-    const tomorrow = DateTime.now()
+    const snoozedUntil = DateTime.now()
       .setZone(general.timeZone)
-      .plus({ days: 1 })
+      .plus({
+        days: { tomorrow: 1, "three-days": 3, "next-week": 7 }[snoozeDuration],
+      })
       .startOf("day")
       .set({ hour: 8 })
       .toJSDate();
@@ -732,7 +735,7 @@ export class AvoInsightsService {
         : action === "dismiss"
           ? { dismissed: true }
           : action === "snooze"
-            ? { snoozedUntil: tomorrow }
+            ? { snoozedUntil }
             : { dismissed: false, snoozedUntil: new Date(0) };
 
     await (await getDbConnection())

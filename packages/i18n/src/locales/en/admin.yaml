@@ -4985,6 +4985,18 @@ avo:
   appliedUpdateCustomer: Customer updated.
 
 avoInsights:
+  cardActions: "Insight actions"
+  snoozeMenuTitle: "Snooze"
+  snoozeThreeDays: "Snooze for 3 days"
+  dismissInsight: "Dismiss insight"
+  reviewAppointment: "Review appointment"
+  reviewCustomer: "Review customer"
+  reviewGiftCard: "Review gift card"
+  reviewPackage: "Review package"
+  reviewSource: "Review item"
+  ofTotal: "of {total} total"
+  snoozeTomorrow: "Snooze until tomorrow"
+  snoozeNextWeek: "Snooze until next week"
   regenerate: "Regenerate"
   preserveMaterials: "Completed materials are kept and locked while the brief is unchanged. Failed materials can be retried. Changing the brief generates new versions of selected materials. Use Regenerate to try again with the same brief; previous versions are kept."
   new: "New"

@@ -4675,6 +4675,18 @@ avo:
   appliedUpdateCustomer: Cliente actualizado.
 
 avoInsights:
+  cardActions: "Acciones de la recomendación"
+  snoozeMenuTitle: "Posponer"
+  snoozeThreeDays: "Posponer durante 3 días"
+  dismissInsight: "Descartar recomendación"
+  reviewAppointment: "Revisar cita"
+  reviewCustomer: "Revisar cliente"
+  reviewGiftCard: "Revisar tarjeta de regalo"
+  reviewPackage: "Revisar paquete"
+  reviewSource: "Revisar elemento"
+  ofTotal: "de {total} en total"
+  snoozeTomorrow: "Posponer hasta mañana"
+  snoozeNextWeek: "Posponer hasta la próxima semana"
   regenerate: "Regenerar"
   preserveMaterials: "Los materiales completados se conservan y bloquean mientras no cambien las instrucciones. Los fallidos se pueden reintentar. Cambiar las instrucciones genera nuevas versiones de los materiales seleccionados. Usa Regenerar para volver a intentarlo con las mismas instrucciones; se conservan las versiones anteriores."
   new: "Nuevo"

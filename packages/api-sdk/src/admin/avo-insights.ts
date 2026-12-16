@@ -91,11 +91,13 @@ export const avoInsights = {
   preference: (
     insightId: string,
     action: "read" | "dismiss" | "snooze" | "restore",
+    snoozeDuration: "tomorrow" | "three-days" | "next-week" = "tomorrow",
   ) =>
     request("/api/avo/insights", {
       operation: "preference",
       insightId,
       action,
+      snoozeDuration,
     }),
   settings: (settings: InsightSettings) =>
     request("/api/avo/insights", { operation: "settings", ...settings }),

@@ -39,5 +39,6 @@ If a change fails and you are not sure what happened, open the record and check 
 
 ## Related
 
+- **[Preparing insight materials](/docs/avo/preparing-insight-materials)** - review drafts and approve actions from a dashboard insight.
 - **[Using Avo](/docs/avo/using-avo)** - ask a question and attach what you are working on.
 - **[Good to know](/docs/avo/good-to-know)** - limits and habits.

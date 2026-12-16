@@ -12,16 +12,17 @@ Open **Settings** in the side menu, or go to **Dashboard → Settings**. You lan
 
 ## Settings cards
 
-| Card                                      | What it is for                                                                              | Guide                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Brand**                                 | Business details, logo, website SEO, social links, styling, booking link, billing shortcuts | [Brand](/docs/settings/brand)                     |
+| Card                                      | What it is for                                                                                                                            | Guide                                             |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Brand**                                 | Business details, logo, website SEO, social links, styling, booking link, billing shortcuts                                               | [Brand](/docs/settings/brand)                     |
 | **Team**                                  | Invite members, roles, and seats. Studio is $59 per month and includes 5 seats. Extra seats are $4 a month. Free and Solo are single-user | [Team](/docs/settings/team)                       |
-| **Appointments**                          | Booking rules, deposits, cancellations, reschedules                                         | [Appointments](/docs/settings/appointments)       |
-| **Customer access**                       | How customers receive their one-time sign-in code                                           | [Customer access](/docs/settings/customer-access) |
-| **Text messaging**                        | Opt-in texts on booking and waitlist forms. Every plan. Custom templates are Solo and above | [Text messaging](/docs/settings/text-messaging)   |
-| **Templates**                             | Email and text wording for customer messages                                                | [Templates](/docs/communications/templates)   |
-| **Logs**                                  | Sent and received message history                                                           | Under **Communications**                      |
-| **Installed apps / Store / Default apps** | Connect calendars, payments, email, and more                                                | **[Apps](/docs/apps/overview)**               |
+| **Avo Insights**                          | Enable proactive recommendations and choose seasonal occasions. Owners and admins only                                                    | [Insight settings](/docs/settings/avo-insights)   |
+| **Appointments**                          | Booking rules, deposits, cancellations, reschedules                                                                                       | [Appointments](/docs/settings/appointments)       |
+| **Customer access**                       | How customers receive their one-time sign-in code                                                                                         | [Customer access](/docs/settings/customer-access) |
+| **Text messaging**                        | Opt-in texts on booking and waitlist forms. Every plan. Custom templates are Solo and above                                               | [Text messaging](/docs/settings/text-messaging)   |
+| **Templates**                             | Email and text wording for customer messages                                                                                              | [Templates](/docs/communications/templates)       |
+| **Logs**                                  | Sent and received message history                                                                                                         | Under **Communications**                          |
+| **Installed apps / Store / Default apps** | Connect calendars, payments, email, and more                                                                                              | **[Apps](/docs/apps/overview)**                   |
 
 Related (not on the Settings hub, but next to booking):
 

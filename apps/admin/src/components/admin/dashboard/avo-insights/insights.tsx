@@ -50,7 +50,6 @@ import { Textarea } from "@hacado/ui/textarea";
 import {
   ArrowUpRight,
   ChevronDown,
-  Clock,
   LoaderCircle,
   RefreshCw,
   Sparkles,
@@ -60,6 +59,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { InsightEmailPreview } from "./email-preview";
+import { InsightCard } from "./insight-card";
 import { InsightPagePreview } from "./page-preview";
 import { AvoInsightsSkeleton } from "./skeleton";
 import { InsightStatusBadge } from "./status-badge";
@@ -332,7 +332,8 @@ export function AvoInsights({
   const preference = async (
     item: InsightView,
     action: "dismiss" | "snooze" | "restore",
-  ) => perform(() => avoInsights.preference(item._id, action));
+    snoozeDuration: "tomorrow" | "three-days" | "next-week" = "tomorrow",
+  ) => perform(() => avoInsights.preference(item._id, action, snoozeDuration));
 
   const refresh = async () => {
     setBusy(true);
@@ -366,8 +367,15 @@ export function AvoInsights({
   if (compact && (error || (feed && (!feed.settings.enabled || !cards.length))))
     return null;
 
-  const insightHref = (id?: string) =>
-    `/dashboard?${new URLSearchParams({ activeTab: "avo-insights", ...(memberId ? { member: memberId } : {}), ...(id ? { insight: id } : {}) })}`;
+  const insightHref = (id?: string) => {
+    const query = new URLSearchParams(compact ? undefined : params.toString());
+    query.set("activeTab", "avo-insights");
+    if (memberId) query.set("member", memberId);
+    if (id) query.set("insight", id);
+    else query.delete("insight");
+
+    return `/dashboard?${query}`;
+  };
 
   return (
     <section className="min-w-0 space-y-4" aria-label={label("title")}>
@@ -464,102 +472,35 @@ export function AvoInsights({
           )}
         />
       )}
-      <div
-        className={
-          compact
-            ? "grid gap-3 @4xl:grid-cols-3"
-            : "grid gap-4 @4xl:grid-cols-2"
-        }
-      >
+      <div className={compact ? "grid gap-3 @4xl:grid-cols-3" : "grid gap-4"}>
         {(compact ? cards.slice(0, 3) : cards).map((group) => {
           const item = group[0]!;
           return (
-            <article
+            <InsightCard
               key={item._id}
-              className="flex min-w-0 flex-col rounded-2xl border border-border/70 bg-card p-5 sm:p-6"
-            >
-              <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <Badge variant="secondary">
-                  {label(`categories.${item.category}`)}
-                </Badge>
-                <div className="flex items-center gap-2">
-                  <InsightStatusBadge insight={item} label={label} />
-                  {/* {item.unread && (
-                    <span
-                      className="size-2 rounded-full bg-primary"
-                      aria-label={label("unread")}
-                    />
-                  )} */}
-                </div>
-              </div>
-              <h3 className="font-display text-lg font-medium tracking-tight">
-                {item.detectorLabel
+              insight={item}
+              title={
+                item.detectorLabel
                   ? tAll(item.detectorLabel)
-                  : label(`detectors.${item.detectorId}`)}
-              </h3>
-              {group.slice(1).map((related) => (
-                <p
-                  key={related._id}
-                  className="mt-1 text-sm text-muted-foreground"
-                >
-                  {related.detectorLabel
+                  : label(`detectors.${item.detectorId}`)
+              }
+              relatedTitles={group
+                .slice(1)
+                .map((related) =>
+                  related.detectorLabel
                     ? tAll(related.detectorLabel)
-                    : label(`detectors.${related.detectorId}`)}
-                </p>
-              ))}
-              <dl className="my-4 grid grid-cols-2 gap-2 text-sm">
-                {visibleInsightFacts(item.facts)
-                  .slice(0, compact ? 4 : undefined)
-                  .map(([key, value]) => (
-                    <div key={key}>
-                      <dt className="text-xs text-muted-foreground">
-                        {factLabel(key, value)}
-                      </dt>
-                      <dd className="break-words">{displayFact(value)}</dd>
-                    </div>
-                  ))}
-              </dl>
-              {item.stale && (
-                <p className="mb-2 text-xs text-amber-700">{label("stale")}</p>
-              )}
-              <div className="mt-auto flex flex-wrap items-center gap-2">
-                {compact ? (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={insightHref(item._id)}>{label("review")}</Link>
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => navigate({ insight: item._id })}
-                  >
-                    {label("review")}
-                  </Button>
+                    : label(`detectors.${related.detectorId}`),
                 )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() =>
-                    void preference(
-                      item,
-                      view === "active" ? "snooze" : "restore",
-                    )
-                  }
-                >
-                  <Clock className="size-3" />
-                  {label(view === "active" ? "snooze" : "restore")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => void preference(item, "dismiss")}
-                >
-                  {label("dismiss")}
-                </Button>
-              </div>
-            </article>
+              href={insightHref(item._id)}
+              compact={compact}
+              busy={busy}
+              view={view}
+              formatFact={displayFact}
+              factLabel={factLabel}
+              onPreference={(action, duration) =>
+                void preference(item, action, duration)
+              }
+            />
           );
         })}
       </div>

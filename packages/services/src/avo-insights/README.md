@@ -8,10 +8,10 @@ Feature and subscription checks run before detector execution, including financi
 ## Deployment and defaults
 
 1. Run `yarn migration:up` to install the insight indexes.
-2. Deploy/restart the admin, job processor, and notification sender together.
+2. Deploy/restart admin, job processor, avo-worker, and notification sender together.
 3. Insights are enabled by default for installed organizations. An owner/admin
-   can opt out from the dashboard tab. Set `AVO_INSIGHTS_ENABLED=false` on both
-   services to disable the environment default; `AVO_INSIGHTS_ORGANIZATIONS`
+   can opt out under Settings > Avo Insights. Set `AVO_INSIGHTS_ENABLED=false`
+   consistently on admin, job processor, and avo-worker to disable the environment default; `AVO_INSIGHTS_ORGANIZATIONS`
    can still enable selected organization IDs. A saved organization setting
    takes precedence over either environment default, including an explicit opt-out.
 
@@ -21,6 +21,43 @@ are discovered at worker startup and hourly. Evaluations run every
 the start of the reporting week. Events request debounced reevaluation, and the
 periodic scan repairs missed events. Disable in organization settings to stop
 proactive evaluation; underlying booking and waitlist automations keep operating.
+
+## Tomorrow availability
+
+The core `tomorrow` detector ranks currently assigned services for each active
+member by completed, confirmed appointments in the preceding 90 days. Future,
+in-progress, canceled, and no-show appointments do not count. Ties prefer the
+most recent completed booking, then service ID for a stable result. Members
+without eligible history produce no finding; there is no shortest-service fallback.
+
+Fixed services use their current catalog duration and staff override. Flexible
+services use the most frequent historical service duration that still fits the
+current minimum, maximum, and step; ties prefer the most recent booking. Add-on
+time is excluded. A current staff duration override takes precedence.
+
+Availability is queried for that duration over tomorrow in the business timezone,
+using the normal schedule, busy-time, and booking-notice rules. Overlapping start
+times are reduced to non-overlapping windows. The candidate includes visible
+`service` and `duration` facts, hidden `serviceId`, and member/service entity
+references. Occurrence identity remains member plus local date. The calendar
+review action and private email/social preparation actions remain available.
+
+## Cards, refresh, and snooze
+
+The whole card links to insight review. Its separate overflow menu can open the
+source record, snooze, dismiss, or restore without opening that review. Cards
+summarize amounts and visible facts; detail facts retain their insertion order.
+
+Dashboard Refresh requests a full asynchronous evaluation, not an individual-card
+refresh. It does not prepare materials or announce new findings. Reload deployed
+job-processor and avo-worker code before refreshing to test a detector change;
+otherwise an already-running process can still evaluate the previous logic.
+
+Preference requests accept `snoozeDuration`: `tomorrow` (default), `three-days`,
+or `next-week`. The server stores 08:00 on the local date one, three, or seven
+days ahead using the configured business timezone. Snoozing remains member-scoped
+and does not extend `expiresAt` or reactivate resolved insights. Restore clears
+personal dismissal and snooze state; it does not clear workspace resolution.
 
 ## New insight notifications
 
@@ -53,7 +90,7 @@ facts: {
 ```
 
 `isVisible` defaults to true. Labels use full translation keys in the owning core or app namespace. Formats are `text`, `number`, `currency`, `date`, `datetime`, and
-`percent` (25 means 25%). Facts display in insertion order, and empty values are
+`percent` (25 means 25%). Detail facts display in insertion order, and empty values are
 omitted. Hidden facts remain available to authorized actions and Avo; visibility
 is a presentation preference, not an access boundary. Use `insightFactValue` or
 `insightFactValues` when consuming values for actions and model context. Every
@@ -100,7 +137,14 @@ Apps declare `avo-insight-material-provider` and implement
 `IAvoInsightMaterialProvider` to own preparation, preview, and draft persistence.
 App material IDs use `app:<installationId>:<localMaterialId>`; labels, permissions,
 feature requirements, and preview presentation come from the app. Core asset types
-contain only page, email, banner, and social. App actions carry the owning
+contain only page, email, banner, and social. Providers may implement
+`getInsightMaterialAssetsForInsight(app, insight)` to suggest materials dynamically
+for compatible insights without adding app names or asset types to core detectors.
+Preparation receives the verified insight; saving also receives the actor and
+preparation ID so the app can revalidate its own action. App-owned interactive
+material views register through `@hacado/app-store/insight-materials` and use the
+generic `app` presentation kind. Core dispatches to the view without owning its UI
+or business rules. App actions carry the owning
 installation ID and its local action ID.
 App automations declare `avo-insight-action-provider`. Shared services only
 dispatch to eligible providers. Fact helpers live at

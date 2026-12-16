@@ -1364,6 +1364,10 @@ export const homeFaqs = [
     a: "Yes. Avo is the assistant in Hacado. In the website builder you describe a page and Avo builds it in the editor - keep editing by chat or drag and drop. Avo also writes email templates, SMS, and one-off sends. On Solo and Studio, Avo designs gift cards in Gift Card Studio. Pages, email, and SMS are on every plan.",
   },
   {
+    q: "What does Avo Insights do?",
+    a: "Avo Insights automatically checks your business for opportunities such as open appointment slots, outstanding balances, customers who may be ready to return, and upcoming occasions. Owners and admins review the evidence in the dashboard and can prepare private drafts such as pages, emails, banners, and social captions. You choose what to save, publish, or send; finding an insight does not send a campaign. Available insights and materials depend on your plan, permissions, and connected apps.",
+  },
+  {
     q: "Is there a free plan?",
     a: "Yes. Free includes a branded site (up to 10 pages), one service, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, and 30 days of activity history. Payments and custom domain start on Solo.",
   },

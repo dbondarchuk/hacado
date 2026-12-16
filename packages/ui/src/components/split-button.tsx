@@ -37,6 +37,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
           variant={variant}
           size={size}
           aria-label="More options"
+          disabled={props.disabled}
           className={cn(
             "rounded-l-none border-l-0 px-2 self-stretch h-auto",
             caretClassName,

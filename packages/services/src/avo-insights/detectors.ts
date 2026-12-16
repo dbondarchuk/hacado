@@ -330,23 +330,91 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     detector("tomorrow", "scheduling", "interval", async () => {
       const tomorrow = (await local()).plus({ days: 1 }).startOf("day");
       const result: CandidateInput[] = [];
+      const history = visitHistory(await appointments(), ctx.now).filter(
+        (appointment) =>
+          +new Date(appointment.dateTime) >= +ctx.now - 90 * dayMs,
+      );
+
+      const catalog = await services();
       for (const member of await ctx.services.teamService.getActiveMembers()) {
-        const eligible = (await services()).filter((s) =>
-          s.staff?.some((assignment) => assignment.memberId === member._id),
+        const memberHistory = history.filter(
+          (appointment) => appointment.memberId === member._id,
         );
 
-        const durations = eligible
-          .map((s) =>
-            effectiveStaffDuration(
-              s.durationType === "fixed" ? s.duration : s.durationMin,
-              s.staff?.find((assignment) => assignment.memberId === member._id),
+        const eligible = catalog.filter(
+          (service) =>
+            service.name?.trim() &&
+            service.staff?.some(
+              (assignment) => assignment.memberId === member._id,
             ),
-          )
-          .filter((d): d is number => !!d && d > 0);
+        );
 
-        if (!durations.length) continue;
+        const ranked = eligible
+          .map((service) => {
+            const bookings = memberHistory.filter(
+              (appointment) => appointment.service?._id === service._id,
+            );
 
-        const duration = Math.min(...durations);
+            return {
+              service,
+              bookings,
+              lastBookedAt: bookings.length
+                ? +new Date(bookings.at(-1)!.dateTime)
+                : 0,
+            };
+          })
+          .filter((item) => item.bookings.length > 0)
+          .sort(
+            (a, b) =>
+              b.bookings.length - a.bookings.length ||
+              b.lastBookedAt - a.lastBookedAt ||
+              a.service._id.localeCompare(b.service._id),
+          );
+
+        const popular = ranked[0];
+        if (!popular) continue;
+
+        const service = popular.service;
+        let baseDuration: number | undefined;
+        if (service.durationType === "fixed") baseDuration = service.duration;
+        else {
+          // Use the most commonly booked legal service duration, excluding addon time.
+          const durations = new Map<
+            number,
+            { count: number; lastBookedAt: number }
+          >();
+
+          for (const booking of popular.bookings) {
+            const duration = booking.service.duration;
+            if (
+              !Number.isFinite(duration) ||
+              duration < service.durationMin ||
+              duration > service.durationMax ||
+              (duration - service.durationMin) % service.durationStep !== 0
+            )
+              continue;
+
+            durations.set(duration, {
+              count: (durations.get(duration)?.count ?? 0) + 1,
+              lastBookedAt: +new Date(booking.dateTime),
+            });
+          }
+
+          baseDuration = [...durations].sort(
+            (a, b) =>
+              b[1].count - a[1].count || b[1].lastBookedAt - a[1].lastBookedAt,
+          )[0]?.[0];
+        }
+
+        const duration = effectiveStaffDuration(
+          baseDuration,
+          service.staff?.find(
+            (assignment) => assignment.memberId === member._id,
+          ),
+        );
+
+        if (!duration || !Number.isFinite(duration) || duration <= 0) continue;
+
         const available = await ctx.services.bookingService.getAvailability(
           duration,
           member._id,
@@ -364,6 +432,12 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         result.push({
           occurrenceKey: `${member._id}:${tomorrow.toISODate()}`,
           facts: {
+            service: fact(
+              service.name,
+              "admin.avoInsights.facts.service",
+              "text",
+            ),
+            serviceId: hiddenFact(service._id),
             member: fact(member.name, "admin.avoInsights.facts.member", "text"),
             date: fact(
               tomorrow.toISODate()!,
@@ -382,7 +456,10 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
             ),
           },
           memberIds: [member._id],
-          entityRefs: [{ type: "member", id: member._id }],
+          entityRefs: [
+            { type: "member", id: member._id },
+            { type: "service", id: service._id },
+          ],
           expiresAt: tomorrow.endOf("day").toJSDate(),
           actions: [
             {

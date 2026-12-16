@@ -4,6 +4,7 @@ const meta: MetaRecord = {
   index: "Settings overview",
   brand: "Brand",
   team: "Team",
+  "avo-insights": "Avo Insights",
 
   appointments: "Appointments",
   "appointments-services-and-packages": "Services and packages",

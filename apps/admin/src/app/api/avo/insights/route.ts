@@ -32,6 +32,9 @@ const requestSchema = z.discriminatedUnion("operation", [
     operation: z.literal("preference"),
     insightId: z.string().min(1),
     action: z.enum(["read", "dismiss", "snooze", "restore"]),
+    snoozeDuration: z
+      .enum(["tomorrow", "three-days", "next-week"])
+      .default("tomorrow"),
   }),
   z.object({
     operation: z.literal("prepare"),
@@ -195,7 +198,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (input.operation === "preference") {
-      await service.preference(input.insightId, access, input.action);
+      await service.preference(
+        input.insightId,
+        access,
+        input.action,
+        input.snoozeDuration,
+      );
+
       return NextResponse.json({ ok: true });
     }
 

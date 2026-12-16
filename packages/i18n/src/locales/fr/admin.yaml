@@ -4675,6 +4675,18 @@ avo:
   appliedUpdateCustomer: Client mis à jour.
 
 avoInsights:
+  cardActions: "Actions de la recommandation"
+  snoozeMenuTitle: "Reporter"
+  snoozeThreeDays: "Reporter de 3 jours"
+  dismissInsight: "Ignorer la recommandation"
+  reviewAppointment: "Voir le rendez-vous"
+  reviewCustomer: "Voir le client"
+  reviewGiftCard: "Voir la carte-cadeau"
+  reviewPackage: "Voir le forfait"
+  reviewSource: "Voir l’élément"
+  ofTotal: "sur un total de {total}"
+  snoozeTomorrow: "Reporter à demain"
+  snoozeNextWeek: "Reporter à la semaine prochaine"
   regenerate: "Régénérer"
   preserveMaterials: "Les contenus terminés sont conservés et verrouillés tant que les consignes ne changent pas. Les contenus en échec peuvent être relancés. Modifier les consignes crée de nouvelles versions des contenus sélectionnés. Utilisez Régénérer pour réessayer avec les mêmes consignes ; les versions précédentes sont conservées."
   new: "Nouveau"
