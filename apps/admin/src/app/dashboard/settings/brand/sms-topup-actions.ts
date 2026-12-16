@@ -8,8 +8,9 @@ import {
 import { resolveAppOrigin } from "@/lib/resolve-app-origin";
 import { getLoggerFactory } from "@hacado/logger";
 import { getPolarClient, getPolarConfig } from "@hacado/services/billing";
-import { Product } from "@polar-sh/sdk/models/components/product.js";
+import type { models } from "@polar-sh/sdk/2026-10";
 import * as z from "zod";
+type Product = models.Product;
 
 const logger = getLoggerFactory("SmsTopup")("actions");
 
@@ -18,7 +19,7 @@ const SMS_TOPUP_LABEL = "sms_credits";
 function parseCreditAmount(product: Product, meterId: string): number | null {
   for (const benefit of product.benefits) {
     if (benefit.type !== "meter_credit") continue;
-    if (benefit.properties.meterId !== meterId) continue;
+    if (benefit.properties.meter_id !== meterId) continue;
 
     return Math.max(0, benefit.properties.units);
   }
@@ -28,10 +29,10 @@ function parseCreditAmount(product: Product, meterId: string): number | null {
 
 function pickPrimaryFixedPrice(product: {
   prices: Array<{
-    amountType?: string;
-    isArchived: boolean;
-    priceAmount?: number;
-    priceCurrency: string;
+    amount_type?: string;
+    is_archived: boolean;
+    price_amount?: number;
+    price_currency: string;
   }>;
 }): {
   priceAmount: number;
@@ -40,14 +41,14 @@ function pickPrimaryFixedPrice(product: {
   for (const price of product.prices) {
     if (
       price &&
-      "amountType" in price &&
-      price.priceAmount !== undefined &&
-      price.amountType === "fixed" &&
-      !price.isArchived
+      "amount_type" in price &&
+      price.price_amount !== undefined &&
+      price.amount_type === "fixed" &&
+      !price.is_archived
     ) {
       return {
-        priceAmount: price.priceAmount,
-        priceCurrency: price.priceCurrency,
+        priceAmount: price.price_amount,
+        priceCurrency: price.price_currency,
       };
     }
   }
@@ -83,12 +84,12 @@ export async function listSmsTopupProductOffers(): Promise<
   try {
     const page = await polar.listProducts({
       metadata: { type: SMS_TOPUP_LABEL },
-      isArchived: false,
-      isRecurring: false,
+      is_archived: false,
+      is_recurring: false,
       limit: 100,
     });
 
-    const items = page.result?.items ?? [];
+    const items = page.items ?? [];
     const products: SmsTopupProductOffer[] = [];
 
     logger.debug({ count: items.length }, "Found items");
@@ -220,10 +221,10 @@ export async function createSmsTopupCheckoutSession(
         org: organizationId,
         kind: "sms_topup",
       },
-      customerEmail: session.user.email,
-      externalCustomerId: organizationId,
-      successUrl,
-      returnUrl,
+      customer_email: session.user.email,
+      external_customer_id: organizationId,
+      success_url: successUrl,
+      return_url: returnUrl,
     });
 
     return { ok: true, url: checkoutSession.url };

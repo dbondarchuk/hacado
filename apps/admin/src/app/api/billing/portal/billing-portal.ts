@@ -52,18 +52,18 @@ export async function createPolarBillingPortalSession(): Promise<
   try {
     const portalSession = await polarBilling.createCustomerBillingPortalSession(
       {
-        externalCustomerId: organizationId,
-        externalMemberId: session.user.id,
-        returnUrl,
+        external_customer_id: organizationId,
+        external_member_id: session.user.id,
+        return_url: returnUrl,
       },
     );
 
     logger.debug(
-      { url: portalSession.customerPortalUrl, organizationId },
+      { url: portalSession.customer_portal_url, organizationId },
       "Created Polar billing portal session",
     );
 
-    return { ok: true, url: portalSession.customerPortalUrl };
+    return { ok: true, url: portalSession.customer_portal_url };
   } catch (error) {
     logger.error(
       { error, organizationId },

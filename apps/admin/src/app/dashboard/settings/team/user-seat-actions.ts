@@ -15,10 +15,10 @@ const USER_SLOTS_LABEL = "users_amount";
 
 function pickPrimaryFixedPrice(product: {
   prices: Array<{
-    amountType?: string;
-    isArchived: boolean;
-    priceAmount?: number;
-    priceCurrency: string;
+    amount_type?: string;
+    is_archived: boolean;
+    price_amount?: number;
+    price_currency: string;
   }>;
 }): {
   priceAmount: number;
@@ -27,14 +27,14 @@ function pickPrimaryFixedPrice(product: {
   for (const price of product.prices) {
     if (
       price &&
-      "amountType" in price &&
-      price.priceAmount !== undefined &&
-      price.amountType === "fixed" &&
-      !price.isArchived
+      "amount_type" in price &&
+      price.price_amount !== undefined &&
+      price.amount_type === "fixed" &&
+      !price.is_archived
     ) {
       return {
-        priceAmount: price.priceAmount,
-        priceCurrency: price.priceCurrency,
+        priceAmount: price.price_amount,
+        priceCurrency: price.price_currency,
       };
     }
   }
@@ -63,12 +63,12 @@ export async function listUserSeatProductOffers(): Promise<
   try {
     const page = await polar.listProducts({
       metadata: { type: USER_SLOTS_LABEL },
-      isArchived: false,
-      isRecurring: true,
+      is_archived: false,
+      is_recurring: true,
       limit: 100,
     });
 
-    const items = page.result?.items ?? [];
+    const items = page.items ?? [];
     const products: UserSeatProductOffer[] = [];
 
     for (const product of items) {
@@ -169,10 +169,10 @@ export async function createUserSeatCheckoutSession(
         org: organizationId,
         kind: "user_seats",
       },
-      customerEmail: session.user.email,
-      externalCustomerId: organizationId,
-      successUrl,
-      returnUrl,
+      customer_email: session.user.email,
+      external_customer_id: organizationId,
+      success_url: successUrl,
+      return_url: returnUrl,
     });
 
     return { ok: true, url: checkoutSession.url };

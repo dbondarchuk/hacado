@@ -3,15 +3,16 @@ import { getLoggerFactory } from "@hacado/logger";
 import { getPolarClient } from "@hacado/services/billing";
 import { ServicesContainer } from "@hacado/services/container";
 import { systemEventSource } from "@hacado/types/events";
-import type { Order } from "@polar-sh/sdk/models/components/order";
+import type { models } from "@polar-sh/sdk/2026-10";
+type Order = models.Order;
 
 const USER_SLOTS_PRODUCT_TYPE = "users_amount";
 
 function productIdFromOrder(order: Order): string | null {
   return (
-    order.productId?.trim() ||
+    order.product_id?.trim() ||
     order.product?.id?.trim() ||
-    order.subscription?.productId?.trim() ||
+    order.subscription?.product_id?.trim() ||
     null
   );
 }
@@ -24,7 +25,7 @@ function organizationIdFromOrder(order: Order): string | null {
     if (s) return s;
   }
 
-  const ext = order.customer?.externalId;
+  const ext = order.customer?.external_id;
   if (typeof ext === "string" && ext.trim()) return ext.trim();
 
   return null;
@@ -65,7 +66,7 @@ export async function applyPolarOrderPaidToUserSlots(
 
   try {
     const polarClient = getPolarClient();
-    const product = await polarClient.client.products.get({ id: productId });
+    const product = await polarClient.client.products.get(productId);
     if (String(product.metadata?.type ?? "") !== USER_SLOTS_PRODUCT_TYPE) {
       logger.debug({ productId }, "Not a users_amount product; skipping");
       return;
@@ -78,7 +79,7 @@ export async function applyPolarOrderPaidToUserSlots(
     }
 
     const subscriptionId =
-      order.subscriptionId?.trim() ||
+      order.subscription_id?.trim() ||
       order.subscription?.id?.trim() ||
       order.id;
 

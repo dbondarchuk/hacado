@@ -13,7 +13,8 @@ import {
 } from "@hacado/types/billing";
 import { systemEventSource } from "@hacado/types/events";
 import type { Organization } from "@hacado/types/organizations";
-import type { Subscription } from "@polar-sh/sdk/models/components/subscription";
+import type { models } from "@polar-sh/sdk/2026-10";
+type Subscription = models.Subscription;
 
 import { invalidateOrganizationSessions } from "@/lib/auth/invalidate-organization-sessions";
 import { emitSubscriptionStatusChangedEvent } from "./emit-subscription-status-event";
@@ -71,7 +72,7 @@ async function syncUserSlotsFromSubscription(
   );
 
   const polar = getPolarClient();
-  const productId = subscription.productId?.trim();
+  const productId = subscription.product_id?.trim();
   if (!productId || !polar.client) return;
 
   try {
@@ -79,7 +80,7 @@ async function syncUserSlotsFromSubscription(
       subscription.product &&
       (subscription.product as { metadata?: Record<string, unknown> }).metadata
         ? subscription.product
-        : await polar.client.products.get({ id: productId });
+        : await polar.client.products.get(productId);
 
     const metadata = (product as { metadata?: Record<string, unknown> })
       .metadata;
@@ -186,7 +187,7 @@ export async function persistPolarSubscriptionToOrganization(
     { feesExempt: before?.feesExempt },
   );
 
-  const newTier = resolvePlanTierFromProductId(subscription.productId, {
+  const newTier = resolvePlanTierFromProductId(subscription.product_id, {
     feesExempt: before?.feesExempt,
   });
 
@@ -219,7 +220,7 @@ export async function persistPolarSubscriptionToOrganization(
           ? {
               polarSubscriptionId: subscription.id,
               ...(newStatus ? { polarSubscriptionStatus: newStatus } : {}),
-              polarSubscriptionProductId: subscription.productId,
+              polarSubscriptionProductId: subscription.product_id,
               ...(productMetadata
                 ? {
                     activityRetentionDays:
@@ -316,7 +317,7 @@ async function resolveProductMetadata(
     return embedded;
   }
 
-  const productId = subscription.productId?.trim();
+  const productId = subscription.product_id?.trim();
   logger.debug({ productId }, "Product ID");
   const polar = getPolarClient();
   if (!productId || !polar.client) return null;

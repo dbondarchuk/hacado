@@ -1,9 +1,9 @@
 import { getLoggerFactory } from "@hacado/logger";
-import type { Polar } from "@polar-sh/sdk";
-import type { Product } from "@polar-sh/sdk/models/components/product";
-import type { Subscription } from "@polar-sh/sdk/models/components/subscription";
+import type { models, Polar } from "@polar-sh/sdk/2026-10";
 import { getPolarClient } from "./polar-client";
 import { PolarConfig } from "./types";
+type Product = models.Product;
+type Subscription = models.Subscription;
 
 /** Inputs for Polar team-customer lifecycle (used by `PolarClientWrapper`). */
 export type BillingEnsureTeamCustomerInput = {
@@ -48,11 +48,11 @@ export class PolarClientWrapper {
   }
 
   async getSubscriptionById(subscriptionId: string): Promise<Subscription> {
-    return this.polar.subscriptions.get({ id: subscriptionId });
+    return this.polar.subscriptions.get(subscriptionId);
   }
 
   async getProduct(productId: string): Promise<Product> {
-    return this.polar.products.get({ id: productId });
+    return this.polar.products.get(productId);
   }
 
   async getCustomerMeterRow(params: {
@@ -65,31 +65,29 @@ export class PolarClientWrapper {
 
     const page = params.customerId?.trim()
       ? await this.polar.customerMeters.list({
-          customerId: params.customerId.trim(),
-          meterId,
+          customer_id: params.customerId.trim(),
+          meter_id: meterId,
           limit: 10,
         })
       : params.externalCustomerId?.trim()
         ? await this.polar.customerMeters.list({
-            externalCustomerId: params.externalCustomerId.trim(),
-            meterId,
+            external_customer_id: params.externalCustomerId.trim(),
+            meter_id: meterId,
             limit: 10,
           })
         : null;
 
     if (!page) return null;
 
-    const row =
-      page.result.items.find((m) => m.meterId === meterId) ??
-      page.result.items[0];
+    const row = page.items.find((m) => m.meter_id === meterId) ?? page.items[0];
 
     if (!row) return null;
 
     return {
-      meterId: row.meterId,
+      meterId: row.meter_id,
       balance: row.balance,
-      creditedUnits: row.creditedUnits,
-      consumedUnits: row.consumedUnits,
+      creditedUnits: row.credited_units,
+      consumedUnits: row.consumed_units,
     };
   }
 
@@ -103,7 +101,14 @@ export class PolarClientWrapper {
   ): Promise<void> {
     if (!events.length) return;
 
-    await this.polar.events.ingest({ events });
+    await this.polar.events.ingest({
+      events: events.map((event) => ({
+        name: event.name,
+        external_customer_id: event.externalCustomerId,
+        external_id: event.externalId,
+        metadata: event.metadata,
+      })),
+    });
   }
 
   async ensureTeamCustomerForOrganization(
@@ -123,7 +128,7 @@ export class PolarClientWrapper {
     }
 
     try {
-      await this.polar.customers.getExternal({ externalId });
+      await this.polar.customers.getExternal(externalId);
       return;
     } catch (error) {
       wrapperLogger("ensureTeamCustomerForOrganization").debug(
@@ -139,18 +144,18 @@ export class PolarClientWrapper {
     try {
       await this.polar.customers.create({
         type: "team",
-        externalId,
+        external_id: externalId,
         ...(teamName ? { name: teamName } : {}),
         email: ownerEmail,
         owner: {
           email: ownerEmail,
           ...(ownerName ? { name: ownerName } : {}),
-          externalId: ownerUserId,
+          external_id: ownerUserId,
         },
       });
     } catch (error) {
       try {
-        await this.polar.customers.getExternal({ externalId });
+        await this.polar.customers.getExternal(externalId);
         return;
       } catch {
         /* fall through */
@@ -190,7 +195,7 @@ export class PolarClientWrapper {
   getCustomer(
     externalCustomerId: string,
   ): ReturnType<Polar["customers"]["getExternal"]> {
-    return this.polar.customers.getExternal({ externalId: externalCustomerId });
+    return this.polar.customers.getExternal(externalCustomerId);
   }
 
   async syncTeamCustomerFromGeneralSettings(
@@ -209,12 +214,9 @@ export class PolarClientWrapper {
     }
 
     try {
-      await this.polar.customers.updateExternal({
-        externalId,
-        customerUpdateExternalID: {
-          name,
-          email,
-        },
+      await this.polar.customers.updateExternal(externalId, {
+        name,
+        email,
       });
     } catch (error) {
       wrapperLogger("syncTeamCustomerFromGeneralSettings").warn(

@@ -13,12 +13,13 @@ import { ensureBillingOrganizationForUser } from "@/lib/billing/ensure-billing-o
 import { organizationHasInstallBillingAccess } from "@/lib/billing/install-billing-access";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getPolarClient } from "@hacado/services/billing";
-import type { Product } from "@polar-sh/sdk/models/components/product";
-import type { ProductPriceFixed } from "@polar-sh/sdk/models/components/productpricefixed";
+import type { models } from "@polar-sh/sdk/2026-10";
 import { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "../utils";
+type Product = models.Product;
+type ProductPriceFixed = models.ProductPriceFixed;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getI18nAsync("install");
@@ -33,18 +34,18 @@ function formatPriceParts(
   t: (key: string) => string,
 ): { amount: string; period: string } | null {
   const price = product.prices.find(
-    (p): p is ProductPriceFixed => p.amountType === "fixed" && !p.isArchived,
+    (p): p is ProductPriceFixed => p.amount_type === "fixed" && !p.is_archived,
   );
 
   if (!price) return null;
 
   const amount = new Intl.NumberFormat(undefined, {
     style: "currency",
-    currency: price.priceCurrency,
-  }).format(price.priceAmount / 100);
+    currency: price.price_currency,
+  }).format(price.price_amount / 100);
 
-  if (product.isRecurring && product.recurringInterval) {
-    const interval = product.recurringInterval;
+  if (product.is_recurring && product.recurring_interval) {
+    const interval = product.recurring_interval;
     if (interval === "month") {
       return { amount, period: t("checkout.pricePerMonth") };
     }
@@ -135,11 +136,11 @@ export default async function CheckoutPage({
 
   const list = await getPolarClient().listProducts({
     id: productIds,
-    isArchived: false,
+    is_archived: false,
     limit: Math.min(100, Math.max(10, productIds.length)),
   });
 
-  const byId = new Map(list.result.items.map((p) => [p.id, p]));
+  const byId = new Map(list.items.map((p) => [p.id, p]));
   const tierOrder: Record<string, number> = { free: 0, solo: 1, studio: 2 };
   const plans = planDefs
     .slice()

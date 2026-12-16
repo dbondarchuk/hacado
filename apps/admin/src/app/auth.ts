@@ -19,7 +19,7 @@ import { languages, type Language } from "@hacado/i18n";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   canInviteWithAvailableUsers,
-  getPolarClient,
+  getPolarConfig,
   membershipLimitFromAvailableUsers,
   resolveAvailableUsers,
   resolvePlanTierFromOrganization,
@@ -46,6 +46,7 @@ import type {
 import { CLIENT_IP_HEADERS } from "@hacado/utils/client-ip";
 import { getAdminUrl } from "@hacado/utils/website";
 import { polar, portal, webhooks } from "@polar-sh/better-auth";
+import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -736,7 +737,10 @@ export const auth = betterAuth({
       },
     }),
     polar({
-      client: getPolarClient().client,
+      client: createPolarCore({
+        accessToken: getPolarConfig().accessToken,
+        environment: getPolarConfig().server,
+      }),
       createCustomerOnSignUp: false,
       use: [
         portal(),

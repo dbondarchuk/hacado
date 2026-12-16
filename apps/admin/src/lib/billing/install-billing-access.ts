@@ -56,7 +56,7 @@ export async function organizationHasInstallBillingAccess(
       limit: 1,
     });
 
-    const sub = page.result.items[0];
+    const sub = page.items[0];
     if (sub) {
       await persistPolarSubscriptionToOrganization(sub);
       return isPolarSubscriptionStatusAllowed(

@@ -1,15 +1,16 @@
 import { getLoggerFactory } from "@hacado/logger";
 import { getPolarClient } from "@hacado/services/billing";
 import { ServicesContainer } from "@hacado/services/container";
-import type { Order } from "@polar-sh/sdk/models/components/order";
+import type { models } from "@polar-sh/sdk/2026-10";
+type Order = models.Order;
 
 const SMS_TOPUP_PRODUCT_TYPE = "sms_credits";
 
 function productIdForSmsProcessing(order: Order): string | null {
   return (
-    order.productId?.trim() ||
+    order.product_id?.trim() ||
     order.product?.id?.trim() ||
-    order.subscription?.productId?.trim() ||
+    order.subscription?.product_id?.trim() ||
     null
   );
 }
@@ -37,7 +38,7 @@ export async function applyPolarOrderPaidToSmsBalances(
   }
 
   if (!organizationId) {
-    const ext = order.customer?.externalId;
+    const ext = order.customer?.external_id;
     if (typeof ext === "string" && ext.trim()) organizationId = ext.trim();
 
     logger.debug(
@@ -60,7 +61,7 @@ export async function applyPolarOrderPaidToSmsBalances(
   const productId = productIdForSmsProcessing(order);
   if (!productId) {
     logger.debug(
-      { orderId: order.id, billingReason: order.billingReason },
+      { orderId: order.id, billingReason: order.billing_reason },
       "No product id on order (tried productId, product, subscription); skipping",
     );
 
@@ -69,8 +70,8 @@ export async function applyPolarOrderPaidToSmsBalances(
 
   logger.debug({ productId }, "Product id found");
   try {
-    const product = await polarClient.client.products.get({ id: productId });
-    if (!product.isRecurring) {
+    const product = await polarClient.client.products.get(productId);
+    if (!product.is_recurring) {
       logger.debug(
         { product },
         "Product is not recurring; adding top-up credits",
@@ -87,7 +88,7 @@ export async function applyPolarOrderPaidToSmsBalances(
 
       for (const benefit of product.benefits) {
         if (benefit.type !== "meter_credit") continue;
-        if (benefit.properties.meterId !== meterId) continue;
+        if (benefit.properties.meter_id !== meterId) continue;
 
         const units = Math.max(0, benefit.properties.units);
         logger.debug(
@@ -106,7 +107,7 @@ export async function applyPolarOrderPaidToSmsBalances(
           {
             organizationId,
             units,
-            billingReason: order.billingReason,
+            billingReason: order.billing_reason,
           },
           "Added SMS top-up credits from one-time order.paid",
         );
@@ -124,9 +125,9 @@ export async function applyPolarOrderPaidToSmsBalances(
     );
 
     const cycleOrCreate =
-      order.billingReason === "subscription_cycle" ||
-      order.billingReason === "subscription_create" ||
-      order.billingReason === "subscription_update";
+      order.billing_reason === "subscription_cycle" ||
+      order.billing_reason === "subscription_create" ||
+      order.billing_reason === "subscription_update";
 
     if (!cycleOrCreate) {
       logger.debug(
@@ -144,7 +145,7 @@ export async function applyPolarOrderPaidToSmsBalances(
 
     for (const benefit of product.benefits) {
       if (benefit.type !== "meter_credit") continue;
-      if (benefit.properties.meterId !== meterId) continue;
+      if (benefit.properties.meter_id !== meterId) continue;
 
       const units = Math.max(0, benefit.properties.units);
       logger.debug(
@@ -157,7 +158,7 @@ export async function applyPolarOrderPaidToSmsBalances(
         {
           organizationId,
           units,
-          billingReason: order.billingReason,
+          billingReason: order.billing_reason,
         },
         "Set included SMS credits from subscription order.paid (renewal or create)",
       );

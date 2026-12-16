@@ -23,13 +23,14 @@ import type {
   IEventService,
   IOrganizationService,
 } from "@hacado/types/services";
-import type { Product } from "@polar-sh/sdk/models/components/product";
+import type { models } from "@polar-sh/sdk/2026-10";
 import { ORGANIZATIONS_COLLECTION_NAME } from "../collections";
 import { getDbConnection } from "../database";
 import { BaseService } from "../services/base.service";
 import type { PolarClientWrapper } from "./polar-client-wrapper";
 import { maybeEmitSmsCreditThresholdEvent } from "./sms-credit-threshold-notify";
 import { resolvePlanTierFromProductId } from "./subscription-entitlements";
+type Product = models.Product;
 
 function assertNonNegInt(n: number, label: string) {
   if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) {
@@ -46,7 +47,7 @@ function meterCreditUnitsForMeter(
 
   for (const benefit of product.benefits) {
     if (benefit.type !== "meter_credit") continue;
-    if (benefit.properties.meterId !== id) continue;
+    if (benefit.properties.meter_id !== id) continue;
 
     return Math.max(0, benefit.properties.units);
   }
@@ -341,7 +342,7 @@ export class PolarBillingService
             amountCents: subscription.amount,
             currency: subscription.currency,
             recurringInterval:
-              (subscription.recurringInterval as BillingInterval) ?? null,
+              (subscription.recurring_interval as BillingInterval) ?? null,
           };
 
           return {
@@ -349,7 +350,9 @@ export class PolarBillingService
             name: subscription.product?.name ?? null,
             price,
             status: parseOrganizationSubscriptionStatus(subscription.status),
-            nextCycleDate: subscription.currentPeriodEnd ?? null,
+            nextCycleDate: subscription.current_period_end
+              ? new Date(subscription.current_period_end)
+              : null,
           };
         } catch (error) {
           logger.debug(
@@ -416,21 +419,27 @@ export class PolarBillingService
       const subscriptionPrice = {
         amountCents: subscription.amount,
         currency: subscription.currency,
-        recurringInterval: subscription.recurringInterval as BillingInterval,
+        recurringInterval: subscription.recurring_interval as BillingInterval,
       };
 
       const subscriptionName = subscription.product?.name ?? null;
       const status = parseOrganizationSubscriptionStatus(subscription.status);
-      const nextCycleEnd = subscription.currentPeriodEnd ?? null;
-      const currentPeriodStart = subscription.currentPeriodStart ?? null;
+      const nextCycleEnd = subscription.current_period_end
+        ? new Date(subscription.current_period_end)
+        : null;
+
+      const currentPeriodStart = subscription.current_period_start
+        ? new Date(subscription.current_period_start)
+        : null;
+
       const { included, topup } = await this.getSmsCreditBalance();
 
       const meterId = this.polar.config.smsCreditsMeterId?.trim() ?? "";
       const productId =
         subscription.product?.id?.trim() ??
         (
-          subscription as { productId?: string | null | undefined }
-        ).productId?.trim() ??
+          subscription as { product_id?: string | null | undefined }
+        ).product_id?.trim() ??
         null;
 
       let includedPerCycle: number | null = meterCreditUnitsForMeter(
@@ -452,9 +461,7 @@ export class PolarBillingService
             "Loading Polar product for per-cycle SMS credits",
           );
 
-          const product = await this.polar.client.products.get({
-            id: productId,
-          });
+          const product = await this.polar.client.products.get(productId);
 
           includedPerCycle = meterCreditUnitsForMeter(product, meterId);
 
@@ -525,11 +532,11 @@ export class PolarBillingService
 
     try {
       const subscription = await this.polar.getSubscriptionById(subscriptionId);
-      const start = subscription.currentPeriodStart;
-      const end = subscription.currentPeriodEnd;
+      const start = subscription.current_period_start;
+      const end = subscription.current_period_end;
       if (!start || !end) return null;
 
-      return { start, end };
+      return { start: new Date(start), end: new Date(end) };
     } catch {
       return null;
     }

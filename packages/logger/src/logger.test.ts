@@ -103,8 +103,9 @@ test("error logs redact Redis arguments and nested credentials while retaining d
     "nested-review-key",
     "root-review-password",
     "root-review-key",
-  ])
+  ]) {
     assert.ok(!result.stdout.includes(secret), `Logged credential: ${secret}`);
+  }
 
   const events = result.stdout
     .trim()

@@ -83,10 +83,10 @@ export async function createPolarCheckoutSession(
       metadata: {
         org: organizationId,
       },
-      customerEmail: session.user.email,
-      externalCustomerId: organizationId,
-      successUrl,
-      returnUrl: `${origin}/checkout`,
+      customer_email: session.user.email,
+      external_customer_id: organizationId,
+      success_url: successUrl,
+      return_url: `${origin}/checkout`,
     });
 
     logger.debug(

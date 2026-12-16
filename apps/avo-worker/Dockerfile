@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7-labs
-FROM node:22-bookworm AS build
+FROM node:24-bookworm AS build
 WORKDIR /app
 COPY package.json yarn.lock ./
 COPY --parents apps/avo-worker/package.json packages/*/package.json ./
