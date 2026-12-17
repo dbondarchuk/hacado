@@ -53,6 +53,7 @@ test("suggested times use current duration, enforce staff scope, and exclude the
   compiled._compile(compiledSource.outputFiles[0].text, filename);
   const calls = [];
   let appointmentCalls = 0;
+  const appointmentQueries = [];
   globalThis.__suggestionRouteServices = {
     configurationService: {
       getConfiguration: async () => ({ timeZone: "America/Toronto" }),
@@ -67,8 +68,9 @@ test("suggested times use current duration, enforce staff scope, and exclude the
             : ["14:00", "15:00", "16:00", "17:00", "18:00"];
         return times.map((time) => new Date(`2030-06-01T${time}:00Z`));
       },
-      getAppointments: async () => {
+      getAppointments: async (query) => {
         appointmentCalls++;
+        appointmentQueries.push(query);
         return { items: [] };
       },
     },
@@ -95,12 +97,14 @@ test("suggested times use current duration, enforce staff scope, and exclude the
     assert.equal(calls[0][0], 90);
     assert.equal(calls[0][1], "member");
     assert.equal(calls[0][2].excludeAppointmentId, "edited");
-    const { DateTime } = require("luxon");
+    assert.equal(calls[0][2].from, undefined);
+    assert.equal(calls[0][2].to, undefined);
+    assert.deepEqual(appointmentQueries[0].sort, [
+      { id: "dateTime", desc: false },
+    ]);
     assert.equal(
-      DateTime.fromJSDate(calls[0][2].from, {
-        zone: "America/Toronto",
-      }).toISODate(),
-      DateTime.now().setZone("America/Toronto").toISODate(),
+      appointmentQueries[0].range.end.toISOString(),
+      "2030-06-04T03:59:59.999Z",
     );
     const anotherDate = await compiled.exports.GET(
       request(
@@ -108,10 +112,8 @@ test("suggested times use current duration, enforce staff scope, and exclude the
       ),
     );
     assert.deepEqual(anotherDate.data.slots, accepted.data.slots);
-    assert.equal(
-      calls[1][2].from.toISOString(),
-      calls[0][2].from.toISOString(),
-    );
+    assert.equal(calls[1][2].from, undefined);
+    assert.equal(calls[1][2].to, undefined);
     const withoutDate = await compiled.exports.GET(
       request("memberId=member&duration=90&appointmentId=edited"),
     );

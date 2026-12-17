@@ -910,7 +910,7 @@ syncedPayments:
 appointments:
   suggestedTimes:
     label: Запропонований час
-    empty: На найближчі два тижні вільного часу не знайдено.
+    empty: Вільного часу не знайдено.
     error: Не вдалося завантажити запропонований час.
   title: Записи
   scheduleAppointment: Запланувати запис

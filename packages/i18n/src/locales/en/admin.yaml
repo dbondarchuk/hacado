@@ -914,7 +914,7 @@ syncedPayments:
 appointments:
   suggestedTimes:
     label: Suggested times
-    empty: No available times found in the next two weeks.
+    empty: No available times found.
     error: Unable to load suggested times.
   title: Appointments
   scheduleAppointment: Schedule appointment

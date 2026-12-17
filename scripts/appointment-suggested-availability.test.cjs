@@ -102,6 +102,29 @@ test("appointment availability excludes only the edited appointment from DB and 
     );
     assert.equal(excluded, "edited");
     assert.equal(events.length, 2);
+
+    booking.configurationService = {
+      getConfigurations: async () => ({
+        booking: { maxWeeksInFuture: 6 },
+        general: { timeZone: "UTC" },
+      }),
+    };
+    booking.scheduleService = { getSchedule: async () => ({}) };
+    booking.getBusyTimes = async () => [];
+    let checkedRange;
+    booking.getAvailableTimes = async (start, end) => {
+      checkedRange = { start, end };
+      return [start.plus({ days: 21 }).toJSDate()];
+    };
+    const suggestions = await booking.getAvailability(60, "member", {
+      excludeAppointmentId: "edited",
+    });
+    assert.equal(suggestions.length, 1);
+    assert.ok(checkedRange.end.diff(checkedRange.start, "days").days >= 41);
+    assert.ok(
+      DateTime.fromJSDate(suggestions[0]).diff(checkedRange.start, "days")
+        .days >= 21,
+    );
   } finally {
     delete globalThis.__suggestionCalendarProvider;
     delete globalThis.__suggestionTestDb;

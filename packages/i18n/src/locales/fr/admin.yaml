@@ -910,7 +910,7 @@ syncedPayments:
 appointments:
   suggestedTimes:
     label: Horaires suggérés
-    empty: Aucun horaire disponible dans les deux prochaines semaines.
+    empty: Aucun horaire disponible.
     error: Impossible de charger les horaires suggérés.
   title: Rendez-vous
   scheduleAppointment: Planifier un rendez-vous

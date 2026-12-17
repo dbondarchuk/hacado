@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 
 export const DEFAULT_SUGGESTED_SLOT_COUNT = 4;
 const PREFERRED_SLOT_SPACING_MS = 90 * 60_000;
-const SLOT_VARIETY_WINDOW_MS = 48 * 60 * 60_000;
+export const SLOT_VARIETY_WINDOW_MS = 48 * 60 * 60_000;
 export const APPOINTMENT_PROXIMITY_MS = 30 * 60_000;
 
 /** Keep preferred starts only when they are in the current availability. */

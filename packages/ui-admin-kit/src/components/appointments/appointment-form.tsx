@@ -100,6 +100,7 @@ import {
   useCustomerPhoneSmsConsent,
 } from "../sms-consent-attest";
 import { AppointmentCalendar } from "./appointment-calendar";
+import { appointmentSelectionDuration } from "./appointment-duration";
 import {
   isSubscriptionPastDueError,
   SubscriptionPastDueDialog,
@@ -951,21 +952,11 @@ export const AppointmentScheduleForm: React.FC<
         ? selectedOption?.staff?.find((s) => s.memberId === selectedMemberId)
         : undefined;
 
-    const duration =
-      (selectedOption?.durationType === "fixed"
-        ? (effectiveStaffDuration(selectedOption?.duration, staffAssignment) ??
-          0)
-        : selectedOption?.durationMin || 0) +
-      (selectedAddons || []).reduce(
-        (prev, curr) =>
-          prev +
-          (effectiveAddonDuration(
-            curr.duration,
-            curr.staff,
-            selectedMemberId,
-          ) || 0),
-        0,
-      );
+    const duration = appointmentSelectionDuration(
+      selectedOption,
+      (selectedAddonIds || []).map((addon) => addon.id),
+      selectedMemberId,
+    );
 
     let price: number | undefined =
       ((selectedOption?.durationType === "fixed"
@@ -1009,6 +1000,7 @@ export const AppointmentScheduleForm: React.FC<
   }, [
     selectedOption,
     selectedAddons,
+    selectedAddonIds,
     selectedOptionId,
     selectedAddonIdsKey,
     selectedMemberId,
@@ -1073,6 +1065,23 @@ export const AppointmentScheduleForm: React.FC<
 
   const uses12HourFormat = use12HourFormat();
 
+  // Use the new selection directly; watched values update on the next render.
+  const updateDurationForSelection = (
+    optionId: string,
+    addonIds: string[],
+    memberId: string | undefined,
+  ) => {
+    const option = options.find((choice) => choice._id === optionId);
+    if (!option) return;
+
+    initialWaitlistSelection.current = null;
+    form.setValue(
+      "totalDuration",
+      appointmentSelectionDuration(option, addonIds, memberId),
+      { shouldDirty: true, shouldValidate: true },
+    );
+  };
+
   return (
     <Form {...form}>
       <SubscriptionPastDueDialog
@@ -1097,7 +1106,18 @@ export const AppointmentScheduleForm: React.FC<
                         className="flex w-full font-normal text-lg"
                         searchLabel={t("appointments.form.selectOption")}
                         value={field.value}
-                        onItemSelect={field.onChange}
+                        onItemSelect={(optionId) => {
+                          if (optionId === field.value) return;
+
+                          field.onChange(optionId);
+                          updateDurationForSelection(
+                            optionId,
+                            (form.getValues("addons") ?? []).map(
+                              (addon) => addon.id,
+                            ),
+                            form.getValues("memberId"),
+                          );
+                        }}
                         values={options.map((x) => ({
                           value: x._id,
                           shortLabel: x.name,
@@ -1149,9 +1169,14 @@ export const AppointmentScheduleForm: React.FC<
                       <MultiSelect
                         placeholder={t("appointments.form.selectAddons")}
                         selected={field.value?.map((x) => x.id) || []}
-                        onChange={(value) =>
-                          field.onChange(value.map((id) => ({ id })))
-                        }
+                        onChange={(value) => {
+                          field.onChange(value.map((id) => ({ id })));
+                          updateDurationForSelection(
+                            form.getValues("option"),
+                            value,
+                            form.getValues("memberId"),
+                          );
+                        }}
                         disabled={loading || usingPackage}
                         options={
                           selectedOption?.addons.map((addon) => ({
@@ -1189,7 +1214,18 @@ export const AppointmentScheduleForm: React.FC<
                     <FormControl>
                       <MemberSelector
                         value={field.value}
-                        onItemSelect={field.onChange}
+                        onItemSelect={(memberId) => {
+                          if (memberId === field.value) return;
+
+                          field.onChange(memberId);
+                          updateDurationForSelection(
+                            form.getValues("option"),
+                            (form.getValues("addons") ?? []).map(
+                              (addon) => addon.id,
+                            ),
+                            memberId,
+                          );
+                        }}
                         canAssign={canAssignMember}
                         onValueChange={setMember}
                         disabled={loading}

@@ -5,6 +5,7 @@ import { getLoggerFactory } from "@hacado/logger";
 import { canReassignAppointment } from "@hacado/utils/permissions";
 import {
   DEFAULT_SUGGESTED_SLOT_COUNT,
+  SLOT_VARIETY_WINDOW_MS,
   availablePreferredSlots,
   selectSuggestedSlots,
 } from "@hacado/utils/suggested-slots";
@@ -82,17 +83,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Member not found" }, { status: 404 });
     }
 
-    const start = DateTime.now().setZone(general.timeZone).startOf("day");
-
-    const end = start.plus({ days: 14 }).minus({ milliseconds: 1 });
     logger.debug(
-      {
-        memberId,
-        appointmentId,
-        duration,
-        start: start.toISO(),
-        end: end.toISO(),
-      },
+      { memberId, appointmentId, duration },
       "Fetching appointment availability",
     );
 
@@ -100,8 +92,6 @@ export async function GET(request: NextRequest) {
       duration,
       memberId,
       {
-        from: start.toJSDate(),
-        to: end.toJSDate(),
         excludeAppointmentId: appointmentId,
       },
     );
@@ -147,21 +137,43 @@ export async function GET(request: NextRequest) {
       (slot) => !preferredTimes.has(slot.getTime()),
     );
 
+    if (!remaining.length) {
+      logger.debug(
+        { memberId, appointmentId, suggestionCount: matched.length },
+        "No other appointment times available",
+      );
+
+      return NextResponse.json({ slots: matched });
+    }
+
     logger.debug(
       { memberId, appointmentId, slotCount: ordered.length },
       "Loading nearby appointments for suggested times",
     );
 
+    // Ranking only uses appointments near the first 48 hours of candidate slots;
+    // later available slots remain eligible to fill the result.
     const { items } = await services.bookingService.getAppointments({
       memberId,
       status: ["pending", "confirmed"],
       limit: 500,
+      sort: [{ id: "dateTime", desc: false }],
       endRange: {
-        start: DateTime.fromJSDate(ordered[0]!, { zone: general.timeZone })
+        start: DateTime.fromJSDate(remaining[0]!, { zone: general.timeZone })
           .startOf("day")
           .toJSDate(),
       },
-      range: { end: end.plus({ minutes: duration + 30 }).toJSDate() },
+      range: {
+        end: DateTime.fromMillis(
+          remaining[0]!.getTime() + SLOT_VARIETY_WINDOW_MS,
+          {
+            zone: general.timeZone,
+          },
+        )
+          .plus({ minutes: duration + 30 })
+          .endOf("day")
+          .toJSDate(),
+      },
     });
 
     const suggestions = [
