@@ -130,6 +130,8 @@ export type SaveButtonProps = {
   isLoading?: boolean;
   /** Save button label */
   text?: string;
+  /** Shorter save button label on small screens */
+  mobileText?: string;
   /** Overrides the default discard behavior (form.reset()) */
   onDiscard?: () => void;
   /** Shown in the error state. Falls back to errors.root.serverError.message */
@@ -163,6 +165,10 @@ const acceptCurrentValues = (form: UseFormReturn<any>) => {
     keepIsValid: true,
     keepSubmitCount: true,
   });
+
+  // reset clears React Hook Form's watch registrations. Restore a form-level
+  // watch so changes still rerender the form that owns these values.
+  form.watch();
 };
 
 const skippedErrorKeys = new Set(["message", "type", "ref", "types"]);
@@ -286,6 +292,7 @@ export const SaveButton: React.FC<SaveButtonProps> = ({
   ignoreDirty,
   isLoading: propsIsLoading,
   text,
+  mobileText,
   onDiscard,
   errorMessage,
   savedDuration = 3000,
@@ -491,11 +498,18 @@ export const SaveButton: React.FC<SaveButtonProps> = ({
                 <Save className="h-4 w-4" />
               )}
               <span>
-                {state === "saving"
-                  ? t("saveButton.saving")
-                  : state === "error"
-                    ? t("saveButton.retry")
-                    : label}
+                {state === "saving" ? (
+                  t("saveButton.saving")
+                ) : state === "error" ? (
+                  t("saveButton.retry")
+                ) : mobileText ? (
+                  <>
+                    <span className="sm:hidden">{mobileText}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </span>
             </Button>
           </div>

@@ -1547,6 +1547,11 @@ export const AppointmentScheduleForm: React.FC<
               ? "appointments.form.updateAppointment"
               : "appointments.form.scheduleAppointment",
           )}
+          mobileText={t(
+            isEdit
+              ? "appointments.form.updateShort"
+              : "appointments.form.scheduleShort",
+          )}
         />
       </form>
       <AlertDialog

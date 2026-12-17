@@ -62,6 +62,7 @@ export function SuggestedAppointmentTimes({
   ]);
 
   React.useEffect(() => {
+    console.log("Requesting suggested times", enabled, memberId, duration);
     if (
       !enabled ||
       !memberId ||
@@ -70,6 +71,7 @@ export function SuggestedAppointmentTimes({
       duration < 1 ||
       duration > 14400
     ) {
+      console.log("Not enabled", enabled, memberId, duration);
       setState({ loading: false, error: false, slots: [], key: requestKey });
       return;
     }

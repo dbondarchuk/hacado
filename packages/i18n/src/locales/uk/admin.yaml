@@ -1191,6 +1191,8 @@ appointments:
       cancel: Закрити
       confirm: Зрозуміло
     scheduleAppointment: Створити запис
+    scheduleShort: Створити
+    updateShort: Оновити
     doNotNotifyCustomer: Не повідомляти клієнта
     doNotNotifyCustomerDescription: Якщо ввімкнено, клієнт не буде повідомлений про зміну запису
     updateAppointment: Оновити запис

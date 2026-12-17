@@ -1200,6 +1200,8 @@ appointments:
       cancel: Cerca
       confirm: Entiendo
     scheduleAppointment: Agendar cita
+    scheduleShort: Agendar
+    updateShort: Actualizar
     doNotNotifyCustomer: No notificar al cliente
     doNotNotifyCustomerDescription: Si está marcado, el cliente no será notificado sobre el cambio de cita.
     updateAppointment: Actualizar cita

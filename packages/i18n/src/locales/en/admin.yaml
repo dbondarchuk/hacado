@@ -1229,6 +1229,8 @@ appointments:
       cancel: Close
       confirm: Got it
     scheduleAppointment: Schedule appointment
+    scheduleShort: Schedule
+    updateShort: Update
     doNotNotifyCustomer: Do not notify customer
     doNotNotifyCustomerDescription:
       If checked, the customer will not be notified

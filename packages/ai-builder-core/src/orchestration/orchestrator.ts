@@ -1057,6 +1057,7 @@ export async function runBuilderAIOrchestrator(
 
     const status =
       hasProposal || !taskRequiresProposal(task) ? "completed" : "failed";
+
     success = status === "completed";
 
     logger.debug(

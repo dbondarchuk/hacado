@@ -1200,6 +1200,8 @@ appointments:
       cancel: Fermer
       confirm: J'ai compris
     scheduleAppointment: Planifier un rendez-vous
+    scheduleShort: Planifier
+    updateShort: Mettre à jour
     doNotNotifyCustomer: Ne pas informer le client
     doNotNotifyCustomerDescription: Si coché, le client ne sera pas informé du changement de rendez-vous
     updateAppointment: Mettre à jour le rendez-vous
