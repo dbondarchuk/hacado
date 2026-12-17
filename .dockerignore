@@ -47,5 +47,8 @@ next-env.d.ts
 Dockerfile
 docker-compose.yaml
 
+temp
+.tmp
+
 .dockerignore
 .git

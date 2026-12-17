@@ -8,6 +8,7 @@ import React from "react";
 import { loadEditorBookingOptions } from "../../utils/fixtures";
 import { FlowOrder } from "./context";
 import { Schedule } from "./schedule";
+import { useBookingSimulation } from "./simulation";
 
 export type BookingProps = {
   successPage?: string | null;
@@ -46,8 +47,14 @@ export const Booking: React.FC<
   lockCustomerPackageId,
   ...props
 }) => {
-  const [response, setResponse] =
+  const simulation = useBookingSimulation();
+  const [loadedResponse, setResponse] =
     React.useState<GetAppointmentOptionsResponse | null>(null);
+
+  const response = simulation?.options ?? loadedResponse;
+  const isPreview = !!simulation || !!isEditor;
+  const serviceLock = simulation ? undefined : lockServiceId;
+  const memberLock = simulation ? undefined : lockMemberId;
 
   const loadOptions = React.useCallback(async () => {
     const data = await bookingApi.getBookingOptions();
@@ -55,6 +62,8 @@ export const Booking: React.FC<
   }, []);
 
   React.useEffect(() => {
+    if (simulation) return;
+
     if (!isEditor) {
       void loadOptions();
       return;
@@ -73,18 +82,18 @@ export const Booking: React.FC<
     return () => {
       cancelled = true;
     };
-  }, [isEditor, loadOptions]);
+  }, [isEditor, loadOptions, simulation]);
 
   const locked = React.useMemo(
     () =>
       applyBookingLocks(response?.options ?? [], response?.members ?? [], {
-        lockServiceId,
-        lockMemberId,
+        lockServiceId: serviceLock,
+        lockMemberId: memberLock,
       }),
-    [response, lockServiceId, lockMemberId],
+    [response, serviceLock, memberLock],
   );
 
-  return (
+  const schedule = (
     <Schedule
       id={id}
       {...props}
@@ -92,11 +101,9 @@ export const Booking: React.FC<
       areAppointmentOptionsLoading={!response}
       members={locked.members}
       flowOrder={flowOrder ?? "service-first"}
-      dontAllowAnySpecialist={
-        (dontAllowAnySpecialist ?? false) || !!lockMemberId
-      }
-      lockServiceId={lockServiceId}
-      lockMemberId={lockMemberId}
+      dontAllowAnySpecialist={(dontAllowAnySpecialist ?? false) || !!memberLock}
+      lockServiceId={serviceLock}
+      lockMemberId={memberLock}
       successPage={successPage ?? undefined}
       fieldsSchema={response?.fieldsSchema ?? {}}
       showPromoCode={response?.showPromoCode ?? false}
@@ -105,10 +112,12 @@ export const Booking: React.FC<
       packages={response?.packages}
       requireCustomerOtp={response?.requireCustomerOtp}
       hasActiveCustomerPackages={response?.hasActiveCustomerPackages}
-      lockPurchasePackageId={lockPurchasePackageId}
-      lockCustomerPackageId={lockCustomerPackageId}
-      refreshBookingOptions={isEditor ? undefined : loadOptions}
-      isEditor={isEditor}
+      lockPurchasePackageId={simulation ? undefined : lockPurchasePackageId}
+      lockCustomerPackageId={simulation ? undefined : lockCustomerPackageId}
+      refreshBookingOptions={isPreview ? undefined : loadOptions}
+      isEditor={isPreview}
+      simulatedConfirmation={simulation?.confirmation}
+      simulatedPayment={simulation?.payment}
       className={className}
       scrollToTop={scrollToTop ?? false}
       hideTitle={hideTitle ?? false}
@@ -116,5 +125,16 @@ export const Booking: React.FC<
       summaryPosition={summaryPosition ?? "bottom"}
       bookingRestriction={response?.bookingRestriction}
     />
+  );
+
+  if (!simulation) return schedule;
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <p className="mb-6 text-center text-sm text-muted-foreground">
+        {simulation.notice}
+      </p>
+      {schedule}
+    </div>
   );
 };

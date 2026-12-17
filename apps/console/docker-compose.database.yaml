@@ -1,0 +1,43 @@
+name: hacado-console
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "${PROSPECTS_MONGO_PORT:-27018}:27017"
+    networks:
+      - console-network
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${PROSPECTS_REDIS_PORT:-6380}:6379"
+    networks:
+      - console-network
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  console-network:
+    name: ${CONSOLE_NETWORK_NAME:-console_console-network}
+    driver: bridge
+
+volumes:
+  mongo-data:
+  redis-data:

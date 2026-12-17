@@ -14,6 +14,8 @@
     "./blocks": "./src/blocks/index.tsx",
     "./blocks/schema": "./src/blocks/schema.ts",
     "./blocks/defaults": "./src/blocks/defaults.ts",
+    "./booking/modern": "./src/blocks/booking/modern/components/schedule.tsx",
+    "./booking/simulation": "./src/blocks/booking/modern/components/simulation.tsx",
     "./blocks/ai-catalog-meta": "./src/blocks/ai-catalog-meta.ts",
     "./blocks/child-allow": "./src/blocks/child-allow.ts",
     "./reader": "./src/reader.tsx",

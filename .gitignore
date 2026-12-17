@@ -30,6 +30,7 @@ yarn-error.log*
 # local env files
 .env*.local
 .env.production
+.env.prod
 
 # Docs rewrite account created by the app-docs skill
 .cursor/skills/app-docs/account.local.json
@@ -57,6 +58,7 @@ next-env.d.ts
 **/graphify-out
 
 temp
+.tmp
 logo-design
 
 .trace

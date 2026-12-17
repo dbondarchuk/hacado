@@ -40,6 +40,7 @@ import React from "react";
 import { demoAvailabilityByMember } from "../../utils/fixtures";
 import { FlowOrder, ScheduleContext, StepType } from "./context";
 import { BookingLayout } from "./layout";
+import type { SimulatedPayment } from "./simulation";
 import { getInitialBookingStep } from "./steps";
 
 export type ScheduleProps = {
@@ -55,6 +56,8 @@ export type ScheduleProps = {
   className?: string;
   id?: string;
   isEditor?: boolean;
+  simulatedConfirmation?: { title: string; description: string };
+  simulatedPayment?: SimulatedPayment;
   scrollToTop?: boolean;
   hideTitle?: boolean;
   hideSteps?: boolean;
@@ -86,6 +89,8 @@ export const Schedule: React.FC<
   className,
   id,
   isEditor,
+  simulatedConfirmation,
+  simulatedPayment,
   scrollToTop,
   hideTitle,
   hideSteps,
@@ -884,6 +889,9 @@ export const Schedule: React.FC<
         isFormValid,
         setIsFormValid,
         isEditor,
+        isSimulation: !!isEditor && !!simulatedConfirmation,
+        simulatedPayment:
+          isEditor && simulatedConfirmation ? simulatedPayment : undefined,
         isBookingRestricted,
         handleNewBooking,
         catalog,
@@ -910,6 +918,7 @@ export const Schedule: React.FC<
       }}
     >
       <BookingLayout
+        simulatedConfirmation={isEditor ? simulatedConfirmation : undefined}
         scrollToTop={scrollToTop}
         hideTitle={hideTitle}
         hideSteps={hideSteps}

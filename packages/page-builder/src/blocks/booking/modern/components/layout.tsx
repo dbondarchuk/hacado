@@ -18,6 +18,7 @@ import { BookingRestrictionBanner } from "../../components/booking-restriction-b
 import { BookingOtpDialog } from "../../components/otp-dialog";
 import { ConfirmationCard } from "./confirmation-card";
 import { useScheduleContext } from "./context";
+import { simulatedPaymentAmount } from "./simulation";
 import { ScheduleSteps } from "./steps";
 import { BookingSummaryCard } from "./summary-card";
 
@@ -77,7 +78,11 @@ const BookingNavButtons = ({ className }: { className?: string }) => {
             areAppointmentOptionsLoading
           }
         >
-          {t(step.next.text ?? "common.buttons.next")}
+          {ctx.isSimulation &&
+          currentStep === "review" &&
+          simulatedPaymentAmount(ctx.simulatedPayment, ctx.price) > 0
+            ? "Continue to payment"
+            : t(step.next.text ?? "common.buttons.next")}
           <ChevronRight className="w-4 h-4 ml-1" />
         </Button>
       )}
@@ -144,6 +149,7 @@ const CompactBookingSummary = () => {
 };
 
 export const BookingLayout = ({
+  simulatedConfirmation,
   scrollToTop,
   hideTitle,
   hideSteps,
@@ -152,6 +158,7 @@ export const BookingLayout = ({
   className,
   ...props
 }: {
+  simulatedConfirmation?: { title: string; description: string };
   scrollToTop?: boolean;
   hideTitle?: boolean;
   hideSteps?: boolean;
@@ -214,7 +221,14 @@ export const BookingLayout = ({
 
   const filteredSteps = steps
     .filter((step) => {
-      if (!paymentInformation?.intent?._id && step === "payment") {
+      if (
+        !paymentInformation?.intent?._id &&
+        !(
+          ctx.isSimulation &&
+          simulatedPaymentAmount(ctx.simulatedPayment, ctx.price) > 0
+        ) &&
+        step === "payment"
+      ) {
         return false;
       }
 
@@ -310,7 +324,7 @@ export const BookingLayout = ({
         )}
 
         {isBookingConfirmed ? (
-          <ConfirmationCard />
+          <ConfirmationCard simulatedConfirmation={simulatedConfirmation} />
         ) : isBookingRestricted ? (
           <BookingRestrictionBanner className="mb-6" />
         ) : summaryOnRight ? (

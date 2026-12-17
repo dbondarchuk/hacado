@@ -29,6 +29,7 @@ export const FormCard: React.FC = () => {
     setIsFormValid,
     isCustomerPackageLocked,
     smsText,
+    isSimulation,
   } = useScheduleContext();
 
   if (!dateTime || !selectedAppointmentOption) return null;
@@ -121,12 +122,12 @@ export const FormCard: React.FC = () => {
                       field.name === "email" ||
                       field.name === "phone"),
                 )}
-                {field.name === "email" && (
+                {field.name === "email" && !isSimulation && (
                   <p className="text-xs text-muted-foreground">
                     {t("booking.form.emailNotice")}
                   </p>
                 )}
-                {field.name === "phone" && (
+                {field.name === "phone" && !isSimulation && (
                   <AppointmentSmsConsent
                     id="booking-sms-consent"
                     offer={smsText}

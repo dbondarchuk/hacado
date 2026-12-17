@@ -7,7 +7,9 @@ import { CheckCircle2 } from "lucide-react";
 import { DateTime } from "luxon";
 import { useScheduleContext } from "./context";
 
-export const ConfirmationCard: React.FC = () => {
+export const ConfirmationCard: React.FC<{
+  simulatedConfirmation?: { title: string; description: string };
+}> = ({ simulatedConfirmation }) => {
   const i18n = useI18n("translation");
   const currencyFormat = useCurrencyFormat();
 
@@ -35,13 +37,15 @@ export const ConfirmationCard: React.FC = () => {
         <CheckCircle2 className="w-6 h-6 text-primary" />
       </div>
       <h2 className="text-lg font-semibold text-foreground mb-2">
-        {i18n("booking.confirmation.successTitle")}
+        {simulatedConfirmation?.title ??
+          i18n("booking.confirmation.successTitle")}
       </h2>
       <p className="text-sm text-muted-foreground mb-6">
-        {i18n("booking.confirmation.successMessage", {
-          name: fields.name,
-          service: selectedAppointmentOption.name,
-        })}
+        {simulatedConfirmation?.description ??
+          i18n("booking.confirmation.successMessage", {
+            name: fields.name,
+            service: selectedAppointmentOption.name,
+          })}
       </p>
       <div className="bg-muted/50 flex flex-col gap-2 rounded-lg p-4 text-left">
         <p className="text-sm text-muted-foreground">

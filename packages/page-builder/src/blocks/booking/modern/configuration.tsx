@@ -12,6 +12,7 @@ import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
+import { useBookingSimulation } from "./components/simulation";
 import { BookingProps } from "./schema";
 import { bookingShortcuts } from "./shortcuts";
 import { styles } from "./styles";
@@ -24,6 +25,7 @@ export const BookingConfiguration = deepMemo(
     );
 
     const t = useI18n("builder");
+    const simulation = useBookingSimulation();
 
     const updateStyle = useCallback(
       (s: unknown) => setData({ ...data, style: s as BookingProps["style"] }),
@@ -80,14 +82,16 @@ export const BookingConfiguration = deepMemo(
             },
           ]}
         />
-        <PageInput
-          label={t("pageBuilder.blocks.booking.confirmationPage")}
-          defaultValue={data.props.confirmationPage ?? null}
-          nullable
-          onChange={(value) =>
-            updateProps({ ...data.props, confirmationPage: value })
-          }
-        />
+        {!simulation && (
+          <PageInput
+            label={t("pageBuilder.blocks.booking.confirmationPage")}
+            defaultValue={data.props.confirmationPage ?? null}
+            nullable
+            onChange={(value) =>
+              updateProps({ ...data.props, confirmationPage: value })
+            }
+          />
+        )}
         <SelectInput
           label={t("pageBuilder.blocks.booking.flowOrder.label")}
           defaultValue={data.props.flowOrder ?? "service-first"}
@@ -112,24 +116,28 @@ export const BookingConfiguration = deepMemo(
             updateProps({ ...data.props, dontAllowAnySpecialist: value })
           }
         />
-        <ServiceInput
-          label={t("pageBuilder.blocks.booking.lockService")}
-          helperText={t("pageBuilder.blocks.booking.lockServiceHelper")}
-          defaultValue={data.props.lockServiceId ?? null}
-          nullable
-          onChange={(value) =>
-            updateProps({ ...data.props, lockServiceId: value })
-          }
-        />
-        <MemberInput
-          label={t("pageBuilder.blocks.booking.lockMember")}
-          helperText={t("pageBuilder.blocks.booking.lockMemberHelper")}
-          defaultValue={data.props.lockMemberId ?? null}
-          nullable
-          onChange={(value) =>
-            updateProps({ ...data.props, lockMemberId: value })
-          }
-        />
+        {!simulation && (
+          <>
+            <ServiceInput
+              label={t("pageBuilder.blocks.booking.lockService")}
+              helperText={t("pageBuilder.blocks.booking.lockServiceHelper")}
+              defaultValue={data.props.lockServiceId ?? null}
+              nullable
+              onChange={(value) =>
+                updateProps({ ...data.props, lockServiceId: value })
+              }
+            />
+            <MemberInput
+              label={t("pageBuilder.blocks.booking.lockMember")}
+              helperText={t("pageBuilder.blocks.booking.lockMemberHelper")}
+              defaultValue={data.props.lockMemberId ?? null}
+              nullable
+              onChange={(value) =>
+                updateProps({ ...data.props, lockMemberId: value })
+              }
+            />
+          </>
+        )}
       </StylesConfigurationPanel>
     );
   },

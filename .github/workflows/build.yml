@@ -12,6 +12,7 @@ env:
   REGISTRY: ghcr.io
   WEB_IMAGE_NAME: ${{ github.repository }}-web
   ADMIN_IMAGE_NAME: ${{ github.repository }}-admin
+  CONSOLE_IMAGE_NAME: ${{ github.repository }}-console
   NOTIFICATION_SENDER_IMAGE_NAME: ${{ github.repository }}-notification-sender
   JOB_PROCESSOR_IMAGE_NAME: ${{ github.repository }}-job-processor
   AVO_WORKER_IMAGE_NAME: ${{ github.repository }}-avo-worker
@@ -124,6 +125,48 @@ jobs:
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.ADMIN_IMAGE_NAME}}
           subject-digest: ${{ steps.admin-push.outputs.digest }}
+          push-to-registry: true
+
+  build-and-push-console-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Log in to the Container registry
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata (tags, labels) for Console Docker image
+        id: console-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.CONSOLE_IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value={{branch}}-{{commit_date 'YYYYMMDD-HHmmss'}}
+            type=raw,value={{branch}}-latest
+            type=sha,format=long
+      - name: Build and push Console Docker image
+        id: console-push
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          file: apps/console/Dockerfile
+          push: true
+          tags: ${{ steps.console-meta.outputs.tags }}
+          labels: ${{ steps.console-meta.outputs.labels }}
+      - name: Generate artifact attestation for Console image
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.CONSOLE_IMAGE_NAME }}
+          subject-digest: ${{ steps.console-push.outputs.digest }}
           push-to-registry: true
 
   build-and-push-notification-sender-image:

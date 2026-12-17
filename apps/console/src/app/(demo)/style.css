@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --font-primary: system-ui, sans-serif;
+  --font-secondary: Georgia, serif;
+  --font-tertiary: monospace;
+  --background: 0 0% 100%;
+  --foreground: 222 40% 10%;
+  --border: 140 15% 85%;
+  --input: 140 15% 85%;
+  --ring: 145 35% 25%;
+  --primary: 145 35% 25%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 140 15% 95%;
+  --secondary-foreground: 145 35% 15%;
+  --muted: 140 15% 95%;
+  --muted-foreground: 145 10% 40%;
+  --accent: 140 15% 95%;
+  --accent-foreground: 145 35% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 40% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 40% 10%;
+  --destructive: 0 75% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.5rem;
+}
+:root {
+  --value-background-color: 0 0% 100%;
+  --value-foreground-color: 222 40% 10%;
+  --value-border-color: 140 15% 85%;
+  --value-card-color: 0 0% 100%;
+  --value-card-foreground-color: 222 40% 10%;
+  --value-popover-color: 0 0% 100%;
+  --value-popover-foreground-color: 222 40% 10%;
+  --value-primary-color: 145 35% 25%;
+  --value-primary-foreground-color: 0 0% 100%;
+  --value-secondary-color: 140 15% 95%;
+  --value-secondary-foreground-color: 145 35% 15%;
+  --value-muted-color: 140 15% 95%;
+  --value-muted-foreground-color: 145 10% 40%;
+  --value-accent-color: 140 15% 95%;
+  --value-accent-foreground-color: 145 35% 15%;
+  --value-destructive-color: 0 75% 45%;
+  --value-destructive-foreground-color: 0 0% 100%;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}

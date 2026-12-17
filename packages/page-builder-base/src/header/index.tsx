@@ -46,6 +46,7 @@ import { mergeMenuItemAppearance, resolveHeaderStyle } from "./resolve-style";
 export type HeaderProps = {
   name: string;
   logo?: string;
+  homeHref?: string;
   config: PageHeaderUpdateModel;
   className?: string;
   headerId?: string;
@@ -128,6 +129,7 @@ function getHeaderMobileServerSnapshot() {
 export const Header: React.FC<HeaderProps> = ({
   name,
   logo,
+  homeHref,
   config,
   className,
   headerId,
@@ -374,6 +376,7 @@ export const Header: React.FC<HeaderProps> = ({
       >
         <Logo
           name={name}
+          homeHref={homeHref}
           headerId={headerId}
           {...logoFields(
             forceMobile === true ? mobileHeaderStyle : desktopHeaderStyle,

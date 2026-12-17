@@ -2,14 +2,100 @@ import { PaymentAppForms } from "@hacado/app-store/payment-forms";
 import { useI18n } from "@hacado/i18n/client";
 import { BookingPaymentReceived } from "@hacado/ui/booking-payment-received";
 import { BookingPaymentTips } from "@hacado/ui/booking-payment-tips";
+import { Button } from "@hacado/ui/button";
 import { cn } from "@hacado/ui/cn";
 import { useCurrencyFormat } from "@hacado/ui/context";
+import { Input } from "@hacado/ui/input";
+import { Label } from "@hacado/ui/label";
 import { formatAmount } from "@hacado/utils/currency";
 import { CreditCard } from "lucide-react";
 import { useCallback, useRef } from "react";
 import { useScheduleContext } from "./context";
+import { simulatedPaymentAmount } from "./simulation";
 
 export const PaymentCard: React.FC = () => {
+  const { isSimulation, simulatedPayment } = useScheduleContext();
+  if (isSimulation && simulatedPayment) return <SimulatedPaymentCard />;
+
+  return <LivePaymentCard />;
+};
+
+const SimulatedPaymentCard: React.FC = () => {
+  const { price, simulatedPayment, onSubmit } = useScheduleContext();
+  const currencyFormat = useCurrencyFormat();
+  const amount = simulatedPaymentAmount(simulatedPayment, price);
+  const remaining = Math.max(0, price - amount);
+
+  return (
+    <div className="space-y-6 payment-card card-container">
+      <div>
+        <h2 className="text-lg font-semibold text-foreground">
+          Simulated payment
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          This is a demonstration. No payment will be taken.
+        </p>
+      </div>
+      <div className="space-y-5 rounded-lg border p-4 sm:p-6">
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between gap-4">
+            <span>Service total</span>
+            <span>{currencyFormat(price)}</span>
+          </div>
+          <div className="flex justify-between gap-4 font-semibold">
+            <span>Due today</span>
+            <span>{currencyFormat(amount)}</span>
+          </div>
+          <div className="flex justify-between gap-4 text-muted-foreground">
+            <span>Remaining balance</span>
+            <span>{currencyFormat(remaining)}</span>
+          </div>
+        </div>
+        <div className="space-y-3 border-t pt-5">
+          <p className="text-sm font-medium">Test card</p>
+          <div className="space-y-2">
+            <Label htmlFor="demo-card-number">Card number</Label>
+            <Input
+              id="demo-card-number"
+              value="•••• •••• •••• 4242"
+              readOnly
+              autoComplete="off"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="demo-card-expiry">Expiry</Label>
+              <Input
+                id="demo-card-expiry"
+                value="12 / 34"
+                readOnly
+                autoComplete="off"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="demo-card-cvc">Security code</Label>
+              <Input
+                id="demo-card-cvc"
+                value="•••"
+                readOnly
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Example card details are prefilled. Do not enter real card
+            information.
+          </p>
+        </div>
+        <Button type="button" className="w-full" onClick={() => onSubmit()}>
+          Simulate payment
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+const LivePaymentCard: React.FC = () => {
   const t = useI18n("translation");
   const currencyFormat = useCurrencyFormat();
 

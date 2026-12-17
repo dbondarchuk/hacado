@@ -114,6 +114,7 @@ function LogoMark({
 export const Logo: React.FC<
   LogoFields & {
     name: string;
+    homeHref?: string;
     className?: string;
     imageClassName?: string;
     headerId?: string;
@@ -128,6 +129,7 @@ export const Logo: React.FC<
   }
 > = ({
   name,
+  homeHref = "/",
   className,
   imageClassName,
   headerId,
@@ -149,7 +151,7 @@ export const Logo: React.FC<
 
   return (
     <Link
-      href="/"
+      href={homeHref}
       className={cn(
         "flex title-font font-medium items-center shrink-0 gap-2 header-logo-container",
         headerId && `header-${headerId}-logo-container`,

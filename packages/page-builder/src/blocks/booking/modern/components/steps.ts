@@ -17,11 +17,18 @@ import {
 } from "lucide-react";
 import { AddonsCard } from "./addons-card";
 import { CalendarCard } from "./calendar-card";
-import { FlowOrder, ScheduleContextProps, Step, StepType } from "./context";
+import {
+  FlowOrder,
+  ScheduleContextProps,
+  Step,
+  StepType,
+  getAppointmentPrice,
+} from "./context";
 import { FormCard } from "./form-card";
 import { AppointmentOptionCard } from "./option-card";
 import { PaymentCard } from "./payment-card";
 import { ReviewCard } from "./review-card";
+import { simulatedPaymentAmount } from "./simulation";
 import { SpecialistCard } from "./specialist-card";
 
 export function getBookingSteps(flowOrder: FlowOrder): StepType[] {
@@ -88,6 +95,15 @@ export function getInitialBookingStep({
 const handleGoToPayment = async (ctx: ScheduleContextProps) => {
   try {
     if (ctx.isEditor) {
+      if (
+        ctx.isSimulation &&
+        simulatedPaymentAmount(ctx.simulatedPayment, getAppointmentPrice(ctx)) >
+          0
+      ) {
+        ctx.setCurrentStep("payment");
+        return;
+      }
+
       await ctx.onSubmit();
       return;
     }

@@ -87,6 +87,10 @@ export type OrchestratorOptions = {
   maxToolIterations?: number;
   maxCorrections?: number;
   providerId?: string;
+  /** Override the default requirement for host-owned title/slug settings. */
+  requireDocumentSettings?: boolean;
+  /** Require block operations even when a settings-only proposal is valid. */
+  requireDocumentOperations?: boolean;
   abortSignal?: AbortSignal;
   /** Progress + text deltas for SSE clients. Result is still returned. */
   onEvent?: (event: AIStreamEvent) => void;
@@ -157,6 +161,9 @@ const PROPOSE_NUDGE =
 
 const PROPOSE_NUDGE_TEXT_MESSAGE =
   "No message changes were applied yet. Call getTemplateArgs and getDocumentSettings as needed, then proposeDocumentSettings with value (Mustache SMS body) and name when empty. Do not call proposeDocumentOperations. Do not ask the user for data tools can provide. If a required fact is only known by the user, call platform_askUser and stop.";
+
+const OPERATIONS_NUDGE =
+  "Page content is still missing. Call proposeDocumentOperations with valid block changes for the page. Document settings alone do not create page content. Use only supplied facts and omit missing information.";
 
 const SETTINGS_NUDGE =
   "Block changes alone are not enough for create/design/redesign. Call getDocumentSettings (and platform_listPageChrome for pages), then proposeDocumentSettings now (page: title, slug, description, keywords, and headerId/footerId when choosing chrome; email: name + subject; footer: name). Keep any valid proposeDocumentOperations.";
@@ -484,11 +491,13 @@ export async function runBuilderAIOrchestrator(
     let discoveryToolCalls = 0;
     const maxEmailQualityNudges = 2;
     const discoveryBudgetBeforeProposeNudge = 5;
-    const needsHostSettings = requestNeedsHostSettings({
-      task,
-      message: request.message,
-      actionId: request.actionId,
-    });
+    const needsHostSettings =
+      options.requireDocumentSettings ??
+      requestNeedsHostSettings({
+        task,
+        message: request.message,
+        actionId: request.actionId,
+      });
 
     const qualityInput = (): QualityGateInput => ({
       builder: request.builder,
@@ -513,10 +522,14 @@ export async function runBuilderAIOrchestrator(
         );
       }
 
+      if (options.requireDocumentOperations) return isValidProposal(proposal);
+
       return hasApplyableProposal(proposal, settingsProposal);
     };
 
-    const proposeNudge = proposeNudgeFor(request.builder);
+    const proposeNudge = options.requireDocumentOperations
+      ? OPERATIONS_NUDGE
+      : proposeNudgeFor(request.builder);
 
     const jobToolDefinitions = toolsForBuilder(request.builder);
     const jobToolDepsRef: {
@@ -650,7 +663,9 @@ export async function runBuilderAIOrchestrator(
           const shouldNudge =
             taskRequiresProposal(task) &&
             !askUser &&
-            !hasApplyableProposal(proposal, settingsProposal) &&
+            (options.requireDocumentOperations
+              ? !isValidProposal(proposal)
+              : !hasApplyableProposal(proposal, settingsProposal)) &&
             !missingProposalNudged &&
             (looksLikeFalseCompletion(replyText) || usedDiscoveryTools) &&
             iteration < maxIterations;
@@ -994,7 +1009,11 @@ export async function runBuilderAIOrchestrator(
     const hasOpsProposal = isValidProposal(proposal);
     const hasSettings = isValidSettingsProposal(settingsProposal);
     const qualityIncomplete = qualityNeedsFix(qualityInput());
-    const hasProposal = !qualityIncomplete && (hasOpsProposal || hasSettings);
+    const hasProposal =
+      !qualityIncomplete &&
+      (options.requireDocumentOperations
+        ? hasOpsProposal
+        : hasOpsProposal || hasSettings);
 
     const attemptWarnings = [
       ...(lastProposeAttempt?.warnings ?? []),
@@ -1038,6 +1057,7 @@ export async function runBuilderAIOrchestrator(
 
     const status =
       hasProposal || !taskRequiresProposal(task) ? "completed" : "failed";
+    success = status === "completed";
 
     logger.debug(
       {

@@ -1,0 +1,14 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["CONSOLE_*", "PROSPECTS_*", "DEMO_BASE_DOMAIN", "DEMO_ORIGIN", "OIDC_*"]
+    },
+    "lint": {
+      "env": ["CONSOLE_*", "PROSPECTS_*", "DEMO_BASE_DOMAIN", "DEMO_ORIGIN", "OIDC_*"]
+    },
+    "dev": {
+      "env": ["CONSOLE_*", "PROSPECTS_*", "DEMO_BASE_DOMAIN", "DEMO_ORIGIN", "OIDC_*"]
+    }
+  }
+}

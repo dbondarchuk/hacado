@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --background: 0 0% 100%;
+  --foreground: 60 4.9% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 60 4.9% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 60 4.9% 12%;
+  --brand: 109.1 15.3% 28.2%;
+  --brand-foreground: 42.9 33.3% 95.9%;
+  --primary: 105 6.1% 12.9%;
+  --primary-foreground: 42.9 33.3% 95.9%;
+  --secondary: 37.5 42.1% 92.5%;
+  --secondary-foreground: 60 4.9% 12%;
+  --muted: 42.9 33.3% 95.9%;
+  --muted-foreground: 46.7 3.9% 44.9%;
+  --accent: 99 31.2% 87.5%;
+  --accent-foreground: 109.1 15.3% 28.2%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 48 15.6% 87.5%;
+  --input: 48 15.6% 87.5%;
+  --ring: 105 6.1% 12.9%;
+  --radius: 0.75rem;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 60 4.9% 12%;
+  --sidebar-primary: 105 6.1% 12.9%;
+  --sidebar-primary-foreground: 42.9 33.3% 95.9%;
+  --sidebar-accent: 42.9 33.3% 95.9%;
+  --sidebar-accent-foreground: 60 4.9% 12%;
+  --sidebar-border: 48 15.6% 87.5%;
+  --sidebar-ring: 105 6.1% 12.9%;
+}
+:root {
+  --value-background-color: 0 0% 100%;
+  --value-foreground-color: 222 40% 10%;
+  --value-border-color: 140 15% 85%;
+  --value-card-color: 0 0% 100%;
+  --value-card-foreground-color: 222 40% 10%;
+  --value-popover-color: 0 0% 100%;
+  --value-popover-foreground-color: 222 40% 10%;
+  --value-primary-color: 145 35% 25%;
+  --value-primary-foreground-color: 0 0% 100%;
+  --value-secondary-color: 140 15% 95%;
+  --value-secondary-foreground-color: 145 35% 15%;
+  --value-muted-color: 140 15% 95%;
+  --value-muted-foreground-color: 145 10% 40%;
+  --value-accent-color: 140 15% 95%;
+  --value-accent-foreground-color: 145 35% 15%;
+  --value-destructive-color: 0 75% 45%;
+  --value-destructive-foreground-color: 0 0% 100%;
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply box-border bg-background text-foreground font-sans antialiased;
+  }
+}

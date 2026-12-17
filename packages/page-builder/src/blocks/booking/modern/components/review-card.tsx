@@ -76,6 +76,7 @@ export const ReviewCard: React.FC = () => {
     isCustomerPackageLocked,
     hasActiveCustomerPackages,
     isEditor,
+    isSimulation,
   } = useScheduleContext();
 
   const locale = useLocale();
@@ -837,7 +838,7 @@ export const ReviewCard: React.FC = () => {
                 </p>
               </div>
             )}
-            {!!basePrice && (
+            {!!basePrice && !isSimulation && (
               <div className="flex items-center justify-between my-2 review-total-gift-cards">
                 <Collapsible
                   open={openGiftCards || !!giftCards?.length}

@@ -23,6 +23,7 @@ import {
 import { BookingCatalogNode } from "@hacado/types/configuration/booking";
 import { DateTime as LuxonDateTime } from "luxon";
 import { createContext, FC, ReactNode, useContext } from "react";
+import type { SimulatedPayment } from "./simulation";
 import { getBookingSteps, ScheduleSteps } from "./steps";
 
 export type FlowOrder = "service-first" | "specialist-first";
@@ -142,6 +143,8 @@ export type ScheduleContextProps = {
   isBookingRestricted?: boolean;
 
   isEditor?: boolean;
+  isSimulation?: boolean;
+  simulatedPayment?: SimulatedPayment;
 
   catalog?: BookingCatalogNode[];
   catalogPath: string[];
@@ -278,7 +281,7 @@ const getAppointmentDiscountAmount = ({
   }
 };
 
-const getAppointmentPrice = (ctx: ScheduleContextProps) => {
+export const getAppointmentPrice = (ctx: ScheduleContextProps) => {
   return Math.max(
     0,
     getAppointmentBasePrice(ctx) - getAppointmentDiscountAmount(ctx),
