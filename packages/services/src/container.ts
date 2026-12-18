@@ -124,7 +124,6 @@ export const ServicesContainer: (
       organizationId,
       configurationService,
       eventService,
-      organizationService,
     );
 
     const paymentsService = new PaymentsService(

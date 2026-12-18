@@ -2121,8 +2121,6 @@ catalog:
       description: Elija una profesión y una plantilla para completar previamente la nueva opción.
       pickServiceLabel: Elija una plantilla de servicio para precompletar la nueva opción.
     createFromTemplate: Crear
-    upgradeRequired: El plan gratuito incluye un servicio. Actualice a Solo para agregar más.
-    upgradeLink: Actualizar en la configuración de marca
     new: Nuevo
     newTitle: Nuevo servicio
     newDescription: Agregar nuevo servicio que brindas
@@ -3592,7 +3590,7 @@ dashboard:
     message: "Pago de suscripción vencido: las nuevas reservas y cambios están actualmente bloqueados."
     goToSettings: Ir a configuración →
   freeTierUpgradeBanner:
-    message: Estás en el plan gratuito. Actualice a Solo para obtener servicios y citas ilimitados, integraciones de pagos y más.
+    message: Estás en el plan gratuito. Actualiza a Solo para obtener citas ilimitadas, integraciones de pagos y más.
     upgrade: Actualizar a Solo →
   inactiveMembersBanner:
     message: "{count, plural, =1 {# inactive team member has} other {# inactive team members have}} próximas citas que deben reasignarse."

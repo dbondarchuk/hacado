@@ -17,7 +17,7 @@ For a lighter first-time pass, see [Set up your services](/docs/first-steps/set-
 - [Creating a new service](./services/creating-a-new-service) - start blank or from a template, set General options, and configure every tab.
 - [Updating an existing service](./services/updating-an-existing-service) - change name, duration, price, staff, payments, and policies.
 - [Deleting a service](./services/deleting-a-service) - remove a service from the catalog.
-- [Good to know](./services/good-to-know) - Free plan limit, booking availability, and related Catalog links.
+- [Good to know](./services/good-to-know) - Booking availability and related Catalog links.
 
 ### Good to know
 

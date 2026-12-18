@@ -34,18 +34,13 @@ describe("subscription entitlements", () => {
     assert.equal(canUseFeature(null, "discounts"), true);
   });
 
-  it("limits free tier services", async () => {
-    const { canCreateMoreServices, canCreateMorePages, FREE_TIER_LIMITS } =
-      await import("@hacado/types");
+  it("keeps the other free tier limits", async () => {
+    const { canCreateMorePages, FREE_TIER_LIMITS } = await import(
+      "@hacado/types"
+    );
 
-    assert.equal(FREE_TIER_LIMITS.services, 1);
     assert.equal(FREE_TIER_LIMITS.appointments, 15);
     assert.equal(FREE_TIER_LIMITS.pages, 10);
-    assert.equal(canCreateMoreServices("free", 0), true);
-    assert.equal(canCreateMoreServices("free", 1), false);
-    assert.equal(canCreateMoreServices("solo", 5), true);
-    assert.equal(canCreateMoreServices("studio", 5), true);
-    assert.equal(canCreateMoreServices(null, 10), true);
     assert.equal(canCreateMorePages("free", 9), true);
     assert.equal(canCreateMorePages("free", 10), false);
     assert.equal(canCreateMorePages("solo", 50), true);

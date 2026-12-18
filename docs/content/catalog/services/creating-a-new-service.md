@@ -10,7 +10,6 @@ Add a service when you offer something new customers can book. After you save, c
 
 - Know the name, description, length, and price customers should see.
 - Create any [fields](/docs/catalog/fields) or [add-ons](/docs/catalog/addons) you want to attach first, or add them later.
-- On the Free plan you can have only one service. Upgrade to Solo if you need more. See [Good to know](./good-to-know).
 
 ## Start blank or from a template
 

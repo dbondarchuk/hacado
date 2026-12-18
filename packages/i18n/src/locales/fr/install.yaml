@@ -22,7 +22,7 @@ checkout:
       cta: Commencez avec Gratuit
       benefits:
         bookings: Jusqu'à 15 rendez-vous par cycle de facturation
-        services: 1 prestation réservable
+        services: Prestations réservables illimitées
         pages: Jusqu'à 10 pages
         branding: Page de réservation personnalisée avec votre marque
         calendar: Synchronisation du calendrier (Google, Outlook, CalDAV)
@@ -38,7 +38,7 @@ checkout:
         payments: Acceptez les paiements en ligne - Square, Stripe, PayPal et plus encore
         syncedPayments: Synchronisez automatiquement les paiements par carte en magasin - suivez comment vous êtes payé
         domain: Connectez votre propre domaine pour vous démarquer de vos concurrents
-        unlimited: Réservations, services et clients illimités, toujours
+        unlimited: Réservations et clients illimités, toujours
         promotions: Cartes-cadeaux de marque, remises et promotions
         packages: Forfaits de rendez-vous prépayés que les clients peuvent acheter et réserver
         apps: Liste d'attente de rendez-vous proposant des créneaux ouverts, des formulaires d'admission, un blog
@@ -381,7 +381,6 @@ wizard:
     service: Nous n'avons pas pu sauvegarder vos services. Essayer à nouveau.
     serviceNeedOne: Ajoutez au moins un service pour continuer.
     serviceDuplicateName: Chaque service a besoin d'un nom unique. Changez un nom et réessayez.
-    serviceLimitReached: Le forfait gratuit comprend un service. Passez à Solo pour en ajouter davantage, ou supprimez un service supplémentaire et réessayez.
 catalog:
   categories:
     beauty: Beauté

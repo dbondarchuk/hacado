@@ -4,13 +4,7 @@ import { auth } from "@/app/auth";
 import { getActor } from "@/app/utils";
 import type { InstallServiceServerSnapshot } from "@/components/install/types";
 import { getLoggerFactory } from "@hacado/logger";
-import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
 import { ServicesContainer } from "@hacado/services/container";
-import {
-  canCreateMoreServices,
-  FREE_TIER_LIMITS,
-  ServiceLimitReachedError,
-} from "@hacado/types/billing";
 import type {
   AppointmentAddonUpdateModel,
   AppointmentOptionUpdateModel,
@@ -91,17 +85,6 @@ export async function replaceServices(
   const source = await getActor();
 
   const services = ServicesContainer(organizationId, true);
-  const organization = await services.organizationService.getOrganization();
-  const planTier = resolvePlanTierFromOrganization(organization);
-  if (!canCreateMoreServices(planTier, parsed.data.length - 1)) {
-    logger.warn(
-      { planTier, count: parsed.data.length, limit: FREE_TIER_LIMITS.services },
-      "Service limit exceeded during install",
-    );
-
-    return { ok: false, code: "service_limit_reached" };
-  }
-
   let booking =
     (await services.configurationService.getConfiguration("booking")) ?? null;
 
@@ -189,10 +172,6 @@ export async function replaceServices(
     } catch (e) {
       if (newIds.length) {
         await services.catalogService.deleteServices(newIds, source);
-      }
-
-      if (e instanceof ServiceLimitReachedError) {
-        return { ok: false, code: "service_limit_reached" };
       }
 
       const msg = e instanceof Error ? e.message : "";

@@ -1,6 +1,5 @@
 "use client";
 
-import { ServiceLimitUpgradeHint } from "@/components/admin/catalog/service-limit-upgrade-hint";
 import {
   catalogProfessionLabelKey,
   catalogServiceDescriptionKey,
@@ -35,14 +34,9 @@ import {
   ResponsiveDialogHeader as DialogHeader,
   ResponsiveDialogTitle as DialogTitle,
 } from "@hacado/ui/responsive-dialog";
-import {
-  TooltipResponsive,
-  TooltipResponsiveContent,
-  TooltipResponsiveTrigger,
-} from "@hacado/ui/tooltip-responsive";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";
 import { durationToTime } from "@hacado/utils/time";
-import { ArrowLeft, ChevronDown, Lock, Plus } from "lucide-react";
+import { ArrowLeft, ChevronDown, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 
@@ -57,10 +51,8 @@ function serializeTemplateId(template: SelectedTemplate): string {
 }
 
 export function AddServiceSplitButton({
-  canAddMore,
   standalone = false,
 }: {
-  canAddMore: boolean;
   /** Use outside the table toolbar (e.g. empty state). */
   standalone?: boolean;
 }) {
@@ -132,40 +124,17 @@ export function AddServiceSplitButton({
   return (
     <>
       <div className="flex items-center">
-        {canAddMore ? (
-          <Link
-            href="/dashboard/catalog/services/new"
-            button
-            size={size}
-            variant="default"
-            className="rounded-r-none border-r"
-            aria-label={label}
-          >
-            <Plus />
-            {labelNode}
-          </Link>
-        ) : (
-          <TooltipResponsive>
-            <TooltipResponsiveTrigger>
-              <span>
-                <Button
-                  type="button"
-                  variant="default"
-                  size={size}
-                  className="rounded-r-none border-r"
-                  disabled
-                  aria-label={label}
-                >
-                  <Lock />
-                  {labelNode}
-                </Button>
-              </span>
-            </TooltipResponsiveTrigger>
-            <TooltipResponsiveContent>
-              <ServiceLimitUpgradeHint />
-            </TooltipResponsiveContent>
-          </TooltipResponsive>
-        )}
+        <Link
+          href="/dashboard/catalog/services/new"
+          button
+          size={size}
+          variant="default"
+          className="rounded-r-none border-r"
+          aria-label={label}
+        >
+          <Plus />
+          {labelNode}
+        </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -173,17 +142,13 @@ export function AddServiceSplitButton({
               variant="default"
               size={size}
               className="rounded-l-none px-2"
-              disabled={!canAddMore}
               aria-label={t("catalog.services.addFromTemplate")}
             >
               <ChevronDown className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              disabled={!canAddMore}
-              onClick={() => canAddMore && setDialogOpen(true)}
-            >
+            <DropdownMenuItem onClick={() => setDialogOpen(true)}>
               {t("catalog.services.addFromTemplate")}
             </DropdownMenuItem>
           </DropdownMenuContent>

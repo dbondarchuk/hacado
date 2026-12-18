@@ -26,7 +26,7 @@ checkout:
       cta: Start with Free
       benefits:
         bookings: Up to 15 appointments per billing cycle
-        services: 1 bookable service
+        services: Unlimited bookable services
         pages: Up to 10 pages
         branding: Custom booking page with your branding
         calendar: "Calendar sync (Google, Outlook, CalDAV)"
@@ -42,7 +42,7 @@ checkout:
         payments: "Accept payments online - Square, Stripe, PayPal, and more"
         syncedPayments: Sync in-store card payments automatically - track how you get paid
         domain: Connect your own domain to stand out above your competition
-        unlimited: Unlimited bookings, services, and clients, always
+        unlimited: Unlimited bookings and clients, always
         promotions: Branded gift cards, discounts & promotions
         packages: Prepaid appointment packages customers can buy and book
         apps: Appointment waitlist that offers opened slots, intake forms, blog
@@ -420,9 +420,6 @@ wizard:
     service: We could not save your services. Try again.
     serviceNeedOne: Add at least one service to continue.
     serviceDuplicateName: Each service needs a unique name. Change a name and try again.
-    serviceLimitReached: >-
-      The Free plan includes one service. Upgrade to Solo to add more, or remove
-      an extra service and try again.
 catalog:
   categories:
     beauty: Beauty

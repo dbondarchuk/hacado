@@ -30,27 +30,13 @@ export function getMinimumPlanTierForApp(
   return app?.minimumPlanTier ?? DEFAULT_MINIMUM_PLAN_TIER;
 }
 
-export type FreeTierEntitlement =
-  | "appointments"
-  | "services"
-  | "pages"
-  | "assetsTotalSize";
+export type FreeTierEntitlement = "appointments" | "pages" | "assetsTotalSize";
 
 export const FREE_TIER_LIMITS = {
   appointments: 15,
-  services: 1,
   pages: 10,
   assetsTotalSize: 536_870_912, // 512 MB
 } as const satisfies Record<FreeTierEntitlement, number>;
-
-export function canCreateMoreServices(
-  planTier: BillingPlanTier | null,
-  currentCount: number,
-): boolean {
-  if (!planTier || planTier !== BillingPlanTier.Free) return true;
-
-  return currentCount < FREE_TIER_LIMITS.services;
-}
 
 export function canCreateMorePages(
   planTier: BillingPlanTier | null,
@@ -89,17 +75,6 @@ export class AppointmentLimitReachedError extends Error {
   constructor(limit: number) {
     super(`Appointment limit of ${limit} per billing cycle reached`);
     this.name = "AppointmentLimitReachedError";
-    this.limit = limit;
-  }
-}
-
-export class ServiceLimitReachedError extends Error {
-  public readonly code = "service_limit_reached" as const;
-  public readonly limit: number;
-
-  constructor(limit: number) {
-    super(`Service limit of ${limit} reached on the Free plan`);
-    this.name = "ServiceLimitReachedError";
     this.limit = limit;
   }
 }

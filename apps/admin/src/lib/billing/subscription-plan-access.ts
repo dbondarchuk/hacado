@@ -11,7 +11,6 @@ import type { SubscriptionFeature } from "@hacado/types/billing";
 import {
   BillingPlanTier,
   canCreateMorePages,
-  canCreateMoreServices,
   DEFAULT_MINIMUM_PLAN_TIER,
   meetsMinimumPlanTier,
 } from "@hacado/types/billing";
@@ -20,7 +19,6 @@ import { canUseFeature } from "@hacado/utils/subscription";
 export {
   BRAND_SETTINGS_UPGRADE_URL,
   canCreateMorePages,
-  canCreateMoreServices,
   canInstallApp,
   canProcessApp,
   getAppMinimumPlanTier,
@@ -52,13 +50,6 @@ export function sessionCanInstallApp(
   appSlug: string,
 ): boolean {
   return canInstallApp(getSessionPlanTier(session), appSlug);
-}
-
-export function sessionCanCreateMoreServices(
-  session: Parameters<typeof getSessionPlanTier>[0],
-  currentCount: number,
-): boolean {
-  return canCreateMoreServices(getSessionPlanTier(session), currentCount);
 }
 
 export function sessionCanCreateMorePages(

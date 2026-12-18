@@ -2,7 +2,6 @@ import { getActor, getServicesContainer } from "@/app/utils";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { servicesSearchParamsLoader } from "@hacado/api-sdk/admin/search-params/services";
 import { getLoggerFactory } from "@hacado/logger";
-import { ServiceLimitReachedError } from "@hacado/types/billing";
 import { appointmentOptionSchema } from "@hacado/types/booking";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -124,19 +123,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
   } catch (error: any) {
-    if (error instanceof ServiceLimitReachedError) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: error.code,
-          message: error.message,
-          limit: error.limit,
-          settingsUrl: "/dashboard/settings/brand?activeTab=general",
-        },
-        { status: 402 },
-      );
-    }
-
     logger.error(
       {
         optionName: data.name,

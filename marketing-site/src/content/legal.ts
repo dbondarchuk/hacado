@@ -305,7 +305,7 @@ export const termsSections: LegalSection[] = [
     paragraphs: [
       "Paid features are billed in advance on a recurring basis through Polar. Current list prices include Solo at $29 per month and Studio at $59 per month, plus optional add-ons (for example extra seats and SMS credits). Taxes may apply. We may change prices with at least 30 days’ notice.",
       "You may cancel your Hacado subscription at any time from the Polar customer portal. Access to paid features continues until the end of the then-current billing period unless otherwise stated at checkout. Subscription refunds, if any, follow Polar’s and our refund practice for unused prepaid time; they are separate from refunds you owe your own clients.",
-      "The Free plan is limited (including appointment, service, and page caps). We may suspend booking or payment actions if a paid subscription is past due.",
+      "The Free plan is limited (including appointment and page caps). We may suspend booking or payment actions if a paid subscription is past due.",
     ],
   },
   {

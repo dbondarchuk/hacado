@@ -1,9 +1,8 @@
-import { getServicesContainer, getSession } from "@/app/utils";
+import { getSession } from "@/app/utils";
 import { AddServiceSplitButton } from "@/components/admin/catalog/services/add-service-button";
 import { ServicesTable } from "@/components/admin/catalog/services/table/table";
 import { ServicesTableAction } from "@/components/admin/catalog/services/table/table-action";
 import PageContainer from "@/components/admin/layout/page-container";
-import { sessionCanCreateMoreServices } from "@/lib/billing/subscription-plan-access";
 import {
   servicesSearchParamsCache,
   servicesSearchParamsSerializer,
@@ -35,19 +34,8 @@ export default async function ServicesPage(props: Params) {
 
   const key = servicesSearchParamsSerializer({ ...parsed });
 
-  const [session, servicesContainer] = await Promise.all([
-    getSession(),
-    getServicesContainer(),
-  ]);
-
+  const session = await getSession();
   const canCreate = hasPermission(session.user, "service", "create");
-  const { total: serviceCount } =
-    await servicesContainer.catalogService.getServices({
-      limit: 0,
-    });
-
-  const canAddMore =
-    canCreate && sessionCanCreateMoreServices(session, serviceCount);
 
   const breadcrumbItems = [
     { title: t("navigation.dashboard"), link: "/dashboard" },
@@ -63,15 +51,13 @@ export default async function ServicesPage(props: Params) {
       <div className="flex flex-1 flex-col gap-4 w-full">
         <Breadcrumbs items={breadcrumbItems} />
         <ServicesTableAction
-          actions={
-            canCreate ? <AddServiceSplitButton canAddMore={canAddMore} /> : null
-          }
+          actions={canCreate ? <AddServiceSplitButton /> : null}
         />
         <Suspense
           key={key}
           fallback={<DataTableSkeleton columnCount={4} rowCount={10} />}
         >
-          <ServicesTable showAdd={canCreate} canAddMore={canAddMore} />
+          <ServicesTable showAdd={canCreate} />
         </Suspense>
       </div>
     </PageContainer>

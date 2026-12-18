@@ -1,5 +1,4 @@
-import { getServicesContainer, getSession } from "@/app/utils";
-import { ServiceLimitUpgradeHint } from "@/components/admin/catalog/service-limit-upgrade-hint";
+import { getServicesContainer } from "@/app/utils";
 import { ServiceForm } from "@/components/admin/catalog/services/form";
 import PageContainer from "@/components/admin/layout/page-container";
 import {
@@ -12,12 +11,9 @@ import {
   defaultPriceFromTemplate,
 } from "@/components/install/constants";
 import { assertPageHasPermission } from "@/lib/auth/assert-page-permission";
-import { sessionCanCreateMoreServices } from "@/lib/billing/subscription-plan-access";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
 import { AppointmentOptionUpdateModel } from "@hacado/types/booking";
-import { PageHeader } from "@hacado/ui-admin/page-header";
-import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { notFound } from "next/navigation";
 import { Metadata } from "next/types";
 
@@ -32,7 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewServicePage(props: Props) {
   const logger = getLoggerFactory("AdminPages")("new-service-option");
-  const t = await getI18nAsync("admin");
   const tInstall = await getI18nAsync("install");
   await assertPageHasPermission("service", "create");
   const { from: fromParam, template: templateParam } = await props.searchParams;
@@ -47,17 +42,9 @@ export default async function NewServicePage(props: Props) {
     "Loading new service option page",
   );
 
-  const session = await getSession();
   const servicesContainer = await getServicesContainer();
-  const { total: serviceCount } =
-    await servicesContainer.catalogService.getServices({
-      limit: 0,
-    });
-
-  const canAddMore = sessionCanCreateMoreServices(session, serviceCount);
-
   let initialData: AppointmentOptionUpdateModel | undefined = undefined;
-  if (canAddMore && from) {
+  if (from) {
     const result = await servicesContainer.catalogService.getService(from);
     if (!result) {
       logger.warn(
@@ -78,7 +65,7 @@ export default async function NewServicePage(props: Props) {
       },
       "Using source option as template",
     );
-  } else if (canAddMore && template) {
+  } else if (template) {
     const [categoryId, professionId, serviceId] = template.split(":");
     const profession = getCatalogProfession(categoryId, professionId);
     const serviceTemplate = profession?.services.find(
@@ -144,34 +131,9 @@ export default async function NewServicePage(props: Props) {
     "New service option page loaded",
   );
 
-  if (canAddMore) {
-    return (
-      <PageContainer scrollable>
-        <ServiceForm initialData={initialData} />
-      </PageContainer>
-    );
-  }
-
-  const breadcrumbItems = [
-    { title: t("navigation.dashboard"), link: "/dashboard" },
-    { title: t("navigation.catalog"), link: "/dashboard/catalog" },
-    {
-      title: t("navigation.services"),
-      link: "/dashboard/catalog/services",
-    },
-    {
-      title: t("catalog.services.new"),
-      link: "/dashboard/catalog/services/new",
-    },
-  ];
-
   return (
     <PageContainer scrollable>
-      <div className="flex w-full flex-1 flex-col gap-4">
-        <Breadcrumbs items={breadcrumbItems} />
-        <PageHeader text={t("catalog.services.newDescription")} />
-        <ServiceLimitUpgradeHint />
-      </div>
+      <ServiceForm initialData={initialData} />
     </PageContainer>
   );
 }

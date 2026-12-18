@@ -1,14 +1,12 @@
 ---
-description: Free plan service limit, booking availability, and related Catalog links.
+description: Booking availability and related Catalog links.
 ---
 
 # Good to know
 
-These notes cover limits and links that cut across listing, creating, updating, and deleting services.
+These notes cover booking availability and related Catalog links.
 
-## Free plan limit
-
-The Free plan includes one service. When you already have one, **Add New**, **Add from template**, and **Clone** stay unavailable until you upgrade to Solo (or higher). Edit or delete the existing service anytime; you just cannot keep a second one on Free.
+All plans include unlimited services.
 
 ## Creating is not the same as bookable
 

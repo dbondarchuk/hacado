@@ -1,12 +1,7 @@
 import { trackBookingStep } from "@/utils/booking-tracking";
 import { getCustomerSessionFromRequest } from "@/utils/customer-auth/session";
-import {
-  getPlanTier,
-  getServicesContainer,
-  sessionCanUseFeature,
-} from "@/utils/utils";
+import { getServicesContainer, sessionCanUseFeature } from "@/utils/utils";
 import { getLoggerFactory } from "@hacado/logger";
-import { BillingPlanTier, FREE_TIER_LIMITS } from "@hacado/types/billing";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -32,27 +27,6 @@ export async function GET(request: NextRequest) {
   let response = await servicesContainer.bookingService.getAppointmentOptions({
     customerId: canUsePackages ? session?.customerId : undefined,
   });
-
-  const planTier = await getPlanTier();
-  if (
-    planTier === BillingPlanTier.Free &&
-    response?.options &&
-    response.options.length > FREE_TIER_LIMITS.services
-  ) {
-    logger.debug(
-      {
-        optionsCount: response.options.length,
-        freeTierLimit: FREE_TIER_LIMITS.services,
-      },
-      "Free tier limit reached, slicing options",
-    );
-
-    const options = response.options.slice(0, FREE_TIER_LIMITS.services);
-    response = {
-      ...response,
-      options,
-    };
-  }
 
   const canUseDiscounts = await sessionCanUseFeature("discounts");
 

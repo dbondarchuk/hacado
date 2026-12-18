@@ -548,7 +548,7 @@ export const useCases: UseCase[] = [
     sections: [
       {
         title: "Start smaller than a studio stack",
-        body: "Free is enough to try: one service, 15 appointments a cycle, a branded page, email. When families pay you regularly, Solo adds checkout and packages (a term of ten lessons) so you are not chasing transfers.",
+        body: "Free is enough to try: unlimited services, 15 appointments a cycle, a branded page, email. When families pay you regularly, Solo adds checkout and packages (a term of ten lessons) so you are not chasing transfers.",
       },
       {
         title: "Two calendars is the normal case",
@@ -576,7 +576,7 @@ export const useCases: UseCase[] = [
     faqs: [
       {
         q: "Can I start on Free?",
-        a: "Yes. 15 appointments per cycle, one service, up to 10 pages - enough to try the flow with a few families.",
+        a: "Yes. 15 appointments per cycle, unlimited services, up to 10 pages - enough to try the flow with a few families.",
       },
       {
         q: "Is this for beauty?",

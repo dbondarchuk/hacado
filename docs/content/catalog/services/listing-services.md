@@ -27,7 +27,7 @@ See [Creating a new service](./creating-a-new-service).
 
 ### Good to know
 
-On the Free plan you can keep only one service. When you already have one, **Add New** and **Add from template** stay locked until you upgrade. See [Good to know](./good-to-know).
+All plans include unlimited services.
 
 ## Search
 

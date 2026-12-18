@@ -314,7 +314,7 @@ export const planComparisonRows: {
     solo: "Unlimited",
     studio: "Unlimited",
   },
-  { feature: "Services", free: "1", solo: "Unlimited", studio: "Unlimited" },
+  { feature: "Services", free: "Unlimited", solo: "Unlimited", studio: "Unlimited" },
   { feature: "Pages", free: "10", solo: "Unlimited", studio: "Unlimited" },
   { feature: "Website builder", free: "Yes", solo: "Yes", studio: "Yes" },
   {
@@ -1369,7 +1369,7 @@ export const homeFaqs = [
   },
   {
     q: "Is there a free plan?",
-    a: "Yes. Free includes a branded site (up to 10 pages), one service, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, and 30 days of activity history. Payments and custom domain start on Solo.",
+    a: "Yes. Free includes a branded site (up to 10 pages), unlimited services, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, and 30 days of activity history. Payments and custom domain start on Solo.",
   },
   {
     q: "Can I use my own domain?",

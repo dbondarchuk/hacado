@@ -2202,8 +2202,6 @@ catalog:
       description: Pick a profession and template to prefill the new service.
       pickServiceLabel: Pick a service template to prefill the new service.
     createFromTemplate: Create
-    upgradeRequired: The Free plan includes one service. Upgrade to Solo to add more.
-    upgradeLink: Upgrade in brand settings
     new: New
     newTitle: New service
     newDescription: Add new service that you provide
@@ -3843,9 +3841,7 @@ dashboard:
     message: Subscription payment past due - new bookings and changes are currently blocked.
     goToSettings: Go to settings →
   freeTierUpgradeBanner:
-    message: >-
-      You are on the Free plan. Upgrade to Solo for unlimited services and
-      appointments, payment integrations, and more.
+    message: You are on the Free plan. Upgrade to Solo for unlimited appointments, payment integrations, and more.
     upgrade: Upgrade to Solo →
   inactiveMembersBanner:
     message: >-

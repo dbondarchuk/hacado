@@ -1,9 +1,4 @@
 import {
-  BillingPlanTier,
-  FREE_TIER_LIMITS,
-  ServiceLimitReachedError,
-} from "@hacado/types/billing";
-import {
   ApplyCustomerDiscountRequest,
   AppointmentAddon,
   AppointmentAddonUpdateModel,
@@ -58,13 +53,11 @@ import {
   ICatalogService,
   IConfigurationService,
   IEventService,
-  IOrganizationService,
 } from "@hacado/types/services";
 import { buildSearchQuery } from "@hacado/utils/query";
 import { escapeRegex } from "@hacado/utils/string";
 import { DateTime } from "luxon";
 import { Filter, ObjectId, Sort } from "mongodb";
-import { resolvePlanTierFromOrganization } from "./billing/subscription-entitlements";
 import {
   ADDONS_COLLECTION_NAME,
   APPOINTMENTS_COLLECTION_NAME,
@@ -80,26 +73,8 @@ export class CatalogService extends BaseService implements ICatalogService {
     organizationId: string,
     protected readonly configurationService: IConfigurationService,
     protected readonly eventService: IEventService,
-    private readonly organizationService: IOrganizationService,
   ) {
     super("CatalogService", organizationId);
-  }
-
-  private async assertFreeTierServiceLimit(): Promise<void> {
-    const organization = await this.organizationService.getOrganization();
-    const planTier = resolvePlanTierFromOrganization(organization);
-    if (planTier !== BillingPlanTier.Free) {
-      return;
-    }
-
-    const db = await getDbConnection();
-    const count = await db
-      .collection<AppointmentOption>(SERVICES_COLLECTION_NAME)
-      .countDocuments({ organizationId: this.organizationId });
-
-    if (count >= FREE_TIER_LIMITS.services) {
-      throw new ServiceLimitReachedError(FREE_TIER_LIMITS.services);
-    }
   }
 
   /** Fields */
@@ -1051,7 +1026,6 @@ export class CatalogService extends BaseService implements ICatalogService {
   ): Promise<AppointmentOption> {
     const logger = this.loggerFactory("createService");
     logger.debug({ addon }, "Creating service");
-    await this.assertFreeTierServiceLimit();
     const dbOption: AppointmentOption = {
       ...addon,
       organizationId: this.organizationId,

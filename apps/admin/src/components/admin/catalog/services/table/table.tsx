@@ -11,8 +11,7 @@ import { ServiceMobileCard } from "./service-mobile-card";
 
 export const ServicesTable: React.FC<{
   showAdd?: boolean;
-  canAddMore?: boolean;
-}> = async ({ showAdd = false, canAddMore = false }) => {
+}> = async ({ showAdd = false }) => {
   const t = await getI18nAsync("admin");
   const page = servicesSearchParamsCache.get("page");
   const search = servicesSearchParamsCache.get("search") || undefined;
@@ -40,9 +39,7 @@ export const ServicesTable: React.FC<{
         showAdd
           ? {
               title: t("catalog.services.empty"),
-              action: (
-                <AddServiceSplitButton canAddMore={canAddMore} standalone />
-              ),
+              action: <AddServiceSplitButton standalone />,
             }
           : undefined
       }

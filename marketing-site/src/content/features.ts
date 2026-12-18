@@ -148,7 +148,7 @@ export const features: Feature[] = [
       },
       {
         q: "What is on Free vs Solo?",
-        a: "Free includes the calendar, one service, and 15 appointments per cycle. Waitlist, unlimited services, and unlimited bookings start on Solo.",
+        a: "Free includes the calendar, unlimited services, and 15 appointments per cycle. Waitlist and unlimited bookings start on Solo.",
       },
       {
         q: "Can I see waitlist joins vs finished bookings?",
@@ -157,7 +157,7 @@ export const features: Feature[] = [
     ],
     cta: {
       title: "Keep your calendar free of double-bookings",
-      body: "Start on Free. Upgrade when you need waitlist, unlimited services, or payments.",
+      body: "Start on Free. Upgrade when you need waitlist, unlimited bookings, or payments.",
     },
   },
   {
@@ -1159,7 +1159,7 @@ export const features: Feature[] = [
       },
       {
         q: "Which plan includes add-ons?",
-        a: "Every plan. Free still has the one-service limit; attach add-ons to the services you have.",
+        a: "Every plan. Attach add-ons to any of your services.",
       },
     ],
     cta: {

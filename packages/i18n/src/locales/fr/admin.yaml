@@ -2121,8 +2121,6 @@ catalog:
       description: Choisissez une profession et un modèle pour pré-remplir la nouvelle option.
       pickServiceLabel: Choisissez un modèle de service pour pré-remplir la nouvelle option.
     createFromTemplate: Créer
-    upgradeRequired: Le forfait gratuit comprend un service. Passez à Solo pour en ajouter davantage.
-    upgradeLink: Mise à niveau dans les paramètres de la marque
     new: Nouveau
     newTitle: Nouveau service
     newDescription: Ajoutez un nouveau service que vous fournissez
@@ -3592,7 +3590,7 @@ dashboard:
     message: Paiement de l'abonnement en souffrance - les nouvelles réservations et les modifications sont actuellement bloquées.
     goToSettings: Allez dans les paramètres →
   freeTierUpgradeBanner:
-    message: Vous êtes sur le forfait Gratuit. Passez à Solo pour des services et rendez-vous illimités, des intégrations de paiement et bien plus encore.
+    message: Vous êtes sur le forfait Gratuit. Passez à Solo pour des rendez-vous illimités, des intégrations de paiement et bien plus encore.
     upgrade: Passer à Solo →
   inactiveMembersBanner:
     message: "{count, plural, =1 {# inactive team member has} other {# inactive team members have}} rendez-vous à venir qui doivent être réaffectés."
