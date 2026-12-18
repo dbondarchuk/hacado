@@ -175,11 +175,13 @@ export const AppointmentOptionCard: React.FC = () => {
               <h3 className="text-sm font-medium text-foreground">
                 {option.name}
               </h3>
-              <Markdown
-                markdown={option.description}
-                prose="simple"
-                className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6"
-              />
+              {option.description ? (
+                <Markdown
+                  markdown={option.description}
+                  prose="simple"
+                  className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6"
+                />
+              ) : null}
             </div>
             {(!!currentPrice || !!currentDuration) && (
               <div className="text-right flex-shrink-0">

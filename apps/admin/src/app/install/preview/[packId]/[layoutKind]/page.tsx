@@ -17,6 +17,7 @@ import { ServicesContainer } from "@hacado/services/container";
 import { flattenCatalogServiceIds } from "@hacado/types/configuration/booking";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -87,7 +88,7 @@ async function loadLayoutServices(
     output.push({
       id: optionId,
       name,
-      description: plateToPlainText(descriptionPlate) || name,
+      description: plateToPlainText(descriptionPlate),
       slug,
       pageSlug: `service/${slug}`,
     });
@@ -156,15 +157,17 @@ export default async function InstallLayoutPreviewPage(props: Props) {
       : ("solid" as const);
 
   return (
-    <InstallLayoutPreviewClient
-      childrenBlocks={children}
-      styling={mergePackStylingBase(packId, styling)}
-      header={header}
-      footer
-      logoUrl={logoUrl}
-      businessName={businessName}
-      language={language}
-      general={general as Record<string, unknown> | null}
-    />
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <InstallLayoutPreviewClient
+        childrenBlocks={children}
+        styling={mergePackStylingBase(packId, styling)}
+        header={header}
+        footer
+        logoUrl={logoUrl}
+        businessName={businessName}
+        language={language}
+        general={general as Record<string, unknown> | null}
+      />
+    </Suspense>
   );
 }

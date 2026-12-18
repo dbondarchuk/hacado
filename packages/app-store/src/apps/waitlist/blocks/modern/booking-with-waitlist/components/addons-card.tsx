@@ -111,11 +111,13 @@ export const AddonsCard: React.FC = () => {
                       <h3 className="text-sm font-medium text-foreground">
                         {addon.name}
                       </h3>
-                      <Markdown
-                        markdown={addon.description}
-                        prose="simple"
-                        className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6"
-                      />
+                      {addon.description ? (
+                        <Markdown
+                          markdown={addon.description}
+                          prose="simple"
+                          className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6"
+                        />
+                      ) : null}
                     </div>
                   </div>
                   {(!!price || !!duration) && (

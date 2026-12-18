@@ -38,7 +38,7 @@ export function StepSchedule() {
       }
 
       setStep(5);
-      setP((prev) => ({ ...prev, step: 5 }));
+      setP((prev) => ({ ...prev, step: 5, importSchedulePending: false }));
       toast.success(t("wizard.schedule.saved"));
     } finally {
       setSubmitting(false);

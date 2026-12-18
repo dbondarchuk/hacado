@@ -18,7 +18,6 @@ import { getRedisClient } from "./bullmq/redis-client";
 import { CatalogService } from "./catalog.service";
 import { CommunicationLogsService } from "./communication-logs.service";
 import { CachedConfigurationService } from "./configuration-cached.service";
-import { ConfigurationService } from "./configuration.service";
 import { CachedConnectedAppsService } from "./connected-apps.service";
 import { CustomerAuthService } from "./customer-auth.service";
 import { CustomersService } from "./customers.service";
@@ -61,13 +60,12 @@ export const ServicesContainer: (
       getBullMQEventConfig(),
     );
 
-    const configurationService = noCachedServices
-      ? new ConfigurationService(organizationId, eventService)
-      : new CachedConfigurationService(
-          organizationId,
-          eventService,
-          redisClient,
-        );
+    const configurationService = new CachedConfigurationService(
+      organizationId,
+      eventService,
+      redisClient,
+      noCachedServices,
+    );
 
     const assetsStorage = new S3AssetsStorageService(
       organizationId,

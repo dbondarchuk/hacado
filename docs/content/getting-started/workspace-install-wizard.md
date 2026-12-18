@@ -1,16 +1,35 @@
 ---
-description: Walk through first-time setup, from your business name to the ready screen.
+description: Walk through first-time setup, from importing your business to the ready screen.
 ---
 
 # Set up your workspace
 
-After checkout, Hacado opens a short setup. A bar at the top shows where you are: **Business**, **Services**, **Schedule**, **Connect**, **Payments**, **Website**, then **Done**.
+After checkout, Hacado opens a short setup. A bar at the top shows where you are: **Import**, **Business**, **Services**, **Schedule**, **Connect**, **Payments**, **Website**, then **Done**.
 
 You can close the browser and come back later. Use the same browser, and your answers are still there.
 
 ## Before you start
 
 - You have created an account and finished checkout.
+
+## Import from other platforms
+
+If your business is listed on Booksy, you can use its public page to fill in some of your setup. You can also skip this step and enter your details yourself.
+
+![The import step with an Import from Booksy button and a Skip button](/img/getting-started/import.png)
+
+1. Click **Import from Booksy**.
+2. Paste the link to your public Booksy business page in the dialog, then click **Import from Booksy**.
+3. Wait for the import to finish. You cannot continue while it is running.
+4. Read the result, then click **Continue**. If the link cannot be read, check it and try again, or close the dialog and click **Skip**.
+
+Hacado imports available business details, a logo, working hours, and services, including their groups and variants. It also copies up to 10 available photos to your media library and tells you if any photos could not be imported. What comes across depends on what is available on your public page.
+
+Review the imported information on the following steps. Check the business details, service names, groups, durations, prices, and working hours. Descriptions are optional; check any variable prices before continuing.
+
+![Successful import result](/img/getting-started/import-success.png)
+
+To undo the import before saving your business details, click **Discard import**. This restores the setup values you had before the import. Photos already copied remain in your media library. If you have already moved to the Business step, click **Back** to return to the import result.
 
 ## Business
 
@@ -26,7 +45,8 @@ This step is how customers recognize you. The name, language, and prices on your
 6. Choose the **Website language** customers will read.
 7. Choose your **Country** and **Currency**. Prices use this currency.
 8. A street address is optional. Fill it in only if you want a location on the business. You can look one up with **Find address**, or type it yourself.
-9. Click **Continue**.
+9. Add or review the **About your business** description.
+10. Click **Continue**.
 
 ## Services
 
@@ -40,11 +60,12 @@ A service is something a customer can book, such as a portrait session or a cons
 
 1. Click **From template** to start from a ready-made service, or **Custom service** to start with a blank one.
 2. If you use a template, pick the kind of work you do, then pick a service. Hacado fills in a name and a description. You can change both.
-3. Read the form before you continue. The name, description, price, and length on this form are what customers will see.
-4. Under **Pricing**, choose **Fixed total** for one price for the whole visit, or **Per hour** if you charge by the hour.
-5. Set **Duration** in hours and minutes.
-6. Set **Total price**. Leave it empty only if the service is free.
-7. Click **Continue**.
+3. Read the form before you continue. The name, description, price, and length on this form are what customers will see. Imported services appear here too. You can leave a description empty.
+4. Optionally, enter a **Group** for each service. Services with the same group name appear together in your public catalog. You can edit imported group names.
+5. Under **Pricing**, choose **Fixed total** for one price for the whole visit, or **Per hour** if you charge by the hour.
+6. Set **Duration** in hours and minutes.
+7. Set the price, or leave it empty if you do not want to set one yet. Check prices for imported services, especially when the original price varies.
+8. Click **Continue**.
 
 Hacado shows **Services saved to your booking flow**. If you come back to this step and continue again, the services from this step are replaced with what is on the form now.
 
@@ -56,7 +77,7 @@ You can add more services later from the dashboard.
 
 ## Schedule
 
-This is when customers are allowed to book you. Hacado starts with Monday through Friday, 9:00 AM to 5:00 PM. Saturday and Sunday have no hours, so customers cannot book those days.
+This is when customers are allowed to book you. If you imported working hours, review them here. Otherwise, Hacado starts with Monday through Friday, 9:00 AM to 5:00 PM. Saturday and Sunday have no hours, so customers cannot book those days.
 
 ![Monday through Wednesday set to 9:00 AM-5:00 PM](/img/getting-started/schedule.png)
 

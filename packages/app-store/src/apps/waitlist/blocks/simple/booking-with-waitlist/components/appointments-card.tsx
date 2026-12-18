@@ -149,9 +149,11 @@ export const AppointmentChoiceCard: React.FC<AppointmentChoiceCardProps> = ({
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent>
-        <Markdown markdown={option.description} prose="simple" />
-      </CardContent>
+      {option.description ? (
+        <CardContent>
+          <Markdown markdown={option.description} prose="simple" />
+        </CardContent>
+      ) : null}
     </Card>
   );
 };

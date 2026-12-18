@@ -677,8 +677,10 @@ export class CatalogService extends BaseService implements ICatalogService {
   ): Promise<AppointmentAddon> {
     const logger = this.loggerFactory("createAddon");
     logger.debug({ addon }, "Creating addon");
+    const { description, ...addonFields } = addon;
     const dbAddon: AppointmentAddon = {
-      ...addon,
+      ...addonFields,
+      ...(description ? { description } : {}),
       organizationId: this.organizationId,
       _id: new ObjectId().toString(),
       updatedAt: DateTime.utc().toJSDate(),
@@ -717,6 +719,8 @@ export class CatalogService extends BaseService implements ICatalogService {
     const addons = db.collection<AppointmentAddon>(ADDONS_COLLECTION_NAME);
 
     const { _id, organizationId, ...updateObj } = update as AppointmentAddon; // Remove fields in case it slips here
+    const clearDescription = !update.description;
+    if (clearDescription) delete updateObj.description;
 
     if (!this.checkAddonUniqueName(update.name, id)) {
       throw new Error("Name already exists");
@@ -731,6 +735,7 @@ export class CatalogService extends BaseService implements ICatalogService {
       },
       {
         $set: updateObj,
+        ...(clearDescription ? { $unset: { description: "" } } : {}),
       },
     );
 
@@ -1026,8 +1031,10 @@ export class CatalogService extends BaseService implements ICatalogService {
   ): Promise<AppointmentOption> {
     const logger = this.loggerFactory("createService");
     logger.debug({ addon }, "Creating service");
+    const { description, ...serviceFields } = addon;
     const dbOption: AppointmentOption = {
-      ...addon,
+      ...serviceFields,
+      ...(description ? { description } : {}),
       organizationId: this.organizationId,
       _id: new ObjectId().toString(),
       updatedAt: DateTime.utc().toJSDate(),
@@ -1069,6 +1076,8 @@ export class CatalogService extends BaseService implements ICatalogService {
     const options = db.collection<AppointmentOption>(SERVICES_COLLECTION_NAME);
 
     const { _id, organizationId, ...updateObj } = update as AppointmentOption; // Remove fields in case it slips here
+    const clearDescription = !update.description;
+    if (clearDescription) delete updateObj.description;
 
     if (!this.checkServiceUniqueName(update.name, id)) {
       throw new Error("Name already exists");
@@ -1083,6 +1092,7 @@ export class CatalogService extends BaseService implements ICatalogService {
       },
       {
         $set: updateObj,
+        ...(clearDescription ? { $unset: { description: "" } } : {}),
       },
     );
 

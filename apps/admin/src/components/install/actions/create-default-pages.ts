@@ -366,7 +366,7 @@ function toLayoutServices(
   return templateServices.map((service) => ({
     id: service.id,
     name: service.name,
-    description: plateToPlainText(service.description) || service.name,
+    description: plateToPlainText(service.description),
     slug: service.slug,
     pageSlug: service.pageSlug,
   }));

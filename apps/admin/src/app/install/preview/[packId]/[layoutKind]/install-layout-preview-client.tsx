@@ -10,7 +10,8 @@ import { generateId } from "@hacado/builder/helpers";
 import type { Language } from "@hacado/i18n";
 import { PageReader, Styling } from "@hacado/page-builder/reader";
 import type { StylingConfiguration } from "@hacado/types/configuration/styling";
-import { useEffect, useMemo } from "react";
+import { use, useEffect, useMemo } from "react";
+import { browser } from "react-dom";
 
 type Props = {
   childrenBlocks: TEditorBlock[];
@@ -58,6 +59,10 @@ export function InstallLayoutPreviewClient({
   language = "en",
   general,
 }: Props) {
+  // Reader block class names are generated at render time. Rendering this
+  // preview in the browser keeps the styles and visibility observers aligned.
+  use(browser("The template preview uses browser-generated block classes."));
+
   useEffect(() => {
     const root = window.document.documentElement;
     root.setAttribute("data-preview-ready", "true");

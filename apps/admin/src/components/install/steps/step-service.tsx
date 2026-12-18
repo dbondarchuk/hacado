@@ -20,9 +20,12 @@ import {
   newInstallServiceClientId,
 } from "@/components/install/constants";
 import { useInstallWizard } from "@/components/install/install-wizard-context";
+import {
+  getInstallServiceIssues,
+  type InstallServiceIssue,
+} from "@/components/install/service-validation";
 import type { InstallServiceDraftItem } from "@/components/install/types";
 import { useI18n, type Language } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
 import type { Currency } from "@hacado/types/utils";
 import { CurrencySymbolMap } from "@hacado/types/utils";
 import { Badge } from "@hacado/ui/badge";
@@ -51,8 +54,14 @@ import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";
 import { durationToTime } from "@hacado/utils/time";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, ArrowLeft, Plus, Trash2 } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+const PlateMarkdownEditor = dynamic(
+  () => import("@hacado/rte").then((mod) => mod.PlateMarkdownEditor),
+  { ssr: false },
+);
 
 function ServiceTemplateDialog({
   open,
@@ -61,6 +70,7 @@ function ServiceTemplateDialog({
   language,
   currency,
   preferredCategoryId,
+  onSelectionClose,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -68,6 +78,7 @@ function ServiceTemplateDialog({
   language: Language;
   currency: Currency;
   preferredCategoryId?: string;
+  onSelectionClose: () => void;
 }) {
   const t = useI18n("install");
   const tAdmin = useI18n("admin");
@@ -75,6 +86,7 @@ function ServiceTemplateDialog({
   const [search, setSearch] = useState("");
   const [pickCategory, setPickCategory] = useState<string | null>(null);
   const [pickProfession, setPickProfession] = useState<string | null>(null);
+  const selectedTemplate = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -125,7 +137,16 @@ function ServiceTemplateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg"
+        onCloseAutoFocus={(event) => {
+          if (!selectedTemplate.current) return;
+
+          event.preventDefault();
+          selectedTemplate.current = false;
+          onSelectionClose();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t("wizard.service.addDialogTitle")}</DialogTitle>
           <DialogDescription>
@@ -245,6 +266,7 @@ function ServiceTemplateDialog({
                       ),
                     ).slice(0, 1024);
 
+                    selectedTemplate.current = true;
                     onPickTemplate({
                       name,
                       description,
@@ -318,19 +340,145 @@ function ServiceTemplateDialog({
   );
 }
 
+const issueKeys: Record<InstallServiceIssue, string> = {
+  name: "wizard.service.validationName",
+  description: "wizard.service.validationDescription",
+  duration: "wizard.service.validationDuration",
+  duplicate: "wizard.service.validationDuplicate",
+};
+
+function ServiceIssuesSummary({
+  services,
+  issues,
+}: {
+  services: InstallServiceDraftItem[];
+  issues: Map<string, InstallServiceIssue[]>;
+}) {
+  const t = useI18n("install");
+  if (!issues.size) return null;
+
+  return (
+    <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+      <div className="flex items-start gap-3">
+        <AlertCircle className="mt-0.5 size-5 shrink-0" />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="font-semibold">
+            {t("wizard.service.validationCount", { count: issues.size })}
+          </p>
+          <p className="text-sm">{t("wizard.service.validationHint")}</p>
+          <details className="pt-1">
+            <summary className="cursor-pointer text-sm font-medium underline underline-offset-4">
+              {t("wizard.service.validationShow")}
+            </summary>
+            <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+              {services.map((service, index) => {
+                const rowIssues = issues.get(service.clientId);
+                if (!rowIssues) return null;
+
+                return (
+                  <li key={service.clientId}>
+                    <button
+                      type="button"
+                      className="w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-amber-900/50"
+                      onClick={() => {
+                        const row = document.getElementById(
+                          `install-service-${service.clientId}`,
+                        );
+
+                        const first = rowIssues[0];
+                        const target =
+                          first === "name" || first === "duplicate"
+                            ? document.getElementById(
+                                `${service.clientId}-name`,
+                              )
+                            : first === "description"
+                              ? row?.querySelector<HTMLElement>(
+                                  "[data-service-description] button, [data-service-description] [contenteditable=true]",
+                                )
+                              : row?.querySelector<HTMLElement>(
+                                  "[data-service-duration] input",
+                                );
+
+                        row?.scrollIntoView({
+                          behavior: window.matchMedia(
+                            "(prefers-reduced-motion: reduce)",
+                          ).matches
+                            ? "auto"
+                            : "smooth",
+                          block: "start",
+                        });
+
+                        target?.focus({ preventScroll: true });
+                      }}
+                    >
+                      <span className="block font-medium">
+                        {service.name.trim() ||
+                          `${t("wizard.service.validationUnnamed")} ${index + 1}`}
+                      </span>
+                      <span>
+                        {rowIssues
+                          .map((issue) => t(issueKeys[issue]))
+                          .join(" · ")}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StepService() {
   const t = useI18n("install");
   const { p, setP, setStep } = useInstallWizard();
   const [serviceSubmitting, setServiceSubmitting] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [editingDescription, setEditingDescription] = useState<string | null>(
+    null,
+  );
+
   const hydratedOptionIds = useRef(new Set<string>());
+  const pendingScrollId = useRef<string | null>(null);
+  const waitForDialogClose = useRef(false);
+
+  const scrollToNewService = useCallback(() => {
+    const id = pendingScrollId.current;
+    if (!id) return;
+
+    const element = document.getElementById(`install-service-${id}`);
+    if (!element) return;
+
+    pendingScrollId.current = null;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    element.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+
+    element.querySelector("input")?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!waitForDialogClose.current) scrollToNewService();
+  }, [p.installServices, scrollToNewService]);
 
   const currencySymbol = CurrencySymbolMap[p.currency] || "$";
+  const serviceIssues = useMemo(
+    () => getInstallServiceIssues(p.installServices),
+    [p.installServices],
+  );
 
   useEffect(() => {
     for (const row of p.installServices) {
       if (!row.optionId) continue;
-      if (row.name.trim().length >= 2 && row.description.trim().length >= 2) {
+      if (row.name.trim().length >= 2) {
         continue;
       }
 
@@ -381,6 +529,7 @@ export function StepService() {
   };
 
   const removeRow = (clientId: string) => {
+    setEditingDescription((current) => (current === clientId ? null : current));
     setP((prev) => ({
       ...prev,
       installServices: prev.installServices.filter(
@@ -390,12 +539,15 @@ export function StepService() {
   };
 
   const addCustomRow = () => {
+    const clientId = newInstallServiceClientId();
+    pendingScrollId.current = clientId;
+    waitForDialogClose.current = false;
     setP((prev) => ({
       ...prev,
       installServices: [
         ...prev.installServices,
         {
-          clientId: newInstallServiceClientId(),
+          clientId,
           name: "",
           description: "",
           duration: 60,
@@ -416,12 +568,18 @@ export function StepService() {
       return;
     }
 
+    if (serviceIssues.size) {
+      toast.error(t("wizard.errors.service"));
+      return;
+    }
+
     const rows = p.installServices.map((r) => {
       const priceNum = r.price.trim() ? Number(r.price) : undefined;
       const pphNum = r.pricePerHour.trim() ? Number(r.pricePerHour) : undefined;
       return {
         priceType: r.priceType,
         name: r.name.trim().slice(0, 256),
+        group: r.group?.trim().slice(0, 256),
         description: r.description.trim().slice(0, 1024),
         duration: Math.max(1, Math.floor(r.duration)),
         price:
@@ -442,7 +600,10 @@ export function StepService() {
     });
 
     for (const r of rows) {
-      if (r.name.length < 2 || r.description.length < 2) {
+      if (
+        r.name.length < 2 ||
+        (r.description.length > 0 && r.description.length < 2)
+      ) {
         toast.error(t("wizard.errors.service"));
         return;
       }
@@ -472,6 +633,7 @@ export function StepService() {
         ...prev,
         step: 4,
         serviceOptionId: sr.optionIds[0],
+        importServicesPending: false,
         installServices: prev.installServices.map((row, i) => ({
           ...row,
           optionId: sr.optionIds[i],
@@ -485,14 +647,7 @@ export function StepService() {
   };
 
   const continueDisabled =
-    serviceSubmitting ||
-    !p.installServices.length ||
-    p.installServices.some(
-      (r) =>
-        r.duration < 1 ||
-        r.name.trim().length < 2 ||
-        r.description.trim().length < 2,
-    );
+    serviceSubmitting || !p.installServices.length || serviceIssues.size > 0;
 
   return (
     <div className="space-y-6">
@@ -534,18 +689,30 @@ export function StepService() {
         language={p.language}
         currency={p.currency}
         preferredCategoryId={p.businessCategory}
+        onSelectionClose={() => {
+          waitForDialogClose.current = false;
+          requestAnimationFrame(scrollToNewService);
+        }}
         onPickTemplate={(draft) => {
+          const clientId = newInstallServiceClientId();
+          pendingScrollId.current = clientId;
+          waitForDialogClose.current = true;
           setP((prev) => ({
             ...prev,
             installServices: [
               ...prev.installServices,
               {
-                clientId: newInstallServiceClientId(),
+                clientId,
                 ...draft,
               },
             ],
           }));
         }}
+      />
+
+      <ServiceIssuesSummary
+        services={p.installServices}
+        issues={serviceIssues}
       />
 
       {!p.installServices.length ? (
@@ -565,7 +732,8 @@ export function StepService() {
           {p.installServices.map((row) => (
             <div
               key={row.clientId}
-              className="space-y-3 rounded-lg border bg-background/50 p-4"
+              id={`install-service-${row.clientId}`}
+              className="scroll-mt-4 space-y-3 rounded-lg border bg-background/50 p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -588,24 +756,128 @@ export function StepService() {
                 </Button>
               </div>
               <div className="space-y-2">
-                <Label>{t("wizard.service.serviceNameLabel")}</Label>
+                <Label htmlFor={`${row.clientId}-name`}>
+                  {t("wizard.service.serviceNameLabel")}
+                </Label>
                 <Input
+                  id={`${row.clientId}-name`}
+                  aria-invalid={
+                    serviceIssues
+                      .get(row.clientId)
+                      ?.some(
+                        (issue) => issue === "name" || issue === "duplicate",
+                      ) || undefined
+                  }
+                  aria-describedby={
+                    serviceIssues
+                      .get(row.clientId)
+                      ?.some(
+                        (issue) => issue === "name" || issue === "duplicate",
+                      )
+                      ? `${row.clientId}-name-error`
+                      : undefined
+                  }
                   value={row.name}
                   onChange={(e) =>
                     updateRow(row.clientId, { name: e.target.value })
                   }
                   placeholder={t("wizard.service.serviceNamePlaceholder")}
                 />
+                {serviceIssues
+                  .get(row.clientId)
+                  ?.some(
+                    (issue) => issue === "name" || issue === "duplicate",
+                  ) ? (
+                  <p
+                    id={`${row.clientId}-name-error`}
+                    className="text-sm text-destructive"
+                  >
+                    {t(
+                      issueKeys[
+                        serviceIssues.get(row.clientId)!.includes("name")
+                          ? "name"
+                          : "duplicate"
+                      ],
+                    )}
+                  </p>
+                ) : null}
               </div>
               <div className="space-y-2">
-                <Label>{t("wizard.service.serviceDescriptionLabel")}</Label>
-                <PlateMarkdownEditor
-                  value={row.description}
-                  onChange={(v) => updateRow(row.clientId, { description: v })}
-                  placeholder={t(
-                    "wizard.service.serviceDescriptionPlaceholder",
-                  )}
+                <Label htmlFor={`${row.clientId}-group`}>
+                  {t("wizard.service.groupLabel")}
+                </Label>
+                <Input
+                  id={`${row.clientId}-group`}
+                  maxLength={256}
+                  value={row.group ?? ""}
+                  onChange={(e) =>
+                    updateRow(row.clientId, { group: e.target.value })
+                  }
+                  placeholder={t("wizard.service.groupPlaceholder")}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label id={`${row.clientId}-description-label`}>
+                  {t("wizard.service.serviceDescriptionLabel")}
+                </Label>
+                <div
+                  role="group"
+                  aria-labelledby={`${row.clientId}-description-label`}
+                  aria-describedby={
+                    serviceIssues.get(row.clientId)?.includes("description")
+                      ? `${row.clientId}-description-error`
+                      : undefined
+                  }
+                  data-service-description=""
+                >
+                  {editingDescription === row.clientId ? (
+                    <PlateMarkdownEditor
+                      value={row.description}
+                      onChange={(v) =>
+                        updateRow(row.clientId, { description: v })
+                      }
+                      placeholder={t(
+                        "wizard.service.serviceDescriptionPlaceholder",
+                      )}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className={cn(
+                        "min-h-20 w-full rounded-md border bg-background px-4 py-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        serviceIssues
+                          .get(row.clientId)
+                          ?.includes("description") && "border-destructive",
+                      )}
+                      aria-invalid={
+                        serviceIssues
+                          .get(row.clientId)
+                          ?.includes("description") || undefined
+                      }
+                      aria-label={`${t("wizard.service.serviceDescriptionLabel")} - ${row.name || t("wizard.service.serviceNameLabel")}`}
+                      onClick={() => setEditingDescription(row.clientId)}
+                    >
+                      <span
+                        className={
+                          row.description
+                            ? "whitespace-pre-wrap break-words"
+                            : "text-muted-foreground"
+                        }
+                      >
+                        {row.description ||
+                          t("wizard.service.serviceDescriptionPlaceholder")}
+                      </span>
+                    </button>
+                  )}
+                </div>
+                {serviceIssues.get(row.clientId)?.includes("description") ? (
+                  <p
+                    id={`${row.clientId}-description-error`}
+                    className="text-sm text-destructive"
+                  >
+                    {t(issueKeys.description)}
+                  </p>
+                ) : null}
               </div>
               <div className="space-y-2">
                 <Label>{t("wizard.service.priceType")}</Label>
@@ -647,14 +919,31 @@ export function StepService() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
+                <div className="space-y-2" data-service-duration="">
                   <Label>{t("wizard.service.duration")}</Label>
                   <DurationInput
                     value={row.duration}
+                    aria-invalid={
+                      serviceIssues.get(row.clientId)?.includes("duration") ||
+                      undefined
+                    }
+                    aria-describedby={
+                      serviceIssues.get(row.clientId)?.includes("duration")
+                        ? `${row.clientId}-duration-error`
+                        : undefined
+                    }
                     onChange={(value) =>
                       updateRow(row.clientId, { duration: value! })
                     }
                   />
+                  {serviceIssues.get(row.clientId)?.includes("duration") ? (
+                    <p
+                      id={`${row.clientId}-duration-error`}
+                      className="text-sm text-destructive"
+                    >
+                      {t(issueKeys.duration)}
+                    </p>
+                  ) : null}
                   {row.priceType === "per_hour" ? (
                     <p className="text-sm text-muted-foreground">
                       {t("wizard.service.perHourDurationHint")}
@@ -706,6 +995,11 @@ export function StepService() {
       <p className="text-sm text-muted-foreground">
         {t("wizard.service.editLater")}
       </p>
+
+      <ServiceIssuesSummary
+        services={p.installServices}
+        issues={serviceIssues}
+      />
 
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <Button

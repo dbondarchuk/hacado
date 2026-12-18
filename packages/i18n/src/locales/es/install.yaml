@@ -58,6 +58,25 @@ checkout:
         activityHistory: 365 días de historial de actividad (en lugar de 90)
   checkoutError: No se pudo iniciar el pago. Vuelve a intentarlo en breve.
 wizard:
+  import:
+    successTitle: "Importación completada"
+    discard: "Descartar importación"
+    discardHint: "Al descartar se restaura la configuración anterior. Las fotos copiadas permanecen en tu biblioteca."
+    chooseProvider: "Elige desde qué plataforma importar tu negocio."
+    dialogDescription: "Pega el enlace a la página pública de tu negocio en Booksy."
+    servicesImported: "Servicios importados"
+    photosImported: "Fotos agregadas a tu biblioteca"
+    photosFailed: "No se pudieron importar algunas fotos. Puedes agregarlas más tarde."
+    step: "Importar"
+    title: "Trae tu negocio a Hacado"
+    subtitle: "Importa los datos de tu negocio desde otra plataforma o configúralo manualmente."
+    url: "Enlace a la página pública de Booksy"
+    action: "Importar de Booksy"
+    review: "Revisa los datos, servicios, precios y horarios importados en los siguientes pasos, especialmente los precios variables."
+    invalidUrl: "Introduce un enlace a una página pública de Booksy."
+    unavailable: "No pudimos leer la página. Comprueba el enlace e inténtalo de nuevo o salta este paso."
+    skip: "Omitir"
+    about: "Acerca de tu negocio"
   progressLabel: Tu progreso de configuración
   common:
     continue: Continuar
@@ -159,6 +178,14 @@ wizard:
     invalidColor: "Utilice un color hexadecimal (por ejemplo #2563eb)."
     invalidLogo: El logotipo debe ser una ruta de activo o URL válida.
   service:
+    validationCount: "Servicios por revisar: {count}"
+    validationHint: "Corrige los campos marcados antes de continuar."
+    validationShow: "Mostrar servicios afectados"
+    validationName: "Nombre: introduce al menos 2 caracteres"
+    validationDescription: "Descripción: introduce al menos 2 caracteres"
+    validationDuration: "Duración: introduce al menos 1 minuto"
+    validationDuplicate: "Nombre: usa un nombre único"
+    validationUnnamed: "Servicio sin nombre"
     title: Tus servicios
     subtitle: Agregue servicios desde plantillas de catálogo o escriba los suyos propios. Puedes editar cada fila. Continuar los guarda en su flujo de reservas (reemplazando cualquier servicio anterior de este paso).
     searchProfessions: Buscar
@@ -196,10 +223,12 @@ wizard:
     emptyList: Aún no hay servicios. Agregue al menos uno para continuar.
     removeService: Quitar servicio
     fromCatalogBadge: Del catálogo
+    groupLabel: "Grupo (opcional)"
+    groupPlaceholder: "p. ej., Cortes de pelo"
     serviceNameLabel: Nombre del servicio
     serviceNamePlaceholder: p.ej. consulta de 30 minutos
     serviceDescriptionLabel: Descripción
-    serviceDescriptionPlaceholder: ¿Qué deben esperar los clientes? (2+ personajes)
+    serviceDescriptionPlaceholder: "¿Qué deben esperar los clientes?"
     backToProfessions: Profesión diferente
   schedule:
     title: Tus horas de trabajo

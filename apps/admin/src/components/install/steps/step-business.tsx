@@ -110,6 +110,7 @@ export function StepBusiness() {
     try {
       const body: CreateWorkspaceInput = {
         businessName: p.businessName.trim(),
+        businessAbout: p.businessAbout.trim(),
         industry: p.industry as BusinessIndustry,
         address: {
           streetAddress: p.address.streetAddress?.trim() || undefined,
@@ -141,10 +142,17 @@ export function StepBusiness() {
         return;
       }
 
+      setP((prev) => ({
+        ...prev,
+        step: 3,
+        importWorkspacePending: false,
+        importBackup: undefined,
+        importSummary: undefined,
+      }));
+
+      setStep(3);
       await refetch();
       router.refresh();
-      setStep(3);
-      setP((prev) => ({ ...prev, step: 3 }));
       toast.success(
         result.updated
           ? t("wizard.business.updated")
@@ -446,8 +454,32 @@ export function StepBusiness() {
           </div>
         </div>
       </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="install-about">{t("wizard.import.about")}</Label>
+        <textarea
+          id="install-about"
+          className="min-h-24 rounded-md border bg-background p-3"
+          maxLength={1024}
+          value={p.businessAbout}
+          onChange={(e) =>
+            setP((prev) => ({ ...prev, businessAbout: e.target.value }))
+          }
+        />
+      </div>
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <Button
+          type="button"
+          variant="outline"
+          disabled={workspaceSubmitting}
+          onClick={() => {
+            setStep("import");
+            setP((prev) => ({ ...prev, step: "import" }));
+          }}
+        >
+          {t("wizard.common.back")}
+        </Button>
+        <Button
+          type="button"
           onClick={() => void onSubmitWorkspace()}
           disabled={!validateStep1() || workspaceSubmitting}
         >

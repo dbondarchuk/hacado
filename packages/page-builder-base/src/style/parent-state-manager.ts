@@ -176,7 +176,9 @@ export class ParentStateManager {
         });
       },
       {
-        threshold: 0.1, // Trigger when 10% of the element is visible
+        // A long section can be more than ten times the viewport height, so
+        // 10% may never fit on screen. Reveal it as soon as it enters view.
+        threshold: state.state === "firstTimeInView" ? 0 : 0.1,
         rootMargin: "0px", // No margin
       },
     );

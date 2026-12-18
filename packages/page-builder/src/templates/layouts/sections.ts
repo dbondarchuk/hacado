@@ -1114,7 +1114,9 @@ function buildZigzag(
     const copy = compositeContainer(
       [
         headingFromText(service.name, { level: "h3", textAlign: "left" }),
-        paragraphFromText(service.description, { textAlign: "left" }),
+        ...(service.description.trim()
+          ? [paragraphFromText(service.description, { textAlign: "left" })]
+          : []),
         buttonFromLabel(t(sk("learnMore")), `/${service.pageSlug}`),
       ],
       0.75,
@@ -1139,10 +1141,14 @@ function serviceCard(service: ResolvedLayoutService, t: TFn): TEditorBlock {
     [
       serviceCoverImage(service, service.name, `/${service.pageSlug}`),
       headingFromText(service.name, { level: "h3", textAlign: "left" }),
-      withBlockStyle(
-        paragraphFromText(service.description, { textAlign: "left" }),
-        { flexGrow: [{ value: 1 }] },
-      ),
+      ...(service.description.trim()
+        ? [
+            withBlockStyle(
+              paragraphFromText(service.description, { textAlign: "left" }),
+              { flexGrow: [{ value: 1 }] },
+            ),
+          ]
+        : []),
       buttonFromLabel(t(sk("learnMore")), `/${service.pageSlug}`),
     ],
     0.75,
@@ -1197,7 +1203,9 @@ function buildFeatureList(
     compositeContainer(
       [
         headingFromText(service.name, { level: "h3", textAlign: "left" }),
-        paragraphFromText(service.description, { textAlign: "left" }),
+        ...(service.description.trim()
+          ? [paragraphFromText(service.description, { textAlign: "left" })]
+          : []),
       ],
       0.35,
       {
@@ -1431,7 +1439,9 @@ function serviceFilmstripCard(service: ResolvedLayoutService): TEditorBlock {
       compositeContainer(
         [
           headingFromText(service.name, { level: "h3", textAlign: "left" }),
-          paragraphFromText(service.description, { textAlign: "left" }),
+          ...(service.description.trim()
+            ? [paragraphFromText(service.description, { textAlign: "left" })]
+            : []),
         ],
         0.35,
         {

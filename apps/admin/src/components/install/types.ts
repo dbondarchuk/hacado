@@ -7,7 +7,7 @@ import type {
   PostalAddress,
 } from "@hacado/types/utils";
 
-export type WizardStep = "verify" | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type WizardStep = "verify" | "import" | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export type InstallServicePriceType = "fixed" | "per_hour";
 
@@ -17,6 +17,7 @@ export type InstallServiceDraftItem = {
   optionId?: string;
   name: string;
   description: string;
+  group?: string;
   duration: number;
   /** Total price when `priceType` is `fixed`. */
   price: string;
@@ -34,15 +35,45 @@ export type InstallServiceServerSnapshot = {
   optionId: string;
   name: string;
   description: string;
+  group?: string;
   duration: number;
   priceType: InstallServicePriceType;
   price?: number;
   pricePerHour?: number;
 };
 
+/** Values changed by an import, saved so it can be discarded before continuing. */
+export type InstallImportBackup = Pick<
+  PersistedState,
+  | "businessName"
+  | "businessAbout"
+  | "slug"
+  | "address"
+  | "installLogo"
+  | "industry"
+  | "businessCategory"
+  | "country"
+  | "currency"
+  | "installSchedule"
+  | "installServices"
+  | "importWorkspacePending"
+  | "importServicesPending"
+  | "importSchedulePending"
+>;
+
 export type PersistedState = {
   step: WizardStep;
   businessName: string;
+  businessAbout: string;
+  importWorkspacePending: boolean;
+  importServicesPending: boolean;
+  importSchedulePending: boolean;
+  importBackup?: InstallImportBackup;
+  importSummary?: {
+    services: number;
+    photos: number;
+    photosFailed: number;
+  };
   /** Business industry (general configuration); drives template suggestions. */
   industry: BusinessIndustry | "";
   address: PostalAddress;
@@ -111,6 +142,7 @@ export type InstallWorkspaceServerState = Partial<
   Pick<
     PersistedState,
     | "businessName"
+    | "businessAbout"
     | "industry"
     | "address"
     | "slug"

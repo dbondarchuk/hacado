@@ -1,5 +1,4 @@
-#
-name: Create and publish Docker images
+ name: Create and publish Docker images
 
 # Configures this workflow to run every time a change is pushed to the branch called `release`.
 on:
@@ -21,9 +20,38 @@ env:
   APP_EXTERNAL_SERVER_IMAGE_NAME: ${{ github.repository }}-app-external-server
   DOCS_IMAGE_NAME: ${{ github.repository }}-docs
 
-# There are two jobs in this workflow. They're configured to run on the latest available version of Ubuntu.
+# Validate the repository before building and publishing images.
 jobs:
+  checks:
+    name: Lint, translations and tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Generate locale and route types
+        run: yarn typegen
+      - name: Check translations
+        run: yarn check-translations
+      - name: Lint
+        run: yarn lint
+      - name: Run workspace tests
+        run: yarn test
+      - name: Check TypeScript boundaries
+        run: yarn test:typescript-boundaries
+      - name: Check Avo progress translations
+        run: yarn test:avo-progress-translations
+
   build-and-push-web-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -76,6 +104,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-admin-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -128,6 +157,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-console-image:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -170,6 +200,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-notification-sender-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -220,6 +251,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-job-processor-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -270,6 +302,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-avo-worker-image:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -312,6 +345,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-app-external-server-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -362,6 +396,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-domain-checker-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:
@@ -412,6 +447,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-link-shortener-image:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -454,6 +490,7 @@ jobs:
           push-to-registry: true
 
   build-and-push-docs-image:
+    needs: checks
     runs-on: ubuntu-latest
     # Sets the permissions granted to the `GITHUB_TOKEN` for the actions in this job.
     permissions:

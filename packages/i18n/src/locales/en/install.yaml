@@ -62,6 +62,25 @@ checkout:
         activityHistory: 365 days of activity history (instead of 90)
   checkoutError: Could not start checkout. Try again shortly.
 wizard:
+  import:
+    successTitle: "Import complete"
+    discard: "Discard import"
+    discardHint: "Discarding restores your previous setup. Photos already copied stay in your media library."
+    chooseProvider: "Choose where to import your business from."
+    dialogDescription: "Paste the link to your public Booksy business page."
+    servicesImported: "Services imported"
+    photosImported: "Photos added to your media library"
+    photosFailed: "Some photos could not be imported. You can add them later."
+    step: "Import"
+    title: "Bring your business to Hacado"
+    subtitle: "Bring your business details from another platform, or set up your business manually."
+    url: "Booksy public page link"
+    action: "Import from Booksy"
+    review: "Review the imported business details, services, prices and working hours in the next steps. Check prices that vary."
+    invalidUrl: "Enter a link to a public Booksy business page."
+    unavailable: "We could not read that page. Check the link and try again, or skip this step."
+    skip: "Skip"
+    about: "About your business"
   progressLabel: Your setup progress
   common:
     continue: Continue
@@ -169,6 +188,14 @@ wizard:
     invalidColor: "Use a hex color (for example #2563eb)."
     invalidLogo: Logo must be a valid asset path or URL.
   service:
+    validationCount: "Services to review: {count}"
+    validationHint: "Fix the highlighted fields before continuing."
+    validationShow: "Show affected services"
+    validationName: "Name: enter at least 2 characters"
+    validationDescription: "Description: enter at least 2 characters"
+    validationDuration: "Duration: enter at least 1 minute"
+    validationDuplicate: "Name: use a unique name"
+    validationUnnamed: "Unnamed service"
     title: Your services
     subtitle: >-
       Add services from catalog templates or write your own. You can edit every
@@ -214,10 +241,12 @@ wizard:
     emptyList: No services yet. Add at least one to continue.
     removeService: Remove service
     fromCatalogBadge: From catalog
+    groupLabel: "Group (optional)"
+    groupPlaceholder: "e.g. Haircuts"
     serviceNameLabel: Service name
     serviceNamePlaceholder: e.g. 30-minute consultation
     serviceDescriptionLabel: Description
-    serviceDescriptionPlaceholder: What should clients expect? (2+ characters)
+    serviceDescriptionPlaceholder: "What should clients expect?"
     backToProfessions: Different profession
   schedule:
     title: Your working hours

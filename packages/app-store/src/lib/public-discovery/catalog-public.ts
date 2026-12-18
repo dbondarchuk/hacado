@@ -127,7 +127,7 @@ function buildService(
     kind: "service",
     id: option._id,
     name: option.name,
-    description: option.description,
+    description: option.description ?? "",
     durationType: option.durationType,
     price,
     duration,

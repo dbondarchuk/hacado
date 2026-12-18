@@ -129,9 +129,11 @@ export const AddonsCard: React.FC = () => {
                   />
                 </div>
               </CardHeader>
-              <CardContent>
-                <Markdown markdown={addon.description} prose="simple" />
-              </CardContent>
+              {addon.description ? (
+                <CardContent>
+                  <Markdown markdown={addon.description} prose="simple" />
+                </CardContent>
+              ) : null}
             </Card>
           );
         })}

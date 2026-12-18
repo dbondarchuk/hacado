@@ -12,10 +12,12 @@ import {
 import { ServicesContainer } from "@hacado/services/container";
 import { getDbConnection } from "@hacado/services/database";
 import { StaticOrganizationService } from "@hacado/services/organization";
+import { invalidateOrganizationHostnameCacheForOrganization } from "@hacado/services/organization-hostname-cache";
 import type { ConfigurationOption } from "@hacado/types/configuration";
 import type { BrandConfiguration } from "@hacado/types/configuration/brand";
 import { brandConfigurationSchema } from "@hacado/types/configuration/brand";
 import { generalConfigurationSchema } from "@hacado/types/configuration/general";
+import { systemEventSource } from "@hacado/types/events";
 import type { Organization } from "@hacado/types/organizations";
 import type { OrganizationMember } from "@hacado/types/users";
 import type { PostalAddress } from "@hacado/types/utils";
@@ -40,6 +42,7 @@ import {
 
 const workspaceInputSchema = z.object({
   businessName: z.string().min(2).max(128),
+  businessAbout: z.string().max(1024).optional(),
   industry: zBusinessIndustry,
   address: z
     .object({
@@ -118,6 +121,10 @@ export async function createWorkspace(
   let orgId: string;
   if (session.user.organizationId) {
     orgId = session.user.organizationId;
+    const previousOrganization = await db
+      .collection<Organization>(ORGANIZATIONS_COLLECTION_NAME)
+      .findOne({ _id: orgId });
+
     const taken = await new StaticOrganizationService().getOrganizationBySlug(
       parsed.slug,
     );
@@ -133,6 +140,16 @@ export async function createWorkspace(
         { _id: orgId },
         { $set: { slug: parsed.slug, name: parsed.businessName } },
       );
+
+    if (previousOrganization) {
+      await invalidateOrganizationHostnameCacheForOrganization(
+        previousOrganization,
+      );
+    }
+
+    await invalidateOrganizationHostnameCacheForOrganization({
+      slug: parsed.slug,
+    });
   } else {
     const taken = await new StaticOrganizationService().getOrganizationBySlug(
       parsed.slug,
@@ -157,6 +174,10 @@ export async function createWorkspace(
         name: parsed.businessName,
         createdAt: new Date(),
       });
+
+    await invalidateOrganizationHostnameCacheForOrganization({
+      slug: parsed.slug,
+    });
   }
 
   const existingMember = await db
@@ -228,10 +249,12 @@ export async function createWorkspace(
     | ConfigurationOption<"booking">
   >(CONFIGURATION_COLLECTION_NAME);
 
-  await configurations.updateOne(
-    { key: "general", organizationId: orgId },
-    { $set: { key: "general", organizationId: orgId, value: generalValue } },
-    { upsert: true },
+  const configurationService = ServicesContainer(orgId).configurationService;
+
+  await configurationService.setConfiguration(
+    "general",
+    generalValue,
+    systemEventSource,
   );
 
   logger.debug({ orgId }, "Stored general configuration");
@@ -273,7 +296,10 @@ export async function createWorkspace(
   const brandValue = brandConfigurationSchema.parse({
     ...existingBrand,
     title: parsed.businessName,
-    description: `${parsed.businessName} - Book online with Hacado.`,
+    description:
+      (parsed.businessAbout?.trim().length ?? 0) >= 3
+        ? parsed.businessAbout!.trim()
+        : `${parsed.businessName} - Book online with Hacado.`,
     keywords: `${parsed.businessName}, booking`,
     language: parsed.language,
     ...(logoInput !== undefined
@@ -281,10 +307,10 @@ export async function createWorkspace(
       : {}),
   });
 
-  await configurations.updateOne(
-    { key: "brand", organizationId: orgId },
-    { $set: { key: "brand", organizationId: orgId, value: brandValue } },
-    { upsert: true },
+  await configurationService.setConfiguration(
+    "brand",
+    brandValue,
+    systemEventSource,
   );
 
   logger.debug({ orgId }, "Stored brand configuration");
@@ -299,16 +325,10 @@ export async function createWorkspace(
     Object.keys(existingBooking.value).length === 0
   ) {
     logger.debug({ orgId }, "No booking config found, applying defaults");
-    await configurations.updateOne(
-      { key: "booking", organizationId: orgId },
-      {
-        $set: {
-          key: "booking",
-          organizationId: orgId,
-          value: getDefaultBookingConfiguration(),
-        },
-      },
-      { upsert: true },
+    await configurationService.setConfiguration(
+      "booking",
+      getDefaultBookingConfiguration(),
+      systemEventSource,
     );
 
     logger.debug({ orgId }, "Stored default booking configuration");

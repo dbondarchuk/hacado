@@ -497,11 +497,13 @@ export const ReviewCard: React.FC = () => {
             <h3 className="text-sm font-semibold text-foreground review-service-summary-title">
               {selectedAppointmentOption.name}
             </h3>
-            <Markdown
-              markdown={selectedAppointmentOption.description}
-              prose="simple"
-              className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6 review-service-summary-description"
-            />
+            {selectedAppointmentOption.description ? (
+              <Markdown
+                markdown={selectedAppointmentOption.description}
+                prose="simple"
+                className="text-xs text-muted-foreground [&_p]:my-0.5 [&_p]:leading-6 review-service-summary-description"
+              />
+            ) : null}
           </div>
           {selectedAppointmentOption.durationType === "fixed" &&
             ((!purchasePackageId && !customerPackageId && !!servicePrice) ||

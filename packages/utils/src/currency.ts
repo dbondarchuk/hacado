@@ -32,7 +32,7 @@ export const formatAmountWithCurrency = (
 ) => {
   return Intl.NumberFormat(locale, {
     style: "currency",
-    currency: currency,
+    currency: currency ?? "USD",
     currencyDisplay: currency === "USD" ? "narrowSymbol" : "symbol",
   }).format(formatAmount(amount));
 };

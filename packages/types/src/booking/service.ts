@@ -16,6 +16,7 @@ import {
 import { WithDatabaseId, WithOrganizationId } from "../database";
 import {
   asOptinalNumberField,
+  asOptionalField,
   zNonEmptyString,
   zObjectId,
   zUniqueArray,
@@ -66,11 +67,13 @@ export const appointmentOptionSchema = z
       "validation.services.name.max",
     ),
     // description: z.array(z.any()),
-    description: zNonEmptyString(
-      "validation.services.description.required",
-      2,
-      1024,
-      "validation.services.description.max",
+    description: asOptionalField(
+      zNonEmptyString(
+        "validation.services.description.required",
+        2,
+        1024,
+        "validation.services.description.max",
+      ),
     ),
     addons: zUniqueArray(
       z.array(
@@ -322,11 +325,13 @@ export const appointmentAddonSchema = z.object({
     "validation.addons.name.max",
   ),
   // description: z.array(z.any()),
-  description: zNonEmptyString(
-    "validation.addons.description.required",
-    2,
-    1024,
-    "validation.addons.description.max",
+  description: asOptionalField(
+    zNonEmptyString(
+      "validation.addons.description.required",
+      2,
+      1024,
+      "validation.addons.description.max",
+    ),
   ),
   duration: asOptinalNumberField(
     z.coerce

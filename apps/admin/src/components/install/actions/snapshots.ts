@@ -131,6 +131,7 @@ export async function getInstallWorkspaceSnapshot(): Promise<InstallWorkspaceSer
 
   const out: InstallWorkspaceServerState = {};
   if (businessName) out.businessName = businessName;
+  if (brand?.description) out.businessAbout = brand.description;
   if (typeof general?.address === "string" || general?.address) {
     const normalized = normalizePostalAddress(general.address, general.country);
     if (normalized) out.address = normalized;

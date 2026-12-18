@@ -22,6 +22,7 @@ export const Placeholder = (props: PlaceholderProps) => {
       className: child.props.className,
       nodeProps: {
         ...nodeProps,
+        "data-node-placeholder-active": enabled ? "" : undefined,
         className: cn(
           enabled &&
             "before:absolute before:cursor-text before:opacity-30 before:content-[attr(placeholder)]",

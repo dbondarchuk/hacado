@@ -10,13 +10,14 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   LayoutTemplate,
   Link2,
 } from "lucide-react";
 import { useMemo } from "react";
 
 /** Internal wizard step numbers in flow order (personalization / 2 skipped). */
-const FLOW_STEP_NUMS = [1, 3, 4, 5, 6, 7, 8] as const;
+const FLOW_STEP_NUMS = [0, 1, 3, 4, 5, 6, 7, 8] as const;
 
 function flowIndexForStep(stepNum: number): number {
   if (stepNum === 2) return FLOW_STEP_NUMS.indexOf(3);
@@ -34,6 +35,7 @@ export function StepInstallHeader({ stepNum }: { stepNum: number }) {
 
   const stepperSteps: StepperStep[] = useMemo(
     () => [
+      { id: "import", label: t("wizard.import.step"), icon: Download },
       {
         id: "business",
         label: t("wizard.steps.business"),
@@ -74,6 +76,7 @@ export function StepInstallHeader({ stepNum }: { stepNum: number }) {
   );
 
   const currentStepperId = useMemo(() => {
+    if (stepNum === 0) return "import";
     if (stepNum === 1) return "business";
     if (stepNum === 2 || stepNum === 3) return "service";
     if (stepNum === 4) return "schedule";

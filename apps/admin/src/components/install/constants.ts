@@ -134,6 +134,10 @@ export function emptyPersisted(
   return {
     step: 1,
     businessName: "",
+    businessAbout: "",
+    importWorkspacePending: false,
+    importServicesPending: false,
+    importSchedulePending: false,
     industry: "",
     address: {},
     slug: "",

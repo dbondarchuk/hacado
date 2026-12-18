@@ -17,6 +17,7 @@ import {
 } from "@/components/install/persisted-state";
 import { StepBusiness } from "@/components/install/steps/step-business";
 import { StepFinish } from "@/components/install/steps/step-finish";
+import { StepImport } from "@/components/install/steps/step-import";
 import { StepInstallHeader } from "@/components/install/steps/step-install-header";
 import { StepIntegrations } from "@/components/install/steps/step-integrations";
 import { StepPayments } from "@/components/install/steps/step-payments";
@@ -65,6 +66,7 @@ export function InstallWizard({
 }) {
   const { data: session, refetch } = authClient.useSession();
   const topRef = useRef<HTMLDivElement>(null);
+  const initialized = useRef(false);
 
   const [hydrated, setHydrated] = useState(false);
   const [step, setStep] = useState<WizardStep>("verify");
@@ -107,6 +109,9 @@ export function InstallWizard({
   }, [refetch, verified]);
 
   useEffect(() => {
+    if (initialized.current) return;
+
+    initialized.current = true;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const preferredPack = readPreferredWebsitePack();
@@ -146,7 +151,7 @@ export function InstallWizard({
               setStep(parsedStep);
             }
           } else {
-            setStep(1);
+            setStep("import");
           }
         } else {
           setStep("verify");
@@ -167,12 +172,12 @@ export function InstallWizard({
         );
 
         setP(sanitized);
-        setStep(1);
+        setStep("import");
       } else {
         setStep("verify");
       }
     } catch {
-      setStep(initialVerified ? 1 : "verify");
+      setStep(initialVerified ? "import" : "verify");
     }
 
     setHydrated(true);
@@ -206,10 +211,11 @@ export function InstallWizard({
     if (!verified || step !== "verify") return;
 
     const raw = localStorage.getItem(STORAGE_KEY);
-    let next: WizardStep = 1;
+    let next: WizardStep = "import";
     try {
       if (raw) {
         const parsed = JSON.parse(raw) as { step?: WizardStep };
+        if (parsed.step === "import") next = "import";
         if (typeof parsed.step === "number") {
           let s = parsed.step;
           if (s > 8) s = 8;
@@ -291,8 +297,11 @@ export function InstallWizard({
     >
       <div ref={topRef} />
       <div className="flex min-h-screen flex-col bg-muted/30">
-        <StepInstallHeader stepNum={typeof step === "number" ? step : 1} />
+        <StepInstallHeader
+          stepNum={step === "import" ? 0 : typeof step === "number" ? step : 1}
+        />
         <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 md:px-8">
+          {step === "import" ? <StepImport /> : null}
           {step === 1 ? <StepBusiness /> : null}
           {step === 2 || step === 3 ? <StepService /> : null}
           {step === 4 ? <StepSchedule /> : null}

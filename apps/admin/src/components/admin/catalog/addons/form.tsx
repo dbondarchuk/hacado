@@ -239,7 +239,7 @@ export const AddonForm: React.FC<{
                   name="description"
                   render={({ field }) => (
                     <FormItem className="min-w-0">
-                      <FormLabelWithRequiredIndicator required>
+                      <FormLabelWithRequiredIndicator>
                         {t("catalog.addons.form.description")}
                       </FormLabelWithRequiredIndicator>
                       <FormControl>

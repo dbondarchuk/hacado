@@ -462,12 +462,12 @@ describe("platform SMS route", () => {
   it("adds the shared-pool suffix once", () => {
     assert.equal(
       appendSharedPoolSuffix("Your cut is confirmed."),
-      "Your cut is confirmed. Sent via Hacado",
+      "Your cut is confirmed.\nSent via Hacado",
     );
 
     assert.equal(
-      appendSharedPoolSuffix("Your cut is confirmed. Sent via Hacado"),
-      "Your cut is confirmed. Sent via Hacado",
+      appendSharedPoolSuffix("Your cut is confirmed.\nSent via Hacado"),
+      "Your cut is confirmed.\nSent via Hacado",
     );
   });
 

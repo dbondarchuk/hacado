@@ -60,7 +60,7 @@ export const GeneralTab: React.FC<TabProps> = ({ form, disabled }) => {
             name="description"
             render={({ field }) => (
               <FormItem className="min-w-0">
-                <FormLabelWithRequiredIndicator required>
+                <FormLabelWithRequiredIndicator>
                   {t("catalog.services.form.description")}
                 </FormLabelWithRequiredIndicator>
                 <FormControl>

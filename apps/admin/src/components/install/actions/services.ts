@@ -13,7 +13,9 @@ import { appointmentAddonSchema } from "@hacado/types/booking";
 import {
   catalogFromFlatOptions,
   flattenCatalogServiceIds,
+  type BookingCatalogNode,
 } from "@hacado/types/configuration/booking";
+import { asOptionalField } from "@hacado/types/utils";
 import { headers } from "next/headers";
 import * as z from "zod";
 import { getDefaultBookingConfiguration } from "../default-booking";
@@ -50,7 +52,8 @@ function getFlexibleDurationBounds(baseMinutes: number): {
 const serviceReplaceRowSchema = z.object({
   priceType: z.enum(["fixed", "per_hour"]),
   name: z.string().min(2).max(256),
-  description: z.string().min(2).max(1024),
+  description: asOptionalField(z.string().min(2).max(1024)),
+  group: z.string().max(256).optional(),
   duration: z.coerce.number().int().min(1),
   price: z.coerce.number().min(1).optional(),
   pricePerHour: z.coerce.number().min(1).optional(),
@@ -110,7 +113,7 @@ export async function replaceServices(
     if (row.priceType === "fixed") {
       option = {
         name: row.name.trim().slice(0, 256),
-        description: row.description.trim().slice(0, 1024),
+        description: row.description?.trim().slice(0, 1024) || undefined,
         durationType: "fixed",
         duration: d,
         price:
@@ -132,7 +135,7 @@ export async function replaceServices(
       const bounds = getFlexibleDurationBounds(d);
       option = {
         name: row.name.trim().slice(0, 256),
-        description: row.description.trim().slice(0, 1024),
+        description: row.description?.trim().slice(0, 1024) || undefined,
         durationType: "flexible",
         durationMin: bounds.durationMin,
         durationMax: bounds.durationMax,
@@ -196,11 +199,35 @@ export async function replaceServices(
       ? fresh
       : getDefaultBookingConfiguration();
 
+  const catalog: BookingCatalogNode[] = [];
+  const groups = new Map<
+    string,
+    Extract<BookingCatalogNode, { type: "group" }>
+  >();
+
+  parsed.data.forEach((row, index) => {
+    const node = catalogFromFlatOptions([{ id: newIds[index]! }])[0]!;
+    const name = row.group?.trim();
+    if (!name) {
+      catalog.push(node);
+      return;
+    }
+
+    let group = groups.get(name);
+    if (!group) {
+      group = { type: "group", id: crypto.randomUUID(), name, children: [] };
+      groups.set(name, group);
+      catalog.push(group);
+    }
+
+    group.children.push(node);
+  });
+
   await services.configurationService.setConfiguration(
     "booking",
     {
       ...base,
-      catalog: catalogFromFlatOptions(newIds.map((id) => ({ id }))),
+      catalog,
     },
     source,
   );
@@ -328,6 +355,15 @@ export async function getInstallServicesSnapshot(): Promise<
 
   const ids = flattenCatalogServiceIds(booking?.catalog);
 
+  const groupById = new Map<string, string>();
+  const visit = (nodes: BookingCatalogNode[], group = "") => {
+    for (const node of nodes) {
+      if (node.type === "group") visit(node.children ?? [], node.name);
+      else if (node.type === "service") groupById.set(node.serviceId, group);
+    }
+  };
+
+  visit(booking?.catalog ?? []);
   const rows: InstallServiceServerSnapshot[] = [];
   for (const id of ids) {
     const option = await services.catalogService.getService(id);
@@ -366,6 +402,7 @@ export async function getInstallServicesSnapshot(): Promise<
 
     rows.push({
       optionId: id,
+      group: groupById.get(id),
       name,
       description,
       duration,

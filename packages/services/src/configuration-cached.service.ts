@@ -9,6 +9,20 @@ import type { Redis } from "ioredis";
 import { cache } from "react";
 import { ConfigurationService } from "./configuration.service";
 
+/** Core configuration may be created during setup after an earlier cache miss. */
+function isEmptyCoreConfiguration(
+  key: ConfigurationKey,
+  value: unknown,
+): boolean {
+  return (
+    (key === "general" || key === "brand" || key === "booking") &&
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0
+  );
+}
+
 export class CachedConfigurationService extends ConfigurationService {
   private static readonly REDIS_KEY_PREFIX = "org:config:";
   private static readonly REDIS_TTL_SECONDS = 60 * 60 * 24; // 24 hours
@@ -17,6 +31,7 @@ export class CachedConfigurationService extends ConfigurationService {
     organizationId: string,
     eventService: IEventService,
     protected readonly redisClient: Redis,
+    private readonly bypassReadCache = false,
   ) {
     super(organizationId, eventService);
   }
@@ -45,7 +60,7 @@ export class CachedConfigurationService extends ConfigurationService {
     value: unknown,
   ): Promise<void> {
     const logger = this.loggerFactory("writeRedisCache");
-    logger.debug({ key, value }, "Writing configuration cache");
+    logger.debug({ key }, "Writing configuration cache");
     try {
       await this.redisClient.setex(
         this.getRedisKey(key),
@@ -53,7 +68,7 @@ export class CachedConfigurationService extends ConfigurationService {
         JSON.stringify(value),
       );
 
-      logger.debug({ key, value }, "Configuration cache written");
+      logger.debug({ key }, "Configuration cache written");
     } catch (error) {
       logger.warn({ error, key }, "Failed to write configuration cache");
     }
@@ -88,17 +103,25 @@ export class CachedConfigurationService extends ConfigurationService {
     const cached = await this.getFromRedisCache(key);
 
     if (cached !== null) {
-      logger.debug({ key }, "Configuration cache hit");
-      // Empty `{}` is a valid cached miss (optional keys often unset).
-      return JSON.parse(cached) as ConfigurationOption<T>["value"];
+      const cachedValue = JSON.parse(cached) as ConfigurationOption<T>["value"];
+      if (!isEmptyCoreConfiguration(key, cachedValue)) {
+        logger.debug({ key }, "Configuration cache hit");
+        return cachedValue;
+      }
+
+      // Older setup flows could cache a miss before saving directly to MongoDB.
+      await this.invalidateRedisCache(key);
     }
 
     logger.debug({ key }, "Configuration cache miss");
 
     const value = await super.getConfiguration(key);
     logger.debug({ key }, "Configuration fetched from database");
-    await this.writeRedisCache(key, value);
-    logger.debug({ key }, "Configuration cache written");
+    if (!isEmptyCoreConfiguration(key, value)) {
+      await this.writeRedisCache(key, value);
+      logger.debug({ key }, "Configuration cache written");
+    }
+
     return value;
   }
 
@@ -125,12 +148,16 @@ export class CachedConfigurationService extends ConfigurationService {
   public async getConfiguration<T extends ConfigurationKey>(
     key: T,
   ): Promise<ConfigurationOption<T>["value"]> {
+    if (this.bypassReadCache) return super.getConfiguration(key);
+
     return this.cachedGetConfiguration(key);
   }
 
   public async getConfigurations<K extends ConfigurationKey>(
     ...keys: K[]
   ): Promise<Pick<Configuration, K>> {
+    if (this.bypassReadCache) return super.getConfigurations(...keys);
+
     return this.cachedGetConfigurations(...keys);
   }
 
@@ -140,12 +167,16 @@ export class CachedConfigurationService extends ConfigurationService {
     source: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("setConfiguration");
-    logger.debug({ key, configuration, source }, "Setting configuration");
-    await super.setConfiguration(key, configuration, source);
-    logger.debug({ key, configuration, source }, "Configuration set");
-    await this.invalidateRedisCache(key);
-    logger.debug({ key, configuration, source }, "Configuration invalidated");
+    logger.debug({ key }, "Setting configuration");
+    try {
+      await super.setConfiguration(key, configuration, source);
+    } finally {
+      // A notification failure can occur after MongoDB has already committed.
+      await this.invalidateRedisCache(key);
+    }
+
+    logger.debug({ key }, "Configuration set and invalidated");
     await this.writeRedisCache(key, configuration);
-    logger.debug({ key, configuration, source }, "Configuration written");
+    logger.debug({ key }, "Configuration written");
   }
 }

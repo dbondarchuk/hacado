@@ -126,7 +126,7 @@ export const AppSidebar: React.FC<SidebarProps> = ({
             <Avatar className="h-9 w-9 rounded-full ring-1 ring-primary/20">
               <AvatarImage src={logo} alt={name} />
               <AvatarFallback className="rounded-full bg-primary/10 text-primary font-display text-base">
-                {name[0]}
+                {name?.[0] ?? "?"}
               </AvatarFallback>
             </Avatar>
           </div>

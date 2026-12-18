@@ -62,6 +62,25 @@ checkout:
         smsCredits: 300 SMS-кредитів щомісяця
         activityHistory: 365 днів історії активності (замість 90)
 wizard:
+  import:
+    successTitle: "Імпорт завершено"
+    discard: "Скасувати імпорт"
+    discardHint: "Скасування відновить попередні налаштування. Скопійовані фото залишаться в медіатеці."
+    chooseProvider: "Оберіть платформу для імпорту бізнесу."
+    dialogDescription: "Вставте посилання на публічну сторінку вашого бізнесу в Booksy."
+    servicesImported: "Імпортовано послуг"
+    photosImported: "Фото додано до медіатеки"
+    photosFailed: "Деякі фото не вдалося імпортувати. Їх можна додати пізніше."
+    step: "Імпорт"
+    title: "Перенесіть свій бізнес до Hacado"
+    subtitle: "Імпортуйте дані бізнесу з іншої платформи або налаштуйте його вручну."
+    url: "Посилання на сторінку Booksy"
+    action: "Імпортувати з Booksy"
+    review: "Перевірте імпортовані дані, послуги, ціни та години на наступних кроках."
+    invalidUrl: "Введіть посилання на публічну сторінку Booksy."
+    unavailable: "Не вдалося прочитати сторінку. Перевірте посилання або пропустіть цей крок."
+    skip: "Пропустити"
+    about: "Про ваш бізнес"
   progressLabel: Прогрес налаштування
   common:
     continue: Далі
@@ -169,6 +188,14 @@ wizard:
     invalidColor: "Вкажіть колір у форматі hex (наприклад #2563eb)."
     invalidLogo: Логотип має бути коректним шляхом до файлу або URL.
   service:
+    validationCount: "Послуги для перевірки: {count}"
+    validationHint: "Виправте позначені поля, щоб продовжити."
+    validationShow: "Показати послуги"
+    validationName: "Назва: введіть щонайменше 2 символи"
+    validationDescription: "Опис: введіть щонайменше 2 символи"
+    validationDuration: "Тривалість: введіть щонайменше 1 хвилину"
+    validationDuplicate: "Назва: використайте унікальну назву"
+    validationUnnamed: "Послуга без назви"
     title: Ваші послуги
     subtitle: >-
       Додайте послуги з каталогу шаблонів або створіть власні - кожен рядок
@@ -213,10 +240,12 @@ wizard:
     emptyList: "Поки немає послуг. Додайте хоча б одну, щоб продовжити."
     removeService: Прибрати послугу
     fromCatalogBadge: З каталогу
+    groupLabel: "Група (необов’язково)"
+    groupPlaceholder: "Наприклад, стрижки"
     serviceNameLabel: Назва послуги
     serviceNamePlaceholder: "Напр., консультація 30 хв"
     serviceDescriptionLabel: Опис
-    serviceDescriptionPlaceholder: Що очікувати клієнту? (мінімум 2 символи)
+    serviceDescriptionPlaceholder: "Чого очікувати клієнтам?"
     backToProfessions: Інша професія
   schedule:
     title: Робочі години

@@ -71,6 +71,7 @@ function normalizeInstallDraft(
     optionId: raw.optionId,
     name: typeof raw.name === "string" ? raw.name : "",
     description: typeof raw.description === "string" ? raw.description : "",
+    group: typeof raw.group === "string" ? raw.group.slice(0, 256) : "",
     duration:
       typeof raw.duration === "number" && raw.duration >= 1 ? raw.duration : 60,
     price: typeof raw.price === "string" ? raw.price : "",
@@ -98,6 +99,7 @@ export function sanitizePersisted(
   if (serverWorkspace) {
     const s = serverWorkspace;
     if (s.businessName) fromDb.businessName = s.businessName;
+    if (s.businessAbout) fromDb.businessAbout = s.businessAbout;
     if (s.industry) fromDb.industry = s.industry;
     if (s.address) fromDb.address = s.address;
     if (s.slug) fromDb.slug = s.slug;
@@ -211,7 +213,9 @@ export function sanitizePersisted(
   const partialMerged =
     !partial || typeof partial !== "object"
       ? fromDb
-      : { ...partial, ...fromDb };
+      : partial.importWorkspacePending
+        ? { ...fromDb, ...partial }
+        : { ...partial, ...fromDb };
 
   const merged: PersistedState = { ...base, ...partialMerged };
   merged.address =
@@ -229,13 +233,14 @@ export function sanitizePersisted(
     ? ((partialMerged as Partial<PersistedState>).installServices as unknown[])
     : [];
 
-  if (serverRows) {
+  if (serverRows && !merged.importServicesPending) {
     merged.installServices = serverRows.map((s) =>
       normalizeInstallDraft({
         clientId: s.optionId,
         optionId: s.optionId,
         name: s.name,
         description: s.description,
+        group: s.group,
         duration: s.duration,
         priceType: s.priceType,
         price: typeof s.price === "number" ? String(s.price) : "",
@@ -375,7 +380,7 @@ export function sanitizePersisted(
 
   applyInstallCalendarSnapshot(merged, serverCalendarApps);
 
-  if (serverSchedule) {
+  if (serverSchedule && !merged.importSchedulePending) {
     merged.installSchedule = normalizeInstallSchedule(serverSchedule);
   } else if (
     Array.isArray((partialMerged as Partial<PersistedState>).installSchedule)
