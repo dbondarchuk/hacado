@@ -3,11 +3,11 @@ import { prospectBrandStyles, prospectFontsUrl } from "@/lib/brand-styling";
 import { demoFooter, demoHeader } from "@/lib/demo-chrome";
 import {
   cleanDemoDocument,
-  ensureDemoBookingBlock,
   fixDemoPrimaryTextColors,
 } from "@/lib/demo-document";
-import type { ProspectDemoSite } from "@/lib/types";
+import { demoContext, type ProspectDemoSite } from "@/lib/types";
 import { Header, PageReader } from "@hacado/page-builder/reader";
+import { formatPostalAddress } from "@hacado/types/utils";
 import { Link } from "@hacado/ui/link";
 import { DemoBookingProvider } from "./demo-booking-provider";
 
@@ -20,7 +20,7 @@ export function DemoSite({
   booking: boolean;
   base?: string;
 }) {
-  const { brief } = site;
+  const brief = demoContext(site.prospect, site.settings);
   const fontsUrl = prospectFontsUrl(brief);
 
   return (
@@ -67,10 +67,8 @@ export function DemoSite({
           <PageReader
             document={
               booking
-                ? ensureDemoBookingBlock(
-                    fixDemoPrimaryTextColors(
-                      cleanDemoDocument(site.booking, base),
-                    ),
+                ? fixDemoPrimaryTextColors(
+                    cleanDemoDocument(site.booking, base),
                   )
                 : fixDemoPrimaryTextColors(cleanDemoDocument(site.home, base))
             }
@@ -79,7 +77,9 @@ export function DemoSite({
                 name: brief.businessName,
                 email: brief.email || "",
                 phone: brief.phone || "",
-                address: brief.address || "",
+                address: brief.address
+                  ? formatPostalAddress(brief.address)
+                  : "",
               },
             }}
             isEditor

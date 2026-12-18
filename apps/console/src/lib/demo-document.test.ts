@@ -1,12 +1,91 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  addDemoImageLightboxes,
   cleanDemoDocument,
   countDemoBookingBlocks,
   demoTextValue,
   ensureDemoBookingBlock,
   fixDemoPrimaryTextColors,
 } from "./demo-document";
+
+test("generated pages use one lightbox per gallery or standalone non-hero image", () => {
+  const image = (id: string, linkHref?: string) => ({
+    id,
+    type: "Image",
+    data: { props: { src: `https://example.test/${id}.jpg`, linkHref } },
+  });
+
+  const document = {
+    type: "PageLayout",
+    data: {
+      children: [
+        {
+          id: "hero",
+          type: "GridContainer",
+          data: {
+            props: {
+              children: [
+                {
+                  id: "heading",
+                  type: "Heading",
+                  data: { props: { level: "h1" } },
+                },
+                image("hero-image"),
+              ],
+            },
+          },
+        },
+        {
+          id: "gallery",
+          type: "GridContainer",
+          data: { props: { children: [image("one"), image("two")] } },
+        },
+        {
+          id: "story",
+          type: "Container",
+          data: {
+            props: {
+              children: [
+                { id: "text", type: "Text", data: { props: {} } },
+                image("story-image"),
+                image("linked", "/book"),
+              ],
+            },
+          },
+        },
+        {
+          id: "existing",
+          type: "Lightbox",
+          data: { props: { children: [image("inside")] } },
+        },
+        { id: "story-image-lightbox", type: "Text", data: { props: {} } },
+      ],
+    },
+  };
+
+  const original = structuredClone(document);
+  const result = addDemoImageLightboxes(document, "home") as any;
+  const [hero, gallery, story, existing] = result.data.children;
+  assert.equal(hero.data.props.children[1].type, "Image");
+  assert.equal(gallery.type, "Lightbox");
+  assert.equal(
+    gallery.data.props.children[0].data.props.children[0].type,
+    "Image",
+  );
+
+  assert.equal(story.data.props.children[1].type, "Lightbox");
+  assert.equal(story.data.props.children[1].id, "story-image-lightbox-1");
+  assert.equal(story.data.props.children[2].type, "Image");
+  assert.equal(existing.data.props.children[0].type, "Image");
+  assert.deepEqual(document, original);
+  assert.deepEqual(addDemoImageLightboxes(result, "home"), result);
+  const booking = addDemoImageLightboxes(document, "booking") as any;
+  assert.equal(
+    booking.data.children[0].data.props.children[1].type,
+    "Lightbox",
+  );
+});
 
 test("uses primary foreground for default text inside primary sections", () => {
   const text = (id: string, style = {}) => ({
@@ -81,7 +160,7 @@ test("uses primary foreground for default text inside primary sections", () => {
   assert.deepEqual(fixDemoPrimaryTextColors(result), result);
 });
 
-test("renders legacy generated lists as readable Plate list items", () => {
+test("renders generated lists as readable Plate list items", () => {
   const result = demoTextValue([
     {
       type: "ul",
@@ -216,7 +295,7 @@ test("preserves nested list content", () => {
   ]);
 });
 
-test("legacy pages receive a booking block, while authored placement is preserved", () => {
+test("generation seeds a booking block and preserves its authored placement", () => {
   const page = {
     id: "root",
     type: "PageLayout",

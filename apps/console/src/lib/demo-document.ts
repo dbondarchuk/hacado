@@ -92,7 +92,7 @@ export function countDemoBookingBlocks(value: unknown): number {
   );
 }
 
-/** Preserve existing placement; add a real booking block to legacy documents. */
+/** Seed a booking block for generation while preserving an existing placement. */
 export function ensureDemoBookingBlock<T>(document: T): T {
   if (countDemoBookingBlocks(document) > 0) return document;
 
@@ -218,7 +218,133 @@ function galleryImages(node: unknown): number {
   return count;
 }
 
-/** Remove unsupported blocks, fix legacy lists, and enable lightboxes on image galleries. */
+/** Add editable lightboxes to generated non-hero images and image-only galleries. */
+export function addDemoImageLightboxes<T>(
+  document: T,
+  page: "home" | "booking",
+): T {
+  const root = document as Node;
+  if (
+    !root ||
+    root.type !== "PageLayout" ||
+    !Array.isArray(root.data?.children)
+  ) {
+    return document;
+  }
+
+  const ids = new Set<string>();
+  const collect = (value: unknown) => {
+    if (!value || typeof value !== "object") return;
+
+    if (Array.isArray(value)) {
+      value.forEach(collect);
+      return;
+    }
+
+    const node = value as Node;
+    if (typeof node.id === "string") ids.add(node.id);
+    Object.values(node).forEach(collect);
+  };
+
+  collect(root);
+
+  const containsHeroHeading = (value: unknown): boolean => {
+    if (!value || typeof value !== "object") return false;
+    if (Array.isArray(value)) return value.some(containsHeroHeading);
+
+    const node = value as Node;
+    return (
+      (node.type === "Heading" && node.data?.props?.level === "h1") ||
+      Object.values(node).some(containsHeroHeading)
+    );
+  };
+
+  const wrap = (block: Node, path: string) => {
+    const baseId = `${typeof block.id === "string" ? block.id : path}-lightbox`;
+    let id = baseId;
+    for (let suffix = 1; ids.has(id); suffix++) id = `${baseId}-${suffix}`;
+    ids.add(id);
+    return {
+      id,
+      type: "Lightbox",
+      data: {
+        props: {
+          overlay: "default",
+          showAltAsDescription: true,
+          navigation: true,
+          loop: true,
+          autoPlay: null,
+          children: [block],
+        },
+      },
+    };
+  };
+
+  const visit = (
+    value: unknown,
+    inLightbox: boolean,
+    hero: boolean,
+    path: string,
+  ): unknown => {
+    if (Array.isArray(value)) {
+      return value.map((child, index) =>
+        visit(child, inLightbox, hero, `${path}-${index}`),
+      );
+    }
+
+    if (!value || typeof value !== "object") return value;
+
+    const node = value as Node;
+    const gallery =
+      !inLightbox &&
+      !hero &&
+      (node.type === "GridContainer" ||
+        node.type === "Carousel" ||
+        (node.type === "Container" &&
+          node.data?.style?.display?.some(
+            (style: Node) => style.value === "grid",
+          ))) &&
+      galleryImages(node) >= 2;
+
+    const inside = inLightbox || node.type === "Lightbox" || gallery;
+    const result = Object.fromEntries(
+      Object.entries(node).map(([key, child]) => [
+        key,
+        visit(child, inside, hero, `${path}-${key}`),
+      ]),
+    ) as Node;
+
+    if (gallery) return wrap(result, path);
+    if (
+      !inside &&
+      !hero &&
+      result.type === "Image" &&
+      result.data?.props?.src &&
+      !result.data.props.linkHref
+    ) {
+      return wrap(result, path);
+    }
+
+    return result;
+  };
+
+  return {
+    ...root,
+    data: {
+      ...root.data,
+      children: root.data.children.map((child: unknown, index: number) =>
+        visit(
+          child,
+          false,
+          page === "home" && index === 0 && containsHeroHeading(child),
+          `section-${index}`,
+        ),
+      ),
+    },
+  } as T;
+}
+
+/** Remove unsupported blocks, normalize generated lists, and enable gallery lightboxes. */
 export function cleanDemoDocument(
   value: unknown,
   base: string,

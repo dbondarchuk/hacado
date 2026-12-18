@@ -183,7 +183,7 @@ test("home workflow plans, reviews and corrects before accepting a draft", async
     document,
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
       services: [{ name: "Cut" }],
     },
     page: "home",
@@ -227,7 +227,7 @@ test("quality review fails rather than accepting invalid structured output", asy
       document: {},
       brief: {
         businessName: "Example",
-        industryTemplate: "salon",
+        industry: "hair-salon",
         services: [{ name: "Cut" }],
       },
       images: [],
@@ -290,7 +290,7 @@ test("planning submits a schema-backed result and retries with validation feedba
   const plan = await planHomePage({
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
       services: [{ name: "Cut" }],
     },
     images: [],
@@ -303,10 +303,25 @@ test("planning submits a schema-backed result and retries with validation feedba
   assert.equal(calls, 2);
 });
 
-test("quality review accepts a structured tool response", async () => {
+test("quality review accounts for the logo in the separate site header", async () => {
   registerAIProvider(
     new MockAIProvider((input) => {
       assert.equal(input.tools?.[0].name, "submit_home_review");
+      const system = input.messages.find(
+        (message) => message.role === "system",
+      )!.content;
+
+      assert.match(system, /header already displays that logo/);
+      assert.match(
+        system,
+        /unless a separate placement was explicitly requested/,
+      );
+
+      const details = JSON.parse(
+        input.messages.find((message) => message.role === "user")!.content,
+      );
+
+      assert.equal(details.brief.logoUrl, "https://example.test/logo.png");
       return {
         text: "",
         toolCalls: [
@@ -329,10 +344,12 @@ test("quality review accepts a structured tool response", async () => {
     document: {},
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
+      logoUrl: "https://example.test/logo.png",
       services: [{ name: "Cut" }],
     },
     images: [],
+    instruction: "Use the saved logo",
     providerId: "mock",
   });
 
@@ -362,7 +379,7 @@ test("rejects a response without a valid proposal and leaves the original docume
       document,
       brief: {
         businessName: "Example",
-        industryTemplate: "salon",
+        industry: "hair-salon",
         services: [{ name: "Cut" }],
       },
       page: "home",
@@ -446,7 +463,7 @@ test("requires page operations when the model first proposes settings only", asy
     document,
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
       services: [{ name: "Cut" }],
     },
     page: "home",
@@ -520,7 +537,7 @@ test("applies a valid AI proposal to a copy of the supplied page", async () => {
     document,
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
       services: [{ name: "Cut" }],
     },
     page: "home",
@@ -546,7 +563,7 @@ test("applies a valid AI proposal to a copy of the supplied page", async () => {
   );
 });
 
-test("AI can position the real booking block in its generated page", async () => {
+test("AI can position the booking block and generated images get lightboxes", async () => {
   registerAIProvider(
     new MockAIProvider(() => ({
       text: "Moved the booking form",
@@ -591,6 +608,11 @@ test("AI can position the real booking block in its generated page", async () =>
           type: "InlineText",
           data: { props: { text: "Welcome" } },
         },
+        {
+          id: "photo",
+          type: "Image",
+          data: { props: { src: "https://example.test/photo.jpg" } },
+        },
       ],
     },
   } as unknown as TEditorConfiguration;
@@ -599,7 +621,7 @@ test("AI can position the real booking block in its generated page", async () =>
     document,
     brief: {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon",
       services: [{ name: "Cut" }],
     },
     page: "booking",
@@ -611,11 +633,12 @@ test("AI can position the real booking block in its generated page", async () =>
 
   assert.deepEqual(
     children.map((child) => child.id),
-    ["intro", "demo-booking-form"],
+    ["intro", "photo-lightbox", "demo-booking-form"],
   );
 
-  assert.equal(children[1].type, "BookingModern");
-  assert.equal((document.data as { children: unknown[] }).children.length, 1);
+  assert.equal(children[1].type, "Lightbox");
+  assert.equal(children[2].type, "BookingModern");
+  assert.equal((document.data as { children: unknown[] }).children.length, 2);
 });
 
 test("rejects booking proposals that remove the booking form", async () => {
@@ -665,7 +688,7 @@ test("rejects booking proposals that remove the booking form", async () => {
       document,
       brief: {
         businessName: "Example",
-        industryTemplate: "salon",
+        industry: "hair-salon",
         services: [{ name: "Cut" }],
       },
       page: "booking",

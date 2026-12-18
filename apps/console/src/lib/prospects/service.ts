@@ -1,32 +1,31 @@
 import type { Db } from "mongodb";
 import { randomUUID } from "node:crypto";
 import {
-  prospectDemoBriefSchema,
+  prospectDemoRecordSchema,
+  prospectDemoSettingsSchema,
   prospectDemoSlugSchema,
-  prospectInternalLinksSchema,
+  prospectSiteSchema,
   type ProspectDemo,
-  type ProspectDemoBrief,
   type ProspectDemoJob,
+  type ProspectDemoSettings,
   type ProspectDemoSite,
-  type ProspectInternalLinks,
 } from "../types";
-import { ProspectAssetsService } from "./assets";
 import { prospectsDatabase } from "./database";
 import { prospectsGenerationQueue } from "./queue";
 
 /** Payment settings configure the simulation independently of AI page generation. */
 function withCurrentDraftPayment(demo: ProspectDemo): ProspectDemo {
-  if (!demo.draft?.brief) return demo;
+  if (!demo.draft?.settings) return demo;
 
-  const { demoPayment: _previousPayment, ...brief } = demo.draft.brief;
+  const { demoPayment: _previousPayment, ...settings } = demo.draft.settings;
   return {
     ...demo,
     draft: {
       ...demo.draft,
-      brief: {
-        ...brief,
-        ...(demo.brief.demoPayment
-          ? { demoPayment: demo.brief.demoPayment }
+      settings: {
+        ...settings,
+        ...(demo.settings.demoPayment
+          ? { demoPayment: demo.settings.demoPayment }
           : {}),
       },
     },
@@ -47,28 +46,27 @@ export class ProspectsService {
   async ensureIndexes() {
     await Promise.all([
       this.demos.createIndex({ slug: 1 }, { unique: true }),
+      this.demos.createIndex({ prospectId: 1 }),
       this.jobs.createIndex({ demoId: 1, createdAt: -1 }),
     ]);
   }
 
   async create(
     slug: string,
-    brief: ProspectDemoBrief,
-    internalLinks?: ProspectInternalLinks,
+    settings: ProspectDemoSettings,
+    prospectId: string,
   ): Promise<ProspectDemo> {
     const now = new Date();
-    const demo: ProspectDemo = {
+    const demo: ProspectDemo = prospectDemoRecordSchema.parse({
       _id: randomUUID(),
+      prospectId,
       slug: prospectDemoSlugSchema.parse(slug),
-      brief: prospectDemoBriefSchema.parse(brief),
-      ...(internalLinks !== undefined
-        ? { internalLinks: prospectInternalLinksSchema.parse(internalLinks) }
-        : {}),
+      settings: prospectDemoSettingsSchema.parse(settings),
       active: false,
       revision: 0,
       createdAt: now,
       updatedAt: now,
-    };
+    });
 
     await this.ensureIndexes();
     await this.demos.insertOne(demo);
@@ -86,6 +84,9 @@ export class ProspectsService {
         ),
       })),
     );
+  }
+  async listForProspect(prospectId: string) {
+    return (await this.list()).filter((demo) => demo.prospectId === prospectId);
   }
   async get(id: string) {
     const demo = await this.demos.findOne({ _id: id });
@@ -117,29 +118,20 @@ export class ProspectsService {
 
     if (!demo?.published) return null;
 
-    const { instructions: _instructions, ...publicBrief } =
-      demo.published.brief;
+    const { instructions: _instructions, ...publicSettings } =
+      demo.published.settings;
 
     return {
       slug: demo.slug,
-      published: { ...demo.published, brief: publicBrief },
+      published: { ...demo.published, settings: publicSettings },
     };
   }
-  async updateBrief(
-    id: string,
-    brief: ProspectDemoBrief,
-    internalLinks?: ProspectInternalLinks,
-  ) {
+  async updateSettings(id: string, settings: ProspectDemoSettings) {
     return this.demos.updateOne(
       { _id: id, deleting: { $ne: true } },
       {
         $set: {
-          brief: prospectDemoBriefSchema.parse(brief),
-          ...(internalLinks !== undefined
-            ? {
-                internalLinks: prospectInternalLinksSchema.parse(internalLinks),
-              }
-            : {}),
+          settings: prospectDemoSettingsSchema.parse(settings),
           updatedAt: new Date(),
         },
         $inc: { revision: 1 },
@@ -153,13 +145,43 @@ export class ProspectsService {
         $set: {
           draft: {
             ...draft,
-            brief: prospectDemoBriefSchema.parse(draft.brief),
+            prospect: prospectSiteSchema.parse(draft.prospect),
+            settings: prospectDemoSettingsSchema.parse(draft.settings),
           },
           updatedAt: new Date(),
         },
         $inc: { revision: 1 },
       },
     );
+  }
+  async discardDraft(id: string) {
+    const demo = await this.demos.findOne({ _id: id, deleting: { $ne: true } });
+    if (!demo) return "not-found" as const;
+    if (!demo.draft) return "no-draft" as const;
+    if (
+      await this.jobs.findOne({
+        demoId: id,
+        status: { $in: ["queued", "running"] },
+      })
+    ) {
+      return "generation-active" as const;
+    }
+
+    const result = await this.demos.updateOne(
+      {
+        _id: id,
+        deleting: { $ne: true },
+        draft: { $exists: true },
+        revision: demo.revision,
+      },
+      {
+        $unset: { draft: "", pendingImageChanges: "" },
+        $set: { updatedAt: new Date() },
+        $inc: { revision: 1 },
+      },
+    );
+
+    return result.matchedCount ? ("discarded" as const) : ("changed" as const);
   }
   async saveDraftIfUnchanged(
     id: string,
@@ -172,7 +194,8 @@ export class ProspectsService {
         $set: {
           draft: {
             ...draft,
-            brief: prospectDemoBriefSchema.parse(draft.brief),
+            prospect: prospectSiteSchema.parse(draft.prospect),
+            settings: prospectDemoSettingsSchema.parse(draft.settings),
           },
           updatedAt: new Date(),
         },
@@ -192,7 +215,8 @@ export class ProspectsService {
         $set: {
           draft: {
             ...draft,
-            brief: prospectDemoBriefSchema.parse(draft.brief),
+            prospect: prospectSiteSchema.parse(draft.prospect),
+            settings: prospectDemoSettingsSchema.parse(draft.settings),
           },
           updatedAt: new Date(),
         },
@@ -212,11 +236,11 @@ export class ProspectsService {
               $mergeObjects: [
                 "$draft",
                 {
-                  brief: {
+                  settings: {
                     $setField: {
                       field: "demoPayment",
-                      input: "$draft.brief",
-                      value: { $ifNull: ["$brief.demoPayment", "$$REMOVE"] },
+                      input: "$draft.settings",
+                      value: { $ifNull: ["$settings.demoPayment", "$$REMOVE"] },
                     },
                   },
                 },
@@ -311,7 +335,6 @@ export class ProspectsService {
       }
     }
 
-    await new ProspectAssetsService(this.db).deleteAll(id);
     await this.jobs.deleteMany({ demoId: id });
     await this.demos.deleteOne({ _id: id, deleting: true });
     return "deleted" as const;

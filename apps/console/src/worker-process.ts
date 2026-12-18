@@ -7,7 +7,10 @@ import { generateProspectDemoPage } from "./lib/generate";
 import { getProspectAssetsService } from "./lib/prospects/assets";
 import { untilAborted } from "./lib/prospects/cancellation";
 import { QUEUE_NAME, prospectsRedisConnection } from "./lib/prospects/queue";
+import { getProspectRecordsService } from "./lib/prospects/records";
 import { getProspectsService } from "./lib/prospects/service";
+import { getProspectServicesService } from "./lib/prospects/services";
+import { demoContext, prospectSite } from "./lib/types";
 
 const logger = getLoggerFactory("ProspectDemoWorker")("worker");
 logger.info(
@@ -79,7 +82,7 @@ const worker = new Worker(
       jobLogger.warn(
         {
           event: "job.skipped",
-          prospectId: job.demoId,
+          demoId: job.demoId,
           durationMs: Date.now() - started,
         },
         "Could not start generation for prospect",
@@ -92,7 +95,7 @@ const worker = new Worker(
     const controller = new AbortController();
     let stage: "context" | "home" | "booking" | "save" = "context";
     jobLogger.info(
-      { event: "job.claimed", prospectId: job.demoId, recovered: !claimed },
+      { event: "job.claimed", demoId: job.demoId, recovered: !claimed },
       "Generation job claimed",
     );
 
@@ -108,7 +111,7 @@ const worker = new Worker(
             jobLogger.info(
               {
                 event: "job.cancellation_observed",
-                prospectId: job.demoId,
+                demoId: job.demoId,
                 status: current?.status ?? "missing",
               },
               "Stopping generation",
@@ -121,7 +124,7 @@ const worker = new Worker(
           jobLogger.warn(
             {
               event: "job.cancellation_check_failed",
-              prospectId: job.demoId,
+              demoId: job.demoId,
               errorType: error instanceof Error ? error.name : "unknown",
             },
             "Could not check generation cancellation",
@@ -136,14 +139,29 @@ const worker = new Worker(
       const demo = await service.get(job.demoId);
       if (!demo) throw new Error("Demo not found");
 
-      const images = (await (await getProspectAssetsService()).list(demo._id))
+      const prospect = await (
+        await getProspectRecordsService()
+      ).get(demo.prospectId);
+
+      if (!prospect || prospect.deleting) throw new Error("Prospect not found");
+
+      const siteProspect = prospectSite(
+        prospect,
+        await (await getProspectServicesService()).list(demo.prospectId),
+      );
+
+      const brief = demoContext(siteProspect, demo.settings);
+
+      const images = (
+        await (await getProspectAssetsService()).list(demo.prospectId)
+      )
         .filter((asset) => asset.contentType.startsWith("image/"))
         .map(({ name, url }) => ({ name, url }));
 
       jobLogger.info(
         {
           event: "job.context_loaded",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           imageCount: images.length,
           hasDraft: Boolean(demo.draft),
           revision: demo.revision,
@@ -158,7 +176,7 @@ const worker = new Worker(
             jobLogger.info(
               {
                 event: "generation.tool_started",
-                prospectId: demo._id,
+                prospectId: demo.prospectId,
                 page,
                 conversationId,
                 tool: step.tool,
@@ -169,7 +187,7 @@ const worker = new Worker(
             jobLogger.debug(
               {
                 event: "generation.tool_finished",
-                prospectId: demo._id,
+                prospectId: demo.prospectId,
                 page,
                 conversationId,
                 tool: step.tool,
@@ -190,7 +208,7 @@ const worker = new Worker(
           jobLogger.info(
             {
               event: "generation.response",
-              prospectId: demo._id,
+              prospectId: demo.prospectId,
               page,
               ...result,
             },
@@ -205,7 +223,7 @@ const worker = new Worker(
       jobLogger.info(
         {
           event: "generation.page_started",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           page: "home",
           conversationId,
         },
@@ -217,8 +235,8 @@ const worker = new Worker(
           generateProspectDemoPage({
             document:
               (demo.draft?.home as TEditorConfiguration | undefined) ??
-              seedDocument(demo.brief.businessName),
-            brief: demo.brief,
+              seedDocument(brief.businessName),
+            brief,
             page: "home",
             instruction: job.instruction,
             images,
@@ -231,7 +249,7 @@ const worker = new Worker(
               jobLogger.info(
                 {
                   event: `generation.home_${phase.replaceAll(".", "_")}`,
-                  prospectId: demo._id,
+                  prospectId: demo.prospectId,
                   ...details,
                 },
                 "Home design workflow",
@@ -245,7 +263,7 @@ const worker = new Worker(
       jobLogger.info(
         {
           event: "generation.page_completed",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           page: "home",
           durationMs: Date.now() - pageStarted,
         },
@@ -258,7 +276,7 @@ const worker = new Worker(
       jobLogger.info(
         {
           event: "generation.page_started",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           page: "booking",
           conversationId,
         },
@@ -270,8 +288,8 @@ const worker = new Worker(
           generateProspectDemoPage({
             document:
               (demo.draft?.booking as TEditorConfiguration | undefined) ??
-              seedDocument(`Book with ${demo.brief.businessName}`),
-            brief: demo.brief,
+              seedDocument(`Book with ${brief.businessName}`),
+            brief,
             page: "booking",
             instruction: job.instruction,
             images,
@@ -285,7 +303,7 @@ const worker = new Worker(
       jobLogger.info(
         {
           event: "generation.page_completed",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           page: "booking",
           durationMs: Date.now() - pageStarted,
         },
@@ -296,7 +314,7 @@ const worker = new Worker(
         jobLogger.info(
           {
             event: "job.cancelled",
-            prospectId: demo._id,
+            prospectId: demo.prospectId,
             durationMs: Date.now() - started,
           },
           "Generation stopped before saving",
@@ -311,7 +329,7 @@ const worker = new Worker(
         demo._id,
         demo.revision,
         jobId,
-        { brief: demo.brief, home, booking },
+        { prospect: siteProspect, settings: demo.settings, home, booking },
       );
 
       if (!saved.matchedCount) {
@@ -324,7 +342,7 @@ const worker = new Worker(
       jobLogger.info(
         {
           event: "job.completed",
-          prospectId: demo._id,
+          prospectId: demo.prospectId,
           durationMs: Date.now() - started,
         },
         "Generation draft saved",
@@ -335,7 +353,7 @@ const worker = new Worker(
         jobLogger.info(
           {
             event: "job.cancelled",
-            prospectId: job.demoId,
+            demoId: job.demoId,
             durationMs: Date.now() - started,
           },
           "Generation cancelled",
@@ -348,7 +366,7 @@ const worker = new Worker(
       jobLogger.error(
         {
           event: "job.processing_failed",
-          prospectId: job.demoId,
+          demoId: job.demoId,
           stage,
           errorType: error instanceof Error ? error.name : "unknown",
           durationMs: Date.now() - started,

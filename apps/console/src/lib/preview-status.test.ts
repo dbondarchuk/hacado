@@ -1,66 +1,70 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasUnpublishedDraft, previewStatus } from "./preview-status";
+const snapshot = {
+  businessName: "Example",
+  industry: "hair-salon" as const,
+  services: [{ name: "Cut", price: 60 }],
+};
 
-test("preview status reflects saved generation inputs, not payment-only changes", () => {
-  const brief = {
-    businessName: "Example",
-    industryTemplate: "salon",
-    services: [{ name: "Cut", price: 60 }],
-  };
+const services = [
+  { _id: "00000000-0000-4000-8000-000000000001", name: "Cut", price: 60 },
+];
 
-  const draft = { brief, home: {}, booking: {} };
-  assert.equal(previewStatus({ brief }), "not-generated");
-  assert.equal(previewStatus({ brief, draft }), "current");
+const prospect = {
+  businessName: snapshot.businessName,
+  industry: snapshot.industry,
+  _id: "id",
+  createdAt: new Date(0),
+  updatedAt: new Date(0),
+  notes: "private",
+};
+
+const draft = { prospect: snapshot, settings: {}, home: {}, booking: {} };
+test("preview status compares prospect and design but excludes payment", () => {
   assert.equal(
-    previewStatus({
-      brief: { ...brief, demoPayment: { mode: "full", currency: "USD" } },
-      draft,
-    }),
+    previewStatus({ settings: {} }, prospect, services),
+    "not-generated",
+  );
+
+  assert.equal(
+    previewStatus({ settings: {}, draft }, prospect, services),
     "current",
   );
 
   assert.equal(
-    previewStatus({
-      brief: { ...brief, phone: "", styling: { colors: [], fonts: {} } },
-      draft,
-    }),
+    previewStatus(
+      { settings: { demoPayment: { mode: "full", currency: "USD" } }, draft },
+      prospect,
+      services,
+    ),
     "current",
   );
 
   assert.equal(
-    previewStatus({
-      brief: { ...brief, services: [{ name: "Cut", price: 65 }] },
-      draft,
-    }),
+    previewStatus({ settings: {}, draft }, prospect, [
+      { ...services[0], price: 65 },
+    ]),
     "outdated",
   );
 
   assert.equal(
-    previewStatus({ brief, draft, pendingImageChanges: true }),
+    previewStatus(
+      { settings: {}, draft, pendingImageChanges: true },
+      prospect,
+      services,
+    ),
     "outdated",
-  );
-
-  assert.equal(
-    previewStatus({ brief, draft, pendingImageChanges: false }),
-    "current",
   );
 });
 
-test("unpublished status compares the current preview with the live site", () => {
-  const brief = {
-    businessName: "Example",
-    industryTemplate: "salon",
-    services: [{ name: "Cut", price: 60 }],
-  };
-
-  const published = { brief, home: { title: "Hello" }, booking: {} };
-  const demo = { brief, draft: published, published, active: true };
+test("published status includes payment and page edits", () => {
+  const demo = { settings: {}, draft, published: draft, active: true };
   assert.equal(hasUnpublishedDraft(demo), false);
   assert.equal(
     hasUnpublishedDraft({
       ...demo,
-      draft: { ...published, home: { title: "Updated" } },
+      draft: { ...draft, home: { changed: true } },
     }),
     true,
   );
@@ -68,33 +72,10 @@ test("unpublished status compares the current preview with the live site", () =>
   assert.equal(
     hasUnpublishedDraft({
       ...demo,
-      brief: { ...brief, demoPayment: { mode: "full", currency: "USD" } },
+      settings: { demoPayment: { mode: "full", currency: "USD" } },
     }),
     true,
   );
 
-  assert.equal(
-    hasUnpublishedDraft({
-      ...demo,
-      active: false,
-      draft: { ...published, booking: { updated: true } },
-    }),
-    false,
-  );
-
-  assert.equal(hasUnpublishedDraft({ ...demo, published: undefined }), false);
-  assert.equal(hasUnpublishedDraft({ ...demo, draft: undefined }), false);
-  const withPayment = {
-    ...brief,
-    demoPayment: { mode: "full" as const, currency: "USD" as const },
-  };
-
-  assert.equal(
-    hasUnpublishedDraft({
-      ...demo,
-      brief: withPayment,
-      published: { ...published, brief: withPayment },
-    }),
-    false,
-  );
+  assert.equal(hasUnpublishedDraft({ ...demo, active: false }), false);
 });

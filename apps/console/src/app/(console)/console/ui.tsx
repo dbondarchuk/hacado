@@ -2,7 +2,12 @@
 
 import { demoUrl } from "@/lib/paths";
 import { hasUnpublishedDraft, previewStatus } from "@/lib/preview-status";
-import type { ProspectDemo, ProspectDemoJob } from "@/lib/types";
+import type {
+  Prospect,
+  ProspectDemo,
+  ProspectDemoJob,
+  ProspectService,
+} from "@/lib/types";
 import { useI18n } from "@hacado/i18n/client";
 import { businessIndustryDefinitions } from "@hacado/types/utils";
 import {
@@ -37,7 +42,13 @@ import {
   TableRow,
 } from "@hacado/ui/table";
 import { Textarea } from "@hacado/ui/textarea";
-import { ContactRound, MoreHorizontal, Plus, Search } from "lucide-react";
+import {
+  ContactRound,
+  ExternalLink,
+  MoreHorizontal,
+  Plus,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -50,7 +61,94 @@ function formatDate(date: Date) {
   }).format(new Date(date));
 }
 
-function Status({ demo }: { demo: ManagedDemo }) {
+function PrimaryColor({ demo }: { demo: ManagedDemo }) {
+  const color = demo.settings.styling?.colors?.find(
+    (item) => item.type === "primary",
+  )?.value;
+
+  if (!color) return <span className="text-muted-foreground">Default</span>;
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 rounded-full border"
+        style={{ backgroundColor: color }}
+      />
+      <span>{color.toUpperCase()}</span>
+    </span>
+  );
+}
+
+function paymentLabel(demo: ManagedDemo) {
+  const payment = demo.settings.demoPayment;
+  if (!payment) return "Off";
+  if (payment.mode === "full") return "Full payment";
+  if (payment.mode === "percentage") return `${payment.amount}% deposit`;
+
+  return `${payment.currency} ${payment.amount} deposit`;
+}
+
+function DemoLinks({
+  demo,
+  base,
+  origin,
+  demoBaseDomain,
+  demoOrigin,
+}: {
+  demo: ManagedDemo;
+  base: string;
+  origin: string;
+  demoBaseDomain?: string;
+  demoOrigin?: string;
+}) {
+  if (
+    demo.deleting ||
+    (!demo.draft && !(demo.active && demo.published && origin))
+  ) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {demo.draft && (
+        <Link
+          className="text-primary underline"
+          href={`${base}/preview/${demo._id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Preview<span className="sr-only"> {demo.slug}</span>
+        </Link>
+      )}
+      {demo.active && demo.published && origin && (
+        <a
+          className="text-primary underline"
+          href={demoUrl(origin, demo.slug, demoBaseDomain, demoOrigin)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span className="flex items-center gap-1">
+            <span>
+              Published<span className="sr-only"> {demo.slug}</span>
+            </span>
+            <ExternalLink className="size-3 shrink-0" />
+          </span>
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Status({
+  demo,
+  prospect,
+  services,
+}: {
+  demo: ManagedDemo;
+  prospect: Prospect;
+  services: ProspectService[];
+}) {
   if (demo.deleting) {
     return (
       <Badge variant="warning" size="sm">
@@ -62,9 +160,9 @@ function Status({ demo }: { demo: ManagedDemo }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <Badge variant={demo.active ? "success" : "secondary"} size="sm">
-        {demo.active ? "Published" : "Draft"}
+        {demo.active ? "Published" : demo.draft ? "Draft" : "No draft"}
       </Badge>
-      {previewStatus(demo) === "outdated" && (
+      {previewStatus(demo, prospect, services) === "outdated" && (
         <Badge variant="warning" size="sm">
           Preview out of date
         </Badge>
@@ -74,7 +172,8 @@ function Status({ demo }: { demo: ManagedDemo }) {
           Unpublished changes
         </Badge>
       )}
-      {demo.latestJob?.status === "completed" &&
+      {demo.draft &&
+        demo.latestJob?.status === "completed" &&
         !!demo.latestJob.qualityNotes?.length && (
           <Badge variant="warning" size="sm">
             Review suggestions
@@ -108,6 +207,7 @@ function Actions({
   onAction,
   onCopy,
   onDelete,
+  onDiscard,
   onCancel,
   origin,
   demoBaseDomain,
@@ -119,6 +219,7 @@ function Actions({
   onAction: (id: string, action: "publish" | "deactivate") => void;
   onCopy: (demo: ManagedDemo) => void;
   onDelete: (demo: ManagedDemo) => void;
+  onDiscard: (demo: ManagedDemo) => void;
   onCancel: (demo: ManagedDemo) => void;
   origin: string;
   demoBaseDomain?: string;
@@ -130,7 +231,7 @@ function Actions({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Actions for ${demo.brief.businessName}`}
+          aria-label={`Actions for ${demo.slug}`}
         >
           <MoreHorizontal className="size-4" />
         </Button>
@@ -139,7 +240,7 @@ function Actions({
         {!demo.deleting && (
           <>
             <DropdownMenuItem asChild>
-              <Link href={`${base}/prospects/${demo._id}`}>Edit prospect</Link>
+              <Link href={`${base}/demos/${demo._id}`}>Edit demo</Link>
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => onGenerate(demo)}
@@ -171,6 +272,15 @@ function Actions({
                   onSelect={() => onAction(demo._id, "publish")}
                 >
                   Publish
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => onDiscard(demo)}
+                  disabled={
+                    demo.latestJob?.status === "queued" ||
+                    demo.latestJob?.status === "running"
+                  }
+                >
+                  Discard draft
                 </DropdownMenuItem>
               </>
             )}
@@ -207,7 +317,7 @@ function Actions({
           className="text-destructive focus:text-destructive"
           onSelect={() => onDelete(demo)}
         >
-          Delete prospect
+          Delete demo
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -219,7 +329,13 @@ export function DemoManager({
   base,
   demoBaseDomain,
   demoOrigin,
+  prospectId,
+  prospect,
+  services,
 }: {
+  services: ProspectService[];
+  prospectId: string;
+  prospect: Prospect;
   initialDemos: ManagedDemo[];
   base: string;
   demoBaseDomain?: string;
@@ -239,6 +355,7 @@ export function DemoManager({
   const [origin, setOrigin] = useState("");
   const [selected, setSelected] = useState<ManagedDemo | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ManagedDemo | null>(null);
+  const [discardTarget, setDiscardTarget] = useState<ManagedDemo | null>(null);
   const [instruction, setInstruction] = useState("");
   const [working, setWorking] = useState(false);
   useEffect(() => {
@@ -261,8 +378,16 @@ export function DemoManager({
   );
 
   const refresh = useCallback(async () => {
-    setDemos(await call(""));
-  }, [call]);
+    setDemos(
+      await fetch(`${base}/api/prospects/${prospectId}/demos`).then(
+        async (response) => {
+          if (!response.ok) throw new Error("Could not refresh demos");
+
+          return response.json();
+        },
+      ),
+    );
+  }, [base, prospectId]);
 
   const pending = demos.some(
     (demo) =>
@@ -337,9 +462,29 @@ export function DemoManager({
       );
 
       setDeleteTarget(null);
-      toast.success("Prospect deleted.");
+      toast.success("Demo deleted.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Request failed");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function discardDraft() {
+    if (!discardTarget) return;
+
+    setWorking(true);
+    try {
+      await call(`/${discardTarget._id}/draft`, { method: "DELETE" });
+      await refresh();
+      setDiscardTarget(null);
+      toast.success(
+        "Draft discarded. You can generate a new demo from scratch.",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not discard draft.",
+      );
     } finally {
       setWorking(false);
     }
@@ -358,7 +503,7 @@ export function DemoManager({
   }
 
   const filtered = demos.filter((demo) =>
-    `${demo.brief.businessName} ${demo.slug} ${demo.brief.industryTemplate} ${industryLabel(demo.brief.industryTemplate)}`
+    `${prospect.businessName} ${demo.slug} ${prospect.industry ?? ""} ${industryLabel(prospect.industry ?? "")}`
       .toLowerCase()
       .includes(query.toLowerCase().trim()),
   );
@@ -383,6 +528,7 @@ export function DemoManager({
       onDelete={(item) => {
         setDeleteTarget(item);
       }}
+      onDiscard={setDiscardTarget}
       onCancel={(item) => void cancelGeneration(item)}
     />
   );
@@ -391,24 +537,22 @@ export function DemoManager({
     <div className="mx-auto w-full max-w-7xl">
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Prospects
-          </h1>
+          <h2 className="text-lg font-semibold tracking-tight">Demo sites</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Create and manage personalized demos for your prospects.
+            Create and manage a personalized demo for this prospect.
           </p>
         </div>
         <Button asChild>
-          <Link href={`${base}/prospects/new`}>
-            <Plus className="size-4" /> New prospect
+          <Link href={`${base}/demos/new?prospectId=${prospectId}`}>
+            <Plus className="size-4" /> New demo
           </Link>
         </Button>
       </div>
       <div className="mb-4 relative w-full max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          aria-label="Search prospects"
-          placeholder="Search prospects..."
+          aria-label="Search demos"
+          placeholder="Search demos..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="pl-9"
@@ -420,17 +564,17 @@ export function DemoManager({
             <ContactRound className="size-5 text-muted-foreground" />
           </div>
           <h2 className="font-semibold">
-            {query ? "No prospects found" : "No prospects yet"}
+            {query ? "No demos found" : "No demos yet"}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             {query
               ? "Try a different search."
-              : "Add your first prospect to create a personalized demo."}
+              : "Create a personalized demo for this prospect."}
           </p>
           {!query && (
             <Button asChild variant="outline" className="mt-5">
-              <Link href={`${base}/prospects/new`}>
-                <Plus className="size-4" /> New prospect
+              <Link href={`${base}/demos/new?prospectId=${prospectId}`}>
+                <Plus className="size-4" /> New demo
               </Link>
             </Button>
           )}
@@ -441,10 +585,11 @@ export function DemoManager({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Prospect</TableHead>
-                  <TableHead>Industry</TableHead>
-                  <TableHead>Services</TableHead>
+                  <TableHead>Demo</TableHead>
+                  <TableHead>Primary color</TableHead>
+                  <TableHead>Payment</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Links</TableHead>
                   <TableHead>Updated</TableHead>
                   <TableHead className="w-14">
                     <span className="sr-only">Actions</span>
@@ -457,20 +602,24 @@ export function DemoManager({
                     <TableCell>
                       <Link
                         className="font-medium hover:underline"
-                        href={`${base}/prospects/${demo._id}`}
+                        href={`${base}/demos/${demo._id}`}
                       >
-                        {demo.brief.businessName}
+                        {prospect.businessName}
                       </Link>
                       <div className="mt-0.5 text-xs text-muted-foreground">
                         {demo.slug}
                       </div>
                     </TableCell>
                     <TableCell>
-                      {industryLabel(demo.brief.industryTemplate)}
+                      <PrimaryColor demo={demo} />
                     </TableCell>
-                    <TableCell>{demo.brief.services.length}</TableCell>
+                    <TableCell>{paymentLabel(demo)}</TableCell>
                     <TableCell>
-                      <Status demo={demo} />
+                      <Status
+                        demo={demo}
+                        prospect={prospect}
+                        services={services}
+                      />
                       {demo.latestJob?.status === "completed" &&
                         demo.latestJob.qualityNotes?.map((note, index) => (
                           <p
@@ -487,6 +636,15 @@ export function DemoManager({
                           </p>
                         )}
                     </TableCell>
+                    <TableCell>
+                      <DemoLinks
+                        demo={demo}
+                        base={base}
+                        origin={origin}
+                        demoBaseDomain={demoBaseDomain}
+                        demoOrigin={demoOrigin}
+                      />
+                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDate(demo.updatedAt)}
                     </TableCell>
@@ -500,9 +658,11 @@ export function DemoManager({
             {filtered.map((demo) => (
               <MobileRowCard
                 key={demo._id}
-                title={demo.brief.businessName}
-                href={`${base}/prospects/${demo._id}`}
-                status={<Status demo={demo} />}
+                title={prospect.businessName}
+                href={`${base}/demos/${demo._id}`}
+                status={
+                  <Status demo={demo} prospect={prospect} services={services} />
+                }
                 footer={
                   <>
                     <span className="text-xs text-muted-foreground">
@@ -515,11 +675,20 @@ export function DemoManager({
                 <MobileRowCardDetail label="Subdomain">
                   {demo.slug}
                 </MobileRowCardDetail>
-                <MobileRowCardDetail label="Industry">
-                  {industryLabel(demo.brief.industryTemplate)}
+                <MobileRowCardDetail label="Primary color">
+                  <PrimaryColor demo={demo} />
                 </MobileRowCardDetail>
-                <MobileRowCardDetail label="Services">
-                  {demo.brief.services.length}
+                <MobileRowCardDetail label="Payment">
+                  {paymentLabel(demo)}
+                </MobileRowCardDetail>
+                <MobileRowCardDetail label="Links">
+                  <DemoLinks
+                    demo={demo}
+                    base={base}
+                    origin={origin}
+                    demoBaseDomain={demoBaseDomain}
+                    demoOrigin={demoOrigin}
+                  />
                 </MobileRowCardDetail>
                 {demo.latestJob?.status === "completed" &&
                   demo.latestJob.qualityNotes?.map((note, index) => (
@@ -539,6 +708,42 @@ export function DemoManager({
         </>
       )}
       <Dialog
+        open={!!discardTarget}
+        onOpenChange={(open) => {
+          if (!open && !working) setDiscardTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Discard draft?</DialogTitle>
+            <DialogDescription>
+              This permanently discards the draft pages for{" "}
+              {discardTarget?.slug}. The next generation will start from
+              scratch. Any published site and demo settings will remain
+              available.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={working}
+              onClick={() => setDiscardTarget(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={working}
+              onClick={() => void discardDraft()}
+            >
+              {working ? "Discarding..." : "Discard draft"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
         open={!!selected}
         onOpenChange={(open) => {
           if (!open && !working) setSelected(null);
@@ -550,7 +755,7 @@ export function DemoManager({
               {selected?.draft ? "Revise demo" : "Generate demo"}
             </DialogTitle>
             <DialogDescription>
-              Generate a draft for {selected?.brief.businessName}. Add any extra
+              Generate a draft for {prospect.businessName}. Add any extra
               direction for this generation.
             </DialogDescription>
           </DialogHeader>
@@ -586,11 +791,10 @@ export function DemoManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete prospect?</DialogTitle>
+            <DialogTitle>Delete demo?</DialogTitle>
             <DialogDescription>
-              This permanently deletes {deleteTarget?.brief.businessName}, its
-              demo pages, uploaded files, and generation history. Published
-              links will stop working.
+              This permanently deletes {deleteTarget?.slug}, its demo pages and
+              generation history. Published links will stop working.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -606,7 +810,7 @@ export function DemoManager({
               onClick={() => void deleteProspect()}
               disabled={working}
             >
-              {working ? "Deleting..." : "Delete prospect"}
+              {working ? "Deleting..." : "Delete demo"}
             </Button>
           </DialogFooter>
         </DialogContent>

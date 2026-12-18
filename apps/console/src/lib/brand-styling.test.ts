@@ -1,21 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { prospectBrandStyles, prospectFontsUrl } from "./brand-styling";
-import type { ProspectDemoBrief } from "./types";
+import type { DemoGenerationContext } from "./types";
 
-const brief: ProspectDemoBrief = {
+const brief: DemoGenerationContext = {
   businessName: "Example",
-  industryTemplate: "salon",
+  industry: "hair-salon",
   services: [{ name: "Cut" }],
-  primaryColor: "#ff0000",
 };
 
-test("uses legacy primary colors and applies brand overrides and font roles", () => {
-  const legacy = prospectBrandStyles(brief, true) as Record<string, string>;
-  assert.equal(legacy["--value-primary-color"], "0 100% 50%");
-  assert.equal(legacy["--value-primary-foreground-color"], "0 0% 0%");
-  assert.equal(legacy["--primary-foreground"], "0 0% 0%");
-  const custom: ProspectDemoBrief = {
+test("applies brand overrides and font roles", () => {
+  const custom: DemoGenerationContext = {
     ...brief,
     styling: {
       colors: [
@@ -36,7 +31,7 @@ test("uses legacy primary colors and applies brand overrides and font roles", ()
   assert.match(prospectFontsUrl(custom)!, /family=Inter/);
   assert.equal(prospectFontsUrl(brief), undefined);
   const dark = prospectBrandStyles(
-    { ...brief, primaryColor: "#111111" },
+    { ...brief, styling: { colors: [{ type: "primary", value: "#111111" }] } },
     true,
   ) as Record<string, string>;
 

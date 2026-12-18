@@ -31,8 +31,11 @@ export default async function EditorPage({
     <ConsoleShell base={base}>
       <Breadcrumbs
         items={[
-          { title: "Prospects", link: base || "/" },
-          { title: demo.brief.businessName, link: `${base}/prospects/${id}` },
+          { title: "Prospects", link: `${base}/prospects` },
+          {
+            title: demo.draft.prospect.businessName,
+            link: `${base}/prospects/${demo.prospectId}`,
+          },
           { title: "Edit pages", link: `${base}/editor/${id}` },
         ]}
       />

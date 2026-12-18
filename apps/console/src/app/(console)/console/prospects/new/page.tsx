@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConsoleShell } from "../../console-shell";
-import { ProspectForm } from "../../prospect-form";
+import { ProspectProfileForm } from "../../prospect-profile-form";
 export const dynamic = "force-dynamic";
 
 export default async function NewProspectPage() {
@@ -18,11 +18,16 @@ export default async function NewProspectPage() {
     <ConsoleShell base={base}>
       <Breadcrumbs
         items={[
-          { title: "Prospects", link: base || "/" },
+          { title: "Prospects", link: `${base}/prospects` },
           { title: "New prospect", link: `${base}/prospects/new` },
         ]}
       />
-      <ProspectForm base={base} />
+      <div className="mx-auto w-full">
+        <h1 className="mb-6 text-2xl font-semibold tracking-tight md:text-3xl">
+          New prospect
+        </h1>
+        <ProspectProfileForm base={base} />
+      </div>
     </ConsoleShell>
   );
 }

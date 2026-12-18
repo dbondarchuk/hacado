@@ -1,182 +1,117 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { test } from "node:test";
 import {
-  prospectDemoBriefSchema,
+  prospectBusinessSchema,
+  prospectDemoSettingsSchema,
   prospectDemoSlugSchema,
-  prospectInternalLinksSchema,
+  prospectInputSchema,
+  prospectOutreachSchema,
+  prospectPatchSchema,
+  prospectSiteSchema,
 } from "./types";
 
-describe("prospect demo input", () => {
-  it("accepts a brief without invented optional details", () => {
-    const result = prospectDemoBriefSchema.parse({
-      businessName: "Example",
-      industryTemplate: "salon",
-      services: [{ name: "Cut" }],
-    });
-
-    assert.equal(result.email, undefined);
-    assert.equal(result.services[0].price, undefined);
+test("prospect fields and private links are validated at the top level", () => {
+  const result = prospectInputSchema.parse({
+    businessName: " Studio ",
+    current_booking_method: "Instagram DMs",
+    google_maps_url: "https://maps.google.com/example",
+    instagram_url: "https://instagram.com/example",
+    website_url: "https://example.com",
+    booking_url: "https://example.com/book",
+    rating: 4.5,
+    address: {
+      streetAddress: "123 Main",
+      addressLocality: "Toronto",
+      addressRegion: "ON",
+      postalCode: "M5V 1A1",
+      addressCountry: "CA",
+    },
+    industry: "hair-salon",
   });
 
-  it("accepts optional business context and preserves supplied testimonials", () => {
-    const brief = prospectDemoBriefSchema.parse({
-      businessName: "Example",
-      industryTemplate: "salon",
-      services: [{ name: "Cut" }],
-      businessDescription: "  A local studio  ",
-      targetAudience: "Adults",
-      specialties: "Color",
-      locationDetails: "Downtown",
-      brandPersonality: "Warm",
-      testimonials: "A real quote - Alex",
-    });
+  assert.equal(result.businessName, "Studio");
+  assert.equal(result.address?.addressCountry, "CA");
+  assert.equal(prospectBusinessSchema.safeParse(result).success, true);
+  assert.equal("city" in prospectBusinessSchema.shape, false);
+  assert.equal("services" in prospectBusinessSchema.shape, false);
+  assert.deepEqual(Object.keys(prospectOutreachSchema.shape).sort(), [
+    "message",
+    "notes",
+    "opener_variant",
+  ]);
 
-    assert.equal(brief.businessDescription, "A local studio");
-    assert.equal(brief.testimonials, "A real quote - Alex");
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({
-        ...brief,
-        testimonials: "x".repeat(4001),
-      }).success,
-      false,
-    );
+  assert.equal(
+    prospectPatchSchema.safeParse({ website_url: "javascript:alert(1)" })
+      .success,
+    false,
+  );
+
+  assert.equal(
+    prospectPatchSchema.safeParse({ address: { addressCountry: "invalid" } })
+      .success,
+    false,
+  );
+
+  assert.equal(prospectPatchSchema.safeParse({ rating: 5.1 }).success, false);
+  const site = prospectSiteSchema.parse({
+    ...result,
+    services: [{ name: "Cut", group: " Hair " }],
+    notes: "Private",
+    message: "Private",
+    instagram_url: "https://instagram.com/example",
   });
 
-  it("accepts optional service groups and limits their length", () => {
-    const brief = {
-      businessName: "Example",
-      industryTemplate: "salon",
-      services: [
-        { name: "Cut", group: "  Hair care  " },
-        { name: "Consultation" },
-      ],
-    };
+  assert.equal("notes" in site, false);
+  assert.equal("instagram_url" in site, false);
+  assert.equal("city" in site, false);
+  assert.equal(site.services[0].group, "Hair");
+  assert.equal("rating" in site, false);
+  assert.equal("current_booking_method" in site, false);
+});
 
-    const result = prospectDemoBriefSchema.parse(brief);
-    assert.equal(result.services[0].group, "Hair care");
-    assert.equal(result.services[1].group, undefined);
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({
-        ...brief,
-        services: [{ name: "Cut", group: "x".repeat(121) }],
-      }).success,
-      false,
-    );
-  });
+test("demo settings and site requirements are independently validated", () => {
+  assert.equal(
+    prospectInputSchema.safeParse({
+      businessName: "X",
+      industry: "not-an-industry",
+    }).success,
+    false,
+  );
 
-  it("validates simulated payment modes and currency", () => {
-    const brief = {
-      businessName: "Example",
-      industryTemplate: "salon",
-      services: [{ name: "Cut" }],
-    };
+  assert.equal(prospectDemoSlugSchema.safeParse("console").success, false);
+  assert.equal(
+    prospectSiteSchema.safeParse({
+      businessName: "X",
+      industry: "hair-salon",
+      services: [],
+    }).success,
+    false,
+  );
 
-    for (const demoPayment of [
-      { mode: "full", currency: "USD" },
-      { mode: "percentage", currency: "CAD", amount: 25 },
-      { mode: "fixed", currency: "EUR", amount: 20 },
-    ]) {
-      assert.equal(
-        prospectDemoBriefSchema.safeParse({ ...brief, demoPayment }).success,
-        true,
-      );
-    }
+  assert.equal(
+    prospectDemoSettingsSchema.safeParse({
+      demoPayment: { mode: "percentage", currency: "USD", amount: 25 },
+    }).success,
+    true,
+  );
 
-    for (const demoPayment of [
-      { mode: "percentage", currency: "USD", amount: 101 },
-      { mode: "fixed", currency: "USD", amount: 0 },
-      { mode: "full", currency: "invalid" },
-      { mode: "percentage", currency: "USD" },
-    ]) {
-      assert.equal(
-        prospectDemoBriefSchema.safeParse({ ...brief, demoPayment }).success,
-        false,
-      );
-    }
+  assert.equal(
+    prospectDemoSettingsSchema.safeParse({
+      demoPayment: { mode: "percentage", currency: "USD", amount: 101 },
+    }).success,
+    false,
+  );
 
-    assert.equal(prospectDemoBriefSchema.safeParse(brief).success, true);
-  });
+  assert.equal(
+    prospectDemoSettingsSchema.safeParse({
+      styling: { colors: [{ type: "primary", value: "red" }] },
+    }).success,
+    false,
+  );
 
-  it("rejects invalid slugs, colors, and empty services", () => {
-    assert.equal(prospectDemoSlugSchema.safeParse("console").success, false);
-    assert.equal(
-      prospectDemoSlugSchema.safeParse("acme.example").success,
-      false,
-    );
-
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({
-        businessName: "X",
-        industryTemplate: "salon",
-        primaryColor: "red",
-        services: [],
-      }).success,
-      false,
-    );
-  });
-
-  it("validates brand fonts and unique color overrides", () => {
-    const brief = {
-      businessName: "Example",
-      industryTemplate: "salon",
-      services: [{ name: "Cut" }],
-    };
-
-    const styling = {
-      colors: [
-        { type: "primary", value: "#abc" },
-        { type: "background", value: "#ffffff" },
-      ],
-      fonts: { primary: "Inter", secondary: "Playfair Display" },
-    };
-
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({ ...brief, styling }).success,
-      true,
-    );
-
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({
-        ...brief,
-        styling: { ...styling, colors: [styling.colors[0], styling.colors[0]] },
-      }).success,
-      false,
-    );
-
-    assert.equal(
-      prospectDemoBriefSchema.safeParse({
-        ...brief,
-        styling: { ...styling, fonts: { primary: "Not a real font" } },
-      }).success,
-      false,
-    );
-  });
-
-  it("accepts optional internal links and rejects non-web URLs", () => {
-    assert.deepEqual(
-      prospectInternalLinksSchema.parse({
-        instagramUrl: "https://instagram.com/example",
-        websiteUrl: "",
-        bookingUrl: "http://example.com/book",
-      }),
-      {
-        instagramUrl: "https://instagram.com/example",
-        websiteUrl: "",
-        bookingUrl: "http://example.com/book",
-      },
-    );
-
-    assert.equal(
-      prospectInternalLinksSchema.safeParse({
-        websiteUrl: "javascript:alert(1)",
-      }).success,
-      false,
-    );
-
-    assert.equal(
-      prospectInternalLinksSchema.safeParse({ bookingUrl: "not a url" })
-        .success,
-      false,
-    );
-  });
+  assert.equal(
+    prospectDemoSettingsSchema.safeParse({ businessName: "Wrong record" })
+      .success,
+    false,
+  );
 });

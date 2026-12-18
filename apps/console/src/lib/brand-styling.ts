@@ -4,7 +4,7 @@ import {
 } from "@hacado/types/configuration/styling";
 import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
 import type { CSSProperties } from "react";
-import type { ProspectDemoBrief } from "./types";
+import type { DemoGenerationContext } from "./types";
 
 function hexToHsl(value: string): string {
   const raw = value.slice(1);
@@ -54,15 +54,11 @@ function contrastingText(value: string): string {
 
 /** Scope brand tokens to a demo or builder, keeping console chrome independent. */
 export function prospectBrandStyles(
-  brief: ProspectDemoBrief,
+  brief: DemoGenerationContext,
   includeSemantic = false,
 ): CSSProperties {
   const variables: Record<string, string> = {};
   const colors = [...(brief.styling?.colors ?? [])];
-  if (brief.primaryColor && !colors.some((item) => item.type === "primary")) {
-    colors.push({ type: "primary", value: brief.primaryColor });
-  }
-
   const primary = colors.find((item) => item.type === "primary");
   if (
     primary &&
@@ -98,7 +94,7 @@ export function prospectBrandStyles(
   return variables as CSSProperties;
 }
 
-export function prospectFontsUrl(brief: ProspectDemoBrief) {
+export function prospectFontsUrl(brief: DemoGenerationContext) {
   const fonts = [
     ...new Set(
       Object.values(brief.styling?.fonts ?? {}).filter(

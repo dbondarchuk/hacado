@@ -1,7 +1,11 @@
 import { deepEqual } from "@hacado/utils/deep-equal";
-import type { ProspectDemo } from "./types";
+import {
+  prospectSite,
+  type Prospect,
+  type ProspectDemo,
+  type ProspectService,
+} from "./types";
 
-/** Ignore empty optional fields and object key order when comparing saved briefs. */
 function normalize(value: unknown): unknown {
   if (value == null || value === "") return undefined;
 
@@ -15,40 +19,49 @@ function normalize(value: unknown): unknown {
   const entries = Object.entries(value).flatMap(([key, child]) => {
     if (key === "demoPayment") return [];
 
-    const normalized = normalize(child);
-    return normalized === undefined ? [] : [[key, normalized]];
+    const result = normalize(child);
+    return result === undefined ? [] : [[key, result]];
   });
 
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
 export function previewStatus(
-  demo: Pick<ProspectDemo, "brief" | "draft" | "pendingImageChanges">,
+  demo: Pick<ProspectDemo, "settings" | "draft" | "pendingImageChanges">,
+  prospect: Prospect,
+  services: ProspectService[],
 ): "not-generated" | "outdated" | "current" {
-  if (!demo.draft?.brief) return "not-generated";
+  if (!demo.draft) return "not-generated";
 
+  const current = prospectSite(prospect, services);
   return demo.pendingImageChanges ||
-    !deepEqual(normalize(demo.brief), normalize(demo.draft.brief))
+    !deepEqual(
+      normalize({ prospect: current, settings: demo.settings }),
+      normalize({
+        prospect: demo.draft.prospect,
+        settings: demo.draft.settings,
+      }),
+    )
     ? "outdated"
     : "current";
 }
 
-/** Payment is read from the current brief in previews and when publishing. */
 export function hasUnpublishedDraft(
-  demo: Pick<ProspectDemo, "active" | "brief" | "draft" | "published">,
+  demo: Pick<ProspectDemo, "active" | "settings" | "draft" | "published">,
 ): boolean {
-  if (!demo.active || !demo.draft?.brief || !demo.published) return false;
+  if (!demo.active || !demo.draft || !demo.published) return false;
 
-  const { demoPayment: _previousPayment, ...brief } = demo.draft.brief;
-  const preview = {
-    ...demo.draft,
-    brief: {
-      ...brief,
-      ...(demo.brief.demoPayment
-        ? { demoPayment: demo.brief.demoPayment }
-        : {}),
+  const { demoPayment: _previousPayment, ...settings } = demo.draft.settings;
+  return !deepEqual(
+    {
+      ...demo.draft,
+      settings: {
+        ...settings,
+        ...(demo.settings.demoPayment
+          ? { demoPayment: demo.settings.demoPayment }
+          : {}),
+      },
     },
-  };
-
-  return !deepEqual(preview, demo.published);
+    demo.published,
+  );
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { POST as manageDemos } from "../app/(console)/console/api/demos/[[...path]]/route";
 import { GET as getOpenApi } from "../app/(console)/console/api/openapi.json/route";
-import { prospectDemoBriefSchema } from "./types";
+import { prospectSiteSchema } from "./types";
 
 test("serves the OpenAPI document anonymously while management remains protected", async () => {
   const response = await getOpenApi(
@@ -15,45 +15,77 @@ test("serves the OpenAPI document anonymously while management remains protected
   assert.equal(document.openapi, "3.1.0");
   assert.ok(document.security.length);
   assert.ok(document.paths["/demos"]);
+  assert.ok(document.paths["/demos/{id}/draft"].delete);
+  assert.ok(document.paths["/prospects"]);
+  assert.ok(document.paths["/prospects/{id}/demos"]);
+  assert.ok(document.paths["/prospects/{id}/services"]);
+  assert.ok(document.paths["/prospects/{id}/outreach/generate"].post);
+  assert.ok(document.paths["/prospects/{id}/services/{serviceId}"].patch);
+  assert.ok(document.paths["/prospects/{id}"].patch);
+  assert.ok(document.components.schemas.ProspectRecord.properties.message);
+  assert.ok(
+    document.components.schemas.ProspectRecord.properties.instagram_url,
+  );
+
+  assert.ok(
+    document.components.schemas.ProspectRecord.properties.address.properties
+      .streetAddress,
+  );
+
+  assert.equal(
+    document.components.schemas.ProspectRecord.properties.business,
+    undefined,
+  );
+
+  assert.equal(
+    document.components.schemas.ProspectRecord.properties.internalLinks,
+    undefined,
+  );
+
+  assert.ok(document.components.schemas.Demo.properties.settings);
+  assert.equal(document.components.schemas.Demo.properties.brief, undefined);
   const industry =
-    document.components.schemas.Brief.properties.industryTemplate;
+    document.components.schemas.ProspectRecord.properties.industry;
 
   assert.deepEqual(
     industry["x-suggested-values"],
     businessIndustryDefinitions.map((item) => item.id),
   );
 
-  assert.equal(industry.enum, undefined);
-  const group =
-    document.components.schemas.Brief.properties.services.items.properties
-      .group;
+  assert.deepEqual(
+    industry.enum,
+    businessIndustryDefinitions.map((item) => item.id),
+  );
+
+  const group = document.components.schemas.ProspectService.properties.group;
 
   assert.equal(group.maxLength, 120);
-  assert.ok(document.components.schemas.Brief.properties.demoPayment);
+  assert.ok(document.components.schemas.DemoSettings.properties.demoPayment);
   assert.equal(
-    document.components.schemas.Brief.properties.testimonials.maxLength,
+    document.components.schemas.ProspectRecord.properties.testimonials
+      .maxLength,
     4000,
   );
 
   assert.ok(group.description.includes("booking category"));
-  assert.ok(industry.description.includes("Other nonempty strings"));
+  assert.ok(industry.description.includes("shared business industry catalog"));
   assert.equal(
-    prospectDemoBriefSchema.safeParse({
+    prospectSiteSchema.safeParse({
       businessName: "Example",
-      industryTemplate: "custom business",
+      industry: "hair-salon",
       services: [{ name: "Service" }],
     }).success,
     true,
   );
 
   assert.ok(
-    document.components.schemas.Prospect.properties.slug.description.includes(
+    document.components.schemas.Demo.properties.slug.description.includes(
       "x-published-demo-url-template",
     ),
   );
 
   assert.ok(
-    document.components.schemas.Prospect.properties.slug.not.enum.includes(
+    document.components.schemas.Demo.properties.slug.not.enum.includes(
       "console",
     ),
   );
@@ -65,7 +97,7 @@ test("serves the OpenAPI document anonymously while management remains protected
   );
 
   assert.deepEqual(
-    document.paths["/demos/{id}/assets"].post.requestBody.content[
+    document.paths["/prospects/{id}/assets"].post.requestBody.content[
       "application/json"
     ].schema.properties.kind.enum,
     ["logo", "additional"],

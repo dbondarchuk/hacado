@@ -1,5 +1,9 @@
 import { stylingConfigurationSchema } from "@hacado/types/configuration/styling";
-import { zCurrency } from "@hacado/types/utils";
+import {
+  postalAddressSchema,
+  zBusinessIndustry,
+  zCurrency,
+} from "@hacado/types/utils";
 import { z } from "zod";
 
 export const prospectBrandStylingSchema = stylingConfigurationSchema.pick({
@@ -7,21 +11,19 @@ export const prospectBrandStylingSchema = stylingConfigurationSchema.pick({
   fonts: true,
 });
 
-const internalLinkSchema = z
+const webUrl = z
   .url()
   .max(2048)
   .regex(/^https?:\/\//i)
   .or(z.literal(""));
 
-/** Private prospect research, never included in a generated or published site. */
-export const prospectInternalLinksSchema = z.object({
-  instagramUrl: internalLinkSchema.optional(),
-  websiteUrl: internalLinkSchema.optional(),
-  bookingUrl: internalLinkSchema.optional(),
+export const prospectOutreachSchema = z.object({
+  notes: z.string().trim().max(10000).optional(),
+  opener_variant: z.string().trim().max(500).optional(),
+  message: z.string().trim().max(10000).optional(),
 });
 
-export type ProspectInternalLinks = z.infer<typeof prospectInternalLinksSchema>;
-
+export type ProspectOutreach = z.infer<typeof prospectOutreachSchema>;
 export const demoPaymentSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("full"), currency: zCurrency }),
   z.object({
@@ -36,80 +38,145 @@ export const demoPaymentSchema = z.discriminatedUnion("mode", [
   }),
 ]);
 
-/** Information explicitly supplied by the team; it is the source of truth for AI. */
-export const prospectDemoBriefSchema = z.object({
-  businessName: z.string().trim().min(1).max(160),
-  industryTemplate: z.string().trim().min(1).max(120),
-  logoUrl: z.url().optional().or(z.literal("")),
-  primaryColor: z
+export const prospectServiceSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  group: z
     .string()
-    .regex(/^#[0-9a-f]{6}$/i)
+    .trim()
+    .max(120)
     .optional()
-    .or(z.literal("")),
-  styling: prospectBrandStylingSchema.optional(),
+    .describe(
+      "Optional booking category. Services with the same group, ignoring case and surrounding whitespace, appear together; ungrouped services remain at the top level.",
+    ),
+  description: z.string().trim().max(1000).optional(),
+  durationMinutes: z.number().int().min(1).max(1440).optional(),
+  price: z.number().min(0).optional(),
+});
+
+export const prospectServiceInputSchema = prospectServiceSchema
+  .extend({ _id: z.string().uuid().optional() })
+  .strict();
+
+export type ProspectServiceInput = z.infer<typeof prospectServiceInputSchema>;
+export const prospectServiceRecordSchema = prospectServiceSchema
+  .extend({ _id: z.string().uuid() })
+  .strict();
+
+export type ProspectService = z.infer<typeof prospectServiceRecordSchema>;
+
+export const prospectBusinessSchema = z.object({
+  businessName: z.string().trim().min(1).max(160),
   email: z.email().optional().or(z.literal("")),
   phone: z.string().trim().max(80).optional(),
-  address: z.string().trim().max(500).optional(),
+  current_booking_method: z.string().trim().max(500).optional(),
+  google_maps_url: webUrl.optional(),
+  instagram_url: webUrl.optional(),
+  website_url: webUrl.optional(),
+  booking_url: webUrl.optional(),
+  rating: z.number().min(0).max(5).optional(),
+  industry: zBusinessIndustry.optional(),
+  logoUrl: z.url().optional().or(z.literal("")),
+  address: postalAddressSchema.optional(),
   businessDescription: z.string().trim().max(3000).optional(),
   targetAudience: z.string().trim().max(1000).optional(),
   specialties: z.string().trim().max(1500).optional(),
   locationDetails: z.string().trim().max(1000).optional(),
   brandPersonality: z.string().trim().max(1000).optional(),
   testimonials: z.string().trim().max(4000).optional(),
-  demoPayment: demoPaymentSchema
-    .optional()
-    .describe(
-      "Optional simulated payment for priced services. Amounts are in major currency units; percentage deposits are capped at 100. No real payment is taken.",
-    ),
-  services: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1).max(160),
-        group: z
-          .string()
-          .trim()
-          .max(120)
-          .optional()
-          .describe(
-            "Optional booking category. Services with the same group, ignoring case and surrounding whitespace, appear together; ungrouped services remain at the top level.",
-          ),
-        description: z.string().trim().max(1000).optional(),
-        durationMinutes: z.number().int().min(1).max(1440).optional(),
-        price: z.number().min(0).optional(),
-      }),
-    )
-    .min(1)
-    .max(50),
-  instructions: z.string().trim().max(10000).optional(),
 });
 
-export { prospectDemoSlugSchema } from "./prospect-slug";
+export type ProspectBusiness = Partial<z.infer<typeof prospectBusinessSchema>>;
+export const prospectInputSchema = prospectBusinessSchema
+  .extend({
+    ...prospectOutreachSchema.shape,
+  })
+  .strict();
 
-export type ProspectDemoBrief = z.infer<typeof prospectDemoBriefSchema>;
+export const prospectPatchSchema = prospectInputSchema.partial();
+export type ProspectInput = z.infer<typeof prospectInputSchema>;
+export type ProspectPatch = z.infer<typeof prospectPatchSchema>;
+export const prospectRecordSchema = prospectInputSchema.extend({
+  _id: z.string().min(1),
+  deleting: z.boolean().optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
 
-/** Page-builder documents are deliberately independent of organization pages. */
-export type ProspectDemoSite = {
-  home: unknown;
-  booking: unknown;
-  brief: ProspectDemoBrief;
-};
+export type Prospect = z.infer<typeof prospectRecordSchema>;
 
-export type ProspectDemo = {
-  _id: string;
-  slug: string;
-  brief: ProspectDemoBrief;
-  internalLinks?: ProspectInternalLinks;
-  draft?: ProspectDemoSite;
-  published?: ProspectDemoSite;
-  active: boolean;
-  deleting?: boolean;
-  generationJobId?: string;
-  /** New or removed generation images since the last successful generation. */
-  pendingImageChanges?: boolean;
-  revision: number;
-  createdAt: Date;
-  updatedAt: Date;
-};
+export const prospectDemoSettingsSchema = z
+  .object({
+    styling: prospectBrandStylingSchema.optional(),
+    demoPayment: demoPaymentSchema
+      .optional()
+      .describe(
+        "Simulated payment for priced services; no real payment is taken.",
+      ),
+    instructions: z.string().trim().max(10000).optional(),
+  })
+  .strict();
+
+export type ProspectDemoSettings = z.infer<typeof prospectDemoSettingsSchema>;
+/** Public business data captured when a site is generated. */
+export const prospectSiteSchema = prospectBusinessSchema
+  .omit({
+    current_booking_method: true,
+    google_maps_url: true,
+    instagram_url: true,
+    website_url: true,
+    booking_url: true,
+    rating: true,
+  })
+  .extend({
+    industry: zBusinessIndustry,
+    services: z.array(prospectServiceSchema).min(1).max(50),
+  });
+
+export type ProspectSite = z.infer<typeof prospectSiteSchema>;
+
+export function prospectSite(
+  prospect: ProspectInput,
+  services: ProspectService[],
+): ProspectSite {
+  return prospectSiteSchema.parse({ ...prospect, services });
+}
+
+export type DemoGenerationContext = ProspectSite & ProspectDemoSettings;
+
+export function demoContext(
+  prospect: ProspectSite,
+  settings: ProspectDemoSettings,
+): DemoGenerationContext {
+  return { ...prospect, ...settings };
+}
+
+import { prospectDemoSlugSchema } from "./prospect-slug";
+export { prospectDemoSlugSchema };
+export const prospectDemoSiteSchema = z.object({
+  home: z.unknown(),
+  booking: z.unknown(),
+  prospect: prospectSiteSchema,
+  settings: prospectDemoSettingsSchema,
+});
+
+export type ProspectDemoSite = z.infer<typeof prospectDemoSiteSchema>;
+export const prospectDemoRecordSchema = z.object({
+  _id: z.string().min(1),
+  prospectId: z.string().min(1),
+  slug: prospectDemoSlugSchema,
+  settings: prospectDemoSettingsSchema,
+  draft: prospectDemoSiteSchema.optional(),
+  published: prospectDemoSiteSchema.optional(),
+  active: z.boolean(),
+  deleting: z.boolean().optional(),
+  generationJobId: z.string().optional(),
+  pendingImageChanges: z.boolean().optional(),
+  revision: z.number().int().nonnegative(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export type ProspectDemo = z.infer<typeof prospectDemoRecordSchema>;
 
 export type ProspectDemoJob = {
   _id: string;

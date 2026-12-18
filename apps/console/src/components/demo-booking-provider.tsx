@@ -5,7 +5,7 @@ import {
   demoMembers,
   demoServices,
 } from "@/lib/demo-booking";
-import type { ProspectDemoBrief } from "@/lib/types";
+import type { DemoGenerationContext } from "@/lib/types";
 import { BookingSimulationProvider } from "@hacado/page-builder/booking/simulation";
 import { ConfigContext } from "@hacado/ui/context";
 import { useContext, useMemo } from "react";
@@ -14,7 +14,7 @@ export function DemoBookingProvider({
   brief,
   children,
 }: {
-  brief: ProspectDemoBrief;
+  brief: DemoGenerationContext;
   children: React.ReactNode;
 }) {
   const config = useContext(ConfigContext);

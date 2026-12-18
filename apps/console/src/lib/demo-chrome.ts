@@ -1,5 +1,6 @@
 import type { PageHeaderUpdateModel } from "@hacado/types/pages";
-import type { ProspectDemoBrief } from "./types";
+import { formatPostalAddress } from "@hacado/types/utils";
+import type { DemoGenerationContext } from "./types";
 
 export function demoHeader(
   base: string,
@@ -24,7 +25,7 @@ export function demoHeader(
 }
 
 /** A page-builder footer document, supplied with the prospect's actual details. */
-export function demoFooter(brief: ProspectDemoBrief) {
+export function demoFooter(brief: DemoGenerationContext) {
   const lines: { text: string; href?: string }[] = [
     { text: brief.businessName },
     ...(brief.email
@@ -38,7 +39,9 @@ export function demoFooter(brief: ProspectDemoBrief) {
           },
         ]
       : []),
-    ...(brief.address ? [{ text: brief.address }] : []),
+    ...(brief.address && formatPostalAddress(brief.address)
+      ? [{ text: formatPostalAddress(brief.address) }]
+      : []),
   ];
 
   return {

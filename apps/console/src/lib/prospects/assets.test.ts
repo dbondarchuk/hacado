@@ -86,8 +86,15 @@ test(
 
     try {
       await db
-        .collection("prospect_demos")
-        .insertOne({ _id: "test" as never, brief: {}, revision: 0 });
+        .collection("prospects")
+        .insertOne({ _id: "test" as never, businessName: "Test" });
+
+      await db.collection("prospect_demos").insertOne({
+        _id: "demo" as never,
+        prospectId: "test",
+        brief: {},
+        revision: 0,
+      });
 
       const service = new ProspectAssetsService(db);
       const logo = await service.upload(
@@ -101,11 +108,8 @@ test(
       assert.equal(logo.contentType, "image/png");
       assert.deepEqual(Buffer.from(await service.read(logo)), png);
       assert.equal(
-        (
-          await db
-            .collection("prospect_demos")
-            .findOne({ _id: "test" as never })
-        )?.brief.logoUrl,
+        (await db.collection("prospects").findOne({ _id: "test" as never }))
+          ?.logoUrl,
         logo.url,
       );
 
@@ -122,11 +126,8 @@ test(
       assert.equal(await service.delete("test", logo._id), "deleted");
       assert.equal(await service.get(logo._id), null);
       assert.equal(
-        (
-          await db
-            .collection("prospect_demos")
-            .findOne({ _id: "test" as never })
-        )?.brief.logoUrl,
+        (await db.collection("prospects").findOne({ _id: "test" as never }))
+          ?.logoUrl,
         undefined,
       );
 

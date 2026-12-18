@@ -3,9 +3,72 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { hasUnpublishedDraft } from "./preview-status";
+import { ProspectRecordsService } from "./prospects/records";
 import { ProspectsService } from "./prospects/service";
+import { ProspectServicesService } from "./prospects/services";
 
 const uri = process.env.CONSOLE_DEMOS_TEST_MONGO_URI;
+
+test(
+  "discarding a draft preserves the published site and rejects stale saves",
+  { skip: !uri },
+  async () => {
+    const client = new MongoClient(uri!);
+    await client.connect();
+    const db = client.db(
+      `discard_draft_test_${randomUUID().replaceAll("-", "")}`,
+    );
+
+    try {
+      const service = new ProspectsService(db);
+      const demo = await service.create(
+        "discard-test",
+        { instructions: "Keep styling" },
+        "prospect",
+      );
+
+      const draft = {
+        prospect: {
+          businessName: "Example",
+          industry: "hair-salon" as const,
+          services: [{ name: "Cut" }],
+        },
+        settings: {},
+        home: { version: 1 },
+        booking: {},
+      };
+
+      await service.saveDraft(demo._id, draft);
+      await service.publish(demo._id);
+      await service.saveDraft(demo._id, { ...draft, home: { version: 2 } });
+      const job = await service.createJob(demo._id);
+      assert.equal(await service.discardDraft(demo._id), "generation-active");
+      await service.cancelJob(job._id);
+      const before = (await service.get(demo._id))!;
+      assert.equal(await service.discardDraft(demo._id), "discarded");
+      const after = (await service.get(demo._id))!;
+      assert.equal(after.draft, undefined);
+      assert.equal(after.revision, before.revision + 1);
+      assert.equal(after.settings.instructions, "Keep styling");
+      assert.deepEqual(
+        (await service.getPublic("discard-test"))?.published.home,
+        { version: 1 },
+      );
+
+      assert.equal(
+        (await service.saveDraftIfUnchanged(demo._id, before.revision, draft))
+          .matchedCount,
+        0,
+      );
+
+      assert.equal(await service.discardDraft(demo._id), "no-draft");
+      assert.equal(await service.discardDraft("missing"), "not-found");
+    } finally {
+      await db.dropDatabase();
+      await client.close();
+    }
+  },
+);
 
 test(
   "demo snapshots are isolated and jobs have a single claimant",
@@ -18,58 +81,64 @@ test(
     );
 
     const service = new ProspectsService(db);
-    const brief = {
+    const siteProspect = {
       businessName: "Example",
-      industryTemplate: "salon",
+      industry: "hair-salon" as const,
+      services: [{ name: "Cut" }],
+    };
+
+    const settings = {
       instructions: "Internal outreach notes",
       styling: {
         colors: [{ type: "primary" as const, value: "#abc" }],
         fonts: { primary: "Inter" },
       },
-      services: [{ name: "Cut" }],
     };
 
     try {
-      const internalLinks = {
-        instagramUrl: "https://instagram.com/example",
-        websiteUrl: "https://example.com",
-        bookingUrl: "https://example.com/book",
-      };
-
-      const demo = await service.create("example", brief, internalLinks);
-      assert.deepEqual(
-        (await service.get(demo._id))?.internalLinks,
-        internalLinks,
-      );
-
-      await service.updateBrief(demo._id, brief);
-      assert.deepEqual(
-        (await service.get(demo._id))?.internalLinks,
-        internalLinks,
-      );
-
-      await service.updateBrief(demo._id, brief, {
-        ...internalLinks,
-        bookingUrl: "",
+      const records = new ProspectRecordsService(db);
+      const prospect = await records.create({
+        businessName: siteProspect.businessName,
+        industry: siteProspect.industry,
+        instagram_url: "https://instagram.com/private",
       });
 
-      assert.equal(
-        (await service.get(demo._id))?.internalLinks?.bookingUrl,
-        "",
+      await new ProspectServicesService(db).replace(
+        prospect._id,
+        siteProspect.services,
       );
 
-      await assert.rejects(service.create("example", brief));
+      const demo = await service.create("example", settings, prospect._id);
+      assert.equal("brief" in demo, false);
+      await assert.rejects(service.create("example", settings, prospect._id));
       assert.equal(await service.getPublic("example"), null);
+      const suppliedProspect = {
+        businessName: siteProspect.businessName,
+        industry: siteProspect.industry,
+        services: siteProspect.services,
+        instagram_url: "https://instagram.com/private",
+        notes: "private outreach",
+      };
+
       await service.saveDraft(demo._id, {
-        brief,
+        prospect: suppliedProspect,
+        settings,
         home: { version: 1 },
         booking: {},
       });
 
       await service.publish(demo._id);
+      assert.equal(
+        JSON.stringify(await service.getPublic("example")).includes(
+          "private outreach",
+        ),
+        false,
+      );
+
       assert.equal(hasUnpublishedDraft((await service.get(demo._id))!), false);
       await service.saveDraft(demo._id, {
-        brief,
+        prospect: siteProspect,
+        settings,
         home: { version: 2 },
         booking: {},
       });
@@ -78,8 +147,12 @@ test(
 
       const publicDemo = await service.getPublic("example");
       assert.deepEqual(publicDemo?.published.home, { version: 1 });
-      assert.equal(publicDemo?.published.brief.instructions, undefined);
-      assert.deepEqual(publicDemo?.published.brief.styling, brief.styling);
+      assert.equal(publicDemo?.published.settings.instructions, undefined);
+      assert.deepEqual(
+        publicDemo?.published.settings.styling,
+        settings.styling,
+      );
+
       assert.equal(JSON.stringify(publicDemo).includes("instagram.com"), false);
       assert.deepEqual(Object.keys(publicDemo!).sort(), ["published", "slug"]);
 
@@ -89,36 +162,40 @@ test(
         amount: 50,
       };
 
-      await service.updateBrief(demo._id, {
-        ...brief,
+      await records.patch(prospect._id, {
         businessName: "Updated prospect name",
+      });
+
+      await service.updateSettings(demo._id, {
+        instructions: settings.instructions,
+        styling: settings.styling,
         demoPayment: payment,
       });
 
       assert.deepEqual(
-        (await service.get(demo._id))?.draft?.brief.demoPayment,
+        (await service.get(demo._id))?.draft?.settings.demoPayment,
         payment,
       );
 
       assert.deepEqual(
-        (await service.list())[0]?.draft?.brief.demoPayment,
+        (await service.list())[0]?.draft?.settings.demoPayment,
         payment,
       );
 
       assert.equal(
-        (await service.get(demo._id))?.draft?.brief.businessName,
+        (await service.get(demo._id))?.draft?.prospect.businessName,
         "Example",
       );
 
       assert.equal(
-        (await service.getPublic("example"))?.published.brief.demoPayment,
+        (await service.getPublic("example"))?.published.settings.demoPayment,
         undefined,
       );
 
       await service.publish(demo._id);
       assert.equal(hasUnpublishedDraft((await service.get(demo._id))!), false);
       assert.deepEqual(
-        (await service.getPublic("example"))?.published.brief.demoPayment,
+        (await service.getPublic("example"))?.published.settings.demoPayment,
         payment,
       );
 
@@ -126,26 +203,31 @@ test(
         version: 2,
       });
 
-      await service.updateBrief(demo._id, brief);
+      await service.updateSettings(demo._id, {
+        instructions: settings.instructions,
+        styling: settings.styling,
+      });
+
       assert.equal(hasUnpublishedDraft((await service.get(demo._id))!), true);
       assert.equal(
-        (await service.get(demo._id))?.draft?.brief.demoPayment,
+        (await service.get(demo._id))?.draft?.settings.demoPayment,
         undefined,
       );
 
       assert.deepEqual(
-        (await service.getPublic("example"))?.published.brief.demoPayment,
+        (await service.getPublic("example"))?.published.settings.demoPayment,
         payment,
       );
 
       await service.publish(demo._id);
       assert.equal(
-        (await service.getPublic("example"))?.published.brief.demoPayment,
+        (await service.getPublic("example"))?.published.settings.demoPayment,
         undefined,
       );
 
       const staleSave = await service.saveDraftIfUnchanged(demo._id, 0, {
-        brief,
+        prospect: siteProspect,
+        settings,
         home: { version: 3 },
         booking: {},
       });
@@ -172,7 +254,12 @@ test(
             demo._id,
             generationRevision,
             job._id,
-            { brief, home: { version: 9 }, booking: {} },
+            {
+              prospect: siteProspect,
+              settings,
+              home: { version: 9 },
+              booking: {},
+            },
           )
         ).matchedCount,
         0,
@@ -199,7 +286,8 @@ test(
       assert.equal(
         (
           await service.saveGeneratedDraft(demo._id, nextRevision, next._id, {
-            brief,
+            prospect: siteProspect,
+            settings,
             home: { version: 4 },
             booking: {},
           })

@@ -6,7 +6,7 @@ import {
 } from "@aws-sdk/client-s3";
 import type { Db } from "mongodb";
 import { randomUUID } from "node:crypto";
-import type { ProspectDemo } from "../types";
+import type { Prospect, ProspectDemo } from "../types";
 import { prospectsDatabase } from "./database";
 
 export const MAX_ASSET_SIZE = 10 * 1024 * 1024;
@@ -113,6 +113,21 @@ export class ProspectAssetsService {
   async get(id: string) {
     return this.assets.findOne({ _id: id });
   }
+  async rename(prospectId: string, id: string, name: string) {
+    const sanitized = name
+      .replace(/[\x00-\x1f\x7f/\\]/g, "_")
+      .trim()
+      .slice(0, 200);
+
+    if (!sanitized) throw new Error("File name is required");
+
+    const result = await this.assets.updateOne(
+      { _id: id, prospectId },
+      { $set: { name: sanitized } },
+    );
+
+    return !!result.matchedCount;
+  }
   async upload(
     prospectId: string,
     kind: ProspectAsset["kind"],
@@ -122,11 +137,8 @@ export class ProspectAssetsService {
   ) {
     if (
       !(await this.db
-        .collection<ProspectDemo>("prospect_demos")
-        .findOne(
-          { _id: prospectId, deleting: { $ne: true } },
-          { projection: { _id: 1 } },
-        ))
+        .collection<Prospect>("prospects")
+        .findOne({ _id: prospectId, deleting: { $ne: true } }))
     ) {
       throw new Error("Prospect not found");
     }
@@ -145,7 +157,7 @@ export class ProspectAssetsService {
     const key = `prospects/${prospectId}/${id}`;
     const url = contentType.startsWith("image/")
       ? `${publicOrigin}/public/assets/${id}`
-      : `${publicOrigin}/api/demos/${prospectId}/assets/${id}`;
+      : `${publicOrigin}/api/prospects/${prospectId}/assets/${id}`;
 
     const asset: ProspectAsset = {
       _id: id,
@@ -172,26 +184,30 @@ export class ProspectAssetsService {
     try {
       await this.assets.insertOne(asset);
       if (contentType.startsWith("image/")) {
-        const result = await this.db
-          .collection<ProspectDemo>("prospect_demos")
-          .updateOne(
-            { _id: prospectId, deleting: { $ne: true } },
-            {
-              $set: {
-                ...(kind === "logo" ? { "brief.logoUrl": url } : {}),
-                pendingImageChanges: true,
-                updatedAt: new Date(),
-              },
-              $inc: { revision: 1 },
-            },
-          );
+        if (kind === "logo") {
+          await this.db
+            .collection<Prospect>("prospects")
+            .updateOne(
+              { _id: prospectId, deleting: { $ne: true } },
+              { $set: { logoUrl: url, updatedAt: new Date() } },
+            );
+        }
 
-        if (!result.matchedCount) throw new Error("Prospect not found");
+        await this.db.collection<ProspectDemo>("prospect_demos").updateMany(
+          { prospectId, deleting: { $ne: true } },
+          {
+            $set: {
+              pendingImageChanges: true,
+              updatedAt: new Date(),
+            },
+            $inc: { revision: 1 },
+          },
+        );
       }
 
       if (
         !(await this.db
-          .collection<ProspectDemo>("prospect_demos")
+          .collection<Prospect>("prospects")
           .findOne({ _id: prospectId, deleting: { $ne: true } }))
       ) {
         throw new Error("Prospect not found");
@@ -222,24 +238,22 @@ export class ProspectAssetsService {
     const asset = await this.assets.findOne({ _id: id, prospectId });
     if (!asset) return "not-found" as const;
 
-    const demo = await this.db
-      .collection<ProspectDemo>("prospect_demos")
+    const prospect = await this.db
+      .collection<Prospect>("prospects")
       .findOne({ _id: prospectId });
 
-    if (!demo) return "not-found" as const;
+    if (!prospect) return "not-found" as const;
 
-    const isCurrentLogo =
-      asset.kind === "logo" && demo.brief.logoUrl === asset.url;
+    const demos = await this.db
+      .collection<ProspectDemo>("prospect_demos")
+      .find({ prospectId })
+      .toArray();
 
-    const { logoUrl: _logoUrl, ...briefWithoutLogo } = demo.brief;
+    const isLogo = asset.kind === "logo" && prospect.logoUrl === asset.url;
+
     if (
-      referencesUrl(
-        [
-          isCurrentLogo ? briefWithoutLogo : demo.brief,
-          demo.draft,
-          demo.published,
-        ],
-        asset.url,
+      demos.some((demo) =>
+        referencesUrl([demo.draft, demo.published], asset.url),
       )
     ) {
       return "in-use" as const;
@@ -250,18 +264,18 @@ export class ProspectAssetsService {
       new DeleteObjectCommand({ Bucket: bucket, Key: asset.key }),
     );
 
-    if (isCurrentLogo) {
+    if (isLogo) {
       await this.db
-        .collection<ProspectDemo>("prospect_demos")
+        .collection<Prospect>("prospects")
         .updateOne(
-          { _id: prospectId, "brief.logoUrl": asset.url },
-          { $unset: { "brief.logoUrl": "" } },
+          { _id: prospectId, logoUrl: asset.url },
+          { $unset: { logoUrl: "" } },
         );
     }
 
     if (asset.contentType.startsWith("image/")) {
-      await this.db.collection<ProspectDemo>("prospect_demos").updateOne(
-        { _id: prospectId },
+      await this.db.collection<ProspectDemo>("prospect_demos").updateMany(
+        { prospectId },
         {
           $set: { pendingImageChanges: true, updatedAt: new Date() },
           $inc: { revision: 1 },

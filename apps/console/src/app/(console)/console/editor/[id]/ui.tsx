@@ -3,10 +3,9 @@ import { DemoBookingProvider } from "@/components/demo-booking-provider";
 import { prospectBrandStyles, prospectFontsUrl } from "@/lib/brand-styling";
 import {
   countDemoBookingBlocks,
-  ensureDemoBookingBlock,
   fixDemoPrimaryTextColors,
 } from "@/lib/demo-document";
-import type { ProspectDemoSite } from "@/lib/types";
+import { demoContext, type ProspectDemoSite } from "@/lib/types";
 import type { TEditorConfiguration } from "@hacado/builder/editor-types";
 import { PageBuilder } from "@hacado/page-builder";
 import { Button } from "@hacado/ui/button";
@@ -29,14 +28,15 @@ export function DemoEditor({
   const [site, setSite] = useState(() => ({
     ...draft,
     home: fixDemoPrimaryTextColors(draft.home),
-    booking: ensureDemoBookingBlock(fixDemoPrimaryTextColors(draft.booking)),
+    booking: fixDemoPrimaryTextColors(draft.booking),
   }));
 
   const [page, setPage] = useState<"home" | "booking">("home");
   const [revision, setRevision] = useState(initialRevision);
   const [saving, setSaving] = useState(false);
-  const fontsUrl = prospectFontsUrl(site.brief);
-  const brandStyles = prospectBrandStyles(site.brief);
+  const brief = demoContext(site.prospect, site.settings);
+  const fontsUrl = prospectFontsUrl(brief);
+  const brandStyles = prospectBrandStyles(brief);
   // The builder copies stylesheets into its viewport iframe, whose content lives in #root.
   const viewportStyles = Object.entries(brandStyles)
     .map(([name, value]) => `${name}: ${value};`)
@@ -80,7 +80,7 @@ export function DemoEditor({
     <div className="flex h-[calc(100dvh-8rem)] min-h-[500px] flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="outline">
-          <Link href={base || "/"}>Prospects</Link>
+          <Link href={`${base}/prospects`}>Prospects</Link>
         </Button>
         <Button asChild variant="outline">
           <Link href={`${base}/preview/${id}`}>Preview</Link>
@@ -105,7 +105,7 @@ export function DemoEditor({
         {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
         <style>{`body > #root { ${viewportStyles} }`}</style>
         <CookiesProvider>
-          <DemoBookingProvider brief={site.brief}>
+          <DemoBookingProvider brief={brief}>
             <PageBuilder
               key={page}
               type="page"
@@ -115,9 +115,9 @@ export function DemoEditor({
               }
               args={{
                 general: {
-                  name: site.brief.businessName,
-                  email: site.brief.email || "",
-                  phone: site.brief.phone || "",
+                  name: brief.businessName,
+                  email: brief.email || "",
+                  phone: brief.phone || "",
                 },
               }}
             />

@@ -10,6 +10,7 @@ import { editorHistoryReducer } from "@hacado/builder/editor-reducer";
 import type { TEditorConfiguration } from "@hacado/builder/editor-types";
 import type { AIToolStepEvent } from "@hacado/types/ai";
 import {
+  addDemoImageLightboxes,
   countDemoBookingBlocks,
   ensureDemoBookingBlock,
   fixDemoPrimaryTextColors,
@@ -17,12 +18,12 @@ import {
 import { galleryDirection, galleryDirectionPrompt } from "./gallery-direction";
 import { searchHomePatterns } from "./home-patterns";
 import { planHomePage, reviewHomePage, type HomePlan } from "./home-workflow";
-import type { ProspectDemoBrief } from "./types";
+import type { DemoGenerationContext } from "./types";
 
 /** Generate or revise a page using only the supplied prospect brief, without organization services. */
 export async function generateProspectDemoPage(input: {
   document: TEditorConfiguration;
-  brief: ProspectDemoBrief;
+  brief: DemoGenerationContext;
   page: "home" | "booking";
   instruction?: string;
   images?: { name: string; url: string }[];
@@ -103,11 +104,12 @@ export async function generateProspectDemoPage(input: {
           "Use only facts present in the brief; omit missing details rather than inventing them.",
           input.page === "booking"
             ? "This is the booking page, not the home page. The supplied document contains one BookingModern block: keep exactly one and place it prominently in the document, after a concise relevant introduction if useful. You can move this block using document operations. Do not add a hero, repeated service list, another booking form, or long introductory sections. Add only useful, concise booking preparation details supported by the brief, and optionally a compact gallery. Omit any section without meaningful content."
-            : "This is the home page. Create a distinctive introduction and useful sections about the business; link booking calls to action to /book.",
+            : "This is the home page. Create a distinctive introduction and useful sections about the business; link booking calls to action to /book. Put the hero in the first top-level section with an h1 Heading, and keep any hero image within that section.",
           input.page === "booking"
             ? "The site supplies its own header and footer. BookingModern is simulated for this demo and uses the prospect's services; do not lock a service or staff member or set a confirmation URL. Do not add other booking, appointment modification, custom HTML, or redirect blocks. Call proposeDocumentOperations to create the page content; document settings alone are not used. Do not ask questions: omit any information not in the brief."
             : "The site supplies its own header and footer. Do not add booking, appointment modification, custom HTML, or redirect blocks. Call proposeDocumentOperations to create the page content; document settings alone are not used. Do not ask questions: omit any information not in the brief.",
-          "For galleries use only supplied image URLs, never placeholders. A gallery must use a regular GridContainer, a masonry grid of image columns, or a Carousel, wrapped in a Lightbox block. Avoid galleries if no images are supplied.",
+          "The header is outside the page document and automatically displays the saved logo when logoUrl is present. A general instruction to use the logo is already satisfied; add another logo only if a separate placement is explicitly requested.",
+          "Use only supplied image URLs, never placeholders. Wrap every non-hero image in a Lightbox: use one Lightbox around an entire gallery, or one around an individual image. Do not wrap hero images or images used as links. Galleries must use a regular GridContainer, a masonry grid of image columns, or a Carousel. Avoid galleries if no images are supplied.",
           gallery ? galleryDirectionPrompt(gallery) : "",
           homePlan
             ? `Home page design plan (use this as creative direction, unless the team instruction overrides it): ${JSON.stringify(homePlan)}`
@@ -247,7 +249,7 @@ export async function generateProspectDemoPage(input: {
             .map((issue) => issue.description),
         );
 
-        return result;
+        return addDemoImageLightboxes(result, input.page);
       }
 
       if (attempt === 1) {
@@ -271,5 +273,5 @@ export async function generateProspectDemoPage(input: {
     }
   }
 
-  return result;
+  return addDemoImageLightboxes(result, input.page);
 }

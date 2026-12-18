@@ -156,7 +156,7 @@ export function ConsoleShell({
                     tooltip="Prospects"
                     className="rounded-lg text-[17px] text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground"
                   >
-                    <Link href={base || "/"}>
+                    <Link href={`${base}/prospects`}>
                       <ContactRound className="size-4 stroke-[1.5] text-primary/80" />
                       <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">
                         Prospects

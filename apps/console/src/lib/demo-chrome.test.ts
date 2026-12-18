@@ -14,11 +14,19 @@ test("demo header and footer use the prospect's details and local paths", () => 
 
   const footer = demoFooter({
     businessName: "Sample",
-    industryTemplate: "salon",
+    industry: "hair-salon",
     services: [{ name: "Cut" }],
     email: "hello@example.com",
+    address: {
+      streetAddress: "123 Main St",
+      addressLocality: "Toronto",
+      addressRegion: "ON",
+      addressCountry: "CA",
+    },
   });
 
   assert.match(JSON.stringify(footer), /hello@example\.com/);
+  assert.match(JSON.stringify(footer), /123 Main St/);
+  assert.match(JSON.stringify(footer), /Toronto/);
   assert.doesNotMatch(JSON.stringify(footer), /instagram\.com|undefined/);
 });

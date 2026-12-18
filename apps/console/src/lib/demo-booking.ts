@@ -6,7 +6,7 @@ import type {
   BookingCatalogGroup,
   BookingCatalogNode,
 } from "@hacado/types/configuration/booking";
-import type { ProspectDemoBrief } from "./types";
+import type { DemoGenerationContext } from "./types";
 
 const memberId = "demo-specialist";
 export const demoMembers: PublicStaffMember[] = [
@@ -14,7 +14,7 @@ export const demoMembers: PublicStaffMember[] = [
 ];
 
 export function demoServices(
-  services: ProspectDemoBrief["services"],
+  services: DemoGenerationContext["services"],
 ): AppointmentChoice[] {
   return services.map((service, index) => ({
     _id: `demo-service-${index}`,
@@ -35,7 +35,7 @@ export function demoServices(
 }
 
 export function demoBookingCatalog(
-  services: ProspectDemoBrief["services"],
+  services: DemoGenerationContext["services"],
 ): BookingCatalogNode[] | undefined {
   if (!services.some((service) => service.group?.trim())) return undefined;
 
