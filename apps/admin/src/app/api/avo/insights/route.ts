@@ -75,10 +75,28 @@ const requestSchema = z.discriminatedUnion("operation", [
     preparationId: z.string().min(1),
   }),
   z.object({
+    operation: z.literal("useEmailTemplate"),
+    insightId: z.string().min(1),
+    revision: z.string().min(1),
+    templateId: z.string().min(1),
+  }),
+  z.object({
     operation: z.literal("sendEmail"),
     preparationId: z.string().min(1),
     revision: z.string().min(1),
     message: sendEmailCommunicationRequestSchema,
+    reviewedDestinations: z
+      .array(
+        z.object({
+          appId: z.string().min(1),
+          asset,
+          savedId: z.string().min(1),
+          url: z.string().url(),
+          variable: z.string().min(1),
+          templateArguments: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .max(20),
   }),
   z.object({
     operation: z.literal("resolution"),
@@ -126,12 +144,27 @@ export async function GET(request: NextRequest) {
         insight.status === "active" &&
         +new Date(insight.expiresAt) > Date.now();
 
+      const materialSelection = await service.materialSelection(id, access);
+      const requestedOffset = Number(params.get("preparationOffset") ?? 0);
+      const offset =
+        Number.isSafeInteger(requestedOffset) && requestedOffset >= 0
+          ? requestedOffset
+          : 0;
+
+      const preparations = await service.preparations(id, access, offset);
+
       return NextResponse.json({
         insight,
         assets: await service.allowedAssets(insight, access),
         materials: await service.materialDefinitions(access, insight),
-        materialSelection: await service.materialSelection(id, access),
-        preparations: await service.preparations(id, access),
+        materialSelection,
+        preparations: preparations.items,
+        preparationsHasMore: preparations.hasMore,
+        preparationSummary: await service.preparationSummary(
+          insight,
+          access,
+          params.get("brief") ?? materialSelection?.brief ?? "",
+        ),
         emailAction: getInsightEmailAction(insight),
         materialStatus: await service.materialStatus(
           insight._id,
@@ -271,6 +304,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         await service.emailDraft(input.preparationId, access),
         { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    if (input.operation === "useEmailTemplate") {
+      return NextResponse.json(
+        await service.prepareEmailFromTemplate(
+          input.insightId,
+          input.revision,
+          input.templateId,
+          access,
+        ),
       );
     }
 

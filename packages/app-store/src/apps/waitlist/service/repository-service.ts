@@ -599,6 +599,131 @@ export class WaitlistRepositoryService {
       .toArray();
   }
 
+  private insightEntryFilter(options: {
+    memberId?: string;
+    optionId?: string;
+    dateStart?: string;
+    dateEnd?: string;
+  }) {
+    const today = new Date().toISOString().slice(0, 10);
+    const filters: Record<string, unknown>[] = [
+      {
+        organizationId: this.organizationId,
+        appId: this.appId,
+        status: "active",
+      },
+      { $or: [{ asSoonAsPossible: true }, { "dates.date": { $gte: today } }] },
+    ];
+
+    if (options.memberId) filters.push({ memberId: options.memberId });
+    if (options.optionId) filters.push({ optionId: options.optionId });
+    if (options.dateStart && options.dateEnd) {
+      filters.push({
+        $or: [
+          { asSoonAsPossible: true },
+          {
+            dates: {
+              $elemMatch: {
+                date: { $gte: options.dateStart, $lte: options.dateEnd },
+              },
+            },
+          },
+        ],
+      });
+    }
+
+    return { $and: filters };
+  }
+
+  /** Stream only active entries relevant to an insight, before hydrating them. */
+  public async *iterateInsightEntries(
+    options: {
+      memberId?: string;
+      optionId?: string;
+      dateStart?: string;
+      dateEnd?: string;
+    } = {},
+  ): AsyncGenerator<WaitlistEntry> {
+    const db = await this.getDbConnection();
+    const cursor = db
+      .collection<WaitlistEntryEntity>(WAITLIST_COLLECTION_NAME)
+      .aggregate<WaitlistEntry>(
+        [
+          { $match: this.insightEntryFilter(options) },
+          ...this.waitlistAggregateJoin,
+          { $sort: { createdAt: 1, _id: 1 } },
+        ],
+        { comment: "avo-waitlist-entries" },
+      )
+      .batchSize(100);
+
+    for await (const entry of cursor) yield entry;
+  }
+
+  public async insightDemandGroups(dateStart: string, dateEnd: string) {
+    const db = await this.getDbConnection();
+    return db
+      .collection<WaitlistEntryEntity>(WAITLIST_COLLECTION_NAME)
+      .aggregate<{
+        optionId: string;
+        serviceName: string;
+        count: number;
+        memberIds: string[];
+        entryIds: string[];
+      }>(
+        [
+          {
+            $match: {
+              ...this.insightEntryFilter({ dateStart, dateEnd }),
+              optionId: { $nin: [null, ""] },
+              memberId: { $nin: [null, ""] },
+            },
+          },
+          { $sort: { createdAt: 1, _id: 1 } },
+          {
+            $group: {
+              _id: "$optionId",
+              count: { $sum: 1 },
+              memberIds: { $addToSet: "$memberId" },
+              entryIds: { $push: "$_id" },
+            },
+          },
+          { $match: { count: { $gte: 3 } } },
+          {
+            $lookup: {
+              from: "services",
+              let: { id: "$_id" },
+              pipeline: [
+                {
+                  $match: {
+                    organizationId: this.organizationId,
+                    $expr: { $eq: ["$_id", "$$id"] },
+                    name: { $nin: [null, ""] },
+                  },
+                },
+                { $limit: 1 },
+                { $project: { name: 1 } },
+              ],
+              as: "service",
+            },
+          },
+          { $unwind: "$service" },
+          {
+            $project: {
+              _id: 0,
+              optionId: "$_id",
+              serviceName: "$service.name",
+              count: 1,
+              memberIds: { $sortArray: { input: "$memberIds", sortBy: 1 } },
+              entryIds: 1,
+            },
+          },
+        ],
+        { allowDiskUse: true, comment: "avo-waitlist-demand" },
+      )
+      .toArray();
+  }
+
   private get waitlistAggregateJoin() {
     return [
       {

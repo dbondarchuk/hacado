@@ -85,10 +85,107 @@ const db = {
         rows.find((r) => matches(r, filter)) ?? null,
       countDocuments: async (filter: Row) =>
         rows.filter((r) => matches(r, filter)).length,
-      aggregate: () =>
-        cursor([
+      aggregate: (pipeline: Row[] = [], options: Row = {}) => {
+        if (
+          name === "appointments-history" &&
+          options.comment === "avo-rescheduled-windows"
+        ) {
+          return cursor(
+            rows
+              .filter((item) => matches(item, pipeline[0]!.$match))
+              .flatMap((item) => {
+                const appointment = (data.appointments ?? []).find(
+                  (entry) =>
+                    entry._id === item.appointmentId &&
+                    entry.organizationId === item.organizationId,
+                );
+
+                return appointment
+                  ? [
+                      {
+                        memberId: appointment.memberId,
+                        duration: appointment.totalDuration,
+                        start: item.data.oldDateTime,
+                      },
+                    ]
+                  : [];
+              }),
+          );
+        }
+
+        if (
+          name === "waitlist" &&
+          ["avo-waitlist-entries", "avo-waitlist-demand"].includes(
+            options.comment,
+          )
+        ) {
+          const parts = pipeline[0]!.$match.$and as Row[];
+          const base = parts[0]!;
+          const filtered = rows.filter((item) => {
+            if (!matches(item, base)) return false;
+
+            for (const part of parts.slice(2)) {
+              if (part.memberId && item.memberId !== part.memberId) {
+                return false;
+              }
+
+              if (part.optionId && item.optionId !== part.optionId) {
+                return false;
+              }
+
+              if (part.$or && !item.asSoonAsPossible) {
+                const date = part.$or[1].dates.$elemMatch.date;
+                if (
+                  !(item.dates ?? []).some(
+                    (value: Row) =>
+                      value.date >= date.$gte && value.date <= date.$lte,
+                  )
+                ) {
+                  return false;
+                }
+              }
+            }
+
+            return true;
+          });
+
+          if (options.comment === "avo-waitlist-entries") {
+            return cursor(filtered);
+          }
+
+          const groups = new Map<string, Row[]>();
+          for (const entry of filtered) {
+            if (entry.optionId && entry.memberId && entry.service?.name) {
+              groups.set(entry.optionId, [
+                ...(groups.get(entry.optionId) ?? []),
+                entry,
+              ]);
+            }
+          }
+
+          return cursor(
+            [...groups].flatMap(([optionId, items]) =>
+              items.length < 3
+                ? []
+                : [
+                    {
+                      optionId,
+                      serviceName: items[0]!.service.name,
+                      count: items.length,
+                      memberIds: [
+                        ...new Set(items.map((item) => item.memberId)),
+                      ],
+                      entryIds: items.map((item) => item._id),
+                    },
+                  ],
+            ),
+          );
+        }
+
+        return cursor([
           { paginatedResults: rows, totalCount: [{ count: rows.length }] },
-        ]),
+        ]);
+      },
     };
   },
 };

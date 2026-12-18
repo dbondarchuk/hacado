@@ -1,150 +1,141 @@
-import { getLoggerFactory } from "@hacado/logger";
 import type {
   AvoInsight,
   InsightCandidate,
   InsightExecution,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
-import { INSIGHT_DESTINATION_PLACEHOLDER } from "@hacado/types/avo-insights";
 import type { IServicesContainer } from "@hacado/types/services";
+import { isDeepStrictEqual } from "node:util";
 import { getInsightMaterialProvider } from "./app-materials";
 
-type Destination = NonNullable<InsightExecution["destination"]> & {
-  buttonLabels?: Record<string, string>;
+type Reference = Pick<
+  NonNullable<InsightExecution["destinations"]>[number],
+  "appId" | "asset" | "savedId"
+>;
+
+export type InsightDestination = Reference & {
+  url: string;
+  variable: string;
+  templateArguments?: Record<string, unknown>;
 };
 
-/** Resolve through the owning app, which is responsible for checking freshness. */
+export function sameDestinationArguments(
+  a?: Record<string, unknown>,
+  b?: Record<string, unknown>,
+): boolean {
+  return isDeepStrictEqual(
+    JSON.parse(JSON.stringify(a ?? {})),
+    JSON.parse(JSON.stringify(b ?? {})),
+  );
+}
+
+/** Resolve through the app so its own rules protect the recipient and link. */
 export async function resolveInsightDestination(
   services: IServicesContainer,
   insight: InsightCandidate,
-  reference: Omit<Destination, "url">,
-): Promise<Destination> {
-  const logger = getLoggerFactory("AvoInsightDestination")("resolve");
-  logger.debug(
-    { appId: reference.appId, asset: reference.asset },
-    "Resolving insight destination",
+  reference: Reference,
+): Promise<InsightDestination> {
+  const { app, provider } = await getInsightMaterialProvider(
+    services,
+    reference.appId,
+    reference.asset,
+  );
+
+  const definition = (
+    provider.getInsightMaterialAssetsForInsight?.(app, insight) ??
+    provider.getInsightMaterialAssets(app)
+  ).find((item) => item.asset === reference.asset);
+
+  const variable = definition?.destinationVariable;
+  if (
+    !variable ||
+    !/^[A-Za-z_][A-Za-z0-9_]*$/.test(variable) ||
+    ["__proto__", "constructor", "prototype"].includes(variable) ||
+    !provider.resolveInsightDestination
+  ) {
+    throw new Error("The linked material is no longer available");
+  }
+
+  const destination = await provider.resolveInsightDestination(
+    app,
+    reference.asset,
+    reference.savedId,
+    insight,
   );
 
   try {
-    const { app, provider } = await getInsightMaterialProvider(
-      services,
-      reference.appId,
-      reference.asset,
-    );
-
-    if (!provider.resolveInsightDestination) {
-      logger.warn(
-        { appId: reference.appId, asset: reference.asset },
-        "Insight destination provider unavailable",
-      );
-
-      throw new Error("The linked material is no longer available");
+    if (
+      !destination ||
+      !["http:", "https:"].includes(new URL(destination.url).protocol)
+    ) {
+      throw new Error();
     }
-
-    const resolved = await provider.resolveInsightDestination(
-      app,
-      reference.asset,
-      reference.savedId,
-      insight,
+  } catch {
+    throw new Error(
+      "The linked material changed or expired; review it before sending",
     );
-
-    let valid = false;
-    try {
-      valid =
-        !!resolved &&
-        ["https:", "http:"].includes(new URL(resolved.url).protocol);
-    } catch {
-      logger.warn(
-        { appId: reference.appId },
-        "Insight destination URL is invalid",
-      );
-    }
-
-    if (!resolved || !valid) {
-      logger.warn(
-        { appId: reference.appId, asset: reference.asset },
-        "Insight destination is no longer valid",
-      );
-
-      throw new Error(
-        "The linked material changed or expired; review it before sending",
-      );
-    }
-
-    logger.debug(
-      { appId: reference.appId, asset: reference.asset },
-      "Insight destination resolved",
-    );
-
-    return {
-      ...reference,
-      url: resolved.url,
-      ...(resolved.buttonLabels ? { buttonLabels: resolved.buttonLabels } : {}),
-    };
-  } catch (error) {
-    logger.error(
-      { err: error, appId: reference.appId, asset: reference.asset },
-      "Insight destination resolution failed",
-    );
-
-    throw error;
   }
+
+  const templateArguments = destination!.templateArguments;
+  if (
+    templateArguments &&
+    (Object.hasOwn(templateArguments, variable) ||
+      Object.keys(templateArguments).some(
+        (key) =>
+          !definition?.destinationArgumentRoots?.includes(key) ||
+          !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ||
+          ["__proto__", "constructor", "prototype"].includes(key),
+      ))
+  ) {
+    throw new Error("Invalid material template arguments");
+  }
+
+  return {
+    ...reference,
+    variable,
+    url: destination!.url,
+    ...(templateArguments ? { templateArguments } : {}),
+  };
 }
 
-/** Use the newest saved app material whose provider offers a destination. */
+/** Find the newest accessible saved app material that declares a destination variable. */
 export async function findInsightDestination(
   services: IServicesContainer,
   insight: AvoInsight,
-  preparations: InsightPreparation[],
-): Promise<Destination | undefined> {
-  const logger = getLoggerFactory("AvoInsightDestination")("find");
-  logger.debug(
-    { preparationCount: preparations.length },
-    "Finding saved insight destination",
-  );
-
-  for (const preparation of preparations) {
+  preparations:
+    | Iterable<InsightPreparation>
+    | AsyncIterable<InsightPreparation>,
+  requestedVariables?: ReadonlySet<string>,
+): Promise<InsightDestination | undefined> {
+  for await (const preparation of preparations) {
     if (
       !preparation.asset.startsWith("app:") ||
       preparation.status !== "ready" ||
       preparation.revision !== insight.revision ||
       !preparation.result?.id
     ) {
-      logger.debug(
-        { preparationId: preparation._id },
-        "Skipping unrelated insight material",
-      );
-
       continue;
     }
 
     const appId = String(preparation.result.data?.appId ?? "");
-    if (!appId) {
-      logger.warn(
-        { preparationId: preparation._id },
-        "Saved insight material has no app",
-      );
+    if (!appId) continue;
 
-      continue;
-    }
-
-    logger.debug(
-      { appId, preparationId: preparation._id },
-      "Checking saved insight material provider",
-    );
-
-    const { provider } = await getInsightMaterialProvider(
+    const { app, provider } = await getInsightMaterialProvider(
       services,
       appId,
       preparation.asset,
     );
 
-    if (!provider.resolveInsightDestination) {
-      logger.debug(
-        { appId, asset: preparation.asset },
-        "Insight material has no destination",
-      );
+    const variable = (
+      provider.getInsightMaterialAssetsForInsight?.(app, insight) ??
+      provider.getInsightMaterialAssets(app)
+    ).find((item) => item.asset === preparation.asset)?.destinationVariable;
 
+    if (
+      !variable ||
+      !provider.resolveInsightDestination ||
+      (requestedVariables && !requestedVariables.has(variable))
+    ) {
       continue;
     }
 
@@ -155,163 +146,73 @@ export async function findInsightDestination(
     });
   }
 
-  logger.debug("No saved insight destination available");
   return undefined;
 }
 
-const destinationPrefix = "insight-destination-";
-
-export function destinationBlockId(destination: Destination): string {
-  const { appId, asset, savedId } = destination;
-  return (
-    destinationPrefix +
-    Buffer.from(JSON.stringify({ appId, asset, savedId })).toString("base64url")
-  );
-}
-
-/** Bind the builder's planned button, or insert one before the closing/footer. */
-export function placeDestinationButton<
-  T extends { type: string; id: string; data: unknown },
->(content: T, destination: Destination | undefined, language: string) {
-  const logger = getLoggerFactory("AvoInsightDestination")("placeButton");
-  const copy = structuredClone(content);
-  const root = copy.data as { children?: unknown[] } | null;
-  if (!root || !Array.isArray(root.children)) {
-    logger.warn("Insight email has no editable content for the destination");
-    throw new Error(
-      "This email draft cannot include the linked material; prepare it again",
-    );
-  }
-
-  let bound = false;
-  const visit = (node: unknown): void => {
-    if (!node || typeof node !== "object") return;
-
-    if (Array.isArray(node)) {
-      for (let i = node.length - 1; i >= 0; i--) {
-        const item = node[i] as {
-          type?: unknown;
-          data?: { props?: { url?: unknown } };
-        } | null;
-
-        if (
-          item?.type === "Button" &&
-          item.data?.props?.url === INSIGHT_DESTINATION_PLACEHOLDER
-        ) {
-          if (!destination || bound) {
-            node.splice(i, 1);
-            continue;
-          }
-
-          (item as { id?: string }).id = destinationBlockId(destination);
-          item.data.props.url = destination.url;
-          bound = true;
-        } else {
-          visit(item);
-        }
-      }
-
-      return;
+/** Recognize variables in Mustache tags and conditional block expressions. */
+export function usesInsightTemplateVariable(
+  value: unknown,
+  variable: string,
+): boolean {
+  const escaped = variable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const word = new RegExp(`(^|[^A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`);
+  const visit = (item: unknown, key?: string): boolean => {
+    if (typeof item === "string") {
+      return key === "condition"
+        ? word.test(item)
+        : [...item.matchAll(/\{\{[\s\S]*?\}\}/g)].some((match) =>
+            word.test(match[0]),
+          );
     }
 
-    for (const value of Object.values(node)) visit(value);
+    if (Array.isArray(item)) return item.some((entry) => visit(entry));
+
+    return (
+      !!item &&
+      typeof item === "object" &&
+      Object.entries(item).some(([name, child]) => visit(child, name))
+    );
   };
 
-  visit(root.children);
-
-  if (destination && !bound) {
-    const label =
-      destination.buttonLabels?.[language] ??
-      destination.buttonLabels?.en ??
-      "View details";
-
-    const button = {
-      type: "Button",
-      id: destinationBlockId(destination),
-      data: {
-        props: {
-          text: label,
-          url: destination.url,
-          width: "full",
-          size: "large",
-          buttonStyle: "rounded",
-          buttonTextColor: "{{colors.primaryForeground}}",
-          buttonBackgroundColor: "{{colors.primary}}",
-        },
-        style: {
-          padding: { top: 16, bottom: 16, left: 24, right: 24 },
-          fontWeight: "normal",
-          fontSize: 16,
-          textAlign: "center",
-        },
-      },
-    };
-
-    const footer = root.children.findIndex(
-      (block, index) =>
-        index > 0 &&
-        /sent via|©|best regards|kind regards|sincerely|cordialement|saludos|з повагою/i.test(
-          JSON.stringify(block),
-        ),
-    );
-
-    root.children.splice(footer < 0 ? root.children.length : footer, 0, button);
-  }
-
-  logger.debug(
-    { hasDestination: !!destination, usedPlannedButton: bound },
-    "Prepared insight email destination button",
-  );
-
-  return copy;
+  return visit(value);
 }
 
-/** The block ID preserves the source across editing so a stale link cannot bypass validation. */
-export function destinationReference(
-  content: unknown,
-): Omit<Destination, "url"> | undefined {
-  if (!content || typeof content !== "object") return undefined;
+/** A conditional block or Mustache section safely hides its contents without a link. */
+export function requiresInsightTemplateVariable(
+  value: unknown,
+  variable: string,
+  guardVariable = variable,
+): boolean {
+  const escaped = guardVariable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const section = new RegExp(
+    `\\{\\{\\s*#\\s*${escaped}\\s*\\}\\}[\\s\\S]*?\\{\\{\\s*\\/\\s*${escaped}\\s*\\}\\}`,
+    "g",
+  );
 
-  const object = content as Record<string, unknown>;
-  if (
-    typeof object.id === "string" &&
-    object.id.startsWith(destinationPrefix)
-  ) {
-    try {
-      const reference = JSON.parse(
-        Buffer.from(
-          object.id.slice(destinationPrefix.length),
-          "base64url",
-        ).toString(),
-      );
+  const control = new RegExp(`\\{\\{\\s*[#^/]\\s*${escaped}\\s*\\}\\}`, "g");
 
-      if (
-        typeof reference.appId === "string" &&
-        typeof reference.asset === "string" &&
-        reference.asset.startsWith(`app:${reference.appId}:`) &&
-        typeof reference.savedId === "string"
-      ) {
-        return reference;
-      }
-    } catch {
-      getLoggerFactory("AvoInsightDestination")("reference").warn(
-        "Invalid insight destination reference",
+  const visit = (item: unknown): boolean => {
+    if (typeof item === "string") {
+      return usesInsightTemplateVariable(
+        item.replace(section, "").replace(control, ""),
+        variable,
       );
     }
 
-    getLoggerFactory("AvoInsightDestination")("reference").warn(
-      "Insight destination reference rejected",
-    );
+    if (Array.isArray(item)) return item.some(visit);
+    if (!item || typeof item !== "object") return false;
 
-    throw new Error(
-      "The linked material reference is invalid; reopen the email draft",
-    );
-  }
+    const obj = item as Record<string, any>;
+    if (
+      obj.type === "ConditionalContainer" &&
+      typeof obj.data?.props?.condition === "string" &&
+      obj.data.props.condition.trim() === guardVariable
+    ) {
+      return visit(obj.data.props.otherwise);
+    }
 
-  for (const value of Object.values(object)) {
-    const found = destinationReference(value);
-    if (found) return found;
-  }
+    return Object.values(obj).some(visit);
+  };
 
-  return undefined;
+  return visit(value);
 }

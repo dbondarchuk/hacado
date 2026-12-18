@@ -1,8 +1,134 @@
 import { getLoggerFactory } from "@hacado/logger";
 import type { AvoInsightDetector } from "@hacado/types/avo-insights";
 import { insightFactValue } from "@hacado/types/avo-insights";
+import type { AppointmentEntity } from "@hacado/types/booking";
 import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { getDbConnection } from "../database";
+
+/** Recheck the card and the values used to render its email before approval and delivery. */
+export const validateGiftBalanceAction: NonNullable<
+  AvoInsightDetector["validateAction"]
+> = async (insight, action, context) => {
+  const target = insight.target;
+  if (
+    action.asset !== "email" ||
+    action.kind !== "send-to-target" ||
+    target?.type !== "customer" ||
+    !target.giftCardId
+  ) {
+    return false;
+  }
+
+  const [card, customer] = await Promise.all([
+    context.services.giftCardsService.getGiftCard(target.giftCardId),
+    context.services.customersService.getCustomer(target.customerId),
+  ]);
+
+  if (
+    !card ||
+    !customer ||
+    customer.isDeleted ||
+    card.customerId !== target.customerId ||
+    card.status !== "active" ||
+    !card.code?.trim() ||
+    !Number.isFinite(card.amountLeft) ||
+    card.amountLeft <= 0 ||
+    +new Date(card.createdAt) > +context.now - 60 * 86400000 ||
+    (card.expiresAt && +new Date(card.expiresAt) <= +context.now)
+  ) {
+    return false;
+  }
+
+  const expiryDate = card.expiresAt ? new Date(card.expiresAt) : undefined;
+  const createdDate = new Date(card.createdAt);
+  if (Number.isNaN(+createdDate) || (expiryDate && Number.isNaN(+expiryDate))) {
+    return false;
+  }
+
+  const expiry = expiryDate?.toISOString() ?? "";
+  return (
+    card.amountLeft === insightFactValue(insight.facts.balance) &&
+    (card.code ?? "") === insightFactValue(insight.facts.code) &&
+    expiry === (insightFactValue(insight.facts.expiresAt) ?? "") &&
+    createdDate.toISOString() === insightFactValue(insight.facts.issuedAt) &&
+    (insight.facts.amount === undefined ||
+      card.amount === insightFactValue(insight.facts.amount))
+  );
+};
+
+/** Check that the same completed visit still represents the customer's milestone. */
+export const validateMilestoneAction: NonNullable<
+  AvoInsightDetector["validateAction"]
+> = async (insight, action, context) => {
+  const { target } = insight;
+  const lastVisit = new Date(String(insightFactValue(insight.facts.lastVisit)));
+  const visits = insightFactValue(insight.facts.visits);
+  if (
+    action.asset !== "email" ||
+    action.kind !== "send-to-target" ||
+    target?.type !== "customer" ||
+    Number.isNaN(+lastVisit) ||
+    typeof visits !== "number" ||
+    visits <= 0 ||
+    visits % 10 !== 0
+  ) {
+    return false;
+  }
+
+  const customer = await context.services.customersService.getCustomer(
+    target.customerId,
+  );
+
+  if (!customer || customer.isDeleted || customer.dontAllowBookings) {
+    return false;
+  }
+
+  const appointments = (await getDbConnection()).collection<AppointmentEntity>(
+    "appointments",
+  );
+
+  if (+lastVisit < +context.now - 366 * 86400000) return false;
+
+  const [latest] = await appointments
+    .find(
+      {
+        organizationId: context.organizationId,
+        customerId: target.customerId,
+        status: "confirmed",
+        dateTime: {
+          $gte: lastVisit,
+          $lte: context.now,
+        },
+        $expr: {
+          $lte: [
+            { $add: ["$dateTime", { $multiply: ["$totalDuration", 60000] }] },
+            context.now,
+          ],
+        },
+      },
+      { projection: { _id: 0, dateTime: 1, totalDuration: 1 } },
+    )
+    .sort({ dateTime: -1 })
+    .limit(1)
+    .toArray();
+
+  if (
+    !latest ||
+    +new Date(latest.dateTime) !== +lastVisit ||
+    +context.now - (+lastVisit + latest.totalDuration * 60000) > 7 * 86400000
+  ) {
+    return false;
+  }
+
+  return (
+    (await appointments.countDocuments({
+      organizationId: context.organizationId,
+      customerId: target.customerId,
+      status: "confirmed",
+      dateTime: { $lte: lastVisit },
+    })) === visits
+  );
+};
 
 export const validateReturnAction: NonNullable<
   AvoInsightDetector["validateAction"]

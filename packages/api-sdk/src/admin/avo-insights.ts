@@ -3,6 +3,7 @@ import type {
   InsightAction,
   InsightAsset,
   InsightEmailAction,
+  InsightEmailDestination,
   InsightEmailDraft,
   InsightExecution,
   InsightMaterialDefinition,
@@ -54,26 +55,38 @@ export const avoInsights = {
       canManage: boolean;
       regionalOccasions?: Array<{ id: string; name: string }>;
     }>(`/api/avo/insights?${new URLSearchParams(params)}`),
-  get: (insightId: string) =>
+  get: (insightId: string, preparationOffset = 0, brief?: string) =>
     request<{
       insight: AvoInsight;
       assets: InsightAsset[];
       preparations: InsightPreparation[];
+      preparationsHasMore: boolean;
+      preparationSummary: { readyAssets: InsightAsset[]; preparing: boolean };
       emailAction: InsightEmailAction;
       materialStatus?: InsightPreparation["status"];
       materials: InsightMaterialDefinition[];
       materialSelection: InsightMaterialSelection | null;
       appActions: InsightAction[];
-    }>(`/api/avo/insights?insight=${encodeURIComponent(insightId)}`),
+    }>(
+      `/api/avo/insights?${new URLSearchParams({ insight: insightId, preparationOffset: String(preparationOffset), ...(brief !== undefined ? { brief } : {}) })}`,
+    ),
   emailDraft: (preparationId: string) =>
     request<InsightEmailDraft>("/api/avo/insights", {
       operation: "emailDraft",
       preparationId,
     }),
+  useEmailTemplate: (insightId: string, revision: string, templateId: string) =>
+    request<InsightPreparation>("/api/avo/insights", {
+      operation: "useEmailTemplate",
+      insightId,
+      revision,
+      templateId,
+    }),
   sendEmail: async (
     preparationId: string,
     revision: string,
     message: EmailCommunicationDraft,
+    reviewedDestinations: InsightEmailDestination[] = [],
   ) => {
     const result = await request<{ execution: InsightExecution }>(
       "/api/avo/insights",
@@ -82,6 +95,7 @@ export const avoInsights = {
         preparationId,
         revision,
         message,
+        reviewedDestinations,
       },
     );
 

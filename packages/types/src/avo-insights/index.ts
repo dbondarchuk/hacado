@@ -18,13 +18,15 @@ export type CoreInsightAsset = "page" | "email" | "banner" | "social";
 /** App materials are namespaced by installation ID and app-local material ID. */
 export type AppInsightAsset = `app:${string}:${string}`;
 export type InsightAsset = CoreInsightAsset | AppInsightAsset;
-/** A private builder marker, replaced with an approved app destination before review. */
-export const INSIGHT_DESTINATION_PLACEHOLDER = "{{insightDestination}}";
 export type InsightMaterialDefinition = {
   asset: InsightAsset;
   label: AllKeys;
   permissions: RequiredPermission[];
   feature?: SubscriptionFeature;
+  /** Template argument populated with this material's validated destination URL. */
+  destinationVariable?: string;
+  /** Additional app-owned argument roots supplied with the destination. */
+  destinationArgumentRoots?: string[];
 };
 
 export type AppInsightMaterialDefinition = InsightMaterialDefinition & {
@@ -126,7 +128,7 @@ export type InsightMaterialSelection = {
 export type InsightEmailAction = "customer-message" | "template";
 export type InsightTarget =
   | { type: "company" }
-  | { type: "customer"; customerId: string }
+  | { type: "customer"; customerId: string; giftCardId?: string }
   | { type: "appointment"; appointmentId: string; customerId: string }
   | { type: "member"; memberId: string };
 
@@ -136,11 +138,22 @@ export type InsightMaterialPreferences = Partial<
   email?: { preferredAction: "send-to-target" | "create-template" };
 };
 
+export type InsightEmailDestination = {
+  asset: InsightAsset;
+  appId: string;
+  savedId: string;
+  url: string;
+  variable: string;
+  templateArguments?: Record<string, unknown>;
+};
+
 export type InsightEmailDraft = {
   preparationId: string;
   revision: string;
   target: { customerId: string } | { appointmentId: string };
   message: EmailCommunicationDraft;
+  templateArguments?: Record<string, unknown>;
+  destinations?: InsightEmailDestination[];
 };
 
 export type InsightCandidate = {
@@ -219,6 +232,7 @@ export type InsightPreparation = {
   revision: string;
   memberId: string;
   asset: InsightAsset;
+  source?: { type: "template"; templateId: string };
   material?: InsightMaterialDefinition;
   status: "queued" | "preparing" | "ready" | "failed";
   brief: string;
@@ -269,12 +283,7 @@ export type InsightExecution = {
   organizationId: string;
   insightId: string;
   preparationId?: string;
-  destination?: {
-    asset: InsightAsset;
-    appId: string;
-    savedId: string;
-    url: string;
-  };
+  destinations?: InsightEmailDestination[];
   revision: string;
   memberId: string;
   status: "executing" | "queued" | "failed" | "unknown";

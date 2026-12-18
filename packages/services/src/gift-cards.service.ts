@@ -692,6 +692,7 @@ export class GiftCardsService extends BaseService implements IGiftCardsService {
       status?: GiftCardStatus[];
       customerId?: string | string[];
       expiresAt?: DateRange;
+      createdAt?: DateRange;
     },
   ): Promise<WithTotal<GiftCardListModel>> {
     const logger = this.loggerFactory("getGiftCards");
@@ -711,6 +712,13 @@ export class GiftCardsService extends BaseService implements IGiftCardsService {
       organizationId: this.organizationId,
       isDeleted: { $ne: true },
     };
+
+    if (query.createdAt?.start || query.createdAt?.end) {
+      filter.createdAt = {
+        ...(query.createdAt.start ? { $gte: query.createdAt.start } : {}),
+        ...(query.createdAt.end ? { $lte: query.createdAt.end } : {}),
+      };
+    }
 
     const $filterAnd: Filter<GiftCardListModel>[] = [];
 
@@ -792,6 +800,15 @@ export class GiftCardsService extends BaseService implements IGiftCardsService {
 
     const [result] = await giftCards
       .aggregate([
+        {
+          $match: query.priorityIds?.length
+            ? { organizationId: this.organizationId }
+            : {
+                organizationId: this.organizationId,
+                isDeleted: { $ne: true },
+                ...(filter.createdAt ? { createdAt: filter.createdAt } : {}),
+              },
+        },
         ...this.aggregateJoin,
         ...(query.priorityIds?.length
           ? [

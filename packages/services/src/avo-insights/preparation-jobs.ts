@@ -5,7 +5,10 @@ import type {
   InsightPreparation,
   InsightPreparationJob,
 } from "@hacado/types/avo-insights";
-import { isInsightPreparationRunning } from "@hacado/types/avo-insights";
+import {
+  INSIGHT_PREPARATION_STALE_MS,
+  isInsightPreparationRunning,
+} from "@hacado/types/avo-insights";
 import {
   AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE,
   memberEventSource,
@@ -178,29 +181,48 @@ export async function queueInsightPreparation(
       "Loading previous insight preparations",
     );
 
-    const previous = await preparations
-      .find({
-        organizationId: service.organizationId,
-        insightId: insight._id,
-        revision: insight.revision,
-        asset,
-      })
-      .toArray();
+    const scope = {
+      organizationId: service.organizationId,
+      insightId: insight._id,
+      revision: insight.revision,
+      asset,
+    };
 
-    previous.sort(
-      (a, b) => +b.createdAt - +a.createdAt || +b.updatedAt - +a.updatedAt,
-    );
-
-    const running = previous.find((p) => isInsightPreparationRunning(p));
+    const newest = { createdAt: -1 as const, updatedAt: -1 as const };
+    const [runningRows, readyRows] = await Promise.all([
+      preparations
+        .find({
+          ...scope,
+          status: { $in: ["queued", "preparing"] },
+          updatedAt: {
+            $gt: new Date(Date.now() - INSIGHT_PREPARATION_STALE_MS),
+          },
+        })
+        .sort(newest)
+        .limit(1)
+        .toArray(),
+      preparations
+        .find({
+          ...scope,
+          status: "ready",
+          ...(!input.regenerate
+            ? {
+                $expr: {
+                  $eq: [
+                    { $ifNull: ["$ownerBrief", "$brief"] },
+                    { $literal: input.brief },
+                  ],
+                },
+              }
+            : {}),
+        })
+        .sort(newest)
+        .limit(1)
+        .toArray(),
+    ]);
 
     const reusable =
-      running ??
-      (!input.regenerate
-        ? previous.find(
-            (p) =>
-              p.status === "ready" && (p.ownerBrief ?? p.brief) === input.brief,
-          )
-        : undefined);
+      runningRows[0] ?? (!input.regenerate ? readyRows[0] : undefined);
 
     if (reusable) {
       logger.debug(
@@ -220,8 +242,7 @@ export async function queueInsightPreparation(
     // Anchor regeneration to the latest completed version so concurrent clicks
     // claim the same next version while preserving all previous results.
     const generation = input.regenerate
-      ? ":regenerate:" +
-        (previous.find((p) => p.status === "ready")?._id ?? "initial")
+      ? ":regenerate:" + (readyRows[0]?._id ?? "initial")
       : "";
 
     const id = insightId(

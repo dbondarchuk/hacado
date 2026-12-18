@@ -4,8 +4,60 @@ import type {
   InsightEmailDraft,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
+import { insightFactValue } from "@hacado/types/avo-insights";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
 import type { IServicesContainer } from "@hacado/types/services";
+
+function containsCustomerName(text: string, name: string) {
+  const haystack = text.toLowerCase();
+  const needle = name.toLowerCase();
+  let from = 0;
+  let index: number;
+
+  while ((index = haystack.indexOf(needle, from)) !== -1) {
+    const before = haystack.slice(0, index);
+    const after = haystack.slice(index + needle.length);
+    if (!/[\p{L}\p{N}]$/u.test(before) && !/^[\p{L}\p{N}]/u.test(after)) {
+      return true;
+    }
+
+    from = index + 1;
+  }
+
+  return false;
+}
+
+export function reusableInsightEmailContent(
+  insight: InsightCandidate,
+  preparation: InsightPreparation,
+  _language: string,
+) {
+  const data = preparation.result?.data ?? {};
+  const settings = (data.settings ?? {}) as Record<string, unknown>;
+  if (
+    !preparation.source &&
+    (insight.target?.type === "customer" ||
+      insight.target?.type === "appointment")
+  ) {
+    const text = JSON.stringify({
+      content: data.content,
+      subject: settings.subject,
+    });
+
+    const name = String(insightFactValue(insight.facts.customer) ?? "").trim();
+    if (
+      !text.includes("{{customer.name}}") ||
+      (name.length >= 3 &&
+        containsCustomerName(text.replace(/\{\{[^}]+\}\}/g, ""), name))
+    ) {
+      throw new Error(
+        "This draft contains customer-specific details. Generate a reusable email before saving it as a template.",
+      );
+    }
+  }
+
+  return data.content;
+}
 
 /** Choose the supported email action from the declared target and preference. */
 export function getInsightEmailAction(
@@ -56,15 +108,44 @@ export async function resolveInsightEmailTarget(
 
     if (!customer || customer.isDeleted || !customer.email?.trim()) return null;
 
+    const giftCard = target.giftCardId
+      ? await services.giftCardsService.getGiftCard(target.giftCardId)
+      : undefined;
+
+    if (
+      target.giftCardId &&
+      (!giftCard || giftCard.customerId !== customer._id)
+    ) {
+      return null;
+    }
+
     return {
       appointment: null,
       customer,
       customerId: target.customerId,
+      giftCard: giftCard ? insightGiftCardArguments(giftCard) : undefined,
       draftTarget: { customerId: target.customerId },
     };
   }
 
   return null;
+}
+
+/** Expose only card details supported by the email template, not payment or customer records. */
+export function insightGiftCardArguments(card: {
+  code?: string;
+  amount: number;
+  amountLeft: number;
+  createdAt: Date;
+  expiresAt?: Date | null;
+}) {
+  return {
+    code: card.code ?? "",
+    amount: card.amount,
+    amountLeft: card.amountLeft,
+    createdAt: new Date(card.createdAt),
+    ...(card.expiresAt ? { expiresAt: new Date(card.expiresAt) } : {}),
+  };
 }
 
 export async function buildInsightEmailDraft(

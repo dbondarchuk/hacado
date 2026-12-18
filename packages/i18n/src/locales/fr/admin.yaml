@@ -4073,6 +4073,7 @@ payment:
     customer: Client
     type: Taper
     timePaid: Temps payé
+    timeCreated: Date de création
     timeRefunded: Temps remboursé
     amountLeft: Montant restant
     refund: Remboursement
@@ -4681,6 +4682,7 @@ avo:
   appliedUpdateCustomer: Client mis à jour.
 
 avoInsights:
+  useExistingEmailTemplate: "Utiliser un modèle de courriel existant"
   allStatuses: "Tous les statuts"
   allCategories: "Toutes les catégories"
   dismissFiltered: "Ignorer les suggestions filtrées"

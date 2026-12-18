@@ -20,7 +20,6 @@ import type {
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import {
-  INSIGHT_DESTINATION_PLACEHOLDER,
   insightFactValues,
   isInsightPreparationRunning,
 } from "@hacado/types/avo-insights";
@@ -28,6 +27,7 @@ import { memberEventSource } from "@hacado/types/events";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { createHash, randomUUID } from "node:crypto";
 import { getInsightAccessForUser } from "./insight-access";
+import { insightEmailFacts } from "./insight-email-facts";
 import { socialCaptionFacts, socialCaptionPrompt } from "./social-caption";
 import { createAvoAgentToolDeps } from "./specialist-agents";
 
@@ -148,14 +148,19 @@ export async function runInsightPreparation(
 
   const output: InsightPreparation[] = [];
   let destination = "";
-  const previous = await service.preparations(insight._id, access);
-  const page = previous.find(
-    (p) =>
-      p.asset === "page" &&
-      p.status === "ready" &&
-      p.ownerBrief === input.brief &&
-      p.revision === insight.revision,
-  );
+  const page = (await service.allowedAssets(insight, access)).includes("page")
+    ? await collection.findOne(
+        {
+          organizationId: service.organizationId,
+          insightId: insight._id,
+          asset: "page",
+          status: "ready",
+          ownerBrief: input.brief,
+          revision: insight.revision,
+        },
+        { sort: { createdAt: -1 } },
+      )
+    : null;
 
   if (page) {
     destination = `Proposed campaign destination: ${websiteUrl}/${String((page.result?.data?.settings as Record<string, unknown>)?.slug ?? "")}. It is a draft until the owner publishes it.`;
@@ -265,15 +270,22 @@ export async function runInsightPreparation(
     const brief = [
       `Prepare ${asset} for ${general.name}. Language: ${access.user.language}. Business timezone: ${general.timeZone}.`,
       `Opportunity: ${insight.detectorId}. Verified facts: ${JSON.stringify(
-        asset === "social"
-          ? socialCaptionFacts(
-              insightFactValues(insight.facts),
-              access.user.language,
-              general.timeZone,
-            )
-          : insightFactValues(insight.facts),
+        asset === "email"
+          ? insightEmailFacts(insight)
+          : asset === "social"
+            ? socialCaptionFacts(
+                insightFactValues(insight.facts),
+                access.user.language,
+                general.timeZone,
+              )
+            : insightFactValues(insight.facts),
       )}.`,
       "Use the real business context and catalog. Do not invent prices, discounts, availability, opening hours, or claims. Create reviewable content only. Do not publish or send.",
+      asset === "email" &&
+      (insight.target?.type === "customer" ||
+        insight.target?.type === "appointment")
+        ? "This email must also work as a reusable template. Use the provided Mustache placeholders verbatim for recipient and appointment details in both subject and body; include {{customer.name}} in the body. Never write a customer's name, visit count, dates, amounts, or other recipient-specific values as literal text. Omit details with no supported placeholder. Do not invent placeholder paths."
+        : "",
       input.brief
         ? `Owner's brief: ${input.brief}`
         : "No promotional discount has been approved.",
@@ -283,6 +295,11 @@ export async function runInsightPreparation(
         : "",
       asset === "email" && insight.detectorId === "unpaid"
         ? "This is a transactional outstanding-balance reminder, not a promotion."
+        : "",
+      asset === "email" &&
+      insight.target?.type === "customer" &&
+      insight.target.giftCardId
+        ? "This is a gift-card balance reminder. Include both {{giftCard.code}} and {{giftCard.amountLeftFormatted}} in the email body. For an expiry date, use {{#giftCard.expiresAt}}{{giftCard.expiresAt.date}}{{/giftCard.expiresAt}} so templates also work for cards without an expiry."
         : "",
     ]
       .filter(Boolean)
@@ -402,7 +419,7 @@ export async function runInsightPreparation(
 
         let app: (typeof apps)[number] | undefined;
         let result: InsightMaterialPreparationResult | undefined;
-        let hasDestinationMaterial = false;
+        const destinationVariables = new Set<string>();
         for (const candidate of installed) {
           if (
             candidate.status !== "connected" ||
@@ -426,28 +443,57 @@ export async function runInsightPreparation(
               candidate._id,
             );
 
-          const definitions = provider.getInsightMaterialAssets(candidate);
+          const definitions =
+            provider.getInsightMaterialAssetsForInsight?.(candidate, insight) ??
+            provider.getInsightMaterialAssets(candidate);
+
+          const destinationAssets = definitions.map(
+            (material) => material.asset,
+          );
+
+          const allowed = await service.allowedAssets(insight, access);
+          const existingDestination =
+            asset === "email" && provider.resolveInsightDestination
+              ? await collection.findOne(
+                  {
+                    organizationId: service.organizationId,
+                    insightId: insight._id,
+                    revision: insight.revision,
+                    status: "ready",
+                    asset: {
+                      $in: destinationAssets.filter((item) =>
+                        allowed.includes(item),
+                      ),
+                    },
+                    "result.id": { $exists: true, $nin: [null, ""] },
+                  },
+                  { projection: { _id: 1, asset: 1 } },
+                )
+              : null;
+
           if (
             asset === "email" &&
             provider.resolveInsightDestination &&
-            definitions.some(
-              (material) =>
-                selected.includes(material.asset) ||
-                previous.some(
-                  (p) =>
-                    p.asset === material.asset &&
-                    p.status === "ready" &&
-                    !!p.result?.id &&
-                    p.revision === insight.revision,
-                ),
-            )
+            (definitions.some((material) =>
+              selected.includes(material.asset),
+            ) ||
+              existingDestination)
           ) {
             logger.debug(
               { insightId: insight._id, appId: candidate._id },
               "Found destination-capable insight material",
             );
 
-            hasDestinationMaterial = true;
+            for (const material of definitions) {
+              if (
+                material.destinationVariable &&
+                allowed.includes(material.asset) &&
+                (selected.includes(material.asset) ||
+                  existingDestination?.asset === material.asset)
+              ) {
+                destinationVariables.add(material.destinationVariable);
+              }
+            }
           }
 
           if (!definitions.some((material) => material.asset === asset)) {
@@ -493,15 +539,21 @@ export async function runInsightPreparation(
           const agentInput = {
             agentId: asset === "email" ? "platform:email" : "platform:page",
             brief:
-              directCustomerMessage && hasDestinationMaterial
-                ? `${brief}\nA customer-facing link may be created after review. Include a natural call to action and a Button in the appropriate place in the email; set its URL to exactly ${INSIGHT_DESTINATION_PLACEHOLDER}. Do not invent a payment link.`
+              directCustomerMessage && destinationVariables.size
+                ? `${brief}\nA customer-facing link may be created after review. Include a natural call to action and a Button in the appropriate place using this app-provided template variable as its URL: {{${[...destinationVariables][0]}}}. Wrap the button in a ConditionalContainer whose condition is ${[...destinationVariables][0]} so it is hidden when unavailable. Do not invent a link.`
                 : brief,
             input: {
               prepareOnly: true,
               persist: false,
               directCustomerMessage,
-              hasDestinationSlot:
-                directCustomerMessage && hasDestinationMaterial,
+              reusableCustomerMessage: directCustomerMessage,
+              giftCardMessage:
+                asset === "email" &&
+                insight.target?.type === "customer" &&
+                !!insight.target.giftCardId,
+              destinationVariable: directCustomerMessage
+                ? [...destinationVariables][0]
+                : undefined,
             },
             language: access.user.language,
             signal,
@@ -531,6 +583,34 @@ export async function runInsightPreparation(
               ? result.message
               : "Builder needs more details; update your brief and retry",
           );
+        }
+
+        if (
+          asset === "email" &&
+          insight.materials?.email?.preferredAction === "send-to-target" &&
+          !JSON.stringify(result.data?.content ?? "").includes(
+            "{{customer.name}}",
+          )
+        ) {
+          throw new Error(
+            "The email needs a reusable customer name placeholder; retry preparation",
+          );
+        }
+
+        if (
+          asset === "email" &&
+          insight.target?.type === "customer" &&
+          insight.target.giftCardId
+        ) {
+          const content = JSON.stringify(result.data?.content ?? "");
+          if (
+            !content.includes("{{giftCard.code}}") ||
+            !content.includes("{{giftCard.amountLeftFormatted}}")
+          ) {
+            throw new Error(
+              "The gift card email needs code and remaining balance placeholders; retry preparation",
+            );
+          }
         }
 
         preparation.result = {

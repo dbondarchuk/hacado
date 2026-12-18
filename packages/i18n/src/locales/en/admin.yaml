@@ -4340,6 +4340,7 @@ payment:
     customer: Customer
     type: Type
     timePaid: Time paid
+    timeCreated: Time created
     timeRefunded: Time refunded
     amountLeft: Amount left
     refund: Refund
@@ -4991,6 +4992,7 @@ avo:
   appliedUpdateCustomer: Customer updated.
 
 avoInsights:
+  useExistingEmailTemplate: "Use an existing email template"
   allStatuses: "All statuses"
   allCategories: "All categories"
   dismissFiltered: "Dismiss filtered insights"

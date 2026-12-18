@@ -30,17 +30,17 @@ import {
 } from "./app-materials";
 import { normalizeRegion, upcomingOccasions } from "./calendar";
 import {
-  destinationBlockId,
-  destinationReference,
   findInsightDestination,
-  placeDestinationButton,
+  requiresInsightTemplateVariable,
+  usesInsightTemplateVariable,
 } from "./destinations";
-import { createCoreDetectors, visitHistory } from "./detectors";
+import { createCoreDetectors, median, visitHistory } from "./detectors";
 import { queueInsightEmail } from "./email-approval";
 import { claimInsightEmailDispatch } from "./email-dispatch";
 import {
   buildInsightEmailDraft,
   getInsightEmailAction,
+  reusableInsightEmailContent,
 } from "./email-materials";
 import { InsightPreparationRejectedError } from "./errors";
 import { runInsightExecution } from "./execution";
@@ -93,6 +93,56 @@ function matches(row: Row, filter: Row): boolean {
     if (key === "$and") return expected.every((f: Row) => matches(row, f));
     if (key === "$or") return expected.some((f: Row) => matches(row, f));
 
+    if (key === "$expr") {
+      const evaluate = (expression: any): any => {
+        if (typeof expression === "string" && expression.startsWith("$")) {
+          return value(row, expression.slice(1));
+        }
+
+        if (
+          !expression ||
+          typeof expression !== "object" ||
+          expression instanceof Date
+        ) {
+          return expression;
+        }
+
+        if (expression.$multiply) {
+          return expression.$multiply.reduce(
+            (product: number, item: any) => product * evaluate(item),
+            1,
+          );
+        }
+
+        if (expression.$add) {
+          return expression.$add.reduce(
+            (sum: number, item: any) => sum + Number(evaluate(item)),
+            0,
+          );
+        }
+
+        if (expression.$lte) {
+          return evaluate(expression.$lte[0]) <= evaluate(expression.$lte[1]);
+        }
+
+        if ("$literal" in expression) return expression.$literal;
+
+        if (expression.$ifNull) {
+          return (
+            evaluate(expression.$ifNull[0]) ?? evaluate(expression.$ifNull[1])
+          );
+        }
+
+        if (expression.$eq) {
+          return evaluate(expression.$eq[0]) === evaluate(expression.$eq[1]);
+        }
+
+        throw new Error("Unsupported test expression");
+      };
+
+      return evaluate(expected);
+    }
+
     const actual = value(row, key);
     const eq = (a: any, b: any): boolean =>
       Array.isArray(a)
@@ -138,7 +188,22 @@ function cursor(items: Row[]) {
       selected = selected.slice(0, n);
       return this;
     },
-    sort() {
+    skip(n: number) {
+      selected = selected.slice(n);
+      return this;
+    },
+    sort(order: Record<string, 1 | -1>) {
+      selected = [...selected].sort((a, b) => {
+        for (const [key, direction] of Object.entries(order)) {
+          const left = value(a, key);
+          const right = value(b, key);
+          if (left < right) return -direction;
+          if (left > right) return direction;
+        }
+
+        return 0;
+      });
+
       return this;
     },
     batchSize() {
@@ -155,18 +220,460 @@ const db = {
   collection(name: string) {
     const rows = data[name] ?? (data[name] = []);
     return {
-      find: (filter: Row = {}) =>
-        cursor(rows.filter((r) => matches(r, filter))),
+      find: (filter: Row = {}) => {
+        if (name === "services" && filter["staff.memberId"]) {
+          const ids = filter["staff.memberId"].$in;
+          return cursor(
+            rows.filter(
+              (item) =>
+                item.organizationId === filter.organizationId &&
+                item.staff?.some((staff: Row) => ids.includes(staff.memberId)),
+            ),
+          );
+        }
+
+        return cursor(rows.filter((r) => matches(r, filter)));
+      },
       findOne: async (filter: Row) =>
         rows.find((r) => matches(r, filter)) ?? null,
       countDocuments: async (filter: Row) =>
         rows.filter((r) => matches(r, filter)).length,
-      aggregate: () =>
-        cursor(
+      distinct: async (key: string, filter: Row) => [
+        ...new Set(
+          rows.filter((r) => matches(r, filter)).map((r) => value(r, key)),
+        ),
+      ],
+      aggregate: (pipeline: Row[] = [], options: Row = {}) => {
+        if (
+          name === "booking-progress-analytics-daily" &&
+          options.comment === "avo-conversion-totals"
+        ) {
+          const filtered = rows.filter((entry) =>
+            matches(entry, pipeline[0]!.$match),
+          );
+
+          const split = pipeline[1]!.$group.currentStarted.$sum.$cond[0]
+            .$gte[1] as Date;
+
+          const totals = {
+            currentStarted: 0,
+            currentCompleted: 0,
+            baselineStarted: 0,
+            baselineCompleted: 0,
+          };
+
+          for (const entry of filtered) {
+            const prefix =
+              +new Date(entry.date) >= +split ? "current" : "baseline";
+
+            totals[
+              `${prefix}Started` as "currentStarted" | "baselineStarted"
+            ] += entry.metrics.started;
+
+            totals[
+              `${prefix}Completed` as "currentCompleted" | "baselineCompleted"
+            ] += entry.metrics.completed;
+          }
+
+          return cursor(filtered.length ? [totals] : []);
+        }
+
+        if (
+          name === "customers" &&
+          options.comment === "avo-upcoming-birthdays"
+        ) {
+          const allowed: number[] = pipeline[3]!.$match.$expr.$in[1];
+          return cursor(
+            rows.filter((customer) => {
+              if (
+                customer.organizationId !==
+                  pipeline[0]!.$match.organizationId ||
+                customer.isDeleted ||
+                customer.dontAllowBookings ||
+                !customer.dateOfBirth
+              ) {
+                return false;
+              }
+
+              const date = new Date(customer.dateOfBirth);
+              return (
+                !Number.isNaN(+date) &&
+                allowed.includes(
+                  (date.getUTCMonth() + 1) * 100 + date.getUTCDate(),
+                )
+              );
+            }),
+          );
+        }
+
+        if (
+          name === "customer-packages" &&
+          options.comment?.startsWith("avo-package-package-")
+        ) {
+          const renewal = options.comment === "avo-package-package-renewal";
+          const at = pipeline[0]!.$match.$or[1].expiresAt.$gt as Date;
+          return cursor(
+            rows.flatMap((pkg) => {
+              if (
+                pkg.organizationId !== pipeline[0]!.$match.organizationId ||
+                (pkg.expiresAt && +new Date(pkg.expiresAt) <= +at) ||
+                !["active", "exhausted"].includes(pkg.status)
+              ) {
+                return [];
+              }
+
+              const qualifies = renewal
+                ? pkg.totalCredits > 0 &&
+                  pkg.remainingCredits / pkg.totalCredits <= 0.2 &&
+                  !rows.some(
+                    (other) =>
+                      other._id !== pkg._id &&
+                      other.customerId === pkg.customerId &&
+                      other.packageId === pkg.packageId &&
+                      other.status === "active" &&
+                      +new Date(other.purchasedAt) > +new Date(pkg.purchasedAt),
+                  )
+                : pkg.status === "active" &&
+                  pkg.remainingCredits > 0 &&
+                  pkg.expiresAt &&
+                  +new Date(pkg.expiresAt) <= +at + 14 * 86400000;
+
+              const person = (data.customers ?? []).find(
+                (item) =>
+                  item._id === pkg.customerId &&
+                  item.organizationId === pkg.organizationId &&
+                  !item.isDeleted,
+              );
+
+              return qualifies
+                ? [{ ...pkg, customerName: person?.name ?? "" }]
+                : [];
+            }),
+          );
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment === "avo-package-opportunity"
+        ) {
+          const recent = rows.filter((item) =>
+            matches(item, pipeline[0]!.$match),
+          );
+
+          return cursor(
+            (data.services ?? []).flatMap((service) => {
+              if (
+                service.organizationId !== pipeline[0]!.$match.organizationId ||
+                (data["appointment-packages"] ?? []).some(
+                  (pkg) =>
+                    pkg.organizationId === service.organizationId &&
+                    pkg.status === "active" &&
+                    pkg.items?.some(
+                      (item: Row) => item.serviceId === service._id,
+                    ),
+                )
+              ) {
+                return [];
+              }
+
+              const matching = recent.filter(
+                (item) => item.service?._id === service._id,
+              );
+
+              const counts = new Map<string, number>();
+              for (const item of matching) {
+                counts.set(
+                  item.customerId,
+                  (counts.get(item.customerId) ?? 0) + 1,
+                );
+              }
+
+              const count = [...counts.values()].filter((n) => n >= 3).length;
+              return count >= 3
+                ? [
+                    {
+                      serviceId: service._id,
+                      serviceName: service.name,
+                      count,
+                      memberIds: [
+                        ...new Set(matching.map((item) => item.memberId)),
+                      ],
+                    },
+                  ]
+                : [];
+            }),
+          );
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment === "avo-unpaid-appointments"
+        ) {
+          const match = pipeline[0]!.$match;
+          return cursor(
+            rows.flatMap((item) => {
+              if (
+                item.organizationId !== match.organizationId ||
+                item.status !== "confirmed" ||
+                item.packageUsage ||
+                !item.totalPrice ||
+                +new Date(item.dateTime) < +new Date(match.dateTime.$gte) ||
+                +new Date(item.dateTime) + item.totalDuration * 60000 >
+                  +new Date(match.dateTime.$lte)
+              ) {
+                return [];
+              }
+
+              const payments = (data.payments ?? []).filter(
+                (payment) =>
+                  payment.organizationId === item.organizationId &&
+                  payment.appointmentId === item._id,
+              );
+
+              const amountLeft = getAppointmentPaymentInformation({
+                ...item,
+                payments,
+              } as any).amountLeft;
+
+              return amountLeft > 0
+                ? [
+                    {
+                      ...item,
+                      customer: { name: "Sam" },
+                      member: { name: "Alex" },
+                      amountLeft,
+                    },
+                  ]
+                : [];
+            }),
+          );
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment === "avo-capacity-history"
+        ) {
+          const groups = new Map<string, Row>();
+          for (const item of rows.filter((entry) =>
+            matches(entry, pipeline[0]!.$match),
+          )) {
+            const key = JSON.stringify([
+              item.memberId,
+              item.service?._id,
+              item.service?.duration,
+            ]);
+
+            const service = (data.services ?? []).find(
+              (entry) =>
+                entry._id === item.service?._id &&
+                entry.organizationId === item.organizationId,
+            );
+
+            if (!service) continue;
+
+            const group = groups.get(key) ?? {
+              memberId: item.memberId,
+              serviceId: item.service?._id,
+              service,
+              duration: item.service?.duration,
+              count: 0,
+              lastBookedAt: item.dateTime,
+            };
+
+            group.count++;
+            if (+new Date(item.dateTime) > +new Date(group.lastBookedAt)) {
+              group.lastBookedAt = item.dateTime;
+            }
+
+            groups.set(key, group);
+          }
+
+          return cursor([...groups.values()]);
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment?.startsWith("avo-pattern-")
+        ) {
+          const recent = rows.filter((item) =>
+            matches(item, pipeline[0]!.$match),
+          );
+
+          const late = options.comment === "avo-pattern-late-cancellation";
+          const count = recent.filter((item) =>
+            late
+              ? item.status === "canceled" &&
+                (data["appointments-history"] ?? []).some(
+                  (history) =>
+                    history.organizationId === item.organizationId &&
+                    history.appointmentId === item._id &&
+                    history.type === "statusChanged" &&
+                    history.data?.by === "customer" &&
+                    history.data?.newStatus === "canceled" &&
+                    +new Date(history.dateTime) >=
+                      +new Date(
+                        pipeline[1]!.$lookup.pipeline[0].$match.dateTime.$gte,
+                      ) &&
+                    +new Date(item.dateTime) >= +new Date(history.dateTime) &&
+                    +new Date(item.dateTime) - +new Date(history.dateTime) <=
+                      86400000,
+                )
+              : item.status === "noShow",
+          ).length;
+
+          return cursor(
+            recent.length
+              ? [
+                  {
+                    count,
+                    total: recent.length,
+                    memberIds: [
+                      ...new Set(recent.map((item) => item.memberId)),
+                    ],
+                  },
+                ]
+              : [],
+          );
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment === "avo-repeat-cancellations"
+        ) {
+          const groups = new Map<string, Row[]>();
+          for (const item of rows.filter((entry) =>
+            matches(entry, pipeline[0]!.$match),
+          )) {
+            groups.set(item.customerId, [
+              ...(groups.get(item.customerId) ?? []),
+              item,
+            ]);
+          }
+
+          return cursor(
+            [...groups].flatMap(([customerId, items]) => {
+              const customer = (data.customers ?? []).find(
+                (item) =>
+                  item._id === customerId &&
+                  item.organizationId === pipeline[0]!.$match.organizationId &&
+                  !item.isDeleted,
+              );
+
+              return customer && items.length >= 3
+                ? [
+                    {
+                      customerId,
+                      customerName: customer.name,
+                      count: items.length,
+                      memberIds: [
+                        ...new Set(items.map((item) => item.memberId)),
+                      ],
+                    },
+                  ]
+                : [];
+            }),
+          );
+        }
+
+        if (
+          name === "appointments" &&
+          options.comment?.startsWith("avo-customer-")
+        ) {
+          const kind = options.comment.slice("avo-customer-".length);
+          const at = pipeline[0]!.$match.dateTime.$lte as Date;
+          const result: Row[] = [];
+          for (const customer of data.customers ?? []) {
+            if (
+              customer.organizationId !== pipeline[0]!.$match.organizationId ||
+              customer.isDeleted ||
+              customer.dontAllowBookings
+            ) {
+              continue;
+            }
+
+            const related = rows.filter(
+              (item) =>
+                item.organizationId === customer.organizationId &&
+                item.customerId === customer._id &&
+                +new Date(item.dateTime) >= +at - 366 * 86400000,
+            );
+
+            const visits = visitHistory(related as any, at);
+            const last = visits.at(-1);
+            if (!last) continue;
+
+            const since =
+              (+at - (+new Date(last.dateTime) + last.totalDuration * 60000)) /
+              86400000;
+
+            let count = visits.length;
+            if (kind === "retention") {
+              const intervals = visits
+                .slice(1)
+                .map(
+                  (item, i) =>
+                    (+new Date(item.dateTime) -
+                      +new Date(visits[i]!.dateTime)) /
+                    86400000,
+                )
+                .filter((n) => n > 0);
+
+              if (
+                visits.length < 3 ||
+                intervals.length < 2 ||
+                since <= 1.5 * median(intervals) ||
+                related.some(
+                  (item) =>
+                    ["confirmed", "pending"].includes(item.status) &&
+                    +new Date(item.dateTime) > +at,
+                )
+              ) {
+                continue;
+              }
+            } else {
+              if (
+                kind === "first-visit" &&
+                (visits.length !== 1 || since < 1 || since > 3)
+              ) {
+                continue;
+              }
+
+              if (kind === "milestone" && since > 7) continue;
+
+              count = rows.filter(
+                (item) =>
+                  item.organizationId === customer.organizationId &&
+                  item.customerId === customer._id &&
+                  item.status === "confirmed" &&
+                  +new Date(item.dateTime) <= +new Date(last.dateTime),
+              ).length;
+
+              if (
+                kind === "first-visit"
+                  ? count !== 1
+                  : count === 0 || count % 10 !== 0
+              ) {
+                continue;
+              }
+            }
+
+            result.push({
+              customer,
+              last,
+              visits: count,
+              memberIds: [...new Set(visits.map((item) => item.memberId))],
+            });
+          }
+
+          return cursor(result);
+        }
+
+        return cursor(
           name === "waitlist"
             ? [{ paginatedResults: rows, totalCount: [{ count: rows.length }] }]
             : [aggregates.shift() ?? {}],
-        ),
+        );
+      },
       async insertOne(row: Row) {
         if (rows.some((r) => r._id === row._id)) {
           throw Object.assign(new Error("Duplicate"), { code: 11000 });
@@ -1106,21 +1613,22 @@ describe("core insight detectors", () => {
     assert.equal((await detect("unpaid")).length, 0);
   });
 
-  it("does not flag an appointment when a payment and tip cover its price", async (testContext) => {
+  it("does not flag an appointment when a payment and tip cover its price", async () => {
     data.appointments = [appointment("paid-with-tip", 2)];
-    testContext.mock.method(
-      services.bookingService,
-      "getAppointment",
-      async () =>
-        ({
-          ...data.appointments[0],
-          customer: { name: "Sam", email: "sam@example.com" },
-          payments: [
-            { amount: 85, status: "paid", type: "payment" },
-            { amount: 30, status: "paid", type: "tips" },
-          ],
-        }) as any,
-    );
+    data.payments = [
+      row({
+        appointmentId: "paid-with-tip",
+        amount: 85,
+        status: "paid",
+        type: "payment",
+      }),
+      row({
+        appointmentId: "paid-with-tip",
+        amount: 30,
+        status: "paid",
+        type: "tips",
+      }),
+    ];
 
     assert.equal((await detect("unpaid")).length, 0);
   });
@@ -1186,7 +1694,18 @@ describe("core insight detectors", () => {
       appointment(String(i), i * 20 + 2),
     );
 
-    assert.equal((await detect("milestone")).length, 1);
+    const milestones = await detect("milestone");
+    assert.equal(milestones.length, 1);
+    assert.deepEqual(milestones[0]?.target, {
+      type: "customer",
+      customerId: "customer",
+    });
+
+    assert.equal(
+      milestones[0]?.materials.email?.preferredAction,
+      "send-to-target",
+    );
+
     data.appointments[0]!.status = "noShow";
     assert.equal((await detect("milestone")).length, 0);
   });
@@ -1242,6 +1761,13 @@ describe("core insight detectors", () => {
 
     const result = await detect("gift-balance");
     assert.equal(result.length, 1);
+    assert.deepEqual(result[0]?.target, {
+      type: "customer",
+      customerId: "customer",
+      giftCardId: "g",
+    });
+
+    assert.equal(result[0]?.materials.email?.preferredAction, "send-to-target");
     assert.equal(result[0]?.facts.code?.value, "GIFT-123");
     assert.equal(result[0]?.facts.customer?.value, "Sam");
     assert.equal(result[0]?.facts.amount?.value, 100);
@@ -1441,8 +1967,49 @@ describe("access and insight lifecycle", () => {
     );
 
     assert.equal(
-      (await service.preparations(record._id, access))[0]?.result?.data?.text,
+      (await service.preparations(record._id, access)).items[0]?.result?.data
+        ?.text,
       "Saved caption",
+    );
+  });
+
+  it("pages material history while checking ready drafts across all pages", async () => {
+    const record = insight();
+    data[insightCollections.insights] = [record];
+    data[insightCollections.preparations] = Array.from(
+      { length: 30 },
+      (_, index) =>
+        row({
+          _id: `draft-${index}`,
+          insightId: record._id,
+          revision: record.revision,
+          asset: "social",
+          status: index === 0 ? "ready" : "failed",
+          ownerBrief: "$special brief",
+          createdAt: new Date(2020, 0, index + 1),
+          updatedAt: new Date(),
+        }),
+    );
+
+    const service = new AvoInsightsService(organizationId, services);
+    const access = { user, accessibleAppIds: new Set<string>() };
+    service.allowedAssets = async () => ["social"];
+    const first = await service.preparations(record._id, access);
+    const second = await service.preparations(record._id, access, 25);
+    assert.equal(first.items.length, 25);
+    assert.equal(first.hasMore, true);
+    assert.equal(second.items.length, 5);
+    assert.equal(second.hasMore, false);
+    assert.deepEqual(
+      (await service.preparationSummary(record, access, "$special brief"))
+        .readyAssets,
+      ["social"],
+    );
+
+    assert.deepEqual(
+      (await service.preparationSummary(record, access, "another brief"))
+        .readyAssets,
+      [],
     );
   });
 
@@ -2393,6 +2960,7 @@ describe("access and insight lifecycle", () => {
           getInsightMaterialAssets: () => [
             {
               asset: "app:destination-app:link",
+              destinationVariable: "paymentLinkUrl",
               label: "test",
               permissions: [],
             },
@@ -2418,14 +2986,8 @@ describe("access and insight lifecycle", () => {
     ]);
 
     assert.ok(destination);
-    const block = { id: destinationBlockId(destination), data: {} };
-    assert.deepEqual(destinationReference(block), {
-      appId: "destination-app",
-      asset: "app:destination-app:link",
-      savedId: "saved",
-    });
-
-    data[insightCollections.executions]![0]!.destination = destination;
+    assert.equal(destination.variable, "paymentLinkUrl");
+    data[insightCollections.executions]![0]!.destinations = [destination];
     available = false;
     assert.equal(
       (await claimInsightEmailDispatch(organizationId, services, email))
@@ -2451,6 +3013,7 @@ describe("access and insight lifecycle", () => {
           getInsightMaterialAssets: () => [
             {
               asset: "app:destination-app:link",
+              destinationVariable: "paymentLinkUrl",
               label: "test",
               permissions: [],
             },
@@ -2462,12 +3025,15 @@ describe("access and insight lifecycle", () => {
       }),
     ];
 
-    data[insightCollections.executions]![0]!.destination = {
-      appId: "destination-app",
-      asset: "app:destination-app:link",
-      savedId: "saved",
-      url: "https://studio.example.com/payment?id=valid",
-    };
+    data[insightCollections.executions]![0]!.destinations = [
+      {
+        appId: "destination-app",
+        asset: "app:destination-app:link",
+        savedId: "saved",
+        url: "https://studio.example.com/payment?id=valid",
+        variable: "paymentLinkUrl",
+      },
+    ];
 
     const decision = await claimInsightEmailDispatch(
       organizationId,
@@ -2487,67 +3053,153 @@ describe("access and insight lifecycle", () => {
     );
   });
 
-  it("binds a planned destination button in place and adds older drafts' buttons before the footer", () => {
-    const destination = {
-      appId: "destination-app",
-      asset: "app:destination-app:link" as const,
-      savedId: "saved",
-      url: "https://example.com/customer-link",
-      buttonLabels: { en: "Pay now", fr: "Payez maintenant" },
+  it("detects app variables and distinguishes conditional from required links", () => {
+    assert.equal(
+      usesInsightTemplateVariable("Pay: {{paymentLinkUrl}}", "paymentLinkUrl"),
+      true,
+    );
+
+    assert.equal(
+      usesInsightTemplateVariable("{{otherPaymentLinkUrl}}", "paymentLinkUrl"),
+      false,
+    );
+
+    assert.equal(
+      requiresInsightTemplateVariable(
+        "Pay: {{paymentLinkUrl}}",
+        "paymentLinkUrl",
+      ),
+      true,
+    );
+
+    assert.equal(
+      requiresInsightTemplateVariable(
+        "{{#paymentLinkUrl}}Pay {{paymentLinkUrl}}{{/paymentLinkUrl}}",
+        "paymentLinkUrl",
+      ),
+      false,
+    );
+
+    assert.equal(
+      requiresInsightTemplateVariable(
+        "{{^paymentLinkUrl}}Contact us to pay{{/paymentLinkUrl}}",
+        "paymentLinkUrl",
+      ),
+      false,
+    );
+
+    const optional = {
+      type: "ConditionalContainer",
+      data: {
+        props: {
+          condition: "paymentLinkUrl",
+          then: {
+            children: [
+              {
+                type: "Button",
+                data: { props: { url: "{{paymentLinkUrl}}" } },
+              },
+            ],
+          },
+          otherwise: { children: [] },
+        },
+      },
     };
 
-    const planned = {
+    assert.equal(usesInsightTemplateVariable(optional, "paymentLinkUrl"), true);
+    assert.equal(
+      requiresInsightTemplateVariable(optional, "paymentLinkUrl"),
+      false,
+    );
+  });
+
+  it("keeps app template variables in reusable emails and rejects literal customer names", async () => {
+    const record = {
+      ...insight(),
+      target: { type: "customer", customerId: "c" },
+      facts: { customer: { value: "Sam" } },
+    } as AvoInsight;
+
+    const content = {
       id: "root",
       type: "EmailLayout",
       data: {
         children: [
-          { id: "intro", type: "Text", data: { props: { value: [] } } },
           {
-            id: "planned",
-            type: "Button",
+            id: "slot",
+            type: "ConditionalContainer",
             data: {
-              props: { text: "Pay securely", url: "{{insightDestination}}" },
+              props: {
+                condition: "paymentLinkUrl",
+                then: {
+                  children: [
+                    {
+                      id: "button",
+                      type: "Button",
+                      data: {
+                        props: {
+                          text: "Pay securely",
+                          url: "{{paymentLinkUrl}}",
+                        },
+                      },
+                    },
+                  ],
+                },
+                otherwise: { children: [] },
+              },
             },
-          },
-          {
-            id: "footer",
-            type: "Text",
-            data: { props: { value: [{ text: "Best regards" }] } },
           },
         ],
       },
     };
 
-    const bound = placeDestinationButton(
-      planned,
-      destination,
-      "fr",
-    ) as typeof planned;
-
-    assert.equal(bound.data.children[1]!.data.props.url, destination.url);
-    assert.equal(bound.data.children[1]!.data.props.text, "Pay securely");
-    assert.deepEqual(destinationReference(bound), {
-      appId: destination.appId,
-      asset: destination.asset,
-      savedId: destination.savedId,
+    const draft = row({
+      result: {
+        data: { settings: { subject: "Hello {{customer.name}}" }, content },
+      },
     });
 
-    const old = structuredClone(planned);
-    old.data.children.splice(1, 1);
-    const updated = placeDestinationButton(
-      old,
-      destination,
-      "fr",
-    ) as typeof planned;
-
-    assert.deepEqual(
-      updated.data.children.map((block) => block.type),
-      ["Text", "Button", "Text"],
+    const saved = reusableInsightEmailContent(record, draft as any, "en");
+    assert.deepEqual(saved, content);
+    const { renderToStaticMarkup } = await import(
+      "@hacado/email-builder/static"
     );
 
-    assert.equal(updated.data.children[1]!.data.props.text, "Payez maintenant");
-    assert.equal(updated.data.children[1]!.data.props.url, destination.url);
-    assert.equal(old.data.children.length, 2);
+    const rendered = await renderToStaticMarkup({
+      document: saved as any,
+      args: {},
+    });
+
+    assert.ok(!rendered.includes("Pay securely"));
+    assert.ok(!rendered.includes("{{paymentLinkUrl}}"));
+    for (const name of [
+      "Dmytro Bondarchuk",
+      "O'Neil-Smith",
+      "Dmytro [B.] (Jr.)",
+      "\u041e\u043b\u0435\u043d\u0430 \u041a\u043e\u0432\u0430\u043b\u0435\u043d\u043a\u043e",
+      "????? ??????",
+      "Pat (Jr.)",
+    ]) {
+      record.facts.customer = { value: name };
+      draft.result.data.settings.subject = "Hello {{customer.name}}";
+      assert.doesNotThrow(() =>
+        reusableInsightEmailContent(record, draft as any, "en"),
+      );
+
+      draft.result.data.settings.subject = `Hello ${name}`;
+      assert.throws(
+        () => reusableInsightEmailContent(record, draft as any, "en"),
+        /customer-specific/,
+      );
+    }
+
+    record.facts.customer = { value: "Dmytro Bondarchuk" };
+    draft.result.data.settings.subject =
+      "{{customer.name}}, meet Dmytro Bondarchukson";
+
+    assert.doesNotThrow(() =>
+      reusableInsightEmailContent(record, draft as any, "en"),
+    );
   });
 
   it("keeps an approved delivery valid when the owner marks the insight resolved", async () => {
@@ -2651,6 +3303,252 @@ describe("access and insight lifecycle", () => {
     return { service, access, input, sent };
   }
 
+  it("uses an existing email template without generating and preserves approval checks", async () => {
+    const ctx = emailApproval();
+    const content = { id: "root", type: "EmailLayout", data: { children: [] } };
+    ctx.service.services.templatesService = {
+      getTemplate: async (id: string) =>
+        id === "template"
+          ? {
+              _id: id,
+              type: "email",
+              subject: "Hello {{customer.name}}",
+              value: content,
+            }
+          : null,
+    } as any;
+
+    const preparation = await ctx.service.prepareEmailFromTemplate(
+      "insight",
+      "approved",
+      "template",
+      ctx.access,
+    );
+
+    assert.equal(preparation.source?.templateId, "template");
+    assert.deepEqual(preparation.result?.data?.content, content);
+    const draft = await ctx.service.emailDraft(preparation._id, ctx.access);
+    assert.equal(draft.message.subject, "Hello {{customer.name}}");
+    await queueInsightEmail(ctx.service, ctx.access, {
+      ...ctx.input,
+      preparationId: preparation._id,
+      message: draft.message,
+    });
+
+    assert.equal(ctx.sent[0]?.email.subject, "Hello Sam");
+    await assert.rejects(
+      ctx.service.prepareEmailFromTemplate(
+        "insight",
+        "old",
+        "template",
+        ctx.access,
+      ),
+      /changed/,
+    );
+
+    await assert.rejects(
+      ctx.service.prepareEmailFromTemplate(
+        "insight",
+        "approved",
+        "missing",
+        ctx.access,
+      ),
+      /not found/,
+    );
+  });
+
+  it("uses an app-declared variable in a selected template without changing its button", async () => {
+    const ctx = emailApproval();
+    let available = true;
+    let destinationUrl = "https://example.com/current-payment";
+    let destinationAmount = 20;
+    const asset = "app:destination-app:link" as const;
+    apps = [
+      row({
+        _id: "destination-app",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset,
+              destinationVariable: "paymentLinkUrl",
+              destinationArgumentRoots: ["payment"],
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () =>
+            available
+              ? {
+                  url: destinationUrl,
+                  templateArguments: { payment: { amount: destinationAmount } },
+                }
+              : null,
+        },
+      }),
+    ];
+
+    ctx.service.allowedAssets = async () => ["email", asset];
+    ctx.access.accessibleAppIds.add("destination-app");
+    const original = {
+      id: "root",
+      type: "EmailLayout",
+      data: {
+        children: [
+          { id: "intro", type: "Text", data: { props: { value: [] } } },
+          {
+            id: "slot",
+            type: "ConditionalContainer",
+            data: {
+              props: {
+                condition: "paymentLinkUrl",
+                then: {
+                  children: [
+                    {
+                      id: "button",
+                      type: "Button",
+                      data: {
+                        props: {
+                          text: "Pay securely",
+                          url: "{{paymentLinkUrl}}",
+                        },
+                        style: { textAlign: "center" },
+                      },
+                    },
+                  ],
+                },
+                otherwise: { children: [] },
+              },
+            },
+          },
+          { id: "footer", type: "Text", data: { props: { value: [] } } },
+        ],
+      },
+    };
+
+    ctx.service.services.templatesService = {
+      getTemplate: async () => ({
+        _id: "template",
+        type: "email",
+        subject: "Balance {{payment.amountFormatted}}",
+        value: original,
+      }),
+    } as any;
+
+    const preparation = await ctx.service.prepareEmailFromTemplate(
+      "insight",
+      "approved",
+      "template",
+      ctx.access,
+    );
+
+    const before = await ctx.service.emailDraft(preparation._id, ctx.access);
+    assert.equal(before.templateArguments?.paymentLinkUrl, undefined);
+    data[insightCollections.preparations]!.push(
+      row({
+        _id: "link",
+        insightId: "insight",
+        revision: "approved",
+        asset,
+        status: "ready",
+        result: { id: "payment", data: { appId: "destination-app" } },
+        createdAt: new Date(),
+      }),
+    );
+
+    const revalidations: boolean[] = [];
+    ctx.service.get = async (_id, _access, revalidate = false) => {
+      revalidations.push(revalidate);
+      return data[insightCollections.insights]![0] as AvoInsight;
+    };
+
+    const preview = await ctx.service.emailDraft(
+      preparation._id,
+      ctx.access,
+      false,
+    );
+
+    assert.ok(
+      revalidations.length > 0 && revalidations.every((value) => !value),
+    );
+
+    assert.equal(
+      preview.templateArguments?.paymentLinkUrl,
+      "https://example.com/current-payment",
+    );
+
+    assert.deepEqual(preview.message.content, original);
+    revalidations.length = 0;
+    const draft = await ctx.service.emailDraft(preparation._id, ctx.access);
+    assert.ok(revalidations.includes(true));
+    destinationUrl = "https://example.com/changed-payment";
+    await assert.rejects(
+      queueInsightEmail(ctx.service, ctx.access, {
+        ...ctx.input,
+        preparationId: preparation._id,
+        message: draft.message,
+        reviewedDestinations: draft.destinations,
+      }),
+      /changed; reopen/,
+    );
+
+    destinationUrl = "https://example.com/current-payment";
+    destinationAmount = 30;
+    await assert.rejects(
+      queueInsightEmail(ctx.service, ctx.access, {
+        ...ctx.input,
+        preparationId: preparation._id,
+        message: draft.message,
+        reviewedDestinations: draft.destinations,
+      }),
+      /changed; reopen/,
+    );
+
+    destinationAmount = 20;
+    const execution = await queueInsightEmail(ctx.service, ctx.access, {
+      ...ctx.input,
+      preparationId: preparation._id,
+      message: draft.message,
+      reviewedDestinations: draft.destinations,
+    });
+
+    assert.equal(execution.destinations?.[0]?.savedId, "payment");
+    assert.match(
+      ctx.sent[0]!.email.body,
+      /https:\/\/example.com\/current-payment/,
+    );
+
+    assert.match(ctx.sent[0]!.email.subject, /20/);
+    assert.ok(!ctx.sent[0]!.email.subject.includes("{{"));
+    assert.ok(!ctx.sent[0]!.email.body.includes("{{paymentLinkUrl}}"));
+    destinationAmount = 30;
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      false,
+    );
+
+    destinationAmount = 20;
+    available = false;
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      false,
+    );
+  });
+
   it("queues edited reminders through a durable approval and deduplicates concurrent submissions", async () => {
     const ctx = emailApproval();
     const executions = await Promise.all([
@@ -2678,9 +3576,108 @@ describe("access and insight lifecycle", () => {
     );
   });
 
-  it("includes an approved app link in the email and revalidates it on send", async () => {
+  it("resolves another app's declared variable without payment-specific logic", async () => {
     const ctx = emailApproval();
-    let available = true;
+    const asset = "app:brochure:document" as const;
+    const secondAsset = "app:booking:link" as const;
+    apps = [
+      row({
+        _id: "brochure",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset,
+              destinationVariable: "brochureUrl",
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () => ({
+            url: "https://example.com/brochure",
+          }),
+        },
+      }),
+      row({
+        _id: "booking",
+        name: "custom-destination",
+        status: "connected",
+        scopes: ["avo-insight-material-provider"],
+        provider: {
+          getInsightMaterialAssets: () => [
+            {
+              asset: secondAsset,
+              destinationVariable: "bookingUrl",
+              label: "test",
+              permissions: [],
+            },
+          ],
+          resolveInsightDestination: async () => ({
+            url: "https://example.com/book",
+          }),
+        },
+      }),
+    ];
+
+    ctx.service.allowedAssets = async () => ["email", asset, secondAsset];
+    ctx.access.accessibleAppIds.add("brochure");
+    ctx.access.accessibleAppIds.add("booking");
+    data[insightCollections.preparations]!.push(
+      row({
+        _id: "brochure-material",
+        insightId: "insight",
+        revision: "approved",
+        asset,
+        status: "ready",
+        result: { id: "doc", data: { appId: "brochure" } },
+      }),
+    );
+
+    data[insightCollections.preparations]!.push(
+      row({
+        _id: "booking-material",
+        insightId: "insight",
+        revision: "approved",
+        asset: secondAsset,
+        status: "ready",
+        result: { id: "booking-link", data: { appId: "booking" } },
+      }),
+    );
+
+    ctx.input.message.subject = "View {{brochureUrl}} and {{bookingUrl}}";
+    data[insightCollections.preparations]![0]!.result = {
+      data: {
+        content: ctx.input.message.content,
+        settings: { subject: ctx.input.message.subject },
+      },
+    };
+
+    const draft = await ctx.service.emailDraft(
+      ctx.input.preparationId,
+      ctx.access,
+    );
+
+    const execution = await queueInsightEmail(ctx.service, ctx.access, {
+      ...ctx.input,
+      reviewedDestinations: draft.destinations,
+    });
+
+    assert.equal(
+      ctx.sent[0]!.email.subject,
+      "View https://example.com/brochure and https://example.com/book",
+    );
+
+    assert.deepEqual(
+      new Set(execution.destinations?.map((item) => item.variable)),
+      new Set(["brochureUrl", "bookingUrl"]),
+    );
+  });
+
+  it("requires an unguarded destination and allows an optional conditional without it", async () => {
+    const ctx = emailApproval();
+    const asset = "app:destination-app:link" as const;
     apps = [
       row({
         _id: "destination-app",
@@ -2690,61 +3687,120 @@ describe("access and insight lifecycle", () => {
         provider: {
           getInsightMaterialAssets: () => [
             {
-              asset: "app:destination-app:link",
+              asset,
+              destinationVariable: "paymentLinkUrl",
+              destinationArgumentRoots: ["payment"],
               label: "test",
               permissions: [],
             },
           ],
-          resolveInsightDestination: async () =>
-            available ? { url: "https://example.com/customer-link" } : null,
+          resolveInsightDestination: async () => null,
         },
       }),
     ];
 
-    const asset = "app:destination-app:link" as const;
     ctx.service.allowedAssets = async () => ["email", asset];
     ctx.access.accessibleAppIds.add("destination-app");
-    data[insightCollections.preparations]![0]!.result = {
+    ctx.input.message.subject = "Pay {{paymentLinkUrl}}";
+    await assert.rejects(
+      queueInsightEmail(ctx.service, ctx.access, ctx.input),
+      /Create the linked material/,
+    );
+
+    ctx.input.message.subject = "Due {{payment.amountFormatted}}";
+    await assert.rejects(
+      queueInsightEmail(ctx.service, ctx.access, ctx.input),
+      /Create the linked material/,
+    );
+
+    ctx.input.message.subject = "Reminder";
+    ctx.input.message.content = {
+      id: "root",
+      type: "EmailLayout",
       data: {
-        content: ctx.input.message.content,
-        settings: { subject: "Reminder" },
+        children: [
+          {
+            id: "slot",
+            type: "ConditionalContainer",
+            data: {
+              props: {
+                condition: "paymentLinkUrl",
+                then: {
+                  children: [
+                    {
+                      id: "button",
+                      type: "Button",
+                      data: {
+                        props: {
+                          text: "Pay securely {{payment.amountFormatted}}",
+                          url: "{{paymentLinkUrl}}",
+                        },
+                      },
+                    },
+                  ],
+                },
+                otherwise: { children: [] },
+              },
+            },
+          },
+        ],
       },
+    } as any;
+
+    await queueInsightEmail(ctx.service, ctx.access, ctx.input);
+    assert.ok(!ctx.sent[0]!.email.body.includes("Pay securely"));
+  });
+
+  it("renders gift card placeholders for a direct email and rechecks card changes before delivery", async () => {
+    const ctx = emailApproval();
+    const card = {
+      _id: "gift",
+      customerId: "customer",
+      status: "active",
+      code: "CARD-123",
+      amount: 100,
+      amountLeft: 25,
+      createdAt: new Date(Date.now() - 90 * 86400000),
+      expiresAt: new Date(Date.now() + 30 * 86400000),
     };
 
-    data[insightCollections.preparations]!.push(
-      row({
-        _id: "app-material",
-        insightId: "insight",
-        revision: "approved",
-        asset,
-        status: "ready",
-        result: { id: "saved", data: { appId: "destination-app" } },
+    const insight = data[insightCollections.insights]![0]!;
+    insight.detectorId = "gift-balance";
+    insight.target = {
+      type: "customer",
+      customerId: "customer",
+      giftCardId: "gift",
+    };
+
+    insight.facts = {
+      code: { value: card.code },
+      balance: { value: card.amountLeft },
+      amount: { value: card.amount },
+      issuedAt: { value: card.createdAt.toISOString() },
+      expiresAt: { value: card.expiresAt.toISOString() },
+    };
+
+    ctx.service.services.customersService = {
+      getCustomer: async () => ({
+        _id: "customer",
+        name: "Sam",
+        email: "sam@example.com",
       }),
-    );
+    } as any;
 
-    const draft = await ctx.service.emailDraft("email-material", ctx.access);
-    assert.equal(
-      (draft.message.content.data as any).children[0].type,
-      "Button",
-    );
+    ctx.service.services.giftCardsService = {
+      getGiftCard: async () => card,
+      getGiftCards: async () => ({ items: [], total: 0 }),
+    } as any;
 
-    assert.match(
-      JSON.stringify(draft.message.content),
-      /https:\/\/example.com\/customer-link/,
-    );
+    ctx.input.message.subject =
+      "{{customer.name}}: {{giftCard.code}} — {{giftCard.amountLeftFormatted}}";
 
-    const execution = await queueInsightEmail(ctx.service, ctx.access, {
-      ...ctx.input,
-      message: draft.message,
-    });
-
-    assert.equal(execution.destination?.savedId, "saved");
-    assert.match(
-      ctx.sent[0]!.email.body,
-      /https:\/\/example.com\/customer-link/,
-    );
-
-    available = false;
+    await queueInsightEmail(ctx.service, ctx.access, ctx.input);
+    assert.match(ctx.sent[0]!.email.subject, /Sam: CARD-123/);
+    assert.match(ctx.sent[0]!.email.subject, /25/);
+    assert.ok(!ctx.sent[0]!.email.subject.includes("{{"));
+    card.amountLeft = 10;
     assert.equal(
       (
         await claimInsightEmailDispatch(
@@ -2755,34 +3811,39 @@ describe("access and insight lifecycle", () => {
       ).shouldSend,
       false,
     );
-  });
 
-  it("does not expose a planned button until its destination is created", async () => {
-    const ctx = emailApproval();
-    data[insightCollections.preparations]![0]!.result = {
-      data: {
-        content: {
-          id: "root",
-          type: "EmailLayout",
-          data: {
-            children: [
-              {
-                id: "button",
-                type: "Button",
-                data: {
-                  props: { text: "Pay now", url: "{{insightDestination}}" },
-                },
-              },
-            ],
-          },
-        },
-        settings: { subject: "Reminder" },
-      },
-    };
+    card.amountLeft = 25;
+    for (const change of [
+      { code: "OTHER" },
+      { status: "inactive" },
+      { customerId: "another-customer" },
+      { expiresAt: new Date(Date.now() - 1000) },
+    ]) {
+      const previous = { ...card };
+      Object.assign(card, change);
+      assert.equal(
+        (
+          await claimInsightEmailDispatch(
+            organizationId,
+            ctx.service.services,
+            ctx.sent[0]!,
+          )
+        ).shouldSend,
+        false,
+      );
 
-    await assert.rejects(
-      ctx.service.emailDraft("email-material", ctx.access),
-      /Create the linked material/,
+      Object.assign(card, previous);
+    }
+
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      true,
     );
   });
 
@@ -2846,6 +3907,78 @@ describe("access and insight lifecycle", () => {
     );
 
     data.appointments = [];
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      true,
+    );
+  });
+
+  it("sends a milestone message for one customer and rechecks the milestone at delivery", async () => {
+    const ctx = emailApproval();
+    const lastVisit = new Date(Date.now() - 2 * 86400000);
+    data.appointments = Array.from({ length: 10 }, (_, i) => ({
+      ...appointment(`milestone-${i}`, 2),
+      dateTime: new Date(+lastVisit - i * 20 * 86400000),
+    }));
+
+    const insight = data[insightCollections.insights]![0]!;
+    insight.detectorId = "milestone";
+    insight.target = { type: "customer", customerId: "customer" };
+    insight.facts = {
+      customerId: { value: "customer" },
+      lastVisit: { value: lastVisit.toISOString() },
+      visits: { value: 10 },
+    };
+
+    ctx.service.services.customersService = {
+      getCustomer: async () => ({
+        _id: "customer",
+        name: "Sam",
+        email: "sam@example.com",
+      }),
+    } as any;
+
+    const execution = await queueInsightEmail(
+      ctx.service,
+      ctx.access,
+      ctx.input,
+    );
+
+    assert.equal(ctx.sent[0]!.email.to, "sam@example.com");
+    assert.equal(ctx.sent[0]!.customerId, "customer");
+    assert.equal(ctx.sent[0]!.appointmentId, undefined);
+    assert.equal(ctx.sent[0]!.idempotencyKey, execution._id);
+
+    // Future appointments do not invalidate a celebration of an earlier milestone.
+    data.appointments.push({
+      ...appointment("future", -2),
+      dateTime: new Date(Date.now() + 2 * 86400000),
+    });
+
+    data.appointments[0]!.status = "canceled";
+    assert.equal(
+      (
+        await claimInsightEmailDispatch(
+          organizationId,
+          ctx.service.services,
+          ctx.sent[0]!,
+        )
+      ).shouldSend,
+      false,
+    );
+
+    data.appointments[0]!.status = "confirmed";
+    data.appointments.push({
+      ...appointment("in-progress", 0),
+      dateTime: new Date(Date.now() - 10 * 60000),
+    });
+
     assert.equal(
       (
         await claimInsightEmailDispatch(

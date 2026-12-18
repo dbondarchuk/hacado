@@ -47,7 +47,10 @@ export interface IAvoInsightMaterialProvider {
     asset: InsightAsset,
     savedId: string,
     insight: InsightCandidate,
-  ): Promise<{ url: string; buttonLabels?: Record<string, string> } | null>;
+  ): Promise<{
+    url: string;
+    templateArguments?: Record<string, unknown>;
+  } | null>;
   previewInsightMaterial?(
     app: ConnectedAppData,
     asset: InsightAsset,

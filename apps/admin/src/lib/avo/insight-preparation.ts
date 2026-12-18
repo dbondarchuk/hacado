@@ -2,7 +2,7 @@ import { getActor } from "@/app/utils";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   availableAppInsightActions,
-  getInsightEmailAction,
+  reusableInsightEmailContent,
 } from "@hacado/services/avo-insights";
 
 import {
@@ -125,11 +125,11 @@ export async function executeInsight(input: {
   if (
     input.action === "save" &&
     preparation?.asset === "email" &&
-    getInsightEmailAction(insight) !== "template"
+    preparation.result?.id
   ) {
     reject(
-      "customer_email_requires_review",
-      "Open the communication dialog to edit and send this customer email",
+      "template_already_saved",
+      "This email has already been saved as a template",
     );
   }
 
@@ -261,7 +261,11 @@ export async function executeInsight(input: {
               insightFactValue(insight.facts.occasion) ??
               "Your appointment",
           ),
-          value: data.content,
+          value: reusableInsightEmailContent(
+            insight,
+            preparation!,
+            access.user.language,
+          ),
         });
 
         logger.debug(

@@ -18,15 +18,24 @@ function detector(posts: Record<string, unknown>[]) {
         assert.equal(name, "blog-posts");
         return {
           find: (filter: Record<string, unknown>) => ({
-            limit: () => ({
-              toArray: async () =>
-                posts.filter(
-                  (post) =>
-                    post.organizationId === filter.organizationId &&
-                    post.appId === filter.appId &&
-                    post.isPublished === filter.isPublished &&
-                    +(post.publicationDate as Date) <= +now,
-                ),
+            sort: () => ({
+              limit: () => ({
+                toArray: async () =>
+                  posts
+                    .filter(
+                      (post) =>
+                        post.organizationId === filter.organizationId &&
+                        post.appId === filter.appId &&
+                        post.isPublished === filter.isPublished &&
+                        +(post.publicationDate as Date) <= +now,
+                    )
+                    .sort(
+                      (a, b) =>
+                        +(b.publicationDate as Date) -
+                        +(a.publicationDate as Date),
+                    )
+                    .slice(0, 1),
+              }),
             }),
           }),
         };

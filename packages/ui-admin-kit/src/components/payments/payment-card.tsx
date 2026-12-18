@@ -400,7 +400,11 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
           )}
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">
-              {t("admin.payment.card.timePaid")}
+              {t(
+                paidAt
+                  ? "admin.payment.card.timePaid"
+                  : "admin.payment.card.timeCreated",
+              )}
             </span>
             {dateTimeValid && dateTime ? (
               <TooltipResponsive>

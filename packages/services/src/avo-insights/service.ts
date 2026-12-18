@@ -6,6 +6,7 @@ import type {
   InsightAccess,
   InsightAsset,
   InsightCandidate,
+  InsightEmailDestination,
   InsightEvaluationTrigger,
   InsightMaterialDefinition,
   InsightPreference,
@@ -14,13 +15,14 @@ import type {
   InsightSettings,
   InsightView,
 } from "@hacado/types/avo-insights";
-import { INSIGHT_DESTINATION_PLACEHOLDER } from "@hacado/types/avo-insights";
+import { INSIGHT_PREPARATION_STALE_MS } from "@hacado/types/avo-insights";
 import {
   BillingPlanTier,
   FREE_TIER_DISABLED_FEATURES,
   getMinimumPlanTierForApp,
   meetsMinimumPlanTier,
 } from "@hacado/types/billing";
+import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
 import {
   AVO_INSIGHT_DETECTED_EVENT_TYPE,
   systemEventSource,
@@ -40,24 +42,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
 import { insightMaterialCatalog } from "./app-materials";
-import { findInsightDestination, placeDestinationButton } from "./destinations";
+import { findInsightDestination } from "./destinations";
 import { createCoreDetectors } from "./detectors";
 import { buildInsightEmailDraft } from "./email-materials";
 import { InsightPreparationRejectedError } from "./errors";
-
-function summarizeMaterialStatus(
-  jobs: Array<Pick<InsightPreparationJob, "status" | "createdAt">>,
-) {
-  if (jobs.some((job) => job.status === "preparing")) {
-    return "preparing" as const;
-  }
-
-  if (jobs.some((job) => job.status === "queued")) return "queued" as const;
-
-  return [...jobs].sort(
-    (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
-  )[0]?.status;
-}
 
 export const insightCollections = {
   insights: "avo-insights",
@@ -781,16 +769,16 @@ export class AvoInsightsService {
           "Loading pending insight notifications",
         );
 
-        const pending = await collection
+        const pending = collection
           .find({
             organizationId: this.organizationId,
             status: "active",
             notificationStatus: "pending",
             expiresAt: { $gt: now },
           })
-          .toArray();
+          .batchSize(100);
 
-        for (const insight of pending) {
+        for await (const insight of pending) {
           if ((await this.services.redisClient.get(lock)) !== token) {
             throw new Error("Insight evaluation lease lost");
           }
@@ -1460,7 +1448,11 @@ export class AvoInsightsService {
       ),
     };
   }
-  async emailDraft(preparationId: string, access: InsightAccess) {
+  async emailDraft(
+    preparationId: string,
+    access: InsightAccess,
+    revalidate = true,
+  ) {
     const preparation = await (await getDbConnection())
       .collection<InsightPreparation>(insightCollections.preparations)
       .findOne({
@@ -1472,7 +1464,7 @@ export class AvoInsightsService {
 
     if (!preparation) throw new Error("Prepared email not found");
 
-    const insight = await this.get(preparation.insightId, access, true);
+    const insight = await this.get(preparation.insightId, access, revalidate);
     if (insight.revision !== preparation.revision) {
       throw new Error("Insight changed; review the current evidence");
     }
@@ -1497,55 +1489,121 @@ export class AvoInsightsService {
       preparation,
     );
 
-    const destination = await findInsightDestination(
-      this.services,
-      insight,
-      await this.preparations(insight._id, access),
+    const allowed = new Set(await this.allowedAssets(insight, access));
+    const variables = new Set(
+      (await this.materialDefinitions(access, insight))
+        .filter((item) => allowed.has(item.asset) && item.destinationVariable)
+        .map((item) => item.destinationVariable!),
     );
 
-    if (
-      destination ||
-      JSON.stringify(draft.message.content).includes(
-        INSIGHT_DESTINATION_PLACEHOLDER,
-      )
-    ) {
-      if (!destination) {
-        logger.warn(
-          { preparationId, insightId: insight._id },
-          "Insight email destination has not been created",
-        );
-
-        throw new Error(
-          "Create the linked material before opening this email, or prepare an email without it",
-        );
-      }
-
-      let language = access.user.language;
-      if (destination?.buttonLabels) {
-        logger.debug(
-          { preparationId, insightId: insight._id },
-          "Loading business language for destination button",
-        );
-
-        const { brand } =
-          await this.services.configurationService.getConfigurations("brand");
-
-        language = brand.language;
-      }
-
-      draft.message.content = placeDestinationButton(
-        draft.message.content,
-        destination,
-        language,
+    const templateArguments: Record<string, unknown> = {};
+    const destinations: InsightEmailDestination[] = [];
+    for (const variable of variables) {
+      const destination = await findInsightDestination(
+        this.services,
+        insight,
+        this.iteratePreparations(insight._id, access),
+        new Set([variable]),
       );
+
+      if (destination) {
+        if (Object.hasOwn(templateArguments, variable)) {
+          throw new Error("Material template arguments conflict");
+        }
+
+        for (const key of Object.keys(destination.templateArguments ?? {})) {
+          if (Object.hasOwn(templateArguments, key)) {
+            throw new Error("Material template arguments conflict");
+          }
+        }
+
+        Object.assign(templateArguments, destination.templateArguments, {
+          [variable]: destination.url,
+        });
+
+        destinations.push({
+          appId: destination.appId,
+          asset: destination.asset,
+          savedId: destination.savedId,
+          url: destination.url,
+          variable: destination.variable,
+          ...(destination.templateArguments
+            ? { templateArguments: destination.templateArguments }
+            : {}),
+        });
+      }
     }
 
+    if (Object.keys(templateArguments).length) {
+      draft.templateArguments = templateArguments;
+    }
+
+    if (destinations.length) draft.destinations = destinations;
+
     logger.debug(
-      { preparationId, insightId: insight._id, hasDestination: !!destination },
+      {
+        preparationId,
+        insightId: insight._id,
+        hasDestination: !!draft.templateArguments,
+      },
       "Insight email draft built",
     );
 
     return draft;
+  }
+  async prepareEmailFromTemplate(
+    id: string,
+    revision: string,
+    templateId: string,
+    access: InsightAccess,
+  ) {
+    const insight = await this.get(id, access, true);
+    if (insight.revision !== revision) {
+      throw new Error("Insight changed; review the current evidence");
+    }
+
+    if (!(await this.allowedAssets(insight, access)).includes("email")) {
+      throw new Error("Email preparation is no longer accessible");
+    }
+
+    const template =
+      await this.services.templatesService.getTemplate(templateId);
+
+    if (!template || template.type !== "email") {
+      throw new Error("Email template not found");
+    }
+
+    const content = sendEmailCommunicationRequestSchema.shape.content.parse(
+      template.value,
+    );
+
+    const db = await getDbConnection();
+    const now = new Date();
+    const preparation: InsightPreparation = {
+      _id: randomUUID(),
+      organizationId: this.organizationId,
+      insightId: id,
+      revision,
+      memberId: access.user.memberId,
+      asset: "email",
+      status: "ready",
+      source: { type: "template", templateId },
+      brief: "",
+      ownerBrief: `template:${randomUUID()}`,
+      createdAt: now,
+      updatedAt: now,
+      result: {
+        id: template._id,
+        editHref: `/dashboard/templates/${template._id}`,
+        data: { content, settings: { subject: template.subject } },
+      },
+    };
+
+    await db
+      .collection<InsightPreparation>(insightCollections.preparations)
+      .insertOne(preparation);
+
+    return preparation;
   }
   async setResolved(
     id: string,
@@ -1645,17 +1703,33 @@ export class AvoInsightsService {
     );
   }
   async materialStatus(id: string, revision: string) {
-    const jobs = await (
-      await getDbConnection()
-    )
-      .collection<InsightPreparationJob>(insightCollections.preparationJobs)
-      .find(
-        { organizationId: this.organizationId, insightId: id, revision },
-        { projection: { status: 1, createdAt: 1 } },
-      )
-      .toArray();
+    const jobs = (await getDbConnection()).collection<InsightPreparationJob>(
+      insightCollections.preparationJobs,
+    );
 
-    return summarizeMaterialStatus(jobs);
+    const scope = {
+      organizationId: this.organizationId,
+      insightId: id,
+      revision,
+    };
+
+    const [preparing, queued, latest] = await Promise.all([
+      jobs
+        .find({ ...scope, status: "preparing" }, { projection: { status: 1 } })
+        .limit(1)
+        .toArray(),
+      jobs
+        .find({ ...scope, status: "queued" }, { projection: { status: 1 } })
+        .limit(1)
+        .toArray(),
+      jobs
+        .find(scope, { projection: { status: 1, createdAt: 1 } })
+        .sort({ createdAt: -1 })
+        .limit(1)
+        .toArray(),
+    ]);
+
+    return preparing[0]?.status ?? queued[0]?.status ?? latest[0]?.status;
   }
   private async materialCatalog(access: InsightAccess, insight?: AvoInsight) {
     const appMaterials = await insightMaterialCatalog(
@@ -1724,10 +1798,68 @@ export class AvoInsightsService {
 
     return [...new Set(requested)].filter((asset) => allowed.has(asset));
   }
-  async preparations(id: string, access: InsightAccess) {
+  async preparations(id: string, access: InsightAccess, offset = 0) {
     const insight = await this.get(id, access, false, true);
     const assets = await this.allowedAssets(insight, access);
-    return (await getDbConnection())
+    const items = await (
+      await getDbConnection()
+    )
+      .collection<InsightPreparation>(insightCollections.preparations)
+      .find({
+        organizationId: this.organizationId,
+        insightId: id,
+        asset: { $in: assets },
+      })
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(Math.max(0, offset))
+      .limit(26)
+      .toArray();
+
+    return { items: items.slice(0, 25), hasMore: items.length > 25 };
+  }
+  async preparationSummary(
+    insight: AvoInsight,
+    access: InsightAccess,
+    brief: string,
+  ) {
+    const assets = await this.allowedAssets(insight, access);
+    const collection = (await getDbConnection()).collection<InsightPreparation>(
+      insightCollections.preparations,
+    );
+
+    const scope = {
+      organizationId: this.organizationId,
+      insightId: insight._id,
+      revision: insight.revision,
+      asset: { $in: assets },
+    };
+
+    const [readyAssets, running] = await Promise.all([
+      collection.distinct("asset", {
+        ...scope,
+        status: "ready",
+        $expr: {
+          $eq: [{ $ifNull: ["$ownerBrief", "$brief"] }, { $literal: brief }],
+        },
+      }),
+      collection.findOne(
+        {
+          ...scope,
+          status: { $in: ["queued", "preparing"] },
+          updatedAt: {
+            $gt: new Date(Date.now() - INSIGHT_PREPARATION_STALE_MS),
+          },
+        },
+        { projection: { _id: 1 } },
+      ),
+    ]);
+
+    return { readyAssets, preparing: !!running };
+  }
+  async *iteratePreparations(id: string, access: InsightAccess) {
+    const insight = await this.get(id, access, false, true);
+    const assets = await this.allowedAssets(insight, access);
+    const cursor = (await getDbConnection())
       .collection<InsightPreparation>(insightCollections.preparations)
       .find({
         organizationId: this.organizationId,
@@ -1735,6 +1867,8 @@ export class AvoInsightsService {
         asset: { $in: assets },
       })
       .sort({ createdAt: -1 })
-      .toArray();
+      .batchSize(100);
+
+    for await (const preparation of cursor) yield preparation;
   }
 }

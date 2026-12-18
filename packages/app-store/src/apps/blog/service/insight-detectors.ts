@@ -39,74 +39,40 @@ export function blogInsightDetectors(
           ctx.organizationId,
         )("detect");
 
-        async function rows<T>(
-          organizationId: string,
-          collection: string,
-          filter: Record<string, unknown>,
-        ) {
-          logger.debug(
-            { appId: app._id, collection },
-            "Querying blog insight source",
-          );
-
-          const values = await (
-            await props.getDbConnection()
-          )
-            .collection(collection)
-            .find({ ...filter, organizationId })
-            .limit(20001)
-            .toArray();
-
-          if (values.length > 20000) {
-            logger.error(
-              { appId: app._id, collection, limit: 20000 },
-              "Blog insight dataset exceeds limit",
-            );
-
-            throw new Error("Blog insight dataset exceeds limit");
-          }
-
-          return values as T[];
-        }
-
         return (async () => {
           const result: CandidateInput[] = [];
           {
-            const posts = await rows<{
-              organizationId: string;
-              appId: string;
-              publicationDate: Date;
-              title?: string;
-              isPublished: boolean;
-            }>(ctx.organizationId, "blog-posts", {
-              appId: app._id,
-              isPublished: true,
-              publicationDate: { $lte: ctx.now },
-            });
-
-            const latest = Math.max(
-              ...posts.map((p) => +new Date(p.publicationDate)),
-            );
-
-            if (!posts.length || +ctx.now - latest < 30 * dayMs) {
-              logger.debug(
+            const [post] = await (
+              await props.getDbConnection()
+            )
+              .collection<{
+                organizationId: string;
+                appId: string;
+                publicationDate: Date;
+                title?: string;
+                isPublished: boolean;
+              }>("blog-posts")
+              .find(
                 {
+                  organizationId: ctx.organizationId,
                   appId: app._id,
-                  postCount: posts.length,
-                  reason: posts.length ? "recent_post" : "no_published_posts",
+                  isPublished: true,
+                  publicationDate: { $lte: ctx.now },
                 },
-                "Blog insight skipped",
-              );
-            }
+                { projection: { title: 1, publicationDate: 1 } },
+              )
+              .sort({ publicationDate: -1, _id: 1 })
+              .limit(1)
+              .toArray();
 
-            if (posts.length && +ctx.now - latest >= 30 * dayMs) {
+            const latest = post ? +new Date(post.publicationDate) : 0;
+
+            if (post && +ctx.now - latest >= 30 * dayMs) {
               result.push({
                 occurrenceKey: `${app._id}:${latest}`,
                 facts: {
                   name: fact(
-                    posts.find(
-                      (post) => +new Date(post.publicationDate) === latest,
-                    )?.title ?? "",
+                    post.title ?? "",
                     "app_blog_admin.insights.facts.postTitle",
                     "text",
                   ),

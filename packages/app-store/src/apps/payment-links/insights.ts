@@ -21,6 +21,8 @@ export function paymentLinkInsightMaterials(
   return [
     {
       asset: `app:${app._id}:payment-link`,
+      destinationVariable: "paymentLinkUrl",
+      destinationArgumentRoots: ["payment"],
       label: "app_payment-links_admin.insights.material",
       feature: "payments",
       permissions: [
@@ -293,7 +295,10 @@ export async function resolvePaymentLinkInsightDestination(
   asset: string,
   savedId: string,
   insight: InsightCandidate,
-): Promise<{ url: string; buttonLabels?: Record<string, string> } | null> {
+): Promise<{
+  url: string;
+  templateArguments?: Record<string, unknown>;
+} | null> {
   const logger = getLoggerFactory(
     "AvoPaymentLinkInsight",
     app.organizationId,
@@ -363,12 +368,7 @@ export async function resolvePaymentLinkInsightDestination(
 
     return {
       url: `${getWebsiteUrl(org)}/payment?id=${encodeURIComponent(payment.publicId)}`,
-      buttonLabels: {
-        en: "Pay now",
-        fr: "Payez maintenant",
-        es: "Pagar ahora",
-        uk: "Сплатити зараз",
-      },
+      templateArguments: { payment: { amount: payment.amount } },
     };
   } catch (error) {
     logger.error(

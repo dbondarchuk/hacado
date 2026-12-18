@@ -2,18 +2,22 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { getLoggerFactory } from "@hacado/logger";
 import type {
   InsightAccess,
+  InsightEmailDestination,
   InsightExecution,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
+import { formatArguments } from "@hacado/utils/format-arguments";
 import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getDbConnection } from "../database";
 import {
-  destinationReference,
-  resolveInsightDestination,
+  findInsightDestination,
+  requiresInsightTemplateVariable,
+  sameDestinationArguments,
+  usesInsightTemplateVariable,
 } from "./destinations";
 import {
   getInsightEmailAction,
@@ -30,6 +34,7 @@ export async function queueInsightEmail(
     preparationId: string;
     revision: string;
     message: EmailCommunicationDraft;
+    reviewedDestinations?: InsightEmailDestination[];
   },
 ): Promise<InsightExecution> {
   const logger = getLoggerFactory(
@@ -169,44 +174,77 @@ export async function queueInsightEmail(
     "Checking linked insight material",
   );
 
-  const reference = destinationReference(message.content);
-  let usedDestination;
-  if (reference) {
-    const materials = await service.preparations(insight._id, access);
+  const allowed = new Set(await service.allowedAssets(insight, access));
+  const variables = new Map<string, Set<string>>();
+  for (const material of await service.materialDefinitions(access, insight)) {
+    if (!allowed.has(material.asset) || !material.destinationVariable) continue;
+
+    const roots = [
+      material.destinationVariable,
+      ...(material.destinationArgumentRoots ?? []),
+    ];
+
     if (
-      !materials.some(
-        (p) =>
-          p.asset === reference.asset &&
-          p.revision === insight.revision &&
-          p.status === "ready" &&
-          p.result?.id === reference.savedId &&
-          p.result.data?.appId === reference.appId,
+      !roots.some((root) =>
+        usesInsightTemplateVariable([message.subject, message.content], root),
       )
     ) {
-      logger.warn(
-        { insightId: insight._id, appId: reference.appId },
-        "Insight email destination is unavailable",
-      );
-
-      throw new Error(
-        "The linked material is no longer accessible; reopen the email draft",
-      );
+      continue;
     }
 
-    usedDestination = await resolveInsightDestination(
+    const existing =
+      variables.get(material.destinationVariable) ?? new Set<string>();
+
+    roots.forEach((root) => existing.add(root));
+    variables.set(material.destinationVariable, existing);
+  }
+
+  const destinations = [];
+  for (const [variable, roots] of variables) {
+    const destination = await findInsightDestination(
       services,
       insight,
-      reference,
+      service.iteratePreparations(insight._id, access),
+      new Set([variable]),
     );
 
-    if (!JSON.stringify(message.content).includes(usedDestination.url)) {
-      logger.warn(
-        { insightId: insight._id, appId: reference.appId },
-        "Insight email destination changed",
-      );
+    if (!destination) {
+      if (
+        [...roots].some((root) =>
+          requiresInsightTemplateVariable(
+            [message.subject, message.content],
+            root,
+            variable,
+          ),
+        )
+      ) {
+        throw new Error(
+          `Create the linked material for {{${variable}}} before sending`,
+        );
+      }
 
-      throw new Error("The linked destination changed; reopen the email draft");
+      continue;
     }
+
+    const reviewed = input.reviewedDestinations?.find(
+      (item) => item.variable === variable,
+    );
+
+    if (
+      !reviewed ||
+      reviewed.appId !== destination.appId ||
+      reviewed.asset !== destination.asset ||
+      reviewed.savedId !== destination.savedId ||
+      reviewed.url !== destination.url ||
+      !sameDestinationArguments(
+        reviewed.templateArguments,
+        destination.templateArguments,
+      )
+    ) {
+      throw new Error("The linked material changed; reopen the email draft");
+    }
+
+    destinations.push(destination);
   }
 
   logger.debug(
@@ -243,7 +281,32 @@ export async function queueInsightEmail(
     adminUrl: getAdminUrl(),
     websiteUrl: getWebsiteUrl(org),
     user: member ?? undefined,
+    additionalProperties:
+      "giftCard" in resolved && resolved.giftCard
+        ? { giftCard: resolved.giftCard }
+        : undefined,
   });
+
+  for (const destination of destinations) {
+    const extras = formatArguments(
+      {
+        ...destination.templateArguments,
+        [destination.variable]: destination.url,
+      },
+      config.brand.language,
+      config.general.currency,
+      config.general.country,
+      config.general.timeZone,
+    );
+
+    if (Object.keys(extras).some((key) => Object.hasOwn(args, key))) {
+      throw new Error(
+        "A material template variable conflicts with existing email arguments",
+      );
+    }
+
+    Object.assign(args, extras);
+  }
 
   const { renderResolvedEmailTemplate } = await import(
     "../templates/resolve-email-template"
@@ -273,7 +336,20 @@ export async function queueInsightEmail(
     organizationId: service.organizationId,
     insightId: insight._id,
     preparationId: preparation._id,
-    ...(usedDestination ? { destination: usedDestination } : {}),
+    ...(destinations.length
+      ? {
+          destinations: destinations.map(
+            ({ appId, asset, savedId, url, variable, templateArguments }) => ({
+              appId,
+              asset,
+              savedId,
+              url,
+              variable,
+              ...(templateArguments ? { templateArguments } : {}),
+            }),
+          ),
+        }
+      : {}),
     revision: insight.revision,
     memberId: access.user.memberId,
     status: "executing",

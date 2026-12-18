@@ -47,6 +47,7 @@ import { useCommunicationBuilderAI } from "./builder-ai-context";
 export type SendCommunicationDialogProps = {
   children?: React.ReactNode;
   initialMessage?: EmailCommunicationDraft;
+  additionalArguments?: Record<string, unknown>;
   /** Optional server-backed workflow for reviewing and sending a supplied draft. */
   onSend?: (message: SendCommunicationRequest) => Promise<unknown>;
   open?: boolean;
@@ -69,6 +70,7 @@ export const SendCommunicationDialog: React.FC<
   open,
   onOpenChange,
   initialMessage,
+  additionalArguments,
   onSend,
   ...rest
 }) => {
@@ -100,7 +102,12 @@ export const SendCommunicationDialog: React.FC<
     setIsOpen(open);
   }, [open]);
 
-  const args = useArguments(rest);
+  const baseArgs = useArguments(rest);
+  const args = React.useMemo(
+    () => ({ ...baseArgs, ...additionalArguments }),
+    [baseArgs, additionalArguments],
+  );
+
   const customerId = "customerId" in rest ? rest.customerId : undefined;
   const appointmentId =
     "appointmentId" in rest ? rest.appointmentId : undefined;

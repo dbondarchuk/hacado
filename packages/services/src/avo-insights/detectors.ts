@@ -7,25 +7,34 @@ import type {
 } from "@hacado/types/avo-insights";
 import type {
   AppointmentEntity,
-  AppointmentHistoryEntry,
   AppointmentOption,
-  AppointmentPackage,
-  CustomerPackage,
 } from "@hacado/types/booking";
 import { effectiveStaffDuration } from "@hacado/types/booking";
-import type { Customer } from "@hacado/types/customers";
-import { getAppointmentPaymentInformation } from "@hacado/utils/get-arguments";
 import { fact, hiddenFact } from "@hacado/utils/insight-facts";
 import { DateTime } from "luxon";
-import type { Document, Filter } from "mongodb";
 import { getDbConnection } from "../database";
 import { createFinancialOverviewQueries } from "../financials";
 import { availableInsightMaterialAssets } from "./app-materials";
+import {
+  appointmentPattern,
+  capacityHistory,
+  packageCandidateRows,
+  packageOpportunityRows,
+  repeatCancellationRows,
+  unpaidAppointmentRows,
+} from "./appointment-queries";
 import { upcomingOccasions } from "./calendar";
 import {
+  validateGiftBalanceAction,
+  validateMilestoneAction,
   validateReturnAction,
   validateUnpaidAction,
 } from "./core-action-validation";
+import { customerCandidateRows } from "./customer-candidates";
+import {
+  conversionTotals,
+  upcomingBirthdayCustomers,
+} from "./customer-queries";
 
 type Context = InsightDetectorContext & { settings: InsightSettings };
 type CandidateInput = Partial<InsightCandidate> &
@@ -105,39 +114,6 @@ export function visitHistory(appointments: AppointmentEntity[], now: Date) {
     .sort((a, b) => +new Date(a.dateTime) - +new Date(b.dateTime));
 }
 
-/** Bounded reads must fail rather than resolving insights from a silently truncated dataset. */
-async function rows<T extends Document>(
-  organizationId: string,
-  collection: string,
-  filter: Filter<T> = {},
-  limit = 20_000,
-): Promise<T[]> {
-  const logger = getLoggerFactory(
-    "AvoInsightDetectors",
-    organizationId,
-  )("queryRows");
-
-  logger.debug({ collection, limit }, "Querying insight source records");
-  const db = await getDbConnection();
-  const result = await db
-    .collection<T>(collection)
-    .find({ ...filter, organizationId } as Filter<T>)
-    .limit(limit + 1)
-    .toArray();
-
-  if (result.length > limit) {
-    logger.error({ collection, limit }, "Insight dataset exceeds limit");
-    throw new Error(`Insight dataset exceeds limit: ${collection}`);
-  }
-
-  logger.debug(
-    { collection, count: result.length },
-    "Insight source records loaded",
-  );
-
-  return result as T[];
-}
-
 export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
   const cache = new Map<string, Promise<unknown>>();
   const logger = getLoggerFactory(
@@ -155,32 +131,8 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       ctx.services.configurationService.getConfiguration("general"),
     );
 
-  const appointments = () =>
-    memo("appointments", () =>
-      rows<AppointmentEntity>(ctx.organizationId, "appointments", {
-        dateTime: { $gte: new Date(+ctx.now - 366 * dayMs) },
-      }),
-    );
-
-  const customers = () =>
-    memo("customers", () =>
-      rows<Customer>(ctx.organizationId, "customers", {
-        isDeleted: { $ne: true },
-      }),
-    );
-
   const apps = () =>
     memo("apps", () => ctx.services.connectedAppsService.getApps());
-
-  const packages = () =>
-    memo("packages", () =>
-      rows<CustomerPackage>(ctx.organizationId, "customer-packages"),
-    );
-
-  const services = () =>
-    memo("services", () =>
-      rows<AppointmentOption>(ctx.organizationId, "services"),
-    );
 
   const local = async () =>
     DateTime.fromJSDate(ctx.now, { zone: (await general()).timeZone });
@@ -253,168 +205,64 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
   const customerCandidates = async (
     kind: "retention" | "first-visit" | "milestone",
   ): Promise<CandidateInput[]> => {
-    const [all, people] = await Promise.all([appointments(), customers()]);
-    const byCustomer = await memo("appointments-by-customer", async () => {
-      const grouped = new Map<string, AppointmentEntity[]>();
-      for (const appointment of all) {
-        grouped.set(appointment.customerId, [
-          ...(grouped.get(appointment.customerId) ?? []),
-          appointment,
-        ]);
-      }
-
-      return grouped;
-    });
-
-    const result: CandidateInput[] = [];
-    const skipped = {
-      bookingsDisabled: 0,
-      noVisit: 0,
-      outsideWindow: 0,
-      notQualified: 0,
-    };
-
-    for (const customer of people) {
-      if (customer.dontAllowBookings) {
-        skipped.bookingsDisabled++;
-        continue;
-      }
-
-      const related = byCustomer.get(customer._id) ?? [];
-      const visits = visitHistory(related, ctx.now);
-      const last = visits.at(-1);
-      if (!last) {
-        skipped.noVisit++;
-        continue;
-      }
-
-      const sinceEnd =
-        (+ctx.now - (+new Date(last.dateTime) + last.totalDuration * 60_000)) /
-        dayMs;
-
-      const upcoming = related.some(
-        (a) =>
-          ["confirmed", "pending"].includes(a.status) &&
-          +new Date(a.dateTime) > +ctx.now,
-      );
-
-      let qualifies = false;
-      if (kind === "retention" && visits.length >= 3 && !upcoming) {
-        const intervals = visits
-          .slice(1)
-          .map(
-            (a, i) =>
-              (+new Date(a.dateTime) - +new Date(visits[i]!.dateTime)) / dayMs,
-          )
-          .filter((n) => n > 0);
-
-        qualifies = intervals.length >= 2 && sinceEnd > 1.5 * median(intervals);
-      }
-
-      // First-visit/milestone counts require complete lifetime history, not a one-year sample.
-      if (
-        kind === "first-visit" &&
-        (visits.length !== 1 || sinceEnd < 1 || sinceEnd > 3)
-      ) {
-        skipped.outsideWindow++;
-        continue;
-      }
-
-      if (kind === "milestone" && sinceEnd > 7) {
-        skipped.outsideWindow++;
-        continue;
-      }
-
-      const lifetimeCount =
-        kind === "retention"
-          ? visits.length
-          : await (await getDbConnection())
-              .collection("appointments")
-              .countDocuments({
-                organizationId: ctx.organizationId,
-                customerId: customer._id,
-                status: "confirmed",
-                dateTime: { $lte: last.dateTime },
-              });
-
-      if (kind === "first-visit") {
-        qualifies = lifetimeCount === 1 && sinceEnd >= 1 && sinceEnd <= 3;
-      }
-
-      if (kind === "milestone") {
-        qualifies =
-          lifetimeCount > 0 && lifetimeCount % 10 === 0 && sinceEnd <= 7;
-      }
-
-      if (!qualifies) {
-        skipped.notQualified++;
-        continue;
-      }
-
-      result.push({
-        occurrenceKey: `${customer._id}:${last._id}`,
-        target: { type: "customer", customerId: customer._id },
-        materials: {
-          email: {
-            preferredAction:
-              kind === "retention" ? "send-to-target" : "create-template",
-          },
+    const rows = await customerCandidateRows(ctx, kind);
+    return rows.map(({ customer, last, visits, memberIds }) => ({
+      occurrenceKey: `${customer._id}:${last._id}`,
+      target: { type: "customer" as const, customerId: customer._id },
+      materials: {
+        email: {
+          preferredAction:
+            kind === "retention" || kind === "milestone"
+              ? ("send-to-target" as const)
+              : ("create-template" as const),
         },
-        facts: {
-          customer: fact(
-            customer.name,
-            "admin.avoInsights.facts.customer",
-            "text",
-          ),
-          service: fact(
-            last.service?.name ?? "",
-            "admin.avoInsights.facts.service",
-            "text",
-          ),
-          lastVisit: fact(
-            factDate(last.dateTime),
-            "admin.avoInsights.facts.lastVisit",
-            "datetime",
-          ),
-          visits: fact(
-            lifetimeCount,
-            kind === "retention"
-              ? "admin.avoInsights.facts.recentVisits"
-              : "admin.avoInsights.facts.visits",
-            "number",
-          ),
-          days: fact(
-            Math.floor(sinceEnd),
-            "admin.avoInsights.facts.daysSinceVisit",
-            "number",
-          ),
-          customerId: hiddenFact(customer._id),
-        },
-        memberIds: [...new Set(visits.map((a) => a.memberId))],
-        entityRefs: [{ type: "customer", id: customer._id }],
-        permissions: [{ resource: "customer", action: "read" }],
-        actions: [
-          {
-            id: "review",
-            kind: "link",
-            href: `/dashboard/customers/${customer._id}/details`,
-          },
-          { id: "prepare", kind: "prepare", assets: ["email"] },
-        ],
-      });
-    }
-
-    logger.debug(
-      {
-        detectorId: kind,
-        customerCount: people.length,
-        candidateCount: result.length,
-        skipped,
       },
-      "Customer insight eligibility checked",
-    );
-
-    return result;
+      facts: {
+        customer: fact(
+          customer.name,
+          "admin.avoInsights.facts.customer",
+          "text",
+        ),
+        service: fact(
+          last.service?.name ?? "",
+          "admin.avoInsights.facts.service",
+          "text",
+        ),
+        lastVisit: fact(
+          factDate(last.dateTime),
+          "admin.avoInsights.facts.lastVisit",
+          "datetime",
+        ),
+        visits: fact(
+          visits,
+          kind === "retention"
+            ? "admin.avoInsights.facts.recentVisits"
+            : "admin.avoInsights.facts.visits",
+          "number",
+        ),
+        days: fact(
+          Math.floor(
+            (+ctx.now -
+              (+new Date(last.dateTime) + last.totalDuration * 60000)) /
+              dayMs,
+          ),
+          "admin.avoInsights.facts.daysSinceVisit",
+          "number",
+        ),
+        customerId: hiddenFact(customer._id),
+      },
+      memberIds,
+      entityRefs: [{ type: "customer", id: customer._id }],
+      permissions: [{ resource: "customer" as const, action: "read" as const }],
+      actions: [
+        {
+          id: "review",
+          kind: "link" as const,
+          href: `/dashboard/customers/${customer._id}/details`,
+        },
+        { id: "prepare", kind: "prepare" as const, assets: ["email" as const] },
+      ],
+    }));
   };
 
   const capacityCandidates = async (
@@ -430,11 +278,14 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       invalidHistoricalDuration: 0,
     };
 
-    const history = visitHistory(await appointments(), ctx.now).filter(
-      (appointment) => +new Date(appointment.dateTime) >= +ctx.now - 90 * dayMs,
-    );
+    const history = await capacityHistory(ctx);
 
-    const catalog = await services();
+    const catalog = [
+      ...new Map(
+        history.map((item) => [item.serviceId, item.service]),
+      ).values(),
+    ];
+
     const members = await ctx.services.teamService.getActiveMembers();
     if (members.length * offsets.length > 1000) {
       throw new Error("Insight availability query limit exceeded");
@@ -458,21 +309,24 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         const ranked = eligible
           .map((service) => {
             const bookings = memberHistory.filter(
-              (appointment) => appointment.service?._id === service._id,
+              (appointment) => appointment.serviceId === service._id,
             );
 
             return {
               service,
               bookings,
-              lastBookedAt: bookings.length
-                ? +new Date(bookings.at(-1)!.dateTime)
-                : 0,
+              bookingCount: bookings.reduce((sum, item) => sum + item.count, 0),
+              lastBookedAt: bookings.reduce(
+                (latest, item) =>
+                  Math.max(latest, +new Date(item.lastBookedAt)),
+                0,
+              ),
             };
           })
           .filter((item) => item.bookings.length > 0)
           .sort(
             (a, b) =>
-              b.bookings.length - a.bookings.length ||
+              b.bookingCount - a.bookingCount ||
               b.lastBookedAt - a.lastBookedAt ||
               a.service._id.localeCompare(b.service._id),
           );
@@ -494,7 +348,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           >();
 
           for (const booking of popular.bookings) {
-            const duration = booking.service.duration;
+            const duration = booking.duration;
             if (
               !Number.isFinite(duration) ||
               duration < service.durationMin ||
@@ -506,8 +360,11 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
             }
 
             durations.set(duration, {
-              count: (durations.get(duration)?.count ?? 0) + 1,
-              lastBookedAt: +new Date(booking.dateTime),
+              count: (durations.get(duration)?.count ?? 0) + booking.count,
+              lastBookedAt: Math.max(
+                durations.get(duration)?.lastBookedAt ?? 0,
+                +new Date(booking.lastBookedAt),
+              ),
             });
           }
 
@@ -633,12 +490,19 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     ),
     detector("staff-capacity", "scheduling", "daily", async () => {
       const members = await ctx.services.teamService.getActiveMembers();
-      const catalog = await services();
+      const catalog = (await getDbConnection())
+        .collection<AppointmentOption>("services")
+        .find({
+          organizationId: ctx.organizationId,
+          "staff.memberId": { $in: members.map((member) => member._id) },
+        })
+        .batchSize(100);
+
       const start = (await local()).startOf("day");
       const end = start.plus({ days: 6 }).endOf("day");
       const results: CandidateInput[] = [];
       let queries = 0;
-      for (const service of catalog) {
+      for await (const service of catalog) {
         if (!service.name?.trim()) continue;
 
         const assigned = members.filter((member) =>
@@ -760,72 +624,48 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     }),
     detector("repeat-cancellations", "operations", "daily", async () => {
       const since = new Date(+ctx.now - 90 * dayMs);
-      const grouped = new Map<string, AppointmentEntity[]>();
-      for (const appointment of await appointments()) {
-        if (
-          appointment.status !== "canceled" ||
-          +new Date(appointment.dateTime) < +since ||
-          +new Date(appointment.dateTime) > +ctx.now ||
-          !appointment.customerId
-        ) {
-          continue;
-        }
-
-        const list = grouped.get(appointment.customerId) ?? [];
-        list.push(appointment);
-        grouped.set(appointment.customerId, list);
-      }
-
-      const people = new Map(
-        (await customers()).map((customer) => [customer._id, customer]),
-      );
-
-      return [...grouped].flatMap(([customerId, items]) => {
-        const customer = people.get(customerId);
-        if (!customer || items.length < 3) return [];
-
-        return [
-          {
-            occurrenceKey: customerId,
-            target: { type: "customer" as const, customerId },
-            facts: {
-              customer: fact(
-                customer.name,
-                "admin.avoInsights.facts.customer",
-                "text",
-              ),
-              count: fact(
-                items.length,
-                "admin.avoInsights.facts.count",
-                "number",
-              ),
-              periodStart: fact(
-                factDate(since),
-                "admin.avoInsights.facts.periodStart",
-                "date",
-              ),
-              periodEnd: fact(
-                factDate(ctx.now),
-                "admin.avoInsights.facts.periodEnd",
-                "date",
-              ),
-            },
-            memberIds: [...new Set(items.map((item) => item.memberId))],
-            entityRefs: [{ type: "customer" as const, id: customerId }],
-            permissions: [
-              { resource: "customer" as const, action: "read" as const },
-              { resource: "appointment" as const, action: "read" as const },
-            ],
-            actions: [
-              {
-                id: "review",
-                kind: "link" as const,
-                href: `/dashboard/customers/${customerId}/details`,
+      const grouped = await repeatCancellationRows(ctx);
+      return grouped.flatMap(
+        ({ customerId, customerName, count, memberIds }) => {
+          return [
+            {
+              occurrenceKey: customerId,
+              target: { type: "customer" as const, customerId },
+              facts: {
+                customer: fact(
+                  customerName,
+                  "admin.avoInsights.facts.customer",
+                  "text",
+                ),
+                count: fact(count, "admin.avoInsights.facts.count", "number"),
+                periodStart: fact(
+                  factDate(since),
+                  "admin.avoInsights.facts.periodStart",
+                  "date",
+                ),
+                periodEnd: fact(
+                  factDate(ctx.now),
+                  "admin.avoInsights.facts.periodEnd",
+                  "date",
+                ),
               },
-            ],
-          },
-        ];
-      });
+              memberIds,
+              entityRefs: [{ type: "customer" as const, id: customerId }],
+              permissions: [
+                { resource: "customer" as const, action: "read" as const },
+                { resource: "appointment" as const, action: "read" as const },
+              ],
+              actions: [
+                {
+                  id: "review",
+                  kind: "link" as const,
+                  href: `/dashboard/customers/${customerId}/details`,
+                },
+              ],
+            },
+          ];
+        },
+      );
     }),
     detector(
       "retention",
@@ -840,24 +680,11 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       "daily",
       async () => {
         const result: CandidateInput[] = [];
-        const list = (await appointments()).filter(
-          (a) =>
-            a.status === "confirmed" &&
-            a.totalPrice &&
-            +new Date(a.dateTime) + a.totalDuration * 60_000 <=
-              +ctx.now - dayMs &&
-            !a.packageUsage,
-        );
-
-        for (const item of list) {
-          const appointment = await ctx.services.bookingService.getAppointment(
-            item._id,
-          );
-
-          if (!appointment) continue;
-
-          const payment = getAppointmentPaymentInformation(appointment);
-          if (payment.amountLeft <= 0) continue;
+        const list = await unpaidAppointmentRows(ctx);
+        for (const appointment of list) {
+          const item = appointment;
+          const payment = { amountLeft: appointment.amountLeft };
+          if (!appointment.customer) continue;
 
           result.push({
             occurrenceKey: item._id,
@@ -934,26 +761,20 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       validateUnpaidAction,
     ),
     detector("no-show", "operations", "daily", async () => {
-      const recent = (await appointments()).filter(
-        (a) =>
-          +new Date(a.dateTime) >= +ctx.now - 30 * dayMs &&
-          +new Date(a.dateTime) <= +ctx.now,
+      const { total, count, memberIds } = await appointmentPattern(
+        ctx,
+        "no-show",
       );
 
-      const count = recent.filter((a) => a.status === "noShow").length;
-      return recent.length >= 10 && count >= 3 && count / recent.length >= 0.2
+      return total >= 10 && count >= 3 && count / total >= 0.2
         ? [
             {
               occurrenceKey: (await local()).startOf("week").toISODate()!,
               facts: {
                 count: fact(count, "admin.avoInsights.facts.count", "number"),
-                total: fact(
-                  recent.length,
-                  "admin.avoInsights.facts.total",
-                  "number",
-                ),
+                total: fact(total, "admin.avoInsights.facts.total", "number"),
                 rate: fact(
-                  Math.round((count / recent.length) * 100),
+                  Math.round((count / total) * 100),
                   "admin.avoInsights.facts.rate",
                   "percent",
                 ),
@@ -968,7 +789,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                   "date",
                 ),
               },
-              memberIds: [...new Set(recent.map((a) => a.memberId))],
+              memberIds,
               actions: [
                 {
                   id: "review",
@@ -981,54 +802,20 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         : [];
     }),
     detector("late-cancellation", "operations", "daily", async () => {
-      const recent = (await appointments()).filter(
-        (a) =>
-          +new Date(a.dateTime) >= +ctx.now - 30 * dayMs &&
-          +new Date(a.dateTime) <= +ctx.now,
+      const { total, count, memberIds } = await appointmentPattern(
+        ctx,
+        "late-cancellation",
       );
 
-      if (recent.length < 10) return [];
+      if (total < 10) return [];
 
-      const history = await rows<AppointmentHistoryEntry>(
-        ctx.organizationId,
-        "appointments-history",
-        {
-          type: "statusChanged",
-          "data.by": "customer",
-          "data.newStatus": "canceled",
-          dateTime: { $gte: new Date(+ctx.now - 31 * dayMs) },
-        },
-      );
-
-      const ids = new Set(
-        history
-          .filter((h) =>
-            recent.some(
-              (a) =>
-                a._id === h.appointmentId &&
-                a.status === "canceled" &&
-                +new Date(a.dateTime) >= +new Date(h.dateTime) &&
-                +new Date(a.dateTime) - +new Date(h.dateTime) <= dayMs,
-            ),
-          )
-          .map((h) => h.appointmentId),
-      );
-
-      return ids.size >= 3
+      return count >= 3
         ? [
             {
               occurrenceKey: (await local()).startOf("week").toISODate()!,
               facts: {
-                count: fact(
-                  ids.size,
-                  "admin.avoInsights.facts.count",
-                  "number",
-                ),
-                total: fact(
-                  recent.length,
-                  "admin.avoInsights.facts.total",
-                  "number",
-                ),
+                count: fact(count, "admin.avoInsights.facts.count", "number"),
+                total: fact(total, "admin.avoInsights.facts.total", "number"),
                 periodStart: fact(
                   factDate(new Date(+ctx.now - 30 * dayMs)),
                   "admin.avoInsights.facts.periodStart",
@@ -1040,7 +827,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                   "date",
                 ),
               },
-              memberIds: [...new Set(recent.map((a) => a.memberId))],
+              memberIds,
               actions: [
                 {
                   id: "review",
@@ -1057,7 +844,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     ),
     detector("birthday", "customers", "daily", async () => {
       const now = await local();
-      return (await customers()).flatMap((customer) => {
+      return (await upcomingBirthdayCustomers(ctx, now)).flatMap((customer) => {
         if (!customer.dateOfBirth || customer.dontAllowBookings) return [];
 
         const birth = DateTime.fromJSDate(new Date(customer.dateOfBirth), {
@@ -1103,200 +890,78 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         ];
       });
     }),
-    detector("milestone", "customers", "daily", () =>
-      customerCandidates("milestone"),
+    detector(
+      "milestone",
+      "customers",
+      "daily",
+      () => customerCandidates("milestone"),
+      validateMilestoneAction,
     ),
     ...(["package-renewal", "package-expiry"] as const).map((id) =>
       detector(id, "customers", "daily", async () => {
-        const all = await packages();
-        const people = new Map(
-          (await customers()).map((customer) => [customer._id, customer]),
-        );
-
-        return all
-          .filter((p) => {
-            if (
-              (p.expiresAt && +new Date(p.expiresAt) <= +ctx.now) ||
-              !["active", "exhausted"].includes(p.status)
-            ) {
-              return false;
-            }
-
-            if (id === "package-expiry") {
-              return (
-                p.status === "active" &&
-                p.remainingCredits > 0 &&
-                !!p.expiresAt &&
-                +new Date(p.expiresAt) <= +ctx.now + 14 * dayMs
-              );
-            }
-
-            return (
-              p.totalCredits > 0 &&
-              p.remainingCredits / p.totalCredits <= 0.2 &&
-              !all.some(
-                (other) =>
-                  other._id !== p._id &&
-                  other.customerId === p.customerId &&
-                  other.packageId === p.packageId &&
-                  other.status === "active" &&
-                  +new Date(other.purchasedAt) > +new Date(p.purchasedAt),
-              )
-            );
-          })
-          .map((p) => ({
-            occurrenceKey: p._id,
-            target: { type: "customer", customerId: p.customerId },
-            expiresAt: new Date(
-              Math.min(
-                +ctx.now + 2 * dayMs,
-                p.expiresAt ? +new Date(p.expiresAt) : Infinity,
-              ),
-            ),
-            groupKey: `package:${p._id}`,
-            facts: {
-              name: fact(p.name, "admin.avoInsights.facts.packageName", "text"),
-              customer: fact(
-                people.get(p.customerId)?.name ?? "",
-                "admin.avoInsights.facts.customer",
-                "text",
-              ),
-              service: fact(
-                [
-                  ...new Set(
-                    p.items?.map((item) => item.optionName).filter(Boolean) ??
-                      [],
-                  ),
-                ].join(", "),
-                "admin.avoInsights.facts.service",
-                "text",
-              ),
-              purchasedAt: fact(
-                factDate(p.purchasedAt),
-                "admin.avoInsights.facts.purchasedAt",
-                "date",
-              ),
-              remaining: fact(
-                p.remainingCredits,
-                "admin.avoInsights.facts.remaining",
-                "number",
-              ),
-              total: fact(
-                p.totalCredits,
-                "admin.avoInsights.facts.total",
-                "number",
-              ),
-              customerId: hiddenFact(p.customerId),
-              expiresAt: fact(
-                factDate(p.expiresAt),
-                "admin.avoInsights.facts.expiresAt",
-                "date",
-              ),
-            },
-            memberIds: p.eligibleMemberIds ?? [],
-            feature: "packages" as const,
-            permissions: [
-              { resource: "package" as const, action: "read" as const },
-              { resource: "customer" as const, action: "read" as const },
-            ],
-            entityRefs: [
-              { type: "customer", id: p.customerId },
-              { type: "customer-package", id: p._id },
-            ],
-            actions: [
-              {
-                id: "review",
-                kind: "link" as const,
-                href: `/dashboard/customers/${p.customerId}/packages`,
-              },
-              {
-                id: "prepare",
-                kind: "prepare" as const,
-                assets: ["email" as const],
-              },
-            ],
-          }));
-      }),
-    ),
-    detector("gift-balance", "marketing", "daily", async () => {
-      const cards = await ctx.services.giftCardsService.getGiftCards({
-        limit: 1000,
-        status: ["active"],
-      });
-
-      if (cards.total > 1000) {
-        throw new Error("Gift card insight limit exceeded");
-      }
-
-      return cards.items
-        .filter(
-          (c) =>
-            +new Date(c.createdAt) <= +ctx.now - 60 * dayMs &&
-            c.amountLeft > 0 &&
-            (!c.expiresAt || +new Date(c.expiresAt) > +ctx.now),
-        )
-        .map((c) => ({
-          occurrenceKey: c._id,
-          target: c.customerId
-            ? { type: "customer", customerId: c.customerId }
-            : { type: "company" },
+        return (await packageCandidateRows(ctx, id)).map((p) => ({
+          occurrenceKey: p._id,
+          target: { type: "customer", customerId: p.customerId },
           expiresAt: new Date(
             Math.min(
               +ctx.now + 2 * dayMs,
-              c.expiresAt ? +new Date(c.expiresAt) : Infinity,
+              p.expiresAt ? +new Date(p.expiresAt) : Infinity,
             ),
           ),
+          groupKey: `package:${p._id}`,
           facts: {
-            code: fact(c.code ?? "", "admin.avoInsights.facts.code", "text"),
+            name: fact(p.name, "admin.avoInsights.facts.packageName", "text"),
             customer: fact(
-              c.customer?.name ?? "",
+              p.customerName ?? "",
               "admin.avoInsights.facts.customer",
               "text",
             ),
-            balance: fact(
-              c.amountLeft,
-              "admin.avoInsights.facts.balance",
-              "currency",
+            service: fact(
+              [
+                ...new Set(
+                  p.items?.map((item) => item.optionName).filter(Boolean) ?? [],
+                ),
+              ].join(", "),
+              "admin.avoInsights.facts.service",
+              "text",
             ),
-            ...(typeof c.amount === "number"
-              ? {
-                  amount: fact(
-                    c.amount,
-                    "admin.avoInsights.facts.amount",
-                    "currency",
-                  ),
-                }
-              : {}),
-            issuedAt: fact(
-              factDate(c.createdAt),
-              "admin.avoInsights.facts.issuedAt",
+            purchasedAt: fact(
+              factDate(p.purchasedAt),
+              "admin.avoInsights.facts.purchasedAt",
               "date",
             ),
+            remaining: fact(
+              p.remainingCredits,
+              "admin.avoInsights.facts.remaining",
+              "number",
+            ),
+            total: fact(
+              p.totalCredits,
+              "admin.avoInsights.facts.total",
+              "number",
+            ),
+            customerId: hiddenFact(p.customerId),
             expiresAt: fact(
-              factDate(c.expiresAt),
+              factDate(p.expiresAt),
               "admin.avoInsights.facts.expiresAt",
               "date",
             ),
-            days: fact(
-              Math.floor((+ctx.now - +new Date(c.createdAt)) / dayMs),
-              "admin.avoInsights.facts.ageDays",
-              "number",
-            ),
-            customerId: hiddenFact(c.customerId),
           },
-          feature: "giftCards" as const,
+          memberIds: p.eligibleMemberIds ?? [],
+          feature: "packages" as const,
           permissions: [
-            { resource: "giftCard" as const, action: "read" as const },
+            { resource: "package" as const, action: "read" as const },
+            { resource: "customer" as const, action: "read" as const },
           ],
           entityRefs: [
-            { type: "gift-card", id: c._id },
-            { type: "customer", id: c.customerId },
+            { type: "customer", id: p.customerId },
+            { type: "customer-package", id: p._id },
           ],
           actions: [
             {
               id: "review",
               kind: "link" as const,
-              href: `/dashboard/catalog/gift-cards/${c._id}`,
+              href: `/dashboard/customers/${p.customerId}/packages`,
             },
             {
               id: "prepare",
@@ -1305,7 +970,129 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
             },
           ],
         }));
-    }),
+      }),
+    ),
+    detector(
+      "gift-balance",
+      "marketing",
+      "daily",
+      async () => {
+        const result: CandidateInput[] = [];
+        for (let offset = 0; ; ) {
+          const cards = await ctx.services.giftCardsService.getGiftCards({
+            limit: 100,
+            offset,
+            status: ["active"],
+            createdAt: { end: new Date(+ctx.now - 60 * dayMs) },
+            sort: [
+              { id: "createdAt", desc: false },
+              { id: "_id", desc: false },
+            ],
+          });
+
+          result.push(
+            ...cards.items
+              .filter(
+                (c) =>
+                  +new Date(c.createdAt) <= +ctx.now - 60 * dayMs &&
+                  c.amountLeft > 0 &&
+                  (!c.expiresAt || +new Date(c.expiresAt) > +ctx.now),
+              )
+              .map((c) => ({
+                occurrenceKey: c._id,
+                target: c.customerId
+                  ? {
+                      type: "customer" as const,
+                      customerId: c.customerId,
+                      giftCardId: c._id,
+                    }
+                  : { type: "company" as const },
+                ...(c.customerId
+                  ? {
+                      materials: {
+                        email: { preferredAction: "send-to-target" as const },
+                      },
+                    }
+                  : {}),
+                expiresAt: new Date(
+                  Math.min(
+                    +ctx.now + 2 * dayMs,
+                    c.expiresAt ? +new Date(c.expiresAt) : Infinity,
+                  ),
+                ),
+                facts: {
+                  code: fact(
+                    c.code ?? "",
+                    "admin.avoInsights.facts.code",
+                    "text",
+                  ),
+                  customer: fact(
+                    c.customer?.name ?? "",
+                    "admin.avoInsights.facts.customer",
+                    "text",
+                  ),
+                  balance: fact(
+                    c.amountLeft,
+                    "admin.avoInsights.facts.balance",
+                    "currency",
+                  ),
+                  ...(typeof c.amount === "number"
+                    ? {
+                        amount: fact(
+                          c.amount,
+                          "admin.avoInsights.facts.amount",
+                          "currency",
+                        ),
+                      }
+                    : {}),
+                  issuedAt: fact(
+                    factDate(c.createdAt),
+                    "admin.avoInsights.facts.issuedAt",
+                    "date",
+                  ),
+                  expiresAt: fact(
+                    factDate(c.expiresAt),
+                    "admin.avoInsights.facts.expiresAt",
+                    "date",
+                  ),
+                  days: fact(
+                    Math.floor((+ctx.now - +new Date(c.createdAt)) / dayMs),
+                    "admin.avoInsights.facts.ageDays",
+                    "number",
+                  ),
+                  customerId: hiddenFact(c.customerId),
+                },
+                feature: "giftCards" as const,
+                permissions: [
+                  { resource: "giftCard" as const, action: "read" as const },
+                ],
+                entityRefs: [
+                  { type: "gift-card", id: c._id },
+                  { type: "customer", id: c.customerId },
+                ],
+                actions: [
+                  {
+                    id: "review",
+                    kind: "link" as const,
+                    href: `/dashboard/catalog/gift-cards/${c._id}`,
+                  },
+                  {
+                    id: "prepare",
+                    kind: "prepare" as const,
+                    assets: ["email" as const],
+                  },
+                ],
+              })),
+          );
+
+          offset += cards.items.length;
+          if (!cards.items.length || offset >= cards.total) break;
+        }
+
+        return result;
+      },
+      validateGiftBalanceAction,
+    ),
     detector("revenue", "growth", "weekly", async () => {
       const end = (await local()).startOf("week");
       const financials = createFinancialOverviewQueries(ctx.organizationId);
@@ -1387,28 +1174,22 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     }),
     detector("conversion", "growth", "weekly", async () => {
       const end = (await local()).startOf("day");
-      const data = await rows<{
-        organizationId: string;
-        date: Date;
-        metrics: { started: number; completed: number };
-      }>(ctx.organizationId, "booking-progress-analytics-daily", {
-        date: { $gte: end.minus({ days: 35 }).toJSDate(), $lt: end.toJSDate() },
-      });
+      const totals = await conversionTotals(
+        ctx,
+        end.minus({ days: 35 }).toJSDate(),
+        end.minus({ days: 7 }).toJSDate(),
+        end.toJSDate(),
+      );
 
-      const split = +end.minus({ days: 7 });
-      const sum = (newer: boolean) =>
-        data
-          .filter((d) => +new Date(d.date) >= split === newer)
-          .reduce(
-            (a, d) => ({
-              started: a.started + d.metrics.started,
-              completed: a.completed + d.metrics.completed,
-            }),
-            { started: 0, completed: 0 },
-          );
+      const current = {
+        started: totals.currentStarted,
+        completed: totals.currentCompleted,
+      };
 
-      const current = sum(true),
-        baseline = sum(false);
+      const baseline = {
+        started: totals.baselineStarted,
+        completed: totals.baselineCompleted,
+      };
 
       return current.started >= 50 &&
         baseline.started >= 200 &&
@@ -1470,63 +1251,36 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     }),
 
     detector("package-opportunity", "growth", "weekly", async () => {
-      const recent = visitHistory(await appointments(), ctx.now).filter(
-        (a) => +new Date(a.dateTime) >= +ctx.now - 90 * dayMs,
+      return (await packageOpportunityRows(ctx)).map(
+        ({ serviceId, serviceName, count, memberIds }) => ({
+          occurrenceKey: `${serviceId}:${ctx.now.getUTCFullYear()}`,
+          facts: {
+            service: fact(
+              serviceName,
+              "admin.avoInsights.facts.service",
+              "text",
+            ),
+            count: fact(
+              count,
+              "admin.avoInsights.facts.packageCustomers",
+              "number",
+            ),
+          },
+          memberIds,
+          feature: "packages" as const,
+          permissions: [
+            { resource: "package" as const, action: "create" as const },
+          ],
+          entityRefs: [{ type: "service", id: serviceId }],
+          actions: [
+            {
+              id: "review",
+              kind: "link" as const,
+              href: `/dashboard/catalog/packages/new?serviceId=${serviceId}`,
+            },
+          ],
+        }),
       );
-
-      const existing = await rows<AppointmentPackage>(
-        ctx.organizationId,
-        "appointment-packages",
-        { status: "active" },
-      );
-
-      return (await services()).flatMap((service) => {
-        if (
-          existing.some((p) => p.items.some((i) => i.serviceId === service._id))
-        ) {
-          return [];
-        }
-
-        const counts = new Map<string, number>();
-        const matching = recent.filter((a) => a.service._id === service._id);
-        matching.forEach((a) =>
-          counts.set(a.customerId, (counts.get(a.customerId) ?? 0) + 1),
-        );
-
-        const count = [...counts.values()].filter((n) => n >= 3).length;
-        return count >= 3
-          ? [
-              {
-                occurrenceKey: `${service._id}:${ctx.now.getUTCFullYear()}`,
-                facts: {
-                  service: fact(
-                    service.name,
-                    "admin.avoInsights.facts.service",
-                    "text",
-                  ),
-                  count: fact(
-                    count,
-                    "admin.avoInsights.facts.packageCustomers",
-                    "number",
-                  ),
-                },
-                memberIds: [...new Set(matching.map((a) => a.memberId))],
-                feature: "packages" as const,
-                permissions: [
-                  { resource: "package" as const, action: "create" as const },
-                ],
-                entityRefs: [{ type: "service", id: service._id }],
-                actions: [
-                  {
-                    id: "review",
-                    kind: "link" as const,
-                    href: `/dashboard/catalog/packages/new?serviceId=${service._id}`,
-                  },
-                ],
-              },
-            ]
-          : [];
-      });
     }),
     detector("seasonal", "marketing", "daily", async () => {
       const config = await general();

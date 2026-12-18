@@ -101,6 +101,16 @@ describe("Payment Links insight materials", () => {
     );
 
     assert.equal(paymentLinkInsightMaterials(app)[0]!.feature, "payments");
+    assert.equal(
+      paymentLinkInsightMaterials(app)[0]!.destinationVariable,
+      "paymentLinkUrl",
+    );
+
+    assert.deepEqual(
+      paymentLinkInsightMaterials(app)[0]!.destinationArgumentRoots,
+      ["payment"],
+    );
+
     assert.ok(
       paymentLinkInsightMaterials(app)[0]!.permissions.some(
         (p) => p.resource === "billing" && p.action === "manage",
@@ -235,6 +245,10 @@ describe("Payment Links insight materials", () => {
       );
 
     assert.match((await resolve())!.url, /\/payment\?id=/);
+    assert.deepEqual((await resolve())!.templateArguments, {
+      payment: { amount: 20 },
+    });
+
     if (payment.method !== "payment-link") {
       throw new Error("Wrong payment method");
     }

@@ -996,8 +996,8 @@ async function runPlatformBuilderAgent(input: {
       : kind === "email"
         ? [
             buildEmailSystemPrompt(language),
-            hints.directCustomerMessage === true
-              ? `This is a one-off message to a specific customer, not a reusable marketing template. Use the verified facts in the brief. A concise, simple email layout is appropriate. Do not invent a payment URL or add an unrelated booking or website button. ${hints.hasDestinationSlot === true ? "Follow the brief's exact button URL marker; the verified destination will be added after review." : "A verified payment link can be added after it is created."} Create the email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings.`
+            hints.reusableCustomerMessage === true
+              ? `This customer message must also be reusable as a template. Use the verified placeholder paths in the brief, including {{customer.name}} in the body; never hardcode customer-specific details. A concise, simple email layout is appropriate. Do not invent a URL or add an unrelated button. ${typeof hints.destinationVariable === "string" ? `Use {{${hints.destinationVariable}}} as the button URL and conditionally hide it when unavailable.` : "A verified link can be added after it is created."} Create the email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings.`
               : "",
           ]
             .filter(Boolean)
@@ -1018,6 +1018,18 @@ async function runPlatformBuilderAgent(input: {
           return undefined;
         })
       : undefined;
+
+  if (templateArgs && hints.giftCardMessage === true) {
+    templateArgs.giftCard = {
+      code: "GIFT-EXAMPLE",
+      amount: 100,
+      amountFormatted: "$100.00",
+      amountLeft: 50,
+      amountLeftFormatted: "$50.00",
+      createdAt: { date: "January 1, 2026" },
+      expiresAt: { date: "December 31, 2026" },
+    };
+  }
 
   const response = await runBuilderAIOrchestrator(
     {
@@ -1069,10 +1081,13 @@ async function runPlatformBuilderAgent(input: {
                   emailNeedsQualityFix({
                     ...gateInput,
                     directCustomerMessage: hints.directCustomerMessage === true,
+                    requireCustomerPlaceholder:
+                      hints.reusableCustomerMessage === true,
+                    requireGiftCardDetails: hints.giftCardMessage === true,
                   }),
                 nudge:
-                  hints.directCustomerMessage === true
-                    ? "Create the customer email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings. Use verified facts; do not invent a payment URL. A simple readable layout is sufficient."
+                  hints.reusableCustomerMessage === true
+                    ? `Create the customer email body with proposeDocumentOperations, include {{customer.name}}, and set its name and subject with proposeDocumentSettings. ${hints.giftCardMessage === true ? "Include {{giftCard.code}} and {{giftCard.amountLeftFormatted}}." : ""} Use supported placeholders for personal details; do not invent a payment URL. A simple readable layout is sufficient.`
                     : EMAIL_QUALITY_NUDGE,
               }
             : undefined,

@@ -1,6 +1,7 @@
 "use client";
 import { openAvo } from "@/components/admin/avo/open-avo";
 import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
+import { templatesApi } from "@hacado/api-sdk/admin/templates";
 import { AppInsightMaterialViews } from "@hacado/app-store/insight-materials";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import type {
@@ -25,6 +26,7 @@ import { useDataTableFilterPresentation } from "@hacado/ui-admin/data-table";
 import { SwitchCard } from "@hacado/ui-admin/switch-card";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
+import { ComboboxAsync } from "@hacado/ui/combobox-async";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import {
   Dialog,
@@ -66,6 +68,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { InsightEmailPreview } from "./email-preview";
+import { emailPreviewRevision } from "./email-preview-revision";
 import { insightFactHref } from "./fact-link";
 import { InsightCard } from "./insight-card";
 import { InsightPagePreview } from "./page-preview";
@@ -74,6 +77,21 @@ import { InsightStatusBadge } from "./status-badge";
 
 type Feed = Awaited<ReturnType<typeof avoInsights.list>>;
 type Detail = Awaited<ReturnType<typeof avoInsights.get>>;
+
+async function fetchEmailTemplates(page: number, search?: string) {
+  const limit = 25;
+  const result = await templatesApi.getTemplates({
+    type: ["email"],
+    page,
+    limit,
+    search,
+  });
+
+  return {
+    items: result.items.map((item) => ({ value: item._id, label: item.name })),
+    hasMore: page * limit < result.total,
+  };
+}
 
 export function AvoInsights({
   compact = false,
@@ -161,6 +179,10 @@ export function AvoInsights({
     initialCategory ?? (compact ? "all" : (params.get("avoCategory") ?? "all"));
 
   const [detail, setDetail] = useState<Detail>();
+  const [historyPage, setHistoryPage] = useState(0);
+  const [emailTemplateId, setEmailTemplateId] = useState<string>();
+  const [previewVersion, setPreviewVersion] = useState(0);
+  const [summaryBrief, setSummaryBrief] = useState("");
   const [selected, setSelected] = useState<InsightAsset[]>([]);
   const [brief, setBrief] = useState("");
   const [notice, setNotice] = useState("");
@@ -210,6 +232,9 @@ export function AvoInsights({
       try {
         const next = await avoInsights.get(id);
         setDetail(next);
+        setHistoryPage(0);
+        setEmailTemplateId(undefined);
+        setSummaryBrief(next.materialSelection?.brief ?? "");
         setSelected(next.materialSelection?.assets ?? []);
         setBrief(next.materialSelection?.brief ?? "");
         setNotice("");
@@ -230,17 +255,11 @@ export function AvoInsights({
     +new Date(detail.insight.expiresAt) > Date.now();
 
   const hasPreparedMaterial = (asset: InsightAsset) =>
-    detail?.preparations.some(
-      (p) =>
-        p.asset === asset &&
-        p.revision === detail.insight.revision &&
-        p.status === "ready" &&
-        (p.ownerBrief ?? p.brief) === brief,
-    ) ?? false;
+    summaryBrief !== brief ||
+    (detail?.preparationSummary.readyAssets.includes(asset) ?? false);
 
-  const preparing =
-    detail?.preparations.some((item) => isInsightPreparationRunning(item)) ??
-    false;
+  const preparing = detail?.preparationSummary.preparing ?? false;
+  const emailPreviewKey = `${previewVersion}:${emailPreviewRevision(detail?.preparations ?? [])}`;
 
   useEffect(() => {
     if (!detail?.insight._id) return;
@@ -249,22 +268,27 @@ export function AvoInsights({
     let active = true;
     const update = () => {
       void avoInsights
-        .get(id)
+        .get(id, historyPage * 25, brief)
         .then((result) => {
-          if (active) setDetail(result);
+          if (active) {
+            setDetail(result);
+            setSummaryBrief(brief);
+          }
         })
         .catch(() => undefined);
     };
 
+    const initial = setTimeout(update, 250);
     window.addEventListener("avo-insights-changed", update);
 
     const timer = preparing ? setInterval(update, 5000) : undefined;
     return () => {
       active = false;
+      clearTimeout(initial);
       if (timer) clearInterval(timer);
       window.removeEventListener("avo-insights-changed", update);
     };
-  }, [detail?.insight._id, preparing]);
+  }, [detail?.insight._id, preparing, historyPage, brief]);
 
   useEffect(() => {
     if (!compact && selectedInsightId) void open(selectedInsightId);
@@ -293,8 +317,14 @@ export function AvoInsights({
       router.refresh();
       await load();
       if (detail) {
-        const next = await avoInsights.get(detail.insight._id);
+        const next = await avoInsights.get(
+          detail.insight._id,
+          historyPage * 25,
+          brief,
+        );
+
         setDetail(next);
+        setSummaryBrief(brief);
         if (askToResolve && next.insight.status === "active") {
           setResolveAfterAction(true);
         }
@@ -335,10 +365,36 @@ export function AvoInsights({
     if (!detail) return;
 
     return perform(async () => {
+      const useTemplate =
+        rememberSelection &&
+        !regenerate &&
+        assets.includes("email") &&
+        !!emailTemplateId;
+
+      const assetsToGenerate = useTemplate
+        ? assets.filter((asset) => asset !== "email")
+        : assets;
+
+      if (useTemplate) {
+        await avoInsights.useEmailTemplate(
+          detail.insight._id,
+          detail.insight.revision,
+          emailTemplateId,
+        );
+
+        setEmailTemplateId(undefined);
+        setHistoryPage(0);
+      }
+
+      if (!assetsToGenerate.length) {
+        toast.success(label("ready"));
+        return;
+      }
+
       const result = await avoInsights.prepare(
         detail.insight._id,
         detail.insight.revision,
-        assets,
+        assetsToGenerate,
         ownerBrief,
         rememberSelection,
         regenerate,
@@ -806,14 +862,37 @@ export function AvoInsights({
                         disabled={
                           busy || preparing || hasPreparedMaterial(asset)
                         }
-                        onCheckedChange={(checked) =>
+                        onCheckedChange={(checked) => {
+                          if (asset === "email" && !checked) {
+                            setEmailTemplateId(undefined);
+                          }
+
                           setSelected((prev) =>
                             checked
                               ? [...new Set([...prev, asset])]
                               : prev.filter((a) => a !== asset),
-                          )
-                        }
-                      />
+                          );
+                        }}
+                      >
+                        {asset === "email" &&
+                          (selected.includes(asset) ||
+                            hasPreparedMaterial(asset)) && (
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium">
+                                {label("useExistingEmailTemplate")}
+                              </p>
+                              <ComboboxAsync
+                                fetchItems={fetchEmailTemplates}
+                                value={emailTemplateId}
+                                onChange={setEmailTemplateId}
+                                allowClear
+                                placeholder={t("communications.selectTemplate")}
+                                disabled={busy || preparing}
+                                className="w-full min-w-0"
+                              />
+                            </div>
+                          )}
+                      </SwitchCard>
                     ))}
                   </div>
                   <label className="block text-sm" htmlFor="avo-campaign-brief">
@@ -835,9 +914,17 @@ export function AvoInsights({
                     disabled={
                       busy ||
                       preparing ||
-                      !selected.some((asset) => !hasPreparedMaterial(asset))
+                      (!emailTemplateId &&
+                        !selected.some((asset) => !hasPreparedMaterial(asset)))
                     }
-                    onClick={() => void prepareMaterials(selected, brief)}
+                    onClick={() =>
+                      void prepareMaterials(
+                        emailTemplateId
+                          ? [...new Set<InsightAsset>([...selected, "email"])]
+                          : selected,
+                        brief,
+                      )
+                    }
                   >
                     {busy || preparing ? (
                       <LoaderCircle className="size-4 animate-spin" />
@@ -857,6 +944,7 @@ export function AvoInsights({
                 <PreparationReview
                   key={prep._id}
                   preparation={prep}
+                  previewVersion={emailPreviewKey}
                   emailAction={detail.emailAction}
                   target={detail.insight.target}
                   materialPreferences={detail.insight.materials}
@@ -880,19 +968,78 @@ export function AvoInsights({
                   }
                   onExecute={(action) =>
                     void perform(
-                      () =>
-                        avoInsights.execute(
-                          detail.insight._id,
-                          detail.insight.revision,
-                          action,
-                          prep._id,
-                        ),
-                      "queued",
+                      async () => {
+                        try {
+                          const result = await avoInsights.execute(
+                            detail.insight._id,
+                            detail.insight.revision,
+                            action,
+                            prep._id,
+                          );
+
+                          setPreviewVersion((version) => version + 1);
+
+                          if (prep.asset === "email") {
+                            if (result.preparation) {
+                              const saved = result.preparation;
+                              setDetail((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      preparations: current.preparations.map(
+                                        (item) =>
+                                          item._id === saved._id ? saved : item,
+                                      ),
+                                    }
+                                  : current,
+                              );
+                            }
+
+                            toast.success(
+                              t("platformEvents.template.created.title"),
+                            );
+                          }
+                        } catch (error) {
+                          if (prep.asset === "email") {
+                            toast.error(t("common.toasts.error"), {
+                              description:
+                                error instanceof Error
+                                  ? error.message
+                                  : undefined,
+                            });
+                          }
+
+                          throw error;
+                        }
+                      },
+                      prep.asset === "email" ? undefined : "queued",
                       true,
                     )
                   }
                 />
               ))}
+              {(historyPage > 0 || detail.preparationsHasMore) && (
+                <div className="flex justify-between gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={historyPage === 0}
+                    onClick={() =>
+                      setHistoryPage((page) => Math.max(0, page - 1))
+                    }
+                  >
+                    {label("previousPage")}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!detail.preparationsHasMore}
+                    onClick={() => setHistoryPage((page) => page + 1)}
+                  >
+                    {label("nextPage")}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </ResponsiveDialogContent>
@@ -934,6 +1081,7 @@ export function AvoInsights({
 
 function PreparationReview({
   preparation: p,
+  previewVersion,
   emailAction,
   target,
   materialPreferences,
@@ -947,6 +1095,7 @@ function PreparationReview({
   onRegenerate,
 }: {
   preparation: InsightPreparation;
+  previewVersion: string;
   emailAction: InsightEmailAction;
   target?: InsightTarget;
   materialPreferences?: InsightMaterialPreferences;
@@ -961,6 +1110,9 @@ function PreparationReview({
 }) {
   const tAll = useI18n();
   const [emailDraft, setEmailDraft] = useState<InsightEmailDraft>();
+  const [emailArguments, setEmailArguments] =
+    useState<Record<string, unknown>>();
+
   const [openingEmail, setOpeningEmail] = useState(false);
   const locale = useLocale();
   const timeZone = useTimeZone();
@@ -970,7 +1122,26 @@ function PreparationReview({
   const openEmail = async () => {
     setOpeningEmail(true);
     try {
-      setEmailDraft(await avoInsights.emailDraft(p._id));
+      const draft = await avoInsights.emailDraft(p._id);
+      const needsPreview =
+        !!Object.keys(draft.templateArguments ?? {}).length ||
+        (target?.type === "customer" && !!target.giftCardId);
+
+      const preview = needsPreview
+        ? await avoInsights.previewEmail(p._id)
+        : undefined;
+
+      setEmailArguments({
+        ...Object.fromEntries(
+          Object.keys(draft.templateArguments ?? {}).map((key) => [
+            key,
+            preview?.args?.[key] ?? draft.templateArguments?.[key],
+          ]),
+        ),
+        ...(preview?.args?.giftCard ? { giftCard: preview.args.giftCard } : {}),
+      });
+
+      setEmailDraft(draft);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : label("error"));
     } finally {
@@ -1065,7 +1236,12 @@ function PreparationReview({
               title={label("preview")}
             />
           )}
-          {p.asset === "email" && <InsightEmailPreview preparationId={p._id} />}
+          {p.asset === "email" && (
+            <InsightEmailPreview
+              preparationId={p._id}
+              refreshKey={previewVersion}
+            />
+          )}
           {/* The same authenticated endpoint renders a private design; no public asset is created. */}
           {p.result?.presentation?.kind === "image" && (
             <Image
@@ -1103,8 +1279,7 @@ function PreparationReview({
             >
               {label("regenerate")}
             </Button>
-            {!customerEmail &&
-              !appPresentation &&
+            {!appPresentation &&
               (p.result?.editHref ? (
                 <Button size="sm" variant="outline" asChild>
                   <Link href={p.result.editHref}>{label("openEditor")}</Link>
@@ -1148,6 +1323,7 @@ function PreparationReview({
               <SendCommunicationDialog
                 {...emailDraft.target}
                 initialMessage={emailDraft.message}
+                additionalArguments={emailArguments}
                 onSend={async (message) => {
                   if (message.channel !== "email") {
                     throw new Error("Only email is available for this insight");
@@ -1157,6 +1333,7 @@ function PreparationReview({
                     emailDraft.preparationId,
                     emailDraft.revision,
                     message,
+                    emailDraft.destinations ?? [],
                   );
                 }}
                 open

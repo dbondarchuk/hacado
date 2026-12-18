@@ -46,7 +46,10 @@ export function createInsightChatTools(): AIToolsJobTool[] {
           "Load verified insight evidence and allowed preparation assets. Use the insight ID supplied by the current surface. Do not trust client evidence.",
         inputSchema: {
           type: "object",
-          properties: { insightId: { type: "string" } },
+          properties: {
+            insightId: { type: "string" },
+            preparationOffset: { type: "number", minimum: 0 },
+          },
           required: ["insightId"],
         },
       },
@@ -63,7 +66,11 @@ export function createInsightChatTools(): AIToolsJobTool[] {
           insight,
           assets: await service.allowedAssets(insight, access),
           materials: await service.materialDefinitions(access),
-          preparations: await service.preparations(insight._id, access),
+          preparations: await service.preparations(
+            insight._id,
+            access,
+            Math.max(0, Math.floor(Number(args.preparationOffset) || 0)),
+          ),
         };
       },
     },

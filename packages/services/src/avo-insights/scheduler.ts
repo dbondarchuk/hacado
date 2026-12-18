@@ -16,20 +16,19 @@ export async function reconcileInsightSchedulers(
   );
 
   const db = await getDbConnection();
-  const stored = await db
-    .collection<{
-      organizationId: string;
-      enabled: boolean;
-    }>(insightCollections.settings)
-    .find({})
-    .toArray();
-
   const configured = (process.env.AVO_INSIGHTS_ORGANIZATIONS ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const ids = new Set([...configured, ...stored.map((s) => s.organizationId)]);
+  const ids = new Set(configured);
+  for await (const setting of db
+    .collection<{ organizationId: string }>(insightCollections.settings)
+    .find({}, { projection: { organizationId: 1 } })
+    .batchSize(100)) {
+    ids.add(setting.organizationId);
+  }
+
   if (process.env.AVO_INSIGHTS_ENABLED !== "false") {
     for await (const org of db
       .collection<Organization>("organizations")

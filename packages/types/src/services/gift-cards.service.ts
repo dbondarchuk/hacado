@@ -49,6 +49,7 @@ export type IGiftCardsService = {
       status?: GiftCardStatus[];
       customerId?: string | string[];
       expiresAt?: DateRange;
+      createdAt?: DateRange;
     },
   ): Promise<WithTotal<GiftCardListModel>>;
   checkGiftCardCodeUnique(code: string, id?: string): Promise<boolean>;

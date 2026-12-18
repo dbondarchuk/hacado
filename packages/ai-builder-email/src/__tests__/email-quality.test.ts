@@ -137,13 +137,14 @@ describe("email quality gate", () => {
     );
   });
 
-  it("accepts a simple one-off customer reminder but still requires a body", () => {
+  it("requires a reusable customer placeholder in direct email bodies", () => {
     const input = {
       builder: "email" as const,
       task: "document_generation" as const,
       message: "Prepare an outstanding balance reminder",
       documentSettings: { name: "Balance reminder" },
       directCustomerMessage: true,
+      requireCustomerPlaceholder: true,
     };
 
     assert.equal(emailNeedsQualityFix({ ...input, proposal: undefined }), true);
@@ -151,6 +152,14 @@ describe("email quality gate", () => {
       emailNeedsQualityFix({
         ...input,
         proposal: textOnlyProposal("Hello Sam, your balance is $20."),
+      }),
+      true,
+    );
+
+    assert.equal(
+      emailNeedsQualityFix({
+        ...input,
+        proposal: textOnlyProposal("Hello {{customer.name}}"),
       }),
       false,
     );
@@ -162,6 +171,38 @@ describe("email quality gate", () => {
         proposal: textOnlyProposal("Hello Sam, your balance is $20."),
       }),
       true,
+    );
+  });
+
+  it("requires code and remaining balance placeholders in gift-card reminders", () => {
+    const input = {
+      builder: "email" as const,
+      task: "document_generation" as const,
+      message: "Gift card reminder",
+      documentSettings: { name: "Gift card" },
+      directCustomerMessage: true,
+      requireCustomerPlaceholder: true,
+      requireGiftCardDetails: true,
+    };
+
+    assert.equal(
+      emailNeedsQualityFix({
+        ...input,
+        proposal: textOnlyProposal(
+          "Hello {{customer.name}}. {{giftCard.code}}",
+        ),
+      }),
+      true,
+    );
+
+    assert.equal(
+      emailNeedsQualityFix({
+        ...input,
+        proposal: textOnlyProposal(
+          "Hello {{customer.name}}. {{giftCard.code}}: {{giftCard.amountLeftFormatted}}",
+        ),
+      }),
+      false,
     );
   });
 

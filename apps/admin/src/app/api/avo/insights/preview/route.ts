@@ -3,10 +3,13 @@ import { getWebsiteUrl } from "@/app/utils";
 import { getInsightAccess } from "@/lib/avo/insight-access";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory } from "@hacado/logger";
-import { insightCollections } from "@hacado/services/avo-insights";
+import {
+  getInsightEmailAction,
+  insightCollections,
+  insightGiftCardArguments,
+} from "@hacado/services/avo-insights";
 import { getDbConnection } from "@hacado/services/database";
 import type { InsightPreparation } from "@hacado/types/avo-insights";
-import { insightFactValue } from "@hacado/types/avo-insights";
 import { getArguments } from "@hacado/utils/get-arguments";
 import { templateSafeWithError } from "@hacado/utils/string";
 import { getAdminUrl } from "@hacado/utils/website";
@@ -72,19 +75,46 @@ export async function GET(request: NextRequest) {
     }
 
     if (preparation.asset === "email") {
-      const appointment = insightFactValue(insight.facts.appointmentId)
-        ? await services.bookingService.getAppointment(
-            String(insightFactValue(insight.facts.appointmentId)),
-          )
-        : null;
+      const draft =
+        insight.status === "active" &&
+        insight.revision === preparation.revision &&
+        +new Date(insight.expiresAt) > Date.now() &&
+        getInsightEmailAction(insight) === "customer-message"
+          ? await service.emailDraft(preparation._id, access, false)
+          : undefined;
+
+      const content = draft?.message.content ?? data.content;
+
+      const appointment =
+        insight.target?.type === "appointment"
+          ? await services.bookingService.getAppointment(
+              insight.target.appointmentId,
+            )
+          : null;
 
       const customer =
         appointment?.customer ??
-        (insightFactValue(insight.facts.customerId)
+        (insight.target?.type === "customer" ||
+        insight.target?.type === "appointment"
           ? await services.customersService.getCustomer(
-              String(insightFactValue(insight.facts.customerId)),
+              insight.target.customerId,
             )
           : null);
+
+      const giftCard =
+        insight.target?.type === "customer" && insight.target.giftCardId
+          ? await services.giftCardsService.getGiftCard(
+              insight.target.giftCardId,
+            )
+          : undefined;
+
+      if (
+        insight.target?.type === "customer" &&
+        insight.target.giftCardId &&
+        (!giftCard || giftCard.customerId !== insight.target.customerId)
+      ) {
+        return new NextResponse(null, { status: 409 });
+      }
 
       const config = await services.configurationService.getConfigurations(
         "booking",
@@ -102,11 +132,17 @@ export async function GET(request: NextRequest) {
             locale: config.brand.language,
             websiteUrl: await getWebsiteUrl(),
             adminUrl: getAdminUrl(),
+            additionalProperties: {
+              ...(giftCard
+                ? { giftCard: insightGiftCardArguments(giftCard) }
+                : {}),
+              ...draft?.templateArguments,
+            },
           })
         : await buildDemoTemplateArguments();
 
       const html = await renderToStaticMarkup({
-        document: data.content as never,
+        document: content as never,
         args,
       });
 

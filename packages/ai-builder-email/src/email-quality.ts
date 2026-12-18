@@ -163,6 +163,8 @@ export function emailNeedsQualityFix(input: {
   settingsProposal?: DocumentSettingsProposal;
   /** One-off customer messages may use verified facts and a simple layout. */
   directCustomerMessage?: boolean;
+  requireCustomerPlaceholder?: boolean;
+  requireGiftCardDetails?: boolean;
 }): boolean {
   if (input.builder !== "email") return false;
   if (!input.directCustomerMessage && looksLikeSubjectOnlyAsk(input.message)) {
@@ -182,7 +184,16 @@ export function emailNeedsQualityFix(input: {
 
   if (nameEmpty && !settingsHasName(input.settingsProposal)) return true;
 
-  if (input.directCustomerMessage) return false;
+  if (input.directCustomerMessage) {
+    const text = JSON.stringify(input.proposal.operations);
+    return (
+      (!!input.requireCustomerPlaceholder &&
+        !text.includes("{{customer.name}}")) ||
+      (!!input.requireGiftCardDetails &&
+        (!text.includes("{{giftCard.code}}") ||
+          !text.includes("{{giftCard.amountLeftFormatted}}")))
+    );
+  }
 
   if (
     looksLikeAppointmentEmailAsk(input.message) &&

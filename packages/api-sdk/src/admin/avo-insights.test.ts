@@ -43,6 +43,7 @@ it("sends edited email through insight approval with its preparation and revisio
         preparationId: "preparation",
         revision: "revision",
         message,
+        reviewedDestinations: [],
       },
     },
   ]);

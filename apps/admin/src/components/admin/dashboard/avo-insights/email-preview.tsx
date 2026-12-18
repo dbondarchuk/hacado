@@ -8,8 +8,10 @@ import { useEffect, useState } from "react";
 
 export function InsightEmailPreview({
   preparationId,
+  refreshKey,
 }: {
   preparationId: string;
+  refreshKey?: string;
 }) {
   const t = useI18n("admin");
   const [preview, setPreview] =
@@ -18,12 +20,13 @@ export function InsightEmailPreview({
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    setPreview(undefined);
-    setFailed(false);
     void avoInsights
       .previewEmail(preparationId)
       .then((result) => {
-        if (active) setPreview(result);
+        if (active) {
+          setPreview(result);
+          setFailed(false);
+        }
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -32,7 +35,7 @@ export function InsightEmailPreview({
     return () => {
       active = false;
     };
-  }, [preparationId]);
+  }, [preparationId, refreshKey]);
 
   if (failed) {
     return (

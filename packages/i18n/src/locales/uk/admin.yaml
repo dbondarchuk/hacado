@@ -4071,6 +4071,7 @@ payment:
     customer: Клієнт
     type: Тип
     timePaid: Час оплати
+    timeCreated: Час створення
     timeRefunded: Час повернення
     refund: Повернення
     refunded: Повернено
@@ -4679,6 +4680,7 @@ memberSelector:
   requestFailed: Запит на отримання членів команди не виконано
 
 avoInsights:
+  useExistingEmailTemplate: "Використати наявний шаблон електронного листа"
   allStatuses: "Усі статуси"
   allCategories: "Усі категорії"
   dismissFiltered: "Приховати відфільтровані рекомендації"

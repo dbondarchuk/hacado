@@ -4073,6 +4073,7 @@ payment:
     customer: Cliente
     type: Tipo
     timePaid: tiempo pagado
+    timeCreated: Fecha de creación
     timeRefunded: Tiempo reembolsado
     amountLeft: cantidad restante
     refund: Reembolso
@@ -4681,6 +4682,7 @@ avo:
   appliedUpdateCustomer: Cliente actualizado.
 
 avoInsights:
+  useExistingEmailTemplate: "Usar una plantilla de correo existente"
   allStatuses: "Todos los estados"
   allCategories: "Todas las categorías"
   dismissFiltered: "Descartar sugerencias filtradas"

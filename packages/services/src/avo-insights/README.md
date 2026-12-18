@@ -197,18 +197,22 @@ posts, gift card designs, banners, emails, and captions are prepared privately.
 Saving creates an unpublished page/post, archived gift card design, or email
 template; owners review and publish in existing editors. Banner preparation is a
 standalone draft section, never a modification to a live homepage. Social text is
-copyable. Approved unpaid-appointment reminders and individual return-visit
-messages can be sent from the insight review. Return messages use the existing
+copyable. Approved unpaid-appointment reminders, individual return-visit
+messages, and milestone celebrations can be sent from the insight review. These messages use the existing
 individual communication flow; email marketing consent and unsubscribe controls
 are not currently available. Waitlist approvals enter the existing configured offer queue.
-An app material may implement `resolveInsightDestination` to expose and revalidate
-a saved customer-facing URL. The email editor adds the latest accessible destination
-after the material is saved; approval and dispatch resolve it again through the app.
+An app material may declare `destinationVariable` and optional
+`destinationArgumentRoots`, and implement `resolveInsightDestination` to expose
+and revalidate a saved customer-facing URL and its related template arguments.
+Emails use those variables directly; for example the payment-links app supplies
+`{{paymentLinkUrl}}` and `payment.amountFormatted`. Conditional blocks can hide
+links that do not exist. Approval resolves used variables through the owning app,
+and dispatch validates each used destination again.
 Payment links remain explicit approval actions and are not created by preparation.
 The email editor submits the edited content with its preparation and revision to
 the insight approval endpoint. Approval reloads the recipient and insight evidence
 and claims a durable execution before queuing. Delivery rechecks sender access,
-the recipient, and either the unpaid balance or subsequent bookings, then claims
+the recipient and relevant balance, booking, or milestone evidence, then claims
 the dispatch once. Marking the insight resolved after approval preserves the
 queued message; relevant payment, booking, or recipient changes block it.
 

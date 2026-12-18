@@ -15,7 +15,10 @@ import {
 import { canUseFeature } from "@hacado/utils/subscription";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
-import { resolveInsightDestination } from "./destinations";
+import {
+  resolveInsightDestination,
+  sameDestinationArguments,
+} from "./destinations";
 import {
   getInsightEmailAction,
   resolveInsightEmailTarget,
@@ -159,9 +162,9 @@ export async function claimInsightEmailDispatch(
     };
   }
 
-  if (execution.destination) {
+  for (const destination of execution.destinations ?? []) {
     logger.debug(
-      { executionId, appId: execution.destination.appId },
+      { executionId, appId: destination.appId },
       "Rechecking insight destination before delivery",
     );
 
@@ -169,10 +172,17 @@ export async function claimInsightEmailDispatch(
       const current = await resolveInsightDestination(
         services,
         insight,
-        execution.destination,
+        destination,
       );
 
-      if (current.url !== execution.destination.url) {
+      if (
+        current.url !== destination.url ||
+        current.variable !== destination.variable ||
+        !sameDestinationArguments(
+          current.templateArguments,
+          destination.templateArguments,
+        )
+      ) {
         logger.warn(
           { executionId, reason: "destination_changed" },
           "Insight email dispatch blocked",

@@ -86,62 +86,68 @@ export async function findWaitlistOpportunities(
     "Querying canceled appointments for waitlist openings",
   );
 
-  const canceled = await db
-    .collection<AppointmentEntity>("appointments")
-    .find({
-      organizationId: ctx.organizationId,
-      status: "canceled",
-      dateTime: { $gt: ctx.now, $lte: until },
-    })
-    .limit(501)
-    .toArray();
+  async function* windows() {
+    const canceled = db
+      .collection<AppointmentEntity>("appointments")
+      .find({
+        organizationId: ctx.organizationId,
+        status: "canceled",
+        dateTime: { $gt: ctx.now, $lte: until },
+      })
+      .batchSize(100);
 
-  logger.debug(
-    { daysAhead: 30 },
-    "Querying rescheduled appointments for waitlist openings",
-  );
-
-  const history = await db
-    .collection<AppointmentHistoryEntry>("appointments-history")
-    .find({
-      organizationId: ctx.organizationId,
-      type: "rescheduled",
-      dateTime: { $gte: new Date(+ctx.now - 30 * 86_400_000) },
-      "data.oldDateTime": { $gt: ctx.now, $lte: until },
-    })
-    .limit(501)
-    .toArray();
-
-  if (canceled.length > 500 || history.length > 500) {
-    logger.error(
-      {
-        canceledCount: canceled.length,
-        historyCount: history.length,
-        limit: 500,
-      },
-      "Waitlist window insight limit exceeded",
-    );
-
-    throw new Error("Waitlist window insight limit exceeded");
-  }
-
-  const windows = canceled.map((a) => ({
-    memberId: a.memberId,
-    start: a.dateTime,
-    duration: a.totalDuration,
-  }));
-
-  for (const h of history) {
-    if (h.type !== "rescheduled") continue;
-
-    const a = await ctx.services.bookingService.getAppointment(h.appointmentId);
-    if (a) {
-      windows.push({
-        memberId: a.memberId,
-        start: h.data.oldDateTime,
-        duration: a.totalDuration,
-      });
+    for await (const appointment of canceled) {
+      yield {
+        memberId: appointment.memberId,
+        start: appointment.dateTime,
+        duration: appointment.totalDuration,
+      };
     }
+
+    const rescheduled = db
+      .collection<AppointmentHistoryEntry>("appointments-history")
+      .aggregate<{ memberId: string; start: Date; duration: number }>(
+        [
+          {
+            $match: {
+              organizationId: ctx.organizationId,
+              type: "rescheduled",
+              dateTime: { $gte: new Date(+ctx.now - 30 * 86_400_000) },
+              "data.oldDateTime": { $gt: ctx.now, $lte: until },
+            },
+          },
+          {
+            $lookup: {
+              from: "appointments",
+              let: { appointmentId: "$appointmentId" },
+              pipeline: [
+                {
+                  $match: {
+                    organizationId: ctx.organizationId,
+                    $expr: { $eq: ["$_id", "$$appointmentId"] },
+                  },
+                },
+                { $project: { memberId: 1, totalDuration: 1 } },
+                { $limit: 1 },
+              ],
+              as: "appointment",
+            },
+          },
+          { $unwind: "$appointment" },
+          {
+            $project: {
+              _id: 0,
+              memberId: "$appointment.memberId",
+              start: "$data.oldDateTime",
+              duration: "$appointment.totalDuration",
+            },
+          },
+        ],
+        { comment: "avo-rescheduled-windows" },
+      )
+      .batchSize(100);
+
+    for await (const window of rescheduled) yield window;
   }
 
   const zone = (
@@ -149,9 +155,8 @@ export async function findWaitlistOpportunities(
   ).timeZone;
 
   const result: Candidate[] = [];
-  const members = windows.length
-    ? await ctx.services.teamService.getActiveMembers()
-    : [];
+  const members = await ctx.services.teamService.getActiveMembers();
+  let windowCount = 0;
 
   const seen = new Set<string>();
   for (const app of waitlists) {
@@ -163,7 +168,8 @@ export async function findWaitlistOpportunities(
       ctx.services,
     );
 
-    for (const window of windows) {
+    for await (const window of windows()) {
+      windowCount++;
       const key = `${app._id}:${window.memberId}:${new Date(window.start).toISOString()}:${window.duration}`;
       if (seen.has(key)) {
         skipped.duplicateWindow++;
@@ -176,46 +182,30 @@ export async function findWaitlistOpportunities(
         "Querying waitlist entries for opening",
       );
 
-      const entries = await repo.getWaitlistEntries({
-        status: ["active"],
-        memberId: window.memberId,
-        limit: 1000,
-      });
-
-      if (entries.total > 1000) {
-        logger.error(
-          { appId: app._id, entryCount: entries.total, limit: 1000 },
-          "Waitlist entry insight limit exceeded",
-        );
-
-        throw new Error("Waitlist entry insight limit exceeded");
-      }
-
       const end = new Date(+new Date(window.start) + window.duration * 60_000);
       const exclusiveMs =
         (notificationConfig?.exclusiveAccessMinutes ?? 0) * 60_000;
 
-      if (
-        exclusiveMs &&
-        entries.items.some(
-          (entry) =>
-            entry.lastSlotOpenedNotifiedAt &&
-            +ctx.now - +new Date(entry.lastSlotOpenedNotifiedAt) <
-              exclusiveMs &&
-            entry.slotOpenedNotifiedStarts?.some(
-              (start) =>
-                +new Date(start) >= +new Date(window.start) &&
-                +new Date(start) < +end,
-            ),
-        )
-      ) {
-        skipped.exclusiveOffer++;
-        continue;
-      }
-
+      let exclusiveOffer = false;
       const availabilityByDuration = new Map<number, Date[]>();
       const matches: string[] = [];
-      for (const entry of entries.items) {
+      for await (const entry of repo.iterateInsightEntries({
+        memberId: window.memberId,
+      })) {
+        if (
+          exclusiveMs &&
+          entry.lastSlotOpenedNotifiedAt &&
+          +ctx.now - +new Date(entry.lastSlotOpenedNotifiedAt) < exclusiveMs &&
+          entry.slotOpenedNotifiedStarts?.some(
+            (start) =>
+              +new Date(start) >= +new Date(window.start) &&
+              +new Date(start) < +end,
+          )
+        ) {
+          exclusiveOffer = true;
+          break;
+        }
+
         if (
           notifier &&
           entry.lastSlotOpenedNotifiedAt &&
@@ -237,16 +227,16 @@ export async function findWaitlistOpportunities(
             { memberId: window.memberId, duration },
             "Querying availability for waitlist opening",
           );
-        }
 
-        availabilityByDuration.set(
-          duration,
-          await ctx.services.bookingService.getAvailability(
+          availabilityByDuration.set(
             duration,
-            window.memberId,
-            { from: new Date(window.start), to: end },
-          ),
-        );
+            await ctx.services.bookingService.getAvailability(
+              duration,
+              window.memberId,
+              { from: new Date(window.start), to: end },
+            ),
+          );
+        }
 
         const starts = availabilityByDuration.get(duration)!;
 
@@ -283,6 +273,11 @@ export async function findWaitlistOpportunities(
             break;
           }
         }
+      }
+
+      if (exclusiveOffer) {
+        skipped.exclusiveOffer++;
+        continue;
       }
 
       if (!matches.length) {
@@ -365,7 +360,7 @@ export async function findWaitlistOpportunities(
 
   logger.debug(
     {
-      windowCount: windows.length,
+      windowCount,
       waitlistCount: waitlists.length,
       candidateCount: result.length,
       skipped,
@@ -414,60 +409,27 @@ export async function findWaitlistDemand(
     "Querying active waitlist entries for demand",
   );
 
-  const entries = await repo.getWaitlistEntries({
-    status: ["active"],
-    limit: 1000,
-  });
-
-  if (entries.total > 1000) {
-    logger.error(
-      { appId: app._id, entryCount: entries.total, limit: 1000 },
-      "Waitlist demand insight limit exceeded",
-    );
-
-    throw new Error("Waitlist demand insight limit exceeded");
-  }
-
   const zone = (
     await ctx.services.configurationService.getConfiguration("general")
   ).timeZone;
 
   const end = new Date(+ctx.now + 7 * 86_400_000);
-  const groups = new Map<string, typeof entries.items>();
-  for (const entry of entries.items) {
-    if (!entry.optionId || !entry.memberId || !entry.service?.name) {
-      skipped.incompleteEntry++;
-      continue;
-    }
-
-    const dates = entry.dates ?? [];
-    if (
-      !entry.asSoonAsPossible &&
-      !dates.some(
-        (d) =>
-          d.date >= DateTime.fromJSDate(ctx.now, { zone }).toISODate()! &&
-          d.date <= DateTime.fromJSDate(end, { zone }).toISODate()!,
-      )
-    ) {
-      skipped.outsideWindow++;
-      continue;
-    }
-
-    const group = groups.get(entry.optionId) ?? [];
-    group.push(entry);
-    groups.set(entry.optionId, group);
-  }
+  const dateStart = DateTime.fromJSDate(ctx.now, { zone }).toISODate()!;
+  const dateEnd = DateTime.fromJSDate(end, { zone }).toISODate()!;
+  const groups = await repo.insightDemandGroups(dateStart, dateEnd);
 
   const cache = new Map<string, Date[]>();
   const result: Candidate[] = [];
-  for (const [optionId, group] of groups) {
-    if (group.length < 3) {
-      skipped.belowThreshold++;
-      continue;
-    }
-
+  for (const group of groups) {
+    const optionId = group.optionId;
     let hasMatch = false;
-    for (const entry of group) {
+    for await (const entry of repo.iterateInsightEntries({
+      optionId,
+      dateStart,
+      dateEnd,
+    })) {
+      if (!entry.optionId || !entry.memberId || !entry.service?.name) continue;
+
       const duration = entry.duration ?? entry.service?.duration;
       if (!duration || !Number.isFinite(duration) || duration <= 0) {
         logger.error(
@@ -528,22 +490,22 @@ export async function findWaitlistDemand(
       occurrenceKey: `${app._id}:${optionId}`,
       facts: {
         service: {
-          value: group[0]!.service.name,
+          value: group.serviceName,
           label: "app_waitlist_admin.insights.facts.service",
           format: "text",
         },
         matches: {
-          value: group.length,
+          value: group.count,
           label: "app_waitlist_admin.insights.facts.demand",
           format: "number",
         },
       },
-      memberIds: [...new Set(group.map((entry) => entry.memberId))],
+      memberIds: group.memberIds,
       appIds: [app._id],
       feature: "waitlist",
-      entityRefs: group.map((entry) => ({
+      entityRefs: group.entryIds.map((id) => ({
         type: "waitlist" as const,
-        id: entry._id,
+        id,
       })),
       actions: [
         { id: "review", kind: "link", href: "/dashboard?activeTab=waitlist" },
@@ -555,8 +517,7 @@ export async function findWaitlistDemand(
   logger.debug(
     {
       appId: app._id,
-      entryCount: entries.items.length,
-      serviceCount: groups.size,
+      serviceCount: groups.length,
       candidateCount: result.length,
       availabilityQueryCount: cache.size,
       skipped,
