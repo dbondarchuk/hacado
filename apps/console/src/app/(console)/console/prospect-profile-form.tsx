@@ -1,6 +1,11 @@
 "use client";
 
-import { prospectBusinessSchema, type ProspectInput } from "@/lib/types";
+import {
+  prospectBusinessSchema,
+  prospectStatusLabels,
+  prospectStatusSchema,
+  type ProspectInput,
+} from "@/lib/types";
 import { useI18n } from "@hacado/i18n/client";
 import {
   businessIndustryDefinitions,
@@ -399,6 +404,26 @@ export function ProspectProfileFields({
             Private notes and the initial message for your team.
           </p>
           <div className="mt-5 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="prospect-status">Status</Label>
+              <Select
+                value={value.status ?? "discovered"}
+                onValueChange={(status) =>
+                  update({ status: prospectStatusSchema.parse(status) })
+                }
+              >
+                <SelectTrigger id="prospect-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {prospectStatusSchema.options.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {prospectStatusLabels[status]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="prospect-opener">Opener variant</Label>
               <Input

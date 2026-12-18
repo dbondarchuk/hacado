@@ -10,6 +10,7 @@ import {
   prospectServiceRecordSchema,
   prospectServiceSchema,
   prospectSiteSchema,
+  prospectStatusSchema,
 } from "@/lib/types";
 import { businessIndustryDefinitions } from "@hacado/types/utils";
 import { z } from "zod";
@@ -61,6 +62,11 @@ const prospectInput = {
   ...generatedProspect,
   properties: {
     ...generatedProspect.properties,
+    status: {
+      ...z.toJSONSchema(prospectStatusSchema),
+      default: "discovered",
+      description: "Private outreach progress. Defaults to discovered.",
+    },
     industry: {
       ...z.toJSONSchema(prospectInputSchema.shape.industry),
       description: "Industry from the shared business industry catalog.",
@@ -71,7 +77,7 @@ const prospectInput = {
 
 const prospectRecord = {
   ...prospectInput,
-  required: ["_id", "businessName", "createdAt", "updatedAt"],
+  required: ["_id", "businessName", "status", "createdAt", "updatedAt"],
   properties: {
     ...prospectInput.properties,
     _id: { type: "string", format: "uuid" },

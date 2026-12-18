@@ -53,15 +53,27 @@ test("prospect fields and private links are validated at the top level", () => {
   );
 
   assert.equal(prospectPatchSchema.safeParse({ rating: 5.1 }).success, false);
+  assert.equal(
+    prospectPatchSchema.safeParse({ status: "replied" }).success,
+    true,
+  );
+
+  assert.equal(
+    prospectPatchSchema.safeParse({ status: "invalid" }).success,
+    false,
+  );
+
   const site = prospectSiteSchema.parse({
     ...result,
     services: [{ name: "Cut", group: " Hair " }],
     notes: "Private",
     message: "Private",
+    status: "messaged",
     instagram_url: "https://instagram.com/example",
   });
 
   assert.equal("notes" in site, false);
+  assert.equal("status" in site, false);
   assert.equal("instagram_url" in site, false);
   assert.equal("city" in site, false);
   assert.equal(site.services[0].group, "Hair");

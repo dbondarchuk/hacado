@@ -54,6 +54,8 @@ Create a prospect with `POST /api/prospects`, supplying its business details. Ad
 
 `industry` uses the shared business industry IDs, such as `hair-salon`, `day-spa`, and `fitness`; the complete enum is in the OpenAPI schema. The optional `address` uses the organization postal address structure: `streetAddress`, `addressLine2`, `addressLocality`, `addressRegion`, `postalCode`, and `addressCountry`.
 
+Prospects have an outreach `status`: `discovered` (the default), `messaged`, `replied`, `follow_up`, `no_response`, `declined`, or `converted`. Set it using `PATCH /api/prospects/{id}`. Status is private and does not affect generated demos.
+
 After publishing, an active prospect's home page is at `https://{slug}.{DEMO_BASE_DOMAIN}/` and its booking page is at `https://{slug}.{DEMO_BASE_DOMAIN}/book`, using the scheme and port from `DEMO_ORIGIN` when set, or `CONSOLE_ORIGIN` otherwise. The OpenAPI document exposes the configured pattern as `x-published-demo-url-template`. In local development, use `http://localhost:3010/{slug}` and `http://localhost:3010/{slug}/book`. Unpublished or deactivated demos return 404.
 
 The optional `settings.styling` uses the same brand settings as admin: `fonts` accepts `primary`, `secondary`, and `tertiary` Google Fonts catalog names, and `colors` is an array of unique `{ "type": "primary", "value": "#123456" }` overrides. The OpenAPI document lists the available color types. Styles are saved in the draft and published snapshot, so regenerate and publish a draft to apply changes.

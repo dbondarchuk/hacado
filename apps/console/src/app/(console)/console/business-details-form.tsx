@@ -73,6 +73,7 @@ const profileValues = (prospect: Prospect): ProspectInput => ({
   rating: prospect.rating,
   notes: prospect.notes ?? "",
   opener_variant: prospect.opener_variant ?? "",
+  status: prospect.status ?? "discovered",
   message: prospect.message ?? "",
   instagram_url: prospect.instagram_url ?? "",
   website_url: prospect.website_url ?? "",

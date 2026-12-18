@@ -17,6 +17,27 @@ const webUrl = z
   .regex(/^https?:\/\//i)
   .or(z.literal(""));
 
+export const prospectStatusSchema = z.enum([
+  "discovered",
+  "messaged",
+  "replied",
+  "follow_up",
+  "no_response",
+  "declined",
+  "converted",
+]);
+
+export type ProspectStatus = z.infer<typeof prospectStatusSchema>;
+export const prospectStatusLabels: Record<ProspectStatus, string> = {
+  discovered: "Discovered",
+  messaged: "Messaged",
+  replied: "Replied",
+  follow_up: "Follow-up needed",
+  no_response: "No response",
+  declined: "Declined",
+  converted: "Converted",
+};
+
 export const prospectOutreachSchema = z.object({
   notes: z.string().trim().max(10000).optional(),
   opener_variant: z.string().trim().max(500).optional(),
@@ -89,6 +110,7 @@ export type ProspectBusiness = Partial<z.infer<typeof prospectBusinessSchema>>;
 export const prospectInputSchema = prospectBusinessSchema
   .extend({
     ...prospectOutreachSchema.shape,
+    status: prospectStatusSchema.optional(),
   })
   .strict();
 

@@ -23,6 +23,19 @@ test("serves the OpenAPI document anonymously while management remains protected
   assert.ok(document.paths["/prospects/{id}/services/{serviceId}"].patch);
   assert.ok(document.paths["/prospects/{id}"].patch);
   assert.ok(document.components.schemas.ProspectRecord.properties.message);
+  assert.deepEqual(
+    document.components.schemas.ProspectRecord.properties.status.enum,
+    [
+      "discovered",
+      "messaged",
+      "replied",
+      "follow_up",
+      "no_response",
+      "declined",
+      "converted",
+    ],
+  );
+
   assert.ok(
     document.components.schemas.ProspectRecord.properties.instagram_url,
   );

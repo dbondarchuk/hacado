@@ -160,6 +160,45 @@ test(
 
       assert.equal(createdProspect.status, 201);
       const profile = await createdProspect.json();
+      assert.equal(profile.status, "discovered");
+      assert.equal(
+        (
+          await patchProspect(
+            prospectRequest(`/${profile._id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "replied" }),
+            }),
+            context([profile._id]),
+          )
+        ).status,
+        200,
+      );
+
+      assert.equal(
+        (
+          await (
+            await getProspects(
+              prospectRequest(`/${profile._id}`),
+              context([profile._id]),
+            )
+          ).json()
+        ).status,
+        "replied",
+      );
+
+      assert.equal(
+        (
+          await patchProspect(
+            prospectRequest(`/${profile._id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "invalid" }),
+            }),
+            context([profile._id]),
+          )
+        ).status,
+        400,
+      );
+
       registerAIProvider(
         new MockAIProvider(() => ({
           text: "",

@@ -1,9 +1,14 @@
 "use client";
-import type { Prospect } from "@/lib/types";
+import {
+  prospectStatusLabels,
+  prospectStatusSchema,
+  type Prospect,
+} from "@/lib/types";
 import {
   MobileRowCard,
   MobileRowCardDetail,
 } from "@hacado/ui-admin/data-table";
+import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
 import {
   Dialog,
@@ -14,6 +19,13 @@ import {
   DialogTitle,
 } from "@hacado/ui/dialog";
 import { Input } from "@hacado/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hacado/ui/select";
 import { toast } from "@hacado/ui/sonner";
 import {
   Table,
@@ -38,13 +50,34 @@ export function ProspectList({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [target, setTarget] = useState<Row | null>(null);
   const [working, setWorking] = useState(false);
-  const rows = prospects.filter((p) =>
-    `${p.businessName} ${p.address?.addressLocality ?? ""} ${p.current_booking_method ?? ""}`
-      .toLowerCase()
-      .includes(query.toLowerCase().trim()),
+  const rows = prospects.filter(
+    (p) =>
+      (statusFilter === "all" || (p.status ?? "discovered") === statusFilter) &&
+      `${p.businessName} ${p.address?.addressLocality ?? ""} ${p.current_booking_method ?? ""}`
+        .toLowerCase()
+        .includes(query.toLowerCase().trim()),
   );
+
+  const statusBadge = (prospect: Row) => {
+    const status = prospect.status ?? "discovered";
+    return (
+      <Badge
+        variant={
+          status === "converted"
+            ? "success"
+            : status === "follow_up"
+              ? "warning"
+              : "secondary"
+        }
+        size="sm"
+      >
+        {prospectStatusLabels[status]}
+      </Badge>
+    );
+  };
 
   async function remove() {
     if (!target) return;
@@ -101,19 +134,37 @@ export function ProspectList({
           </Link>
         </Button>
       </div>
-      <div className="relative mb-4 max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          aria-label="Search prospects"
-          placeholder="Search prospects..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-9"
-        />
+      <div className="mb-4 flex flex-wrap gap-3">
+        <div className="relative w-full max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            aria-label="Search prospects"
+            placeholder="Search prospects..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger
+            aria-label="Filter by status"
+            className="w-full sm:w-52"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            {prospectStatusSchema.options.map((status) => (
+              <SelectItem key={status} value={status}>
+                {prospectStatusLabels[status]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       {!rows.length ? (
         <div className="rounded-xl border border-dashed px-6 py-16 text-center text-sm text-muted-foreground">
-          {query
+          {query || statusFilter !== "all"
             ? "No prospects found."
             : "No prospects yet. Add a prospect to get started."}
         </div>
@@ -124,6 +175,7 @@ export function ProspectList({
               <TableHeader>
                 <TableRow>
                   <TableHead>Prospect</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>City</TableHead>
                   <TableHead>Current booking</TableHead>
                   <TableHead>Rating</TableHead>
@@ -144,6 +196,7 @@ export function ProspectList({
                         {p.businessName}
                       </Link>
                     </TableCell>
+                    <TableCell>{statusBadge(p)}</TableCell>
                     <TableCell>{p.address?.addressLocality || "-"}</TableCell>
                     <TableCell>{p.current_booking_method || "?"}</TableCell>
                     <TableCell>{p.rating ?? "?"}</TableCell>
@@ -162,6 +215,9 @@ export function ProspectList({
                 href={`${base}/prospects/${p._id}`}
                 footer={deleteButton(p)}
               >
+                <MobileRowCardDetail label="Status">
+                  {statusBadge(p)}
+                </MobileRowCardDetail>
                 <MobileRowCardDetail label="City">
                   {p.address?.addressLocality || "-"}
                 </MobileRowCardDetail>

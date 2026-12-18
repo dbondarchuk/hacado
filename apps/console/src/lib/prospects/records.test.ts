@@ -27,6 +27,15 @@ test(
       });
 
       const independent = await records.create({ businessName: "Independent" });
+      assert.equal(independent.status, "discovered");
+      await db
+        .collection("prospects")
+        .updateOne(
+          { _id: independent._id as never },
+          { $unset: { status: "" } },
+        );
+
+      assert.equal((await records.get(independent._id))?.status, "discovered");
       await services.replace(independent._id, [{ name: "Cut" }]);
 
       await records.patch(independent._id, {
@@ -104,6 +113,10 @@ test(
 
       assert.ok(second);
       assert.equal((await demos.listForProspect(lead._id)).length, 2);
+      const beforeStatusChange = (await demos.get(first._id))!.revision;
+      await records.patch(lead._id, { status: "messaged" });
+      assert.equal((await records.get(lead._id))?.status, "messaged");
+      assert.equal((await demos.get(first._id))!.revision, beforeStatusChange);
       await records.patch(lead._id, {
         industry: "day-spa",
       });

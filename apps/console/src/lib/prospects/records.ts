@@ -56,18 +56,23 @@ export class ProspectRecordsService {
 
     return prospects.map((prospect) => ({
       ...prospect,
+      status: prospect.status ?? "discovered",
       demoCount: counts.get(prospect._id) ?? 0,
     }));
   }
 
   async get(id: string) {
-    return this.prospects.findOne({ _id: id });
+    const prospect = await this.prospects.findOne({ _id: id });
+    return prospect
+      ? { ...prospect, status: prospect.status ?? "discovered" }
+      : null;
   }
 
   async create(input: ProspectInput) {
     const now = new Date();
     const prospect: Prospect = prospectRecordSchema.parse({
       ...prospectInputSchema.parse(input),
+      status: input.status ?? "discovered",
       _id: randomUUID(),
       createdAt: now,
       updatedAt: now,
@@ -81,7 +86,11 @@ export class ProspectRecordsService {
     const previous = await this.get(id);
     if (!previous) return false;
 
-    const parsed = prospectInputSchema.parse(input);
+    const parsed = {
+      ...prospectInputSchema.parse(input),
+      status: input.status ?? "discovered",
+    };
+
     if (await this.demos.findOne({ prospectId: id })) {
       prospectSite(parsed, await new ProspectServicesService(this.db).list(id));
     }
