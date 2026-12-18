@@ -1,6 +1,6 @@
 "use client";
 
-import { importBooksyPage } from "@/components/install/actions/booksy";
+import { importProviderPage } from "@/components/install/actions/import-provider";
 import {
   newInstallServiceClientId,
   normalizeSlug,
@@ -9,6 +9,7 @@ import {
   discardInstallImport,
   getImportBackup,
 } from "@/components/install/import-draft";
+import type { ImportProvider } from "@/components/install/import-providers";
 import { useInstallWizard } from "@/components/install/install-wizard-context";
 import { useI18n } from "@hacado/i18n/client";
 import { zCountry, zCurrency } from "@hacado/types/utils";
@@ -38,6 +39,40 @@ export function StepImport() {
   const t = useI18n("install");
   const { p, setP, setStep } = useInstallWizard();
   const [url, setUrl] = useState("");
+  const [provider, setProvider] = useState<ImportProvider>("booksy");
+  const providers: {
+    id: ImportProvider;
+    name: string;
+    color: string;
+    placeholder: string;
+  }[] = [
+    {
+      id: "booksy",
+      name: "Booksy",
+      color: "bg-[#0ba3ad] hover:bg-[#098c95] text-white",
+      placeholder: "https://booksy.com/en-us/...",
+    },
+    {
+      id: "glossgenius",
+      name: "GlossGenius",
+      color: "bg-[#171717] hover:bg-[#333333] text-white",
+      placeholder: "https://yourbusiness.glossgenius.com",
+    },
+    {
+      id: "setmore",
+      name: "Setmore",
+      color: "bg-[#315efb] hover:bg-[#244bd4] text-white",
+      placeholder: "https://yourbusiness.setmore.com",
+    },
+    {
+      id: "fresha",
+      name: "Fresha",
+      color: "bg-[#101828] hover:bg-[#344054] text-white",
+      placeholder: "https://www.fresha.com/a/...",
+    },
+  ];
+
+  const selected = providers.find((item) => item.id === provider)!;
   const [loading, setLoading] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const imported = Boolean(p.importBackup && p.importSummary);
@@ -51,7 +86,7 @@ export function StepImport() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await importBooksyPage(url.trim());
+      const response = await importProviderPage(provider, url.trim());
       if (!response.ok) {
         setResult(
           response.code === "invalid_url" ? "invalid_url" : "unavailable",
@@ -143,17 +178,24 @@ export function StepImport() {
         <p className="max-w-md text-base text-muted-foreground">
           {t("wizard.import.chooseProvider")}
         </p>
-        <Button
-          type="button"
-          className="min-w-56 bg-[#0ba3ad] text-[#e9e4e4] hover:bg-[#098c95]"
-          onClick={() => {
-            setResult(null);
-            setDialogOpen(true);
-          }}
-          disabled={loading}
-        >
-          {t("wizard.import.action")}
-        </Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          {providers.map((item) => (
+            <Button
+              key={item.id}
+              type="button"
+              className={`min-w-56 ${item.color}`}
+              disabled={loading}
+              onClick={() => {
+                setProvider(item.id);
+                setUrl("");
+                setResult(null);
+                setDialogOpen(true);
+              }}
+            >
+              {t("wizard.import.action", { provider: item.name })}
+            </Button>
+          ))}
+        </div>
       </div>
       {imported && p.importSummary ? (
         <div className="overflow-hidden rounded-xl border border-emerald-200 bg-background dark:border-emerald-900">
@@ -222,9 +264,13 @@ export function StepImport() {
       >
         <DialogContent noClose={loading}>
           <DialogHeader>
-            <DialogTitle>{t("wizard.import.action")}</DialogTitle>
+            <DialogTitle>
+              {t("wizard.import.action", { provider: selected.name })}
+            </DialogTitle>
             <DialogDescription>
-              {t("wizard.import.dialogDescription")}
+              {t("wizard.import.dialogDescription", {
+                provider: selected.name,
+              })}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -235,16 +281,18 @@ export function StepImport() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="booksy-url">{t("wizard.import.url")}</Label>
+              <Label htmlFor="provider-url">
+                {t("wizard.import.url", { provider: selected.name })}
+              </Label>
               <Input
-                id="booksy-url"
+                id="provider-url"
                 type="url"
                 value={url}
                 onChange={(event) => {
                   setUrl(event.target.value);
                   setResult(null);
                 }}
-                placeholder="https://booksy.com/en-us/..."
+                placeholder={selected.placeholder}
                 disabled={loading}
               />
             </div>
@@ -254,6 +302,7 @@ export function StepImport() {
                   result === "invalid_url"
                     ? "wizard.import.invalidUrl"
                     : "wizard.import.unavailable",
+                  { provider: selected.name },
                 )}
               </p>
             ) : null}
@@ -268,7 +317,7 @@ export function StepImport() {
               </Button>
               <Button type="submit" disabled={loading || !url.trim()}>
                 {loading ? <Spinner /> : null}
-                {t("wizard.import.action")}
+                {t("wizard.import.action", { provider: selected.name })}
               </Button>
             </DialogFooter>
           </form>

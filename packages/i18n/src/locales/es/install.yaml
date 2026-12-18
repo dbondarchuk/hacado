@@ -63,17 +63,17 @@ wizard:
     discard: "Descartar importación"
     discardHint: "Al descartar se restaura la configuración anterior. Las fotos copiadas permanecen en tu biblioteca."
     chooseProvider: "Elige desde qué plataforma importar tu negocio."
-    dialogDescription: "Pega el enlace a la página pública de tu negocio en Booksy."
+    dialogDescription: "Pega el enlace a la página pública de tu negocio en {provider}."
     servicesImported: "Servicios importados"
     photosImported: "Fotos agregadas a tu biblioteca"
     photosFailed: "No se pudieron importar algunas fotos. Puedes agregarlas más tarde."
     step: "Importar"
     title: "Trae tu negocio a Hacado"
     subtitle: "Importa los datos de tu negocio desde otra plataforma o configúralo manualmente."
-    url: "Enlace a la página pública de Booksy"
-    action: "Importar de Booksy"
+    url: "Enlace a la página pública de {provider}"
+    action: "Importar de {provider}"
     review: "Revisa los datos, servicios, precios y horarios importados en los siguientes pasos, especialmente los precios variables."
-    invalidUrl: "Introduce un enlace a una página pública de Booksy."
+    invalidUrl: "Introduce un enlace a una página pública de {provider}."
     unavailable: "No pudimos leer la página. Comprueba el enlace e inténtalo de nuevo o salta este paso."
     skip: "Omitir"
     about: "Acerca de tu negocio"
@@ -358,7 +358,7 @@ wizard:
       privacy:
         title: Política de privacidad
         updated: "Última actualización: {date}"
-        intro: "{businessName} (\"nosotros\") respeta su privacidad y se compromete a proteger su información personal. Esta Política de privacidad describe cómo recopilamos, usamos y protegemos su información cuando reserva servicios o interactúa con nosotros en línea a través de nuestro sitio web, proporcionado por nuestro socio de programación, Hacado."
+        intro: '{businessName} ("nosotros") respeta su privacidad y se compromete a proteger su información personal. Esta Política de privacidad describe cómo recopilamos, usamos y protegemos su información cuando reserva servicios o interactúa con nosotros en línea a través de nuestro sitio web, proporcionado por nuestro socio de programación, Hacado.'
         collectTitle: Información que recopilamos
         collectBody: Cuando reserva una cita, se une a una lista de espera o se comunica con nosotros, podemos recopilar datos personales, incluido su nombre, correo electrónico y número de teléfono móvil.
         useTitle: Cómo usamos su información
@@ -2279,4 +2279,3 @@ catalog:
             wellness_package_3_sessions-addon-holistic-2:
               name: Plan de práctica en casa
               description: "**Hoja de orientación** para apoyar el progreso después del Paquete de Bienestar (3 sesiones)."
-

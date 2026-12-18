@@ -3,17 +3,21 @@
 import { auth } from "@/app/auth";
 import { getActor } from "@/app/utils";
 import {
-  parseBooksyPage,
-  type BooksyImport,
-} from "@/components/install/booksy";
+  getImportProvider,
+  type ImportProvider,
+} from "@/components/install/import-providers";
+import type { BusinessImport } from "@/components/install/import-types";
 import { ServicesContainer } from "@hacado/services/container";
 import { headers } from "next/headers";
 import sharp from "sharp";
 
-export async function importBooksyPage(input: string): Promise<
+export async function importProviderPage(
+  provider: ImportProvider,
+  input: string,
+): Promise<
   | {
       ok: true;
-      data: BooksyImport;
+      data: BusinessImport;
       imagesImported: number;
       imagesFailed: number;
     }
@@ -31,31 +35,12 @@ export async function importBooksyPage(input: string): Promise<
     return { ok: false, code: "invalid_url" };
   }
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return { ok: false, code: "invalid_url" };
-  }
+  const importer = getImportProvider(provider);
+  const original = importer?.validateUrl(input);
+  if (!importer || !original) return { ok: false, code: "invalid_url" };
 
-  if (
-    url.protocol !== "https:" ||
-    !["booksy.com", "www.booksy.com"].includes(url.hostname.toLowerCase()) ||
-    url.port ||
-    url.username ||
-    url.password
-  ) {
-    return { ok: false, code: "invalid_url" };
-  }
+  let url: URL = original;
 
-  const match = url.pathname.match(
-    /^\/[a-z]{2}-[a-z]{2}\/(\d+)_[a-z0-9_-]+\/?$/i,
-  );
-
-  if (!match) return { ok: false, code: "invalid_url" };
-
-  url.search = "";
-  url.hash = "";
   try {
     const signal = AbortSignal.timeout(20000);
     let response: Response | undefined;
@@ -73,20 +58,8 @@ export async function importBooksyPage(input: string): Promise<
       if (!location) return { ok: false, code: "unavailable" };
 
       const next = new URL(location, url);
-      const nextId = next.pathname.match(
-        /^\/[a-z]{2}-[a-z]{2}\/(\d+)_[a-z0-9_-]+\/?$/i,
-      )?.[1];
-
-      if (
-        next.protocol !== "https:" ||
-        !["booksy.com", "www.booksy.com"].includes(
-          next.hostname.toLowerCase(),
-        ) ||
-        next.port ||
-        next.username ||
-        next.password ||
-        nextId !== match[1]
-      ) {
+      const checked = importer.validateUrl(next.toString());
+      if (!checked || !importer.isSameListing(original, checked)) {
         return { ok: false, code: "unavailable" };
       }
 
@@ -114,14 +87,17 @@ export async function importBooksyPage(input: string): Promise<
     }
 
     const html = new TextDecoder().decode(Buffer.concat(chunks));
-    const data = parseBooksyPage(html, match[1]!);
+    const data = importer.parse(html, url);
+
     if (!data) return { ok: false, code: "unavailable" };
 
-    // Copy public photos to the business's own media library. Only Booksy's
-    // known image CDN is accepted, with no redirects and a limit per image.
+    // Copy public photos only from each provider's known image hosts.
     const photos = [
       ...new Set([...(data.logo ? [data.logo] : []), ...data.images]),
     ];
+
+    const originalLogo = data.logo;
+    data.logo = undefined;
 
     let imagesImported = 0;
     let imagesFailed = data.imagesTruncated ? 1 : 0;
@@ -133,13 +109,7 @@ export async function importBooksyPage(input: string): Promise<
       for (const photo of photos) {
         try {
           const imageUrl = new URL(photo);
-          if (
-            imageUrl.protocol !== "https:" ||
-            imageUrl.hostname !== "d2zdpiztbgorvt.cloudfront.net" ||
-            imageUrl.port ||
-            imageUrl.username ||
-            imageUrl.password
-          ) {
+          if (!importer.isAllowedImage(imageUrl)) {
             throw new Error("Invalid image URL");
           }
 
@@ -182,14 +152,14 @@ export async function importBooksyPage(input: string): Promise<
           }
 
           const mimeType = `image/${extension === "jpg" ? "jpeg" : extension}`;
-          const filename = `public/booksy-${crypto.randomUUID()}.${extension}`;
+          const filename = `public/${provider}-${crypto.randomUUID()}.${extension}`;
           const asset = await assets.createAsset(
             { filename, mimeType, description: data.name },
             new File([Uint8Array.from(bytes)], filename, { type: mimeType }),
             source,
           );
 
-          if (photo === data.logo) data.logo = `/assets/${asset.filename}`;
+          if (photo === originalLogo) data.logo = `/assets/${asset.filename}`;
           else imagesImported++;
         } catch {
           imagesFailed++;

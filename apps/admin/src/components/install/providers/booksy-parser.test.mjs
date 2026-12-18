@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseBooksyPage } from "./booksy.ts";
+import { parseBooksyPage } from "./booksy-parser.ts";
 
 function page() {
   const structured = {

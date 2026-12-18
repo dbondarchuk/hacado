@@ -320,12 +320,13 @@ function parseArgs(argv) {
 function generateStructure() {
   console.log("Generating page-builder structure JSON…");
   const result = spawnSync(
-    "npx",
-    ["--yes", "tsx", path.join(__dirname, "generate.ts")],
-    { stdio: "inherit", shell: true, cwd: __dirname },
+    process.execPath,
+    [path.join(__dirname, "generate.mjs")],
+    { stdio: "inherit", cwd: __dirname },
   );
+  if (result.error) throw result.error;
   if (result.status !== 0) {
-    throw new Error("generate.ts failed");
+    throw new Error("generate.mjs failed");
   }
 }
 

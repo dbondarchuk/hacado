@@ -14,16 +14,16 @@ You can close the browser and come back later. Use the same browser, and your an
 
 ## Import from other platforms
 
-If your business is listed on Booksy, you can use its public page to fill in some of your setup. You can also skip this step and enter your details yourself.
+If your business is listed on Booksy, GlossGenius, Setmore, or Fresha, you can use its public page to fill in some of your setup. You can also skip this step and enter your details yourself.
 
-![The import step with an Import from Booksy button and a Skip button](/img/getting-started/import.png)
+![The import step showing Booksy, GlossGenius, Setmore, and Fresha options](/img/getting-started/import.png)
 
-1. Click **Import from Booksy**.
-2. Paste the link to your public Booksy business page in the dialog, then click **Import from Booksy**.
+1. Choose the platform where your business is listed.
+2. Paste the link to your public business page in the dialog, then click the import button.
 3. Wait for the import to finish. You cannot continue while it is running.
 4. Read the result, then click **Continue**. If the link cannot be read, check it and try again, or close the dialog and click **Skip**.
 
-Hacado imports available business details, a logo, working hours, and services, including their groups and variants. It also copies up to 10 available photos to your media library and tells you if any photos could not be imported. What comes across depends on what is available on your public page.
+Hacado imports available business details, a logo, working hours, and services, including their groups and variants. It also copies up to 10 available photos to your media library and tells you if any photos could not be imported. What comes across depends on what is available on your public page. If the page does not specify a country or currency, Hacado defaults the missing field to the United States or USD; check these on the Business step.
 
 Review the imported information on the following steps. Check the business details, service names, groups, durations, prices, and working hours. Descriptions are optional; check any variable prices before continuing.
 

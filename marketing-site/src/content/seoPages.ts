@@ -267,13 +267,13 @@ export const migrationGuidePages: SeoLandingPage[] = [
     heroTitle:
       "Migrate from Fresha without losing the clients you already have",
     heroBody:
-      "Publish your Hacado site, recreate services and hours, then send your URL instead of the marketplace profile. Marketplace discovery stops; your brand takes over.",
+      "Import available details from your public Fresha page, review your services and hours, then publish your Hacado site and share your new URL.",
     image: "/assets/photos/manicure-towel.jpg",
     alternativeSlugs: ["leave-fresha", "switch-from-fresha"],
     sections: [
       {
         title: "1. Publish the Hacado site first",
-        body: "Create the workspace, add services with durations and prices, set hours, connect calendar if you use one, and preview the booking flow before you change Instagram.",
+        body: "During setup, paste your public Fresha page link to import available business details, services, and hours. Review durations and prices, connect your calendar, and preview the booking flow before changing your links.",
       },
       {
         title: "2. Move the relationships",
@@ -306,8 +306,8 @@ export const migrationGuidePages: SeoLandingPage[] = [
         a: "You keep people who already know you - move them to your URL. New marketplace discovery stops.",
       },
       {
-        q: "Is there a one-click Fresha import?",
-        a: "Recreate services and hours in Hacado, then bring clients over with your list and a clear new booking link. See the import clients guide.",
+        q: "Can I import my Fresha business?",
+        a: "Yes. Paste your public Fresha page link during setup to import available business details, services, hours, and photos. Review the results; client records and appointments are not imported from the public page.",
       },
     ],
     cta: {
@@ -335,8 +335,8 @@ export const migrationGuidePages: SeoLandingPage[] = [
     alternativeSlugs: ["leave-booksy", "switch-from-booksy"],
     sections: [
       {
-        title: "1. Mirror the menu on Hacado",
-        body: "Rebuild services, add-ons, and hours. Connect payments (Stripe, Square, or PayPal) and turn on deposits if no-shows hurt.",
+        title: "1. Bring your menu to Hacado",
+        body: "Paste your public Booksy page link during setup to import available business details, services, and hours. Review the results, add any missing items, and connect payments if you need them.",
       },
       {
         title: "2. Tell regulars once",

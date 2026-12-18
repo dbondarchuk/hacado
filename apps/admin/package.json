@@ -10,6 +10,7 @@
     "build": "next build",
     "typegen": "next typegen",
     "start": "next start --port 3001",
+    "test": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.mjs\" && node --import tsx --test \"src/**/*.test.ts\" \"src/**/*.test.cjs\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

@@ -193,7 +193,7 @@ export const stepsHome = [
   {
     n: "01",
     title: "Tell us about your business",
-    body: "A few questions about what you do and when you are available. Takes about two minutes.",
+    body: "Start from scratch or paste your public Booksy, GlossGenius, Setmore, or Fresha page to import available business details and services. Review them as you set up.",
   },
   {
     n: "02",
@@ -561,6 +561,10 @@ export const comparePages: ComparePage[] = [
         q: "Do I get a real website?",
         a: "Yes. Multi-page builder, custom domain on Solo, gift cards and booking on the same brand - not only a listing page.",
       },
+      {
+        q: "Can I import my Fresha business?",
+        a: "Paste your public Fresha page during setup to import available business details, services, and hours. Review the results before publishing your site.",
+      },
     ],
     cta: {
       title: "Here's how Hacado compares.",
@@ -630,7 +634,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Can I switch from Booksy to Hacado?",
-        a: "Publish your Hacado site, move services and hours, then send your own URL instead of the marketplace listing.",
+        a: "Paste your public Booksy page during setup to import available business details, services, and hours. Review the results, publish your Hacado site, and share your new URL.",
       },
     ],
     cta: {
@@ -998,7 +1002,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Can I switch from GlossGenius?",
-        a: "Publish services and hours on Hacado, connect payments, then put your new URL in the Instagram bio instead of the old booking link.",
+        a: "Paste your public GlossGenius page during setup to import available business details, services, and hours. Review them, connect payments, and share your new URL.",
       },
     ],
     cta: {
@@ -1355,6 +1359,10 @@ export function compareAlternativeRedirects() {
 }
 
 export const homeFaqs = [
+  {
+    q: "Can I bring my business from another booking platform?",
+    a: "Yes. During setup, paste a link to your public Booksy, GlossGenius, Setmore, or Fresha page. Hacado can import available business details, services, hours, and photos for you to review. Client records and appointments are not imported from the public page.",
+  },
   {
     q: "Do I need to know how to code?",
     a: "No. If you can use email, you can publish a Hacado site. Drag and drop, ask Avo to build a page, then share the link.",

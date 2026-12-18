@@ -1,25 +1,6 @@
 import type { Schedule } from "@hacado/types/configuration/schedule";
-import type { BusinessIndustry, PostalAddress } from "@hacado/types/utils";
-
-export type BooksyImport = {
-  name: string;
-  about: string;
-  logo?: string;
-  images: string[];
-  imagesTruncated: boolean;
-  address: PostalAddress;
-  country?: string;
-  currency?: string;
-  industry?: BusinessIndustry;
-  schedule?: Schedule;
-  services: {
-    name: string;
-    description: string;
-    group: string;
-    duration: number;
-    price?: number;
-  }[];
-};
+import type { BusinessIndustry } from "@hacado/types/utils";
+import type { BusinessImport } from "../import-types";
 
 // Nuxt serializes its state as an array of references. Only decode the public
 // business record, never execute scripts from the page.
@@ -115,7 +96,7 @@ function streetAddressFromBooksy(address: Record<string, any>): string {
 export function parseBooksyPage(
   html: string,
   businessId: string,
-): BooksyImport | null {
+): BusinessImport | null {
   const jsonScripts = [
     ...html.matchAll(
       /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi,
@@ -209,7 +190,7 @@ export function parseBooksyPage(
     }
   }
 
-  const services: BooksyImport["services"] = [];
+  const services: BusinessImport["services"] = [];
   const names = new Set<string>();
   for (const category of arr(business.serviceCategories)) {
     for (const service of arr(category?.services)) {
