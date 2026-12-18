@@ -166,6 +166,7 @@
       "dependsOn": ["^check-types"]
     },
     "test": {
+      "dependsOn": ["@hacado/ai-tools#generate-docs-corpus"],
       "cache": false,
       "passThroughEnv": ["CONSOLE_DEMOS_TEST_MONGO_URI", "CONSOLE_DEMOS_TEST_REDIS_URL"]
     },
