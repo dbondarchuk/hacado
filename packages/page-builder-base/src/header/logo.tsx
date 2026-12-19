@@ -78,7 +78,7 @@ function LogoMark({
       {logo && showLogo && (
         <img
           className={cn(
-            "relative object-contain header-logo-image",
+            "relative shrink-0 object-contain header-logo-image",
             logoSize ? logoSizeClassNames[logoSize] : "max-h-9",
             headerId && `header-${headerId}-logo-image`,
             imageClassName,
@@ -90,7 +90,7 @@ function LogoMark({
       {!hideName && (
         <span
           className={cn(
-            "font-primary header-logo-text",
+            "min-w-0 truncate font-primary header-logo-text",
             logoNameFontSize
               ? logoNameFontSizeClassNames[logoNameFontSize]
               : "text-xl",
@@ -153,7 +153,7 @@ export const Logo: React.FC<
     <Link
       href={homeHref}
       className={cn(
-        "flex title-font font-medium items-center shrink-0 gap-2 header-logo-container",
+        "flex min-w-0 title-font font-medium items-center gap-2 header-logo-container",
         headerId && `header-${headerId}-logo-container`,
         className,
       )}

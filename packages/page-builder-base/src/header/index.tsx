@@ -370,7 +370,7 @@ export const Header: React.FC<HeaderProps> = ({
       <ReplaceOriginalColors />
       <div
         className={cn(
-          "flex flex-wrap p-4 flex-row items-center gap-4 header-content",
+          "flex flex-nowrap p-4 flex-row items-center gap-4 header-content",
           config.fullWidth ? "w-full" : "container mx-auto",
         )}
       >
@@ -392,7 +392,7 @@ export const Header: React.FC<HeaderProps> = ({
         />
         <div
           className={cn(
-            "flex-1 flex-wrap gap-2 items-center text-base header-menu",
+            "flex-1 min-w-max gap-2 items-center text-base header-menu",
             forceMobile === true && "hidden",
             forceMobile === false && "flex",
             forceMobile === undefined && "hidden lg:flex",
@@ -406,7 +406,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div
           className={cn(
-            "ml-auto items-center gap-3 header-mobile-menu",
+            "ml-auto shrink-0 items-center gap-3 header-mobile-menu",
             forceMobile === true && "flex",
             forceMobile === false && "hidden",
             forceMobile === undefined && "flex lg:hidden",
