@@ -41,9 +41,9 @@ import {
 import { toast } from "@hacado/ui/sonner";
 import {
   ResponsiveTabsList,
-  Tabs,
   TabsContent,
   TabsTrigger,
+  TabsViaUrl,
 } from "@hacado/ui/tabs";
 import { Textarea } from "@hacado/ui/textarea";
 import { Plus, Trash2 } from "lucide-react";
@@ -88,7 +88,6 @@ export function BusinessDetailsForm({
   initialDemos,
   demoBaseDomain,
   demoOrigin,
-  initialTab = "business",
 }: {
   base: string;
   prospect: Prospect;
@@ -97,7 +96,6 @@ export function BusinessDetailsForm({
   initialDemos: ManagedDemo[];
   demoBaseDomain?: string;
   demoOrigin?: string;
-  initialTab?: "business" | "files" | "services" | "demos";
 }) {
   const router = useRouter();
   const t = useI18n("ui");
@@ -415,7 +413,7 @@ export function BusinessDetailsForm({
           Manage this prospect and their demo sites.
         </p>
       </div>
-      <Tabs defaultValue={initialTab}>
+      <TabsViaUrl defaultValue="business">
         <ResponsiveTabsList variant="line" dontScrollIntoView>
           <TabsTrigger value="business">Business</TabsTrigger>
           <TabsTrigger value="files">Files</TabsTrigger>
@@ -1049,7 +1047,7 @@ export function BusinessDetailsForm({
             />
           </div>
         </TabsContent>
-      </Tabs>
+      </TabsViaUrl>
       <Dialog
         open={!!deleteAsset}
         onOpenChange={(open) => {

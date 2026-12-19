@@ -124,7 +124,7 @@ export function ProspectForm({
       if (!response.ok) throw new Error(data.error || "Could not save demo.");
 
       toast.success(demo ? "Demo saved." : "Demo created.");
-      router.push(`${base}/prospects/${prospect._id}?tab=demos`);
+      router.push(`${base}/prospects/${prospect._id}?activeTab=demos`);
       router.refresh();
     } catch (error) {
       toast.error(
@@ -300,7 +300,7 @@ export function ProspectForm({
 
         <div className="flex justify-end gap-3 pb-8">
           <Button asChild variant="outline">
-            <Link href={`${base}/prospects/${prospect._id}?tab=demos`}>
+            <Link href={`${base}/prospects/${prospect._id}?activeTab=demos`}>
               Cancel
             </Link>
           </Button>

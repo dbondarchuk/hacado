@@ -15,8 +15,13 @@ import { Input } from "@hacado/ui/input";
 import { Label } from "@hacado/ui/label";
 import { toast } from "@hacado/ui/sonner";
 import { Textarea } from "@hacado/ui/textarea";
-import { Sparkles } from "lucide-react";
-import { useState } from "react";
+import {
+  TextareaGroup,
+  TextareaGroupFooter,
+  textareaGroupControlClassName,
+} from "@hacado/ui/textarea-group";
+import { Check, Copy, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export function OutreachMessageField({
   base,
@@ -42,6 +47,14 @@ export function OutreachMessageField({
   const [subject, setSubject] = useState<string | undefined>();
   const [openerVariant, setOpenerVariant] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   function closeDialog() {
     setOpen(false);
@@ -97,23 +110,52 @@ export function OutreachMessageField({
     }
   }
 
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      toast.error("Could not copy the message.");
+    }
+  }
+
   return (
     <div className="space-y-2">
-      <Textarea
-        id="prospect-message"
-        className="min-h-28"
-        maxLength={10000}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        <Sparkles className="size-4" /> Ask Avo
-      </Button>
+      <TextareaGroup>
+        <Textarea
+          id="prospect-message"
+          className={`${textareaGroupControlClassName} min-h-28`}
+          maxLength={10000}
+          value={value}
+          onChange={(event) => {
+            setCopied(false);
+            onChange(event.target.value);
+          }}
+        />
+        <TextareaGroupFooter>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setOpen(true)}
+          >
+            <Sparkles className="size-4" /> Ask Avo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={!value.trim()}
+            onClick={() => void copyMessage()}
+          >
+            {copied ? (
+              <Check className="size-4 text-green-600" />
+            ) : (
+              <Copy className="size-4" />
+            )}
+          </Button>
+        </TextareaGroupFooter>
+      </TextareaGroup>
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -222,6 +264,7 @@ export function OutreachMessageField({
                     return;
                   }
 
+                  setCopied(false);
                   onChange(message, openerVariant);
                   closeDialog();
                   toast.success("Draft added. Review and save your changes.");

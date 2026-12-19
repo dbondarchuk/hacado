@@ -13,10 +13,8 @@ export const dynamic = "force-dynamic";
 
 export default async function ProspectPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
 }) {
   const h = await headers();
   const base = consoleBasePath(h.get("host"));
@@ -25,7 +23,6 @@ export default async function ProspectPage({
   }
 
   const { id } = await params;
-  const tab = (await searchParams).tab;
   const prospect = await (await getProspectRecordsService()).get(id);
   if (!prospect) notFound();
   const demos = await (await getProspectsService()).listForProspect(id);
@@ -47,11 +44,6 @@ export default async function ProspectPage({
         initialDemos={JSON.parse(JSON.stringify(demos))}
         demoBaseDomain={process.env.DEMO_BASE_DOMAIN}
         demoOrigin={process.env.DEMO_ORIGIN}
-        initialTab={
-          tab === "files" || tab === "services" || tab === "demos"
-            ? tab
-            : "business"
-        }
       />
     </ConsoleShell>
   );

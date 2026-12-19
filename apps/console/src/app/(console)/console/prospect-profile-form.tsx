@@ -29,6 +29,7 @@ import { Textarea } from "@hacado/ui/textarea";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { CopyableLinkInput } from "./copyable-link-input";
 import { LocalFilePreview } from "./local-file-preview";
 
 export function ProspectProfileForm({ base }: { base: string }) {
@@ -350,15 +351,11 @@ export function ProspectProfileFields({
           </div>
           <div className="space-y-2">
             <Label htmlFor="prospect-maps">Google Maps URL</Label>
-            <Input
+            <CopyableLinkInput
               id="prospect-maps"
-              type="url"
-              pattern="https?://.+"
-              maxLength={2048}
+              label="Google Maps URL"
               value={value.google_maps_url ?? ""}
-              onChange={(event) =>
-                update({ google_maps_url: event.target.value })
-              }
+              onChange={(url) => update({ google_maps_url: url })}
             />
           </div>
           {(
@@ -370,13 +367,11 @@ export function ProspectProfileFields({
           ).map(([key, label]) => (
             <div className="space-y-2" key={key}>
               <Label htmlFor={`prospect-${key}`}>{label}</Label>
-              <Input
+              <CopyableLinkInput
                 id={`prospect-${key}`}
-                type="url"
-                pattern="https?://.+"
-                maxLength={2048}
+                label={label}
                 value={value[key] ?? ""}
-                onChange={(event) => update({ [key]: event.target.value })}
+                onChange={(url) => update({ [key]: url })}
               />
             </div>
           ))}
