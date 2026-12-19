@@ -44,7 +44,8 @@ jobs:
       - name: Lint
         run: yarn lint
       - name: Run workspace tests
-        run: yarn test
+        timeout-minutes: 15
+        run: yarn test --log-order=stream
       - name: Check TypeScript boundaries
         run: yarn test:typescript-boundaries
       - name: Check Avo progress translations
