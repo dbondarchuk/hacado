@@ -78,6 +78,37 @@ export const CarouselConfiguration = deepMemo(
             {t("pageBuilder.blocks.carousel.navigation")}
           </Label>
         </div>
+        {data.props.navigation && (
+          <div className="flex flex-col gap-1.5 flex-1">
+            <Label htmlFor="navigationPlacement">
+              {t("pageBuilder.blocks.carousel.navigationPlacement")}
+            </Label>
+            <Select
+              value={
+                data.props.navigationPlacement === "below" ? "below" : "overlay"
+              }
+              onValueChange={(navigationPlacement) =>
+                updateProps({
+                  ...data.props,
+                  navigationPlacement:
+                    navigationPlacement === "below" ? "below" : "overlay",
+                })
+              }
+            >
+              <SelectTrigger id="navigationPlacement" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="overlay">
+                  {t("pageBuilder.blocks.carousel.navigationOverlay")}
+                </SelectItem>
+                <SelectItem value="below">
+                  {t("pageBuilder.blocks.carousel.navigationBelow")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex items-center gap-2 flex-1">
           <Checkbox
             id="loop"

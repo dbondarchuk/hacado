@@ -56,7 +56,7 @@ const manifestPaths = [
   ),
 ];
 
-const OVERLAY_HEROES = new Set(["centered", "overlay", "leftOverlay", "video"]);
+const OVERLAY_HEROES = new Set();
 
 /** Full HD - shared by `--layouts` and `--full-page-layouts`. */
 const LAYOUT_VIEWPORT = { width: 1920, height: 1080 };
@@ -264,7 +264,6 @@ async function main() {
           deviceScaleFactor: 1,
         });
         const page = await context.newPage();
-        await page.addStyleTag({ content: DEVTOOLS_HIDE_CSS });
 
         const params = new URLSearchParams();
         if (group === "layouts-full" && chrome?.supported) {
@@ -276,6 +275,7 @@ async function main() {
 
         try {
           await page.goto(url, { waitUntil: "load", timeout: 120_000 });
+          await page.addStyleTag({ content: DEVTOOLS_HIDE_CSS });
           await page.waitForSelector('[data-preview-ready="true"]', {
             timeout: Math.max(90_000, delayMs + 30_000),
           });

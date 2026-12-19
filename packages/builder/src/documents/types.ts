@@ -74,6 +74,10 @@ export type LayoutTemplateService = {
 
 export type LayoutTemplateContext = {
   services?: LayoutTemplateService[];
+  /** Real business name when composing pages for an organization. */
+  businessName?: string;
+  /** Description supplied by the business during setup, when available. */
+  businessDescription?: string;
 };
 
 type TemplateDefinitionBase = {
@@ -101,6 +105,10 @@ export type LayoutTemplateDefinition = TemplateDefinitionBase & {
   kind: "layout";
   layoutKind: string;
   packId: string;
+  suggestedStyles?: {
+    colors?: { type: string; value?: string }[];
+    fonts?: { primary?: string; secondary?: string; tertiary?: string };
+  };
   getBlocks: (
     t: I18nFn<undefined, undefined>,
     ctx?: LayoutTemplateContext,

@@ -312,6 +312,11 @@ wizard:
     subtitle: Choisissez une mise en page de départ pour vos pages publiques. Vous pouvez modifier chaque bloc ultérieurement dans le générateur de pages.
     suggested: suggéré pour vous
     browseAll: Parcourez tous les modèles
+    series:
+      a: Éditorial
+      b: Organique
+      c: Audacieux
+      d: Portfolio
     useThisDesign: Utilisez cette conception
     selectDesign: Sélectionnez ce modèle
     preview: Aperçu

@@ -46,6 +46,7 @@ export {
   legalFooterLink,
   matchServiceImage,
   mergePackStylingBase,
+  mergePackStylingForInstall,
   PACK_THEMES,
   packIdFromLayoutTemplateKey,
   packIdToCatalogParts,

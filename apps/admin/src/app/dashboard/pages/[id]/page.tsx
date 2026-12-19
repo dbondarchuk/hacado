@@ -1,6 +1,7 @@
 import { getServicesContainer, getWebsiteUrl } from "@/app/utils";
 import PageContainer from "@/components/admin/layout/page-container";
 import { PageForm } from "@/components/admin/pages/form";
+import { loadLayoutTemplateServices } from "@/components/admin/pages/layout-template-services";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
 import { Styling } from "@hacado/page-builder/reader";
@@ -29,6 +30,9 @@ export default async function EditPagesPage(props: Props) {
   const params = await props.params;
   const servicesContainer = await getServicesContainer();
   const websiteUrl = await getWebsiteUrl();
+  const layoutTemplateServices =
+    await loadLayoutTemplateServices(servicesContainer);
+
   logger.debug(
     {
       pageId: params.id,
@@ -82,6 +86,7 @@ export default async function EditPagesPage(props: Props) {
           config={{ general, brand, social }}
           apps={apps}
           websiteUrl={websiteUrl}
+          layoutTemplateServices={layoutTemplateServices}
         />
       </div>
     </PageContainer>

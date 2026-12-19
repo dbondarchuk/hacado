@@ -3,6 +3,7 @@ import {
   zColorNullable,
   zFontFamily,
 } from "@hacado/page-builder-base/style/definitions";
+import { stylingConfigurationSchema } from "@hacado/types/configuration/styling";
 import * as z from "zod";
 
 export const PageLayoutPropsSchema = z.object({
@@ -17,6 +18,8 @@ export const PageLayoutPropsSchema = z.object({
     .boolean<boolean>()
     .describe("Stretch page content to full viewport width"),
   children: z.array(z.any()).describe("Top-level blocks on the page"),
+  templateStyling: stylingConfigurationSchema.optional(),
+  templateStylingIncludesChrome: z.boolean().optional(),
 });
 
 export type PageLayoutProps = z.infer<typeof PageLayoutPropsSchema>;

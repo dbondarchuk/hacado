@@ -19,6 +19,7 @@ Select the block and open **Inspect**.
 | Field | What it changes |
 | --- | --- |
 | **Navigation** | Shows the previous and next buttons. |
+| **Navigation placement** | When **Navigation** is on, choose **Over slides** to put the buttons on the slides, or **Below slides** to give them a separate row. |
 | **Loop** | From the last slide, goes round to the first. |
 | **Scale** | Makes the slides that are not in front a little smaller, for a sense of depth. |
 | **Slide alignment** | **Start** or **Center**. Where the current slide sits in the viewport. |
@@ -46,6 +47,7 @@ The short list at the top of **Inspect**.
 - **Carousel** has two styles of its own. **Items per slide** is a number from `1` to `12` that sets how many slides are visible at once, by giving each slide a share of `100 / number` percent of the width. **Items align** is **Left**, **Center**, **Right**, or **Justify**, and it aligns the content of each slide.
 - Use different **Items per slide** at different screen sizes by adding variants, for example `1` on a phone and `3` from **MD**.
 - Auto play keeps moving whether or not the visitor is still reading. Keep **Navigation** on so visitors can move through at their own pace.
+- Choose **Below slides** when overlaid navigation would cover text or a button on a slide.
 - **[Repeatable](/docs/website/pages/repeatable)** is set on the slide block in **Inspect**, not on the Carousel. The **Array** field is an expression that returns a list, such as `media` from **Instagram media**.
 - **Carousel posts** on Instagram media only chooses how album slides expand. It is not this Carousel block.
 

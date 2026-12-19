@@ -16,13 +16,12 @@ description: "What Background Video does on a page block, when to use it, its va
 
 ## How to use it
 
-1. Select the block and open **Inspect**.
-2. Open the **Background** group and click **+** to add **Background Video**.
-3. Select a block that offers **Background Video**: **Page Hero**, **Inline Container**, **Grid Container**, or **Fluid Layout**.
-4. Choose the video file in **Video**.
-5. Optionally choose a picture for **Poster image**. It shows while the video loads.
+1. Select a **Container**, **Page Hero**, **Inline Container**, **Grid Container**, or **Fluid Layout**, and open **Inspect**.
+2. Open the **Background** group. If **Background Video** is not already present, click **+** to add it.
+3. Open **Background Video** and choose the video file in **Video**.
+4. Optionally choose a picture for **Poster image**. It can appear before the video plays or while it loads.
 
-To change it only at a screen size or in a state such as **Hover**, add a variant. **[How styles work](/docs/website/pages/styles)** explains variants, breakpoints, and states.
+The video layer uses the base **Background Video** value. Other background styles, such as color or opacity, can have their own variants. See **[How styles work](/docs/website/pages/styles)**.
 
 ## What you can set
 
@@ -34,6 +33,7 @@ Two assets: **Video**, a video file from your assets, and **Poster image**, an i
 - Text over a moving background is hard to read. Add a tint with **[Background Color Opacity](/docs/website/styles/background-color-opacity)** or a gradient.
 - The block is set to hide anything that sticks out, and its children are placed above the video. You do not need to arrange layers yourself.
 - A poster image is what visitors see on a slow connection, so pick a good frame of the video.
+- Background videos pause when the visitor's system requests reduced motion. A remote desktop session can also enable that preference.
 
 ## Generated CSS
 
@@ -49,7 +49,7 @@ This is the CSS on the block. The video itself is drawn behind the content.
 
 ## Works on
 
-**[Page Hero](/docs/website/blocks/page-hero)**, **[Inline Container](/docs/website/blocks/inline-container)**, **[Grid Container](/docs/website/blocks/grid-container)**, and **[Fluid Layout](/docs/website/blocks/fluid-layout)**.
+**[Container](/docs/website/blocks/container)**, **[Page Hero](/docs/website/blocks/page-hero)**, **[Inline Container](/docs/website/blocks/inline-container)**, **[Grid Container](/docs/website/blocks/grid-container)**, and **[Fluid Layout](/docs/website/blocks/fluid-layout)**.
 
 ## Related
 

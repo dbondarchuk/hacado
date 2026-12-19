@@ -6,7 +6,9 @@ import {
 } from "@hacado/page-builder-base/reader";
 import { COLORS, getColorStyle } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
+import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
 import { PageLayoutReaderProps } from "./schema";
+import { templateStylingVariables } from "./template-styling";
 
 export const PageLayoutReader = ({
   args,
@@ -15,8 +17,17 @@ export const PageLayoutReader = ({
   const children = props.children ?? [];
   return (
     <ReaderProvider>
+      {props.templateStyling?.fonts && (
+        <link
+          rel="stylesheet"
+          href={buildGoogleFontsUrl(
+            ...Object.values(props.templateStyling.fonts),
+          )}
+        />
+      )}
       <div
         style={{
+          ...templateStylingVariables(props.templateStyling),
           backgroundColor: getColorStyle(
             props.backgroundColor ?? COLORS.background.value,
           ),

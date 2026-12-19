@@ -73,17 +73,33 @@ Not every page has to start from a single block.
 
 ### Layouts
 
-**Layouts** are whole pages. Clicking one replaces the page body. The header and footer stay.
+**Layouts** are complete page bodies made from editable blocks. Applying one replaces any existing page body. The header and footer content stays.
 
 ![Layouts, with Bench Salon home and booking pages](/img/website/layouts-sidebar.png)
 
 1. Open **Layouts**.
 2. Click the layout you want.
-3. Read the dialog, then click **Replace content** to go ahead.
+3. In the dialog, choose a service if the layout is for a service page. The list contains services available in your booking catalog. A matching service may already be selected; you can choose another. If the list is empty, add a service under **Settings → Appointments → Services and packages** before applying the layout. See **[Services and packages](/docs/settings/appointments-services-and-packages)**.
+4. To use the layout's suggested colors and fonts, turn on **Use template colors and fonts**. Leave it off to use your business styles. When it is on, you can also turn on **Include header and footer** to use those colors and fonts there on this page. Other pages and your business settings stay unchanged.
+5. Click **Apply layout** on an empty page, or **Replace content** on a page that already has content.
 
-![The Replace this page's content dialog with Cancel and Replace content](/img/website/replace-layout-dialog.png)
+On an empty page, the dialog offers **Apply layout**:
 
-Click **Cancel** to leave the page as it was. Nothing changes until you click **Replace content**. Even then, the change is unsaved until you click **Save**, so **Discard** still gets you back.
+![Apply this layout dialog with the template colors and fonts switch turned off](/img/website/apply-layout.png)
+
+On a page with content, it asks you to confirm the replacement:
+
+![Replace content dialog with template colors and fonts enabled and the header and footer option turned off](/img/website/replace-layout.png)
+
+A service layout also includes a service selector in the same dialog:
+
+![Replace content dialog with a service selected and template styles enabled for the header and footer](/img/website/replace-layout-service.png)
+
+The layout uses your business and service details where available. The blocks, images, and text can be edited after it is applied. Review any sample images and replace them with your own where appropriate.
+
+Click **Cancel** to leave the page as it was. Nothing changes until you apply or replace the layout. The change is unsaved until you click **Save**, so **Undo** or **Discard** can take you back.
+
+To change whether template styles include the header and footer, open the page's **Styles** tab and use **Include header and footer**. To remove the template colors and fonts without replacing the content, click **Use business styles** in the same card. Individual styles set directly on blocks stay in place. See **[Page builder](/docs/website/pages/builder#right-side)**.
 
 ## Select a block
 
@@ -257,7 +273,7 @@ Edits stay in the builder until you save. A bar at the bottom appears after your
 ### Good to know
 
 - Undo and redo work on each step you take, so you can try an edit and step back.
-- Clicking a card in **Layouts** is easy to do by accident. The **Replace this page's content?** dialog is your chance to click **Cancel**.
+- Clicking a card in **Layouts** opens a dialog. Click **Cancel** if you do not want to apply it.
 - A popup set to **Always** opens on every visit, which can annoy people. Use **One time** for an offer you only want to show once.
 
 ## Troubleshooting

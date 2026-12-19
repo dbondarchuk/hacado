@@ -179,12 +179,9 @@ const LAYOUT_PACKS = [
 
 const LAYOUT_KINDS = ["home", "booking", "service", "about", "terms"] as const;
 
-const OVERLAY_HEROES: PackHeroKind[] = [
-  "centered",
-  "overlay",
-  "leftOverlay",
-  "video",
-];
+// Pack homepages now begin below a solid header; their legacy hero identifiers
+// no longer describe the header treatment of the composed page.
+const OVERLAY_HEROES: PackHeroKind[] = [];
 
 export function layoutPreviewHeaderVariant(
   packId: (typeof LAYOUT_PACKS)[number],

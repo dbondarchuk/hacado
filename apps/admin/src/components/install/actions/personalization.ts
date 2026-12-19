@@ -6,6 +6,7 @@ import { validateFaviconValue } from "@/lib/validate-favicon";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   getPackSuggestedStyling,
+  mergePackStylingForInstall,
   WEBSITE_PACK_IDS,
   type WebsitePackId,
 } from "@hacado/page-builder/templates";
@@ -180,14 +181,10 @@ export async function applyInstallPackStyling(
   const existingStyling =
     (await services.configurationService.getConfiguration("styling")) ?? {};
 
-  const newStyling: StylingConfiguration = {
-    ...existingStyling,
-    colors: packStyling.colors,
-    fonts: {
-      ...(existingStyling.fonts ?? {}),
-      ...(packStyling.fonts ?? {}),
-    },
-  };
+  const newStyling = mergePackStylingForInstall(
+    packId as WebsitePackId,
+    existingStyling,
+  );
 
   await services.configurationService.setConfiguration(
     "styling",

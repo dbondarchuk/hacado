@@ -6,6 +6,7 @@ import { pagesApi } from "@hacado/api-sdk/admin/pages";
 import { AppsBlocksEditors } from "@hacado/app-store/blocks/editors";
 import { AppsBlocksReaders } from "@hacado/app-store/blocks/readers";
 import { AppsBlocksTemplates } from "@hacado/app-store/blocks/templates";
+import type { LayoutTemplateService } from "@hacado/builder/types";
 import { Language, useI18n } from "@hacado/i18n/client";
 import {
   BlockProviderRegistry,
@@ -75,7 +76,8 @@ export const PageForm: React.FC<{
   };
   apps?: { appId: string; appName: string }[];
   websiteUrl: string;
-}> = ({ initialData, config, apps, websiteUrl }) => {
+  layoutTemplateServices: LayoutTemplateService[];
+}> = ({ initialData, config, apps, websiteUrl, layoutTemplateServices }) => {
   const t = useI18n("admin");
 
   const cachedUniqueSlugCheck = useDebounceCacheFn(
@@ -286,7 +288,6 @@ export const PageForm: React.FC<{
   ]);
 
   const demoAppointment = useDemoArguments();
-
   const args = useMemo(
     () =>
       formatArguments(
@@ -305,6 +306,7 @@ export const PageForm: React.FC<{
           social: config.social,
           general: config.general,
           brand: config.brand,
+          layoutTemplateServices,
           now: new Date(),
         },
         language || config.brand.language,
@@ -324,6 +326,7 @@ export const PageForm: React.FC<{
       config.social,
       config.general,
       config.brand,
+      layoutTemplateServices,
       config.brand.language,
       config.general.currency,
     ],

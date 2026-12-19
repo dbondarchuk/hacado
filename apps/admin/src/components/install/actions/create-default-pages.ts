@@ -800,7 +800,15 @@ export async function createInstallDefaultPages(
   const packId = resolveWebsitePackId(input.websitePackId);
   const pack = WEBSITE_PACKS[packId];
   const t = await getI18nAsync({ locale: input.language });
-  const layoutCtx = { services: layoutServices };
+  const brand =
+    await input.services.configurationService.getConfiguration("brand");
+
+  const layoutCtx = {
+    services: layoutServices,
+    businessName: input.businessName,
+    businessDescription: brand?.description,
+  };
+
   const myCabinetLabel = labels.headerMyCabinetLabel;
   const manageAppointmentLabel = labels.bookLabels.manageYourAppointment;
   const menuArgs: HeaderMenuArgs = {

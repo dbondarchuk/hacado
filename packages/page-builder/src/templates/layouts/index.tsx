@@ -8,6 +8,7 @@ import type { I18nFn } from "@hacado/i18n";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { LayoutTemplate } from "lucide-react";
 import { layoutTemplatePreviewPath } from "../preview-manifest";
+import { businessCopyTranslator } from "./business-copy";
 import { matchServiceImage } from "./media";
 import { WEBSITE_PACK_IDS, WEBSITE_PACKS } from "./registry";
 import {
@@ -17,6 +18,7 @@ import {
   composeService,
   composeTerms,
 } from "./sections";
+import { getPackSuggestedStyling } from "./theme";
 import type {
   PageLayoutKind,
   WebsitePackDefinition,
@@ -54,11 +56,18 @@ function composeForKind(
   ctx?: LayoutTemplateContext,
   selectedService?: LayoutTemplateService,
 ) {
+  const pageT = businessCopyTranslator(
+    t,
+    pack.id,
+    ctx?.businessName,
+    ctx?.businessDescription,
+  );
+
   switch (layoutKind) {
     case "home":
-      return composeHome(pack, t, ctx);
+      return composeHome(pack, pageT, ctx);
     case "booking":
-      return composeBooking(pack, t, ctx);
+      return composeBooking(pack, pageT, ctx);
     case "service": {
       const selected = selectedService
         ? {
@@ -69,12 +78,12 @@ function composeForKind(
           }
         : undefined;
 
-      return composeService(pack, t, ctx, selected);
+      return composeService(pack, pageT, ctx, selected);
     }
     case "about":
-      return composeAbout(pack, t, ctx);
+      return composeAbout(pack, pageT, ctx);
     case "terms":
-      return composeTerms(pack, t, ctx);
+      return composeTerms(pack, pageT, ctx);
   }
 }
 
@@ -90,6 +99,7 @@ function buildLayoutTemplate(
     kind: "layout",
     layoutKind,
     packId: pack.id,
+    suggestedStyles: getPackSuggestedStyling(pack.id),
     allowedBuilderTypes: ["page"],
     displayName:
       `builder.pageBuilder.pageTemplates.layouts.${pack.id}.${layoutKind}` as BaseAllKeys,

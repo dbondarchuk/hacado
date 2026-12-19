@@ -30,6 +30,7 @@ import {
   BlockProviderRegistry,
   Header,
   PageReader,
+  PageTemplateScope,
   Styling,
 } from "@hacado/page-builder/reader";
 import type {
@@ -650,30 +651,32 @@ export default async function Page(props: Props) {
         ))}
         <Styling styling={styling} additionalFonts={additionalFonts} />
         <ReplaceOriginalColors />
-        {header && (
-          <Header name={general.name} logo={brand.logo} config={header} />
-        )}
-        <PageProvider
-          header={header}
-          footer={!!footer?.content}
-          path={slugPath}
-          params={routeParams}
-          searchParams={searchParams}
-          locale={page.language}
-        >
-          <PageReader
-            document={content}
-            args={formattedArgs}
-            blockRegistry={blockRegistry}
-          />
-          {footer?.content && (
+        <PageTemplateScope document={content}>
+          {header && (
+            <Header name={general.name} logo={brand.logo} config={header} />
+          )}
+          <PageProvider
+            header={header}
+            footer={!!footer?.content}
+            path={slugPath}
+            params={routeParams}
+            searchParams={searchParams}
+            locale={page.language}
+          >
             <PageReader
-              document={footer.content}
+              document={content}
               args={formattedArgs}
               blockRegistry={blockRegistry}
             />
-          )}
-        </PageProvider>
+            {footer?.content && (
+              <PageReader
+                document={footer.content}
+                args={formattedArgs}
+                blockRegistry={blockRegistry}
+              />
+            )}
+          </PageProvider>
+        </PageTemplateScope>
         {pageFooterScripts.map((script, index) => (
           <AppScriptRenderer
             script={script}

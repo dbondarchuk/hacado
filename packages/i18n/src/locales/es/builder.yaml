@@ -84,9 +84,16 @@ baseBuilder:
       title: Diseños
       subtitle: Haga clic en un diseño para reemplazar el cuerpo de esta página
       replaceTitle: ¿Reemplazar el contenido de esta página?
-      replaceDescription: La aplicación de un diseño reemplaza el cuerpo de la página actual. El encabezado y el pie de página permanecen sin cambios.
+      replaceDescription: Aplicar un diseño reemplaza el contenido de la página. El contenido del encabezado y el pie de página permanece sin cambios.
       replaceCancel: Cancelar
       replaceConfirm: Reemplazar contenido
+      applyTitle: ¿Aplicar este diseño?
+      applyDescription: Añade el diseño a esta página. El contenido del encabezado y el pie de página permanece sin cambios.
+      applyConfirm: Aplicar diseño
+      suggestedStyles: Usar colores y fuentes de la plantilla
+      suggestedStylesDescription: Aplicar los colores y fuentes de la plantilla al contenido de esta página.
+      includeHeaderFooter: Incluir encabezado y pie de página
+      includeHeaderFooterDescription: Usar también los colores y fuentes de la plantilla en el encabezado y pie de esta página.
     outline:
       title: Estructura del documento
       subtitle: Jerarquía de bloques
@@ -1739,6 +1746,7 @@ pageBuilder:
         about: Atelier de pestañas - Acerca de
         terms: Lash Atelier - Políticas
     shared:
+      sampleGallery: Galería de ejemplo — reemplázala con tus fotos
       learnMore: Más información
       bookService: Reserva este servicio
       viewServices: Ver servicios
@@ -4981,6 +4989,10 @@ pageBuilder:
         caption: Subtítulo
     pageLayout:
       displayName: Disposición
+      templateStyles: Estilos de la plantilla
+      templateStylesDescription: Esta página usa los colores y las fuentes de la plantilla.
+      includeHeaderFooter: Incluir encabezado y pie de página
+      useBusinessStyles: Usar estilos del negocio
       backgroundColor: Color de fondo
       textColor: Color del texto
       fullWidth: Ancho completo
@@ -5288,6 +5300,9 @@ pageBuilder:
         horizontal: Horizontal
         vertical: Vertical
       navigation: Navegación
+      navigationPlacement: Posición de la navegación
+      navigationOverlay: Sobre las diapositivas
+      navigationBelow: Debajo de las diapositivas
       loop: Bucle
       scale: Escala
       align: Alineación de las diapositivas

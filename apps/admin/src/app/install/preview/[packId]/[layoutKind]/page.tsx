@@ -6,7 +6,7 @@ import { getI18nAsync } from "@hacado/i18n/server";
 import {
   getPackLayoutBlocks,
   getWebsitePack,
-  mergePackStylingBase,
+  mergePackStylingForInstall,
   packUsesOverlayHeader,
   WEBSITE_PACK_IDS,
   type PageLayoutKind,
@@ -135,14 +135,16 @@ export default async function InstallLayoutPreviewPage(props: Props) {
 
   const t = await getI18nAsync({ locale: language });
   const pack = getWebsitePack(packId);
-  const children = getPackLayoutBlocks(packId, layoutKind, t, {
-    services: layoutServices,
-  });
-
   const businessName =
     (typeof general?.name === "string" && general.name.trim()) ||
     (typeof brand?.title === "string" && brand.title.trim()) ||
     "Studio";
+
+  const children = getPackLayoutBlocks(packId, layoutKind, t, {
+    services: layoutServices,
+    businessName,
+    businessDescription: brand?.description,
+  });
 
   const logoUrl =
     typeof brand?.logo === "string"
@@ -160,7 +162,7 @@ export default async function InstallLayoutPreviewPage(props: Props) {
     <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <InstallLayoutPreviewClient
         childrenBlocks={children}
-        styling={mergePackStylingBase(packId, styling)}
+        styling={mergePackStylingForInstall(packId, styling)}
         header={header}
         footer
         logoUrl={logoUrl}

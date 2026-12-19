@@ -89,9 +89,16 @@ baseBuilder:
       title: Макети
       subtitle: Натисніть макет, щоб замінити тіло цієї сторінки
       replaceTitle: Замінити вміст цієї сторінки?
-      replaceDescription: Застосування макета замінює поточну сторінку. Верхній і нижній колонтитули залишаються без змін.
+      replaceDescription: Застосування макета замінює вміст сторінки. Вміст верхнього й нижнього колонтитулів залишається без змін.
       replaceCancel: Скасувати
       replaceConfirm: Замінити вміст
+      applyTitle: Застосувати цей макет?
+      applyDescription: Додати макет на цю сторінку. Вміст верхнього й нижнього колонтитулів залишиться без змін.
+      applyConfirm: Застосувати макет
+      suggestedStyles: Використати кольори та шрифти шаблону
+      suggestedStylesDescription: Застосувати кольори та шрифти шаблону до вмісту цієї сторінки.
+      includeHeaderFooter: Застосувати до верхнього й нижнього колонтитулів
+      includeHeaderFooterDescription: Також використати кольори та шрифти шаблону для верхнього й нижнього колонтитулів цієї сторінки.
 pageBuilder:
   styles:
     searchPlaceholder: Пошук стилів...
@@ -1290,6 +1297,10 @@ pageBuilder:
         caption: Підпис
     pageLayout:
       displayName: Макет
+      templateStyles: Стилі шаблону
+      templateStylesDescription: Ця сторінка використовує кольори та шрифти шаблону.
+      includeHeaderFooter: Застосувати до верхнього й нижнього колонтитулів
+      useBusinessStyles: Використати стилі компанії
       backgroundColor: Колір фону
       textColor: Колір тексту
       fullWidth: Повна ширина
@@ -1524,6 +1535,9 @@ pageBuilder:
         horizontal: Горизонтальна
         vertical: Вертикальна
       navigation: Навігація
+      navigationPlacement: Розташування навігації
+      navigationOverlay: Поверх слайдів
+      navigationBelow: Під слайдами
       loop: Зациклити
       scale: Масштаб
       align: Вирівнювання слайдів
@@ -2562,6 +2576,7 @@ pageBuilder:
         about: Lash Atelier - Про
         terms: Lash Atelier - Правила
     shared:
+      sampleGallery: Приклад галереї — замініть власними фото
       learnMore: Дізнайтесь більше
       bookService: Замовте цю послугу
       viewServices: Дивитись послуги

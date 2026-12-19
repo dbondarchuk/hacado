@@ -19,6 +19,7 @@ import { getFontFamily } from "@hacado/page-builder-base/reader";
 import { COLORS, getColorStyle } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { PageLayoutProps } from "./schema";
+import { templateStylingVariables } from "./template-styling";
 
 export const PageLayoutEditor = () => {
   const currentBlock = useCurrentBlock<PageLayoutProps>();
@@ -28,8 +29,11 @@ export const PageLayoutEditor = () => {
   const { document: portalDocument } = usePortalContext();
 
   const usedFonts = useMemo(
-    () => collectUsedCatalogFonts(documentTree),
-    [documentTree],
+    () => [
+      ...collectUsedCatalogFonts(documentTree),
+      ...Object.values(currentBlock?.data?.templateStyling?.fonts ?? {}),
+    ],
+    [documentTree, currentBlock?.data?.templateStyling?.fonts],
   );
 
   const fontDocuments = useMemo(() => {
@@ -47,6 +51,7 @@ export const PageLayoutEditor = () => {
       <DocumentFonts fonts={usedFonts} documents={fontDocuments} />
       <div
         style={{
+          ...templateStylingVariables(currentBlock?.data?.templateStyling),
           backgroundColor: getColorStyle(
             currentBlock?.data?.backgroundColor ?? COLORS.background.value,
           ),

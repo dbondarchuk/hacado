@@ -1,6 +1,7 @@
 "use client";
 
 import { AllKeys, type I18nFn, useI18n } from "@hacado/i18n/client";
+import { ServiceSelector } from "@hacado/ui-admin/service-selector";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,20 +16,25 @@ import { Button } from "@hacado/ui/button";
 import { useDebounce } from "@hacado/ui/hooks";
 import { Input } from "@hacado/ui/input";
 import { ScrollArea } from "@hacado/ui/scroll-area";
+import { Switch } from "@hacado/ui/switch";
 import { Search, X } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import {
   useDispatchAction,
   useDocument,
+  useEditorArgs,
   useTemplates,
 } from "../../../documents/editor/context";
 import {
   isLayoutTemplate,
   isSectionTemplate,
+  type LayoutTemplateContext,
   type LayoutTemplateDefinition,
   type TemplateDefinition,
 } from "../../../documents/types";
 import { DraggableBlockItem } from "./draggable-block-item";
+import { applyLayoutContent } from "./layout-application";
+import { contextForLayout } from "./layout-service-context";
 
 type TemplatePanelMode = "section" | "layout";
 
@@ -99,15 +105,25 @@ function applyLayoutToDocument(
   template: LayoutTemplateDefinition,
   t: I18nFn<undefined, undefined>,
   dispatchAction: ReturnType<typeof useDispatchAction>,
+  layoutContext: LayoutTemplateContext,
+  pageSlug: unknown,
+  useSuggestedStyles: boolean,
+  includeChrome: boolean,
 ) {
-  const children = template.getBlocks(t);
-  const nextDocument = {
-    ...document,
-    data: {
-      ...document.data,
-      children,
-    },
-  };
+  const children = template.getBlocks(
+    t,
+    template.packId
+      ? contextForLayout(layoutContext, template.layoutKind, pageSlug)
+      : undefined,
+  );
+
+  const nextDocument = applyLayoutContent(
+    document,
+    children,
+    template,
+    useSuggestedStyles,
+    includeChrome,
+  );
 
   dispatchAction({
     type: "document",
@@ -228,6 +244,21 @@ export const LayoutsPanel = memo(() => {
   const templates = useTemplates();
   const document = useDocument();
   const dispatchAction = useDispatchAction();
+  const editorArgs = useEditorArgs();
+  const layoutContext = useMemo<LayoutTemplateContext>(
+    () => ({
+      businessName:
+        editorArgs.general?.name ||
+        editorArgs.brand?.title ||
+        t("install.wizard.finish.pageDefaults.legalFallbackName"),
+      businessDescription: editorArgs.brand?.description,
+      services: Array.isArray(editorArgs.layoutTemplateServices)
+        ? editorArgs.layoutTemplateServices
+        : [],
+    }),
+    [editorArgs, t],
+  );
+
   const { searchQuery, setSearchQuery, filteredTemplates } =
     useTemplateEntries("layout");
 
@@ -235,15 +266,44 @@ export const LayoutsPanel = memo(() => {
     null,
   );
 
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [useSuggestedStyles, setUseSuggestedStyles] = useState(false);
+  const [includeChrome, setIncludeChrome] = useState(false);
+
   const applyLayout = useCallback(
     (type: string) => {
       const template = templates?.[type];
       if (!template || !isLayoutTemplate(template)) return;
 
-      const children = document?.data?.children;
-      const hasContent = Array.isArray(children) && children.length > 0;
-      if (hasContent) {
-        setPendingLayoutType(type);
+      const selected = contextForLayout(
+        layoutContext,
+        "service",
+        editorArgs.slug,
+      ).services?.[0];
+
+      setSelectedServiceId(
+        template.layoutKind === "service" ? (selected?.id ?? "") : "",
+      );
+
+      setUseSuggestedStyles(false);
+      setIncludeChrome(false);
+      setPendingLayoutType(type);
+    },
+    [templates, document, t, dispatchAction, layoutContext, editorArgs.slug],
+  );
+
+  const confirmApplyLayout = useCallback(() => {
+    if (!pendingLayoutType) return;
+
+    const template = templates?.[pendingLayoutType];
+    if (template && isLayoutTemplate(template)) {
+      if (
+        template.packId &&
+        template.layoutKind === "service" &&
+        !layoutContext.services?.some(
+          (service) => service.id === selectedServiceId,
+        )
+      ) {
         return;
       }
 
@@ -252,26 +312,57 @@ export const LayoutsPanel = memo(() => {
         template,
         t as I18nFn<undefined, undefined>,
         dispatchAction,
-      );
-    },
-    [templates, document, t, dispatchAction],
-  );
-
-  const confirmApplyLayout = useCallback(() => {
-    if (!pendingLayoutType) return;
-
-    const template = templates?.[pendingLayoutType];
-    if (template && isLayoutTemplate(template)) {
-      applyLayoutToDocument(
-        document,
-        template,
-        t as I18nFn<undefined, undefined>,
-        dispatchAction,
+        selectedServiceId
+          ? {
+              ...layoutContext,
+              services: layoutContext.services?.filter(
+                (service) => service.id === selectedServiceId,
+              ),
+            }
+          : layoutContext,
+        editorArgs.slug,
+        useSuggestedStyles,
+        includeChrome,
       );
     }
 
     setPendingLayoutType(null);
-  }, [pendingLayoutType, templates, document, t, dispatchAction]);
+    setSelectedServiceId("");
+  }, [
+    pendingLayoutType,
+    templates,
+    document,
+    t,
+    dispatchAction,
+    layoutContext,
+    editorArgs.slug,
+    selectedServiceId,
+    useSuggestedStyles,
+    includeChrome,
+  ]);
+
+  const pendingTemplate = pendingLayoutType
+    ? templates?.[pendingLayoutType]
+    : undefined;
+
+  const isServiceLayout =
+    !!pendingTemplate &&
+    isLayoutTemplate(pendingTemplate) &&
+    !!pendingTemplate.packId &&
+    pendingTemplate.layoutKind === "service";
+
+  const hasContent =
+    Array.isArray(document?.data?.children) &&
+    document.data.children.length > 0;
+
+  const serviceOptions = useMemo(
+    () =>
+      (layoutContext.services ?? []).map((service) => ({
+        value: service.id,
+        label: service.name,
+      })),
+    [layoutContext.services],
+  );
 
   return (
     <>
@@ -296,18 +387,92 @@ export const LayoutsPanel = memo(() => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {tBuilder("baseBuilder.blocks.layouts.replaceTitle")}
+              {tBuilder(
+                hasContent
+                  ? "baseBuilder.blocks.layouts.replaceTitle"
+                  : "baseBuilder.blocks.layouts.applyTitle",
+              )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {tBuilder("baseBuilder.blocks.layouts.replaceDescription")}
+              {tBuilder(
+                hasContent
+                  ? "baseBuilder.blocks.layouts.replaceDescription"
+                  : "baseBuilder.blocks.layouts.applyDescription",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {isServiceLayout && (
+            <div className="space-y-2">
+              <label htmlFor="layout-service" className="text-sm font-medium">
+                {t("ui.serviceSelector.placeholder")}
+              </label>
+              <ServiceSelector
+                id="layout-service"
+                value={selectedServiceId}
+                options={serviceOptions}
+                onItemSelect={(value) => setSelectedServiceId(value ?? "")}
+              />
+              {!serviceOptions.length && (
+                <p className="text-sm text-muted-foreground">
+                  {t("ui.common.noResults")}
+                </p>
+              )}
+            </div>
+          )}
+          {pendingTemplate &&
+            isLayoutTemplate(pendingTemplate) &&
+            pendingTemplate.suggestedStyles && (
+              <label className="flex items-center justify-between gap-4 rounded-lg border p-4 cursor-pointer">
+                <span className="space-y-1">
+                  <span className="block text-sm font-medium">
+                    {tBuilder("baseBuilder.blocks.layouts.suggestedStyles")}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {tBuilder(
+                      "baseBuilder.blocks.layouts.suggestedStylesDescription",
+                    )}
+                  </span>
+                </span>
+                <Switch
+                  checked={useSuggestedStyles}
+                  onCheckedChange={setUseSuggestedStyles}
+                />
+              </label>
+            )}
+          {useSuggestedStyles &&
+            pendingTemplate &&
+            isLayoutTemplate(pendingTemplate) &&
+            pendingTemplate.suggestedStyles && (
+              <label className="flex items-center justify-between gap-4 rounded-lg border p-4 cursor-pointer">
+                <span className="space-y-1">
+                  <span className="block text-sm font-medium">
+                    {tBuilder("baseBuilder.blocks.layouts.includeHeaderFooter")}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {tBuilder(
+                      "baseBuilder.blocks.layouts.includeHeaderFooterDescription",
+                    )}
+                  </span>
+                </span>
+                <Switch
+                  checked={includeChrome}
+                  onCheckedChange={setIncludeChrome}
+                />
+              </label>
+            )}
           <AlertDialogFooter>
             <AlertDialogCancel>
               {tBuilder("baseBuilder.blocks.layouts.replaceCancel")}
             </AlertDialogCancel>
-            <AlertDialogAction onClick={confirmApplyLayout}>
-              {tBuilder("baseBuilder.blocks.layouts.replaceConfirm")}
+            <AlertDialogAction
+              disabled={isServiceLayout && !selectedServiceId}
+              onClick={confirmApplyLayout}
+            >
+              {tBuilder(
+                hasContent
+                  ? "baseBuilder.blocks.layouts.replaceConfirm"
+                  : "baseBuilder.blocks.layouts.applyConfirm",
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

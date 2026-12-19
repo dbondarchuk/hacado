@@ -2,11 +2,11 @@
 
 import { ConfigurationProps } from "@hacado/builder/types";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
-import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { ContainerProps } from "./schema";
 import { containerShortcuts } from "./shortcuts";
+import { styles } from "./styles";
 
 export const ContainerConfiguration = deepMemo(
   ({

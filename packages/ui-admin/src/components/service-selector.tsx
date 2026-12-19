@@ -53,14 +53,18 @@ const ServiceLoader: React.FC = () => {
 };
 
 export type ServiceSelectorProps = {
+  id?: string;
   value?: string;
   disabled?: boolean;
   excludeIds?: string[];
   className?: string;
   placeholder?: string;
   onItemSelect?: (value: string | undefined) => void;
+  /** Receives the full service when using the fetched catalog. */
   onValueChange?: (value: AppointmentOption | undefined) => void;
   allowClear?: boolean;
+  /** Restrict choices to a caller-provided set, without fetching the service catalog. */
+  options?: { value: string; label: string }[];
 };
 
 export const ServiceSelector = React.forwardRef<
@@ -77,6 +81,7 @@ export const ServiceSelector = React.forwardRef<
       onValueChange,
       allowClear,
       placeholder,
+      options,
       ...rest
     },
     ref,
@@ -89,6 +94,20 @@ export const ServiceSelector = React.forwardRef<
     const getServices = React.useCallback(
       async (page: number, search?: string) => {
         const limit = 10;
+        if (options) {
+          const query = search?.trim().toLocaleLowerCase() ?? "";
+          const filtered = options.filter(
+            (option) =>
+              !excludeIds?.includes(option.value) &&
+              option.label.toLocaleLowerCase().includes(query),
+          );
+
+          return {
+            items: filtered.slice((page - 1) * limit, page * limit),
+            hasMore: page * limit < filtered.length,
+          };
+        }
+
         const result = await servicesApi.getServices({
           page,
           limit,
@@ -120,15 +139,17 @@ export const ServiceSelector = React.forwardRef<
           hasMore: page * limit < result.total,
         };
       },
-      [value, setItemsCache, t, excludeIds],
+      [value, setItemsCache, t, excludeIds, options],
     );
 
     const onValueChangeRef = React.useRef(onValueChange);
     onValueChangeRef.current = onValueChange;
 
     React.useEffect(() => {
+      if (options) return;
+
       onValueChangeRef.current?.(value ? itemsCache[value] : undefined);
-    }, [value, itemsCache]);
+    }, [value, itemsCache, options]);
 
     return (
       <ComboboxAsync
@@ -140,6 +161,7 @@ export const ServiceSelector = React.forwardRef<
         className={cn("flex font-normal text-base max-w-full", className)}
         placeholder={placeholder ?? t("serviceSelector.placeholder")}
         value={value}
+        selectedItem={options?.find((option) => option.value === value)}
         allowClear={allowClear}
         fetchItems={getServices}
         loader={<ServiceLoader />}

@@ -21,6 +21,7 @@ import {
 } from "./block-providers/editor";
 import { EditorBlocks, RootBlock } from "./blocks";
 import { ImagePropsDefaults } from "./blocks/image";
+import { EditorPageTemplateScope } from "./blocks/page-layout/editor-template-scope";
 import { ReaderBlocks } from "./blocks/reader";
 import { EditorBlocksSchema } from "./blocks/schema";
 import { ModalsPanel } from "./modals/modals-panel";
@@ -145,6 +146,7 @@ export const PageBuilder = deepMemo(
         sidebarWidth={22}
         header={headerComponent}
         footer={footer}
+        canvasWrapper={type === "page" ? EditorPageTemplateScope : undefined}
         getImageBlock={getImageBlock}
         toolbarButtons={toolbarButtons}
         enableModalsView={type === "page"}

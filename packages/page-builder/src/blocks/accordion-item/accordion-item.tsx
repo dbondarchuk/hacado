@@ -17,6 +17,8 @@ export const AccordionItemInternal: React.FC<AccordionItemInternalProps> = ({
   itemId,
 }: AccordionItemInternalProps) => {
   const accordion = useAccordion();
+  const labelId = React.useId();
+  const panelId = React.useId();
   const isOpen = accordion?.isItemOpen(itemId) ?? false;
   const animation = accordion?.animation ?? "slide";
   const iconPosition = accordion?.iconPosition ?? "right";
@@ -43,6 +45,9 @@ export const AccordionItemInternal: React.FC<AccordionItemInternalProps> = ({
   return (
     <>
       <button
+        id={labelId}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
         className={cn(
           "w-full p-4 flex items-center justify-between transition-colors hover:bg-secondary hover:text-secondary-foreground cursor-pointer",
           isOpen && "border-b",
@@ -71,7 +76,14 @@ export const AccordionItemInternal: React.FC<AccordionItemInternalProps> = ({
           </div>
         </div>
       </button>
-      <div className={getAnimationClasses()}>
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={labelId}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={getAnimationClasses()}
+      >
         <div className="p-4">{content}</div>
       </div>
     </>

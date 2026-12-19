@@ -45,6 +45,7 @@ The short list at the top of **Inspect**.
 - A container with a **Style** of **Card** is the quickest way to make a card.
 - To lay several blocks in a row that wraps on a phone, set **Flex Direction** to **Row** and **Flex Wrap** to **Wrap**. See **[Layout recipes](/docs/website/guides/layout-recipes)**.
 - Need a grid instead? Use **Grid Container**.
+- Use **[Background Video](/docs/website/styles/background-video)** to play a video behind the container's content.
 
 ## Styles
 

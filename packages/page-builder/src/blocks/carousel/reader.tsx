@@ -50,10 +50,16 @@ export const CarouselReader = ({
             )}
           />
         </CarouselContent>
-        {props.navigation && (
+        {props.navigation && props.navigationPlacement === "below" && (
+          <div className="mt-4 flex justify-end gap-2 carousel-navigation-controls">
+            <CarouselPrevious className="static translate-x-0 translate-y-0 carousel-navigation-control-previous" />
+            <CarouselNext className="static translate-x-0 translate-y-0 carousel-navigation-control-next" />
+          </div>
+        )}
+        {props.navigation && props.navigationPlacement !== "below" && (
           <>
-            <CarouselPrevious className="left-0" />
-            <CarouselNext className="right-0" />
+            <CarouselPrevious className="left-0 carousel-navigation-control-previous" />
+            <CarouselNext className="right-0 carousel-navigation-control-next" />
           </>
         )}
       </Carousel>

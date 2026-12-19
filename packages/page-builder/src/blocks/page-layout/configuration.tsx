@@ -8,8 +8,10 @@ import {
   colorStyle,
   fontFamilyStyle,
 } from "@hacado/page-builder-base/style";
+import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { Label } from "@hacado/ui/label";
+import { Switch } from "@hacado/ui/switch";
 import { deepMemo } from "@hacado/ui/utils";
 import { useCallback } from "react";
 import { PageLayoutDefaultProps, PageLayoutProps } from "./schema";
@@ -24,6 +26,43 @@ export const PageLayoutConfiguration = deepMemo(
 
     return (
       <>
+        {data.templateStyling && (
+          <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">
+                {t("pageBuilder.blocks.pageLayout.templateStyles")}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("pageBuilder.blocks.pageLayout.templateStylesDescription")}
+              </p>
+            </div>
+            <label className="flex items-center justify-between gap-3">
+              <span className="text-sm">
+                {t("pageBuilder.blocks.pageLayout.includeHeaderFooter")}
+              </span>
+              <Switch
+                checked={!!data.templateStylingIncludesChrome}
+                onCheckedChange={(templateStylingIncludesChrome) =>
+                  updateData({ ...data, templateStylingIncludesChrome })
+                }
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                updateData({
+                  ...data,
+                  templateStyling: undefined,
+                  templateStylingIncludesChrome: undefined,
+                })
+              }
+            >
+              {t("pageBuilder.blocks.pageLayout.useBusinessStyles")}
+            </Button>
+          </div>
+        )}
         <div className="flex flex-col gap-2">
           <Label>{t("pageBuilder.styles.properties.backgroundColor")}</Label>
           <backgroundColorStyle.component

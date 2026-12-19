@@ -8,7 +8,7 @@ A style changes how a block looks. Select the block, open **Inspect**, and add t
 
 The number on a group in **Inspect** is how many of its styles are already set.
 
-Most blocks can use every style below except **Object Fit** and **Object Position** (only **Image**), **Fill** (only **Icon**), and **Background Video** (only **Page Hero**, **Inline Container**, **Grid Container**, and **Fluid Layout**). **Page Layout**, **Conditional Container**, **Lightbox**, and **Redirect** have no styles. Each style page says when to use it, how, what you can set, and the CSS it writes.
+Most blocks can use every style below except **Object Fit** and **Object Position** (only **Image**), **Fill** (only **Icon**), and **Background Video** (only **Container**, **Page Hero**, **Inline Container**, **Grid Container**, and **Fluid Layout**). **Page Layout**, **Conditional Container**, **Lightbox**, and **Redirect** have no styles. Each style page says when to use it, how, what you can set, and the CSS it writes.
 
 Looking for a result instead of a setting? **[Styling guides](/docs/website/guides)** build hover effects, animations, a polished design, and common layouts out of these styles.
 

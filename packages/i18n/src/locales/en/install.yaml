@@ -351,6 +351,11 @@ wizard:
       later in the page builder.
     suggested: Suggested for you
     browseAll: Browse all designs
+    series:
+      a: Editorial
+      b: Organic
+      c: Bold
+      d: Portfolio
     useThisDesign: Use this design
     selectDesign: Select this design
     preview: Preview

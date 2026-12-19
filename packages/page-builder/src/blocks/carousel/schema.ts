@@ -34,6 +34,13 @@ export const CarouselPropsSchema = z.object({
         .optional()
         .nullable()
         .describe("Show previous/next navigation controls"),
+      navigationPlacement: z
+        .enum(["overlay", "below"])
+        .optional()
+        .nullable()
+        .describe(
+          "Place navigation over the slides or in a separate row below",
+        ),
       loop: z.coerce
         .boolean<boolean>()
         .optional()

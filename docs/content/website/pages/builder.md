@@ -49,7 +49,7 @@ On **Layout**, four sections stack under the tabs:
 
 - **Blocks** lists what you can add. **Search blocks...** filters it. The groups are **Objects**, **Buttons**, **Text**, **Layout**, **Booking**, **Content**, **Navigation**, and **Marketing**. Drag a block onto the canvas.
 - **Templates** are ready-made sections. Drag one onto the page.
-- **Layouts** replace the current page body. Header and footer stay. A header is a form with a menu, and a footer has its own builder. See **[Headers](/docs/website/headers)** and **[Footers](/docs/website/footers)**. Applying one asks **Replace this page's content?**
+- **Layouts** give you a complete page body. Select one to open a dialog where you can choose its options before applying it. If the page already has content, the layout replaces that content; the header and footer stay. See **[Headers](/docs/website/headers)** and **[Footers](/docs/website/footers)**.
 - **Document structure** is the outline. Use it to select a block that is hard to click, including **Layout**.
 
 Some blocks only fit inside another block. **Accordion Item** only goes inside an **Accordion**. **Feature item** only goes inside a **Features showcase**. Popup and sticky banner are added from **Modals**, not from the block list.
@@ -69,6 +69,10 @@ Three tabs:
 ![Layout selected, with Background Color, Font Family, Text Color, and Full width](/img/website/layout-styles.png)
 
 **Full width** lets the page run edge to edge. Turn it off to keep the body in a centered column.
+
+If you applied a layout with **Use template colors and fonts** turned on, the **Template styles** card appears at the top of **Styles**. Use **Include header and footer** to choose whether those colors and fonts apply to them on this page. Click **Use business styles** to remove the template colors and fonts from the page. The page content stays in place, and the business's website-wide settings do not change. Use **Undo** to restore the template styles, or **Discard** to return to the last saved version. Individual colors and fonts set directly on blocks or in the header remain as configured.
+
+![Template styles card with the Include header and footer switch and Use business styles button](/img/website/layout-template-styles.png)
 
 Select a block on the canvas and open **Inspect** to change that block. See **[How styles work](./styles)**, **[Basic properties](./basic-properties)**, and **[Repeatable](./repeatable)**.
 

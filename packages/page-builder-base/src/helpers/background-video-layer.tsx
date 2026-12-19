@@ -53,6 +53,24 @@ export const BackgroundVideoLayer: React.FC<BackgroundVideoLayerProps> = ({
   );
 
   const src = video?.src;
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  React.useEffect(() => {
+    if (!src || typeof window.matchMedia !== "function") return;
+
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPlayback = () => {
+      const element = videoRef.current;
+      if (!element) return;
+
+      if (preference.matches) element.pause();
+      else void element.play().catch(() => {});
+    };
+
+    syncPlayback();
+    preference.addEventListener("change", syncPlayback);
+    return () => preference.removeEventListener("change", syncPlayback);
+  }, [src]);
+
   if (!src) return null;
 
   const color = getBaseStyleValue<string>(
@@ -70,6 +88,7 @@ export const BackgroundVideoLayer: React.FC<BackgroundVideoLayerProps> = ({
   return (
     <>
       <video
+        ref={videoRef}
         className={cn(PB_BG_VIDEO_CLASS, className)}
         src={src}
         poster={video?.poster || undefined}

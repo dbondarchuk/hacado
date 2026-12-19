@@ -7,6 +7,7 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { getI18nAsync } from "@hacado/i18n/server";
 import {
   catalogPagePath,
+  getPackLayoutBlocks,
   packIdToCatalogSlug,
   WEBSITE_PACK_IDS,
   WEBSITE_PACKS,
@@ -15,6 +16,7 @@ import {
 } from "@hacado/page-builder/templates";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { templateCover } from "./template-cover";
 
 export const metadata: Metadata = {
   title: "Website templates - Hacado",
@@ -45,7 +47,14 @@ function pageLabel(kind: PageLayoutKind): string {
   return kind;
 }
 
-const SERIES_ORDER: Array<"A" | "B" | "C" | "D"> = ["A", "B", "C", "D"];
+const SERIES_NAMES = {
+  A: "Editorial",
+  B: "Organic",
+  C: "Bold",
+  D: "Portfolio",
+} as const;
+
+const SERIES_ORDER: Array<keyof typeof SERIES_NAMES> = ["A", "B", "C", "D"];
 
 export default async function TemplatePreviewsIndexPage() {
   const t = await getI18nAsync({ locale: "en" });
@@ -77,12 +86,16 @@ export default async function TemplatePreviewsIndexPage() {
           {bySeries.map(({ series, packs }) => (
             <section key={series} className="mt-16">
               <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                Series {series}
+                {SERIES_NAMES[series]}
               </h2>
               <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {packs.map((packId) => {
                   const pack = WEBSITE_PACKS[packId];
-                  const cover = pack.media.generic;
+                  const cover = templateCover(
+                    getPackLayoutBlocks(packId, "home", t),
+                    pack.media.generic,
+                  );
+
                   const homeHref = catalogPagePath(packId, "home");
                   const name = t(pack.displayName);
                   const tagline = t(

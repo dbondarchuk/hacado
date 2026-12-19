@@ -84,9 +84,16 @@ baseBuilder:
       title: Mises en page
       subtitle: Cliquez sur une mise en page pour remplacer le corps de cette page
       replaceTitle: Remplacer le contenu de cette page ?
-      replaceDescription: L'application d'une mise en page remplace le corps de la page actuelle. L'en-tête et le pied de page restent inchangés.
+      replaceDescription: La mise en page remplace le contenu actuel de la page. Le contenu de l'en-tête et du pied de page reste inchangé.
       replaceCancel: Annuler
       replaceConfirm: Remplacer le contenu
+      applyTitle: Appliquer cette mise en page ?
+      applyDescription: Ajoutez la mise en page à cette page. Le contenu de l'en-tête et du pied de page reste inchangé.
+      applyConfirm: Appliquer la mise en page
+      suggestedStyles: Utiliser les couleurs et polices du modèle
+      suggestedStylesDescription: Appliquer les couleurs et polices du modèle au contenu de cette page.
+      includeHeaderFooter: Inclure l'en-tête et le pied de page
+      includeHeaderFooterDescription: Utiliser aussi les couleurs et polices du modèle pour l'en-tête et le pied de page de cette page.
     outline:
       title: Structure du document
       subtitle: Hiérarchie des blocs
@@ -1739,6 +1746,7 @@ pageBuilder:
         about: Cils Atelier - À propos
         terms: Lash Atelier - Politiques
     shared:
+      sampleGallery: Galerie d’exemples — remplacez par vos photos
       learnMore: Apprendre encore plus
       bookService: Réservez ce service
       viewServices: Voir les prestations
@@ -4981,6 +4989,10 @@ pageBuilder:
         caption: Légende
     pageLayout:
       displayName: Mise en page
+      templateStyles: Styles du modèle
+      templateStylesDescription: Cette page utilise les couleurs et polices du modèle.
+      includeHeaderFooter: Inclure l'en-tête et le pied de page
+      useBusinessStyles: Utiliser les styles de l'entreprise
       backgroundColor: Couleur de fond
       textColor: Couleur du texte
       fullWidth: Pleine largeur
@@ -5288,6 +5300,9 @@ pageBuilder:
         horizontal: Horizontal
         vertical: Verticale
       navigation: Navigation
+      navigationPlacement: Position de la navigation
+      navigationOverlay: Sur les diapositives
+      navigationBelow: Sous les diapositives
       loop: Boucle
       scale: Échelle
       align: Alignement des diapositives

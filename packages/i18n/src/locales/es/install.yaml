@@ -312,6 +312,11 @@ wizard:
     subtitle: Elija un diseño inicial para sus páginas públicas. Puedes editar cada bloque más adelante en el creador de páginas.
     suggested: Sugerido para ti
     browseAll: Explorar todos los diseños
+    series:
+      a: Editorial
+      b: Orgánico
+      c: Audaz
+      d: Portafolio
     useThisDesign: Utilice este diseño
     selectDesign: Selecciona este diseño
     preview: Avance

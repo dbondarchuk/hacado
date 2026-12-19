@@ -9,6 +9,7 @@ import { useI18n } from "@hacado/i18n/client";
 import {
   layoutFullPagePreviewPath,
   layoutTemplatePreviewPath,
+  packIdToCatalogParts,
   suggestWebsitePackId,
   WEBSITE_PACK_IDS,
   WEBSITE_PACKS,
@@ -46,10 +47,6 @@ function builderKey(fullKey: string) {
   return (
     fullKey.startsWith("builder.") ? fullKey.slice("builder.".length) : fullKey
   ) as any;
-}
-
-function packCategoryLabelKey(packId: WebsitePackId) {
-  return WEBSITE_PACKS[packId].category;
 }
 
 function PackThumbnail({ packId }: { packId: WebsitePackId }) {
@@ -193,17 +190,16 @@ export function StepWebsiteTemplate() {
 
   const [continuing, setContinuing] = useState(false);
 
-  const packsByCategory = useMemo(() => {
-    const map = new Map<string, WebsitePackId[]>();
-    for (const id of WEBSITE_PACK_IDS) {
-      const key = packCategoryLabelKey(id);
-      const list = map.get(key) ?? [];
-      list.push(id);
-      map.set(key, list);
-    }
-
-    return [...map.entries()];
-  }, []);
+  const packsBySeries = useMemo(
+    () =>
+      (["a", "b", "c", "d"] as const).map((series) => ({
+        series,
+        packIds: WEBSITE_PACK_IDS.filter(
+          (id) => packIdToCatalogParts(id).series === series,
+        ),
+      })),
+    [],
+  );
 
   const selectPack = (packId: WebsitePackId) => {
     setP((prev) => ({ ...prev, websitePackId: packId }));
@@ -332,10 +328,10 @@ export function StepWebsiteTemplate() {
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
           {t("wizard.website.browseAll")}
         </h2>
-        {packsByCategory.map(([categoryKey, packIds]) => (
-          <div key={categoryKey} className="space-y-3">
+        {packsBySeries.map(({ series, packIds }) => (
+          <div key={series} className="space-y-3">
             <h3 className="text-base font-medium">
-              {tBuilder(builderKey(categoryKey))}
+              {t(`wizard.website.series.${series}`)}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {packIds.map((packId) => (
@@ -350,6 +346,9 @@ export function StepWebsiteTemplate() {
                 >
                   <PackThumbnail packId={packId} />
                   <div className="space-y-1 p-3">
+                    <p className="text-xs text-muted-foreground">
+                      {tBuilder(builderKey(WEBSITE_PACKS[packId].category))}
+                    </p>
                     <p className="font-medium">
                       {tBuilder(builderKey(WEBSITE_PACKS[packId].displayName))}
                     </p>

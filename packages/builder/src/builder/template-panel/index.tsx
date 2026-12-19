@@ -43,6 +43,7 @@ type TemplatePanelProps = {
   readerBlocks: ReaderDocumentBlocksDictionary<any>;
   header?: React.ReactNode;
   footer?: React.ReactNode;
+  canvasWrapper?: React.ComponentType<{ children: React.ReactNode }>;
   modalsPanel?: React.ReactNode;
 };
 
@@ -86,7 +87,14 @@ const sensors = [
 ];
 
 export const TemplatePanel: React.FC<TemplatePanelProps> = memo(
-  ({ args, readerBlocks, header, footer, modalsPanel }) => {
+  ({
+    args,
+    readerBlocks,
+    header,
+    footer,
+    modalsPanel,
+    canvasWrapper: CanvasWrapper,
+  }) => {
     const t = useI18n();
     const dispatchAction = useDispatchAction();
     const setActiveDragBlock = useSetActiveDragBlockId();
@@ -321,10 +329,21 @@ export const TemplatePanel: React.FC<TemplatePanelProps> = memo(
               <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
                 <ViewportEmulator viewportSize={selectedScreenSize}>
                   <EnableDisableAnimations>
-                    {showPageChrome ? header : null}
-                    <Editor selectedView={selectedView} />
-                    <Preview args={args} readerBlocks={readerBlocks} />
-                    {showPageChrome ? footer : null}
+                    {CanvasWrapper ? (
+                      <CanvasWrapper>
+                        {showPageChrome ? header : null}
+                        <Editor selectedView={selectedView} />
+                        <Preview args={args} readerBlocks={readerBlocks} />
+                        {showPageChrome ? footer : null}
+                      </CanvasWrapper>
+                    ) : (
+                      <>
+                        {showPageChrome ? header : null}
+                        <Editor selectedView={selectedView} />
+                        <Preview args={args} readerBlocks={readerBlocks} />
+                        {showPageChrome ? footer : null}
+                      </>
+                    )}
                   </EnableDisableAnimations>
                 </ViewportEmulator>
               </div>

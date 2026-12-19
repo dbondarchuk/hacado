@@ -1,11 +1,15 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import {
-  ALL_STYLES,
+  backgroundVideoStyle,
+  getAllStylesWithAdditionalStyles,
   getStylesSchema,
 } from "@hacado/page-builder-base/style/definitions";
 import * as z from "zod";
 
-export const styles = ALL_STYLES;
+export const styles = getAllStylesWithAdditionalStyles({
+  backgroundVideo: backgroundVideoStyle,
+});
+
 export const zStyles = getStylesSchema(styles);
 
 export const ContainerPropsSchema = z.object({

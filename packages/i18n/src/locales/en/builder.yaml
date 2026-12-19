@@ -86,9 +86,16 @@ baseBuilder:
       title: Layouts
       subtitle: Click a layout to replace this page's body
       replaceTitle: Replace this page's content?
-      replaceDescription: Applying a layout replaces the current page body. Header and footer stay unchanged.
+      replaceDescription: Applying a layout replaces the current page body. Header and footer content stays unchanged.
       replaceCancel: Cancel
       replaceConfirm: Replace content
+      applyTitle: Apply this layout?
+      applyDescription: Add the layout to this page. Your header and footer content stays unchanged.
+      applyConfirm: Apply layout
+      suggestedStyles: Use template colors and fonts
+      suggestedStylesDescription: Apply the template's colors and fonts to this page's content.
+      includeHeaderFooter: Include header and footer
+      includeHeaderFooterDescription: Use the template colors and fonts for this page's header and footer too.
     outline:
       title: Document structure
       subtitle: Block hierarchy
@@ -1724,6 +1731,7 @@ pageBuilder:
         about: Lash Atelier - About
         terms: Lash Atelier - Policies
     shared:
+      sampleGallery: Sample gallery — replace with your own photos
       learnMore: Learn more
       bookService: Book this service
       viewServices: View services
@@ -4966,6 +4974,10 @@ pageBuilder:
         caption: Caption
     pageLayout:
       displayName: Layout
+      templateStyles: Template styles
+      templateStylesDescription: This page uses the template's colors and fonts.
+      includeHeaderFooter: Include header and footer
+      useBusinessStyles: Use business styles
       backgroundColor: Background color
       textColor: Text color
       fullWidth: Full width
@@ -5273,6 +5285,9 @@ pageBuilder:
         horizontal: Horizontal
         vertical: Vertical
       navigation: Navigation
+      navigationPlacement: Navigation placement
+      navigationOverlay: Over slides
+      navigationBelow: Below slides
       loop: Loop
       scale: Scale
       align: Slide alignment

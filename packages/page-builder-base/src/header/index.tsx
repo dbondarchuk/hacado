@@ -32,6 +32,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import { usePageThemeVariables } from "../context/page-theme";
 import { ReplaceOriginalColors } from "../helpers/replace-original-colors";
 import { getColorStyle } from "../style/helpers/colors";
 import {
@@ -137,6 +138,7 @@ export const Header: React.FC<HeaderProps> = ({
   forceMobile,
   preview,
 }) => {
+  const pageThemeVariables = usePageThemeVariables();
   const [isScrolled, setIsScrolled] = useState(forceScrolled ?? false);
   const mediaMobile = useSyncExternalStore(
     subscribeHeaderMobile,
@@ -329,6 +331,10 @@ export const Header: React.FC<HeaderProps> = ({
               : "min-w-56 flex flex-col",
           )}
           style={{
+            ...pageThemeVariables,
+            ...(pageThemeVariables
+              ? { fontFamily: "var(--font-primary-value)" }
+              : {}),
             backgroundColor: "hsl(var(--value-popover-color, 0 0% 100%))",
             color: "hsl(var(--value-popover-foreground-color, 60 4.9% 12%))",
           }}

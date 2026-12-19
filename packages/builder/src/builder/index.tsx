@@ -55,6 +55,7 @@ export type BuilderProps<T extends BaseZodDictionary> = {
   sidebarWidth?: number;
   header?: React.ReactNode;
   footer?: React.ReactNode;
+  canvasWrapper?: React.ComponentType<{ children: React.ReactNode }>;
   getImageBlock?: (file: UploadedFile) => TEditorBlock;
   toolbarButtons?: ToolbarButtonInjection[];
   enableModalsView?: boolean;
@@ -160,6 +161,7 @@ const BuilderInternal = ({
   sidebarWidth = 18,
   header,
   footer,
+  canvasWrapper,
   toolbarButtons,
   modalsPanel,
 }: Omit<BuilderProps<any>, "editorBlocks" | "rootBlock" | "schemas">) => {
@@ -197,6 +199,7 @@ const BuilderInternal = ({
                   readerBlocks={readerBlocks}
                   header={header}
                   footer={footer}
+                  canvasWrapper={canvasWrapper}
                   modalsPanel={modalsPanel}
                 />
               </SidebarInset>

@@ -54,6 +54,54 @@ import {
   withBlockStyle,
   withEntrance,
 } from "../section-helpers";
+import { composeClinicA } from "./individual/clinic-a";
+import { composeClinicB } from "./individual/clinic-b";
+import { composeClinicC } from "./individual/clinic-c";
+import { composeClinicD } from "./individual/clinic-d";
+import { composeCoachA } from "./individual/coach-a";
+import { composeCoachB } from "./individual/coach-b";
+import { composeCoachC } from "./individual/coach-c";
+import { composeCoachD } from "./individual/coach-d";
+import { composeFitnessA } from "./individual/fitness-a";
+import { composeFitnessB } from "./individual/fitness-b";
+import { composeFitnessC } from "./individual/fitness-c";
+import { composeFitnessD } from "./individual/fitness-d";
+import { composeHomeServicesA } from "./individual/home-services-a";
+import { composeHomeServicesB } from "./individual/home-services-b";
+import { composeHomeServicesC } from "./individual/home-services-c";
+import { composeHomeServicesD } from "./individual/home-services-d";
+import { composeLashA } from "./individual/lash-a";
+import { composeLashB } from "./individual/lash-b";
+import { composeLashC } from "./individual/lash-c";
+import { composeLashD } from "./individual/lash-d";
+import { composeNailsA } from "./individual/nails-a";
+import { composeNailsB } from "./individual/nails-b";
+import { composeNailsC } from "./individual/nails-c";
+import { composeNailsD } from "./individual/nails-d";
+import { composePetA } from "./individual/pet-a";
+import { composePetB } from "./individual/pet-b";
+import { composePetC } from "./individual/pet-c";
+import { composePetD } from "./individual/pet-d";
+import { composePhotographyA } from "./individual/photography-a";
+import { composePhotographyB } from "./individual/photography-b";
+import { composePhotographyC } from "./individual/photography-c";
+import { composePhotographyD } from "./individual/photography-d";
+import { composeProfessionalA } from "./individual/professional-a";
+import { composeProfessionalB } from "./individual/professional-b";
+import { composeProfessionalC } from "./individual/professional-c";
+import { composeProfessionalD } from "./individual/professional-d";
+import { composeSalonA } from "./individual/salon-a";
+import { composeSalonB } from "./individual/salon-b";
+import { composeSalonC } from "./individual/salon-c";
+import { composeSalonD } from "./individual/salon-d";
+import { composeSpaA } from "./individual/spa-a";
+import { composeSpaB } from "./individual/spa-b";
+import { composeSpaC } from "./individual/spa-c";
+import { composeSpaD } from "./individual/spa-d";
+import { composeTattooA } from "./individual/tattoo-a";
+import { composeTattooB } from "./individual/tattoo-b";
+import { composeTattooC } from "./individual/tattoo-c";
+import { composeTattooD } from "./individual/tattoo-d";
 import { matchServiceImage } from "./media";
 import {
   buttonFromLabel,
@@ -71,6 +119,57 @@ import type {
 
 type TFn = I18nFn<undefined, undefined>;
 
+const INDIVIDUAL_HOMES: Record<WebsitePackId, typeof composeSalonA> = {
+  salon: composeSalonA,
+  salon_b: composeSalonB,
+  salon_c: composeSalonC,
+  salon_d: composeSalonD,
+  tattoo: composeTattooA,
+  tattoo_b: composeTattooB,
+  tattoo_c: composeTattooC,
+  tattoo_d: composeTattooD,
+  spa: composeSpaA,
+  spa_b: composeSpaB,
+  spa_c: composeSpaC,
+  spa_d: composeSpaD,
+  fitness: composeFitnessA,
+  fitness_b: composeFitnessB,
+  fitness_c: composeFitnessC,
+  fitness_d: composeFitnessD,
+  coach: composeCoachA,
+  coach_b: composeCoachB,
+  coach_c: composeCoachC,
+  coach_d: composeCoachD,
+  photography: composePhotographyA,
+  photography_b: composePhotographyB,
+  photography_c: composePhotographyC,
+  photography_d: composePhotographyD,
+  pet: composePetA,
+  pet_b: composePetB,
+  pet_c: composePetC,
+  pet_d: composePetD,
+  clinic: composeClinicA,
+  clinic_b: composeClinicB,
+  clinic_c: composeClinicC,
+  clinic_d: composeClinicD,
+  home_services: composeHomeServicesA,
+  home_services_b: composeHomeServicesB,
+  home_services_c: composeHomeServicesC,
+  home_services_d: composeHomeServicesD,
+  nails: composeNailsA,
+  nails_b: composeNailsB,
+  nails_c: composeNailsC,
+  nails_d: composeNailsD,
+  professional: composeProfessionalA,
+  professional_b: composeProfessionalB,
+  professional_c: composeProfessionalC,
+  professional_d: composeProfessionalD,
+  lash: composeLashA,
+  lash_b: composeLashB,
+  lash_c: composeLashC,
+  lash_d: composeLashD,
+};
+
 export function k(packId: WebsitePackId, ...parts: string[]): BaseAllKeys {
   return `builder.pageBuilder.pageTemplates.${packId}.${parts.join(".")}` as BaseAllKeys;
 }
@@ -84,7 +183,7 @@ export function resolveServices(
   t: TFn,
   ctx?: LayoutTemplateContext,
 ): ResolvedLayoutService[] {
-  if (ctx?.services && ctx.services.length > 0) {
+  if (ctx?.services) {
     return ctx.services.map((service) => ({
       ...service,
       imageUrl: service.imageUrl || matchServiceImage(pack.id, service.name),
@@ -1117,7 +1216,12 @@ function buildZigzag(
         ...(service.description.trim()
           ? [paragraphFromText(service.description, { textAlign: "left" })]
           : []),
-        buttonFromLabel(t(sk("learnMore")), `/${service.pageSlug}`),
+        buttonFromLabel(
+          t(sk("learnMore")),
+          service.pageSlug
+            ? `/${service.pageSlug.replace(/^\/+/, "")}`
+            : "/book",
+        ),
       ],
       0.75,
     );
@@ -1983,28 +2087,8 @@ export function composeHome(
   ctx?: LayoutTemplateContext,
 ): TEditorBlock[] {
   const services = resolveServices(pack, t, ctx);
-  const motion = packUsesMotion(pack);
-  let bandIndex = 0;
-
-  const sections = pack.homeMix.map((key, index) => {
-    let block = buildHomeSection(key, pack, t, services);
-
-    if (!block.data?.style?.backgroundColor) {
-      const band = moodBandStyle(pack.mood, bandIndex, pack.theme.dark);
-      if (Object.keys(band).length > 0) {
-        block = withBlockStyle(block, band);
-        bandIndex++;
-      }
-    }
-
-    if (motion) {
-      block = withEntrance(block, index * 0.1);
-    }
-
-    return block;
-  });
-
-  return [...buildPackHero(pack, t, services), ...sections];
+  const individual = INDIVIDUAL_HOMES[pack.id](pack, t, services);
+  return [...individual.hero, ...individual.sections];
 }
 
 export function composeBooking(
@@ -2032,11 +2116,24 @@ export function composeBooking(
     data: BookingPropsDefaults,
   };
 
-  return [
-    sectionShell([splitColumns(copy, booking)]),
-    buildHowItWorks(pack, t),
-    buildFaq(pack, t, false),
-  ];
+  const series = packSeries(pack.id);
+  const introduction =
+    series === "c"
+      ? [sectionShell([copy]), sectionShell([booking])]
+      : series === "b"
+        ? [sectionShell([splitColumns(booking, copy)])]
+        : [sectionShell([splitColumns(copy, booking)])];
+
+  return introduction;
+}
+
+/** Series share a visual rhythm across the pages of a pack. */
+function packSeries(id: WebsitePackId): "a" | "b" | "c" | "d" {
+  if (id.endsWith("_b")) return "b";
+  if (id.endsWith("_c")) return "c";
+  if (id.endsWith("_d")) return "d";
+
+  return "a";
 }
 
 function buildServiceExtra(pack: WebsitePackDefinition, t: TFn): TEditorBlock {
@@ -2109,11 +2206,14 @@ export function composeService(
 
   const image = serviceCoverImage(selected, selected.name, null, 22);
   const bullets = compositeContainer(
-    [1, 2, 3].map((n) =>
-      paragraphFromText(`• ${t(k(pack.id, "service", `bullet${n}`))}`, {
-        textAlign: "left",
-      }),
-    ),
+    [1, 2, 3]
+      .map((n) => t(k(pack.id, "service", `bullet${n}`)))
+      .filter(Boolean)
+      .map((bullet) =>
+        paragraphFromText(`• ${bullet}`, {
+          textAlign: "left",
+        }),
+      ),
     0.35,
   );
 
@@ -2127,9 +2227,18 @@ export function composeService(
     1,
   );
 
+  const series = packSeries(pack.id);
+  const intro =
+    series === "b"
+      ? sectionShell([splitColumns(copy, image)])
+      : series === "c"
+        ? sectionShell([copy, image])
+        : sectionShell([splitColumns(image, copy)]);
+
+  const otherServices = services.filter((item) => item.id !== selected.id);
   return [
-    sectionShell([splitColumns(image, copy)]),
-    buildServiceExtra(pack, t),
+    intro,
+    ...(otherServices.length ? [buildZigzag(pack, t, otherServices)] : []),
     buildCta(pack, t),
   ];
 }
@@ -2139,8 +2248,8 @@ export function composeAbout(
   t: TFn,
   ctx?: LayoutTemplateContext,
 ): TEditorBlock[] {
-  resolveServices(pack, t, ctx);
-  const intro = sectionShell([
+  const services = resolveServices(pack, t, ctx);
+  const introCopy = [
     headingFromText(t(k(pack.id, "about", "title")), {
       level: "h1",
       textAlign: "left",
@@ -2151,12 +2260,26 @@ export function composeAbout(
     paragraphFromText(t(k(pack.id, "about", "body2")), {
       textAlign: "left",
     }),
-  ]);
+  ];
+
+  const series = packSeries(pack.id);
+  const copy = compositeContainer(introCopy);
+  const image = galleryImage(
+    pack.media.generic,
+    t(k(pack.id, "about", "title")),
+    24,
+  );
+
+  const intro =
+    series === "b"
+      ? sectionShell([splitColumns(copy, image)])
+      : series === "d"
+        ? sectionShell([splitColumns(image, copy)])
+        : sectionShell(introCopy);
 
   return [
     intro,
-    buildStats(pack, t),
-    buildTestimonials(pack, t),
+    ...(services.length ? [buildFeatureList(pack, t, services)] : []),
     buildCta(pack, t),
   ];
 }
