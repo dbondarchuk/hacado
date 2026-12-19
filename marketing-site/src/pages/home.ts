@@ -1,5 +1,6 @@
 /** Home page. */
 import { buildEditorialHome, comparisonTable, pageDoc } from "../blocks";
+import { BOOKING_SITE_IMAGE } from "../content/assets";
 import {
   audienceCards,
   competitorColumns,
@@ -99,31 +100,31 @@ export function homePage() {
       cta: "Browse website templates",
       images: [
         {
-          src: "/assets/templates/photography-home.png",
+          src: BOOKING_SITE_IMAGE,
           alt: "Photography studio website template",
         },
         {
-          src: "/assets/templates/salon-floor.png",
-          alt: "Salon interior website template",
+          src: "/assets/templates/salon-b-home-v2.png",
+          alt: "Editorial hair salon website template",
         },
         {
-          src: "/assets/templates/tattoo-home.png",
+          src: "/assets/templates/tattoo-c-home-v3.png",
           alt: "Tattoo studio website template",
         },
         {
-          src: "/assets/templates/nails-home.png",
+          src: "/assets/templates/nails-b-home-v2.png",
           alt: "Nail studio website template",
         },
         {
-          src: "/assets/templates/salon-home.png",
+          src: "/assets/templates/salon-c-home-v3.png",
           alt: "Hair studio website template",
         },
         {
-          src: "/assets/templates/spa-home.png",
+          src: "/assets/templates/spa-b-home-v3.png",
           alt: "Spa website template",
         },
         {
-          src: "/assets/templates/nails-set.png",
+          src: "/assets/templates/nails-d-home-v3.png",
           alt: "Nail appointment website template",
         },
       ],

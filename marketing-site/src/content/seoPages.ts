@@ -3,6 +3,8 @@
  * category hubs, migration guides, feature×persona, integration landers.
  */
 
+import { BOOKING_SITE_IMAGE } from "./assets";
+
 export type SeoLandingPage = {
   slug: string;
   seoTitle: string;
@@ -952,7 +954,7 @@ export const integrationLandingPages: SeoLandingPage[] = [
     heroTitle: "GA4 on your booking website - without pasting a snippet",
     heroBody:
       "Connect Google Analytics 4 from the app store. Hacado injects the tag on your public site and sends visitor conversions - bookings, waitlist joins, gift cards, packages, and form submits - into GA4.",
-    image: "/assets/photos/admin-booking-site.png",
+    image: BOOKING_SITE_IMAGE,
     sections: [
       {
         title: "Tag without Appearance → Scripts",

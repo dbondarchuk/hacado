@@ -1,3 +1,5 @@
+import { BOOKING_SITE_IMAGE } from "./assets";
+
 export type UseCase = {
   slug: string;
   title: string;
@@ -760,7 +762,7 @@ export const useCases: UseCase[] = [
     image: "/assets/photos/photographers-studio-session.jpg",
     gallery: [
       "/assets/photos/photographers-studio-session.jpg",
-      "/assets/photos/admin-booking-site.png",
+      BOOKING_SITE_IMAGE,
       "/assets/photos/photographers-secondary.jpg",
     ],
     bullets: [

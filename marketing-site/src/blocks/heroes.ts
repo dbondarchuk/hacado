@@ -15,16 +15,9 @@ import {
   sv,
   withEntrance,
 } from "./core";
-import {
-  button,
-  container,
-  grid,
-  heading,
-  image,
-  text,
-} from "./primitives";
 import { badge, section } from "./layout";
 import { browserCarousel } from "./media";
+import { button, container, grid, heading, image, text } from "./primitives";
 import { statementList } from "./widgets";
 
 function typewriter(phrases: string[], style: Record<string, unknown> = {}) {
@@ -75,105 +68,107 @@ export function pageHero(opts: {
     : headingBlock;
 
   const hasMedia = Boolean(opts.video || opts.image);
-  const overlayOpacity = opts.overlay ? 80 : 20;
+  const overlayOpacity = opts.overlay ? 90 : 25;
   const poster = opts.poster ?? opts.image;
 
-  return withEntrance(block("PageHero", {
-    style: {
-      // Media heroes sit under a fixed overlay header - give mobile more top inset.
-      padding: hasMedia
-        ? [
-            {
-              value: {
-                top: { value: 5.5, unit: "rem" },
-                right: { value: 1.5, unit: "rem" },
-                bottom: { value: 4, unit: "rem" },
-                left: { value: 1.5, unit: "rem" },
-              },
-            },
-            {
-              value: {
-                top: { value: 8, unit: "vw" },
-                right: { value: 6, unit: "vw" },
-                bottom: { value: 8, unit: "vw" },
-                left: { value: 6, unit: "vw" },
-              },
-              breakpoint: ["md"],
-            },
-          ]
-        : pad(8, 6, 8, 6, "vw"),
-      display: sv("flex"),
-      flexDirection: sv("column"),
-      alignItems: sv("flex-start"),
-      justifyContent: sv("flex-start"),
-      textAlign: sv("left"),
-      gap: gap(1.5),
-      backgroundColor: sv(hasMedia ? C.foreground : C.background),
-      ...(opts.video
-        ? {
-            backgroundVideo: [
+  return withEntrance(
+    block("PageHero", {
+      style: {
+        // Media heroes sit under a fixed overlay header - give mobile more top inset.
+        padding: hasMedia
+          ? [
               {
                 value: {
-                  src: assetUrl(opts.video),
-                  ...(poster ? { poster: assetUrl(poster) } : {}),
+                  top: { value: 5.5, unit: "rem" },
+                  right: { value: 1.5, unit: "rem" },
+                  bottom: { value: 4, unit: "rem" },
+                  left: { value: 1.5, unit: "rem" },
                 },
               },
-            ],
-            backgroundColorOpacity: [{ value: overlayOpacity }],
-            color: sv(C.primaryFg),
-          }
-        : opts.image
+              {
+                value: {
+                  top: { value: 8, unit: "vw" },
+                  right: { value: 6, unit: "vw" },
+                  bottom: { value: 8, unit: "vw" },
+                  left: { value: 6, unit: "vw" },
+                },
+                breakpoint: ["md"],
+              },
+            ]
+          : pad(8, 6, 8, 6, "vw"),
+        display: sv("flex"),
+        flexDirection: sv("column"),
+        alignItems: sv("flex-start"),
+        justifyContent: sv("flex-start"),
+        textAlign: sv("left"),
+        gap: gap(1.5),
+        backgroundColor: sv(hasMedia ? C.foreground : C.background),
+        ...(opts.video
           ? {
-              backgroundImage: [
-                { value: { type: "url", value: assetUrl(opts.image) } },
+              backgroundVideo: [
+                {
+                  value: {
+                    src: assetUrl(opts.video),
+                    ...(poster ? { poster: assetUrl(poster) } : {}),
+                  },
+                },
               ],
-              backgroundSize: sv("cover"),
-              backgroundRepeat: sv("no-repeat"),
-              backgroundPosition: sv("center"),
-              backgroundBlendMode: sv("overlay"),
               backgroundColorOpacity: [{ value: overlayOpacity }],
               color: sv(C.primaryFg),
             }
-          : {}),
-    },
-    props: {
-      title: { children: [titleChild] },
-      subtitle: {
-        children: opts.body
-          ? [
-              text(opts.body, {
-                fontSize: size(0.95),
-                lineHeight: sv({ value: 1.7, unit: "" }),
-                textAlign: sv("left"),
-                color: sv(hasMedia && opts.overlay ? C.primaryFg : C.mutedFg),
-                maxWidth: size(42, "rem"),
-              }),
-            ]
-          : [],
-      },
-      buttons: {
-        children: opts.buttons?.length
-          ? [
-              container(opts.buttons, {
-                display: sv("flex"),
-                flexDirection: [
-                  { value: "column" },
-                  { value: "row", breakpoint: ["sm"] },
+          : opts.image
+            ? {
+                backgroundImage: [
+                  { value: { type: "url", value: assetUrl(opts.image) } },
                 ],
-                justifyContent: sv("flex-start"),
-                alignItems: [
-                  { value: "stretch" },
-                  { value: "flex-start", breakpoint: ["sm"] },
-                ],
-                gap: gap(1),
-                width: size(100, "%"),
-                maxWidth: size(42, "rem"),
-              }),
-            ]
-          : [],
+                backgroundSize: sv("cover"),
+                backgroundRepeat: sv("no-repeat"),
+                backgroundPosition: sv("center"),
+                backgroundBlendMode: sv("overlay"),
+                backgroundColorOpacity: [{ value: overlayOpacity }],
+                color: sv(C.primaryFg),
+              }
+            : {}),
       },
-    },
-  }));
+      props: {
+        title: { children: [titleChild] },
+        subtitle: {
+          children: opts.body
+            ? [
+                text(opts.body, {
+                  fontSize: size(0.95),
+                  lineHeight: sv({ value: 1.7, unit: "" }),
+                  textAlign: sv("left"),
+                  color: sv(hasMedia && opts.overlay ? C.primaryFg : C.mutedFg),
+                  maxWidth: size(42, "rem"),
+                }),
+              ]
+            : [],
+        },
+        buttons: {
+          children: opts.buttons?.length
+            ? [
+                container(opts.buttons, {
+                  display: sv("flex"),
+                  flexDirection: [
+                    { value: "column" },
+                    { value: "row", breakpoint: ["sm"] },
+                  ],
+                  justifyContent: sv("flex-start"),
+                  alignItems: [
+                    { value: "stretch" },
+                    { value: "flex-start", breakpoint: ["sm"] },
+                  ],
+                  gap: gap(1),
+                  width: size(100, "%"),
+                  maxWidth: size(42, "rem"),
+                }),
+              ]
+            : [],
+        },
+      },
+    }),
+  );
 }
 
 /** Full width on mobile; hug content from sm up. */
@@ -328,59 +323,60 @@ export function homeHero(opts: {
   );
 }
 
-
 export function ctaBand(title: string, body: string) {
-  return withEntrance(container(
-    [
-      container(
-        [
-          heading("h2", title, {
-            fontSize: size(2.25),
+  return withEntrance(
+    container(
+      [
+        container(
+          [
+            heading("h2", title, {
+              fontSize: size(2.25),
+              textAlign: sv("center"),
+              color: sv(C.primaryFg),
+            }),
+            text(body, { textAlign: sv("center"), color: sv(C.primaryFg) }),
+            container(ctaButtons(C.primaryFg), {
+              display: sv("flex"),
+              flexDirection: [
+                { value: "column" },
+                { value: "row", breakpoint: ["sm"] },
+              ],
+              justifyContent: sv("center"),
+              alignItems: [
+                { value: "stretch" },
+                { value: "center", breakpoint: ["sm"] },
+              ],
+              gap: gap(1),
+              width: size(100, "%"),
+              maxWidth: size(24, "rem"),
+            }),
+          ],
+          {
+            alignItems: sv("center"),
             textAlign: sv("center"),
-            color: sv(C.primaryFg),
-          }),
-          text(body, { textAlign: sv("center"), color: sv(C.primaryFg) }),
-          container(ctaButtons(C.primaryFg), {
-            display: sv("flex"),
-            flexDirection: [
-              { value: "column" },
-              { value: "row", breakpoint: ["sm"] },
-            ],
-            justifyContent: sv("center"),
-            alignItems: [
-              { value: "stretch" },
-              { value: "center", breakpoint: ["sm"] },
-            ],
             gap: gap(1),
+            maxWidth: size(40, "rem"),
             width: size(100, "%"),
-            maxWidth: size(24, "rem"),
-          }),
-        ],
-        {
-          alignItems: sv("center"),
-          textAlign: sv("center"),
-          gap: gap(1),
-          maxWidth: size(40, "rem"),
-          width: size(100, "%"),
-          margin: sv({
-            top: { value: 0, unit: "rem" },
-            bottom: { value: 0, unit: "rem" },
-            left: "auto",
-            right: "auto",
-          }),
-        },
-      ),
-    ],
-    {
-      position: sv("relative"),
-      gap: gap(0),
-      padding: pad(6, 1.5, 6, 1.5),
-      backgroundColor: sv(C.primary),
-      color: sv(C.primaryFg),
-      alignItems: sv("center"),
-      width: size(100, "%"),
-    },
-  ));
+            margin: sv({
+              top: { value: 0, unit: "rem" },
+              bottom: { value: 0, unit: "rem" },
+              left: "auto",
+              right: "auto",
+            }),
+          },
+        ),
+      ],
+      {
+        position: sv("relative"),
+        gap: gap(0),
+        padding: pad(6, 1.5, 6, 1.5),
+        backgroundColor: sv(C.primary),
+        color: sv(C.primaryFg),
+        alignItems: sv("center"),
+        width: size(100, "%"),
+      },
+    ),
+  );
 }
 
 /** Prominent CTA to the public website template gallery. */
@@ -400,15 +396,15 @@ export function templatesBrowseSection(
     "Browse ready-made booking websites for nails, hair, lashes, spas, coaches, and more. Open a full demo and click through pages the way your clients will - then start with one that fits.";
   const previews = [
     {
-      src: "/assets/templates/nails-home.png",
+      src: "/assets/templates/nails-b-home-v2.png",
       alt: "Nail studio website template",
     },
     {
-      src: "/assets/templates/lash-home.png",
+      src: "/assets/templates/lash-b-home-v3.png",
       alt: "Lash studio website template",
     },
     {
-      src: "/assets/templates/salon-home.png",
+      src: "/assets/templates/salon-c-home-v3.png",
       alt: "Salon website template",
     },
   ];
@@ -463,9 +459,7 @@ export function templatesBrowseSection(
           borderRadius: radius(12),
           borderStyle: sv("solid"),
           borderWidth: size(1, "px"),
-          borderColor: sv(
-            opts.emphasis === "band" ? "transparent" : C.border,
-          ),
+          borderColor: sv(opts.emphasis === "band" ? "transparent" : C.border),
         },
         TEMPLATE_PREVIEWS_URL,
       ),

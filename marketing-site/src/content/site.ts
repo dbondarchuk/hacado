@@ -1,3 +1,5 @@
+import { BOOKING_SITE_IMAGE } from "./assets";
+
 export const ADMIN_URL = "https://app.hacado.com";
 export const DOCS_URL = "https://docs.hacado.com";
 export const SIGNUP_URL = `${ADMIN_URL}/auth/signup`;
@@ -154,7 +156,7 @@ export const browserSlides = [
   {
     id: "booking",
     label: "Booking site",
-    src: "/assets/photos/admin-booking-site.png",
+    src: BOOKING_SITE_IMAGE,
     address: "yourbusiness.hacado.me",
   },
   {

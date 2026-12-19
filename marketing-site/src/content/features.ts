@@ -1,3 +1,5 @@
+import { BOOKING_SITE_IMAGE } from "./assets";
+
 export type FeatureIcon =
   | "calendar"
   | "globe"
@@ -340,7 +342,7 @@ export const features: Feature[] = [
     image: "/assets/photos/admin-page-builder.png",
     gallery: [
       "/assets/photos/admin-page-builder.png",
-      "/assets/photos/admin-booking-site.png",
+      BOOKING_SITE_IMAGE,
       "/assets/photos/admin-page-builder-book.png",
     ],
     icon: "globe",
