@@ -2,6 +2,7 @@ import { BlogCommentsContext, BlogPost } from "../../models";
 import { BlogPublicAllKeys } from "../../translations/types";
 import { getBlogConfiguration } from "../get-blog-config";
 import { BlogPostContainerComponent } from "./component";
+import { publicBlogPost } from "./public-blog-post";
 import { BlogPostContainerReaderProps } from "./schema";
 
 type BlogPostContainerServerWrapperProps = {
@@ -49,7 +50,8 @@ export const BlogPostContainerServerWrapper = async ({
   const postUrl = props?.postUrl ?? "/blog/[slug]";
 
   // Get post from _item (from ForeachContainer) or post (direct injection)
-  let post = args?._item ?? args?.post ?? null;
+  const providedPost = args?._item ?? args?.post ?? null;
+  const post = publicBlogPost(providedPost);
   let error: BlogPublicAllKeys | null = null;
 
   const containerArgs = {
@@ -65,7 +67,24 @@ export const BlogPostContainerServerWrapper = async ({
   };
 
   // If post already exists, use it
-  if (post) {
+  if (providedPost) {
+    if (!post) {
+      return (
+        <BlogPostContainerComponent
+          args={{ ...containerArgs, _item: undefined }}
+          post={null}
+          error="app_blog_public.blogPostNotFound"
+          postLink={null}
+          children={children}
+          style={style}
+          blockBase={blockBase}
+          restProps={restProps}
+          isEditor={false}
+          appId={appId}
+        />
+      );
+    }
+
     const postLink = generatePostLink(post.slug);
     logger.info(
       { title: post.title, id: post._id, slug: post.slug, postLink },
@@ -155,7 +174,9 @@ export const BlogPostContainerServerWrapper = async ({
     appServiceProps.services,
   );
 
-  const fetchedPost = await repositoryService.getBlogPost(undefined, slug);
+  const fetchedPost = publicBlogPost(
+    await repositoryService.getBlogPost(undefined, slug),
+  );
 
   if (!fetchedPost) {
     error = "app_blog_public.blogPostNotFound" satisfies BlogPublicAllKeys;
