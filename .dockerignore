@@ -15,6 +15,9 @@ coverage
 **/build
 **/dist
 
+# Schemas are generated from the current monorepo sources during the docs build.
+/docs/public/openapi
+
 # misc
 .DS_Store
 *.pem
@@ -38,6 +41,7 @@ next-env.d.ts
 *.generated.js
 *.generated.d.ts
 *.generated.json
+*.keys.d.ts
 
 /apps/web/data
 /apps/web/public/upload

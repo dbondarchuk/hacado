@@ -9,8 +9,8 @@ FROM base AS deps
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
-COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
-COPY patches ./patches
+COPY docs/package.json docs/yarn.lock* docs/package-lock.json* docs/pnpm-lock.yaml* ./
+COPY docs/patches ./patches
 
 RUN \
   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
@@ -19,13 +19,32 @@ RUN \
   else echo "Lockfile not found." && exit 1; \
   fi
 
+# Generate API schemas with the monorepo sources and workspace dependencies.
+# The resulting JSON is copied into the standalone docs build below.
+FROM base AS schema-deps
+WORKDIR /workspace
+COPY package.json yarn.lock ./
+COPY --parents apps/admin/package.json ./
+COPY --parents packages/*/package.json ./
+COPY patches ./patches
+RUN yarn install --frozen-lockfile
+
+FROM schema-deps AS schemas
+COPY apps/admin ./apps/admin
+COPY packages ./packages
+COPY docs ./docs
+COPY --from=deps /app/node_modules ./docs/node_modules
+WORKDIR /workspace/docs
+RUN NODE_OPTIONS="--max-old-space-size=4096" yarn run prebuild
+
 # Rebuild the source code only when needed
 FROM base AS builder
 
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 
-COPY ./ ./
+COPY docs/ ./
+COPY --from=schemas /workspace/docs/public/openapi ./public/openapi
 
 WORKDIR /app
 

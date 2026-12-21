@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { test } from "node:test";
 
-test("standalone docs build uses the committed OpenAPI document", () => {
+test("standalone docs build uses the generated OpenAPI document", () => {
   const parent = resolve(tmpdir());
   const temporary = mkdtempSync(join(parent, "hacado-docs-openapi-"));
   const relativePath = relative(parent, temporary);
@@ -45,13 +45,14 @@ test("standalone docs build uses the committed OpenAPI document", () => {
     );
     const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Using committed admin OpenAPI document/);
+    assert.match(result.stdout, /Using generated admin OpenAPI document/);
     assert.ok(existsSync(join(referenceDir, "appointments.mdx")));
     assert.ok(existsSync(join(referenceDir, "_meta.ts")));
 
     unlinkSync(document);
     const missing = spawnSync(process.execPath, [script], { encoding: "utf8" });
     assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /Run the docs prebuild with monorepo sources/);
   } finally {
     if (existsSync(document)) unlinkSync(document);
     if (existsSync(script)) unlinkSync(script);

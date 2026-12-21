@@ -138,10 +138,11 @@ they do not enforce response types or grant access.
 
 When built in the monorepo, `yarn build` regenerates the admin and app schemas and concept
 pages. Run `yarn generate:admin-openapi` in `docs` to regenerate them directly;
-commit the generated JSON and pages. `yarn check:admin-openapi` checks that they
-are current, and `yarn test:admin-openapi` runs the generator tests. The
-standalone docs Docker build uses the committed files because its build context
-does not contain the admin routes or shared schemas. Operation tags determine
+the JSON is generated locally and is not committed. `yarn check:admin-openapi`
+checks that generated files are current, and `yarn test:admin-openapi` runs the
+generator tests. Build the docs image from the repository root with
+`docker build -f docs/Dockerfile .`; a temporary build stage generates the
+schemas from the admin routes and shared packages. Operation tags determine
 concept pages and sidebar entries; the introduction and token guide remain
 hand-written.
 
