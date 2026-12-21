@@ -6,6 +6,34 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: List payments using a gift card
+ * description: Requires the giftCards subscription feature and giftCard read permission.
+ * responses:
+ *   "200":
+ *     description: Gift card payments.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/PaymentResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Gift card not found.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: "null"
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/gift-cards/[id]/payments">,

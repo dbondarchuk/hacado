@@ -67,6 +67,8 @@ class PaypalConnectedApp
     IPaymentProcessor,
     IScheduled
 {
+  public readonly supportsRefundIdempotency = true;
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -95,6 +97,12 @@ class PaypalConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: paypalConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: PaypalConfiguration,
@@ -1120,6 +1128,7 @@ class PaypalConnectedApp
     appData: ConnectedAppData,
     payment: Payment,
     amount: number,
+    options?: { idempotencyKey?: string },
   ): Promise<{ success: boolean; error?: string }> {
     const logger = this.loggerFactory("refundPayment");
     logger.debug(
@@ -1181,6 +1190,7 @@ class PaypalConnectedApp
         captureId,
         amount,
         currency,
+        options?.idempotencyKey,
       );
 
       if (!refundOk || refundError) {

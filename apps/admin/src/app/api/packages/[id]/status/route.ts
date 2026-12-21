@@ -10,6 +10,45 @@ const schema = z.object({
   status: z.enum(appointmentPackageStatuses),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Set a package status
+ * description: Requires the packages subscription feature and package update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - status
+ *         properties:
+ *           status:
+ *             type: string
+ *             enum:
+ *               x-hacado-import:
+ *                 module: "@hacado/types/booking"
+ *                 export: appointmentPackageStatuses
+ * responses:
+ *   "200":
+ *     description: Updated package.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PackageResponse"
+ *   "400":
+ *     description: Invalid request or operation.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/packages/[id]/status">,

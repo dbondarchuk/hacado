@@ -1096,6 +1096,13 @@
     "@babel/helper-string-parser" "^7.29.7"
     "@babel/helper-validator-identifier" "^7.29.7"
 
+"@better-auth/api-key@1.7.29":
+  version "1.7.29"
+  resolved "https://registry.yarnpkg.com/@better-auth/api-key/-/api-key-1.7.29.tgz#62391d7892ab197ab05f77dba8e694f5c377cc8c"
+  integrity sha512-Bp05fupTRBuncuTRX6JrR9Tz0oT4pSpgRR9MN61KOZZlWiXD+dbs441mEfmOZ7m+ZY46N0AncU27+sufzvqu7g==
+  dependencies:
+    zod "^4.5.4"
+
 "@better-auth/core@1.7.29":
   version "1.7.29"
   resolved "https://registry.yarnpkg.com/@better-auth/core/-/core-1.7.29.tgz#01ff79d2d89720d15e478af054750e9ef7674dfa"

@@ -1,4 +1,3 @@
-import { auth } from "@/app/auth";
 import { BRAND_SETTINGS_UPGRADE_URL } from "@hacado/services/billing";
 import type { SubscriptionFeature } from "@hacado/types/billing";
 import { BillingPlanTier } from "@hacado/types/billing";
@@ -6,19 +5,6 @@ import { canUseFeature } from "@hacado/utils/subscription";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import { MiddlewareProxy } from "./types";
 import { containsAdminApi } from "./utils";
-
-function getSessionPlanTier(
-  session: NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>,
-): BillingPlanTier | null {
-  const user = session.user as {
-    subscriptionPlanTier?: BillingPlanTier | null;
-    feesExempt?: boolean;
-  };
-
-  if (user.feesExempt) return BillingPlanTier.Studio;
-
-  return user.subscriptionPlanTier ?? null;
-}
 
 function blockedResponse() {
   return NextResponse.json(
@@ -56,16 +42,13 @@ export const withSubscriptionPlanGate: MiddlewareProxy = (next) => {
       return next(request, event);
     }
 
-    const session = await auth.api.getSession({
-      headers: request.headers,
-      query: { disableCookieCache: true },
-    });
-
-    if (!session) {
+    if (!request.headers.get("x-user-id")) {
       return next(request, event);
     }
 
-    const planTier = getSessionPlanTier(session);
+    const planTier = (request.headers.get("x-subscription-plan-tier") ||
+      null) as BillingPlanTier | null;
+
     const path = request.nextUrl.pathname;
     const method = request.method.toUpperCase();
 

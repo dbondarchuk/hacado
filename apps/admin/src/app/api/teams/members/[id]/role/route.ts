@@ -12,6 +12,46 @@ const roleSchema = z.object({
   role: z.enum(["admin", "coordinator", "staff"]),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: Change a member role
+ * description: Requires permission to manage the team.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - role
+ *         properties:
+ *           role:
+ *             type: string
+ *             enum:
+ *               - admin
+ *               - coordinator
+ *               - staff
+ * responses:
+ *   "200":
+ *     description: Role updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Invalid role or update failed.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ */
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   const gate = await requireTeamManager(
     "AdminAPI/teams/members/[id]/role",

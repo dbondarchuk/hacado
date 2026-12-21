@@ -101,6 +101,17 @@ export const pageHeaderSchema = z.object({
   mobile: pageHeaderMobileStyleSchema.optional(),
 });
 
+export const pageHeaderResponseSchema = z.looseObject({
+  ...pageHeaderSchema.shape,
+  _id: z.string(),
+  organizationId: z.string(),
+  updatedAt: z.date(),
+});
+
+export const pageHeaderListResponseSchema = pageHeaderResponseSchema
+  .omit({ menu: true })
+  .extend({ usedCount: z.number().int() });
+
 export const getPageHeaderSchemaWithUniqueNameCheck = (
   uniqueNameCheckFn: (name: string, id?: string) => Promise<boolean>,
   message: string,

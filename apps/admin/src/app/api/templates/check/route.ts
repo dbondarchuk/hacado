@@ -1,4 +1,5 @@
 import { getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -6,8 +7,48 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-cache";
 export const revalidate = 10;
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Check template name uniqueness
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     description: Name to check.
+ *     schema:
+ *       type: string
+ *     required: true
+ *   - name: id
+ *     in: query
+ *     description: Template ID to exclude.
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Name availability.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - isUnique
+ *           properties:
+ *             isUnique:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/templates/check")("GET");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   logger.debug(
     {

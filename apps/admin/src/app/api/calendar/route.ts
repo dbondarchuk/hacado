@@ -12,6 +12,66 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Calendar
+ * summary: Get calendar and schedule
+ * description: Titles for other members' external calendar events are returned as Busy.
+ * parameters:
+ *   - name: start
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: end
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: member
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Member filter; access is limited by the user's calendar permissions.
+ *   - name: includeClosed
+ *     in: query
+ *     schema:
+ *       type: boolean
+ *       default: false
+ * responses:
+ *   "200":
+ *     description: Calendar events and schedule.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - events
+ *             - schedule
+ *           properties:
+ *             events:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/CalendarEventResponse"
+ *             schedule:
+ *               type: object
+ *               description: Schedule keyed by date (YYYY-MM-DD).
+ *               additionalProperties:
+ *                 x-zod-schema:
+ *                   module: "@hacado/types/configuration/schedule"
+ *                   export: dayScheduleSchema
+ *                 x-zod-component: ScheduleDay
+ *   "400":
+ *     description: Missing or invalid date range.
+ * x-hacado-components:
+ *   CalendarEventResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/booking"
+ *       export: CalendarEvent
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/calendar")("GET");
   const servicesContainer = await getServicesContainer();

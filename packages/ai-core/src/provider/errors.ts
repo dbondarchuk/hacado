@@ -36,7 +36,28 @@ export function normalizeProviderError(
   const message =
     error instanceof Error ? error.message : "Unknown provider error";
 
-  const lower = message.toLowerCase();
+  // SDK retry errors wrap the final provider error in `lastError`, while the
+  // gateway can wrap a transport failure in `cause`. Inspect both without
+  // losing the original error message returned to the caller.
+  const seen = new Set<unknown>();
+  const pending: unknown[] = [error];
+  const messages: string[] = [];
+  let serverError = false;
+  while (pending.length) {
+    const current = pending.pop();
+    if (!current || typeof current !== "object" || seen.has(current)) continue;
+
+    seen.add(current);
+    const record = current as Record<string, unknown>;
+    if (typeof record.message === "string") messages.push(record.message);
+    if (typeof record.statusCode === "number" && record.statusCode >= 500) {
+      serverError = true;
+    }
+
+    pending.push(record.cause, record.lastError);
+  }
+
+  const lower = messages.join(" ").toLowerCase();
 
   if (
     lower.includes("unauthorized") ||
@@ -85,6 +106,16 @@ export function normalizeProviderError(
   ) {
     return {
       code: "model_unavailable",
+      message,
+      retryable: true,
+      provider,
+      cause: error,
+    };
+  }
+
+  if (serverError) {
+    return {
+      code: "provider_error",
       message,
       retryable: true,
       provider,

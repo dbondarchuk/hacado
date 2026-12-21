@@ -1,3 +1,4 @@
+import { enforceApiKeyOrganization } from "@/lib/auth/api-key-organization-policy";
 import { assertPublicSignupAllowed } from "@/lib/auth/assert-public-signup-allowed";
 import {
   logBetterAuthRequestEnd,
@@ -15,6 +16,7 @@ import {
   applyPolarOrderPaidToUserSlots,
 } from "@/lib/billing/polar-order-paid";
 import { sendEmail } from "@/utils/email/send-email";
+import { apiKey } from "@better-auth/api-key";
 import { languages, type Language } from "@hacado/i18n";
 import { getLoggerFactory } from "@hacado/logger";
 import {
@@ -47,9 +49,17 @@ import { CLIENT_IP_HEADERS } from "@hacado/utils/client-ip";
 import { getAdminUrl } from "@hacado/utils/website";
 import { polar, portal, webhooks } from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
-import { betterAuth } from "better-auth";
+import {
+  betterAuth,
+  type Session as BetterAuthSession,
+  type User as BetterAuthUser,
+} from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getAuthoritativeSessionFromCtx,
+} from "better-auth/api";
 import {
   captcha,
   customSession,
@@ -153,6 +163,142 @@ function buildSocialProviders() {
 
 const socialProviders = buildSocialProviders();
 const trustedSocialProviders = getEnabledSocialAuthProviders();
+
+export async function enrichSession({
+  user,
+  session,
+}: {
+  user: BetterAuthUser;
+  session: BetterAuthSession;
+}) {
+  const db = await getDbConnection();
+  const sessionActiveOrgId = (
+    session as { activeOrganizationId?: string | null }
+  ).activeOrganizationId;
+
+  let member: OrganizationMember | null = null;
+
+  if (sessionActiveOrgId) {
+    member = await db
+      .collection<OrganizationMember>(MEMBERS_COLLECTION_NAME)
+      .findOne({
+        organizationId: sessionActiveOrgId,
+        userId: user.id,
+        status: "active",
+      });
+  }
+
+  if (!member) {
+    member = await db
+      .collection<OrganizationMember>(MEMBERS_COLLECTION_NAME)
+      .find({ userId: user.id, status: "active" })
+      .sort({ createdAt: 1 })
+      .limit(1)
+      .next();
+
+    if (
+      member &&
+      session.token &&
+      member.organizationId !== sessionActiveOrgId
+    ) {
+      await db
+        .collection("sessions")
+        .updateOne(
+          { token: session.token },
+          { $set: { activeOrganizationId: member.organizationId } },
+        );
+    }
+  }
+
+  if (!member) {
+    const sessionUser = {
+      ...user,
+      organizationId: "",
+      organizationInstalled: false,
+      phone: "",
+      language: "en" as Language,
+      organizationName: "",
+      organizationSlug: "",
+      organizationDomain: "",
+      role: "owner" as const,
+      memberId: "",
+      memberStatus: "active" as const,
+      memberRole: "owner" as const,
+      availableUsers: 1,
+      allowAdditionalUsers: false,
+      subscriptionStatus: OrganizationSubscriptionStatus.Active,
+      subscriptionPlanTier: null,
+      feesExempt: false,
+      jobTitle: null as string | null,
+      bio: null as string | null,
+      calendarSources: [] as SessionUser["calendarSources"],
+      meetingUrlProviderAppId: null as string | null,
+    } as SessionUser;
+
+    return {
+      ...session,
+      user: sessionUser,
+    };
+  }
+
+  if (!member.email && user.email) {
+    const email = user.email.toLowerCase();
+    await db
+      .collection(MEMBERS_COLLECTION_NAME)
+      .updateOne({ _id: member._id as never }, { $set: { email } });
+
+    member.email = email;
+  }
+
+  const organizationId = member.organizationId;
+  const organization = await db
+    .collection<WithDatabaseId<OrganizationDbModel>>("organizations")
+    .findOne({
+      _id: organizationId,
+    });
+
+  if (!organization) {
+    throw new ApiError(400, "Organization not found");
+  }
+
+  const memberRole = member.role || ("owner" as const);
+  const memberStatus = member.status || "active";
+  const memberId =
+    typeof member._id === "string" ? member._id : String(member._id);
+
+  const availableUsers = resolveAvailableUsers(organization) ?? 1;
+
+  return {
+    ...session,
+    user: {
+      ...user,
+      name: member.name || user.name || "",
+      phone: member.phone || "",
+      jobTitle: member.jobTitle ?? null,
+      bio: member.bio ?? null,
+      image: member.image ?? user.image ?? null,
+      organizationInstalled: !!organization.isInstalled,
+      organizationId,
+      organizationName: organization.name ?? "",
+      organizationSlug: organization.slug,
+      organizationDomain: organization.domain ?? "",
+      language: member.language || "en",
+      role: memberRole,
+      memberId,
+      memberStatus,
+      memberRole,
+      availableUsers,
+      allowAdditionalUsers: organization.allowAdditionalUsers ?? false,
+      subscriptionStatus:
+        organization.polarSubscriptionStatus ??
+        OrganizationSubscriptionStatus.Active,
+      subscriptionPlanTier: resolvePlanTierFromOrganization(organization),
+      feesExempt: !!organization.feesExempt,
+      calendarSources: member.calendarSources ?? [],
+      meetingUrlProviderAppId: member.meetingUrlProviderAppId ?? null,
+    } as SessionUser,
+  };
+}
 
 export const auth = betterAuth({
   logger: {
@@ -304,6 +450,24 @@ export const auth = betterAuth({
         query:
           (ctx.query as Record<string, unknown> | null | undefined) ?? null,
       });
+
+      const apiKeyPolicy = await enforceApiKeyOrganization(ctx, async () => {
+        const rawSession = await getAuthoritativeSessionFromCtx(ctx);
+        if (!rawSession) return null;
+
+        const session = await enrichSession(rawSession);
+        if (
+          !session.user.organizationId ||
+          !session.user.memberId ||
+          session.user.memberStatus !== "active"
+        ) {
+          return null;
+        }
+
+        return session.user.organizationId;
+      });
+
+      if (apiKeyPolicy) return apiKeyPolicy;
 
       if (ctx.path === "/sign-in/email") {
         const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
@@ -774,135 +938,13 @@ export const auth = betterAuth({
         }),
       ],
     }),
-    customSession(async ({ user, session }) => {
-      const db = await getDbConnection();
-      const sessionActiveOrgId = (
-        session as { activeOrganizationId?: string | null }
-      ).activeOrganizationId;
-
-      let member: OrganizationMember | null = null;
-
-      if (sessionActiveOrgId) {
-        member = await db
-          .collection<OrganizationMember>(MEMBERS_COLLECTION_NAME)
-          .findOne({
-            organizationId: sessionActiveOrgId,
-            userId: user.id,
-            status: "active",
-          });
-      }
-
-      if (!member) {
-        member = await db
-          .collection<OrganizationMember>(MEMBERS_COLLECTION_NAME)
-          .find({ userId: user.id, status: "active" })
-          .sort({ createdAt: 1 })
-          .limit(1)
-          .next();
-
-        if (
-          member &&
-          session.token &&
-          member.organizationId !== sessionActiveOrgId
-        ) {
-          await db
-            .collection("sessions")
-            .updateOne(
-              { token: session.token },
-              { $set: { activeOrganizationId: member.organizationId } },
-            );
-        }
-      }
-
-      if (!member) {
-        const sessionUser = {
-          ...user,
-          organizationId: "",
-          organizationInstalled: false,
-          phone: "",
-          language: "en" as Language,
-          organizationName: "",
-          organizationSlug: "",
-          organizationDomain: "",
-          role: "owner" as const,
-          memberId: "",
-          memberStatus: "active" as const,
-          memberRole: "owner" as const,
-          availableUsers: 1,
-          allowAdditionalUsers: false,
-          subscriptionStatus: OrganizationSubscriptionStatus.Active,
-          subscriptionPlanTier: null,
-          feesExempt: false,
-          jobTitle: null as string | null,
-          bio: null as string | null,
-          calendarSources: [] as SessionUser["calendarSources"],
-          meetingUrlProviderAppId: null as string | null,
-        } as SessionUser;
-
-        return {
-          ...session,
-          user: sessionUser,
-        };
-      }
-
-      if (!member.email && user.email) {
-        const email = user.email.toLowerCase();
-        await db
-          .collection(MEMBERS_COLLECTION_NAME)
-          .updateOne({ _id: member._id as never }, { $set: { email } });
-
-        member.email = email;
-      }
-
-      const organizationId = member.organizationId;
-      const organization = await db
-        .collection<WithDatabaseId<OrganizationDbModel>>("organizations")
-        .findOne({
-          _id: organizationId,
-        });
-
-      if (!organization) {
-        throw new ApiError(400, "Organization not found");
-      }
-
-      const memberRole = member.role || ("owner" as const);
-      const memberStatus = member.status || "active";
-      const memberId =
-        typeof member._id === "string" ? member._id : String(member._id);
-
-      const availableUsers = resolveAvailableUsers(organization) ?? 1;
-
-      return {
-        ...session,
-        user: {
-          ...user,
-          name: member.name || user.name || "",
-          phone: member.phone || "",
-          jobTitle: member.jobTitle ?? null,
-          bio: member.bio ?? null,
-          image: member.image ?? user.image ?? null,
-          organizationInstalled: !!organization.isInstalled,
-          organizationId,
-          organizationName: organization.name ?? "",
-          organizationSlug: organization.slug,
-          organizationDomain: organization.domain ?? "",
-          language: member.language || "en",
-          role: memberRole,
-          memberId,
-          memberStatus,
-          memberRole,
-          availableUsers,
-          allowAdditionalUsers: organization.allowAdditionalUsers ?? false,
-          subscriptionStatus:
-            organization.polarSubscriptionStatus ??
-            OrganizationSubscriptionStatus.Active,
-          subscriptionPlanTier: resolvePlanTierFromOrganization(organization),
-          feesExempt: !!organization.feesExempt,
-          calendarSources: member.calendarSources ?? [],
-          meetingUrlProviderAppId: member.meetingUrlProviderAppId ?? null,
-        } as SessionUser,
-      };
+    apiKey({
+      requireName: true,
+      defaultPrefix: "hac_",
+      enableMetadata: true,
+      rateLimit: { enabled: true, timeWindow: 60_000, maxRequests: 2400 },
     }),
+    customSession(enrichSession),
     lastLoginMethod(),
   ],
 });

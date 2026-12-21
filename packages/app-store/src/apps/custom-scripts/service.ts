@@ -78,6 +78,10 @@ export class CustomScriptsConnectedApp
     logger.info({ appId: appData._id }, "Custom Scripts installed");
   }
 
+  public getRequiredPermissionForProcess() {
+    return { resource: "settings", action: "update" } as const;
+  }
+
   public getRequiredCriticalGrantForProcess(
     appData: ConnectedAppData,
     data: unknown,
@@ -97,6 +101,12 @@ export class CustomScriptsConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: requestActionSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,

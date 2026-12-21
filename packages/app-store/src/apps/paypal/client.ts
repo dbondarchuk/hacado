@@ -231,6 +231,7 @@ export class PaypalClient {
     captureId: string,
     amount: number,
     currency: string,
+    idempotencyKey?: string,
   ): Promise<
     { ok: true; error?: never } | { ok: false; error: { statusCode?: number } }
   > {
@@ -241,6 +242,9 @@ export class PaypalClient {
         `/v2/payments/captures/${captureId}/refund`,
         {
           method: "POST",
+          ...(idempotencyKey
+            ? { headers: { "PayPal-Request-Id": idempotencyKey } }
+            : {}),
           body: JSON.stringify({
             amount: {
               currency_code: currency,

@@ -144,6 +144,12 @@ export default class CustomerPackageEmailNotificationConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: customerPackageEmailNotificationConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: CustomerPackageEmailNotificationConfiguration,

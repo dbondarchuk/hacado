@@ -62,3 +62,4 @@ temp
 logo-design
 
 .trace
+docs/public/openapi/**/*.json

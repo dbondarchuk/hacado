@@ -423,6 +423,12 @@ export default class TextBeltConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: textBeltConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: TextBeltConfiguration,

@@ -1,4 +1,5 @@
 import { getActor, getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { customTextTemplatesAllowed } from "@/lib/sms/custom-text-templates";
 import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
@@ -9,11 +10,39 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-cache";
 export const revalidate = 10;
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Get a template
+ * responses:
+ *   "200":
+ *     description: Template.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/TemplateResponse"
+ *   "404":
+ *     description: Template not found.
+ * x-hacado-components:
+ *   TemplateInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/templates"
+ *       export: templateSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/templates/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/templates/[id]")("GET");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 
@@ -48,11 +77,44 @@ export async function GET(
   return NextResponse.json(template, { headers });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Update a template
+ * description: Text-message templates require custom text templates to be allowed.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/TemplateInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "403":
+ *     description: Custom text templates are unavailable.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/templates/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/templates/[id]")("PUT");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 
@@ -93,11 +155,34 @@ export async function PUT(
   return NextResponse.json(okStatus);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Delete a template
+ * responses:
+ *   "200":
+ *     description: Deleted template.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/TemplateResponse"
+ *   "404":
+ *     description: Template not found.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/templates/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/templates/[id]")("DELETE");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 

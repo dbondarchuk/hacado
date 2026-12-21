@@ -11,6 +11,48 @@ const bodySchema = z.object({
   downloadLocation: z.string().url(),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Stock Media
+ * summary: Track a stock media download
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - downloadLocation
+ *         properties:
+ *           provider:
+ *             type: string
+ *             enum:
+ *               - unsplash
+ *               - pexels
+ *             default: unsplash
+ *           downloadLocation:
+ *             type: string
+ *             format: uri
+ * responses:
+ *   "200":
+ *     description: Download tracked.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Invalid request or download location.
+ *   "401":
+ *     description: Authentication required.
+ *   "502":
+ *     description: Provider download tracking failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/stock-media/download")("POST");
   const session = await getSession();

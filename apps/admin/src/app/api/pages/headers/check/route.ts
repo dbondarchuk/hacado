@@ -1,11 +1,49 @@
 import { getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Pages
+ * summary: Check page header name availability
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ *     required: true
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Existing record to exclude.
+ * responses:
+ *   "200":
+ *     description: Availability.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - isUnique
+ *           properties:
+ *             isUnique:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/pages/headers/check")("GET");
+  const permission = await requirePermission("page", "read", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   logger.debug(
     {

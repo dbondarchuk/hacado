@@ -6,6 +6,79 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Asset Providers
+ * summary: Search an asset provider
+ * parameters:
+ *   - name: type
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - photo
+ *         - video
+ *       default: photo
+ *   - name: query
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       maximum: 80
+ *       default: 24
+ *   - name: allowPrivate
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - "0"
+ *         - "1"
+ *     description: Set to 1 to allow private assets.
+ *   - name: accept
+ *     in: query
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *     style: form
+ *     explode: true
+ *     description: Accepted media types; repeat the parameter for multiple values.
+ * responses:
+ *   "200":
+ *     description: Search results.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - items
+ *             - total
+ *             - page
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/AssetProviderItem"
+ *             total:
+ *               type: integer
+ *             page:
+ *               type: integer
+ *   "401":
+ *     description: Authentication required.
+ *   "502":
+ *     description: Provider search failed, including an unknown provider.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/asset-providers/[id]/search">,

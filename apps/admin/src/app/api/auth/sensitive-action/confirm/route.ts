@@ -14,6 +14,91 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Authentication
+ * summary: Confirm a sensitive action
+ * description: Requires an authenticated browser session. Supply the password or OTP required by the selected verification method. Critical actions require permission to manage critical integrations.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/SensitiveActionInput"
+ * responses:
+ *   "200":
+ *     description: Sensitive-action grant issued.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - success
+ *             - level
+ *           properties:
+ *             success:
+ *               const: true
+ *             level:
+ *               type: string
+ *               enum:
+ *                 x-hacado-import:
+ *                   module: "@hacado/types/auth/sensitive-action"
+ *                   export: SENSITIVE_LEVELS
+ *             scope:
+ *               type: string
+ *             action:
+ *               type: string
+ *   "400":
+ *     description: Invalid request or verification method.
+ *   "401":
+ *     description: Authentication or verification failed.
+ *   "403":
+ *     description: The user cannot manage critical integrations.
+ *   "500":
+ *     description: Confirmation failed.
+ *   "503":
+ *     description: The verification service is unavailable.
+ *   default:
+ *     description: Sensitive-action verification error.
+ * x-hacado-components:
+ *   SensitiveActionInput:
+ *     type: object
+ *     required:
+ *       - level
+ *     description: A critical action requires action. Elevated scope defaults to refund. Unknown scope/action values are ignored by the parser.
+ *     properties:
+ *       level:
+ *         type: string
+ *         enum:
+ *           x-hacado-import:
+ *             module: "@hacado/types/auth/sensitive-action"
+ *             export: SENSITIVE_LEVELS
+ *       scope:
+ *         type: string
+ *         enum:
+ *           x-hacado-import:
+ *             module: "@hacado/types/auth/sensitive-action"
+ *             export: ELEVATED_SCOPES
+ *       action:
+ *         type: string
+ *         enum:
+ *           x-hacado-import:
+ *             module: "@hacado/types/auth/sensitive-action"
+ *             export: CRITICAL_ACTIONS
+ *       resourceId:
+ *         type: string
+ *       password:
+ *         type: string
+ *       otp:
+ *         type: string
+ *       method:
+ *         type: string
+ *         enum:
+ *           x-hacado-import:
+ *             module: "@hacado/types/auth/sensitive-action"
+ *             export: SENSITIVE_VERIFY_METHODS
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/sensitive-action-confirm")("POST");
 

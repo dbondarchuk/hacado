@@ -92,9 +92,15 @@ export interface IPaymentsService {
     id: string,
     amount: number,
     source: EventSource,
+    options?: { idempotencyKey?: string },
   ): Promise<
-    | { success: false; error: string; status: number }
-    | { success: true; updatedPayment: Payment }
+    | { success: false; error: string; status: number; idempotencyKey?: string }
+    | {
+        success: true;
+        updatedPayment: Payment;
+        replayed?: boolean;
+        operationId?: string;
+      }
   >;
 
   /** Revenue, customers, and service mix for an already-resolved date window. */

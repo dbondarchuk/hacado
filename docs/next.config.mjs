@@ -9,4 +9,11 @@ const withNextra = nextra({
 
 export default withNextra({
   reactStrictMode: true,
+  redirects() {
+    return [{
+      source: "/docs/apps/forms-api",
+      destination: "/docs/apps/forms/api-reference",
+      permanent: true,
+    }];
+  },
 });

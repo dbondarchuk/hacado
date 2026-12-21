@@ -15,6 +15,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@better-auth/api-key": "1.7.29",
     "@hacado/api-sdk": "*",
     "@hacado/app-store": "*",
     "@hacado/ai-core": "*",

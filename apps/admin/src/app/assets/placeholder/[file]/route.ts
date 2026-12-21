@@ -43,6 +43,40 @@ const generatePlaceholderImage = async ({
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Generate a placeholder image
+ * description: API keys are not accepted on this non-API route.
+ * parameters:
+ *   - name: inline
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: When present, request inline disposition.
+ * responses:
+ *   "200":
+ *     description: Generated image.
+ *     content:
+ *       image/png:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *       image/jpeg:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *   "404":
+ *     description: Invalid dimensions or extension.
+ * x-hacado-path-parameters:
+ *   - name: file
+ *     in: path
+ *     required: true
+ *     description: Dimensions and extension, for example 320x200.png or 320x200.jpg.
+ *     schema:
+ *       type: string
+ */
 export async function GET(
   request: NextRequest,
   ctx: RouteContext<"/assets/placeholder/[file]">,

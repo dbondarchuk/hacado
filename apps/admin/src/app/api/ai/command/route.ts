@@ -85,6 +85,56 @@ function encodeDataStreamFinish(usage: {
   );
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - AI
+ * summary: Stream an AI writing response
+ * description: Accepts chat messages and an optional system prompt. At least one nonempty user message is required. Model and API key fields supplied by clients are ignored. Returns the AI SDK v3/v4 data-stream protocol as plain text.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - messages
+ *         properties:
+ *           system:
+ *             type: string
+ *           messages:
+ *             type: array
+ *             items:
+ *               type: object
+ *               properties:
+ *                 role:
+ *                   type: string
+ *                   enum:
+ *                     - system
+ *                     - user
+ *                     - assistant
+ *                 content: {}
+ * responses:
+ *   "200":
+ *     description: AI data stream.
+ *     content:
+ *       text/plain:
+ *         schema:
+ *           type: string
+ *     headers:
+ *       X-Vercel-AI-Data-Stream:
+ *         schema:
+ *           type: string
+ *           const: v1
+ *   "400":
+ *     description: No nonempty user message.
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: AI request failed.
+ *   "503":
+ *     description: AI streaming unavailable.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/ai/command")("POST");
 

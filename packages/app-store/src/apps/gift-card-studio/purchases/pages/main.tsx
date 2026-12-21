@@ -3,8 +3,10 @@
 import { paymentsApi } from "@hacado/api-sdk/admin/payments";
 import { Payment } from "@hacado/types/booking";
 import { PaymentDetailsDialog } from "@hacado/ui-admin-kit/payments";
+import { useAuth } from "@hacado/ui-admin/context";
 import { useReload } from "@hacado/ui-admin/hooks";
 import { dispatchDashboardBadge } from "@hacado/ui-admin/notifications";
+import { hasPermission } from "@hacado/utils/permissions";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -20,6 +22,8 @@ import { PurchasesTableAction } from "../table/table-action";
 
 export function PurchasesMainPage({ appId }: { appId: string }) {
   const searchParams = useSearchParams();
+  const { user } = useAuth();
+  const canCreate = hasPermission(user, "giftCard", "create");
   const [manualPurchaseOpen, setManualPurchaseOpen] = useState(false);
   const [purchase, setPurchase] = useState<PurchasedGiftCardListModel | null>(
     null,
@@ -40,7 +44,7 @@ export function PurchasesMainPage({ appId }: { appId: string }) {
   }, [appId]);
 
   useEffect(() => {
-    if (searchParams.get("openManual") === "1") {
+    if (canCreate && searchParams.get("openManual") === "1") {
       setManualPurchaseOpen(true);
     }
 
@@ -69,7 +73,7 @@ export function PurchasesMainPage({ appId }: { appId: string }) {
           console.error(error);
         });
     }
-  }, [appId, router, searchParams]);
+  }, [appId, canCreate, router, searchParams]);
 
   const handleManualPurchaseSuccess = useCallback(
     async (created?: PurchasedGiftCardListModel) => {
@@ -106,11 +110,15 @@ export function PurchasesMainPage({ appId }: { appId: string }) {
     <div className="flex flex-col flex-1 gap-8">
       <PurchasesTableAction
         appId={appId}
-        onOpenManualPurchase={() => setManualPurchaseOpen(true)}
+        onOpenManualPurchase={
+          canCreate ? () => setManualPurchaseOpen(true) : undefined
+        }
       />
       <PurchasesTable
         appId={appId}
-        onOpenManualPurchase={() => setManualPurchaseOpen(true)}
+        onOpenManualPurchase={
+          canCreate ? () => setManualPurchaseOpen(true) : undefined
+        }
       />
       <ManualPurchaseDialog
         appId={appId}

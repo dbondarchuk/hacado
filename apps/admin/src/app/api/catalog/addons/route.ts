@@ -7,6 +7,63 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Addons
+ * summary: List service addons
+ * parameters:
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *     description: One-based page number.
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 10
+ *     description: Maximum number of records per page.
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: sort
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: JSON array of sort options, for example [{"id":"updatedAt","desc":true}].
+ *   - name: includeUsage
+ *     in: query
+ *     schema:
+ *       type: boolean
+ *     description: Include usage information.
+ * responses:
+ *   "200":
+ *     description: A page of service addons.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/CatalogAddonResponse"
+ *             total:
+ *               type: integer
+ *           additionalProperties: true
+ * x-hacado-components:
+ *   CatalogAddonInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: appointmentAddonSchema
+ *   CatalogAddonResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/services"
+ *       export: CatalogAddonResponse
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/addons")("GET");
   const servicesContainer = await getServicesContainer();
@@ -59,6 +116,34 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(addons, { headers });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Addons
+ * summary: Create a service addon
+ * description: Requires the service create permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CatalogAddonInput"
+ * responses:
+ *   "201":
+ *     description: Created service addon.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogAddonResponse"
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/addons")("POST");
   const auth = await requirePermission("service", "create", logger);

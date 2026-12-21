@@ -16,6 +16,64 @@ function parseMediaType(raw: string | null): StockMediaType {
   return raw === "video" ? "video" : "photo";
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Stock Media
+ * summary: Search stock media
+ * parameters:
+ *   - name: provider
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - unsplash
+ *         - pexels
+ *       default: unsplash
+ *   - name: type
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - photo
+ *         - video
+ *       default: photo
+ *   - name: query
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       maximum: 80
+ *       default: 24
+ * responses:
+ *   "200":
+ *     description: Stock media search results.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/types/stock-media"
+ *             export: StockMediaProviderSearchResult
+ *           x-typescript-component: StockMediaSearchResponse
+ *   "401":
+ *     description: Authentication required.
+ *   "405":
+ *     description: Provider does not support the requested media type.
+ *   "502":
+ *     description: Stock media search failed.
+ *   "503":
+ *     description: Provider is not configured.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/stock-media/search")("GET");
   const session = await getSession();

@@ -7,6 +7,41 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Services
+ * summary: Delete services
+ * description: Requires the service delete permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CatalogBulkDeleteInput"
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - ok
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ * x-hacado-components:
+ *   CatalogBulkDeleteInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/bulk-delete"
+ *       export: bulkDeleteSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/services/delete")("POST");
   const auth = await requirePermission("service", "delete", logger);

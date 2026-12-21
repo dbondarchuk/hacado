@@ -70,6 +70,38 @@ function responseFromSizedResult(result: SizedPublicImageResult): NextResponse {
   });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Retrieve an asset file
+ * description: The catch-all slug is an asset path and can contain multiple segments. A missing path returns 404. Depending on storage configuration and image variants, the response may redirect to a public asset URL. API keys are not accepted on this non-API route.
+ * parameters:
+ *   - name: inline
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: When present, request inline disposition.
+ *   - name: size
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Optional supported image variant size.
+ * responses:
+ *   "200":
+ *     description: Asset bytes.
+ *     content:
+ *       application/octet-stream:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *   "301":
+ *     description: Redirect to public object storage.
+ *   "302":
+ *     description: Redirect to a sized image.
+ *   "404":
+ *     description: Asset or path not found.
+ */
 export async function GET(
   request: NextRequest,
   ctx: RouteContext<"/assets/[[...slug]]">,

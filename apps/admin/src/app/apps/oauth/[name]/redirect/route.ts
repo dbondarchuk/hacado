@@ -9,6 +9,28 @@ const PAYMENT_OAUTH_APPS = new Set(["stripe", "square"]);
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Handle an app OAuth callback
+ * description: Forwards the callback to the named app. Payment integration reconnects may require a previously issued OAuth reconnect allowance. API keys are not accepted on this non-API route.
+ * parameters:
+ *   - name: state
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: App ID; required for payment OAuth apps.
+ * responses:
+ *   "201":
+ *     description: Callback processed; returns an HTML page that closes the window.
+ *     content:
+ *       text/html:
+ *         schema:
+ *           type: string
+ *   "403":
+ *     description: Payment OAuth state or reconnect allowance is missing or invalid.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/apps/oauth/[name]/redirect">,

@@ -4,6 +4,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Get an Avo inspection image
+ * parameters:
+ *   - name: key
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *     description: Inspection media storage key.
+ * responses:
+ *   "200":
+ *     description: Inspection image.
+ *     content:
+ *       image/png:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *   "401":
+ *     description: Authentication required.
+ *   "404":
+ *     description: Image not found or not accessible.
+ *   "413":
+ *     description: Image too large.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/inspection-assets")("GET");
   try {
@@ -61,6 +88,44 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Release Avo inspection images
+ * description: Deletes accessible inspection images; keys owned by other users are skipped.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - keys
+ *         properties:
+ *           keys:
+ *             type: array
+ *             maxItems: 100
+ *             items:
+ *               type: string
+ *               pattern: ^private/avo-inspections/[a-fA-F0-9-]+\.png$
+ * responses:
+ *   "200":
+ *     description: Release processed.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - released
+ *           properties:
+ *             released:
+ *               const: true
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/inspection-assets")("POST");
   const session = await getSession();

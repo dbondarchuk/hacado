@@ -30,6 +30,74 @@ type Action = (typeof ACTIONS)[number];
 
 const REQUIRES_APPOINTMENT: Action[] = ["reassign", "assign"];
 
+/**
+ * @openapi
+ * tags:
+ *   - Synced Payments
+ * summary: Apply a synced payment action
+ * description: Requires syncedPayment manage permission. assign and reassign need appointmentId; record needs customerId and a standalone paymentType; update needs non-negative paymentAmount and tip and an assignable paymentType. confirm, revert, unassign, and unrecord ignore the body.
+ * requestBody:
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           appointmentId:
+ *             type: string
+ *           customerId:
+ *             type: string
+ *           paymentType:
+ *             type: string
+ *             enum:
+ *               x-hacado-import:
+ *                 module: "@hacado/types/booking"
+ *                 export: syncedPaymentAssignablePaymentTypes
+ *             description:
+ *               x-hacado-import:
+ *                 module: "@hacado/types/booking"
+ *                 export: syncedPaymentStandalonePaymentTypes
+ *                 format:
+ *                   prefix: "For record, allowed values are "
+ *                   suffix: .
+ *           paymentAmount:
+ *             type: number
+ *             minimum: 0
+ *           tip:
+ *             type: number
+ *             minimum: 0
+ * responses:
+ *   "200":
+ *     description: Action result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/SyncedPaymentResponse"
+ *   "400":
+ *     description: Unknown action or invalid action input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient syncedPayment permission.
+ *   "500":
+ *     description: Action failed.
+ * x-hacado-path-parameters:
+ *   - name: action
+ *     in: path
+ *     required: true
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - confirm
+ *         - reject
+ *         - reassign
+ *         - assign
+ *         - ignore
+ *         - record
+ *         - unassign
+ *         - unrecord
+ *         - update
+ *         - revert
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/synced-payments/[id]/[action]">,

@@ -1315,6 +1315,8 @@ assets:
     assetTotalSizeLimitReached: La taille totale maximale de l'actif a été atteinte.
 activity:
   actor:
+    memberViaApi: "{actor} via l’API ({token})"
+    memberViaApiWithPreview: "{actor} via l’API ({token} - {preview}...)"
     system: Système
     member: "Membre : {name}"
     visitor: "Visiteur : {name}"
@@ -4866,3 +4868,24 @@ avoInsights:
     occasion: Occasion
     country: Pays
   previewUnavailable: Aperçu indisponible. Vous pouvez enregistrer un brouillon privé et l’examiner dans l’éditeur.
+
+apiTokens:
+  recreateRequired: "Recréez ce jeton pour l’utiliser avec cette organisation."
+  revokeConfirmTitle: "Révoquer le jeton API ?"
+  revokeConfirmDescription: "{name} cessera de fonctionner immédiatement. Les applications utilisant ce jeton perdront l’accès."
+  tableName: "Nom"
+  tableValue: "Valeur"
+  tableAction: "Action"
+  emptyTitle: "Aucun jeton API"
+  emptyDescription: "Créez un jeton pour accéder à l’API."
+  title: "Jetons API"
+  description: "Les jetons donnent accès à l’API de cette organisation avec les autorisations de votre compte. Envoyez le jeton dans l’en-tête X-API-Key."
+  name: "Nom du jeton"
+  create: "Créer un jeton"
+  copyNotice: "Copiez ce jeton maintenant. Il ne sera plus affiché."
+  copy: "Copier"
+  revoke: "Révoquer"
+  loadError: "Impossible de charger les jetons."
+  createError: "Impossible de créer le jeton."
+  revokeError: "Impossible de révoquer le jeton."
+  token: "jeton"

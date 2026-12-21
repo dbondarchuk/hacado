@@ -1,11 +1,49 @@
 import { getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Check asset filename uniqueness
+ * parameters:
+ *   - name: filename
+ *     in: query
+ *     description: Filename to check.
+ *     schema:
+ *       type: string
+ *     required: true
+ *   - name: id
+ *     in: query
+ *     description: Asset ID to exclude.
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Filename availability.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - isUnique
+ *           properties:
+ *             isUnique:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request.
+ *   "500":
+ *     description: Asset operation failed.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/assets/check")("GET");
+  const permission = await requirePermission("page", "read", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   logger.debug(
     {

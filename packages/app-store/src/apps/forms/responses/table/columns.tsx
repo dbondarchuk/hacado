@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   CustomerName,
   getColumnSortOptions,
@@ -12,6 +13,7 @@ import {
 import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { Link } from "@hacado/ui/link";
+import { hasPermission } from "@hacado/utils/permissions";
 import { ColumnDef } from "@tanstack/react-table";
 import React from "react";
 import { FormResponseListModel, FormResponseModel } from "../../models";
@@ -69,6 +71,24 @@ const AnswersPreviewCell: React.FC<{ response: ResponsesTableRow }> = ({
 export type ResponsesTableRow = FormResponseListModel & { appId: string };
 export type ResponseTableRow = ResponsesTableRow;
 
+const FormNameCell: React.FC<{ response: ResponsesTableRow }> = ({
+  response,
+}) => {
+  const { user } = useAuth();
+  const name = response.formName ?? response.formId;
+  return hasPermission(user, "page", "update") ? (
+    <Link
+      href={`/dashboard/forms/edit?id=${response.formId}`}
+      variant="underline"
+      size="sm"
+    >
+      {name}
+    </Link>
+  ) : (
+    <span>{name}</span>
+  );
+};
+
 export const columns: ColumnDef<ResponsesTableRow>[] = [
   {
     id: "select",
@@ -96,15 +116,7 @@ export const columns: ColumnDef<ResponsesTableRow>[] = [
     enableHiding: false,
   },
   {
-    cell: ({ row }) => (
-      <Link
-        href={`/dashboard/forms/edit?id=${row.original.formId}`}
-        variant="underline"
-        size="sm"
-      >
-        {row.original.formName ?? row.original.formId}
-      </Link>
-    ),
+    cell: ({ row }) => <FormNameCell response={row.original} />,
     id: "formName",
     header: tableSortHeader<FormsAdminNamespace, FormsAdminKeys>(
       "responses.table.columns.form",

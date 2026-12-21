@@ -17,6 +17,38 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Preview prepared insight material
+ * description: "The content type and response depend on the prepared asset: email previews and page styling return JSON, while app assets return app-defined content."
+ * parameters:
+ *   - name: id
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *     description: Preparation ID.
+ * responses:
+ *   "200":
+ *     description: Prepared material preview.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           additionalProperties: true
+ *       application/octet-stream:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *   "403":
+ *     description: Asset access denied.
+ *   "404":
+ *     description: Preparation or preview not found.
+ *   "409":
+ *     description: Preview cannot be rendered.
+ */
 export async function GET(request: NextRequest) {
   try {
     const { service, access, services } = await getInsightAccess();

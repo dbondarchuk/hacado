@@ -4,6 +4,7 @@ import type { IEventService } from "@hacado/types/services";
 import { randomUUID } from "crypto";
 import { BaseBullMQClient } from "../bullmq/base-bullmq-client";
 import { serializeJobData } from "../bullmq/jobs/utils";
+import { addAppRequestSourceMetadata } from "./app-request-source";
 import type { BullMQEventConfig } from "./bullmq-event-types";
 
 export class BullMQEventService
@@ -33,7 +34,7 @@ export class BullMQEventService
       payload,
       organizationId: this.organizationId,
       createdAt: new Date(),
-      source,
+      source: addAppRequestSourceMetadata(this.organizationId, source),
     };
 
     const queue = this.getQueue(this.config.queues.events.name);

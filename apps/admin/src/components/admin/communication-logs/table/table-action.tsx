@@ -198,9 +198,11 @@ export const CommunicationLogsTableAction: React.FC<{
   );
 
   const toolbarActions =
-    allowClearAll || actions ? (
+    (allowClearAll && showMemberFilter) || actions ? (
       <>
-        {allowClearAll ? <ClearAllCommunicationLogsButton /> : null}
+        {allowClearAll && showMemberFilter ? (
+          <ClearAllCommunicationLogsButton />
+        ) : null}
         {actions}
       </>
     ) : undefined;
@@ -253,9 +255,11 @@ export const CommunicationLogsTableAction: React.FC<{
           onReset={resetFilters}
         />
       </DataTableToolbar>
-      <SelectionActionBar count={rowSelection.length}>
-        <ClearSelectedCommunicationLogsButton selected={rowSelection} />
-      </SelectionActionBar>
+      {showMemberFilter ? (
+        <SelectionActionBar count={rowSelection.length}>
+          <ClearSelectedCommunicationLogsButton selected={rowSelection} />
+        </SelectionActionBar>
+      ) : null}
     </div>
   );
 };

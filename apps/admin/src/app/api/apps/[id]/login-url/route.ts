@@ -1,4 +1,4 @@
-import { getServicesContainer } from "@/app/utils";
+import { getServicesContainer, getSession } from "@/app/utils";
 import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
 import {
   getSensitiveSessionContext,
@@ -6,13 +6,35 @@ import {
   throwNeedsReauth,
 } from "@/lib/auth/sensitive-action";
 import { appRequiresSensitiveGrant } from "@/lib/auth/sensitive-app-gates";
+import { withCatalogTarget } from "@hacado/app-store/utils";
 import { getLoggerFactory } from "@hacado/logger";
 import { SensitiveActionError } from "@hacado/types/auth/sensitive-action";
+import { hasPermission } from "@hacado/utils/permissions";
 import { canManageCriticalIntegrations } from "@hacado/utils/sensitive-action-authz";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Get an app login URL
+ * description: Checks app access. Reconnecting certain sensitive integrations can require critical reauthentication and authorization to manage integrations.
+ * responses:
+ *   "200":
+ *     description: The app-provided login URL.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *   "403":
+ *     description: The sensitive integration action is forbidden.
+ *   "500":
+ *     description: Failed to get the login URL.
+ *   default:
+ *     description: Sensitive-action or app-specific error.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/apps/[id]/login-url">,
@@ -29,7 +51,18 @@ export async function GET(
   );
 
   try {
-    const app = await assertCanAccessConnectedApp(id);
+    const session = await getSession();
+    const app = await assertCanAccessConnectedApp(id, session.user);
+    if (
+      withCatalogTarget(app).target === "company" &&
+      !hasPermission(session.user, "app", "useCompany")
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden", code: "forbidden" },
+        { status: 403 },
+      );
+    }
+
     const loginUrlAction = appRequiresSensitiveGrant(app.name, "loginUrl");
     // Clients flip status to "pending" before calling login-url on reconnect.
     // Treat any gated app that already has an account as a reconnect, not
@@ -80,6 +113,13 @@ export async function GET(
     const sensitiveResponse = sensitiveErrorResponse(error);
 
     if (sensitiveResponse) return sensitiveResponse;
+
+    if (error?.status === 403) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden", code: "forbidden" },
+        { status: 403 },
+      );
+    }
 
     logger.error(
       {

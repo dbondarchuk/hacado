@@ -45,6 +45,12 @@ export default class IcsConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: icsLinkCalendarSourceSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: IcsLinkCalendarSource,

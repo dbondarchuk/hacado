@@ -1,0 +1,16 @@
+---
+title: Forms API
+description: API actions for the Forms app.
+---
+
+import { AppActionsApiReference } from "../../../components/app-actions-api-reference";
+
+# Forms API
+
+Use an [API token](/docs/api-reference/tokens) and the ID of an installed Forms app. Find the ID using the [Apps API](/docs/api-reference/apps). The token's user must have access to the app.
+
+Each action uses `POST /api/apps/{id}/process`; the `type` field selects the action. The reference currently covers form creation, retrieval, update, and deletion. Forms with responses cannot be deleted.
+
+[Download the Forms OpenAPI schema](/openapi/forms/schema.json)
+
+<AppActionsApiReference app="forms" />

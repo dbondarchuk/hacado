@@ -21,7 +21,10 @@ import {
   TooltipResponsiveContent,
   TooltipResponsiveTrigger,
 } from "@hacado/ui/tooltip-responsive";
-import { canManageSyncedPayments } from "@hacado/utils/permissions";
+import {
+  canManageSyncedPayments,
+  hasPermission,
+} from "@hacado/utils/permissions";
 import {
   Ban,
   Check,
@@ -188,6 +191,7 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
     method === "payment-link" && status === "pending";
 
   const canEditInStore =
+    (!!payment.appointmentId || hasPermission(user, "customer", "update")) &&
     method !== "online" &&
     method !== "gift-card" &&
     method !== "payment-link" &&

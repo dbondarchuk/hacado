@@ -248,6 +248,8 @@ export type PaymentUpdateModel = {
   refunds?: {
     amount: number;
     refundedAt: Date;
+    /** Internal operation fingerprint used to recognize refund retries. */
+    idempotencyKey?: string;
   }[];
 } & (
   | {

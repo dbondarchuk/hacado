@@ -1,9 +1,43 @@
 import { getActor, getServicesContainer } from "@/app/utils";
 import { requireCanUpdateAppointment } from "@/lib/auth/require-appointment-update";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { inStorePaymentUpdateModelSchema } from "@hacado/types/booking";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Update an in-store payment
+ * description: Appointment payments require permission to update the appointment. Online, gift-card, payment-link, and non-updatable payments cannot be updated.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/InStorePaymentInput"
+ * responses:
+ *   "200":
+ *     description: Updated payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PaymentResponse"
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ * x-hacado-components:
+ *   InStorePaymentInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: inStorePaymentUpdateModelSchema
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/payments/instore/[id]">,
@@ -53,6 +87,25 @@ export async function PUT(
     );
 
     if (!auth.ok) return auth.response;
+  } else {
+    const auth = await requirePermission("customer", "update", logger);
+    if (!auth.ok) return auth.response;
+  }
+
+  if (
+    update.customerId !== payment.customerId ||
+    update.method === "gift-card" ||
+    (update.appointmentId !== undefined &&
+      update.appointmentId !== payment.appointmentId)
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: "forbidden",
+        error: "Cannot change the payment's associated records",
+      },
+      { status: 403 },
+    );
   }
 
   if (
@@ -102,6 +155,28 @@ export async function PUT(
   return NextResponse.json(result, { status: 200 });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Delete an in-store payment
+ * description: Appointment payments require permission to update the appointment. Online, gift-card, payment-link, and non-updatable payments cannot be deleted.
+ * responses:
+ *   "200":
+ *     description: Deleted payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PaymentResponse"
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/payments/instore/[id]">,
@@ -130,6 +205,9 @@ export async function DELETE(
       logger,
     );
 
+    if (!auth.ok) return auth.response;
+  } else {
+    const auth = await requirePermission("customer", "update", logger);
     if (!auth.ok) return auth.response;
   }
 

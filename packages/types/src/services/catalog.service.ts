@@ -32,6 +32,11 @@ export type AddonsType<T extends boolean | undefined> = T extends true
     }
   : AppointmentAddon;
 
+/** List results optionally include usage; single-record responses omit it. */
+export type CatalogFieldResponse = FieldsType<boolean>;
+export type CatalogAddonResponse = AddonsType<boolean>;
+export type CatalogDiscountResponse = Discount & { usedCount?: number };
+
 export interface ICatalogService {
   /** Fields */
   getField(id: string): Promise<ServiceField | null>;

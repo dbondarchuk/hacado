@@ -7,6 +7,28 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Services
+ * summary: Get a service
+ * responses:
+ *   "200":
+ *     description: The service.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogServiceResponse"
+ *   "404":
+ *     description: Not found.
+ *   "500":
+ *     description: The operation failed.
+ * x-hacado-components:
+ *   CatalogServiceInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: appointmentOptionSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/services/[id]">,
@@ -68,6 +90,36 @@ export async function GET(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Services
+ * summary: Update a service
+ * description: Requires the service update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CatalogServiceInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - ok
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/services/[id]">,
@@ -156,6 +208,28 @@ export async function PUT(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Services
+ * summary: Delete a service
+ * description: Requires the service delete permission.
+ * responses:
+ *   "200":
+ *     description: Deleted service.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogServiceResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/services/[id]">,

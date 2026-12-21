@@ -1,4 +1,4 @@
-import { IPaymentProcessor } from "@hacado/types/apps";
+import { IPaymentProcessor, type ConnectedAppData } from "@hacado/types/apps";
 import {
   AppointmentRequest,
   getIntentBaseAmount,
@@ -43,6 +43,7 @@ import {
 } from "@hacado/types/services";
 import { escapeRegex } from "@hacado/utils/string";
 import { Document, Filter, ObjectId, Sort } from "mongodb";
+import { createHash, randomUUID } from "node:crypto";
 import {
   APPOINTMENTS_COLLECTION_NAME,
   CUSTOMERS_COLLECTION_NAME,
@@ -936,26 +937,93 @@ export class PaymentsService extends BaseService implements IPaymentsService {
     id: string,
     amount: number,
     source: EventSource,
+    options?: { idempotencyKey?: string },
+  ): Promise<
+    | { success: false; error: string; status: number; idempotencyKey?: string }
+    | {
+        success: true;
+        updatedPayment: Payment;
+        replayed?: boolean;
+        operationId?: string;
+      }
+  > {
+    const idempotencyKey = options?.idempotencyKey ?? randomUUID();
+    const result = await this.refundPaymentIdempotently(
+      id,
+      amount,
+      source,
+      idempotencyKey,
+    );
+
+    return result.success ? result : { ...result, idempotencyKey };
+  }
+
+  /** Store a request before contacting a processor so retries retain the same identity. */
+  private async refundPaymentIdempotently(
+    id: string,
+    amount: number,
+    source: EventSource,
+    key: string,
   ): Promise<
     | { success: false; error: string; status: number }
-    | { success: true; updatedPayment: Payment }
+    | {
+        success: true;
+        updatedPayment: Payment;
+        replayed?: boolean;
+        operationId?: string;
+      }
   > {
-    const logger = this.loggerFactory("refundPayment");
-    logger.debug({ paymentId: id, amount }, "Processing payment refund");
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return { success: false, error: "invalid_refund_amount", status: 400 };
+    }
 
-    const payment = await this.getPayment(id);
-    if (!payment) {
-      logger.warn({ paymentId: id, amount }, "Payment not found for refund");
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify([this.organizationId, id, key]))
+      .digest("hex")
+      .slice(0, 32);
+
+    const db = await getDbConnection();
+    const payments = db.collection<
+      Payment & {
+        refundRequests?: Array<{
+          key: string;
+          amount: number;
+          startedAt: Date;
+        }>;
+      }
+    >(PAYMENTS_COLLECTION_NAME);
+
+    const identity = { _id: id, organizationId: this.organizationId };
+    const now = new Date();
+    const existing = await payments.findOne(identity);
+    if (!existing) {
       return { success: false, error: "payment_not_found", status: 404 };
     }
 
+    const recorded = (existing.refunds as Payment["refunds"])?.find(
+      (refund) => refund.idempotencyKey === fingerprint,
+    );
+
+    if (recorded) {
+      if (recorded.amount !== amount) {
+        return {
+          success: false,
+          error: "refund_idempotency_conflict",
+          status: 409,
+        };
+      }
+
+      return {
+        success: true,
+        updatedPayment: existing as Payment,
+        replayed: true,
+        operationId: fingerprint,
+      };
+    }
+
+    const payment = existing as Payment;
     const processor = getPaymentProcessorRefundTarget(payment);
     if (payment.method !== "gift-card" && !processor) {
-      logger.error(
-        { paymentId: id, method: payment.method, amount },
-        "Payment method not supported for refund",
-      );
-
       return {
         success: false,
         error: "only_online_and_gift_card_payments_supported",
@@ -963,34 +1031,12 @@ export class PaymentsService extends BaseService implements IPaymentsService {
       };
     }
 
-    // if (payment.status !== "paid") {
-    //   logger.error(
-    //     { paymentId: id, status: payment.status, amount },
-    //     "Wrong payment status for refund"
-    //   );
+    const total = (payment.refunds ?? []).reduce(
+      (sum, refund) => sum + refund.amount,
+      0,
+    );
 
-    //   return { success: false, error: "wrong_payment_status", status: 405 };
-    // }
-
-    const totalRefunded =
-      (payment.refunds || [])?.reduce(
-        (acc, refund) => acc + refund.amount,
-        0,
-      ) || 0;
-
-    if (totalRefunded + amount > payment.amount) {
-      logger.error(
-        {
-          paymentId: id,
-          amount,
-          totalRefunded: payment.refunds?.reduce(
-            (acc, refund) => acc + refund.amount,
-            0,
-          ),
-        },
-        "Refund amount exceeds payment amount",
-      );
-
+    if (total + amount > payment.amount) {
       return {
         success: false,
         error: "refund_amount_exceeds_payment_amount",
@@ -998,152 +1044,243 @@ export class PaymentsService extends BaseService implements IPaymentsService {
       };
     }
 
-    if (payment.method === "gift-card") {
-      return this.refundGiftCardPayment(payment, amount, source);
+    let paymentProcessor:
+      | { app: ConnectedAppData; service: IPaymentProcessor }
+      | undefined;
+
+    if (processor) {
+      try {
+        paymentProcessor =
+          await this.connectedAppsService.getAppService<IPaymentProcessor>(
+            processor.appId,
+          );
+      } catch (error) {
+        this.loggerFactory("refundPayment").error(
+          { paymentId: id, error },
+          "Failed to load payment processor",
+        );
+
+        return { success: false, error: "refund_failed", status: 502 };
+      }
+
+      if (
+        !paymentProcessor.service.refundPayment ||
+        !paymentProcessor.service.supportsRefundIdempotency
+      ) {
+        return {
+          success: false,
+          error: "idempotent_refund_not_supported",
+          status: 405,
+        };
+      }
     }
 
-    return this.refundProcessorPayment(payment, amount, source);
-  }
-
-  private async refundGiftCardPayment(
-    payment: Payment,
-    amount: number,
-    source: EventSource,
-  ): Promise<
-    | { success: false; error: string; status: number }
-    | { success: true; updatedPayment: Payment }
-  > {
-    const logger = this.loggerFactory("refundGiftCardPayment");
-    logger.debug(
-      { paymentId: payment._id, amount },
-      "Processing gift card payment refund",
-    );
-
-    const updatedPayment = await this.updatePayment(
-      payment._id,
+    await payments.updateOne(
       {
-        status: "refunded",
-        refunds: [
-          ...(payment.refunds || []),
-          { amount, refundedAt: new Date() },
-        ],
+        ...identity,
+        "refundRequests.key": { $ne: fingerprint },
+        $expr: {
+          $lte: [
+            {
+              $add: [
+                amount,
+                {
+                  $sum: {
+                    $map: {
+                      input: { $ifNull: ["$refunds", []] },
+                      as: "refund",
+                      in: "$$refund.amount",
+                    },
+                  },
+                },
+                {
+                  $sum: {
+                    $map: {
+                      input: {
+                        $filter: {
+                          input: { $ifNull: ["$refundRequests", []] },
+                          as: "request",
+                          cond: {
+                            $not: [
+                              {
+                                $in: [
+                                  "$$request.key",
+                                  {
+                                    $map: {
+                                      input: { $ifNull: ["$refunds", []] },
+                                      as: "refund",
+                                      in: {
+                                        $ifNull: [
+                                          "$$refund.idempotencyKey",
+                                          null,
+                                        ],
+                                      },
+                                    },
+                                  },
+                                ],
+                              },
+                            ],
+                          },
+                        },
+                      },
+                      as: "pending",
+                      in: "$$pending.amount",
+                    },
+                  },
+                },
+              ],
+            },
+            "$amount",
+          ],
+        },
       },
-      source,
+      {
+        $push: { refundRequests: { key: fingerprint, amount, startedAt: now } },
+      } as Document,
     );
 
-    logger.debug(
-      { paymentId: payment._id, amount },
-      "Successfully processed gift card payment refund, executing hooks",
+    const registered = await payments.findOne(identity);
+    if (!registered) {
+      return { success: false, error: "payment_not_found", status: 404 };
+    }
+
+    const operation = (
+      registered.refundRequests as
+        | Array<{ key: string; amount: number; startedAt: Date }>
+        | undefined
+    )?.find((entry) => entry.key === fingerprint);
+
+    if (!operation) {
+      return {
+        success: false,
+        error: "refund_amount_reserved_or_exceeds_payment_amount",
+        status: 409,
+      };
+    }
+
+    if (operation.amount !== amount) {
+      return {
+        success: false,
+        error: "refund_idempotency_conflict",
+        status: 409,
+      };
+    }
+
+    const finished = (registered.refunds as Payment["refunds"])?.find(
+      (entry) => entry.idempotencyKey === fingerprint,
+    );
+
+    if (finished) {
+      return {
+        success: true,
+        updatedPayment: registered as Payment,
+        replayed: true,
+        operationId: fingerprint,
+      };
+    }
+
+    // Provider deduplication is time-limited. Do not retry an uncertain old request automatically.
+    if (
+      Date.now() - new Date(operation.startedAt).getTime() >
+      12 * 60 * 60 * 1000
+    ) {
+      return {
+        success: false,
+        error: "refund_idempotency_expired",
+        status: 409,
+      };
+    }
+
+    const current = registered as Payment;
+    const refunded = (current.refunds ?? []).reduce(
+      (sum, refund) => sum + refund.amount,
+      0,
+    );
+
+    if (refunded + amount > current.amount) {
+      return {
+        success: false,
+        error: "refund_amount_exceeds_payment_amount",
+        status: 405,
+      };
+    }
+
+    if (paymentProcessor) {
+      try {
+        const result = await paymentProcessor.service.refundPayment!(
+          paymentProcessor.app,
+          current,
+          amount,
+          { idempotencyKey: fingerprint },
+        );
+
+        if (!result.success) {
+          return {
+            success: false,
+            error: result.error || "app_does_not_support_refund",
+            status: 400,
+          };
+        }
+      } catch (error) {
+        this.loggerFactory("refundPayment").error(
+          { paymentId: id, error },
+          "Payment refund failed",
+        );
+
+        return { success: false, error: "refund_failed", status: 502 };
+      }
+    }
+
+    const updated = await payments.findOneAndUpdate(
+      { ...identity, "refunds.idempotencyKey": { $ne: fingerprint } },
+      {
+        $set: { status: "refunded", updatedAt: new Date() },
+        $push: {
+          refunds: {
+            amount,
+            refundedAt: new Date(),
+            idempotencyKey: fingerprint,
+          },
+        },
+      } as Document,
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      const replay = await payments.findOne(identity);
+      const saved = (replay?.refunds as Payment["refunds"])?.find(
+        (entry) => entry.idempotencyKey === fingerprint,
+      );
+
+      if (replay && saved?.amount === amount) {
+        return {
+          success: true,
+          updatedPayment: replay as Payment,
+          replayed: true,
+          operationId: fingerprint,
+        };
+      }
+
+      return { success: false, error: "refund_record_failed", status: 409 };
+    }
+
+    const updatedPayment = updated as Payment;
+    await this.eventService.emit(
+      PAYMENT_UPDATED_EVENT_TYPE,
+      {
+        payment: updatedPayment,
+        update: { status: "refunded", refunds: updatedPayment.refunds },
+      } satisfies PaymentUpdatedPayload,
+      source,
     );
 
     await this.eventService.emit(
       PAYMENT_REFUNDED_EVENT_TYPE,
-      {
-        payment: updatedPayment,
-        amount,
-      } satisfies PaymentRefundedPayload,
+      { payment: updatedPayment, amount } satisfies PaymentRefundedPayload,
       source,
     );
 
-    return { success: true, updatedPayment };
-  }
-
-  private async refundProcessorPayment(
-    payment: Payment,
-    amount: number,
-    source: EventSource,
-  ): Promise<
-    | { success: false; error: string; status: number }
-    | { success: true; updatedPayment: Payment }
-  > {
-    const logger = this.loggerFactory("refundProcessorPayment");
-    const processor = getPaymentProcessorRefundTarget(payment);
-    logger.debug(
-      {
-        paymentId: payment._id,
-        amount,
-        method: payment.method,
-        processorAppId: processor?.appId,
-      },
-      "Processing processor payment refund",
-    );
-
-    if (!processor) {
-      return {
-        success: false,
-        error: "only_online_and_gift_card_payments_supported",
-        status: 405,
-      };
-    }
-
-    try {
-      const { app, service } =
-        await this.connectedAppsService.getAppService<IPaymentProcessor>(
-          processor.appId,
-        );
-
-      if (!service.refundPayment) {
-        logger.error(
-          { paymentId: payment._id, appId: processor.appId, amount },
-          "Refund not supported by payment app",
-        );
-
-        throw new Error("refund_not_supported");
-      }
-
-      const result = await service.refundPayment(app, payment, amount);
-      if (result.success) {
-        const updatedPayment = await this.updatePayment(
-          payment._id,
-          {
-            status: "refunded",
-            refunds: [
-              ...(payment.refunds || []),
-              { amount, refundedAt: new Date() },
-            ],
-          },
-          source,
-        );
-
-        logger.debug(
-          { paymentId: payment._id, amount },
-          "Successfully processed payment refund, executing hooks",
-        );
-
-        await this.eventService.emit(
-          PAYMENT_REFUNDED_EVENT_TYPE,
-          {
-            payment: updatedPayment,
-            amount,
-          } satisfies PaymentRefundedPayload,
-          source,
-        );
-
-        return { success: true, updatedPayment };
-      }
-
-      logger.error(
-        { paymentId: payment._id, error: result.error, amount },
-        "Payment app refund failed",
-      );
-
-      return {
-        success: false,
-        status: 400,
-        error: result.error || "app_does_not_support_refund",
-      };
-    } catch (error) {
-      logger.error(
-        { paymentId: payment._id, error, amount },
-        "Payment app does not support refund",
-      );
-
-      return {
-        success: false,
-        error: "app_does_not_support_refund",
-        status: 405,
-      };
-    }
+    return { success: true, updatedPayment, operationId: fingerprint };
   }
 
   public async getFinancialOverview(input?: {

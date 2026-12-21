@@ -3,8 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-admin-openapi.mjs",
     "dev": "next dev --port 3003",
+    "prebuild": "node scripts/prepare-admin-openapi.mjs",
     "build": "next build",
+    "generate:admin-openapi": "node --import tsx scripts/generate-admin-openapi.ts && node --import tsx scripts/generate-app-actions-openapi.ts && node --import tsx scripts/generate-app-actions-openapi.ts blog && node --import tsx scripts/generate-app-actions-openapi.ts waitlist && node --import tsx scripts/generate-app-actions-openapi.ts gift-card-studio && node --import tsx scripts/generate-app-actions-openapi.ts busy-events && node --import tsx scripts/generate-app-actions-openapi.ts weekly-schedule && node --import tsx scripts/generate-app-config-openapi.ts",
+    "check:admin-openapi": "node --import tsx scripts/generate-admin-openapi.ts --check && node --import tsx scripts/generate-app-actions-openapi.ts --check && node --import tsx scripts/generate-app-actions-openapi.ts blog --check && node --import tsx scripts/generate-app-actions-openapi.ts waitlist --check && node --import tsx scripts/generate-app-actions-openapi.ts gift-card-studio --check && node --import tsx scripts/generate-app-actions-openapi.ts busy-events --check && node --import tsx scripts/generate-app-actions-openapi.ts weekly-schedule --check && node --import tsx scripts/generate-app-config-openapi.ts --check",
+    "test:admin-openapi": "node --import tsx --test scripts/admin-openapi/*.test.ts",
     "postbuild": "pagefind --site .next/server/app --output-path public/_pagefind",
     "start": "next start --port 3003",
     "serve": "next start --port 3003",
@@ -12,12 +17,14 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
+    "@scalar/api-reference-react": "^0.9.107",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
     "nextra": "^4.6.1",
     "nextra-theme-docs": "^4.6.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
@@ -25,9 +32,12 @@
     "@types/react-dom": "19.3.0",
     "pagefind": "^1.4.0",
     "patch-package": "^8.0.1",
-    "typescript": "~5.9.3"
+    "tsx": "4.19.0",
+    "typescript": "~5.9.3",
+    "typescript-json-schema": "0.68.0",
+    "yaml": "^2.9.1"
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22.0"
   }
 }

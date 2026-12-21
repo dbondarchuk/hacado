@@ -11,6 +11,46 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Calendar
+ * summary: List calendar events
+ * parameters:
+ *   - name: start
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: end
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: member
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Member filter; access is limited by the user's calendar permissions.
+ *   - name: includeClosed
+ *     in: query
+ *     schema:
+ *       type: boolean
+ *       default: false
+ * responses:
+ *   "200":
+ *     description: Events in the requested range.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/CalendarEventResponse"
+ *   "400":
+ *     description: Missing or invalid date range.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/calendar/events")("GET");
   const servicesContainer = await getServicesContainer();

@@ -8,6 +8,42 @@ import { PaymentLinkPayment } from "@hacado/types/booking";
 import { hasPermission } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Resend a payment link
+ * description: The payment link must be pending. SMS delivery requires customer consent. Requires permission to update the related appointment, or customer update or billing manage permission for a payment without an appointment.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/PaymentLinkResendInput"
+ * responses:
+ *   "200":
+ *     description: Updated payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             payment:
+ *               $ref: "#/components/schemas/PaymentResponse"
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ * x-hacado-components:
+ *   PaymentLinkResendInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/payments"
+ *       export: resendPaymentLinkSchema
+ */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

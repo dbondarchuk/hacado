@@ -78,6 +78,12 @@ export class WebhooksConnectedApp implements IConnectedApp, IEventSubscriber {
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: webhooksConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     data: unknown,

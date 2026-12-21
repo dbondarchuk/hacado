@@ -1,4 +1,5 @@
 import { getServicesContainer, getWebsiteUrl } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { Appointment } from "@hacado/types/booking";
 import { Customer } from "@hacado/types/customers";
@@ -10,8 +11,81 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-cache";
 export const revalidate = 10;
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Get template arguments
+ * description: Provide exactly one of appointmentId or customerId.
+ * parameters:
+ *   - name: appointmentId
+ *     in: query
+ *     description: Appointment ID.
+ *     schema:
+ *       type: string
+ *   - name: customerId
+ *     in: query
+ *     description: Customer ID.
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Template arguments.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/TemplateArgumentsResponse"
+ *   "400":
+ *     description: Both IDs or neither ID supplied.
+ *   "404":
+ *     description: Appointment or customer not found.
+ * x-hacado-components:
+ *   TemplateArgumentsResponse:
+ *     type: object
+ *     description: Formatted template variables. Appointment, customer, configuration and app-specific variables depend on the context.
+ *     properties:
+ *       websiteUrl: { type: string }
+ *       adminUrl: { type: string }
+ *       locale: { type: string }
+ *       currency: { type: string }
+ *       logoUrl: { type: [string, "null"] }
+ *       statusText: { type: [string, "null"] }
+ *       confirmed: { type: boolean }
+ *       declined: { type: boolean }
+ *       canceled: { type: boolean }
+ *       noShow: { type: boolean }
+ *       pending: { type: boolean }
+ *       colors:
+ *         type: object
+ *         additionalProperties: { type: string }
+ *       restFields:
+ *         type: array
+ *         items:
+ *           type: object
+ *           required: [name, label]
+ *           properties:
+ *             name: { type: string }
+ *             label: { type: string }
+ *             value: { description: Field-specific value. }
+ *       socials:
+ *         type: array
+ *         items:
+ *           type: object
+ *           properties:
+ *             type: { type: string }
+ *             url: { type: string }
+ *     additionalProperties: true
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/templates/arguments")("GET");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   logger.debug(
     {

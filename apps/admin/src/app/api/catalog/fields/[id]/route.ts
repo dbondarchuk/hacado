@@ -7,6 +7,28 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Fields
+ * summary: Get a service field
+ * responses:
+ *   "200":
+ *     description: The service field.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogFieldResponse"
+ *   "404":
+ *     description: Not found.
+ *   "500":
+ *     description: The operation failed.
+ * x-hacado-components:
+ *   CatalogFieldInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: fieldSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/fields/[id]">,
@@ -69,6 +91,36 @@ export async function GET(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Fields
+ * summary: Update a service field
+ * description: Requires the service update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CatalogFieldInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - ok
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/fields/[id]">,
@@ -139,6 +191,28 @@ export async function PUT(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Fields
+ * summary: Delete a service field
+ * description: Requires the service delete permission.
+ * responses:
+ *   "200":
+ *     description: Deleted service field.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogFieldResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/catalog/fields/[id]">,

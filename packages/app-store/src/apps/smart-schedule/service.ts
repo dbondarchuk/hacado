@@ -2,6 +2,7 @@ import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
   ConnectedAppData,
   ConnectedAppError,
+  ConnectedAppRequestError,
   ConnectedAppStatusWithText,
   IAvailabilityProvider,
   IConnectedApp,
@@ -11,7 +12,10 @@ import { Period, TimeSlot } from "@hacado/types/booking";
 import { DaySchedule } from "@hacado/types/configuration/schedule";
 import { parseTime } from "@hacado/types/utils";
 import { DateTime } from "luxon";
-import { SmartScheduleConfiguration } from "./models";
+import {
+  SmartScheduleConfiguration,
+  smartScheduleConfigurationSchema,
+} from "./models";
 import { SmartScheduleAdminAllKeys } from "./translations/types";
 import { getAvailableTimeSlotsWithPriority } from "./utils";
 
@@ -27,6 +31,12 @@ export default class SmartScheduleConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: smartScheduleConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     data: SmartScheduleConfiguration,
@@ -41,6 +51,16 @@ export default class SmartScheduleConnectedApp
       "Processing Smart Schedule configuration request",
     );
 
+    const parsed = smartScheduleConfigurationSchema.safeParse(data);
+    if (!parsed.success) {
+      throw new ConnectedAppRequestError(
+        "invalid_smart_schedule_configuration",
+        { error: parsed.error },
+        400,
+        parsed.error.message,
+      );
+    }
+
     try {
       const status: ConnectedAppStatusWithText = {
         status: "connected",
@@ -49,7 +69,7 @@ export default class SmartScheduleConnectedApp
       };
 
       this.props.update({
-        data,
+        data: parsed.data,
         ...status,
       });
 

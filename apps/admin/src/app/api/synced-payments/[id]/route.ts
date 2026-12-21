@@ -5,6 +5,26 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Synced Payments
+ * summary: Get a synced payment
+ * description: Requires syncedPayment read permission.
+ * responses:
+ *   "200":
+ *     description: Synced payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/SyncedPaymentResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient syncedPayment permission.
+ *   "404":
+ *     description: Synced payment not found.
+ */
 export async function GET(
   _request: NextRequest,
   { params }: RouteContext<"/api/synced-payments/[id]">,

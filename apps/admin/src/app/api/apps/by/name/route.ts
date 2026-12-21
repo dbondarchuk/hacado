@@ -9,6 +9,32 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-cache";
 export const revalidate = 3;
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Find installed apps by name
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ * responses:
+ *   "200":
+ *     description: Installed apps visible to the current user.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/ConnectedAppResponse"
+ *   "400":
+ *     description: Missing name.
+ *   "500":
+ *     description: Failed to list apps.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/apps/by/name")("GET");
   const servicesContainer = await getServicesContainer();

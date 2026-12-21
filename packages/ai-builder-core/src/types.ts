@@ -245,6 +245,31 @@ export type BuilderAIRequest = {
   documentSettings?: BuilderDocumentSettings;
 };
 
+/** Request accepted by the admin builder chat route. */
+export type BuilderAIChatRequest = BuilderAIRequest & {
+  apps?: Array<{ appId: string; appName: string }>;
+};
+
+export type BuilderAICapabilitiesResponse =
+  | {
+      builder: BuilderKind;
+      blockType: string;
+      capabilities: BlockAICapability[];
+      imageGenerationEnabled: boolean;
+    }
+  | {
+      builder: BuilderKind;
+      blockCount: number;
+      stylePropertyCount: number;
+      imageGenerationEnabled: boolean;
+      documentActions: Array<{
+        id: string;
+        label: string;
+        labelKey: string;
+        kind: string;
+      }>;
+    };
+
 export type BuilderAIResponse = {
   conversationId: string;
   text: string;

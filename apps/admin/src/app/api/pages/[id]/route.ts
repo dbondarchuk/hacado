@@ -1,4 +1,5 @@
 import { getActor, getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
 import { pageSchema } from "@hacado/types/pages";
@@ -6,11 +7,37 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Pages
+ * summary: Get a page
+ * responses:
+ *   "200":
+ *     description: The page.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-zod-schema:
+ *             module: "@hacado/types/pages"
+ *             export: pageResponseSchema
+ *           x-zod-component: PageResponse
+ *   "404":
+ *     description: Not found.
+ * x-hacado-components:
+ *   PageInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/pages"
+ *       export: pageSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/pages/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/pages/[id]")("GET");
+  const permission = await requirePermission("page", "read", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 
@@ -47,11 +74,38 @@ export async function GET(
   return NextResponse.json(page);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Pages
+ * summary: Update a page
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/PageInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/pages/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/pages/[id]")("PUT");
+  const permission = await requirePermission("page", "update", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 
@@ -121,11 +175,34 @@ export async function PUT(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Pages
+ * summary: Delete a page
+ * responses:
+ *   "200":
+ *     description: Deleted page.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-zod-schema:
+ *             module: "@hacado/types/pages"
+ *             export: pageResponseSchema
+ *           x-zod-component: PageResponse
+ *   "404":
+ *     description: Not found.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/pages/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/pages/[id]")("DELETE");
+  const permission = await requirePermission("page", "update", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const { id } = await params;
 

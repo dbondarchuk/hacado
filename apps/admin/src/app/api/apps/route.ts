@@ -1,4 +1,4 @@
-import { getServicesContainer, getSession } from "@/app/utils";
+import { getActor, getServicesContainer, getSession } from "@/app/utils";
 import { getAccessibleConnectedApps } from "@/lib/auth/app-access";
 import { sessionCanInstallApp } from "@/lib/billing/subscription-plan-access";
 import { AvailableApps } from "@hacado/app-store";
@@ -15,6 +15,36 @@ const createAppSchema = z.object({
   type: z.string("App type is required").min(1, "App type is required"),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: List installed apps
+ * responses:
+ *   "200":
+ *     description: Apps visible to the current user.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/ConnectedAppResponse"
+ *   "500":
+ *     description: App operation failed.
+ * x-hacado-components:
+ *   ConnectedAppResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/apps"
+ *       export: ConnectedApp
+ *   ConnectedAppDataResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/apps"
+ *       export: ConnectedAppData
+ *   ConnectedAppUninstallResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/apps"
+ *       export: ConnectedAppUninstallResult
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/apps")("GET");
   logger.debug(
@@ -55,6 +85,44 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Install an app
+ * description: App installation requires the appropriate permission and subscription plan.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - type
+ *         properties:
+ *           type:
+ *             type: string
+ *             minLength: 1
+ * responses:
+ *   "201":
+ *     description: Installed app ID.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Installation is forbidden.
+ *   "404":
+ *     description: Unknown or hidden app.
+ *   "500":
+ *     description: App operation failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/apps")("POST");
   const body = await request.json();
@@ -114,6 +182,7 @@ export async function POST(request: NextRequest) {
     const appId = await servicesContainer.connectedAppsService.createNewApp(
       data.type,
       session.user.memberId,
+      await getActor(),
     );
 
     logger.debug(

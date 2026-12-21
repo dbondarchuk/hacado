@@ -14,7 +14,7 @@ import {
   loadBusinessContext,
   resolveContentLanguage,
   runBuilderAIOrchestrator,
-  type BuilderAIRequest,
+  type BuilderAIChatRequest,
   type BuilderKind,
   type ToolResultCache,
 } from "@hacado/ai-builder-core";
@@ -76,6 +76,45 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Builder AI
+ * summary: Chat with builder AI
+ * description: Requires builder, document, and message. documentRevision is checked against the supplied document. The response streams progress, text-delta, media, result, and error events using server-sent events.
+ * parameters:
+ *   - name: x-avo-request-id
+ *     in: header
+ *     schema:
+ *       type: string
+ *     description: Optional request correlation ID.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         x-typescript-schema:
+ *           module: "@hacado/ai-builder-core"
+ *           export: BuilderAIChatRequest
+ *         x-typescript-component: BuilderAIChatInput
+ * responses:
+ *   "200":
+ *     description: Builder AI event stream.
+ *     content:
+ *       text/event-stream:
+ *         schema:
+ *           type: string
+ *   "400":
+ *     description: Invalid request or non-retryable AI error.
+ *   "409":
+ *     description: Document revision is stale.
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: Request failed.
+ *   "503":
+ *     description: Retryable AI error.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/builder-ai/chat")("POST");
   const candidateId = request.headers.get("x-avo-request-id") ?? "";
@@ -102,9 +141,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = (await request.json()) as BuilderAIRequest & {
-      apps?: Array<{ appId: string; appName: string }>;
-    };
+    const body = (await request.json()) as BuilderAIChatRequest;
 
     if (!body?.builder || !body?.document || !body?.message) {
       return NextResponse.json(

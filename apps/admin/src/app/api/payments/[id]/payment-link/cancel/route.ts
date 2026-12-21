@@ -6,6 +6,28 @@ import { PaymentLinkPayment } from "@hacado/types/booking";
 import { hasPermission } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Cancel a payment link
+ * description: The payment link must be pending. Requires permission to update the related appointment, or customer update or billing manage permission for a payment without an appointment.
+ * responses:
+ *   "200":
+ *     description: Updated payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PaymentResponse"
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ */
 export async function POST(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

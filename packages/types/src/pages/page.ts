@@ -7,6 +7,7 @@ import {
   zAssetName,
   zNonEmptyString,
 } from "../utils";
+import { pageContentSchema } from "./content";
 
 export const pageTagSchema = zNonEmptyString(
   "validation.page.tag.min",
@@ -43,8 +44,7 @@ export const pageSchema = z.object({
     256,
     "validation.page.title.max",
   ),
-  // content: z.string().min(1, "page.content.required"),
-  content: z.any().optional(),
+  content: pageContentSchema.optional(),
   slug: zNonEmptyString("validation.page.slug.required")
     // .regex(/^[a-z0-9]+(?:[-\/][a-z0-9]+)*$/g, "page.slug.invalid")
     .regex(
@@ -90,6 +90,20 @@ export const pageSchema = z.object({
   headerId: z.string().optional(),
   footerId: z.string().optional(),
 });
+
+/** The stored page returned by the admin API. Dates serialize as ISO strings. */
+export const pageResponseSchema = z.looseObject({
+  ...pageSchema.shape,
+  _id: z.string(),
+  organizationId: z.string(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+/** The list endpoint omits content and adds the public URL. */
+export const pageListResponseSchema = pageResponseSchema
+  .omit({ content: true })
+  .extend({ url: z.string() });
 
 export const getPageSchemaWithUniqueCheck = (
   uniqueSlugCheckFn: (slug: string) => Promise<boolean>,

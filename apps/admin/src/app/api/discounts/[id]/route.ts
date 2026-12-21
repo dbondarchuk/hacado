@@ -8,6 +8,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: Get a discount
+ * description: Requires the discounts subscription feature and discount read permission.
+ * responses:
+ *   "200":
+ *     description: The discount.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/DiscountResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ * x-hacado-components:
+ *   DiscountInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: discountSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/discounts/[id]">,
@@ -53,6 +80,35 @@ export async function GET(
   return NextResponse.json(discount);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: Update a discount
+ * description: Requires the discounts subscription feature and discount update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/DiscountInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/discounts/[id]">,
@@ -107,6 +163,28 @@ export async function PUT(
   return NextResponse.json(okStatus, { status: 200 });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: Delete a discount
+ * description: Requires the discounts subscription feature and discount delete permission.
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/DiscountResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/discounts/[id]">,

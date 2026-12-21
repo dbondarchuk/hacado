@@ -1,14 +1,35 @@
 import { getActor, getServicesContainer, getWebsiteUrl } from "@/app/utils";
-import { requirePermission } from "@/lib/auth/require-permission";
+import { requireAssetAccess } from "@/lib/auth/require-asset-access";
 import { AppLogger, getLoggerFactory } from "@hacado/logger";
 import { assetUpdateSchema, UploadedFile } from "@hacado/types/assets";
 import { okStatus } from "@hacado/types/general";
 import { buildAssetUrl } from "@hacado/utils/file";
-import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Get an asset
+ * responses:
+ *   "200":
+ *     description: Asset with URL.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/UploadedAssetResponse"
+ *   "404":
+ *     description: Asset not found.
+ *   "500":
+ *     description: Asset operation failed.
+ * x-hacado-components:
+ *   AssetUpdateInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/assets"
+ *       export: assetUpdateSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/assets/[id]">,
@@ -38,6 +59,9 @@ export async function GET(
         { status: 404 },
       );
     }
+
+    const permission = await requireAssetAccess(asset, "read", logger);
+    if (!permission.ok) return permission.response;
 
     logger.debug(
       {
@@ -77,6 +101,37 @@ export async function GET(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Update an asset
+ * description: Customer assets require customer update permission. Appointment assets require appointment update permission and access to the appointment.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/AssetUpdateInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required for the associated record.
+ *   "403":
+ *     description: Permission to update the associated record is required.
+ *   "404":
+ *     description: Asset not found.
+ *   "500":
+ *     description: Asset operation failed.
+ */
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext<"/api/assets/[id]">,
@@ -117,6 +172,11 @@ export async function PATCH(
   const mutateAuth = await assertCanMutateAsset(existing, logger);
   if (!mutateAuth.ok) return mutateAuth.response;
 
+  if (data.customerId || data.appointmentId) {
+    const targetAuth = await requireAssetAccess(data, "update", logger);
+    if (!targetAuth.ok) return targetAuth.response;
+  }
+
   const actor = await getActor();
   try {
     await servicesContainer.assetsService.updateAsset(id, data, actor);
@@ -149,6 +209,28 @@ export async function PATCH(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Delete an asset
+ * description: Customer assets require customer update permission. Appointment assets require appointment update permission and access to the appointment.
+ * responses:
+ *   "200":
+ *     description: Deleted asset.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/AssetResponse"
+ *   "401":
+ *     description: Authentication required for the associated record.
+ *   "403":
+ *     description: Permission to update the associated record is required.
+ *   "404":
+ *     description: Asset not found.
+ *   "500":
+ *     description: Asset operation failed.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/assets/[id]">,
@@ -229,33 +311,5 @@ async function assertCanMutateAsset(
   asset: { customerId?: string; appointmentId?: string },
   logger: AppLogger,
 ) {
-  if (asset.customerId) {
-    return requirePermission("customer", "update", logger);
-  }
-
-  if (asset.appointmentId) {
-    const auth = await requirePermission("appointment", "update", logger);
-    if (!auth.ok) return auth;
-
-    const servicesContainer = await getServicesContainer();
-    const appointment = await servicesContainer.bookingService.getAppointment(
-      asset.appointmentId,
-    );
-
-    if (appointment && !canUpdateAppointment(auth.user, appointment.memberId)) {
-      logger.warn({ appointmentId: asset.appointmentId }, "Forbidden");
-      return {
-        ok: false as const,
-        response: NextResponse.json(
-          { success: false, code: "forbidden", error: "Forbidden" },
-          { status: 403 },
-        ),
-      };
-    }
-
-    return auth;
-  }
-
-  logger.debug("Asset can be mutated");
-  return { ok: true as const, response: null };
+  return requireAssetAccess(asset, "update", logger);
 }

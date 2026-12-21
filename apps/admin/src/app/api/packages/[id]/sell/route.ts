@@ -14,6 +14,48 @@ const schema = z.object({
   price: z.coerce.number<number>().min(0).optional(),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Sell a package to a customer
+ * description: Requires the packages subscription feature and package sell permission. If paymentIntentId is supplied, the package is issued from that payment; otherwise paymentId and price can be supplied for a direct issue.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - customerId
+ *         properties:
+ *           customerId:
+ *             type: string
+ *             description: Customer object ID.
+ *           paymentId:
+ *             type: string
+ *             description: Payment object ID.
+ *           paymentIntentId:
+ *             type: string
+ *           price:
+ *             type: number
+ *             minimum: 0
+ * responses:
+ *   "201":
+ *     description: Issued customer package.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CustomerPackageResponse"
+ *   "400":
+ *     description: Invalid request or operation.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/packages/[id]/sell">,

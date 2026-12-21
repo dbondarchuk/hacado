@@ -80,6 +80,8 @@ import {
   GetBlogTagsAction,
   GetBlogTagsActionType,
   getPublicBlogCommentsQuerySchema,
+  PatchBlogPostAction,
+  PatchBlogPostActionType,
   RejectBlogCommentAction,
   RejectBlogCommentActionType,
   RejectSelectedBlogCommentsAction,
@@ -173,8 +175,12 @@ export class BlogConnectedApp
     }
 
     const { blogPostSchema } = await import("../models/blog-post");
+    const { deserializeMarkdown } = await import("@hacado/rte/markdown");
     const post = blogPostSchema.parse({
       ...(data.post as object),
+      ...(typeof data.contentMarkdown === "string" && data.contentMarkdown
+        ? { content: deserializeMarkdown(data.contentMarkdown) }
+        : {}),
       isPublished: false,
     });
 
@@ -222,6 +228,41 @@ export class BlogConnectedApp
     ];
   }
 
+  public getRequiredPermissionForProcess(
+    _appData: ConnectedAppData,
+    request: unknown,
+  ) {
+    const type =
+      request && typeof request === "object" && "type" in request
+        ? request.type
+        : undefined;
+
+    switch (type) {
+      case SetConfigurationActionType:
+        return { resource: "settings", action: "update" } as const;
+      case GetBlogPostsActionType:
+      case GetBlogPostActionType:
+      case CreateBlogPostActionType:
+      case UpdateBlogPostActionType:
+      case PatchBlogPostActionType:
+      case DeleteBlogPostActionType:
+      case DeleteSelectedBlogPostsActionType:
+      case GetBlogTagsActionType:
+      case CheckBlogPostSlugUniqueActionType:
+      case GetBlogCommentsActionType:
+      case ApproveBlogCommentActionType:
+      case RejectBlogCommentActionType:
+      case DeleteBlogCommentActionType:
+      case DeleteSelectedBlogCommentsActionType:
+      case ApproveSelectedBlogCommentsActionType:
+      case RejectSelectedBlogCommentsActionType:
+      case BlogAiGenerateActionType:
+        return { resource: "page", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,
@@ -252,6 +293,8 @@ export class BlogConnectedApp
         return this.processCreateBlogPostRequest(appData, data, memberId);
       case UpdateBlogPostActionType:
         return this.processUpdateBlogPostRequest(appData, data, memberId);
+      case PatchBlogPostActionType:
+        return this.processPatchBlogPostRequest(appData, data, memberId);
       case DeleteBlogPostActionType:
         return this.processDeleteBlogPostRequest(appData, data, memberId);
       case DeleteSelectedBlogPostsActionType:
@@ -596,6 +639,13 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: List blog posts
+   * action: GetBlogPostsActionType
+   * request: getBlogPostsActionSchema
+   * response: BlogPostListResponse
+   */
   private async processGetBlogPostsRequest(
     appData: ConnectedAppData,
     data: GetBlogPostsAction,
@@ -623,6 +673,13 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Get a blog post
+   * action: GetBlogPostActionType
+   * request: getBlogPostActionSchema
+   * response: BlogPostResponse
+   */
   private async processGetBlogPostRequest(
     appData: ConnectedAppData,
     data: GetBlogPostAction,
@@ -646,6 +703,13 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Create a blog post
+   * action: CreateBlogPostActionType
+   * request: createBlogPostActionSchema
+   * response: BlogPost
+   */
   private async processCreateBlogPostRequest(
     appData: ConnectedAppData,
     data: CreateBlogPostAction,
@@ -695,6 +759,13 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Update a blog post
+   * action: UpdateBlogPostActionType
+   * request: updateBlogPostActionSchema
+   * response: BlogPostResponse
+   */
   private async processUpdateBlogPostRequest(
     appData: ConnectedAppData,
     data: UpdateBlogPostAction,
@@ -747,6 +818,57 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Partially update a blog post
+   * action: PatchBlogPostActionType
+   * request: patchBlogPostActionSchema
+   * response: BlogPostResponse
+   */
+  private async processPatchBlogPostRequest(
+    appData: ConnectedAppData,
+    data: PatchBlogPostAction,
+    memberId?: string,
+  ) {
+    const repositoryService = this.getRepositoryService(
+      appData._id,
+      appData.organizationId,
+    );
+
+    if (
+      data.post.slug !== undefined &&
+      !(await repositoryService.checkBlogPostSlugUnique(
+        data.post.slug,
+        data.id,
+      ))
+    ) {
+      throw new ConnectedAppRequestError(
+        "blog_post_slug_not_unique",
+        { slug: data.post.slug },
+        400,
+        "Blog post slug not unique",
+      );
+    }
+
+    const result = await repositoryService.patchBlogPost(data.id, data.post);
+    if (result) {
+      await this.emitBlogEvent(
+        BLOG_POST_UPDATED_EVENT_TYPE,
+        { post: { _id: result._id, title: result.title, slug: result.slug } },
+        this.adminEventSource(memberId),
+      );
+    }
+
+    return result;
+  }
+
+  /**
+   * @appApi
+   * summary: Delete a blog post
+   * action: DeleteBlogPostActionType
+   * request: deleteBlogPostActionSchema
+   * response: boolean
+   */
   private async processDeleteBlogPostRequest(
     appData: ConnectedAppData,
     data: DeleteBlogPostAction,
@@ -1334,9 +1456,7 @@ export class BlogConnectedApp
       }
 
       const proposal = generate.proposal;
-      const { normalizePlateBodyValue } = await import(
-        "@hacado/rte/plate-value"
-      );
+      const { deserializeMarkdown } = await import("@hacado/rte/markdown");
 
       const title =
         proposal.title?.trim() || draft.title || titleHint || "Untitled post";
@@ -1362,7 +1482,7 @@ export class BlogConnectedApp
       const finalSlug = unique ? slug : `${slug}-${Date.now().toString(36)}`;
 
       const content = proposal.contentMarkdown
-        ? normalizePlateBodyValue(proposal.contentMarkdown)
+        ? deserializeMarkdown(proposal.contentMarkdown)
         : (existing?.content ?? []);
 
       const postPayload = {

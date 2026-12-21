@@ -1,9 +1,7 @@
-import { auth } from "@/app/auth";
-import { getServicesContainer } from "@/app/utils";
+import { getServicesContainer, getSession } from "@/app/utils";
 import { resolveAppOrigin } from "@/lib/resolve-app-origin";
 import { getLoggerFactory } from "@hacado/logger";
 import { getPolarClient } from "@hacado/services/billing";
-import { headers } from "next/headers";
 
 export async function createPolarBillingPortalSession(): Promise<
   { ok: true; url: string } | { ok: false; code: string }
@@ -12,8 +10,7 @@ export async function createPolarBillingPortalSession(): Promise<
     "createPolarBillingPortalSession",
   );
 
-  const headersList = await headers();
-  const session = await auth.api.getSession({ headers: headersList });
+  const session = await getSession();
   if (!session?.user?.id) {
     logger.error("Unauthorized");
     return { ok: false, code: "unauthorized" };

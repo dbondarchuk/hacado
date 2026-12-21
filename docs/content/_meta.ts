@@ -62,6 +62,10 @@ const meta: MetaRecord = {
     title: "How-to guides",
     theme: sectionTheme,
   },
+  "api-reference": {
+    title: "API reference",
+    theme: sectionTheme,
+  },
 };
 
 export default meta;

@@ -113,6 +113,7 @@ export interface IBookingService {
   ): Promise<WithTotal<AppointmentHistoryEntry>>;
   addAppointmentHistory(
     entry: Omit<AppointmentHistoryEntry, "_id" | "dateTime" | "organizationId">,
+    options?: { idempotencyKey?: string },
   ): Promise<string>;
 
   verifyTimeAvailability(

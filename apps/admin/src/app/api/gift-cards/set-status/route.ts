@@ -8,6 +8,40 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: Set gift card statuses
+ * description: Requires the giftCards subscription feature and giftCard update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/GiftCardsStatusInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request or operation.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ * x-hacado-components:
+ *   GiftCardsStatusInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/gift-cards"
+ *       export: setGiftCardsStatusSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/gift-cards/set-status")("POST");
   const featureAccess = await requireSubscriptionFeature("giftCards", logger);

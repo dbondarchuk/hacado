@@ -7,6 +7,7 @@ import {
   sensitiveErrorResponse,
 } from "@/lib/auth/sensitive-action";
 import { runWithAvoAgentDeps } from "@hacado/ai-avo";
+import { withCatalogTarget } from "@hacado/app-store/utils";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   APP_PROCESS_SSE_DONE,
@@ -15,6 +16,7 @@ import {
   isAppProcessStream,
   type AppProcessSseErrorPayload,
 } from "@hacado/types/apps";
+import { canInvokeAppProcess } from "@hacado/utils/app-access";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { encodeSse, wantsEventStream } from "@hacado/utils/sse";
 import { NextRequest, NextResponse } from "next/server";
@@ -43,6 +45,39 @@ function toSseErrorPayload(error: unknown): AppProcessSseErrorPayload {
   };
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Process an installed app request
+ * description: Dispatches the JSON request to an installed app. App access and action-specific permissions are required. Company apps without an action-specific policy require company app management permission. Sensitive actions can require an additional critical-action grant. Refer to the app's API reference, such as the [Forms API reference](/docs/apps/forms/api-reference). Streaming actions return server-sent events when Accept is text/event-stream; otherwise the stream is drained and its result returned as JSON.
+ * parameters:
+ *   - name: Accept
+ *     in: header
+ *     schema:
+ *       type: string
+ *     description: Use text/event-stream to receive events for streaming app actions.
+ * requestBody:
+ *   description: App-specific JSON input.
+ *   content:
+ *     application/json:
+ *       schema: {}
+ * responses:
+ *   "200":
+ *     description: App-specific result or event stream.
+ *     content:
+ *       application/json:
+ *         schema: {}
+ *       text/event-stream:
+ *         schema:
+ *           type: string
+ *   "403":
+ *     description: The user cannot access the app or complete the requested action.
+ *   "500":
+ *     description: App request processing failed.
+ *   default:
+ *     description: App-specific or sensitive-action error.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/apps/[id]/process">,
@@ -66,6 +101,25 @@ export async function POST(
   try {
     const session = await getSession();
     const app = await assertCanAccessConnectedApp(id, session.user);
+    const permission =
+      await servicesContainer.connectedAppsService.getProcessPermission(
+        id,
+        body,
+      );
+
+    if (
+      !canInvokeAppProcess(
+        session.user,
+        withCatalogTarget(app).target,
+        permission,
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden", code: "forbidden" },
+        { status: 403 },
+      );
+    }
+
     const critical =
       await servicesContainer.connectedAppsService.getProcessCriticalGrant(
         id,
@@ -79,12 +133,14 @@ export async function POST(
       });
     }
 
+    const actor = await getActor();
     const run = () =>
       servicesContainer.connectedAppsService.processRequest(
         id,
         body,
         request,
         session.user,
+        actor,
       );
 
     let withAgents = <T>(fn: () => T): T => fn();
@@ -94,7 +150,6 @@ export async function POST(
         "@/lib/avo/specialist-agents"
       );
 
-      const actor = await getActor();
       const agentDeps = createAvoAgentToolDeps({
         requestId: request.headers.get("x-avo-request-id") ?? undefined,
         services: servicesContainer,

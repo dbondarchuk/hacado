@@ -84,6 +84,16 @@ export type AvoChatRequest = {
   language?: string;
 };
 
+/** Admin chat input; organization and language are resolved from the session. */
+export type AvoChatApiRequest = Pick<
+  AvoChatRequest,
+  "message" | "context" | "history" | "actionId"
+> & {
+  userMessageId?: string;
+  conversationId?: string;
+  replyToQuestion?: string | null;
+};
+
 export type AvoChatResult =
   | {
       status: "completed";
@@ -112,3 +122,8 @@ export type AvoApplyResult =
   | { status: "applied"; message?: string; editHref?: string }
   | { status: "form_fill"; proposal: AvoProposal }
   | { status: "error"; message: string };
+
+export type AvoApplySuccessResponse = Exclude<
+  AvoApplyResult,
+  { status: "error" }
+>;

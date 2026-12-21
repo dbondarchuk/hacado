@@ -148,7 +148,7 @@ export const GiftCardStudioMenuItems: AppMenuItem<
       "app_gift-card-studio_admin.app.pages.purchasesNew.title" satisfies GiftCardStudioAdminAllKeys,
     pageDescription:
       "app_gift-card-studio_admin.app.pages.purchasesNew.description" satisfies GiftCardStudioAdminAllKeys,
-    requiredPermission: { resource: "giftCard", action: "read" },
+    requiredPermission: { resource: "giftCard", action: "create" },
   },
   {
     href: "gift-card-studio/settings",

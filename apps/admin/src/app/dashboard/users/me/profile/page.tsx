@@ -10,6 +10,7 @@ import { canManageCalendarSources } from "@hacado/utils/permissions";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "./form";
+import { ApiTokens } from "./tokens";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getI18nAsync("admin");
@@ -66,6 +67,7 @@ export default async function Page() {
           canManageCalendarSources={canManageSources}
           enabledSocialProviders={enabledSocialProviders}
         />
+        <ApiTokens organizationId={session.user.organizationId} />
       </div>
     </PageContainer>
   );

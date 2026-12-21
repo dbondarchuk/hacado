@@ -5,6 +5,57 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Asset Providers
+ * summary: List asset providers
+ * parameters:
+ *   - name: onlyAssets
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - "0"
+ *         - "1"
+ *     description: Set to 1 to limit results to the asset library.
+ *   - name: allowImages
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - "0"
+ *         - "1"
+ *     description: Set to 0 to exclude image providers.
+ *   - name: allowVideos
+ *     in: query
+ *     schema:
+ *       type: string
+ *       enum:
+ *         - "0"
+ *         - "1"
+ *     description: Set to 0 to exclude video providers.
+ * responses:
+ *   "200":
+ *     description: Available providers.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/AssetProvider"
+ *   "401":
+ *     description: Authentication required.
+ * x-hacado-components:
+ *   AssetProvider:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/apps"
+ *       export: AssetProviderDescribe
+ *   AssetProviderItem:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/apps"
+ *       export: AssetProviderItem
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/asset-providers")("GET");
   const session = await getSession();

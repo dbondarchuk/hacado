@@ -27,7 +27,17 @@ import {
   BUSY_EVENTS_AI_TOOL_DEFINITIONS,
   executeBusyEventsAiTool,
 } from "./ai/tools";
-import { RequestAction, requestActionSchema } from "./models";
+import {
+  BusyEventsSchedule,
+  BusyEventsStatusResponse,
+  DefaultRequestType,
+  GetWeeklyBusyEventsRequest,
+  GetWeeklyBusyEventsRequestType,
+  RequestAction,
+  requestActionSchema,
+  SetBusyEventsAction,
+  SetBusyEventsActionType,
+} from "./models";
 import {
   BusyEventsAdminAllKeys,
   BusyEventsAdminKeys,
@@ -155,69 +165,100 @@ export default class BusyEventsConnectedApp
 
     try {
       switch (data.type) {
-        case "get-weekly-busy-events":
-          logger.debug(
-            { appId: appData._id, week: data.week },
-            "Getting weekly busy events",
-          );
-
-          const result = await this.getWeekBusyEvents(appData._id, data.week);
-
-          logger.debug(
-            { appId: appData._id, week: data.week, eventCount: result.length },
-            "Retrieved weekly busy events",
-          );
-
-          return result;
-
-        case "set-busy-events":
-          logger.debug(
-            {
-              appId: appData._id,
-              week: data.week,
-              eventCount: data.events.length,
-            },
-            "Setting busy events",
-          );
-
-          await this.setBusyEvents(appData._id, data.week, data.events);
-          logger.info(
-            { appId: appData._id, week: data.week },
-            "Successfully set busy events",
-          );
-
-          return;
-
-        case "default":
-        default: {
-          logger.debug({ appId: appData._id }, "Processing default request");
-
-          const status: ConnectedAppStatusWithText<
-            BusyEventsAdminNamespace,
-            BusyEventsAdminKeys
-          > = {
-            status: "connected",
-            statusText:
-              "app_busy-events_admin.statusText.successfully_set_up" satisfies BusyEventsAdminAllKeys,
-          };
-
-          this.props.update({
-            ...status,
-          });
-
-          logger.info(
-            { appId: appData._id, status: status.status },
-            "App status updated",
-          );
-
-          return status;
-        }
+        case GetWeeklyBusyEventsRequestType:
+          return await this.processGetWeeklyBusyEvents(appData, data);
+        case SetBusyEventsActionType:
+          return await this.processSetBusyEvents(appData, data);
+        case DefaultRequestType:
+          return await this.processDefaultRequest(appData);
+        default:
+          return await this.processDefaultRequest(appData);
       }
     } catch (error) {
       logger.error({ appId: appData._id, error }, "Error processing request");
 
       throw error;
     }
+  }
+
+  /**
+   * @appApi
+   * summary: Get weekly busy events
+   * action: GetWeeklyBusyEventsRequestType
+   * request: getWeeklyBusyEventsRequestSchema
+   * response: BusyEventsSchedule
+   */
+  private async processGetWeeklyBusyEvents(
+    appData: ConnectedAppData,
+    data: GetWeeklyBusyEventsRequest,
+  ): Promise<BusyEventsSchedule> {
+    const logger = this.loggerFactory("processRequest");
+    logger.debug(
+      { appId: appData._id, week: data.week },
+      "Getting weekly busy events",
+    );
+
+    const result = await this.getWeekBusyEvents(appData._id, data.week);
+    logger.debug(
+      { appId: appData._id, week: data.week, eventCount: result.length },
+      "Retrieved weekly busy events",
+    );
+
+    return result;
+  }
+
+  /**
+   * @appApi
+   * summary: Set weekly busy events
+   * action: SetBusyEventsActionType
+   * request: setBusyEventsActionSchema
+   * response: "null"
+   */
+  private async processSetBusyEvents(
+    appData: ConnectedAppData,
+    data: SetBusyEventsAction,
+  ): Promise<void> {
+    const logger = this.loggerFactory("processRequest");
+    logger.debug(
+      { appId: appData._id, week: data.week, eventCount: data.events.length },
+      "Setting busy events",
+    );
+
+    await this.setBusyEvents(appData._id, data.week, data.events);
+    logger.info(
+      { appId: appData._id, week: data.week },
+      "Successfully set busy events",
+    );
+  }
+
+  /**
+   * @appApi
+   * summary: Connect busy events
+   * action: DefaultRequestType
+   * request: defaultRequestSchema
+   * response: BusyEventsStatusResponse
+   */
+  private async processDefaultRequest(
+    appData: ConnectedAppData,
+  ): Promise<BusyEventsStatusResponse> {
+    const logger = this.loggerFactory("processRequest");
+    logger.debug({ appId: appData._id }, "Processing default request");
+    const status: ConnectedAppStatusWithText<
+      BusyEventsAdminNamespace,
+      BusyEventsAdminKeys
+    > = {
+      status: "connected",
+      statusText:
+        "app_busy-events_admin.statusText.successfully_set_up" satisfies BusyEventsAdminAllKeys,
+    };
+
+    this.props.update({ ...status });
+    logger.info(
+      { appId: appData._id, status: status.status },
+      "App status updated",
+    );
+
+    return status;
   }
 
   protected async getWeekBusyEvents(

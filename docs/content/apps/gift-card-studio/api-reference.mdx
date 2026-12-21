@@ -1,0 +1,18 @@
+---
+title: Gift Card Studio API
+description: API actions for the Gift Card Studio app.
+---
+
+import { AppActionsApiReference } from "../../../components/app-actions-api-reference";
+
+# Gift Card Studio API
+
+Use an [API token](/docs/api-reference/tokens) and the ID of an installed Gift Card Studio app. Find the ID using the [Apps API](/docs/api-reference/apps). The token's user must have access to the app.
+
+Each action uses `POST /api/apps/{id}/process`; the `type` field selects the action. These actions manage designs, purchased gift cards, settings, previews, and email delivery. A design or purchase lookup returns `null` when no record is found. Asset regeneration returns `null` after the job is scheduled.
+
+For the AI generation action, set `Accept: text/event-stream` to receive progress events; without it, the final result is returned as JSON.
+
+[Download the Gift Card Studio OpenAPI schema](/openapi/gift-card-studio/schema.json)
+
+<AppActionsApiReference app="gift-card-studio" />

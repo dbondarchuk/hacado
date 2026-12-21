@@ -309,7 +309,7 @@ export default async function CustomerPage(props: Props) {
               <AppointmentsTableAction
                 className="min-w-0 shrink-0"
                 actions={
-                  !customer.isDeleted ? (
+                  !customer.isDeleted && canUpdateCustomer ? (
                     <ScheduleAppointmentButton customerId={params.id} />
                   ) : null
                 }
@@ -346,7 +346,7 @@ export default async function CustomerPage(props: Props) {
               >
                 <PaymentsTable
                   customerId={params.id}
-                  showAddPayment={!customer.isDeleted}
+                  showAddPayment={!customer.isDeleted && canUpdateCustomer}
                 />
               </Suspense>
             </TabsContent>

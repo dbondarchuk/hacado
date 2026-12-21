@@ -5,9 +5,11 @@ import {
   getSession,
   getWebsiteUrl,
 } from "@/app/utils";
+import { sensitiveErrorResponse } from "@/lib/auth/sensitive-action";
 import { applyAvoProposal } from "@/lib/avo/apply-proposal";
 import {
   proposalFillsOpenEditor,
+  type AvoApplyRequest,
   type AvoApplyResult,
   type AvoContext,
   type AvoProposal,
@@ -35,6 +37,38 @@ function matchesFormFillSurface(
   return proposalFillsOpenEditor(context, proposal, EDITOR_FORM_FILL_SURFACES);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Apply an Avo proposal
+ * description: Requires an authenticated user and organization. Some editor proposals return form_fill for the client to apply instead of saving immediately.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         x-typescript-schema:
+ *           module: "@hacado/ai-avo/contracts"
+ *           export: AvoApplyRequest
+ *         x-typescript-component: AvoApplyInput
+ * responses:
+ *   "200":
+ *     description: Application or form-fill result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/ai-avo/contracts"
+ *             export: AvoApplySuccessResponse
+ *           x-typescript-component: AvoApplySuccessResponse
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "500":
+ *     description: Request failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/apply")("POST");
 
@@ -46,10 +80,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = (await request.json()) as {
-      proposal?: AvoProposal;
-      context?: AvoContext;
-    };
+    const body = (await request.json()) as Partial<AvoApplyRequest>;
 
     if (!body.proposal || !body.context) {
       return NextResponse.json(
@@ -92,6 +123,20 @@ export async function POST(request: NextRequest) {
     const status = result.status === "error" ? 400 : 200;
     return NextResponse.json(result, { status });
   } catch (error) {
+    const sensitiveResponse = sensitiveErrorResponse(error);
+    if (sensitiveResponse) return sensitiveResponse;
+    if (
+      error &&
+      typeof error === "object" &&
+      "status" in error &&
+      error.status === 403
+    ) {
+      return NextResponse.json(
+        { status: "error", message: "Forbidden" },
+        { status: 403 },
+      );
+    }
+
     logger.error({ err: error }, "Avo apply failed");
 
     return NextResponse.json(

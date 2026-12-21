@@ -3,6 +3,7 @@ import { getDefaultBookingConfiguration } from "@/components/install/default-boo
 import { sessionCanUseFeature } from "@/lib/billing/subscription-plan-access";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import {
   bookingConfigurationSchema,
@@ -14,6 +15,23 @@ import * as z from "zod";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Booking
+ * summary: Get booking options
+ * description: Returns booking options available to the organization. Discounts and packages are filtered according to the subscription plan.
+ * responses:
+ *   "200":
+ *     description: Booking options.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/types/booking"
+ *             export: GetAppointmentOptionsResponse
+ *           x-typescript-component: GetAppointmentOptionsResponse
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("API/booking/options")("GET");
   const servicesContainer = await getServicesContainer();
@@ -82,8 +100,53 @@ const addBookingAvailableOptionRequestSchema = z.object({
   ),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Booking
+ * summary: Add a service to booking options
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - optionId
+ *         properties:
+ *           optionId:
+ *             type: string
+ *             description: Service object ID.
+ * responses:
+ *   "200":
+ *     description: The service is already present.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             success:
+ *               const: true
+ *             alreadyPresent:
+ *               const: true
+ *   "201":
+ *     description: Service added.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             success:
+ *               const: true
+ *   "400":
+ *     description: Invalid option ID.
+ *   "404":
+ *     description: Service option not found.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/booking/options")("POST");
+  const permission = await requirePermission("service", "create", logger);
+  if (!permission.ok) return permission.response;
 
   const servicesContainer = await getServicesContainer();
   const actor = await getActor();

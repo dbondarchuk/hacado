@@ -8,6 +8,94 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: List gift cards
+ * description: Requires the giftCards subscription feature and giftCard read permission.
+ * parameters:
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 10
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: sort
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: JSON array of sort options.
+ *   - name: priorityId
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Comma-separated IDs to prioritize.
+ *   - name: status
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description:
+ *       x-hacado-import:
+ *         module: "@hacado/types/booking"
+ *         export: giftCardStatus
+ *         format:
+ *           prefix: "Comma-separated statuses: "
+ *           suffix: ; defaults to active.
+ *   - name: expiresAtStart
+ *     in: query
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: expiresAtEnd
+ *     in: query
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: customerId
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Comma-separated customer IDs.
+ * responses:
+ *   "200":
+ *     description: A page of gift cards.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/GiftCardResponse"
+ *             total:
+ *               type: integer
+ *           additionalProperties: true
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ * x-hacado-components:
+ *   GiftCardInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: giftCardSchema
+ *   GiftCardResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/booking"
+ *       export: GiftCardListModel
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/gift-cards")("GET");
   const featureAccess = await requireSubscriptionFeature("giftCards", logger);
@@ -65,6 +153,34 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(res);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: Create a gift card
+ * description: Requires the giftCards subscription feature and giftCard create permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/GiftCardInput"
+ * responses:
+ *   "201":
+ *     description: Created gift card.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/GiftCardResponse"
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/gift-cards")("POST");
   const featureAccess = await requireSubscriptionFeature("giftCards", logger);

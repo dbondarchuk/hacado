@@ -1,3 +1,9 @@
+import type {
+  Schedule,
+  ScheduleDaySource,
+  ScheduleRecurrenceInfo,
+  ScheduleWeekDay,
+} from "@hacado/types/configuration/schedule";
 import { shiftsSchema } from "@hacado/types/configuration/schedule";
 import { weekIdentifierSchema } from "@hacado/types/general";
 import { zTaggedUnion } from "@hacado/types/utils";
@@ -91,3 +97,12 @@ export const requestActionSchema = zTaggedUnion([
 ]);
 
 export type RequestAction = z.infer<typeof requestActionSchema>;
+
+/** The resolved schedule, its sources and recurrence for one week. */
+export type WeeklyScheduleResponse = {
+  schedule: Schedule;
+  isDefault: boolean;
+  daySources: { [weekday: number]: ScheduleDaySource };
+  holidays: ScheduleWeekDay[];
+  recurrence: ScheduleRecurrenceInfo | null;
+};

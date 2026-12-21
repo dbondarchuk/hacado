@@ -18,6 +18,57 @@ const subscriptionSchema = z.object({
   }),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Push
+ * summary: Save a push subscription
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - endpoint
+ *           - keys
+ *         properties:
+ *           endpoint:
+ *             type: string
+ *             format: uri
+ *           expirationTime:
+ *             type:
+ *               - number
+ *               - "null"
+ *           keys:
+ *             type: object
+ *             required:
+ *               - p256dh
+ *               - auth
+ *             properties:
+ *               p256dh:
+ *                 type: string
+ *                 minLength: 1
+ *               auth:
+ *                 type: string
+ *                 minLength: 1
+ * responses:
+ *   "200":
+ *     description: Subscription saved or deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Invalid subscription.
+ *   "401":
+ *     description: Authentication or member is missing.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/push/subscribe")("POST");
   logger.debug("Saving push subscription");
@@ -81,6 +132,44 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Push
+ * summary: Remove a push subscription
+ * description: Supply the endpoint in the JSON body or query string. If both are supplied, the body takes precedence.
+ * parameters:
+ *   - name: endpoint
+ *     in: query
+ *     schema:
+ *       type: string
+ * requestBody:
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           endpoint:
+ *             type: string
+ * responses:
+ *   "200":
+ *     description: Subscription saved or deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Missing endpoint.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: The endpoint belongs to another member.
+ */
 export async function DELETE(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/push/subscribe")("DELETE");
   logger.debug("Deleting push subscription");

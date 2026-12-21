@@ -4,6 +4,7 @@ import {
   WithAppId,
   WithDatabaseId,
   WithOrganizationId,
+  WithTotal,
 } from "@hacado/types/database";
 import { dateRangeSchema } from "@hacado/types/general";
 import {
@@ -75,6 +76,8 @@ export type FormListModel = Omit<FormModel, "fields" | "notifications"> & {
   responsesCount: number;
   lastResponse?: Date;
 };
+
+export type FormListResponse = WithTotal<FormListModel>;
 
 export const formAnswerValueSchema = z.union([
   z.string(),

@@ -108,6 +108,7 @@ import { getAdminUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { Document, Filter, ObjectId, Sort } from "mongodb";
 import { v4 } from "uuid";
+import { writeAppointmentHistory } from "./appointment-history-write";
 import {
   APPOINTMENTS_COLLECTION_NAME,
   APPOINTMENTS_HISTORY_COLLECTION_NAME,
@@ -1627,25 +1628,21 @@ export class BookingService extends BaseService implements IBookingService {
 
   public async addAppointmentHistory(
     entry: Omit<AppointmentHistoryEntry, "_id" | "dateTime" | "organizationId">,
+    options?: { idempotencyKey?: string },
   ): Promise<string> {
     const logger = this.loggerFactory("addAppointmentHistory");
     logger.debug({ entry }, "Adding appointment history");
 
     const db = await getDbConnection();
-    const historyEntry = {
-      ...entry,
-      _id: new ObjectId().toString(),
-      dateTime: new Date(),
-      organizationId: this.organizationId,
-    } as AppointmentHistoryEntry;
+    const id = await writeAppointmentHistory(
+      db,
+      this.organizationId,
+      entry,
+      options,
+    );
 
-    await db
-      .collection<AppointmentHistoryEntry>(APPOINTMENTS_HISTORY_COLLECTION_NAME)
-      .insertOne(historyEntry);
-
-    logger.debug({ historyEntry }, "Appointment history added");
-
-    return historyEntry._id;
+    logger.debug({ id }, "Appointment history added");
+    return id;
   }
 
   public async verifyTimeAvailability(

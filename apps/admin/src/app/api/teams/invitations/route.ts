@@ -12,6 +12,44 @@ const inviteSchema = z.object({
   role: z.enum(["admin", "coordinator", "staff"]),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: List team invitations
+ * description: Requires permission to manage the team.
+ * responses:
+ *   "200":
+ *     description: Pending invitations.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - invitations
+ *           properties:
+ *             invitations:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required:
+ *                   - id
+ *                   - email
+ *                   - role
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                   email:
+ *                     type: string
+ *                   role:
+ *                     type: string
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ *   "500":
+ *     description: Could not list invitations.
+ */
 export async function GET(request: NextRequest) {
   const gate = await requireTeamManager("AdminAPI/teams/invitations", "GET");
   if (!gate.ok) return gate.response;
@@ -41,6 +79,54 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: Invite a team member
+ * description: Requires permission to manage the team.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - email
+ *           - role
+ *         properties:
+ *           email:
+ *             type: string
+ *             format: email
+ *           role:
+ *             type: string
+ *             enum:
+ *               - admin
+ *               - coordinator
+ *               - staff
+ * responses:
+ *   "201":
+ *     description: Invitation created.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Invalid invitation.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ *   "409":
+ *     description: User already belongs to the organization or no user slots are available.
+ *   "500":
+ *     description: Invitation failed.
+ */
 export async function POST(request: NextRequest) {
   const gate = await requireTeamManager("AdminAPI/teams/invitations", "POST");
   if (!gate.ok) return gate.response;

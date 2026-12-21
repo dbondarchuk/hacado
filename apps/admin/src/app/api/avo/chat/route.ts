@@ -21,7 +21,7 @@ import {
   AVO_SSE_PROGRESS,
   AVO_SSE_PROPOSAL,
   runAvoOrchestrator,
-  type AvoChatRequest,
+  type AvoChatApiRequest,
   type AvoContext,
 } from "@hacado/ai-avo";
 import { checkRateLimit } from "@hacado/ai-core";
@@ -52,6 +52,43 @@ function createConversationId() {
   return globalThis.crypto?.randomUUID?.() ?? `avo-conversation-${Date.now()}`;
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Chat with Avo
+ * description: Requires a nonempty message and context. Progress and the final result are streamed as server-sent events.
+ * parameters:
+ *   - name: x-avo-request-id
+ *     in: header
+ *     schema:
+ *       type: string
+ *     description: Optional request correlation ID.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         x-typescript-schema:
+ *           module: "@hacado/ai-avo/contracts"
+ *           export: AvoChatApiRequest
+ *         x-typescript-component: AvoChatInput
+ * responses:
+ *   "200":
+ *     description: Server-sent event stream; events include progress, result, and error.
+ *     content:
+ *       text/event-stream:
+ *         schema:
+ *           type: string
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: Request failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/chat")("POST");
   const candidateId = request.headers.get("x-avo-request-id") ?? "";
@@ -85,15 +122,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = (await request.json()) as {
-      message?: string;
-      userMessageId?: string;
-      context?: AvoContext;
-      history?: AvoChatRequest["history"];
-      conversationId?: string;
-      actionId?: string;
-      replyToQuestion?: string | null;
-    };
+    const body = (await request.json()) as Partial<AvoChatApiRequest>;
 
     if (!body.message?.trim() || !body.context) {
       return NextResponse.json(

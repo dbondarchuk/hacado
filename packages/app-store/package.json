@@ -14,6 +14,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./services": "./src/services/index.ts",
+    "./forms/models": "./src/apps/forms/models/index.ts",
+    "./busy-events/models": "./src/apps/busy-events/models.ts",
+    "./weekly-schedule/models": "./src/apps/weekly-schedule/models.ts",
+    "./gift-card-studio/models": "./src/apps/gift-card-studio/models/index.ts",
+    "./blog/models": "./src/apps/blog/models/index.ts",
+    "./waitlist/models": "./src/apps/waitlist/models/index.ts",
     "./injectors/dashboard-tab": "./src/injectors/dashboard-tab.ts",
     "./injectors/dashboard-quick-link": "./src/injectors/dashboard-quick-link.ts",
     "./injectors/customer-tab": "./src/injectors/customer-tab.ts",

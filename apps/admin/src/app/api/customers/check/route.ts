@@ -5,6 +5,60 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Customers
+ * summary: Check customer email and phone uniqueness
+ * description: Requires customer read permission. Supply at least one emails or phones parameter.
+ * parameters:
+ *   - name: emails
+ *     in: query
+ *     style: form
+ *     explode: true
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *     description: Repeat for each email.
+ *   - name: phones
+ *     in: query
+ *     style: form
+ *     explode: true
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *     description: Repeat for each phone.
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Existing customer to exclude.
+ * responses:
+ *   "200":
+ *     description: Uniqueness of the provided emails and phones.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - email
+ *             - phone
+ *           properties:
+ *             email:
+ *               type: boolean
+ *             phone:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/customers/check")("GET");
   const auth = await requirePermission("customer", "read", logger);

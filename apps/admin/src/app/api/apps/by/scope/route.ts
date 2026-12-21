@@ -13,6 +13,40 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-cache";
 export const revalidate = 3;
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Find installed apps by scope
+ * description: Company and member usage scopes cannot be mixed. Company-scoped results require permission to view company apps; member-scoped results contain the current member's installs.
+ * parameters:
+ *   - name: scope
+ *     in: query
+ *     required: true
+ *     style: form
+ *     explode: true
+ *     schema:
+ *       type: array
+ *       minItems: 1
+ *       items:
+ *         type: string
+ *     description: Repeat for each requested app scope.
+ * responses:
+ *   "200":
+ *     description: Installed apps visible to the current user.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: array
+ *           items:
+ *             $ref: "#/components/schemas/ConnectedAppResponse"
+ *   "400":
+ *     description: No scopes or incompatible scope usage.
+ *   "403":
+ *     description: Company app access is required.
+ *   "500":
+ *     description: Failed to list apps.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/apps/by/scope")("GET");
   const servicesContainer = await getServicesContainer();

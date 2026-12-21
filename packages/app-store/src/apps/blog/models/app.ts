@@ -3,7 +3,7 @@ import { querySchema } from "@hacado/types/database";
 import { zObjectId, zTaggedUnion } from "@hacado/types/utils";
 import * as z from "zod";
 import { getBlogCommentsQuerySchema } from "./blog-comment";
-import { blogPostSchema } from "./blog-post";
+import { blogPostPatchSchema, blogPostSchema } from "./blog-post";
 
 export const blogConfigurationSchema = z.object({
   commentsEnabled: z.coerce.boolean<boolean>().default(false),
@@ -58,6 +58,15 @@ export const updateBlogPostActionSchema = z.object({
 
 export type UpdateBlogPostAction = z.infer<typeof updateBlogPostActionSchema>;
 export const UpdateBlogPostActionType = "update-blog-post" as const;
+
+// Patch Blog Post Action
+export const patchBlogPostActionSchema = z.object({
+  id: zObjectId(),
+  post: blogPostPatchSchema,
+});
+
+export type PatchBlogPostAction = z.infer<typeof patchBlogPostActionSchema>;
+export const PatchBlogPostActionType = "patch-blog-post" as const;
 
 // Delete Blog Post Action
 
@@ -278,6 +287,7 @@ export const requestActionSchema = zTaggedUnion([
   { type: GetBlogPostActionType, data: getBlogPostActionSchema },
   { type: CreateBlogPostActionType, data: createBlogPostActionSchema },
   { type: UpdateBlogPostActionType, data: updateBlogPostActionSchema },
+  { type: PatchBlogPostActionType, data: patchBlogPostActionSchema },
   { type: DeleteBlogPostActionType, data: deleteBlogPostActionSchema },
   {
     type: DeleteSelectedBlogPostsActionType,

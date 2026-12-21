@@ -30,7 +30,14 @@ export const giftCardSchema = z.object({
     .object({
       appName: z.string(),
       appId: zObjectId(),
-      metadata: z.any().optional(),
+      metadata: z
+        .any()
+        .meta({
+          title: "AppMetadata",
+          description:
+            "AppMetadata contains additional metadata supplied by the app that created the gift card.",
+        })
+        .optional(),
     })
     .optional(),
 });

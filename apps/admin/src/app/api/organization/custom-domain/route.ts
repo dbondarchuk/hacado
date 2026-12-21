@@ -15,6 +15,38 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Organization
+ * summary: Set the organization domain
+ * description: Validates the domain's DNS configuration and requires a critical domain-change grant scoped to the domain.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/OrganizationDomainInput"
+ * responses:
+ *   "200":
+ *     description: Domain updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid domain or DNS configuration.
+ *   "409":
+ *     description: Domain already in use.
+ *   default:
+ *     description: Sensitive-action verification error.
+ * x-hacado-components:
+ *   OrganizationDomainInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/organization"
+ *       export: organizationDomainSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/organization/custom-domain")(
     "POST",
@@ -97,6 +129,23 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(okStatus, { status: 200 });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Organization
+ * summary: Remove the organization domain
+ * description: Requires a critical domain-change grant.
+ * responses:
+ *   "200":
+ *     description: Domain updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   default:
+ *     description: Sensitive-action verification error.
+ */
 export async function DELETE() {
   const logger = getLoggerFactory("AdminAPI/organization/custom-domain")(
     "DELETE",

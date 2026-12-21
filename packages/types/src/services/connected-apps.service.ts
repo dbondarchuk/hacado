@@ -13,6 +13,7 @@ import {
   type ProcessCriticalGrantRequirement,
 } from "../apps/connected-app.service";
 import type { EventSource } from "../events/envelope";
+import type { RequiredPermission } from "../users/permissions";
 import type { SessionUser } from "../users/session-user";
 
 export interface IConnectedAppsService {
@@ -24,9 +25,25 @@ export interface IConnectedAppsService {
     appId: string,
     data: unknown,
   ): Promise<ProcessCriticalGrantRequirement | null>;
-  createNewApp(name: string, memberId: string): Promise<string>;
-  deleteApp(appId: string): Promise<ConnectedAppUninstallResult>;
-  updateApp(appId: string, updateModel: ConnectedAppUpdateModel): Promise<void>;
+  getProcessPermission(
+    appId: string,
+    data: unknown,
+  ): Promise<RequiredPermission | undefined>;
+  createNewApp(
+    name: string,
+    memberId: string,
+    source?: EventSource,
+  ): Promise<string>;
+  deleteApp(
+    appId: string,
+    source?: EventSource,
+  ): Promise<ConnectedAppUninstallResult>;
+  updateApp(
+    appId: string,
+    updateModel: ConnectedAppUpdateModel,
+    organizationId?: string,
+    source?: EventSource,
+  ): Promise<void>;
   requestLoginUrl(appId: string): Promise<string>;
   processRedirect(name: string, request: ApiRequest, data?: any): Promise<void>;
   processWebhook(
@@ -52,6 +69,7 @@ export interface IConnectedAppsService {
     data: any,
     request: ApiRequest,
     user: SessionUser,
+    source?: EventSource,
   ): Promise<any>;
   processStaticRequest(
     appName: string,

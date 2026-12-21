@@ -1,4 +1,5 @@
-import { getActor, getServicesContainer } from "@/app/utils";
+import { getActor } from "@/app/utils";
+import { requireCanReadAppointment } from "@/lib/auth/require-appointment-read";
 import { requireCanUpdateAppointment } from "@/lib/auth/require-appointment-update";
 import { getLoggerFactory } from "@hacado/logger";
 import {
@@ -11,17 +12,49 @@ import {
   getUnassignedMemberIssues,
   isMemberAssignedToOption,
 } from "@hacado/types/booking";
+import { canChangeAppointmentAssignee } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * operationId: getAppointment
+ * tags:
+ *   - Appointments
+ * summary: Get an appointment
+ * responses:
+ *   "200":
+ *     description: Appointment
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/Appointment"
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "403":
+ *     description: The user does not have access
+ *   "404":
+ *     description: Resource not found
+ *   "500":
+ *     description: Request failed
+ * x-hacado-path-parameters:
+ *   - name: id
+ *     in: path
+ *     required: true
+ *     schema:
+ *       type: string
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/appointments/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/appointments/[id]")("GET");
-  const servicesContainer = await getServicesContainer();
   const { id } = await params;
+  const permission = await requireCanReadAppointment(id, logger);
+  if (!permission.ok) return permission.response;
 
   logger.debug(
     {
@@ -32,19 +65,7 @@ export async function GET(
     "Processing get appointment API request",
   );
 
-  const appointment = await servicesContainer.bookingService.getAppointment(id);
-
-  if (!appointment) {
-    logger.warn({ id }, "Appointment not found");
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Appointment not found",
-        code: "appointment_not_found",
-      },
-      { status: 404 },
-    );
-  }
+  const { appointment } = permission;
 
   logger.debug(
     {
@@ -56,6 +77,71 @@ export async function GET(
   return NextResponse.json(appointment, { status: 200 });
 }
 
+/**
+ * @openapi
+ * operationId: updateAppointment
+ * tags:
+ *   - Appointments
+ * summary: Update an appointment
+ * description: Submit multipart form data. The appointment field contains a JSON-encoded AppointmentInput.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     multipart/form-data:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - appointment
+ *         properties:
+ *           appointment:
+ *             type: string
+ *             description: JSON-encoded appointment object. See the AppointmentInput schema.
+ *             contentMediaType: application/json
+ *             contentSchema:
+ *               $ref: "#/components/schemas/AppointmentInput"
+ *             example: '{"serviceId":"SERVICE_ID","dateTime":"2026-12-28T15:00:00Z","totalDuration":60,"fields":{"name":"Alex Example","email":"alex@example.com","phone":"+15550123456"}}'
+ *           confirmed:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: Set to "true" to confirm the appointment.
+ *           fileField:
+ *             type: array
+ *             items:
+ *               type: string
+ *             description: Repeat for each file field; include the corresponding file as file_<field name>.
+ *           smsConsent:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: "For creation: whether the owner attests to SMS consent."
+ *           doNotNotifyCustomer:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: "For updates: suppress the customer notification."
+ *         additionalProperties: true
+ * responses:
+ *   "200":
+ *     description: Updated appointment
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/Appointment"
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "403":
+ *     description: The user does not have access
+ *   "404":
+ *     description: Resource not found
+ *   "500":
+ *     description: Request failed
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/appointments/[id]">,
@@ -150,6 +236,19 @@ export async function PUT(
     : undefined;
 
   const memberId = data.memberId ?? auth.appointment.memberId;
+
+  if (
+    !canChangeAppointmentAssignee(
+      auth.user,
+      auth.appointment.memberId,
+      memberId,
+    )
+  ) {
+    return NextResponse.json(
+      { success: false, code: "forbidden", error: "Forbidden" },
+      { status: 403 },
+    );
+  }
 
   const unassignedIssues = getUnassignedMemberIssues({
     optionStaff: option.staff,

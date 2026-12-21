@@ -8,6 +8,46 @@ const schema = z.object({
   note: z.string().optional(),
 });
 
+/**
+ * @openapi
+ * operationId: updateAppointmentNote
+ * tags:
+ *   - Appointments
+ * summary: Update an appointment note
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           note:
+ *             type: string
+ * responses:
+ *   "200":
+ *     description: Success; the JSON response is the string "ok".
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "403":
+ *     description: The user does not have access
+ *   "404":
+ *     description: Resource not found
+ *   "500":
+ *     description: Request failed
+ * x-hacado-path-parameters:
+ *   - name: id
+ *     in: path
+ *     required: true
+ *     schema:
+ *       type: string
+ */
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext<"/api/appointments/[id]/note">,

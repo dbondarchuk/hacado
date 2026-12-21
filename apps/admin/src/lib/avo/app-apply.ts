@@ -1,6 +1,12 @@
+import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
+import { assertAndConsumeCritical } from "@/lib/auth/sensitive-action";
 import type { AvoApplyResult } from "@hacado/ai-avo/contracts";
+import { withCatalogTarget } from "@hacado/app-store/utils";
+import { ConnectedAppRequestError } from "@hacado/types/apps";
+import type { EventSource } from "@hacado/types/events";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
+import { canInvokeAppProcess } from "@hacado/utils/app-access";
 
 /**
  * Thin apply path for installed-app proposals.
@@ -14,6 +20,7 @@ export async function applyConnectedAppRequest(
   user: SessionUser,
   apiRequest: Request,
   payload: Record<string, unknown>,
+  actor: EventSource,
 ): Promise<AvoApplyResult> {
   const appName = typeof payload.app === "string" ? payload.app.trim() : "";
 
@@ -52,14 +59,40 @@ export async function applyConnectedAppRequest(
   delete requestBody.title;
   delete requestBody.summary;
 
+  const app = await assertCanAccessConnectedApp(resolvedId!, user);
+  const actionBody = { type: action, ...requestBody };
+  const permission = await services.connectedAppsService.getProcessPermission(
+    resolvedId!,
+    actionBody,
+  );
+
+  if (!canInvokeAppProcess(user, withCatalogTarget(app).target, permission)) {
+    throw new ConnectedAppRequestError(
+      "forbidden",
+      undefined,
+      403,
+      "Forbidden",
+    );
+  }
+
+  const critical = await services.connectedAppsService.getProcessCriticalGrant(
+    resolvedId!,
+    actionBody,
+  );
+
+  if (critical) {
+    await assertAndConsumeCritical({
+      action: critical.action,
+      resourceId: critical.resourceId || resolvedId!,
+    });
+  }
+
   await services.connectedAppsService.processRequest(
     resolvedId!,
-    {
-      type: action,
-      ...requestBody,
-    },
+    actionBody,
     apiRequest,
     user,
+    actor,
   );
 
   return {

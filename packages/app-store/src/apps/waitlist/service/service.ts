@@ -121,6 +121,41 @@ export class WaitlistConnectedApp
     });
   }
 
+  public getRequiredPermissionForProcess(
+    _appData: ConnectedAppData,
+    request: unknown,
+  ) {
+    const type =
+      request && typeof request === "object" && "type" in request
+        ? request.type
+        : undefined;
+
+    if (type === SetConfigurationActionType) {
+      return { resource: "settings", action: "update" } as const;
+    }
+
+    if (type === DismissWaitlistEntriesActionType) {
+      return { resource: "appointment", action: "update" } as const;
+    }
+
+    if (type === CreateWaitlistEntryActionType) {
+      return { resource: "appointment", action: "create" } as const;
+    }
+
+    if (
+      [
+        GetWaitlistSuggestedSlotsActionType,
+        GetWaitlistEntryActionType,
+        GetWaitlistEntriesActionType,
+        GetWaitlistSmsTextActionType,
+      ].some((action) => action === type)
+    ) {
+      return { resource: "appointment", action: "read" } as const;
+    }
+
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,
@@ -802,6 +837,13 @@ export class WaitlistConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Create a waitlist entry
+   * action: CreateWaitlistEntryActionType
+   * request: createWaitlistEntryActionSchema
+   * response: WaitlistEntry
+   */
   private async processCreateWaitlistEntryActionRequest(
     appData: ConnectedAppData,
     data: CreateWaitlistEntryAction,
@@ -958,6 +1000,13 @@ export class WaitlistConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Dismiss waitlist entries
+   * action: DismissWaitlistEntriesActionType
+   * request: dismissWaitlistEntriesActionSchema
+   * response: "null"
+   */
   private async processDismissWaitlistEntriesRequest(
     appData: ConnectedAppData,
     data: DismissWaitlistEntriesAction,
@@ -997,6 +1046,13 @@ export class WaitlistConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Get a waitlist entry
+   * action: GetWaitlistEntryActionType
+   * request: getWaitlistEntryActionSchema
+   * response: WaitlistEntryResponse
+   */
   private async processGetWaitlistEntryRequest(
     appData: ConnectedAppData,
     data: GetWaitlistEntryAction,
@@ -1102,6 +1158,13 @@ export class WaitlistConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: List waitlist entries
+   * action: GetWaitlistEntriesActionType
+   * request: getWaitlistEntriesActionSchema
+   * response: WaitlistEntryListResponse
+   */
   private async processGetWaitlistEntriesRequest(
     appData: ConnectedAppData,
     data: GetWaitlistEntriesAction,

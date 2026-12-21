@@ -12,6 +12,41 @@ const customerResponse = async (id: string) => {
   return { services, customer };
 };
 
+/**
+ * @openapi
+ * tags:
+ *   - Customers
+ * summary: Get customer SMS consent
+ * description: Requires customer read permission. Defaults to the customer's primary phone; the phone must belong to the customer.
+ * parameters:
+ *   - name: phone
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Current SMS consent status.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - consented
+ *             - optedOut
+ *           properties:
+ *             consented:
+ *               type: boolean
+ *             optedOut:
+ *               type: boolean
+ *   "400":
+ *     description: Phone does not belong to the customer.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Customer not found.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/customers/[id]/sms-consent">,
@@ -55,6 +90,46 @@ export async function GET(
   return NextResponse.json(status);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Customers
+ * summary: Record customer SMS consent
+ * description: Requires customer update permission. Defaults to the customer's primary phone. Only the boolean true records consent; omitted or other values record no consent.
+ * requestBody:
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           phone:
+ *             type: string
+ *           consented:
+ *             type: boolean
+ * responses:
+ *   "200":
+ *     description: Current SMS consent status.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - consented
+ *             - optedOut
+ *           properties:
+ *             consented:
+ *               type: boolean
+ *             optedOut:
+ *               type: boolean
+ *   "400":
+ *     description: Phone does not belong to the customer.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Customer not found.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/customers/[id]/sms-consent">,

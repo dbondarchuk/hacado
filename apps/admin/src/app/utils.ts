@@ -1,3 +1,5 @@
+import { readApiRequestContext } from "@/lib/auth/api-request-context";
+import { resolveRequestSession } from "@/lib/auth/request-session";
 import { ServicesContainer } from "@hacado/services/container";
 import { memberEventSource } from "@hacado/types/events";
 import { SessionUser } from "@hacado/types/users";
@@ -34,16 +36,17 @@ export const getOrganizationIdAndSlug = async () => {
   };
 };
 
+const getResolvedRequestSession = cache(async () => {
+  const requestHeaders = await headers();
+  return requestHeaders.has("x-api-key")
+    ? readApiRequestContext(requestHeaders)
+    : resolveRequestSession(requestHeaders);
+});
+
 export const getSession = cache(async (): Promise<AppSession> => {
   const headersList = await headers();
-  const session = await auth.api.getSession({
-    headers: headersList,
-    query: {
-      // Entitlements (plan tier, seats) are derived in customSession from Mongo.
-      // Never serve a stale cookie-cache snapshot after Polar webhooks.
-      disableCookieCache: true,
-    },
-  });
+  const resolved = await getResolvedRequestSession();
+  const session = resolved?.session;
 
   if (!session) {
     const pathname = headersList.get("x-pathname");
@@ -82,7 +85,13 @@ export const getActor = cache(async () => {
   const headersList = await headers();
   const { ip } = getClientIp(headersList, { trustNormalizedHeader: true });
 
+  const resolved = await getResolvedRequestSession();
+  if (headersList.has("x-api-key") && !resolved?.apiKey) {
+    unauthorized();
+  }
+
   return memberEventSource(session.user.memberId, {
+    apiKey: resolved?.apiKey ?? undefined,
     ip,
     userAgent: headersList.get("user-agent"),
   });

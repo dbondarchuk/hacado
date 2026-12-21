@@ -10,6 +10,7 @@ import {
   AppScope,
   ConnectedApp,
   ConnectedAppData,
+  ConnectedAppRequestError,
   ConnectedAppUninstallResult,
   ConnectedAppUpdateModel,
   IConnectedApp,
@@ -17,6 +18,7 @@ import {
   IConnectedAppWithWebhook,
   IOAuthConnectedApp,
   IPublicEventContextProvider,
+  isAppProcessStream,
   type ProcessCriticalGrantRequirement,
 } from "@hacado/types/apps";
 import {
@@ -42,6 +44,7 @@ import {
   IServicesContainer,
 } from "@hacado/types/services";
 import { OrganizationMember, SessionUser } from "@hacado/types/users";
+import { canInvokeAppProcess } from "@hacado/utils/app-access";
 import { ObjectId } from "mongodb";
 import pLimit from "p-limit";
 import { cache } from "react";
@@ -51,6 +54,10 @@ import {
   MEMBERS_COLLECTION_NAME,
 } from "./collections";
 import { getDbConnection } from "./database";
+import {
+  getAppRequestSource,
+  runWithAppRequestSource,
+} from "./events/app-request-source";
 import { BaseService } from "./services/base.service";
 
 export class ConnectedAppsService
@@ -75,7 +82,21 @@ export class ConnectedAppsService
     super("ConnectedAppsService", organizationId);
   }
 
-  public async createNewApp(name: string, memberId: string): Promise<string> {
+  public async createNewApp(
+    name: string,
+    memberId: string,
+    source?: EventSource,
+  ): Promise<string> {
+    return runWithAppRequestSource(this.organizationId, source, () =>
+      this.createNewAppWithSource(name, memberId, source),
+    );
+  }
+
+  private async createNewAppWithSource(
+    name: string,
+    memberId: string,
+    source?: EventSource,
+  ): Promise<string> {
     const logger = this.loggerFactory("createNewApp");
     logger.debug({ name, memberId }, "Creating new app");
 
@@ -151,7 +172,7 @@ export class ConnectedAppsService
     await this.getServices().eventService.emit(
       APP_INSTALLED_EVENT_TYPE,
       { appId: app._id, appName: app.name },
-      {
+      source ?? {
         actor: "member",
         actorId: memberId,
       },
@@ -162,7 +183,19 @@ export class ConnectedAppsService
     return app._id;
   }
 
-  public async deleteApp(appId: string): Promise<ConnectedAppUninstallResult> {
+  public async deleteApp(
+    appId: string,
+    source?: EventSource,
+  ): Promise<ConnectedAppUninstallResult> {
+    return runWithAppRequestSource(this.organizationId, source, () =>
+      this.deleteAppWithSource(appId, source),
+    );
+  }
+
+  private async deleteAppWithSource(
+    appId: string,
+    source?: EventSource,
+  ): Promise<ConnectedAppUninstallResult> {
     const logger = this.loggerFactory("deleteApp");
     logger.debug({ appId }, "Deleting app");
     const db = await getDbConnection();
@@ -194,7 +227,7 @@ export class ConnectedAppsService
     await this.getServices().eventService.emit(
       APP_UNINSTALLED_EVENT_TYPE,
       { appId: app._id, appName: app.name },
-      { actor: "system" },
+      source ?? { actor: "system" },
     );
 
     logger.debug({ appId, appName: app.name }, "Successfully deleted app");
@@ -205,6 +238,7 @@ export class ConnectedAppsService
     appId: string,
     updateModel: ConnectedAppUpdateModel,
     organizationId?: string,
+    source?: EventSource,
   ) {
     const logger = this.loggerFactory("updateApp");
     logger.debug(
@@ -262,7 +296,10 @@ export class ConnectedAppsService
             appName: app.name,
             memberId: app.memberId,
           },
-          { actor: "system" },
+          source ??
+            getAppRequestSource(organizationId ?? this.organizationId) ?? {
+              actor: "system",
+            },
         );
       }
     }
@@ -722,6 +759,7 @@ export class ConnectedAppsService
     data: any,
     request: ApiRequest,
     user: SessionUser,
+    source?: EventSource,
   ): Promise<any> {
     const logger = this.loggerFactory("processRequest");
     logger.debug({ appId, data }, "Processing request");
@@ -730,6 +768,17 @@ export class ConnectedAppsService
     const appService = AvailableAppServices[app.name](
       this.getAppServiceProps(appId),
     );
+
+    const permission = appService.getRequiredPermissionForProcess?.(app, data);
+    const target = ServiceAvailableApps[app.name]?.target ?? "company";
+    if (!canInvokeAppProcess(user, target, permission)) {
+      throw new ConnectedAppRequestError(
+        "forbidden",
+        undefined,
+        403,
+        "Forbidden",
+      );
+    }
 
     if (!appService.processRequest) {
       logger.error(
@@ -740,10 +789,38 @@ export class ConnectedAppsService
       throw new Error(`App ${app.name} does not implement processRequest`);
     }
 
-    const result = await appService.processRequest(app, data, request, user);
+    const requestSource =
+      source?.actor === "member" && source.actorId === user.memberId
+        ? source
+        : undefined;
+
+    const result = await runWithAppRequestSource(
+      this.organizationId,
+      requestSource,
+      () => appService.processRequest!(app, data, request, user, requestSource),
+    );
+
+    if (isAppProcessStream(result)) {
+      return {
+        ...result,
+        run: (ctx: Parameters<typeof result.run>[0]) =>
+          runWithAppRequestSource(this.organizationId, requestSource, () =>
+            result.run(ctx),
+          ),
+      };
+    }
 
     logger.debug({ appId }, "Returning request response");
     return result;
+  }
+
+  public async getProcessPermission(appId: string, data: unknown) {
+    const app = await this.getApp(appId);
+    const service = AvailableAppServices[app.name](
+      this.getAppServiceProps(appId),
+    );
+
+    return service.getRequiredPermissionForProcess?.(app, data);
   }
 
   public async processStaticRequest(

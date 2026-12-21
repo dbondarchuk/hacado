@@ -5,6 +5,40 @@ import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Customers
+ * summary: Delete customers
+ * description: Requires customer delete permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CustomerBulkDeleteInput"
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ * x-hacado-components:
+ *   CustomerBulkDeleteInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/bulk-delete"
+ *       export: bulkDeleteSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/customers/delete")("POST");
   const auth = await requirePermission("customer", "delete", logger);

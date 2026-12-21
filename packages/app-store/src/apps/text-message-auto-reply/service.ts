@@ -41,6 +41,12 @@ export default class TextMessageAutoReplyConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: textMessageAutoReplyConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: TextMessageAutoReplyConfiguration,

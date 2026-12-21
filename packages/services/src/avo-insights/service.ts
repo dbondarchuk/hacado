@@ -8,12 +8,12 @@ import type {
   InsightCandidate,
   InsightEmailDestination,
   InsightEvaluationTrigger,
+  InsightFeed,
   InsightMaterialDefinition,
   InsightPreference,
   InsightPreparation,
   InsightPreparationJob,
   InsightSettings,
-  InsightView,
 } from "@hacado/types/avo-insights";
 import { INSIGHT_PREPARATION_STALE_MS } from "@hacado/types/avo-insights";
 import {
@@ -145,15 +145,7 @@ export type InsightFeedOptions = {
   limit?: number;
 };
 
-export type InsightFeed = {
-  groups: Array<{
-    insight: InsightView;
-    related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
-  }>;
-  total: number;
-  unread: number;
-  dismissible: number;
-};
+export type { InsightFeed } from "@hacado/types/avo-insights";
 
 export class AvoInsightsService {
   constructor(

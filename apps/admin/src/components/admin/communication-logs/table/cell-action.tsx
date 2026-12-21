@@ -4,6 +4,7 @@ import { communicationLogsApi } from "@hacado/api-sdk/admin/communication-logs";
 import { useI18n } from "@hacado/i18n/client";
 import { CommunicationLog } from "@hacado/types/communication";
 import { CommunicationLogPayloadDialog } from "@hacado/ui-admin-kit/communications";
+import { useAuth } from "@hacado/ui-admin/context";
 import { AlertModal } from "@hacado/ui/alert-modal";
 import { Button } from "@hacado/ui/button";
 import {
@@ -15,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@hacado/ui/dropdown-menu";
 import { toastPromise } from "@hacado/ui/sonner";
+import { hasPermission } from "@hacado/utils/permissions";
 import { Braces, MoreHorizontal, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -29,6 +31,8 @@ export const CellAction: React.FC<CellActionProps> = ({ log }) => {
   const [loading, setLoading] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
+  const { user } = useAuth();
+  const canClear = hasPermission(user, "communication", "readAll");
 
   const onConfirmClear = async () => {
     try {
@@ -92,10 +96,12 @@ export const CellAction: React.FC<CellActionProps> = ({ log }) => {
               {t("communicationLogs.table.actions.viewData")}
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuItem onClick={() => setClearOpen(true)}>
-            <Trash className="size-3.5" />
-            {t("communicationLogs.table.actions.clear")}
-          </DropdownMenuItem>
+          {canClear ? (
+            <DropdownMenuItem onClick={() => setClearOpen(true)}>
+              <Trash className="size-3.5" />
+              {t("communicationLogs.table.actions.clear")}
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

@@ -7,6 +7,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Get a payment link URL
+ * description: The payment link must be pending. Requires permission to update the related appointment, or customer update or billing manage permission for a payment without an appointment.
+ * responses:
+ *   "200":
+ *     description: Payment URL.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - url
+ *           properties:
+ *             url:
+ *               type: string
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ */
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

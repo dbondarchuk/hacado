@@ -229,6 +229,12 @@ export class PaymentLinksConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: paymentLinksSettingsSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: PaymentLinksSettings,

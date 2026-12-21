@@ -23,6 +23,9 @@ const nextConfig = {
     "@visulima/disposable-email-domains",
   ],
   experimental: {
+    // Avoid Turbopack's persistent-cache HMR restart loop after dev-server restarts.
+    // https://github.com/vercel/next.js/issues/100251
+    turbopackFileSystemCacheForDev: false,
     // Three 10 MB image attachments plus multipart fields and headers.
     proxyClientMaxBodySize: "150mb",
     // Cap static-generation workers; default (one per CPU) OOMs on large apps.

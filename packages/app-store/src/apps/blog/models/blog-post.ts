@@ -1,4 +1,8 @@
-import { WithDatabaseId, WithOrganizationId } from "@hacado/types/database";
+import {
+  WithDatabaseId,
+  WithOrganizationId,
+  WithTotal,
+} from "@hacado/types/database";
 import {
   Prettify,
   zNonEmptyString,
@@ -71,6 +75,17 @@ export const blogPostSchema = z.object({
   featuredImage: z.string().optional(),
 });
 
+/** Omitted fields remain unchanged; nested values and arrays are replaced. */
+export const blogPostPatchSchema = blogPostSchema
+  .partial()
+  .strict()
+  .refine((post) => Object.values(post).some((value) => value !== undefined), {
+    message: "At least one post field is required",
+  })
+  .describe(
+    "Supply at least one post field. Nested values and arrays are replaced.",
+  );
+
 export const getBlogPostSchemaWithUniqueCheck = (
   uniqueSlugCheckFn: (slug: string) => Promise<boolean>,
   message: string = "app_blog_admin.validation.post.slug.unique" satisfies BlogAdminAllKeys,
@@ -90,6 +105,7 @@ export const getBlogPostSchemaWithUniqueCheck = (
 };
 
 export type BlogPostUpdateModel = z.infer<typeof blogPostSchema>;
+export type BlogPostPatchModel = z.infer<typeof blogPostPatchSchema>;
 
 export type BlogPostEntity = WithOrganizationId<
   WithDatabaseId<BlogPostUpdateModel>
@@ -104,3 +120,5 @@ export type BlogPostEntity = WithOrganizationId<
 };
 
 export type BlogPost = Prettify<BlogPostEntity>;
+export type BlogPostResponse = BlogPost | null;
+export type BlogPostListResponse = WithTotal<BlogPost>;

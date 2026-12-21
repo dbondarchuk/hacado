@@ -7,6 +7,63 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Fields
+ * summary: List service fields
+ * parameters:
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *     description: One-based page number.
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 10
+ *     description: Maximum number of records per page.
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: sort
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: JSON array of sort options, for example [{"id":"updatedAt","desc":true}].
+ *   - name: includeUsage
+ *     in: query
+ *     schema:
+ *       type: boolean
+ *     description: Include usage information.
+ * responses:
+ *   "200":
+ *     description: A page of service fields.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/CatalogFieldResponse"
+ *             total:
+ *               type: integer
+ *           additionalProperties: true
+ * x-hacado-components:
+ *   CatalogFieldInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: fieldSchema
+ *   CatalogFieldResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/services"
+ *       export: CatalogFieldResponse
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/fields")("GET");
   const servicesContainer = await getServicesContainer();
@@ -58,6 +115,34 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(fields, { headers });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Fields
+ * summary: Create a service field
+ * description: Requires the service create permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CatalogFieldInput"
+ * responses:
+ *   "201":
+ *     description: Created service field.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CatalogFieldResponse"
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/fields")("POST");
   const auth = await requirePermission("service", "create", logger);

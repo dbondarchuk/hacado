@@ -1,4 +1,4 @@
-import { getServicesContainer, getUser } from "@/app/utils";
+import { getActor, getServicesContainer, getUser } from "@/app/utils";
 import {
   assertCanAccessConnectedApp,
   getOwnerMemberIds,
@@ -17,12 +17,29 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Get an installed app
+ * description: Checks access to the connected app.
+ * responses:
+ *   "200":
+ *     description: App metadata. Configuration and credentials are not included.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/ConnectedAppResponse"
+ *   "403":
+ *     description: App access is forbidden.
+ *   "500":
+ *     description: App operation failed.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/apps/[id]">,
 ) {
   const logger = getLoggerFactory("AdminAPI/apps/[id]")("GET");
-  const servicesContainer = await getServicesContainer();
   const { id } = await params;
 
   logger.debug(
@@ -33,8 +50,7 @@ export async function GET(
   );
 
   try {
-    await assertCanAccessConnectedApp(id);
-    const app = await servicesContainer.connectedAppsService.getApp(id);
+    const app = await assertCanAccessConnectedApp(id);
 
     logger.debug(
       {
@@ -72,6 +88,32 @@ export async function GET(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Uninstall an app
+ * description: Checks app access and uninstall permissions. Certain sensitive integrations require a critical-action grant.
+ * responses:
+ *   "200":
+ *     description: Uninstall result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/ConnectedAppUninstallResponse"
+ *   "403":
+ *     description: Uninstall is forbidden.
+ *   "405":
+ *     description: The app's uninstall check blocked removal.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/ConnectedAppUninstallResponse"
+ *   "500":
+ *     description: App operation failed.
+ *   default:
+ *     description: Sensitive-action error.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/apps/[id]">,
@@ -114,7 +156,10 @@ export async function DELETE(
       });
     }
 
-    const result = await servicesContainer.connectedAppsService.deleteApp(id);
+    const result = await servicesContainer.connectedAppsService.deleteApp(
+      id,
+      await getActor(),
+    );
 
     if (result.success) {
       logger.debug({ appId: id, result }, "App deleted successfully");

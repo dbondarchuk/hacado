@@ -30,6 +30,35 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useSensitiveAction } from "../auth/sensitive-action-dialog";
 import { getPaymentMethod } from "./payment-method-display";
 
+type PendingRefund = { key: string; amount: number };
+
+function readPendingRefund(paymentId: string): PendingRefund | null {
+  try {
+    const stored = sessionStorage.getItem(`hacado:refund:${paymentId}`);
+    if (!stored) return null;
+
+    const value = JSON.parse(stored) as Partial<PendingRefund>;
+    return typeof value.key === "string" && typeof value.amount === "number"
+      ? { key: value.key, amount: value.amount }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePendingRefund(paymentId: string, value: PendingRefund | null) {
+  try {
+    if (value) {
+      sessionStorage.setItem(
+        `hacado:refund:${paymentId}`,
+        JSON.stringify(value),
+      );
+    } else sessionStorage.removeItem(`hacado:refund:${paymentId}`);
+  } catch {
+    // Refunds still work if browser storage is unavailable, but reloads cannot retain the retry key.
+  }
+}
+
 export function canRefundPayment(payment: Payment | PaymentSummary): boolean {
   const totalRefunded =
     payment.refunds?.reduce((acc, refund) => acc + refund.amount, 0) || 0;
@@ -71,9 +100,9 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
 
   const [internalOpen, setInternalOpen] = useState(false);
   const [isRefundInProgress, setIsRefundInProgress] = useState(false);
-  // Stable for retries (e.g. after needs_reauth); refreshed when the dialog opens.
+  // Keep the same key for retries, including after reauthentication or a reload.
   // useId() is too short for refundPaymentSchema (min 8).
-  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
     crypto.randomUUID(),
   );
 
@@ -87,6 +116,16 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
 
   const [amount, setAmount] = useState(payment.amount - totalRefunded);
   const [refundFees, setRefundFees] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const pending = readPendingRefund(payment._id);
+    if (pending) {
+      setAmount(pending.amount);
+      setIdempotencyKey(pending.key);
+    }
+  }, [isOpen, payment._id]);
 
   const commitValue = useCallback(
     (value: number) => {
@@ -117,11 +156,12 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
     (open: boolean) => {
       setIsOpen(open);
       if (open) {
-        setAmount(payment.amount - totalRefunded);
-        setIdempotencyKey(crypto.randomUUID());
+        const pending = readPendingRefund(payment._id);
+        setAmount(pending?.amount ?? payment.amount - totalRefunded);
+        setIdempotencyKey(pending?.key ?? crypto.randomUUID());
       }
     },
-    [setIsOpen, payment.amount, totalRefunded],
+    [setIsOpen, payment._id, payment.amount, totalRefunded],
   );
 
   const refund = useCallback(
@@ -134,12 +174,25 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
           throw new Error("Invalid refund amount");
         }
 
+        const pending = readPendingRefund(payment._id);
+        if (pending && pending.amount !== refundAmount) {
+          throw new Error(
+            "A previous refund attempt must be retried with the same amount",
+          );
+        }
+
+        const requestKey = pending?.key ?? idempotencyKey;
+        writePendingRefund(payment._id, {
+          key: requestKey,
+          amount: refundAmount,
+        });
+
         setIsRefundInProgress(true);
 
         const result = await paymentsApi.refundPayment(
           payment._id,
           refundAmount,
-          { idempotencyKey },
+          { idempotencyKey: requestKey },
         );
 
         if (!result.success && result.code === "needs_reauth") {
@@ -155,6 +208,7 @@ export const PaymentRefundDialog: React.FC<PaymentRefundDialogProps> = ({
           throw new Error(`Refund has failed: ${result.error}`);
         }
 
+        writePendingRefund(payment._id, null);
         toast.success(t("admin.payment.toasts.refundSuccess"), {
           description: t("admin.payment.toasts.refundSuccessDescription"),
         });

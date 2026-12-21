@@ -295,6 +295,12 @@ export class CustomerWaitlistNotificationsConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: customerWaitlistNotificationsConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: CustomerWaitlistNotificationsConfiguration,

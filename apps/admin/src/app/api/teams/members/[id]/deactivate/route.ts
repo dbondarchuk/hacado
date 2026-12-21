@@ -12,6 +12,56 @@ const bodySchema = z.object({
   force: z.boolean().optional(),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: Deactivate a team member
+ * description: Requires permission to manage the team.
+ * requestBody:
+ *   required: false
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           force:
+ *             type: boolean
+ * responses:
+ *   "200":
+ *     description: Deactivation result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           oneOf:
+ *             - type: object
+ *               required: [ok, upcomingAppointmentCount]
+ *               properties:
+ *                 ok: { const: true }
+ *                 upcomingAppointmentCount: { type: integer }
+ *             - type: object
+ *               required: [ok, code]
+ *               properties:
+ *                 ok: { const: false }
+ *                 code:
+ *                   type: string
+ *                   enum: [has_upcoming_appointments, not_found, cannot_deactivate_owner]
+ *                 upcomingAppointments:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     required: [_id, dateTime]
+ *                     properties:
+ *                       _id: { type: string }
+ *                       dateTime: { type: string, format: date-time }
+ *                       customerName: { type: string }
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ */
 export async function POST(request: NextRequest, { params }: RouteContext) {
   const gate = await requireTeamManager(
     "AdminAPI/teams/members/[id]/deactivate",

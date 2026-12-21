@@ -6,6 +6,42 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Asset Providers
+ * summary: Track an asset selection
+ * description: Notifies the provider that an item was selected. Providers without selection tracking accept the request without taking action.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - item
+ *         properties:
+ *           item:
+ *             $ref: "#/components/schemas/AssetProviderItem"
+ * responses:
+ *   "200":
+ *     description: Selection tracked or no tracking required.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Missing item or invalid JSON.
+ *   "401":
+ *     description: Authentication required.
+ *   "502":
+ *     description: Provider selection tracking failed.
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/asset-providers/[id]/track-selection">,

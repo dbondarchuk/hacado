@@ -198,6 +198,12 @@ export class CalendarWriterConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: calendarWriterConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: CalendarWriterConfiguration,

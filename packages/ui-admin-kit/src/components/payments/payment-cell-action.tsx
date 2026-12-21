@@ -18,7 +18,10 @@ import {
   DropdownMenuTrigger,
 } from "@hacado/ui/dropdown-menu";
 import { toastPromise } from "@hacado/ui/sonner";
-import { canManageSyncedPayments } from "@hacado/utils/permissions";
+import {
+  canManageSyncedPayments,
+  hasPermission,
+} from "@hacado/utils/permissions";
 import {
   Calendar,
   Copy,
@@ -42,6 +45,7 @@ import { ResendPaymentLinkDialog } from "./resend-payment-link-dialog";
 type PaymentCellActionFlagsOptions = {
   hideViewAppointment?: boolean;
   canManageSynced?: boolean;
+  canUpdateStandalone?: boolean;
 };
 
 export function getPaymentCellActionFlags(
@@ -49,6 +53,7 @@ export function getPaymentCellActionFlags(
   {
     hideViewAppointment = false,
     canManageSynced = false,
+    canUpdateStandalone = true,
   }: PaymentCellActionFlagsOptions = {},
 ) {
   const { method, status, appointmentId, disableUpdate, source, externalId } =
@@ -70,6 +75,7 @@ export function getPaymentCellActionFlags(
     method === "payment-link" && status === "pending";
 
   const canUpdateInStore =
+    (!!appointmentId || canUpdateStandalone) &&
     method !== "online" &&
     method !== "gift-card" &&
     method !== "payment-link" &&
@@ -130,8 +136,9 @@ export function PaymentCellAction({
       getPaymentCellActionFlags(payment, {
         hideViewAppointment,
         canManageSynced,
+        canUpdateStandalone: hasPermission(user, "customer", "update"),
       }),
-    [payment, hideViewAppointment, canManageSynced],
+    [payment, hideViewAppointment, canManageSynced, user],
   );
 
   const onConfirmDelete = async () => {

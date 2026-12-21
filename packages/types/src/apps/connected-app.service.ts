@@ -1,5 +1,7 @@
 import { AllKeys } from "@hacado/i18n";
 import type { CriticalAction } from "../auth/sensitive-action";
+import type { EventSource } from "../events/envelope";
+import type { RequiredPermission } from "../users/permissions";
 import type { SessionUser } from "../users/session-user";
 import { ConnectedAppData, ConnectedAppResponse } from "./connected-app.data";
 import { IConnectedAppProps } from "./connected-app.props";
@@ -42,6 +44,11 @@ export type ConnectedAppUninstallResult = {
 // }
 
 export interface IConnectedApp<TData = any, TToken = any> {
+  /** Permission needed for an externally invoked admin process action. */
+  getRequiredPermissionForProcess?: (
+    appData: ConnectedAppData<TData, TToken>,
+    data: unknown,
+  ) => RequiredPermission;
   processAppData?: (
     appData: NonNullable<ConnectedAppData<TData, TToken>["data"]>,
   ) => Promise<NonNullable<ConnectedAppData<TData, TToken>["data"]>>;
@@ -59,6 +66,7 @@ export interface IConnectedApp<TData = any, TToken = any> {
     data: any,
     request?: ApiRequest,
     user?: SessionUser,
+    source?: EventSource,
   ) => Promise<any>;
   processStaticRequest?: (
     data: any,

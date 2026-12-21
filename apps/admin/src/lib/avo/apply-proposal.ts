@@ -11,6 +11,7 @@ import {
   AppointmentEvent,
   appointmentEventSchema,
   appointmentOptionSchema,
+  appointmentStatuses,
   effectiveAddonDuration,
   effectiveAddonPrice,
   effectiveStaffDuration,
@@ -38,7 +39,11 @@ import type {
   SessionUser,
   UserRole,
 } from "@hacado/types/users";
-import { canManageTeam } from "@hacado/utils/permissions";
+import {
+  canChangeAppointmentAssignee,
+  canCreateAppointmentForMember,
+  canManageTeam,
+} from "@hacado/utils/permissions";
 
 import { auth } from "@/app/auth";
 import { getArguments } from "@hacado/utils/get-arguments";
@@ -164,7 +169,6 @@ async function buildEnrichedAppointmentEvent(
     acknowledgeUnassignedMember: _acknowledgeUnassignedMember,
     customerPackageId,
     serviceId: _serviceId,
-    memberId: _memberId,
     ...eventData
   } = data;
 
@@ -399,6 +403,10 @@ export async function applyAppointmentProposal(
       const parsed = await parseAppointmentEventPayload(services, payload);
       if (!parsed.ok) return errorResult(parsed.message);
 
+      if (!canCreateAppointmentForMember(auth.user, parsed.data.memberId)) {
+        return errorResult("Forbidden");
+      }
+
       const unassigned = getUnassignedMemberIssues({
         optionStaff: (
           await services.catalogService.getService(parsed.data.serviceId)
@@ -491,10 +499,13 @@ export async function applyAppointmentProposal(
     }
     case "updateStatus": {
       const appointmentId = asString(payload.appointmentId);
-      const status = asString(payload.status);
+      const status = z
+        .enum(appointmentStatuses)
+        .exclude(["pending"])
+        .safeParse(payload.status);
 
-      if (!appointmentId || !status) {
-        return errorResult("appointmentId and status are required");
+      if (!appointmentId || !status.success) {
+        return errorResult("A valid appointmentId and status are required");
       }
 
       const auth = await requireCanUpdateAppointment(appointmentId, logger);
@@ -502,7 +513,7 @@ export async function applyAppointmentProposal(
 
       await auth.servicesContainer.bookingService.changeAppointmentStatus(
         appointmentId,
-        status as never,
+        status.data,
         actor,
         payload.doNotNotifyCustomer === true,
       );
@@ -543,6 +554,16 @@ export async function applyAppointmentProposal(
 
       const auth = await requireCanUpdateAppointment(appointmentId, logger);
       if (!auth.ok) return errorResult("Forbidden");
+
+      if (
+        !canChangeAppointmentAssignee(
+          auth.user,
+          auth.appointment.memberId,
+          memberId,
+        )
+      ) {
+        return errorResult("Forbidden");
+      }
 
       const parsed = await appointmentEventFromExisting(
         auth.servicesContainer,
@@ -589,6 +610,16 @@ export async function applyAppointmentProposal(
       );
 
       if (!parsed.ok) return errorResult(parsed.message);
+
+      if (
+        !canChangeAppointmentAssignee(
+          auth.user,
+          auth.appointment.memberId,
+          parsed.data.memberId,
+        )
+      ) {
+        return errorResult("Forbidden");
+      }
 
       const event = await buildEnrichedAppointmentEvent(
         auth.servicesContainer,
@@ -1454,7 +1485,7 @@ export async function applyGenericProposal(
   }
 
   if (payload.app || payload.appId) {
-    return applyConnectedAppRequest(services, user, apiRequest, payload);
+    return applyConnectedAppRequest(services, user, apiRequest, payload, actor);
   }
 
   return errorResult("Unsupported generic proposal");

@@ -22,7 +22,18 @@ export const ActivityActorDisplayView: React.FC<{
     case "member":
       return (
         <span className={cn("text-sm", className)}>
-          {t("activity.actor.member", { name: actor.name })}
+          {actor.apiKey
+            ? actor.apiKey.preview
+              ? t("activity.actor.memberViaApiWithPreview", {
+                  actor: t("activity.actor.member", { name: actor.name }),
+                  token: actor.apiKey.name || t("apiTokens.token"),
+                  preview: actor.apiKey.preview,
+                })
+              : t("activity.actor.memberViaApi", {
+                  actor: t("activity.actor.member", { name: actor.name }),
+                  token: actor.apiKey.name || t("apiTokens.token"),
+                })
+            : t("activity.actor.member", { name: actor.name })}
         </span>
       );
     case "visitor":

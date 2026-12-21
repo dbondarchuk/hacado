@@ -1,9 +1,61 @@
+import type { SessionUser } from "@hacado/types/users";
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, test } from "node:test";
 import {
+  canChangeAppointmentAssignee,
+  canCreateAppointmentForMember,
+  canReadAppointment,
+  hasPermission,
   notificationAudienceMatches,
   subscriptionAllowsMultipleUsers,
 } from "./permissions";
+
+test("staff can update customers without gaining customer deletion", () => {
+  const staff = { role: "staff" } as SessionUser;
+  assert.equal(hasPermission(staff, "customer", "update"), true);
+  assert.equal(hasPermission(staff, "customer", "delete"), false);
+});
+
+describe("appointment access", () => {
+  const staff = { role: "staff", memberId: "own" } as SessionUser;
+  const coordinator = { role: "coordinator", memberId: "other" } as SessionUser;
+  const missingMember = { role: "staff" } as SessionUser;
+
+  it("limits staff creation to their own member, including missing IDs", () => {
+    assert.equal(canCreateAppointmentForMember(staff, "own"), true);
+    assert.equal(canCreateAppointmentForMember(staff, "other"), false);
+    assert.equal(canCreateAppointmentForMember(staff, undefined), false);
+    assert.equal(
+      canCreateAppointmentForMember(missingMember, undefined),
+      false,
+    );
+
+    assert.equal(canCreateAppointmentForMember(coordinator, "own"), true);
+  });
+
+  it("requires reassignment permission to change an assignee", () => {
+    assert.equal(canChangeAppointmentAssignee(staff, "own", "own"), true);
+    assert.equal(canChangeAppointmentAssignee(staff, "own", "other"), false);
+    assert.equal(
+      canChangeAppointmentAssignee(coordinator, "own", "other"),
+      true,
+    );
+
+    assert.equal(canChangeAppointmentAssignee(null, "own", "own"), false);
+  });
+
+  it("requires appointment read permission and respects readAll", () => {
+    assert.equal(canReadAppointment(staff, "other"), true);
+    assert.equal(canReadAppointment(null, "other"), false);
+    assert.equal(
+      canReadAppointment(
+        { role: "invalid" } as unknown as SessionUser,
+        "other",
+      ),
+      false,
+    );
+  });
+});
 
 describe("subscriptionAllowsMultipleUsers", () => {
   it("allows multiple users for fees-exempt orgs regardless of seat ledger", () => {

@@ -501,6 +501,7 @@ export class ActivityService extends BaseService implements IActivityService {
                   then: {
                     kind: "member",
                     memberId: { $ifNull: ["$source.actorId", ""] },
+                    apiKey: { $ifNull: ["$source.apiKey", null] },
                     name: {
                       $cond: {
                         if: { $gt: [{ $size: "$actorMember" }, 0] },

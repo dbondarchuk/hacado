@@ -36,6 +36,12 @@ export default class TextMessageForwardingConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: textMessageForwardingConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: TextMessageForwardingConfiguration,

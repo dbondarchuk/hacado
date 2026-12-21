@@ -10,6 +10,44 @@ import { hasPermission } from "@hacado/utils/permissions";
 import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Create a payment link
+ * description: Requires permission to update the related appointment, or customer update or billing manage permission for a payment without an appointment. Requires the payments subscription feature and a configured payment app. Email and SMS channels require a recipient; SMS requires customer consent.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/PaymentLinkInput"
+ * responses:
+ *   "201":
+ *     description: Created payment and link.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             payment:
+ *               $ref: "#/components/schemas/PaymentResponse"
+ *             url:
+ *               type: string
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ * x-hacado-components:
+ *   PaymentLinkInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/payments"
+ *       export: createPaymentLinkSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/payments/payment-link")("POST");
   const actor = await getActor();

@@ -1315,6 +1315,8 @@ assets:
     assetTotalSizeLimitReached: Se alcanzó el tamaño total máximo de activos.
 activity:
   actor:
+    memberViaApi: "{actor} vía API ({token})"
+    memberViaApiWithPreview: "{actor} vía API ({token} - {preview}...)"
     system: Sistema
     member: "Miembro: {name}"
     visitor: "Visitante: {name}"
@@ -4866,3 +4868,24 @@ avoInsights:
     occasion: Ocasión
     country: País
   previewUnavailable: Vista previa no disponible. Puede guardar un borrador privado y revisarlo en el editor.
+
+apiTokens:
+  recreateRequired: "Vuelve a crear este token para usarlo con esta organización."
+  revokeConfirmTitle: "¿Revocar el token de API?"
+  revokeConfirmDescription: "{name} dejará de funcionar de inmediato. Las aplicaciones que usen este token perderán el acceso."
+  tableName: "Nombre"
+  tableValue: "Valor"
+  tableAction: "Acción"
+  emptyTitle: "No hay tokens de API"
+  emptyDescription: "Crea un token para acceder a la API."
+  title: "Tokens de API"
+  description: "Los tokens acceden a la API de esta organización con los permisos de tu cuenta. Envía el token en el encabezado X-API-Key."
+  name: "Nombre del token"
+  create: "Crear token"
+  copyNotice: "Copia este token ahora. No se volverá a mostrar."
+  copy: "Copiar"
+  revoke: "Revocar"
+  loadError: "No se pudieron cargar los tokens."
+  createError: "No se pudo crear el token."
+  revokeError: "No se pudo revocar el token."
+  token: "token"

@@ -271,6 +271,42 @@ export function canReassignAppointment(
   return hasPermission(user, "appointment", "reassign");
 }
 
+/** Creating for another member requires reassignment permission. */
+export function canCreateAppointmentForMember(
+  user: SessionUser | null | undefined,
+  memberId: string | null | undefined,
+): boolean {
+  return (
+    hasPermission(user, "appointment", "create") &&
+    (canReassignAppointment(user) ||
+      (!!user?.memberId && user.memberId === memberId))
+  );
+}
+
+/** Changing an existing assignee requires reassignment permission. */
+export function canChangeAppointmentAssignee(
+  user: SessionUser | null | undefined,
+  currentMemberId: string | null | undefined,
+  nextMemberId: string | null | undefined,
+): boolean {
+  return (
+    hasPermission(user, "appointment", "update") &&
+    (currentMemberId === nextMemberId || canReassignAppointment(user))
+  );
+}
+
+/** Read all appointments or only those assigned to the current member. */
+export function canReadAppointment(
+  user: SessionUser | null | undefined,
+  memberId: string | null | undefined,
+): boolean {
+  return (
+    hasPermission(user, "appointment", "read") &&
+    (hasPermission(user, "appointment", "readAll") ||
+      (!!user?.memberId && user.memberId === memberId))
+  );
+}
+
 /** Whether the user may update appointments at all (own and/or others). */
 export function canUpdateAppointments(
   user: SessionUser | null | undefined,

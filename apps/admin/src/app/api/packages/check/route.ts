@@ -6,6 +6,46 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Check package uniqueness
+ * description: Requires the packages subscription feature and package read permission.
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ *     required: true
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Uniqueness check result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - isUnique
+ *           properties:
+ *             isUnique:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: Name check failed.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/packages/check")("GET");
   const featureAccess = await requireSubscriptionFeature("packages", logger);

@@ -3,7 +3,6 @@ import {
   APP_PROCESS_SSE_ERROR,
   AppScope,
   ConnectedApp,
-  ConnectedAppData,
   ConnectedAppStatusWithText,
   ConnectedAppUninstallResult,
   type AppProcessSseDonePayload,
@@ -404,7 +403,7 @@ export const getApp = async (appId: string) => {
     method: "GET",
   });
 
-  const data = await response.json<ConnectedAppData>();
+  const data = await response.json<ConnectedApp>();
   console.debug("App retrieved", {
     appId,
     appName: data.name,

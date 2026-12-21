@@ -8,6 +8,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: Get a gift card
+ * description: Requires the giftCards subscription feature and giftCard read permission.
+ * responses:
+ *   "200":
+ *     description: The gift card.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/GiftCardResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ * x-hacado-components:
+ *   GiftCardInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: giftCardSchema
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/gift-cards/[id]">,
@@ -53,6 +80,35 @@ export async function GET(
   return NextResponse.json(giftCard);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: Update a gift card
+ * description: Requires the giftCards subscription feature and giftCard update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/GiftCardInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/gift-cards/[id]">,
@@ -102,6 +158,28 @@ export async function PUT(
   return NextResponse.json(okStatus, { status: 200 });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Gift Cards
+ * summary: Delete a gift card
+ * description: Requires the giftCards subscription feature and giftCard delete permission.
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/GiftCardResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ */
 export async function DELETE(
   request: NextRequest,
   { params }: RouteContext<"/api/gift-cards/[id]">,

@@ -8,6 +8,39 @@ import {
 } from "@hacado/types/booking";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Record an in-store payment
+ * description: Appointment payments require permission to update the appointment. Payments without an appointment require customer update permission. Gift-card payments also require giftCard pay permission and an active card with sufficient balance.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/InStorePaymentInput"
+ * responses:
+ *   "201":
+ *     description: Created payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PaymentResponse"
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission or required feature unavailable.
+ *   "404":
+ *     description: Payment or related record not found.
+ * x-hacado-components:
+ *   InStorePaymentInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: inStorePaymentUpdateModelSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/payments/instore")("POST");
   const actor = await getActor();
@@ -48,6 +81,9 @@ export async function POST(request: NextRequest) {
 
     customerId = auth.appointment.customerId;
   } else if ("customerId" in payment && payment.customerId) {
+    const auth = await requirePermission("customer", "update", logger);
+    if (!auth.ok) return auth.response;
+
     const customer = await servicesContainer.customersService.getCustomer(
       payment.customerId,
     );

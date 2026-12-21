@@ -156,6 +156,8 @@ class SquareConnectedApp
     IConnectedAppWithWebhook<SquareMerchantData>,
     IEventSubscriber
 {
+  public readonly supportsRefundIdempotency = true;
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -438,6 +440,12 @@ class SquareConnectedApp
     return getApplePayDomainAssociation(isSquareSandbox());
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: squareSyncSettingsRequestSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData<SquareMerchantData>,
     request: SquareSyncSettingsRequest,
@@ -855,6 +863,7 @@ class SquareConnectedApp
     appData: ConnectedAppData<SquareMerchantData>,
     payment: Payment,
     amount: number,
+    options?: { idempotencyKey?: string },
   ): Promise<{ success: boolean; error?: string }> {
     const logger = this.loggerFactory("refundPayment");
 
@@ -904,10 +913,9 @@ class SquareConnectedApp
         );
 
       const amountCents = Math.round(amount * 100);
-      const idempotencyKey = `refund-${payment._id}-${amountCents}`.slice(
-        0,
-        45,
-      );
+      const idempotencyKey =
+        options?.idempotencyKey ??
+        `refund-${payment._id}-${amountCents}`.slice(0, 45);
 
       logger.debug(
         {

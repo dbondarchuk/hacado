@@ -234,7 +234,7 @@ const appointmentRescheduleSchema = z.object({
 const appointmentUpdateStatusSchema = z.object({
   action: z.literal("updateStatus"),
   appointmentId: z.string().min(1),
-  status: z.enum(appointmentStatuses),
+  status: z.enum(appointmentStatuses).exclude(["pending"]),
   doNotNotifyCustomer: z.boolean().optional(),
 });
 
@@ -520,7 +520,9 @@ function appointmentBundles(): ProposalSchemaBundle[] {
         appointmentUpdateStatusSchema,
         "proposal.appointment.updateStatus",
       ),
-      notes: [`status one of: ${appointmentStatuses.join(", ")}.`],
+      notes: [
+        `status one of: ${appointmentStatuses.filter((status) => status !== "pending").join(", ")}.`,
+      ],
     },
     {
       id: "appointment.updateNote",

@@ -4,6 +4,40 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Catalog Addons
+ * summary: Check service addon name availability
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ *     required: true
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Existing record to exclude from the check.
+ * responses:
+ *   "200":
+ *     description: Name availability.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - isUnique
+ *           properties:
+ *             isUnique:
+ *               type: boolean
+ *   "400":
+ *     description: Invalid request or missing required input.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/catalog/addons/check")("GET");
   const servicesContainer = await getServicesContainer();

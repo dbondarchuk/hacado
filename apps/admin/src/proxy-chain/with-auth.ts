@@ -1,4 +1,10 @@
 import { auth } from "@/app/auth";
+import { ApiKeyRateLimitError } from "@/lib/auth/api-key-rate-limit";
+import {
+  API_REQUEST_CONTEXT_HEADER,
+  createApiRequestContext,
+} from "@/lib/auth/api-request-context";
+import { resolveRequestSession } from "@/lib/auth/request-session";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import { MiddlewareProxy } from "./types";
 import {
@@ -10,10 +16,35 @@ import {
 export const withAuth: MiddlewareProxy = (next) => {
   return async (request: NextRequest, event: NextFetchEvent) => {
     const { nextUrl } = request;
-    const session = await auth.api.getSession({
-      headers: request.headers,
-      query: { disableCookieCache: true },
-    });
+    request.headers.delete(API_REQUEST_CONTEXT_HEADER);
+    request.headers.delete("x-subscription-status");
+    request.headers.delete("x-subscription-plan-tier");
+    if (
+      request.headers.has("x-api-key") &&
+      (!containsAdminApi(nextUrl.pathname) ||
+        containsAdminAuthApi(nextUrl.pathname))
+    ) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let resolved: Awaited<ReturnType<typeof resolveRequestSession>>;
+    try {
+      resolved = await resolveRequestSession(request.headers);
+    } catch (error) {
+      if (error instanceof ApiKeyRateLimitError) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded", code: "rate_limited" },
+          {
+            status: 429,
+            headers: { "Retry-After": String(error.retryAfterSeconds) },
+          },
+        );
+      }
+
+      throw error;
+    }
+
+    const session = resolved?.session;
 
     if (!session && !containsAdminAuthApi(nextUrl.pathname)) {
       if (containsAdminDashboard(nextUrl.pathname)) {
@@ -89,6 +120,23 @@ export const withAuth: MiddlewareProxy = (next) => {
           sessionUser.subscriptionPlanTier,
         );
       }
+    }
+
+    if (resolved?.apiKey && session) {
+      const key = request.headers.get("x-api-key");
+      if (!key) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const contextId = await createApiRequestContext({
+        userId: session.user.id,
+        organizationId: session.user.organizationId,
+        apiKey: resolved.apiKey,
+        key,
+        expiresAt: resolved.keyExpiresAt,
+      });
+
+      request.headers.set(API_REQUEST_CONTEXT_HEADER, contextId);
     }
 
     return next(request, event);

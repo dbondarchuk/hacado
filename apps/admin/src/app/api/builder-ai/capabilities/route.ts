@@ -2,6 +2,7 @@ import { getOrganizationIdAndSlug, getServicesContainer } from "@/app/utils";
 import {
   checkRateLimit,
   isImageGenerationEnabled,
+  type BuilderAICapabilitiesResponse,
   type BuilderKind,
 } from "@hacado/ai-builder-core";
 import { createEmailBuilderAIAdapter } from "@hacado/ai-builder-email/server";
@@ -67,6 +68,38 @@ const TEXT_MESSAGE_DOCUMENT_ACTIONS = [
   },
 ];
 
+/**
+ * @openapi
+ * tags:
+ *   - Builder AI
+ * summary: Get builder AI capabilities
+ * description: Returns builder-level context and actions, or block capabilities when blockType is provided. Results can include installed app blocks.
+ * parameters:
+ *   - name: builder
+ *     in: query
+ *     schema:
+ *       type: string
+ *       default: page
+ *     description: Builder kind, such as page, email, footer, or text-message.
+ *   - name: blockType
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Builder or block capabilities.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/ai-builder-core"
+ *             export: BuilderAICapabilitiesResponse
+ *           x-typescript-component: BuilderAICapabilitiesResponse
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: Failed to load capabilities.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/builder-ai/capabilities")("GET");
 
@@ -117,7 +150,7 @@ export async function GET(request: NextRequest) {
         blockType,
         capabilities,
         imageGenerationEnabled: isImageGenerationEnabled(),
-      });
+      } satisfies BuilderAICapabilitiesResponse);
     }
 
     const context = await adapter.getBuilderContext();
@@ -129,7 +162,7 @@ export async function GET(request: NextRequest) {
         builder === "text-message"
           ? TEXT_MESSAGE_DOCUMENT_ACTIONS
           : PAGE_DOCUMENT_ACTIONS,
-    });
+    } satisfies BuilderAICapabilitiesResponse);
   } catch (error) {
     logger.error({ err: error }, "builder-ai capabilities failed");
     return NextResponse.json(

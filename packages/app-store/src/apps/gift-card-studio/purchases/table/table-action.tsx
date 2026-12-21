@@ -59,7 +59,7 @@ export const PurchasesTableAction: React.FC<{
     </>
   );
 
-  const toolbarActions = (
+  const toolbarActions = onOpenManualPurchase ? (
     <Button
       onClick={onOpenManualPurchase}
       variant="default"
@@ -71,7 +71,7 @@ export const PurchasesTableAction: React.FC<{
         {t("purchases.table.actions.create")}
       </TableToolbarActionLabel>
     </Button>
-  );
+  ) : undefined;
 
   return (
     <DataTableToolbar actions={toolbarActions}>

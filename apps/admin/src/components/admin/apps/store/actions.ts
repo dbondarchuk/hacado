@@ -1,7 +1,11 @@
 "use server";
 
 import { getActor, getServicesContainer, getSession } from "@/app/utils";
-import { getOwnerMemberIds } from "@/lib/auth/app-access";
+import {
+  assertCanAccessConnectedApp,
+  getOwnerMemberIds,
+} from "@/lib/auth/app-access";
+import { appStatusUpdateSchema } from "@/lib/auth/app-status-schema";
 import { sessionCanInstallApp } from "@/lib/billing/subscription-plan-access";
 import { AvailableApps } from "@hacado/app-store";
 import { withCatalogTarget } from "@hacado/app-store/utils";
@@ -34,6 +38,7 @@ import {
   filterConnectedAppsForInstallQuota,
   filterInstallDefaultScopesForUser,
 } from "@hacado/utils/app-access";
+import { hasPermission } from "@hacado/utils/permissions";
 
 export type SetDefaultAppByScopeResult =
   | { success: true }
@@ -183,10 +188,20 @@ export const setAppStatus = async (
   );
 
   try {
+    const session = await getSession();
+    const app = await assertCanAccessConnectedApp(appId, session.user);
+    if (
+      withCatalogTarget(app).target === "company" &&
+      !hasPermission(session.user, "app", "useCompany")
+    ) {
+      throw new Error("Forbidden");
+    }
+
+    const safeStatus = appStatusUpdateSchema.parse(status);
     const servicesContainer = await getServicesContainer();
     const result = await servicesContainer.connectedAppsService.updateApp(
       appId,
-      status,
+      safeStatus,
     );
 
     actionLogger.debug(

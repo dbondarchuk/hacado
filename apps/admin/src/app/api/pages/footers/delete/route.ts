@@ -1,11 +1,44 @@
 import { getActor, getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { bulkDeleteSchema } from "@hacado/api-sdk/admin/schemas/bulk-delete";
 import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Pages
+ * summary: Delete page footers
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/PageBulkDeleteInput"
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "500":
+ *     description: The operation failed.
+ * x-hacado-components:
+ *   PageBulkDeleteInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/bulk-delete"
+ *       export: bulkDeleteSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/pages/footers/delete")("POST");
+  const permission = await requirePermission("page", "update", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   logger.debug(
     {

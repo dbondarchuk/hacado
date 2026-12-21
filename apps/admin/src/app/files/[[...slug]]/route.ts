@@ -40,6 +40,29 @@ function streamFile(
   });
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Files
+ * summary: Retrieve a stored file
+ * description: The catch-all slug can contain multiple path segments. A missing path returns 404. API keys are not accepted on this non-API route.
+ * parameters:
+ *   - name: inline
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: When present, request inline disposition.
+ * responses:
+ *   "200":
+ *     description: File bytes.
+ *     content:
+ *       application/octet-stream:
+ *         schema:
+ *           type: string
+ *           format: binary
+ *   "404":
+ *     description: File or path not found.
+ */
 export async function GET(
   request: NextRequest,
   ctx: RouteContext<"/files/[[...slug]]">,

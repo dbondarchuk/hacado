@@ -7,6 +7,33 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Users
+ * summary: Get the current member
+ * responses:
+ *   "200":
+ *     description: Current member profile.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/MemberResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "404":
+ *     description: Member profile not found.
+ * x-hacado-components:
+ *   CurrentUserUpdate:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/user"
+ *       export: userUpdateSchema
+ *       partial: true
+ *   MemberResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/users"
+ *       export: OrganizationMember
+ */
 export async function GET() {
   const logger = getLoggerFactory("AdminAPI/users/me")("GET");
   logger.debug("Getting current member profile");
@@ -32,6 +59,32 @@ export async function GET() {
   return NextResponse.json(user);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Users
+ * summary: Update the current member
+ * description: Phone changes are ignored; use the phone verification flow. Calendar sources are ignored unless the member may manage them.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CurrentUserUpdate"
+ * responses:
+ *   "200":
+ *     description: Updated member profile.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/MemberResponse"
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "404":
+ *     description: Member profile not found.
+ */
 export async function PATCH(request: Request) {
   const logger = getLoggerFactory("AdminAPI/users/me")("PATCH");
   logger.debug("Updating current member profile");

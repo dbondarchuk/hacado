@@ -10,6 +10,44 @@ const bodySchema = z.object({
   endpoint: z.string().url(),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Push
+ * summary: Send a test push notification
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - endpoint
+ *         properties:
+ *           endpoint:
+ *             type: string
+ *             format: uri
+ * responses:
+ *   "200":
+ *     description: Test notification enqueued.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - ok
+ *           properties:
+ *             ok:
+ *               const: true
+ *   "400":
+ *     description: Invalid endpoint.
+ *   "401":
+ *     description: Authentication or member is missing.
+ *   "404":
+ *     description: The endpoint is not subscribed for this member.
+ *   "500":
+ *     description: Failed to enqueue the notification.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/push/test")("POST");
   logger.debug("Sending test push notification");

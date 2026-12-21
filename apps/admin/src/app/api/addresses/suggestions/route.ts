@@ -21,6 +21,73 @@ function parseCountryBias(
     : undefined;
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Addresses
+ * summary: Search address suggestions
+ * description: Returns an empty list for a search shorter than two characters or a page above 1. Country is a soft ranking bias, not a filter.
+ * parameters:
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: country
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Supported ISO alpha-2 country code.
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       maximum: 20
+ *       default: 10
+ * responses:
+ *   "200":
+ *     description: Matching address suggestions.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - items
+ *             - total
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required:
+ *                   - id
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                   streetAddress:
+ *                     type: string
+ *                   addressLocality:
+ *                     type: string
+ *                   addressRegion:
+ *                     type: string
+ *                   postalCode:
+ *                     type: string
+ *                   addressCountry:
+ *                     type: string
+ *             total:
+ *               type: integer
+ *   "401":
+ *     description: Authentication required.
+ *   "502":
+ *     description: Address provider request failed.
+ *   "503":
+ *     description: Address suggestions are not configured.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/addresses/suggestions")("GET");
   const session = await getSession();

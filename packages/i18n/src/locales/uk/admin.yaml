@@ -1315,6 +1315,8 @@ assets:
     assetTotalSizeLimitReached: Досягнуто максимального розміру ресурсів.
 activity:
   actor:
+    memberViaApi: "{actor} через API ({token})"
+    memberViaApiWithPreview: "{actor} через API ({token} - {preview}...)"
     system: Система
     member: "Учасник: {name}"
     visitor: "Відвідувач: {name}"
@@ -4864,3 +4866,24 @@ avoInsights:
     occasion: Свято
     country: Країна
   previewUnavailable: Перегляд недоступний. Збережіть приватну чернетку та перегляньте її в редакторі.
+
+apiTokens:
+  recreateRequired: "Створіть цей токен заново, щоб використовувати його з цією організацією."
+  revokeConfirmTitle: "Відкликати токен API?"
+  revokeConfirmDescription: "{name} одразу перестане працювати. Застосунки, які використовують цей токен, втратять доступ."
+  tableName: "Назва"
+  tableValue: "Значення"
+  tableAction: "Дія"
+  emptyTitle: "Немає токенів API"
+  emptyDescription: "Створіть токен для доступу до API."
+  title: "Токени API"
+  description: "Токени надають доступ до API цієї організації відповідно до прав вашого облікового запису. Передавайте токен у заголовку X-API-Key."
+  name: "Назва токена"
+  create: "Створити токен"
+  copyNotice: "Скопіюйте токен зараз. Його більше не буде показано."
+  copy: "Копіювати"
+  revoke: "Відкликати"
+  loadError: "Не вдалося завантажити токени."
+  createError: "Не вдалося створити токен."
+  revokeError: "Не вдалося відкликати токен."
+  token: "токен"

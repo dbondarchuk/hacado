@@ -2,11 +2,14 @@ import { Payment, PaymentIntent, PaymentType } from "../../booking";
 import { ConnectedAppData } from "../connected-app.data";
 
 export interface IPaymentProcessor {
+  /** The processor honors the supplied idempotency key for refunds. */
+  readonly supportsRefundIdempotency?: boolean;
   getFormProps: (appData: ConnectedAppData) => Record<string, any>;
   refundPayment?: (
     appDate: ConnectedAppData,
     payment: Payment,
     amount: number,
+    options?: { idempotencyKey?: string },
   ) => Promise<{ success: boolean; error?: string }>;
   getApplePayDomainAssociation?: (
     appData: ConnectedAppData,

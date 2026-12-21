@@ -53,6 +53,12 @@ export default class UrlBusyEventsConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: urlBusyEventsConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: UrlBusyEventsConfiguration,

@@ -12,6 +12,58 @@ const schema = z.object({
   doNotNotifyCustomer: z.boolean().optional(),
 });
 
+/**
+ * @openapi
+ * operationId: updateAppointmentStatus
+ * tags:
+ *   - Appointments
+ * summary: Change an appointment status
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - status
+ *         properties:
+ *           status:
+ *             type: string
+ *             enum:
+ *               x-hacado-import:
+ *                 module: "@hacado/types/booking"
+ *                 export: appointmentStatuses
+ *                 exclude:
+ *                   - pending
+ *           doNotNotifyCustomer:
+ *             type: boolean
+ * responses:
+ *   "200":
+ *     description: Success; the JSON response is the string "ok".
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "402":
+ *     description: The subscription prevents this action
+ *   "403":
+ *     description: The user does not have access
+ *   "404":
+ *     description: Resource not found
+ *   "500":
+ *     description: Request failed
+ * x-hacado-path-parameters:
+ *   - name: id
+ *     in: path
+ *     required: true
+ *     schema:
+ *       type: string
+ */
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext<"/api/appointments/[id]/status">,

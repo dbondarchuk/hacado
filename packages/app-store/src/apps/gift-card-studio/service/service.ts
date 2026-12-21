@@ -75,11 +75,16 @@ import {
   GIFT_CARD_STUDIO_PURCHASE_DELETED_EVENT_TYPE,
 } from "../events";
 import type {
+  CheckDesignNameUniqueAction,
   CreatePurchasedGiftCardAction,
   DeleteDesignAction,
   DeleteDesignsAction,
   DeletePurchasedGiftCardAction,
   DesignModel,
+  GetDesignByIdAction,
+  GetDesignsAction,
+  GetPurchasedGiftCardByIdAction,
+  GetPurchasedGiftCardsAction,
   GiftCardAiGenerateAction,
   GiftCardStudioJobPayload,
   RegenerateGiftCardAssetsAction,
@@ -383,6 +388,47 @@ export class GiftCardStudioConnectedApp
     ];
   }
 
+  public getRequiredPermissionForProcess(
+    _appData: ConnectedAppData,
+    request: unknown,
+  ) {
+    const type =
+      request && typeof request === "object" && "type" in request
+        ? request.type
+        : undefined;
+
+    switch (type) {
+      case GetDesignsActionType:
+      case GetDesignByIdActionType:
+      case CheckDesignNameUniqueActionType:
+      case GetPurchasedGiftCardsActionType:
+      case GetPurchasedGiftCardByIdActionType:
+      case GetPreviewActionType:
+      case GetSettingsActionType:
+      case MarkGiftCardStudioPurchasesReadActionType:
+        return { resource: "giftCard", action: "read" } as const;
+      case CreatePurchasedGiftCardActionType:
+        return { resource: "giftCard", action: "create" } as const;
+      case DeletePurchasedGiftCardActionType:
+        return { resource: "giftCard", action: "delete" } as const;
+      case ResendEmailActionType:
+        return { resource: "communication", action: "send" } as const;
+      case UpdateSettingsActionType:
+        return { resource: "settings", action: "update" } as const;
+      case CreateDesignActionType:
+      case UpdateDesignActionType:
+      case DeleteDesignActionType:
+      case DeleteDesignsActionType:
+      case SetDesignArchivedActionType:
+      case SetDesignsArchivedActionType:
+      case RegenerateGiftCardAssetsActionType:
+      case GiftCardAiGenerateActionType:
+        return { resource: "giftCard", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,
@@ -444,23 +490,23 @@ export class GiftCardStudioConnectedApp
         return this.processSetDesignsArchived(appData, data, repo, memberId);
       case GetDesignsActionType:
         logger.debug("Get designs");
-        return repo.getDesigns(data.query);
+        return this.processGetDesigns(data, repo);
       case GetDesignByIdActionType:
         logger.debug({ id: data.id }, "Get design by id");
-        return repo.getDesignById(data.id);
+        return this.processGetDesignById(data, repo);
       case CheckDesignNameUniqueActionType:
         logger.debug(
           { name: data.name, excludeId: data.id },
           "Check design name unique",
         );
 
-        return repo.checkDesignNameUnique(data.name, data.id);
+        return this.processCheckDesignNameUnique(data, repo);
       case GetPurchasedGiftCardsActionType:
         logger.debug("Get purchased gift cards");
-        return repo.getPurchasedGiftCards(data.query);
+        return this.processGetPurchasedGiftCards(data, repo);
       case GetPurchasedGiftCardByIdActionType:
         logger.debug({ id: data.id }, "Get purchased gift card by id");
-        return repo.getPurchasedGiftCardById(data.id);
+        return this.processGetPurchasedGiftCardById(data, repo);
       case CreatePurchasedGiftCardActionType:
         logger.debug(
           {
@@ -494,7 +540,7 @@ export class GiftCardStudioConnectedApp
         return this.processGetPreview(appData, data, repo);
       case GetSettingsActionType:
         logger.debug("Get settings");
-        return (appData.data as GiftCardStudioSettings) ?? {};
+        return this.processGetSettings(appData);
       case UpdateSettingsActionType:
         logger.debug("Update settings");
         return this.processUpdateSettings(appData, data);
@@ -523,6 +569,13 @@ export class GiftCardStudioConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Generate a gift card design with AI
+   * action: GiftCardAiGenerateActionType
+   * request: giftCardAiGenerateActionSchema
+   * response: "GiftCardAiRunResult"
+   */
   private processGiftCardAiGenerateRequest(
     appData: ConnectedAppData,
     data: GiftCardAiGenerateAction,
@@ -909,6 +962,13 @@ export class GiftCardStudioConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Mark purchases read
+   * action: MarkGiftCardStudioPurchasesReadActionType
+   * request: markGiftCardStudioPurchasesReadActionSchema
+   * response: "GiftCardStudioSuccessResponse"
+   */
   private async processMarkPurchasesReadRequest(
     appData: ConnectedAppData,
     memberId?: string,
@@ -932,6 +992,94 @@ export class GiftCardStudioConnectedApp
     return { success: true };
   }
 
+  /**
+   * @appApi
+   * summary: List designs
+   * action: GetDesignsActionType
+   * request: getDesignsActionSchema
+   * response: "DesignListResponse"
+   */
+  private async processGetDesigns(
+    data: GetDesignsAction,
+    repo: GiftCardStudioRepositoryService,
+  ) {
+    return repo.getDesigns(data.query);
+  }
+
+  /**
+   * @appApi
+   * summary: Get a design
+   * action: GetDesignByIdActionType
+   * request: getDesignByIdActionSchema
+   * response: "DesignResponse"
+   */
+  private async processGetDesignById(
+    data: GetDesignByIdAction,
+    repo: GiftCardStudioRepositoryService,
+  ) {
+    return repo.getDesignById(data.id);
+  }
+
+  /**
+   * @appApi
+   * summary: Check a design name
+   * action: CheckDesignNameUniqueActionType
+   * request: checkDesignNameUniqueActionSchema
+   * response: "boolean"
+   */
+  private async processCheckDesignNameUnique(
+    data: CheckDesignNameUniqueAction,
+    repo: GiftCardStudioRepositoryService,
+  ) {
+    return repo.checkDesignNameUnique(data.name, data.id);
+  }
+
+  /**
+   * @appApi
+   * summary: List purchased gift cards
+   * action: GetPurchasedGiftCardsActionType
+   * request: getPurchasedGiftCardsActionSchema
+   * response: "PurchasedGiftCardListResponse"
+   */
+  private async processGetPurchasedGiftCards(
+    data: GetPurchasedGiftCardsAction,
+    repo: GiftCardStudioRepositoryService,
+  ) {
+    return repo.getPurchasedGiftCards(data.query);
+  }
+
+  /**
+   * @appApi
+   * summary: Get a purchased gift card
+   * action: GetPurchasedGiftCardByIdActionType
+   * request: getPurchasedGiftCardByIdActionSchema
+   * response: "PurchasedGiftCardResponse"
+   */
+  private async processGetPurchasedGiftCardById(
+    data: GetPurchasedGiftCardByIdAction,
+    repo: GiftCardStudioRepositoryService,
+  ) {
+    return repo.getPurchasedGiftCardById(data.id);
+  }
+
+  /**
+   * @appApi
+   * summary: Get settings
+   * action: GetSettingsActionType
+   * request: getSettingsActionSchema
+   * response: "GiftCardStudioSettingsResponse"
+   */
+  private async processGetSettings(appData: ConnectedAppData) {
+    return (appData.data as GiftCardStudioSettings) ?? {};
+  }
+
+  /**
+   * @appApi
+   * summary: Create a design
+   * action: CreateDesignActionType
+   * request: createDesignActionSchema
+   * response: "DesignModel"
+   */
   private async processCreateDesign(
     appData: ConnectedAppData,
     data: { design: any },
@@ -968,6 +1116,13 @@ export class GiftCardStudioConnectedApp
     return created;
   }
 
+  /**
+   * @appApi
+   * summary: Update a design
+   * action: UpdateDesignActionType
+   * request: updateDesignActionSchema
+   * response: "DesignModel"
+   */
   private async processUpdateDesign(
     appData: ConnectedAppData,
     data: { id: string; design: any },
@@ -1018,6 +1173,13 @@ export class GiftCardStudioConnectedApp
     return updated;
   }
 
+  /**
+   * @appApi
+   * summary: Delete a design
+   * action: DeleteDesignActionType
+   * request: deleteDesignActionSchema
+   * response: "boolean"
+   */
   private async processDeleteDesign(
     appData: ConnectedAppData,
     data: DeleteDesignAction,
@@ -1051,6 +1213,13 @@ export class GiftCardStudioConnectedApp
     return deleted;
   }
 
+  /**
+   * @appApi
+   * summary: Delete designs
+   * action: DeleteDesignsActionType
+   * request: deleteDesignsActionSchema
+   * response: "boolean"
+   */
   private async processDeleteDesigns(
     appData: ConnectedAppData,
     data: DeleteDesignsAction,
@@ -1092,6 +1261,13 @@ export class GiftCardStudioConnectedApp
     return deleted;
   }
 
+  /**
+   * @appApi
+   * summary: Archive or restore a design
+   * action: SetDesignArchivedActionType
+   * request: setDesignArchivedActionSchema
+   * response: "boolean"
+   */
   private async processSetDesignArchived(
     appData: ConnectedAppData,
     data: SetDesignArchivedAction,
@@ -1130,6 +1306,13 @@ export class GiftCardStudioConnectedApp
     return ok;
   }
 
+  /**
+   * @appApi
+   * summary: Archive or restore designs
+   * action: SetDesignsArchivedActionType
+   * request: setDesignsArchivedActionSchema
+   * response: "boolean"
+   */
   private async processSetDesignsArchived(
     appData: ConnectedAppData,
     data: SetDesignsArchivedAction,
@@ -1226,6 +1409,13 @@ export class GiftCardStudioConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Create a purchased gift card
+   * action: CreatePurchasedGiftCardActionType
+   * request: createPurchasedGiftCardActionSchema
+   * response: "PurchasedGiftCardResponse"
+   */
   private async processCreatePurchasedGiftCard(
     appData: ConnectedAppData,
     { purchase }: CreatePurchasedGiftCardAction,
@@ -1525,6 +1715,13 @@ export class GiftCardStudioConnectedApp
     return repo.getPurchasedGiftCardById(purchased._id);
   }
 
+  /**
+   * @appApi
+   * summary: Delete a purchased gift card
+   * action: DeletePurchasedGiftCardActionType
+   * request: deletePurchasedGiftCardActionSchema
+   * response: "boolean"
+   */
   private async processDeletePurchasedGiftCard(
     appData: ConnectedAppData,
     data: DeletePurchasedGiftCardAction,
@@ -1610,6 +1807,13 @@ export class GiftCardStudioConnectedApp
     return deleted;
   }
 
+  /**
+   * @appApi
+   * summary: Regenerate gift card assets
+   * action: RegenerateGiftCardAssetsActionType
+   * request: regenerateGiftCardAssetsActionSchema
+   * response: "null"
+   */
   private async processRegenerateGiftCardAssets(
     appData: ConnectedAppData,
     data: RegenerateGiftCardAssetsAction,
@@ -1674,6 +1878,13 @@ export class GiftCardStudioConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Resend a purchase email
+   * action: ResendEmailActionType
+   * request: resendEmailActionSchema
+   * response: "boolean"
+   */
   private async processResendEmail(
     appData: ConnectedAppData,
     { id, participantType }: ResendEmailAction,
@@ -1764,6 +1975,13 @@ export class GiftCardStudioConnectedApp
     throw new Error("Could not generate unique gift card code");
   }
 
+  /**
+   * @appApi
+   * summary: Preview a gift card
+   * action: GetPreviewActionType
+   * request: getPreviewActionSchema
+   * response: "GiftCardStudioPreviewResponse"
+   */
   private async processGetPreview(
     appData: ConnectedAppData,
     data: {
@@ -1818,6 +2036,13 @@ export class GiftCardStudioConnectedApp
     return { success: true as const, imageDataUrl };
   }
 
+  /**
+   * @appApi
+   * summary: Update settings
+   * action: UpdateSettingsActionType
+   * request: updateSettingsActionSchema
+   * response: "GiftCardStudioSettingsResponse"
+   */
   private async processUpdateSettings(
     appData: ConnectedAppData,
     data: Record<string, unknown>,

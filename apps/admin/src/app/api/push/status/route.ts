@@ -4,6 +4,35 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Push
+ * summary: Get push subscription status
+ * parameters:
+ *   - name: endpoint
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ * responses:
+ *   "200":
+ *     description: Whether this endpoint belongs to the current member.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - enabled
+ *           properties:
+ *             enabled:
+ *               type: boolean
+ *   "400":
+ *     description: Missing endpoint.
+ *   "401":
+ *     description: Authentication required.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/push/status")("GET");
   logger.debug("Checking push subscription status");

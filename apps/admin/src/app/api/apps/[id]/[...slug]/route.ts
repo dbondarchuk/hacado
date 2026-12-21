@@ -65,9 +65,93 @@ const processAppCall = async (
   }
 };
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app GET request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const GET = processAppCall;
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app POST request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const POST = processAppCall;
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app PUT request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const PUT = processAppCall;
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app DELETE request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const DELETE = processAppCall;
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app OPTIONS request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const OPTIONS = processAppCall;
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Dispatch an app PATCH request
+ * description: Forwards the full request to the installed app identified by id and the catch-all path. The app determines the supported paths, request and response formats, and any additional access checks. The slug may contain multiple path segments.
+ * responses:
+ *   "400":
+ *     description: Missing app identifier.
+ *   "404":
+ *     description: No matching app handler was found.
+ *   default:
+ *     description: Response returned by the app handler; status and content depend on the app.
+ */
 export const PATCH = processAppCall;

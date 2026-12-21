@@ -12,6 +12,49 @@ const schema = z.object({
   doNotNotifyCustomer: z.coerce.boolean<boolean>().optional(),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Appointments
+ * summary: Reschedule an appointment
+ * description: Requires permission to update the appointment. Booking changes can be blocked if the subscription is inactive or past due.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - dateTime
+ *           - duration
+ *         properties:
+ *           dateTime:
+ *             type: string
+ *             format: date-time
+ *           duration:
+ *             type: integer
+ *             minimum: 1
+ *           doNotNotifyCustomer:
+ *             type: boolean
+ * responses:
+ *   "200":
+ *     description: Rescheduled.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid reschedule request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription does not permit booking changes.
+ *   "403":
+ *     description: Permission to update the appointment is required.
+ *   "404":
+ *     description: Appointment not found.
+ */
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext<"/api/appointments/[id]/reschedule">,

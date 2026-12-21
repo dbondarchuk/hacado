@@ -5,7 +5,14 @@ export type EventSourceContext = {
   public?: PublicEventContextByApp;
 };
 
+export type ApiKeyEventSource = {
+  id: string;
+  name: string | null;
+  preview: string | null;
+};
+
 export type EventSourceActorMeta = {
+  apiKey?: ApiKeyEventSource;
   ip?: string | null;
   userAgent?: string | null;
 };
@@ -14,6 +21,7 @@ export type EventSource =
   | {
       actor: "member" | "customer";
       actorId?: string;
+      apiKey?: ApiKeyEventSource;
       ip?: string | null;
       userAgent?: string | null;
       context?: EventSourceContext;
@@ -39,6 +47,7 @@ export function memberEventSource(
   return {
     actor: "member",
     actorId: memberId,
+    apiKey: meta?.apiKey,
     ip: meta?.ip,
     userAgent: meta?.userAgent,
   };

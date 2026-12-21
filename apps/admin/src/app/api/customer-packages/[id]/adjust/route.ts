@@ -9,6 +9,39 @@ import {
 } from "@hacado/types/booking";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Customer Packages
+ * summary: Adjust a customer package
+ * description: Requires the packages subscription feature and package adjust permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CustomerPackageAdjustment"
+ * responses:
+ *   "200":
+ *     description: Adjusted customer package.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/CustomerPackageResponse"
+ *   "400":
+ *     description: Invalid adjustment or package error.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: The packages subscription feature is required.
+ *   "403":
+ *     description: Insufficient permission.
+ * x-hacado-components:
+ *   CustomerPackageAdjustment:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: packageAdjustRequestSchema
+ */
 export async function POST(
   request: NextRequest,
   { params }: RouteContext<"/api/customer-packages/[id]/adjust">,

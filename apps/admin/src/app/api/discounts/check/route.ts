@@ -7,6 +7,50 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: Check discount uniqueness
+ * description: Requires the discounts subscription feature and discount read permission.
+ * parameters:
+ *   - name: name
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: codes
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Comma-separated discount codes.
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Uniqueness check result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - name
+ *             - code
+ *           properties:
+ *             name:
+ *               type: boolean
+ *             code:
+ *               type: object
+ *               additionalProperties:
+ *                 type: boolean
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/discounts/check")("GET");
   const featureAccess = await requireSubscriptionFeature("discounts", logger);

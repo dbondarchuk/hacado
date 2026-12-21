@@ -1,4 +1,5 @@
 import { docsNavbar, docsNextThemes } from "@/components/docs-navbar";
+import { SidebarScroll } from "@/components/sidebar-scroll";
 import { Footer, Layout } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import type { ReactNode } from "react";
@@ -32,6 +33,7 @@ export default async function DocsLayout({ children }: { children: ReactNode }) 
       sidebar={{ defaultOpen: true }}
       nextThemes={docsNextThemes}
     >
+      <SidebarScroll />
       {children}
     </Layout>
   );

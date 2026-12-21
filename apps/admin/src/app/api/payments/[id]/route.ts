@@ -1,9 +1,29 @@
-import { getServicesContainer } from "@/app/utils";
+import { getServicesContainer, getUser } from "@/app/utils";
+import { requireCanReadAppointment } from "@/lib/auth/require-appointment-read";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
+import { hasPermission } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Get a payment
+ * responses:
+ *   "200":
+ *     description: Payment.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PaymentResponse"
+ *   "404":
+ *     description: Payment or related record not found.
+ *   "500":
+ *     description: Could not get payment.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/payments/[id]">,
@@ -32,6 +52,15 @@ export async function GET(
         },
         { status: 404 },
       );
+    }
+
+    const user = await getUser();
+    if (!hasPermission(user, "billing", "read")) {
+      const permission = payment.appointmentId
+        ? await requireCanReadAppointment(payment.appointmentId, logger)
+        : await requirePermission("customer", "read", logger);
+
+      if (!permission.ok) return permission.response;
     }
 
     logger.debug(

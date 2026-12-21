@@ -7,6 +7,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Settings
+ * summary: Get text messaging access
+ * responses:
+ *   "200":
+ *     description: SMS messaging access and capability flags.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required: [customVerified, canCustomize, platformBusiness, hasTextMessageSenderApp, allowCustomTemplates]
+ *           properties:
+ *             customVerified: { type: boolean }
+ *             canCustomize: { type: boolean }
+ *             platformBusiness: { type: boolean }
+ *             hasTextMessageSenderApp: { type: boolean }
+ *             allowCustomTemplates: { type: boolean }
+ *   "401":
+ *     description: Authentication required.
+ * x-hacado-components:
+ *   TextMessagingConfigurationInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/configuration/text-messaging"
+ *       export: textMessagingConfigurationSchema
+ */
 export async function GET() {
   const logger = getLoggerFactory("AdminAPI/settings/text-messaging")("GET");
   const session = await getSession();
@@ -25,6 +52,37 @@ export async function GET() {
   return NextResponse.json(access);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Settings
+ * summary: Update text messaging settings
+ * description: Requires settings update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/TextMessagingConfigurationInput"
+ * responses:
+ *   "200":
+ *     description: Saved.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - success
+ *           properties:
+ *             success:
+ *               const: true
+ *   "400":
+ *     description: Invalid settings.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Settings update permission or required subscription plan is missing.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/settings/text-messaging")("POST");
   const auth = await requirePermission("settings", "update", logger);

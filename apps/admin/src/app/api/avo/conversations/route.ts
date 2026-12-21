@@ -13,6 +13,50 @@ function createConversationId() {
   return globalThis.crypto?.randomUUID?.() ?? `avo-conversation-${Date.now()}`;
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Get the active Avo conversation
+ * responses:
+ *   "200":
+ *     description: Active conversation or empty messages.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - messages
+ *           properties:
+ *             conversationId:
+ *               type: string
+ *             messages:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required: [id, role, content, createdAt]
+ *                 properties:
+ *                   id: { type: string }
+ *                   role: { type: string, enum: [user, assistant] }
+ *                   content: { type: string }
+ *                   createdAt: { type: number }
+ *                   imageAnalysis: { type: string }
+ *                   requestError: { type: string }
+ *                   durationMs: { type: number }
+ *                   deliveryFailed: { type: boolean }
+ *                   askUserAnswered: { type: boolean }
+ *                   replyToQuestion: { type: [string, "null"] }
+ *                   appliedProposalIds:
+ *                     type: array
+ *                     items: { type: string }
+ *                   proposalStatuses:
+ *                     type: object
+ *                     additionalProperties: { type: string, enum: [applied, dismissed, ignored] }
+ *   "401":
+ *     description: Authentication required.
+ *   "500":
+ *     description: Request failed.
+ */
 export async function GET() {
   const logger = getLoggerFactory("AdminAPI/avo/conversations")("GET");
 
@@ -55,6 +99,46 @@ export async function GET() {
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Save the active Avo conversation
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - messages
+ *         properties:
+ *           conversationId:
+ *             type: string
+ *           messages:
+ *             type: array
+ *             items:
+ *               type: object
+ *               additionalProperties: true
+ * responses:
+ *   "200":
+ *     description: Saved conversation ID.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - conversationId
+ *           properties:
+ *             conversationId:
+ *               type: string
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "500":
+ *     description: Request failed.
+ */
 export async function PATCH(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/conversations")("PATCH");
 

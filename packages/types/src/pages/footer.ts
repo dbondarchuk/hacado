@@ -1,14 +1,26 @@
 import * as z from "zod";
 import { WithDatabaseId, WithOrganizationId } from "../database";
 import { Prettify } from "../utils";
+import { pageContentSchema } from "./content";
 
 export const pageFooterSchema = z.object({
   name: z
     .string({ error: "validation.page.footers.name.required" })
     .min(2, "validation.page.footers.name.min")
     .max(256, "validation.page.footers.name.max"),
-  content: z.any().optional(),
+  content: pageContentSchema.optional(),
 });
+
+export const pageFooterResponseSchema = z.looseObject({
+  ...pageFooterSchema.shape,
+  _id: z.string(),
+  organizationId: z.string(),
+  updatedAt: z.date(),
+});
+
+export const pageFooterListResponseSchema = pageFooterResponseSchema
+  .omit({ content: true })
+  .extend({ usedCount: z.number().int() });
 
 export const getPageFooterSchemaWithUniqueNameCheck = (
   uniqueNameCheckFn: (name: string, id?: string) => Promise<boolean>,

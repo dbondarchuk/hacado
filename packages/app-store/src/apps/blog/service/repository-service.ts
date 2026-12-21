@@ -20,6 +20,7 @@ import {
 import {
   BlogPost,
   BlogPostEntity,
+  BlogPostPatchModel,
   BlogPostUpdateModel,
 } from "../models/blog-post";
 import { BLOG_PAGES } from "./pages";
@@ -141,6 +142,25 @@ export class BlogRepositoryService {
     logger.debug({ id }, "Blog post updated");
 
     return updatedPost;
+  }
+
+  public async patchBlogPost(
+    id: string,
+    post: BlogPostPatchModel,
+  ): Promise<BlogPost | null> {
+    const db = await this.getDbConnection();
+    const fields = Object.fromEntries(
+      Object.entries(post).filter(([, value]) => value !== undefined),
+    );
+
+    const { matchedCount } = await db
+      .collection<BlogPostEntity>(BLOG_POSTS_COLLECTION_NAME)
+      .updateOne(
+        { _id: id, appId: this.appId, organizationId: this.organizationId },
+        { $set: { ...fields, updatedAt: new Date() } },
+      );
+
+    return matchedCount ? this.getBlogPost(id) : null;
   }
 
   public async deleteBlogPost(id: string): Promise<boolean> {

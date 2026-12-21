@@ -112,6 +112,27 @@ const getSyncedPaymentsReviewNotifications = async () => {
   } satisfies DashboardNotification;
 };
 
+/**
+ * @openapi
+ * tags:
+ *   - Notifications
+ * summary: Stream dashboard notifications
+ * description: Returns a server-sent event stream with initial and subsequent dashboard notifications visible to the current member. Each event's data is a JSON notification object; app-provided notification types may vary.
+ * parameters:
+ *   - name: date
+ *     in: query
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *     description: Optional ISO timestamp used when calculating initial notifications.
+ * responses:
+ *   "200":
+ *     description: Notification event stream.
+ *     content:
+ *       text/event-stream:
+ *         schema:
+ *           type: string
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/notifications")("GET");
   const servicesContainer = await getServicesContainer();

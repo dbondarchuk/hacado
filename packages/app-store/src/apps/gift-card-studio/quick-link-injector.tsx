@@ -35,7 +35,7 @@ export const GiftCardStudioQuickLinkInjector: DashboardQuickLinkInjectorApp<
       label: "app_gift-card-studio_admin.purchases.table.actions.create",
       icon: <ShoppingCart className="size-4" strokeWidth={1.5} />,
       Action: GiftCardStudioManualPurchaseQuickLink,
-      requiredPermission: { resource: "giftCard", action: "read" },
+      requiredPermission: { resource: "giftCard", action: "create" },
     },
   ],
 };

@@ -1,10 +1,29 @@
-import { getServicesContainer } from "@/app/utils";
+import { getServicesContainer, getSession } from "@/app/utils";
 import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
+import { withCatalogTarget } from "@hacado/app-store/utils";
 import { getLoggerFactory } from "@hacado/logger";
+import { hasPermission } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Apps
+ * summary: Get installed app data
+ * description: Checks app access. Company app configuration requires company app management permission. The data format is determined by the app and may be null.
+ * responses:
+ *   "200":
+ *     description: App-specific data.
+ *     content:
+ *       application/json:
+ *         schema: {}
+ *   "500":
+ *     description: App operation failed.
+ *   "403":
+ *     description: App configuration access is forbidden.
+ */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/api/apps/[id]/data">,
@@ -21,7 +40,18 @@ export async function GET(
   );
 
   try {
-    await assertCanAccessConnectedApp(id);
+    const session = await getSession();
+    const app = await assertCanAccessConnectedApp(id, session.user);
+    if (
+      withCatalogTarget(app).target === "company" &&
+      !hasPermission(session.user, "app", "useCompany")
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden", code: "forbidden" },
+        { status: 403 },
+      );
+    }
+
     const appService =
       await servicesContainer.connectedAppsService.getAppService(id);
 
@@ -48,6 +78,13 @@ export async function GET(
 
     return NextResponse.json(appData ?? null);
   } catch (error: any) {
+    if (error?.status === 403) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden", code: "forbidden" },
+        { status: 403 },
+      );
+    }
+
     logger.error(
       {
         appId: id,

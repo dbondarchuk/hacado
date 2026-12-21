@@ -3,7 +3,11 @@ import {
   AppointmentEventService,
 } from "@hacado/types/booking";
 import { Customer } from "@hacado/types/customers";
-import { WithDatabaseId, WithOrganizationId } from "@hacado/types/database";
+import {
+  WithDatabaseId,
+  WithOrganizationId,
+  WithTotal,
+} from "@hacado/types/database";
 import { WithEmail } from "@hacado/types/general";
 import { OrganizationMember } from "@hacado/types/users";
 import {
@@ -143,3 +147,6 @@ export type WaitlistEntry = Prettify<
     addons?: AppointmentEventAddon[];
   }
 >;
+
+export type WaitlistEntryListResponse = WithTotal<WaitlistEntry>;
+export type WaitlistEntryResponse = WaitlistEntry | null;

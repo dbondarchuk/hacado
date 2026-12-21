@@ -9,6 +9,52 @@ import { Payment } from "@hacado/types/booking";
 import { NextRequest, NextResponse } from "next/server";
 import pLimit from "p-limit";
 
+/**
+ * @openapi
+ * tags:
+ *   - Payments
+ * summary: Refund multiple payments
+ * description: Requires an elevated refund grant. The result reports successes and errors independently; an HTTP 201 can include failed refunds.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/RefundPaymentsInput"
+ * responses:
+ *   "201":
+ *     description: Refund results.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - success
+ *             - updatedPayments
+ *             - errors
+ *           properties:
+ *             success:
+ *               type: boolean
+ *             updatedPayments:
+ *               type: object
+ *               additionalProperties:
+ *                 $ref: "#/components/schemas/PaymentResponse"
+ *             errors:
+ *               type: object
+ *               additionalProperties:
+ *                 type: string
+ *   "400":
+ *     description: Invalid request or payment state.
+ *   "500":
+ *     description: Refund processing failed.
+ *   default:
+ *     description: Sensitive-action error.
+ * x-hacado-components:
+ *   RefundPaymentsInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/payments"
+ *       export: refundPaymentsSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/payments-refund")("POST");
 

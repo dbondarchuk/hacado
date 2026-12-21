@@ -423,7 +423,7 @@ export const isBookingLimitRestriction = (
 
 export type GetAppointmentOptionsResponse = {
   options: AppointmentChoice[];
-  fieldsSchema: Record<string, FieldSchema>;
+  fieldsSchema: { [id: string]: FieldSchema };
   showPromoCode: boolean;
   bookingRestriction?: BookingRestriction;
   /** Active staff members, for resolving `AppointmentOption.staff` assignments in the public booking UI. */

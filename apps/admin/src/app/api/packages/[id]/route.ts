@@ -8,6 +8,33 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Get a package
+ * description: Requires the packages subscription feature and package read permission.
+ * responses:
+ *   "200":
+ *     description: The package.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/PackageResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ * x-hacado-components:
+ *   PackageInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: appointmentPackageSchema
+ */
 export async function GET(
   _request: NextRequest,
   { params }: RouteContext<"/api/packages/[id]">,
@@ -32,6 +59,37 @@ export async function GET(
   return NextResponse.json(pkg);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Update a package
+ * description: Requires the packages subscription feature and package update permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/PackageInput"
+ * responses:
+ *   "200":
+ *     description: Updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext<"/api/packages/[id]">,
@@ -82,6 +140,31 @@ export async function PUT(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Packages
+ * summary: Delete a package
+ * description: Requires the packages subscription feature and package delete permission.
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "404":
+ *     description: Not found.
+ */
 export async function DELETE(
   _request: NextRequest,
   { params }: RouteContext<"/api/packages/[id]">,

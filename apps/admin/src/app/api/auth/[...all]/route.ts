@@ -64,5 +64,25 @@ async function withAuthRouteLogging(
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Authentication
+ * summary: Handle a Better Auth GET request
+ * description: Dispatches to Better Auth. The catch-all path selects the authentication operation and can contain multiple segments. Request and response formats and session requirements depend on the selected Better Auth endpoint. API keys cannot be used to authenticate these routes.
+ * responses:
+ *   default:
+ *     description: Response returned by the selected Better Auth endpoint.
+ */
 export const GET = (request: Request) => withAuthRouteLogging("GET", request);
+/**
+ * @openapi
+ * tags:
+ *   - Authentication
+ * summary: Handle a Better Auth POST request
+ * description: Dispatches to Better Auth. The catch-all path selects the authentication operation and can contain multiple segments. Request and response formats and session requirements depend on the selected Better Auth endpoint. API keys cannot be used to authenticate these routes.
+ * responses:
+ *   default:
+ *     description: Response returned by the selected Better Auth endpoint.
+ */
 export const POST = (request: Request) => withAuthRouteLogging("POST", request);

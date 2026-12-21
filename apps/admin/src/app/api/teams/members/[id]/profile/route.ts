@@ -45,6 +45,26 @@ async function loadTargetAndAuthorize(memberId: string, user: SessionUser) {
   return { ok: true as const, member, services };
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: Get a team member profile
+ * description: Requires team update permission and access to the target member.
+ * responses:
+ *   "200":
+ *     description: Member profile.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/MemberResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ *   "404":
+ *     description: Member not found.
+ */
 export async function GET(_request: NextRequest, { params }: RouteContext) {
   const logger = getLoggerFactory("AdminAPI/teams/members/[id]/profile")("GET");
   const auth = await requirePermission("team", "update", logger);
@@ -57,6 +77,34 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
   return NextResponse.json(gate.member);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Teams
+ * summary: Update a team member profile
+ * description: Requires team update permission and access to the target member. calendarSources and meetingUrlProviderAppId are ignored.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/CurrentUserUpdate"
+ * responses:
+ *   "200":
+ *     description: Updated member profile.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/MemberResponse"
+ *   "400":
+ *     description: Invalid profile.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient team permissions.
+ *   "404":
+ *     description: Member not found.
+ */
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const logger = getLoggerFactory("AdminAPI/teams/members/[id]/profile")(
     "PATCH",

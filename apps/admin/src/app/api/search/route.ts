@@ -15,6 +15,61 @@ export const dynamic = "force-dynamic";
 
 const MIN_QUERY_LENGTH = 2;
 
+/**
+ * @openapi
+ * tags:
+ *   - Search
+ * summary: Search dashboard records
+ * description: Searches accessible core records and installed app providers. Queries shorter than two characters or unsupported scopes return an empty groups array.
+ * parameters:
+ *   - name: q
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Search text.
+ *   - name: type
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Optional search scope.
+ * responses:
+ *   "200":
+ *     description: Search result groups.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - groups
+ *           properties:
+ *             groups:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required: [id, labelKey, items]
+ *                 properties:
+ *                   id: { type: string }
+ *                   labelKey: { type: string }
+ *                   listHref: { type: string }
+ *                   items:
+ *                     type: array
+ *                     items:
+ *                       type: object
+ *                       required: [id, title, href]
+ *                       properties:
+ *                         id: { type: string }
+ *                         title: { type: string }
+ *                         subtitle: { type: string }
+ *                         href: { type: string }
+ *                         image:
+ *                           type: object
+ *                           required: [fallback]
+ *                           properties:
+ *                             src: { type: string }
+ *                             fallback: { type: string }
+ *   "401":
+ *     description: Authentication required.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/search")("GET");
   const session = await getSession();

@@ -1,4 +1,5 @@
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import type { ApiRequest } from "@hacado/types/apps";
 import {
   AppAIToolDefinition,
   ConnectedAppData,
@@ -17,12 +18,13 @@ import {
   ScheduleRecurrenceInfo,
   ScheduleWeekDay,
 } from "@hacado/types/configuration/schedule";
-import type { ScheduleChangedPayload } from "@hacado/types/events";
+import type { EventSource, ScheduleChangedPayload } from "@hacado/types/events";
 import {
   SCHEDULE_CHANGED_EVENT_TYPE,
   systemEventSource,
 } from "@hacado/types/events";
 import { WeekIdentifier } from "@hacado/types/general";
+import type { SessionUser } from "@hacado/types/users";
 import {
   WEEKLY_SCHEDULE_EXCEPTIONS_COLLECTION_NAME,
   weekToDateRange,
@@ -43,7 +45,18 @@ import {
   executeWeeklyScheduleAiTool,
   WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS,
 } from "./ai/tools";
-import { RequestAction, requestActionSchema } from "./models";
+import {
+  GetWeeklyScheduleRequestType,
+  RemoveAllSchedulesActionType,
+  RemoveRecurringScheduleActionType,
+  RemoveScheduleActionType,
+  RepeatScheduleActionType,
+  RequestAction,
+  requestActionSchema,
+  SetCompanyHolidaysActionType,
+  SetSchedulesActionType,
+  WeeklyScheduleResponse,
+} from "./models";
 import {
   WeeklyScheduleAdminAllKeys,
   WeeklyScheduleAdminKeys,
@@ -134,19 +147,48 @@ export default class WeeklyScheduleConnectedApp
     );
   }
 
-  private async emitScheduleChanged(memberId?: string): Promise<void> {
+  private async emitScheduleChanged(
+    memberId?: string,
+    source?: EventSource,
+  ): Promise<void> {
     await this.props.services.eventService.emit(
       SCHEDULE_CHANGED_EVENT_TYPE,
       {
         memberIds: memberId ? [memberId] : undefined,
       } satisfies ScheduleChangedPayload,
-      systemEventSource,
+      source ?? systemEventSource,
     );
+  }
+
+  public getRequiredPermissionForProcess(
+    _appData: ConnectedAppData,
+    request: unknown,
+  ) {
+    const type =
+      request && typeof request === "object" && "type" in request
+        ? request.type
+        : undefined;
+
+    switch (type) {
+      case GetWeeklyScheduleRequestType:
+      case SetSchedulesActionType:
+      case RemoveScheduleActionType:
+      case RemoveAllSchedulesActionType:
+      case SetCompanyHolidaysActionType:
+      case RepeatScheduleActionType:
+      case RemoveRecurringScheduleActionType:
+        return { resource: "schedule", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
   }
 
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,
+    _apiRequest?: ApiRequest,
+    _user?: SessionUser,
+    source?: EventSource,
   ): Promise<any> {
     const logger = this.loggerFactory("processRequest");
     logger.debug(
@@ -167,7 +209,7 @@ export default class WeeklyScheduleConnectedApp
 
     try {
       switch (data.type) {
-        case "get-weekly-schedule":
+        case GetWeeklyScheduleRequestType:
           logger.debug(
             { appId: appData._id, week: data.week, memberId: data.memberId },
             "Getting weekly schedule",
@@ -179,7 +221,7 @@ export default class WeeklyScheduleConnectedApp
             data.memberId,
           );
 
-        case "set-schedules":
+        case SetSchedulesActionType:
           logger.info(
             {
               appId: appData._id,
@@ -195,9 +237,10 @@ export default class WeeklyScheduleConnectedApp
             data.schedules,
             data.replaceExisting,
             data.memberId,
+            source,
           );
 
-        case "remove-schedule":
+        case RemoveScheduleActionType:
           logger.info(
             { appId: appData._id, week: data.week, memberId: data.memberId },
             "Removing weekly schedule exception",
@@ -207,9 +250,10 @@ export default class WeeklyScheduleConnectedApp
             appData._id,
             data.week,
             data.memberId,
+            source,
           );
 
-        case "remove-all-schedules":
+        case RemoveAllSchedulesActionType:
           logger.info(
             { appId: appData._id, week: data.week, memberId: data.memberId },
             "Removing all weekly schedule exceptions from week",
@@ -219,9 +263,10 @@ export default class WeeklyScheduleConnectedApp
             appData._id,
             data.week,
             data.memberId,
+            source,
           );
 
-        case "set-company-holidays":
+        case SetCompanyHolidaysActionType:
           logger.info(
             {
               appId: appData._id,
@@ -235,9 +280,10 @@ export default class WeeklyScheduleConnectedApp
             appData._id,
             data.week,
             data.holidays as ScheduleWeekDay[],
+            source,
           );
 
-        case "repeat-schedule":
+        case RepeatScheduleActionType:
           logger.info(
             {
               appId: appData._id,
@@ -257,9 +303,10 @@ export default class WeeklyScheduleConnectedApp
             data.maxWeek,
             data.replaceExisting,
             data.memberId,
+            source,
           );
 
-        case "remove-recurring-schedule":
+        case RemoveRecurringScheduleActionType:
           logger.info(
             {
               appId: appData._id,
@@ -273,6 +320,7 @@ export default class WeeklyScheduleConnectedApp
             appData._id,
             data.exceptionId,
             data.memberId,
+            source,
           );
 
         default: {
@@ -520,11 +568,19 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Set weekly schedules
+   * action: SetSchedulesActionType
+   * request: setSchedulesActionSchema
+   * response: "null"
+   */
   protected async setSchedules(
     appId: string,
     schedules: Record<WeekIdentifier, Schedule>,
     replaceExisting?: boolean,
     memberId?: string,
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("setSchedules");
     logger.debug(
@@ -683,7 +739,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully set schedule exceptions",
       );
 
-      await this.emitScheduleChanged(memberId);
+      await this.emitScheduleChanged(memberId, source);
     } catch (error: any) {
       logger.error(
         { appId, weekCount: Object.keys(schedules).length, memberId, error },
@@ -694,10 +750,18 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Set company holidays
+   * action: SetCompanyHolidaysActionType
+   * request: setCompanyHolidaysActionSchema
+   * response: "null"
+   */
   protected async setCompanyHolidays(
     appId: string,
     weekIdentifier: WeekIdentifier,
     holidays: ScheduleWeekDay[],
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("setCompanyHolidays");
     const uniqueHolidays = Array.from(
@@ -740,7 +804,7 @@ export default class WeeklyScheduleConnectedApp
           "Removed empty company exception after clearing holidays",
         );
 
-        await this.emitScheduleChanged();
+        await this.emitScheduleChanged(undefined, source);
         return;
       }
 
@@ -773,7 +837,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully set company holidays",
       );
 
-      await this.emitScheduleChanged();
+      await this.emitScheduleChanged(undefined, source);
     } catch (error: any) {
       logger.error(
         { appId, week: weekIdentifier, holidays: uniqueHolidays, error },
@@ -784,10 +848,18 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Remove a schedule
+   * action: RemoveScheduleActionType
+   * request: removeScheduleActionSchema
+   * response: "null"
+   */
   protected async removeSchedule(
     appId: string,
     weekIdentifier: WeekIdentifier,
     memberId?: string,
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("removeSchedule");
     logger.debug(
@@ -848,7 +920,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully removed schedule exception for week",
       );
 
-      await this.emitScheduleChanged(memberId);
+      await this.emitScheduleChanged(memberId, source);
     } catch (error: any) {
       logger.error(
         { appId, week: weekIdentifier, memberId, error },
@@ -859,10 +931,18 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Remove all schedules for a week
+   * action: RemoveAllSchedulesActionType
+   * request: removeAllSchedulesActionSchema
+   * response: "null"
+   */
   protected async removeAllSchedules(
     appId: string,
     weekIdentifier: WeekIdentifier,
     memberId?: string,
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("removeAllSchedules");
     logger.debug(
@@ -935,7 +1015,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully removed schedule exceptions from week onwards",
       );
 
-      await this.emitScheduleChanged(memberId);
+      await this.emitScheduleChanged(memberId, source);
     } catch (error: any) {
       logger.error(
         { appId, week: weekIdentifier, memberId, error },
@@ -946,6 +1026,13 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Repeat a schedule
+   * action: RepeatScheduleActionType
+   * request: repeatScheduleActionSchema
+   * response: "null"
+   */
   protected async repeatSchedule(
     appId: string,
     weekIdentifier: WeekIdentifier,
@@ -953,6 +1040,7 @@ export default class WeeklyScheduleConnectedApp
     maxWeek: WeekIdentifier,
     replaceExisting?: boolean,
     memberId?: string,
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("repeatSchedule");
     logger.debug(
@@ -1065,7 +1153,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully created recurring schedule",
       );
 
-      await this.emitScheduleChanged(memberId);
+      await this.emitScheduleChanged(memberId, source);
     } catch (error: any) {
       logger.error(
         {
@@ -1083,10 +1171,18 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Remove a recurring schedule
+   * action: RemoveRecurringScheduleActionType
+   * request: removeRecurringScheduleActionSchema
+   * response: "null"
+   */
   protected async removeRecurringSchedule(
     appId: string,
     exceptionId: string,
     memberId?: string,
+    source?: EventSource,
   ): Promise<void> {
     const logger = this.loggerFactory("removeRecurringSchedule");
     logger.debug(
@@ -1121,7 +1217,7 @@ export default class WeeklyScheduleConnectedApp
         "Successfully removed recurring schedule",
       );
 
-      await this.emitScheduleChanged(memberId);
+      await this.emitScheduleChanged(memberId, source);
     } catch (error: any) {
       logger.error(
         { appId, exceptionId, memberId, error },
@@ -1132,17 +1228,18 @@ export default class WeeklyScheduleConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Get a week schedule
+   * action: GetWeeklyScheduleRequestType
+   * request: getWeeklyScheduleRequestSchema
+   * response: "WeeklyScheduleResponse"
+   */
   protected async getWeekSchedule(
     appId: string,
     weekIdentifier: WeekIdentifier,
     memberId?: string,
-  ): Promise<{
-    schedule: Schedule;
-    isDefault: boolean;
-    daySources: Record<number, ScheduleDaySource>;
-    holidays: ScheduleWeekDay[];
-    recurrence: ScheduleRecurrenceInfo | null;
-  }> {
+  ): Promise<WeeklyScheduleResponse> {
     const logger = this.loggerFactory("getWeekSchedule");
     logger.debug(
       { appId, week: weekIdentifier, memberId },

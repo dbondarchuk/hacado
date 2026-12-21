@@ -6,7 +6,7 @@ import type {
 } from "@hacado/types/apps";
 import { getAppScopeUsage } from "@hacado/types/apps";
 import type { DefaultAppToInstallScope } from "@hacado/types/configuration/apps";
-import type { SessionUser } from "@hacado/types/users";
+import type { RequiredPermission, SessionUser } from "@hacado/types/users";
 import { hasPermission, meetsRequiredPermission } from "./permissions";
 
 type ConnectedAppAccess = Pick<ConnectedApp, "memberId"> & {
@@ -35,6 +35,21 @@ export function canUseApps(user: SessionUser | null | undefined): boolean {
   return (
     hasPermission(user, "app", "useCompany") ||
     hasPermission(user, "app", "useUser")
+  );
+}
+
+/** Additional permission for an app action after instance access is checked. */
+export function canInvokeAppProcess(
+  user: SessionUser | null | undefined,
+  target: AppTarget,
+  permission?: RequiredPermission,
+): boolean {
+  return meetsRequiredPermission(
+    user,
+    permission ??
+      (target === "company"
+        ? { resource: "app", action: "useCompany" }
+        : { resource: "app", action: "useUser" }),
   );
 }
 

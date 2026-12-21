@@ -1,5 +1,6 @@
 import { getMember, getServicesContainer, getWebsiteUrl } from "@/app/utils";
 import { requireCanUpdateAppointment } from "@/lib/auth/require-appointment-update";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 
@@ -16,8 +17,48 @@ import { template } from "@hacado/utils/string";
 import { getAdminUrl } from "@hacado/utils/website";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Communications
+ * summary: Send a customer communication
+ * description: Supply either customerId or appointmentId, not both. IDs may be bare IDs or labeled values containing an ID. Only email is available; text-message requests return 405. Appointment communication requires permission to update the appointment.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/SendCommunicationInput"
+ * responses:
+ *   "200":
+ *     description: Email sent.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request or rendering failed.
+ *   "401":
+ *     description: Authentication required for an appointment action.
+ *   "403":
+ *     description: Permission to update the appointment is required.
+ *   "404":
+ *     description: Customer or appointment not found.
+ *   "405":
+ *     description: Free-form text messages are unavailable.
+ * x-hacado-components:
+ *   SendCommunicationInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/communication"
+ *       export: sendCommunicationRequestSchema
+ *       unrepresentable: date-or-any
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/communications")("POST");
+  const permission = await requirePermission("communication", "send", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const member = await getMember();
   logger.debug(

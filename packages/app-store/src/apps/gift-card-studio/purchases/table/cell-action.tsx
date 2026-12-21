@@ -2,6 +2,7 @@
 
 import { giftCardsApi } from "@hacado/api-sdk/admin/gift-cards";
 import { useI18n } from "@hacado/i18n/client";
+import { useAuth } from "@hacado/ui-admin/context";
 import { useReload } from "@hacado/ui-admin/hooks";
 import { AlertModal } from "@hacado/ui/alert-modal";
 import { Button } from "@hacado/ui/button";
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@hacado/ui/dropdown-menu";
 import { toastPromise } from "@hacado/ui/sonner";
+import { hasPermission } from "@hacado/utils/permissions";
 import {
   MoreHorizontal,
   RefreshCcw,
@@ -42,6 +44,10 @@ interface CellActionProps {
 }
 
 export const CellAction: React.FC<CellActionProps> = ({ purchase }) => {
+  const { user } = useAuth();
+  const canUpdate = hasPermission(user, "giftCard", "update");
+  const canSend = hasPermission(user, "communication", "send");
+  const hasDeletePermission = hasPermission(user, "giftCard", "delete");
   const tUi = useI18n("ui");
   const t = useI18n<GiftCardStudioAdminNamespace, GiftCardStudioAdminKeys>(
     giftCardStudioAdminNamespace,
@@ -151,6 +157,7 @@ export const CellAction: React.FC<CellActionProps> = ({ purchase }) => {
   };
 
   const canDelete =
+    hasDeletePermission &&
     purchase.paymentsCount === 0 &&
     purchase.paymentMethod !== "online" &&
     (purchase.paymentMethod !== "payment-link" ||
@@ -166,6 +173,8 @@ export const CellAction: React.FC<CellActionProps> = ({ purchase }) => {
     purchase.cardGenerationStatus === "completed";
 
   const canSendToRecipient = purchase.cardGenerationStatus === "completed";
+
+  if (!canUpdate && !canSend && !canDelete) return null;
 
   return (
     <>
@@ -216,19 +225,19 @@ export const CellAction: React.FC<CellActionProps> = ({ purchase }) => {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{tUi("actions.label")}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {!isActive && (
+          {canUpdate && !isActive && (
             <DropdownMenuItem onClick={() => onSetStatus("active")}>
               <ToggleRight className="size-3.5" />{" "}
               {t("purchases.table.actions.setActive")}
             </DropdownMenuItem>
           )}
-          {isActive && (
+          {canUpdate && isActive && (
             <DropdownMenuItem onClick={() => onSetStatus("inactive")}>
               <ToggleLeft className="size-3.5" />{" "}
               {t("purchases.table.actions.setInactive")}
             </DropdownMenuItem>
           )}
-          {!isAwaitingPayment && (
+          {canUpdate && !isAwaitingPayment && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => onRegenerate("gift-card")}>
@@ -241,13 +250,13 @@ export const CellAction: React.FC<CellActionProps> = ({ purchase }) => {
               </DropdownMenuItem>
             </>
           )}
-          {canSendToCustomer && (
+          {canSend && canSendToCustomer && (
             <DropdownMenuItem onClick={() => openResendEmail("customer")}>
               <Send className="size-3.5" />{" "}
               {t("purchases.table.actions.resendEmailToCustomer")}
             </DropdownMenuItem>
           )}
-          {canSendToRecipient && (
+          {canSend && canSendToRecipient && (
             <DropdownMenuItem onClick={() => openResendEmail("recipient")}>
               <SendHorizonal className="size-3.5" />{" "}
               {t("purchases.table.actions.resendEmailToRecipient")}

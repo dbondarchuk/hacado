@@ -6,6 +6,60 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Customer Packages
+ * summary: Find eligible customer packages
+ * description: Requires the packages subscription feature and package read permission. Returns an empty list if customerId, memberId, or serviceId (or optionId) is missing. dateTime defaults to now.
+ * parameters:
+ *   - name: customerId
+ *     in: query
+ *     description: Customer ID.
+ *     schema:
+ *       type: string
+ *   - name: serviceId
+ *     in: query
+ *     description: Service ID.
+ *     schema:
+ *       type: string
+ *   - name: optionId
+ *     in: query
+ *     description: Alternative to serviceId.
+ *     schema:
+ *       type: string
+ *   - name: memberId
+ *     in: query
+ *     description: Member ID.
+ *     schema:
+ *       type: string
+ *   - name: dateTime
+ *     in: query
+ *     description: Appointment date and time.
+ *     schema:
+ *       type: string
+ *       format: date-time
+ * responses:
+ *   "200":
+ *     description: Eligible packages.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - items
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/CustomerPackageResponse"
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: The packages subscription feature is required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/customer-packages/eligible")("GET");
   const featureAccess = await requireSubscriptionFeature("packages", logger);

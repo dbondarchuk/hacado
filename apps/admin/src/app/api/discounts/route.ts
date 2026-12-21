@@ -8,6 +8,94 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: List discounts
+ * description: Requires the discounts subscription feature and discount read permission.
+ * parameters:
+ *   - name: page
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     schema:
+ *       type: integer
+ *       default: 10
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: sort
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: JSON array of sort options.
+ *   - name: priorityId
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Comma-separated IDs to prioritize.
+ *   - name: type
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description:
+ *       x-hacado-import:
+ *         module: "@hacado/types/booking"
+ *         export: discountTypes
+ *         format:
+ *           prefix: "Comma-separated discount types: "
+ *           suffix: .
+ *   - name: enabled
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Comma-separated true/false values.
+ *   - name: start
+ *     in: query
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: end
+ *     in: query
+ *     schema:
+ *       type: string
+ *       format: date-time
+ * responses:
+ *   "200":
+ *     description: A page of discounts.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/DiscountResponse"
+ *             total:
+ *               type: integer
+ *           additionalProperties: true
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ * x-hacado-components:
+ *   DiscountInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: discountSchema
+ *   DiscountResponse:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/services"
+ *       export: CatalogDiscountResponse
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/discounts")("GET");
   const featureAccess = await requireSubscriptionFeature("discounts", logger);
@@ -68,6 +156,34 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(res);
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Discounts
+ * summary: Create a discount
+ * description: Requires the discounts subscription feature and discount create permission.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/DiscountInput"
+ * responses:
+ *   "201":
+ *     description: Created discount.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/DiscountResponse"
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "402":
+ *     description: Subscription upgrade required.
+ *   "403":
+ *     description: Insufficient permission.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/discounts")("POST");
   const featureAccess = await requireSubscriptionFeature("discounts", logger);

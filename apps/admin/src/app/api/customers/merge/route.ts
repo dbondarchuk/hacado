@@ -13,6 +13,48 @@ const mergeCustomersSchema = z.object({
     .min(1, "At least one ID is required"),
 });
 
+/**
+ * @openapi
+ * tags:
+ *   - Customers
+ * summary: Merge customers
+ * description: Requires customer merge permission. Merges the supplied customers into the target customer.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - targetId
+ *           - ids
+ *         properties:
+ *           targetId:
+ *             type: string
+ *             minLength: 1
+ *           ids:
+ *             type: array
+ *             minItems: 1
+ *             items:
+ *               type: string
+ *               minLength: 1
+ * responses:
+ *   "200":
+ *     description: Merged.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient permission.
+ *   "500":
+ *     description: The operation failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/customers/merge")("POST");
   const auth = await requirePermission("customer", "merge", logger);

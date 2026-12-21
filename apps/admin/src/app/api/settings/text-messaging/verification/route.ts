@@ -20,6 +20,59 @@ import { publicPageUrl, storeOptInImage } from "../shared";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Settings
+ * summary: Submit text messaging verification
+ * description: Requires settings update permission and Solo or higher. Text messaging must be enabled and verification must be required for the organization country. optInImage may contain an image data URL.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         allOf:
+ *           - $ref: "#/components/schemas/SmsRegistrationInput"
+ *           - type: object
+ *             properties:
+ *               optInImage:
+ *                 type: string
+ * responses:
+ *   "200":
+ *     description: Registration saved.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required: [outcome, registration]
+ *           properties:
+ *             outcome: { type: string, enum: [saved, submitted, preparing] }
+ *             registration:
+ *               allOf:
+ *                 - $ref: "#/components/schemas/SmsRegistrationInput"
+ *                 - type: object
+ *                   required: [enabled, status, entityType, legalName, doingBusinessAs, businessRegistrationNumber, website, address, contactFirstName, contactLastName, contactEmail, contactPhone]
+ *                   properties:
+ *                     status:
+ *                       type: string
+ *                       enum:
+ *                         x-hacado-import: { module: "@hacado/types/text-message/registration", export: smsRegistrationStatuses }
+ *                     rejectionReason: { type: string }
+ *                     blockedReason: { type: string, const: number_preparing }
+ *   "400":
+ *     description: Invalid details or text messaging is disabled.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Settings update permission or required subscription plan is missing.
+ *   "502":
+ *     description: Registration submission failed.
+ * x-hacado-components:
+ *   SmsRegistrationInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/text-message/registration"
+ *       export: smsRegistrationInputSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory(
     "AdminAPI/settings/text-messaging/verification",

@@ -2,6 +2,7 @@
 
 import { useI18n } from "@hacado/i18n/client";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   CustomersDataTableAsyncFilterBox,
   DataTableRangeBox,
@@ -13,6 +14,7 @@ import {
 } from "@hacado/ui-admin/data-table";
 import { SelectionActionBar } from "@hacado/ui-admin/selection-action-bar";
 import { Button } from "@hacado/ui/button";
+import { hasPermission } from "@hacado/utils/permissions";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -37,6 +39,8 @@ export const ResponsesTableAction: React.FC<{
   /** When set with customerIdLock, redirect here after creating a new response. */
   returnUrl?: string;
 }> = ({ appId, customerIdLock, disableNewResponseLink, returnUrl }) => {
+  const { user } = useAuth();
+  const canEdit = hasPermission(user, "page", "update");
   const { rowSelection } = useSelectedRowsStore();
   const router = useRouter();
   const [selectFormOpen, setSelectFormOpen] = useState(false);
@@ -70,12 +74,14 @@ export const ResponsesTableAction: React.FC<{
 
   const additionalFilters = (
     <>
-      <FormsDataTableAsyncFilterBox
-        appId={appId}
-        filterKey="formId"
-        filterValue={formIdFilter}
-        setFilterValue={setFormIdFilter}
-      />
+      {canEdit ? (
+        <FormsDataTableAsyncFilterBox
+          appId={appId}
+          filterKey="formId"
+          filterValue={formIdFilter}
+          setFilterValue={setFormIdFilter}
+        />
+      ) : null}
       {!customerIdLock && (
         <CustomersDataTableAsyncFilterBox
           filterKey="customerId"
@@ -93,19 +99,20 @@ export const ResponsesTableAction: React.FC<{
     </>
   );
 
-  const toolbarActions = !disableNewResponseLink ? (
-    <Button
-      onClick={() => setSelectFormOpen(true)}
-      variant="default"
-      size="sm"
-      aria-label={t("responses.table.actions.create")}
-    >
-      <Plus size={16} />
-      <TableToolbarActionLabel>
-        {t("responses.table.actions.create")}
-      </TableToolbarActionLabel>
-    </Button>
-  ) : null;
+  const toolbarActions =
+    canEdit && !disableNewResponseLink ? (
+      <Button
+        onClick={() => setSelectFormOpen(true)}
+        variant="default"
+        size="sm"
+        aria-label={t("responses.table.actions.create")}
+      >
+        <Plus size={16} />
+        <TableToolbarActionLabel>
+          {t("responses.table.actions.create")}
+        </TableToolbarActionLabel>
+      </Button>
+    ) : null;
 
   return (
     <>
@@ -128,20 +135,22 @@ export const ResponsesTableAction: React.FC<{
           onReset={resetFilters}
         />
       </DataTableToolbar>
-      <SelectionActionBar
-        count={rowSelection.length}
-        primary={
-          <DeleteSelectedFormResponsesButton
+      {canEdit ? (
+        <SelectionActionBar
+          count={rowSelection.length}
+          primary={
+            <DeleteSelectedFormResponsesButton
+              selected={rowSelection}
+              appId={appId}
+            />
+          }
+        >
+          <ReassignSelectedFormResponsesButton
             selected={rowSelection}
             appId={appId}
           />
-        }
-      >
-        <ReassignSelectedFormResponsesButton
-          selected={rowSelection}
-          appId={appId}
-        />
-      </SelectionActionBar>
+        </SelectionActionBar>
+      ) : null}
       <SelectFormDialog
         appId={appId}
         open={selectFormOpen}

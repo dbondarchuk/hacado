@@ -163,6 +163,12 @@ export default class CustomerAppointmentUpdatesConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: customerAppointmentUpdatesConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: CustomerAppointmentUpdatesConfiguration,

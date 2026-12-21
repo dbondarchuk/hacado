@@ -1,11 +1,44 @@
 import { getActor, getServicesContainer } from "@/app/utils";
-import { requirePermission } from "@/lib/auth/require-permission";
+import { requireAssetAccess } from "@/lib/auth/require-asset-access";
 import { bulkDeleteSchema } from "@hacado/api-sdk/admin/schemas/bulk-delete";
 import { getLoggerFactory } from "@hacado/logger";
 import { okStatus } from "@hacado/types/general";
-import { canUpdateAppointment } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Assets
+ * summary: Delete selected assets
+ * description: Customer assets require customer update permission. Appointment assets require appointment update permission and access to the appointment.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/AssetBulkDeleteInput"
+ * responses:
+ *   "200":
+ *     description: Deleted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: string
+ *           const: ok
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required for the associated record.
+ *   "403":
+ *     description: Permission to update the associated record is required.
+ *   "500":
+ *     description: Asset operation failed.
+ * x-hacado-components:
+ *   AssetBulkDeleteInput:
+ *     x-zod-schema:
+ *       module: "@hacado/api-sdk/admin/schemas/bulk-delete"
+ *       export: bulkDeleteSchema
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/assets/delete")("POST");
   const servicesContainer = await getServicesContainer();
@@ -36,33 +69,9 @@ export async function POST(request: NextRequest) {
     Boolean(asset),
   );
 
-  if (found.some((asset) => asset.customerId)) {
-    const auth = await requirePermission("customer", "update", logger);
+  for (const asset of found) {
+    const auth = await requireAssetAccess(asset, "update", logger);
     if (!auth.ok) return auth.response;
-  }
-
-  const appointmentAssets = found.filter((asset) => asset.appointmentId);
-  if (appointmentAssets.length) {
-    const auth = await requirePermission("appointment", "update", logger);
-    if (!auth.ok) return auth.response;
-
-    for (const asset of appointmentAssets) {
-      if (!asset.appointmentId) continue;
-
-      const appointment = await servicesContainer.bookingService.getAppointment(
-        asset.appointmentId,
-      );
-
-      if (
-        appointment &&
-        !canUpdateAppointment(auth.user, appointment.memberId)
-      ) {
-        return NextResponse.json(
-          { success: false, code: "forbidden", error: "Forbidden" },
-          { status: 403 },
-        );
-      }
-    }
   }
 
   const actor = await getActor();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import { useAuth } from "@hacado/ui-admin/context";
 import { CustomerSelector } from "@hacado/ui-admin/customer-selector";
 import { useReload } from "@hacado/ui-admin/hooks";
 import { AlertModal } from "@hacado/ui/alert-modal";
@@ -24,6 +25,7 @@ import {
   ResponsiveDialogTitle as DialogTitle,
 } from "@hacado/ui/responsive-dialog";
 import { toastPromise } from "@hacado/ui/sonner";
+import { hasPermission } from "@hacado/utils/permissions";
 import { MoreHorizontal, Pencil, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -41,6 +43,7 @@ interface CellActionProps {
 }
 
 export const CellAction: React.FC<CellActionProps> = ({ response, appId }) => {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [reassignOpen, setReassignOpen] = useState(false);
@@ -98,6 +101,8 @@ export const CellAction: React.FC<CellActionProps> = ({ response, appId }) => {
       setLoading(false);
     }
   };
+
+  if (!hasPermission(user, "page", "update")) return null;
 
   return (
     <>

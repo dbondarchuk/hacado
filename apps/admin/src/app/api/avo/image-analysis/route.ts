@@ -14,6 +14,63 @@ import sharp from "sharp";
 
 export const maxDuration = 300;
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Analyze image references
+ * description: Upload one to three JPEG, PNG, or WebP images, each at most 10 MiB. The total request content length must not exceed 31 MiB.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     multipart/form-data:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - images
+ *         properties:
+ *           images:
+ *             type: array
+ *             minItems: 1
+ *             maxItems: 3
+ *             items:
+ *               type: string
+ *               format: binary
+ *           message:
+ *             type: string
+ * responses:
+ *   "200":
+ *     description: Serialized analysis and stored inspection media.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - analysis
+ *             - media
+ *           properties:
+ *             analysis:
+ *               type: string
+ *             media:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required: [storageKey, url, labelKey]
+ *                 properties:
+ *                   storageKey: { type: string }
+ *                   url: { type: string }
+ *                   labelKey: { type: string }
+ *   "400":
+ *     description: Invalid request.
+ *   "401":
+ *     description: Authentication required.
+ *   "413":
+ *     description: Request too large.
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: Request failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/image-analysis")("POST");
   const session = await getSession();

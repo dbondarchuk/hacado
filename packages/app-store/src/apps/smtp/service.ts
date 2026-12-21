@@ -47,6 +47,12 @@ export default class SmtpConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: smtpConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: SmtpConfiguration,

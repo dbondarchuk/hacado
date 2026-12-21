@@ -400,6 +400,12 @@ export class ResendConnectedApp
     ];
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: resendFromSettingsSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData<ResendAppData, ConnectedOauthAppTokens>,
     request: ResendFromSettings,

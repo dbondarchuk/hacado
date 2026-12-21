@@ -52,14 +52,14 @@ const guides = [
     href: "/docs/apps/overview",
   },
   {
-    title: "How-to guides",
-    body: "Step-by-step help for tasks like buying a domain and connecting it to Hacado.",
-    href: "/docs/how-to-guides",
-  },
-  {
     title: "Payments",
     body: "Deposits, recording payments, refunds, synced charges, and the financial overview.",
     href: "/docs/payments",
+  },
+  {
+    title: "How-to guides",
+    body: "Step-by-step help for tasks like buying a domain and connecting it to Hacado.",
+    href: "/docs/how-to-guides",
   },
   {
     title: "Contact support",

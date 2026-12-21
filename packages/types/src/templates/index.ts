@@ -25,7 +25,14 @@ export const templateSchema = z
           256,
           "validation.template.value.subject.max",
         ),
-        value: z.any(),
+        value: z.any().meta({
+          title: "EmailTemplateContent",
+          description:
+            "EmailTemplateContent is an email-builder document. Block data varies with the email content.",
+          examples: [
+            { id: "email-root", type: "EmailLayout", data: { children: [] } },
+          ],
+        }),
       }),
       z.object({
         // Platform US/CA sends ignore this stored body. Keep the documents so a

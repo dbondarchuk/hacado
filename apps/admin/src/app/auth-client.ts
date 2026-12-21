@@ -1,4 +1,5 @@
 import { teamAc, teamOrganizationRoles } from "@/lib/auth/permissions";
+import { apiKeyClient } from "@better-auth/api-key/client";
 import { polarClient } from "@polar-sh/better-auth/client";
 import {
   emailOTPClient,
@@ -11,6 +12,7 @@ import type { auth } from "./auth";
 
 export const authClient = createAuthClient({
   plugins: [
+    apiKeyClient(),
     inferAdditionalFields<typeof auth>(),
     organizationClient({
       ac: teamAc,

@@ -50,6 +50,12 @@ export default class UrlScheduleProviderConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: urlScheduleProviderConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: UrlScheduleProviderConfiguration,

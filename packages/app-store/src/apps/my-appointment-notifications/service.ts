@@ -155,6 +155,12 @@ export class MyAppointmentNotificationsConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: myAppointmentNotificationsConfigurationSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: MyAppointmentNotificationsConfiguration,

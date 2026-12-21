@@ -1,6 +1,7 @@
 import { buildDemoTemplateArguments } from "@/app/api/templates/demo-arguments";
 import { getAllTemplates } from "@/app/dashboard/templates/utils";
 import { getServicesContainer } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { TReaderBlock } from "@hacado/builder/reader";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory } from "@hacado/logger";
@@ -10,8 +11,55 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Templates
+ * summary: Render an email template preview
+ * description: Supply templateId or builtinId. If both are provided, templateId takes precedence. The preview uses demo arguments.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           templateId:
+ *             type: string
+ *           builtinId:
+ *             type: string
+ * responses:
+ *   "200":
+ *     description: Rendered preview.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - subject
+ *             - html
+ *             - args
+ *           properties:
+ *             subject:
+ *               type: string
+ *             html:
+ *               type: string
+ *             args:
+ *               $ref: "#/components/schemas/TemplateArgumentsResponse"
+ *   "400":
+ *     description: Invalid request, template, or rendering failure.
+ *   "404":
+ *     description: Email template not found.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/templates-render-email")("POST");
+  const permission = await requirePermission(
+    "communication",
+    "readAll",
+    logger,
+  );
+
+  if (!permission.ok) return permission.response;
 
   try {
     const body = (await request.json()) as {

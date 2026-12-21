@@ -5,6 +5,43 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Synced Payments
+ * summary: Confirm matched synced payments
+ * description: Requires syncedPayment manage permission. Invalid dates are ignored.
+ * requestBody:
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           start:
+ *             type: string
+ *             format: date-time
+ *           end:
+ *             type: string
+ *             format: date-time
+ *           externalId:
+ *             type: string
+ * responses:
+ *   "200":
+ *     description: Confirmation result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required: [count]
+ *           properties:
+ *             count: { type: integer }
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insufficient syncedPayment permission.
+ *   "500":
+ *     description: Confirmation failed.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/synced-payments/confirm/matched")(
     "POST",

@@ -1,4 +1,5 @@
 import { getActor, getServicesContainer, getUser } from "@/app/utils";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getSubscriptionBlockingResponseForAppointmentWriteActions } from "@/utils/subscription/subscription-access";
 import { appointmentsSearchParamsLoader } from "@hacado/api-sdk/admin/search-params/appointments";
 import { getLoggerFactory } from "@hacado/logger";
@@ -15,14 +16,175 @@ import {
   PackageError,
 } from "@hacado/types/booking";
 import { gateMemberIds } from "@hacado/utils/gate-member-ids";
+import {
+  canCreateAppointmentForMember,
+  hasPermission,
+} from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * operationId: listAppointments
+ * tags:
+ *   - Appointments
+ * summary: List appointments
+ * description: Defaults to pending and confirmed appointments, newest created first. Results are scoped to the user's access.
+ * parameters:
+ *   - name: page
+ *     in: query
+ *     description: One-based page number.
+ *     schema:
+ *       type: integer
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     description: Number of results per page.
+ *     schema:
+ *       type: integer
+ *       default: 10
+ *   - name: search
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: sort
+ *     in: query
+ *     description: JSON array of sort options, for example [{"id":"createdAt","desc":true}].
+ *     schema:
+ *       type: string
+ *   - name: start
+ *     in: query
+ *     description: Start of the appointment date range.
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: end
+ *     in: query
+ *     description: End of the appointment date range.
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: referenceDate
+ *     in: query
+ *     description: Reference date for distance-based sorting.
+ *     schema:
+ *       type: string
+ *       format: date-time
+ *   - name: status
+ *     in: query
+ *     description: Comma-separated statuses. Defaults to confirmed,pending.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *         enum:
+ *           x-hacado-import:
+ *             module: "@hacado/types/booking"
+ *             export: appointmentStatuses
+ *   - name: option
+ *     in: query
+ *     description: Comma-separated service IDs.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *   - name: customer
+ *     in: query
+ *     description: Comma-separated customer IDs.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *   - name: member
+ *     in: query
+ *     description: Comma-separated member IDs.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *   - name: discount
+ *     in: query
+ *     description: Comma-separated discount IDs.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *   - name: package
+ *     in: query
+ *     description: Comma-separated package IDs.
+ *     style: form
+ *     explode: false
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *   - name: customerPackageId
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Appointments
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - items
+ *             - total
+ *           properties:
+ *             items:
+ *               type: array
+ *               items:
+ *                 $ref: "#/components/schemas/Appointment"
+ *             total:
+ *               type: integer
+ *               minimum: 0
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "403":
+ *     description: The user does not have access
+ *   "500":
+ *     description: Request failed
+ * x-hacado-components:
+ *   AppointmentInput:
+ *     x-zod-schema:
+ *       module: "@hacado/types/booking"
+ *       export: appointmentEventSchema
+ *   Appointment:
+ *     x-typescript-schema:
+ *       module: "@hacado/types/booking"
+ *       export: Appointment
+ * x-hacado-tag-descriptions:
+ *   Appointments: List and retrieve appointments, create or update them, and change their status or note. Creation and updates use multipart form data; the appointment field contains a JSON-encoded appointment object. The list defaults to pending and confirmed appointments, newest created first.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/appointments")("GET");
+  const permission = await requirePermission("appointment", "read", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const user = await getUser();
+
+  if (!hasPermission(user, "appointment", "readAll") && !user.memberId) {
+    return NextResponse.json(
+      { success: false, code: "forbidden", error: "Forbidden" },
+      { status: 403 },
+    );
+  }
 
   logger.debug(
     {
@@ -96,8 +258,76 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(res);
 }
 
+/**
+ * @openapi
+ * operationId: createAppointment
+ * tags:
+ *   - Appointments
+ * summary: Create an appointment
+ * description: Submit multipart form data. The appointment field contains a JSON-encoded AppointmentInput.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     multipart/form-data:
+ *       schema:
+ *         type: object
+ *         required:
+ *           - appointment
+ *         properties:
+ *           appointment:
+ *             type: string
+ *             description: JSON-encoded appointment object. See the AppointmentInput schema.
+ *             contentMediaType: application/json
+ *             contentSchema:
+ *               $ref: "#/components/schemas/AppointmentInput"
+ *             example: '{"serviceId":"SERVICE_ID","dateTime":"2026-12-28T15:00:00Z","totalDuration":60,"fields":{"name":"Alex Example","email":"alex@example.com","phone":"+15550123456"}}'
+ *           confirmed:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: Set to "true" to confirm the appointment.
+ *           fileField:
+ *             type: array
+ *             items:
+ *               type: string
+ *             description: Repeat for each file field; include the corresponding file as file_<field name>.
+ *           smsConsent:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: "For creation: whether the owner attests to SMS consent."
+ *           doNotNotifyCustomer:
+ *             type: string
+ *             enum:
+ *               - "true"
+ *               - "false"
+ *             description: "For updates: suppress the customer notification."
+ *         additionalProperties: true
+ * responses:
+ *   "201":
+ *     description: Created appointment
+ *     content:
+ *       application/json:
+ *         schema:
+ *           $ref: "#/components/schemas/Appointment"
+ *   "400":
+ *     description: Invalid request
+ *   "401":
+ *     description: Missing, invalid, expired, or revoked credentials
+ *   "402":
+ *     description: The subscription or appointment limit prevents this action
+ *   "403":
+ *     description: The user does not have access
+ *   "500":
+ *     description: Request failed
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/appointments")("POST");
+  const permission = await requirePermission("appointment", "create", logger);
+  if (!permission.ok) return permission.response;
+
   const servicesContainer = await getServicesContainer();
   const eventSource = await getActor();
 
@@ -138,6 +368,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { success: false, error, code: "invalid_appointment_json" },
       { status: 400 },
+    );
+  }
+
+  if (!canCreateAppointmentForMember(permission.user, data.memberId)) {
+    return NextResponse.json(
+      { success: false, code: "forbidden", error: "Forbidden" },
+      { status: 403 },
     );
   }
 

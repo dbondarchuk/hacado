@@ -8,104 +8,17 @@ import {
   queueInsightEmail,
   regionalOccasionOptions,
 } from "@hacado/services/avo-insights";
-import { isInsightAsset } from "@hacado/types/avo-insights";
-import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
+import type {
+  InsightDetailResponse,
+  InsightFeedResponse,
+} from "@hacado/types/avo-insights";
 
 import { hasPermission } from "@hacado/utils/permissions";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { requestSchema } from "./request-schema";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-const asset = z
-  .string()
-  .max(200)
-  .refine(isInsightAsset)
-  .transform((value) => {
-    if (!isInsightAsset(value)) throw new Error("Invalid material");
-
-    return value;
-  });
-
-const requestSchema = z.discriminatedUnion("operation", [
-  z.object({
-    operation: z.literal("preference"),
-    insightId: z.string().min(1),
-    action: z.enum(["read", "dismiss", "snooze", "restore"]),
-    snoozeDuration: z
-      .enum(["tomorrow", "three-days", "next-week"])
-      .default("tomorrow"),
-  }),
-  z.object({
-    operation: z.literal("dismissMany"),
-    memberId: z.string().optional(),
-    entityType: z.string().optional(),
-    entityId: z.string().optional(),
-    view: z
-      .enum(["active", "resolved", "all", "dismissed", "snoozed"])
-      .optional(),
-    category: z.string().optional(),
-  }),
-  z.object({
-    operation: z.literal("prepare"),
-    insightId: z.string().min(1),
-    revision: z.string().min(1),
-    assets: z.array(asset).min(1).max(20),
-    brief: z.string().max(2000).default(""),
-    rememberSelection: z.boolean().default(true),
-    regenerate: z.boolean().default(false),
-  }),
-  z.object({
-    operation: z.literal("execute"),
-    insightId: z.string().min(1),
-    revision: z.string().min(1),
-    preparationId: z.string().optional(),
-    action: z.enum(["save", "app"]),
-    insightActionId: z.string().max(100).optional(),
-  }),
-  z.object({
-    operation: z.literal("settings"),
-    enabled: z.boolean(),
-    leadDays: z.number().int().min(7).max(60),
-    disabledOccasions: z.array(z.string().max(100)).max(100),
-    regionalOccasions: z.array(z.string().max(200)).max(100),
-  }),
-  z.object({
-    operation: z.literal("emailDraft"),
-    preparationId: z.string().min(1),
-  }),
-  z.object({
-    operation: z.literal("useEmailTemplate"),
-    insightId: z.string().min(1),
-    revision: z.string().min(1),
-    templateId: z.string().min(1),
-  }),
-  z.object({
-    operation: z.literal("sendEmail"),
-    preparationId: z.string().min(1),
-    revision: z.string().min(1),
-    message: sendEmailCommunicationRequestSchema,
-    reviewedDestinations: z
-      .array(
-        z.object({
-          appId: z.string().min(1),
-          asset,
-          savedId: z.string().min(1),
-          url: z.string().url(),
-          variable: z.string().min(1),
-          templateArguments: z.record(z.string(), z.unknown()).optional(),
-        }),
-      )
-      .max(20),
-  }),
-  z.object({
-    operation: z.literal("resolution"),
-    insightId: z.string().min(1),
-    revision: z.string().min(1),
-    resolved: z.boolean(),
-  }),
-  z.object({ operation: z.literal("refresh") }),
-]);
 
 function failure(error: unknown) {
   const message = error instanceof Error ? error.message : "Request failed";
@@ -129,6 +42,95 @@ function failure(error: unknown) {
   );
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: List insights or get insight details
+ * description: When insight is supplied, returns insight details, materials, preparations, and available actions; otherwise returns the filtered insight feed.
+ * parameters:
+ *   - name: insight
+ *     in: query
+ *     description: Insight ID for detail mode.
+ *     schema:
+ *       type: string
+ *   - name: preparationOffset
+ *     in: query
+ *     description: Offset into preparations.
+ *     schema:
+ *       type: integer
+ *       minimum: 0
+ *       default: 0
+ *   - name: brief
+ *     in: query
+ *     description: Optional material preparation brief.
+ *     schema:
+ *       type: string
+ *   - name: member
+ *     in: query
+ *     description: Insight feed filter.
+ *     schema:
+ *       type: string
+ *   - name: entityType
+ *     in: query
+ *     description: Insight feed filter.
+ *     schema:
+ *       type: string
+ *   - name: entityId
+ *     in: query
+ *     description: Insight feed filter.
+ *     schema:
+ *       type: string
+ *   - name: view
+ *     in: query
+ *     description: Insight feed filter.
+ *     schema:
+ *       type: string
+ *   - name: category
+ *     in: query
+ *     description: Insight feed filter.
+ *     schema:
+ *       type: string
+ *   - name: page
+ *     in: query
+ *     description: One-based page number.
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       default: 1
+ *   - name: limit
+ *     in: query
+ *     description: Page size.
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       maximum: 100
+ *       default: 10
+ * responses:
+ *   "200":
+ *     description: Insight feed or detail.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/types/avo-insights"
+ *             export: InsightApiResponse
+ *           x-typescript-component: InsightApiResponse
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insight access forbidden.
+ *   "404":
+ *     description: Insight not found.
+ *   "409":
+ *     description: Insight state or operation conflict.
+ * x-hacado-components:
+ *   AvoInsightOperationInput:
+ *     x-zod-schema:
+ *       module: ./request-schema
+ *       export: requestSchema
+ *       unrepresentable: date-or-any
+ */
 export async function GET(request: NextRequest) {
   let logger = getLoggerFactory("AvoInsightsAPI")("GET");
   logger.debug({ event: "function.enter" }, "Insight request received");
@@ -181,7 +183,7 @@ export async function GET(request: NextRequest) {
               access,
             )
           : [],
-      });
+      } satisfies InsightDetailResponse);
     }
 
     logger.debug(
@@ -210,12 +212,56 @@ export async function GET(request: NextRequest) {
         general.address?.addressCountry ?? general.country,
         general.address?.addressRegion,
       ),
-    });
+    } satisfies InsightFeedResponse);
   } catch (error) {
     return failure(error);
   }
 }
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Perform an insight operation
+ * description: The operation field selects preference, dismissMany, prepare, execute, settings, emailDraft, useEmailTemplate, sendEmail, resolution, or refresh. Each operation has its own required fields. Settings updates require settings update permission; operations are rate limited.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         $ref: "#/components/schemas/AvoInsightOperationInput"
+ * responses:
+ *   "200":
+ *     description: Operation result.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/types/avo-insights"
+ *             export: InsightOperationResponse
+ *           x-typescript-component: InsightOperationResponse
+ *   "202":
+ *     description: Material preparation accepted.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           x-typescript-schema:
+ *             module: "@hacado/types/avo-insights"
+ *             export: InsightPreparationAccepted
+ *           x-typescript-component: InsightPreparationAccepted
+ *   "400":
+ *     description: Invalid operation input.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: Insight access forbidden.
+ *   "404":
+ *     description: Insight not found.
+ *   "409":
+ *     description: Insight state or operation conflict.
+ *   "429":
+ *     description: Rate limit exceeded.
+ */
 export async function POST(request: NextRequest) {
   let logger = getLoggerFactory("AvoInsightsAPI")("POST");
   logger.debug({ event: "function.enter" }, "Insight operation received");

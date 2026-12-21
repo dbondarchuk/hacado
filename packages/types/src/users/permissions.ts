@@ -141,7 +141,7 @@ export const teamRolePermissions = {
     giftCard: ["read", "pay"],
     package: ["read", "sell"],
     discount: ["read"],
-    customer: ["create", "read"],
+    customer: ["create", "read", "update"],
   },
 } as const satisfies Record<UserRole, TeamRolePermissions>;
 

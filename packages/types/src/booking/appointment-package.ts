@@ -207,6 +207,15 @@ export type CustomerPackageListModel = Prettify<
   }
 >;
 
+/** A sold package; list responses may include its customer and usage details. */
+export type CustomerPackageResponse = CustomerPackage &
+  Partial<
+    Pick<
+      CustomerPackageListModel,
+      "customer" | "upcomingAppointmentIds" | "usedCredits"
+    >
+  >;
+
 export type AppointmentPackageUsage = {
   customerPackageId: string;
   name: string;

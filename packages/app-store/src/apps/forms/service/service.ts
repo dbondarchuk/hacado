@@ -133,6 +133,51 @@ export class FormsConnectedApp
     ];
   }
 
+  public getRequiredPermissionForProcess(
+    _appData: ConnectedAppData,
+    request: unknown,
+  ) {
+    const parsed = requestActionSchema.safeParse(request);
+    if (parsed.success && parsed.data.type === GetFormResponsesActionType) {
+      const customerIds = parsed.data.query.customerId;
+      if (
+        typeof customerIds === "string" ||
+        (Array.isArray(customerIds) && customerIds.length > 0)
+      ) {
+        return { resource: "customer", action: "read" } as const;
+      }
+    }
+
+    const type =
+      request && typeof request === "object" && "type" in request
+        ? request.type
+        : undefined;
+
+    switch (type) {
+      case CreateFormActionType:
+      case UpdateFormActionType:
+      case DeleteFormActionType:
+      case GetFormsActionType:
+      case GetFormByIdActionType:
+      case GetFormResponsesActionType:
+      case GetFormResponseByIdActionType:
+      case UpdateFormResponseActionType:
+      case DeleteFormResponseActionType:
+      case DeleteSelectedFormsActionType:
+      case DeleteSelectedFormResponsesActionType:
+      case ReassignFormResponsesActionType:
+      case SetFormArchivedActionType:
+      case SetFormsArchivedActionType:
+      case CreateFormResponseActionType:
+      case CheckFormNameUniqueActionType:
+      case MarkFormResponsesReadActionType:
+      case FormsAiGenerateActionType:
+        return { resource: "page", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
   public async processRequest(
     appData: ConnectedAppData,
     request: RequestAction,
@@ -713,6 +758,13 @@ export class FormsConnectedApp
     return resolveClientIp(request.headers).ip;
   }
 
+  /**
+   * @appApi
+   * summary: Create a form
+   * action: CreateFormActionType
+   * request: createFormActionSchema
+   * response: FormModel
+   */
   private async processCreateFormRequest(
     appData: ConnectedAppData,
     data: CreateFormAction,
@@ -746,6 +798,13 @@ export class FormsConnectedApp
     return form;
   }
 
+  /**
+   * @appApi
+   * summary: Update a form
+   * action: UpdateFormActionType
+   * request: updateFormActionSchema
+   * response: FormModel
+   */
   private async processUpdateFormRequest(
     appData: ConnectedAppData,
     data: UpdateFormAction,
@@ -792,6 +851,13 @@ export class FormsConnectedApp
     return form;
   }
 
+  /**
+   * @appApi
+   * summary: Delete a form
+   * action: DeleteFormActionType
+   * request: deleteFormActionSchema
+   * response: boolean
+   */
   private async processDeleteFormRequest(
     appData: ConnectedAppData,
     data: DeleteFormAction,
@@ -822,6 +888,13 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: List forms
+   * action: GetFormsActionType
+   * request: getFormsActionSchema
+   * response: FormListResponse
+   */
   private async processGetFormsRequest(
     appData: ConnectedAppData,
     data: GetFormsAction,
@@ -843,6 +916,13 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Get a form
+   * action: GetFormByIdActionType
+   * request: getFormByIdActionSchema
+   * response: FormModel
+   */
   private async processGetFormByIdRequest(
     appData: ConnectedAppData,
     data: GetFormByIdAction,

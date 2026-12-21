@@ -210,6 +210,45 @@ export type InsightView = AvoInsight & {
   stale: boolean;
 };
 
+export type InsightFeed = {
+  groups: Array<{
+    insight: InsightView;
+    related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
+  }>;
+  total: number;
+  unread: number;
+  dismissible: number;
+};
+
+export type InsightFeedResponse = InsightFeed & {
+  settings: InsightSettings;
+  canManage: boolean;
+  regionalOccasions: Array<{ id: string; name: string }>;
+};
+
+export type InsightDetailResponse = {
+  insight: AvoInsight;
+  assets: InsightAsset[];
+  materials: InsightMaterialDefinition[];
+  materialSelection: InsightMaterialSelection | null;
+  preparations: InsightPreparation[];
+  preparationsHasMore: boolean;
+  preparationSummary: { readyAssets: string[]; preparing: boolean };
+  emailAction: InsightEmailAction;
+  materialStatus?: InsightPreparationJob["status"];
+  appActions: Array<Extract<InsightAction, { kind: "app" }>>;
+};
+
+export type InsightApiResponse = InsightFeedResponse | InsightDetailResponse;
+
+export type InsightOperationResponse =
+  | { ok: true }
+  | InsightEmailDraft
+  | InsightPreparation
+  | { execution: InsightExecution; preparation?: InsightPreparation };
+
+export type InsightPreparationAccepted = { preparations: InsightPreparation[] };
+
 export type Occasion = {
   id: string;
   name: string;

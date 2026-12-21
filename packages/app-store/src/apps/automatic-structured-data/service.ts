@@ -33,6 +33,12 @@ export class AutomaticStructuredDataConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Connect app
+   * request: none
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
   ): Promise<

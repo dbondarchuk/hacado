@@ -83,6 +83,12 @@ export class MyCabinetConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: myCabinetSettingsSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData,
     request: MyCabinetSettings,

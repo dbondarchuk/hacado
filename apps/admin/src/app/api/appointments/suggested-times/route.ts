@@ -14,6 +14,68 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags:
+ *   - Appointments
+ * summary: Suggest appointment times
+ * description: Requires appointment create permission or permission to update the supplied appointment. Selecting another member requires reassignment permission.
+ * parameters:
+ *   - name: memberId
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: string
+ *       minLength: 1
+ *   - name: duration
+ *     in: query
+ *     required: true
+ *     schema:
+ *       type: integer
+ *       minimum: 1
+ *       maximum: 14400
+ *     description: Appointment duration in minutes.
+ *   - name: appointmentId
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Existing appointment to exclude from availability.
+ *   - name: preferred
+ *     in: query
+ *     style: form
+ *     explode: true
+ *     schema:
+ *       type: array
+ *       items:
+ *         type: string
+ *         format: date-time
+ *     description: Repeat for preferred times.
+ * responses:
+ *   "200":
+ *     description: Suggested slots.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           required:
+ *             - slots
+ *           properties:
+ *             slots:
+ *               type: array
+ *               items:
+ *                 type: string
+ *                 format: date-time
+ *   "400":
+ *     description: Invalid suggestion parameters.
+ *   "401":
+ *     description: Authentication required.
+ *   "403":
+ *     description: The action or member reassignment is forbidden.
+ *   "404":
+ *     description: Appointment or member not found.
+ *   "500":
+ *     description: Unable to load suggestions.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/appointments/suggested-times")(
     "GET",

@@ -85,6 +85,8 @@ class StripeConnectedApp
     IConnectedAppWithWebhook<StripeAccountData, ConnectedOauthAppTokens>,
     IEventSubscriber
 {
+  public readonly supportsRefundIdempotency = true;
+
   protected readonly loggerFactory: LoggerFactory;
 
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -401,6 +403,12 @@ class StripeConnectedApp
     };
   }
 
+  /**
+   * @appApi
+   * summary: Update configuration
+   * request: stripeSyncSettingsRequestSchema
+   * response: ConnectedAppStatusWithText
+   */
   public async processRequest(
     appData: ConnectedAppData<StripeAccountData>,
     request: StripeSyncSettingsRequest,
@@ -919,6 +927,7 @@ class StripeConnectedApp
     appData: ConnectedAppData<StripeAccountData>,
     payment: Payment,
     amount: number,
+    options?: { idempotencyKey?: string },
   ): Promise<{ success: boolean; error?: string }> {
     const logger = this.loggerFactory("refundPayment");
     logger.debug(
@@ -959,6 +968,7 @@ class StripeConnectedApp
     try {
       const stripe = this.getStripeClient();
       const idempotencyKey =
+        options?.idempotencyKey ??
         `re_${payment._id}_${Math.round(amount * 100)}`.slice(0, 50);
 
       await stripe.refunds.create(

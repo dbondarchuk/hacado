@@ -8,6 +8,7 @@ import {
   CommunicationLog,
   CommunicationLogStatus,
 } from "@hacado/types/communication";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   MobileRowCard,
   TableToolbarActionLabel,
@@ -23,6 +24,7 @@ import {
   TooltipResponsiveContent,
   TooltipResponsiveTrigger,
 } from "@hacado/ui/tooltip-responsive";
+import { hasPermission } from "@hacado/utils/permissions";
 import { Braces, Mail, MailQuestion, MessageSquare, Send } from "lucide-react";
 import { DateTime } from "luxon";
 import { useRouter } from "next/navigation";
@@ -306,6 +308,10 @@ export const SendCommunicationButton: React.FC<CustomerOrAppointment> = (
 ) => {
   const t = useI18n("admin");
   const router = useRouter();
+  const { user } = useAuth();
+
+  if (!hasPermission(user, "communication", "send")) return null;
+
   return (
     <SendCommunicationDialog
       {...props}

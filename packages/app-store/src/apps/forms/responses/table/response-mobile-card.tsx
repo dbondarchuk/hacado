@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n, useLocale } from "@hacado/i18n/client";
+import { useAuth } from "@hacado/ui-admin/context";
 import {
   CustomerName,
   MobileRowCard,
@@ -11,6 +12,7 @@ import { Button } from "@hacado/ui/button";
 import { Checkbox } from "@hacado/ui/checkbox";
 import { useTimeZone } from "@hacado/ui/context";
 import { Link } from "@hacado/ui/link";
+import { hasPermission } from "@hacado/utils/permissions";
 import { Row } from "@tanstack/react-table";
 import { DateTime } from "luxon";
 import React from "react";
@@ -88,6 +90,8 @@ export function ResponseMobileCard({
   const t = useI18n<FormsAdminNamespace, FormsAdminKeys>(formsAdminNamespace);
   const tUi = useI18n("ui");
   const locale = useLocale();
+  const { user } = useAuth();
+  const canEdit = hasPermission(user, "page", "update");
   const timeZone = useTimeZone();
   const [previewOpen, setPreviewOpen] = React.useState(false);
   const href = `/dashboard/forms/responses/edit?id=${response._id}`;
@@ -100,7 +104,7 @@ export function ResponseMobileCard({
   return (
     <>
       <MobileRowCard
-        href={href}
+        href={canEdit ? href : undefined}
         select={
           <Checkbox
             checked={row.getIsSelected()}
@@ -122,7 +126,9 @@ export function ResponseMobileCard({
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <CellAction response={response} appId={response.appId} />
-              <MobileRowCardChevronLink href={href} label={formLabel} />
+              {canEdit ? (
+                <MobileRowCardChevronLink href={href} label={formLabel} />
+              ) : null}
             </div>
           </>
         }
