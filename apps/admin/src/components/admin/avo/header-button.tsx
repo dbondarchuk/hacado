@@ -26,7 +26,7 @@ export function AvoHeaderButton() {
       aria-pressed={open}
     >
       <Sparkles strokeWidth={1.5} className="size-4 shrink-0" />
-      <span className="hidden @[768px]/admin-header:inline text-sm leading-none">
+      <span className="hidden @3xl/admin-header:inline text-sm leading-none">
         {t("avo.open")}
       </span>
     </Button>

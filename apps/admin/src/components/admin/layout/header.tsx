@@ -47,7 +47,7 @@ export default async function Header({}: {}) {
             className="inline-flex items-center gap-1.5 rounded-full border-border/70 text-muted-foreground hover:text-foreground"
           >
             <Globe2 strokeWidth={1.5} className="size-4 shrink-0" />
-            <span className="hidden @[768px]/admin-header:inline text-sm leading-none">
+            <span className="hidden @3xl/admin-header:inline text-sm leading-none">
               {t("navigation.viewWebsite")}
             </span>
           </Link>

@@ -417,10 +417,10 @@ export function CommandPaletteTrigger() {
       className="inline-flex h-8 items-center gap-2 rounded-full border border-border/70 px-2.5 text-muted-foreground transition-colors hover:text-foreground"
     >
       <Search size={15} strokeWidth={1.5} />
-      <span className="hidden text-sm @[768px]/admin-header:inline">
+      <span className="hidden text-sm @3xl/admin-header:inline">
         {t("admin.commandPalette.placeholder" as AllKeys)}
       </span>
-      <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] @[768px]/admin-header:inline">
+      <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] @3xl/admin-header:inline">
         {shortcut}
       </kbd>
     </button>
