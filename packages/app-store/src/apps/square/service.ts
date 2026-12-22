@@ -443,16 +443,18 @@ class SquareConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: squareSyncSettingsRequestSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData<SquareMerchantData>,
     request: SquareSyncSettingsRequest,
   ): Promise<
     ConnectedAppStatusWithText<SquareAdminNamespace, SquareAdminKeys>
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id },
       "Processing Square sync settings request",
@@ -497,6 +499,26 @@ class SquareConnectedApp
       statusText:
         "app_square_admin.statusText.sync_settings_saved" satisfies SquareAdminAllKeys,
     };
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData<SquareMerchantData>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async processStaticWebhook(

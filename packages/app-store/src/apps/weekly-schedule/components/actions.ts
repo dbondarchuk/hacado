@@ -6,18 +6,19 @@ import {
   ScheduleWeekDay,
 } from "@hacado/types/configuration/schedule";
 import { WeekIdentifier } from "@hacado/types/general";
-import { RequestAction } from "../models";
 
 export const getWeeklySchedule = async (
   appId: string,
   weekIdentifier: WeekIdentifier,
   memberId?: string,
 ) => {
-  return (await appsApi.processRequest(appId, {
-    type: "get-weekly-schedule",
-    week: weekIdentifier,
-    memberId,
-  } as RequestAction)) as {
+  return (await appsApi.callAdminApp(appId, "weeks", {
+    method: "GET",
+    query: {
+      week: weekIdentifier,
+      memberId,
+    },
+  })) as {
     schedule: Schedule;
     isDefault: boolean;
     daySources?: Record<number, ScheduleDaySource>;
@@ -32,14 +33,16 @@ export const updateWeeklySchedule = async (
   schedule: Schedule,
   memberId?: string,
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "set-schedules",
-    schedules: {
-      [weekIdentifier]: schedule,
+  await appsApi.callAdminApp(appId, "schedules", {
+    method: "PUT",
+    data: {
+      schedules: {
+        [weekIdentifier]: schedule,
+      },
+      replaceExisting: true,
+      memberId,
     },
-    replaceExisting: true,
-    memberId,
-  } as RequestAction);
+  });
 };
 
 export const setCompanyHolidays = async (
@@ -47,11 +50,12 @@ export const setCompanyHolidays = async (
   weekIdentifier: WeekIdentifier,
   holidays: ScheduleWeekDay[],
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "set-company-holidays",
-    week: weekIdentifier,
-    holidays,
-  } as RequestAction);
+  await appsApi.callAdminApp(appId, `weeks/${weekIdentifier}/holidays`, {
+    method: "PUT",
+    data: {
+      holidays,
+    },
+  });
 };
 
 export const resetWeeklySchedule = async (
@@ -59,11 +63,10 @@ export const resetWeeklySchedule = async (
   week: WeekIdentifier,
   memberId?: string,
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "remove-schedule",
-    week,
-    memberId,
-  } as RequestAction);
+  await appsApi.callAdminApp(appId, `weeks/${week}`, {
+    method: "DELETE",
+    query: { memberId },
+  });
 };
 
 export const resetAllWeeklySchedule = async (
@@ -71,11 +74,10 @@ export const resetAllWeeklySchedule = async (
   week: WeekIdentifier,
   memberId?: string,
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "remove-all-schedules",
-    week,
-    memberId,
-  } as RequestAction);
+  await appsApi.callAdminApp(appId, `weeks/${week}/future`, {
+    method: "DELETE",
+    query: { memberId },
+  });
 };
 
 export const removeRecurringWeeklySchedule = async (
@@ -83,11 +85,14 @@ export const removeRecurringWeeklySchedule = async (
   exceptionId: string,
   memberId?: string,
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "remove-recurring-schedule",
-    exceptionId,
-    memberId,
-  } as RequestAction);
+  await appsApi.callAdminApp(
+    appId,
+    `recurrences/${encodeURIComponent(exceptionId)}`,
+    {
+      method: "DELETE",
+      query: { memberId },
+    },
+  );
 };
 
 export const copyWeeklySchedule = async (
@@ -101,14 +106,16 @@ export const copyWeeklySchedule = async (
     throw new Error(`Week ${fromWeek} does not have custom schedule`);
   }
 
-  await appsApi.processRequest(appId, {
-    type: "set-schedules",
-    schedules: {
-      [toWeek]: fromSchedule.schedule,
+  await appsApi.callAdminApp(appId, "schedules", {
+    method: "PUT",
+    data: {
+      schedules: {
+        [toWeek]: fromSchedule.schedule,
+      },
+      replaceExisting: true,
+      memberId,
     },
-    replaceExisting: true,
-    memberId,
-  } as RequestAction);
+  });
 
   if (!memberId) {
     await setCompanyHolidays(appId, toWeek, fromSchedule.holidays ?? []);
@@ -123,12 +130,14 @@ export const repeatWeeklySchedule = async (
   replaceExisting?: boolean,
   memberId?: string,
 ) => {
-  await appsApi.processRequest(appId, {
-    type: "repeat-schedule",
-    week,
-    interval,
-    maxWeek,
-    replaceExisting,
-    memberId,
-  } as RequestAction);
+  await appsApi.callAdminApp(appId, "recurrences", {
+    method: "POST",
+    data: {
+      week,
+      interval,
+      maxWeek,
+      replaceExisting,
+      memberId,
+    },
+  });
 };

@@ -44,8 +44,9 @@ export const WaitlistAppSetup: React.FC<AppSetupProps> = ({
         notifyCoordinatorsOnNewEntry: false,
       },
       processDataForSubmit: (data) => ({
-        type: "set-configuration",
-        configuration: data,
+        route: "configuration",
+        method: "PUT",
+        data,
       }),
     });
 

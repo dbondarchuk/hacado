@@ -25,6 +25,7 @@ import {
   IConnectedAppProps,
   IDashboardNotifierApp,
   IPageSeoArgumentsProvider,
+  isAppProcessStream,
   ISitemapItemsProvider,
   PageSeoArguments,
   SitemapUrlEntry,
@@ -37,7 +38,10 @@ import type {
 import { EventSource } from "@hacado/types/events";
 import { Page } from "@hacado/types/pages";
 import { SessionUser } from "@hacado/types/users";
+import { parseJSON } from "@hacado/utils/fetch-with-json";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
+import { matchAppAdminRoute } from "../../../lib/admin-route";
 import { getBlogAiAction } from "../ai/actions";
 import { runBlogAiGenerate } from "../ai/run";
 import { BLOG_AI_TOOL_DEFINITIONS, executeBlogAiTool } from "../ai/tools";
@@ -86,12 +90,11 @@ import {
   RejectBlogCommentActionType,
   RejectSelectedBlogCommentsAction,
   RejectSelectedBlogCommentsActionType,
-  RequestAction,
-  requestActionSchema,
   SetConfigurationActionType,
   UpdateBlogPostAction,
   UpdateBlogPostActionType,
 } from "../models";
+import * as adminSchemas from "../models/app";
 import {
   BlogAdminAllKeys,
   BlogAdminKeys,
@@ -106,6 +109,142 @@ import {
   BLOG_POSTS_COLLECTION_NAME,
   BlogRepositoryService,
 } from "./repository-service";
+
+const blogAdminRoutes = [
+  {
+    method: "GET",
+    path: "posts",
+    schema: adminSchemas.getBlogPostsActionSchema,
+    action: adminSchemas.GetBlogPostsActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "posts/:postId",
+    schema: adminSchemas.getBlogPostActionSchema,
+    action: adminSchemas.GetBlogPostActionType,
+    input: "params",
+  },
+  {
+    method: "GET",
+    path: "posts/by-slug/:slug",
+    schema: adminSchemas.getBlogPostActionSchema,
+    action: adminSchemas.GetBlogPostActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "posts",
+    schema: adminSchemas.createBlogPostActionSchema,
+    action: adminSchemas.CreateBlogPostActionType,
+    input: "post",
+  },
+  {
+    method: "PUT",
+    path: "posts/:postId",
+    schema: adminSchemas.updateBlogPostActionSchema,
+    action: adminSchemas.UpdateBlogPostActionType,
+    input: "post",
+  },
+  {
+    method: "PATCH",
+    path: "posts/:postId",
+    schema: adminSchemas.patchBlogPostActionSchema,
+    action: adminSchemas.PatchBlogPostActionType,
+    input: "post",
+  },
+  {
+    method: "DELETE",
+    path: "posts/:postId",
+    schema: adminSchemas.deleteBlogPostActionSchema,
+    action: adminSchemas.DeleteBlogPostActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "posts/bulk-deletions",
+    schema: adminSchemas.deleteSelectedBlogPostsActionSchema,
+    action: adminSchemas.DeleteSelectedBlogPostsActionType,
+    input: "body",
+  },
+  {
+    method: "GET",
+    path: "posts/slug-availability",
+    schema: adminSchemas.checkBlogPostSlugUniqueActionSchema,
+    action: adminSchemas.CheckBlogPostSlugUniqueActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "GET",
+    path: "tags",
+    schema: adminSchemas.getBlogTagsActionSchema,
+    action: adminSchemas.GetBlogTagsActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "PUT",
+    path: "configuration",
+    schema: adminSchemas.setConfigurationActionSchema,
+    action: adminSchemas.SetConfigurationActionType,
+    input: "configuration",
+  },
+  {
+    method: "GET",
+    path: "comments",
+    schema: adminSchemas.getBlogCommentsActionSchema,
+    action: adminSchemas.GetBlogCommentsActionType,
+    input: "query",
+  },
+  {
+    method: "PUT",
+    path: "comments/:commentId/approval",
+    schema: adminSchemas.approveBlogCommentActionSchema,
+    action: adminSchemas.ApproveBlogCommentActionType,
+    input: "params",
+  },
+  {
+    method: "DELETE",
+    path: "comments/:commentId/approval",
+    schema: adminSchemas.rejectBlogCommentActionSchema,
+    action: adminSchemas.RejectBlogCommentActionType,
+    input: "params",
+  },
+  {
+    method: "DELETE",
+    path: "comments/:commentId",
+    schema: adminSchemas.deleteBlogCommentActionSchema,
+    action: adminSchemas.DeleteBlogCommentActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "comments/bulk-deletions",
+    schema: adminSchemas.deleteSelectedBlogCommentsActionSchema,
+    action: adminSchemas.DeleteSelectedBlogCommentsActionType,
+    input: "body",
+  },
+  {
+    method: "POST",
+    path: "comments/bulk-approvals",
+    schema: adminSchemas.approveSelectedBlogCommentsActionSchema,
+    action: adminSchemas.ApproveSelectedBlogCommentsActionType,
+    input: "body",
+  },
+  {
+    method: "POST",
+    path: "comments/bulk-rejections",
+    schema: adminSchemas.rejectSelectedBlogCommentsActionSchema,
+    action: adminSchemas.RejectSelectedBlogCommentsActionType,
+    input: "body",
+  },
+  {
+    method: "POST",
+    path: "ai/generate",
+    schema: adminSchemas.blogAiGenerateActionSchema,
+    action: adminSchemas.BlogAiGenerateActionType,
+    input: "body",
+  },
+] as const;
 
 export class BlogConnectedApp
   implements
@@ -228,14 +367,13 @@ export class BlogConnectedApp
     ];
   }
 
-  public getRequiredPermissionForProcess(
+  public getRequiredPermissionForAdminCall(
     _appData: ConnectedAppData,
-    request: unknown,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      request && typeof request === "object" && "type" in request
-        ? request.type
-        : undefined;
+    const type = matchAppAdminRoute(blogAdminRoutes, slug, request.method)
+      ?.route.action;
 
     switch (type) {
       case SetConfigurationActionType:
@@ -263,28 +401,73 @@ export class BlogConnectedApp
     }
   }
 
-  public async processRequest(
+  public async processAdminCall(
     appData: ConnectedAppData,
-    request: RequestAction,
-    _apiRequest?: ApiRequest,
-    user?: SessionUser,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug({ appId: appData._id }, "Processing blog request");
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+  ) {
+    const match = matchAppAdminRoute(blogAdminRoutes, slug, request.method);
+    if (!match) return undefined;
 
-    const memberId = user?.memberId;
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid blog request");
+    const { route, params } = match;
+    const id = params.postId ?? params.commentId;
+    let input: unknown;
+    if (route.input === "query" || route.input === "flatQuery") {
+      const query = readHttpQuery(request, [
+        "sort",
+        "status",
+        "postId",
+        "range",
+      ]);
+
+      if (query.isPublished === "true") query.isPublished = true;
+      if (query.isPublished === "false") query.isPublished = false;
+      input = route.input === "query" ? { query } : query;
+    } else if (route.input === "params") {
+      input = {
+        ...(id ? { id } : {}),
+        ...(params.slug ? { slug: params.slug } : {}),
+      };
+    } else {
+      const body: unknown = parseJSON(await request.text());
+      if (route.input === "post") input = { ...(id ? { id } : {}), post: body };
+      else if (route.input === "configuration") input = { configuration: body };
+      else input = body;
+    }
+
+    const parsed = route.schema.safeParse(input);
+    if (!parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_blog_request",
-        { data },
+        { data: input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
-    switch (data.type) {
+    const result = await this.runAdminOperation(
+      appData,
+      route.action,
+      parsed.data,
+      request,
+      user,
+    );
+
+    return isAppProcessStream(result) ? result : Response.json(result ?? null);
+  }
+
+  private async runAdminOperation(
+    appData: ConnectedAppData,
+    type: string,
+    data: any,
+    _apiRequest: ApiRequest,
+    user: SessionUser,
+  ) {
+    const logger = this.loggerFactory("admin");
+    logger.debug({ appId: appData._id }, "Processing blog request");
+    const memberId = user?.memberId;
+    switch (type) {
       case GetBlogPostsActionType:
         return this.processGetBlogPostsRequest(appData, data);
       case GetBlogPostActionType:
@@ -322,7 +505,7 @@ export class BlogConnectedApp
       case BlogAiGenerateActionType:
         return this.processBlogAiGenerateRequest(appData, data);
       default: {
-        const _exhaustive: never = data;
+        const _exhaustive = data;
         throw new ConnectedAppRequestError(
           "invalid_blog_request",
           { data: _exhaustive },
@@ -643,6 +826,8 @@ export class BlogConnectedApp
    * @appApi
    * summary: List blog posts
    * action: GetBlogPostsActionType
+   * route: posts
+   * httpMethod: get
    * request: getBlogPostsActionSchema
    * response: BlogPostListResponse
    */
@@ -677,8 +862,20 @@ export class BlogConnectedApp
    * @appApi
    * summary: Get a blog post
    * action: GetBlogPostActionType
+   * route: posts/{postId}
+   * httpMethod: get
    * request: getBlogPostActionSchema
    * response: BlogPostResponse
+   */
+  /**
+   * @appApi
+   * summary: Get a blog post by slug
+   * action: GetBlogPostActionType
+   * route: posts/by-slug/{slug}
+   * httpMethod: get
+   * request: getBlogPostActionSchema
+   * response: BlogPostResponse
+   * operationId: get-blog-post-by-slug
    */
   private async processGetBlogPostRequest(
     appData: ConnectedAppData,
@@ -707,6 +904,9 @@ export class BlogConnectedApp
    * @appApi
    * summary: Create a blog post
    * action: CreateBlogPostActionType
+   * route: posts
+   * httpMethod: post
+   * bodyField: post
    * request: createBlogPostActionSchema
    * response: BlogPost
    */
@@ -763,6 +963,9 @@ export class BlogConnectedApp
    * @appApi
    * summary: Update a blog post
    * action: UpdateBlogPostActionType
+   * route: posts/{postId}
+   * httpMethod: put
+   * bodyField: post
    * request: updateBlogPostActionSchema
    * response: BlogPostResponse
    */
@@ -822,6 +1025,9 @@ export class BlogConnectedApp
    * @appApi
    * summary: Partially update a blog post
    * action: PatchBlogPostActionType
+   * route: posts/{postId}
+   * httpMethod: patch
+   * bodyField: post
    * request: patchBlogPostActionSchema
    * response: BlogPostResponse
    */
@@ -866,6 +1072,8 @@ export class BlogConnectedApp
    * @appApi
    * summary: Delete a blog post
    * action: DeleteBlogPostActionType
+   * route: posts/{postId}
+   * httpMethod: delete
    * request: deleteBlogPostActionSchema
    * response: boolean
    */
@@ -907,6 +1115,15 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Delete selected posts
+   * action: DeleteSelectedBlogPostsActionType
+   * route: posts/bulk-deletions
+   * httpMethod: post
+   * request: deleteSelectedBlogPostsActionSchema
+   * response: boolean
+   */
   private async processDeleteBlogPostsRequest(
     appData: ConnectedAppData,
     data: DeleteSelectedBlogPostsAction,
@@ -943,6 +1160,15 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: List blog tags
+   * action: GetBlogTagsActionType
+   * route: tags
+   * httpMethod: get
+   * request: getBlogTagsActionSchema
+   * response: BlogTagListResponse
+   */
   private async processGetBlogTagsRequest(
     appData: ConnectedAppData,
     data: GetBlogTagsAction,
@@ -969,6 +1195,15 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Check post slug availability
+   * action: CheckBlogPostSlugUniqueActionType
+   * route: posts/slug-availability
+   * httpMethod: get
+   * request: checkBlogPostSlugUniqueActionSchema
+   * response: boolean
+   */
   private async processCheckBlogPostSlugUniqueRequest(
     appData: ConnectedAppData,
     data: CheckBlogPostSlugUniqueAction,
@@ -1006,6 +1241,15 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: List blog comments
+   * action: GetBlogCommentsActionType
+   * route: comments
+   * httpMethod: get
+   * request: getBlogCommentsActionSchema
+   * response: BlogCommentListResponse
+   */
   private async processGetBlogCommentsRequest(
     appData: ConnectedAppData,
     data: GetBlogCommentsAction,
@@ -1018,6 +1262,15 @@ export class BlogConnectedApp
     return repositoryService.getBlogComments(data.query);
   }
 
+  /**
+   * @appApi
+   * summary: Approve a comment
+   * action: ApproveBlogCommentActionType
+   * route: comments/{commentId}/approval
+   * httpMethod: put
+   * request: approveBlogCommentActionSchema
+   * response: BlogComment
+   */
   private async processApproveBlogCommentRequest(
     appData: ConnectedAppData,
     data: ApproveBlogCommentAction,
@@ -1059,6 +1312,15 @@ export class BlogConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Reject a comment
+   * action: RejectBlogCommentActionType
+   * route: comments/{commentId}/approval
+   * httpMethod: delete
+   * request: rejectBlogCommentActionSchema
+   * response: BlogComment
+   */
   private async processRejectBlogCommentRequest(
     appData: ConnectedAppData,
     data: RejectBlogCommentAction,
@@ -1100,6 +1362,15 @@ export class BlogConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Delete a comment
+   * action: DeleteBlogCommentActionType
+   * route: comments/{commentId}
+   * httpMethod: delete
+   * request: deleteBlogCommentActionSchema
+   * response: BlogComment
+   */
   private async processDeleteBlogCommentRequest(
     appData: ConnectedAppData,
     data: DeleteBlogCommentAction,
@@ -1133,6 +1404,15 @@ export class BlogConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Delete selected comments
+   * action: DeleteSelectedBlogCommentsActionType
+   * route: comments/bulk-deletions
+   * httpMethod: post
+   * request: deleteSelectedBlogCommentsActionSchema
+   * response: boolean
+   */
   private async processDeleteBlogCommentsRequest(
     appData: ConnectedAppData,
     data: DeleteSelectedBlogCommentsAction,
@@ -1162,6 +1442,15 @@ export class BlogConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Approve selected comments
+   * action: ApproveSelectedBlogCommentsActionType
+   * route: comments/bulk-approvals
+   * httpMethod: post
+   * request: approveSelectedBlogCommentsActionSchema
+   * response: number
+   */
   private async processApproveBlogCommentsRequest(
     appData: ConnectedAppData,
     data: ApproveSelectedBlogCommentsAction,
@@ -1180,6 +1469,15 @@ export class BlogConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Reject selected comments
+   * action: RejectSelectedBlogCommentsActionType
+   * route: comments/bulk-rejections
+   * httpMethod: post
+   * request: rejectSelectedBlogCommentsActionSchema
+   * response: number
+   */
   private async processRejectBlogCommentsRequest(
     appData: ConnectedAppData,
     data: RejectSelectedBlogCommentsAction,
@@ -1214,6 +1512,15 @@ export class BlogConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Generate blog content
+   * action: BlogAiGenerateActionType
+   * route: ai/generate
+   * httpMethod: post
+   * request: blogAiGenerateActionSchema
+   * response: BlogAiRunResult
+   */
   private processBlogAiGenerateRequest(
     appData: ConnectedAppData,
     data: BlogAiGenerateAction,
@@ -1558,6 +1865,16 @@ export class BlogConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Update blog configuration
+   * action: SetConfigurationActionType
+   * route: configuration
+   * httpMethod: put
+   * request: setConfigurationActionSchema
+   * response: BlogConfigurationResponse
+   * bodyField: configuration
+   */
   private async processSetConfigurationRequest(
     appData: ConnectedAppData,
     data: BlogConfiguration,

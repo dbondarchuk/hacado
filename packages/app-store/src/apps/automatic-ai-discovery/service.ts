@@ -39,10 +39,11 @@ export class AutomaticAiDiscoveryConnectedApp
   /**
    * @appApi
    * summary: Connect app
+   * route: connect
    * request: none
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async connect(
     appData: ConnectedAppData,
   ): Promise<
     ConnectedAppStatusWithText<
@@ -50,7 +51,7 @@ export class AutomaticAiDiscoveryConnectedApp
       AutomaticAiDiscoveryAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug({ appId: appData._id }, "Connecting Automatic AI Discovery");
 
     const status: ConnectedAppStatusWithText<
@@ -65,6 +66,26 @@ export class AutomaticAiDiscoveryConnectedApp
     await this.props.update({ ...status });
     logger.info({ appId: appData._id }, "Automatic AI Discovery connected");
     return status;
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "connect" ||
+      request.method !== "POST"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.connect(appData));
   }
 
   public async providePageMetadata(

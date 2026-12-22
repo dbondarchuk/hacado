@@ -1,10 +1,5 @@
 import { aiInstructionSchema } from "@hacado/types/ai";
-import {
-  Prettify,
-  zObjectId,
-  zTaggedUnion,
-  zUniqueArray,
-} from "@hacado/types/utils";
+import { zObjectId, zUniqueArray } from "@hacado/types/utils";
 import * as z from "zod";
 import { designDocumentSchema } from "../designer/lib/schema";
 import type { GiftCardStudioAdminAllKeys } from "../translations/types";
@@ -261,55 +256,6 @@ export type GiftCardAiGenerateAction = z.infer<
 >;
 
 export const GiftCardAiGenerateActionType = "gift-card-ai-generate" as const;
-
-export const requestActionSchema = zTaggedUnion([
-  { type: CreateDesignActionType, data: createDesignActionSchema },
-  { type: UpdateDesignActionType, data: updateDesignActionSchema },
-  { type: DeleteDesignActionType, data: deleteDesignActionSchema },
-  { type: DeleteDesignsActionType, data: deleteDesignsActionSchema },
-  { type: SetDesignArchivedActionType, data: setDesignArchivedActionSchema },
-  { type: SetDesignsArchivedActionType, data: setDesignsArchivedActionSchema },
-  { type: GetDesignsActionType, data: getDesignsActionSchema },
-  { type: GetDesignByIdActionType, data: getDesignByIdActionSchema },
-  {
-    type: CheckDesignNameUniqueActionType,
-    data: checkDesignNameUniqueActionSchema,
-  },
-  {
-    type: GetPurchasedGiftCardsActionType,
-    data: getPurchasedGiftCardsActionSchema,
-  },
-  {
-    type: GetPurchasedGiftCardByIdActionType,
-    data: getPurchasedGiftCardByIdActionSchema,
-  },
-  {
-    type: CreatePurchasedGiftCardActionType,
-    data: createPurchasedGiftCardActionSchema,
-  },
-  { type: GetPreviewActionType, data: getPreviewActionSchema },
-  { type: GetSettingsActionType, data: getSettingsActionSchema },
-  { type: UpdateSettingsActionType, data: updateSettingsActionSchema },
-  {
-    type: RegenerateGiftCardAssetsActionType,
-    data: regenerateGiftCardAssetsActionSchema,
-  },
-  {
-    type: DeletePurchasedGiftCardActionType,
-    data: deletePurchasedGiftCardActionSchema,
-  },
-  {
-    type: ResendEmailActionType,
-    data: resendEmailActionSchema,
-  },
-  {
-    type: MarkGiftCardStudioPurchasesReadActionType,
-    data: markGiftCardStudioPurchasesReadActionSchema,
-  },
-  { type: GiftCardAiGenerateActionType, data: giftCardAiGenerateActionSchema },
-]);
-
-export type RequestAction = Prettify<z.infer<typeof requestActionSchema>>;
 
 export type GiftCardStudioJobPayload =
   | {

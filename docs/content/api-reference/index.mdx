@@ -13,10 +13,10 @@ The Hacado admin API lets you work with your organization's data from your own a
 2. Send the token in the `X-API-Key` header with each request.
 3. Explore the API sections in the sidebar.
 
-The hosted admin API is available at `https://app.hacado.com`. For a self-hosted installation, use your own admin URL.
+The admin API is available at `https://app.hacado.com`.
 
 ## OpenAPI schema
 
-[Download the OpenAPI schema](/openapi/admin/schema.json) to use it with your API tools or generate a client. The reference inventories the admin route handlers, including authentication and app dispatchers. The reference documents requests, responses, and access rules for these handlers. Some response objects are described at a high level when their fields depend on a service or installed app. Catch-all routes can represent multiple path segments, and the available operations of installed apps vary by app.
+[Download the OpenAPI schema](/openapi/admin/schema.json) to use it with your API tools or generate a client. The reference covers admin routes, including app dispatchers. Browser authentication and token-management endpoints are excluded because they do not accept API tokens. Some response objects are described at a high level when their fields depend on a service or installed app. Catch-all routes can represent multiple path segments, and the available operations of installed apps vary by app.
 
 The reference describes requests and responses. To send requests, use your own API client; requests from the documentation site are not enabled here.

@@ -21,20 +21,28 @@ test("busy events retains the same get, set, and connection behavior", async () 
 
   const appData = { _id: "app", organizationId: "org" };
   assert.deepEqual(
-    await app.processRequest(appData, {
-      type: "get-weekly-busy-events",
-      week: 10,
-    }),
+    await (
+      await app.processAdminCall(
+        appData,
+        ["weeks"],
+        new Request("http://localhost?week=10"),
+      )
+    ).json(),
     [],
   );
 
   assert.equal(
-    await app.processRequest(appData, {
-      type: "set-busy-events",
-      week: 10,
-      events: [],
-    }),
-    undefined,
+    await (
+      await app.processAdminCall(
+        appData,
+        ["weeks"],
+        new Request("http://localhost", {
+          method: "PUT",
+          body: JSON.stringify({ week: 10, events: [] }),
+        }),
+      )
+    ).json(),
+    null,
   );
 
   assert.deepEqual(calls, [
@@ -42,7 +50,14 @@ test("busy events retains the same get, set, and connection behavior", async () 
     ["set", "app", 10, []],
   ]);
 
-  const status = await app.processRequest(appData, { type: "default" });
+  const status = await (
+    await app.processAdminCall(
+      appData,
+      ["connect"],
+      new Request("http://localhost", { method: "POST" }),
+    )
+  ).json();
+
   assert.equal(status.status, "connected");
   assert.deepEqual(updates, [status]);
 });

@@ -12,7 +12,7 @@ import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import React from "react";
 import { GoogleCalendarApp } from "./app";
-import { CalendarListItem, RequestAction } from "./models";
+import { CalendarListItem } from "./models";
 import {
   GoogleCalendarAdminAllKeys,
   GoogleCalendarAdminKeys,
@@ -56,12 +56,12 @@ export const GoogleAppSetup: React.FC<AppSetupProps> = ({
       setIsLoading(true);
       try {
         const [calendarList, selected] = await Promise.all([
-          appsApi.processRequest(appId, {
-            type: "get-calendar-list",
-          } as RequestAction),
-          appsApi.processRequest(appId, {
-            type: "get-selected-calendar",
-          } as RequestAction),
+          appsApi.callAdminApp<CalendarListItem[]>(appId, "calendars", {
+            method: "GET",
+          }),
+          appsApi.callAdminApp<string | null>(appId, "calendar", {
+            method: "GET",
+          }),
         ]);
 
         setCalendars([primaryCalendar, ...(calendarList ?? [])]);
@@ -83,10 +83,10 @@ export const GoogleAppSetup: React.FC<AppSetupProps> = ({
     setIsLoading(true);
     try {
       await toastPromise(
-        appsApi.processRequest(appId, {
-          type: "set-calendar",
-          calendar,
-        } as RequestAction),
+        appsApi.callAdminApp(appId, "calendar", {
+          method: "PUT",
+          data: { calendar },
+        }),
         {
           success: t("toast.changes_saved"),
           error: t("toast.request_error"),

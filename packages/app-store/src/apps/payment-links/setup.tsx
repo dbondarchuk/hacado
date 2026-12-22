@@ -99,6 +99,11 @@ export const PaymentLinksAppSetup: React.FC<AppSetupProps> = ({
   } = useConnectedAppSetup<PaymentLinksSettings>({
     appId: connectedAppId,
     appName: PaymentLinksApp.name,
+    processDataForSubmit: (data) => ({
+      route: "configuration",
+      method: "PUT",
+      data,
+    }),
     schema: paymentLinksSettingsSchema,
     onSuccess: (appId) => {
       onSuccess(appId);
@@ -154,7 +159,7 @@ export const PaymentLinksAppSetup: React.FC<AppSetupProps> = ({
     try {
       setIsLoading(true);
       // Install only - `install()` seeds header/footer. Do not call
-      // processRequest here or empty form values would overwrite seeded ids.
+      // Submitting here would overwrite seeded ids with empty form values.
       const appId = await toastPromise(
         appsApi.addNewApp(PaymentLinksApp.name),
         {

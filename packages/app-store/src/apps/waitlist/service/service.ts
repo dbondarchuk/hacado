@@ -36,23 +36,31 @@ import { EventEnvelope } from "@hacado/types/events";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { SessionUser } from "@hacado/types/users";
 import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event-dispatch";
+import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { gateMemberIds } from "@hacado/utils/gate-member-ids";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
+import { matchAppAdminRoute } from "../../../lib/admin-route";
 import {
   CreateWaitlistEntryAction,
+  createWaitlistEntryActionSchema,
   CreateWaitlistEntryActionType,
   DismissWaitlistEntriesAction,
+  dismissWaitlistEntriesActionSchema,
   DismissWaitlistEntriesActionType,
   GetWaitlistEntriesAction,
+  getWaitlistEntriesActionSchema,
   GetWaitlistEntriesActionType,
   GetWaitlistEntryAction,
+  getWaitlistEntryActionSchema,
   GetWaitlistEntryActionType,
+  getWaitlistSmsTextActionSchema,
   GetWaitlistSmsTextActionType,
   GetWaitlistSuggestedSlotsAction,
+  getWaitlistSuggestedSlotsActionSchema,
   GetWaitlistSuggestedSlotsActionType,
-  RequestAction,
-  requestActionSchema,
   SetConfigurationAction,
+  setConfigurationActionSchema,
   SetConfigurationActionType,
   WaitlistConfiguration,
   waitlistConfigurationSchema,
@@ -86,6 +94,58 @@ import {
   WAITLIST_COLLECTION_NAME,
   WaitlistRepositoryService,
 } from "./repository-service";
+
+const waitlistAdminRoutes = [
+  {
+    method: "GET",
+    path: "entries",
+    schema: getWaitlistEntriesActionSchema,
+    action: GetWaitlistEntriesActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "entries/:entryId",
+    schema: getWaitlistEntryActionSchema,
+    action: GetWaitlistEntryActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "entries",
+    schema: createWaitlistEntryActionSchema,
+    action: CreateWaitlistEntryActionType,
+    input: "entry",
+  },
+  {
+    method: "POST",
+    path: "entries/dismissals",
+    schema: dismissWaitlistEntriesActionSchema,
+    action: DismissWaitlistEntriesActionType,
+    input: "body",
+  },
+  {
+    method: "GET",
+    path: "suggested-slots",
+    schema: getWaitlistSuggestedSlotsActionSchema,
+    action: GetWaitlistSuggestedSlotsActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "PUT",
+    path: "configuration",
+    schema: setConfigurationActionSchema,
+    action: SetConfigurationActionType,
+    input: "configuration",
+  },
+  {
+    method: "GET",
+    path: "sms-text",
+    schema: getWaitlistSmsTextActionSchema,
+    action: GetWaitlistSmsTextActionType,
+    input: "empty",
+  },
+] as const;
 
 export class WaitlistConnectedApp
   implements
@@ -121,109 +181,147 @@ export class WaitlistConnectedApp
     });
   }
 
-  public getRequiredPermissionForProcess(
-    _appData: ConnectedAppData,
-    request: unknown,
+  public getRequiredPermissionForAdminCall(
+    _app: ConnectedAppData,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      request && typeof request === "object" && "type" in request
-        ? request.type
-        : undefined;
-
-    if (type === SetConfigurationActionType) {
-      return { resource: "settings", action: "update" } as const;
-    }
-
-    if (type === DismissWaitlistEntriesActionType) {
-      return { resource: "appointment", action: "update" } as const;
-    }
-
-    if (type === CreateWaitlistEntryActionType) {
-      return { resource: "appointment", action: "create" } as const;
-    }
-
-    if (
-      [
-        GetWaitlistSuggestedSlotsActionType,
-        GetWaitlistEntryActionType,
-        GetWaitlistEntriesActionType,
-        GetWaitlistSmsTextActionType,
-      ].some((action) => action === type)
+    switch (
+      matchAppAdminRoute(waitlistAdminRoutes, slug, request.method)?.route
+        .action
     ) {
-      return { resource: "appointment", action: "read" } as const;
+      case SetConfigurationActionType:
+        return { resource: "settings", action: "update" } as const;
+      case DismissWaitlistEntriesActionType:
+        return { resource: "appointment", action: "update" } as const;
+      case CreateWaitlistEntryActionType:
+        return { resource: "appointment", action: "create" } as const;
+      case GetWaitlistEntriesActionType:
+      case GetWaitlistEntryActionType:
+      case GetWaitlistSuggestedSlotsActionType:
+      case GetWaitlistSmsTextActionType:
+        return { resource: "appointment", action: "read" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
     }
-
-    return { resource: "app", action: "useCompany" } as const;
   }
 
-  public async processRequest(
+  public async processAdminCall(
     appData: ConnectedAppData,
-    request: RequestAction,
-    httpRequest?: ApiRequest,
-    user?: SessionUser,
-  ): Promise<any> {
-    void httpRequest;
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id },
-      "Processing waitlist notification request",
-    );
-
-    if (!user?.memberId) {
+    slug: string[],
+    request: Request,
+    user: SessionUser,
+  ) {
+    const match = matchAppAdminRoute(waitlistAdminRoutes, slug, request.method);
+    if (!match) return undefined;
+    if (!user.memberId) {
       throw new ConnectedAppRequestError(
         "invalid_waitlist_request",
-        { request },
+        undefined,
         400,
         "Missing user context",
       );
     }
 
-    const memberId = user.memberId;
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid waitlist request");
+    const { route, params } = match;
+    let input: unknown;
+    if (route.input === "query" || route.input === "flatQuery") {
+      const query = readHttpQuery(request, [
+        "sort",
+        "status",
+        "optionId",
+        "customerId",
+        "memberId",
+        "range",
+        "ids",
+      ]);
+
+      input = route.input === "query" ? { query } : query;
+    } else if (route.input === "params") input = { id: params.entryId };
+    else if (route.input === "empty") input = {};
+    else {
+      const body: unknown = parseJSON(await request.text());
+      input =
+        route.input === "entry"
+          ? { entry: body }
+          : route.input === "configuration"
+            ? { configuration: body }
+            : body;
+    }
+
+    const parsed = route.schema.safeParse(input);
+    if (!parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_waitlist_request",
-        { request },
+        { input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
-    switch (data.type) {
-      case GetWaitlistSuggestedSlotsActionType:
-        return this.processGetWaitlistSuggestedSlotsRequest(
+    const data = parsed.data as any;
+    let result: unknown;
+    switch (route.action) {
+      case GetWaitlistEntriesActionType:
+        result = await this.processGetWaitlistEntriesRequest(
           appData,
           data,
           user,
         );
+
+        break;
       case GetWaitlistEntryActionType:
-        return this.processGetWaitlistEntryRequest(appData, data);
-      case GetWaitlistEntriesActionType:
-        return this.processGetWaitlistEntriesRequest(appData, data, user);
-      case DismissWaitlistEntriesActionType:
-        return this.processDismissWaitlistEntriesRequest(
+        result = await this.processGetWaitlistEntryRequest(appData, data);
+        break;
+      case CreateWaitlistEntryActionType:
+        result = await this.processCreateWaitlistEntryActionRequest(
           appData,
           data,
-          memberId,
+          user.memberId,
         );
+
+        break;
+      case DismissWaitlistEntriesActionType:
+        result = await this.processDismissWaitlistEntriesRequest(
+          appData,
+          data,
+          user.memberId,
+        );
+
+        break;
+      case GetWaitlistSuggestedSlotsActionType:
+        result = await this.processGetWaitlistSuggestedSlotsRequest(
+          appData,
+          data,
+          user,
+        );
+
+        break;
       case SetConfigurationActionType:
-        return this.processSetConfigurationRequest(
+        result = await this.processSetConfigurationRequest(
           appData,
           data.configuration,
           user,
         );
-      case CreateWaitlistEntryActionType:
-        return this.processCreateWaitlistEntryActionRequest(
-          appData,
-          data,
-          memberId,
-        );
+
+        break;
       case GetWaitlistSmsTextActionType:
-        return this.getCustomerWaitlistTextOffer();
+        result = await this.getCustomerWaitlistTextOffer();
+        break;
     }
+
+    return Response.json(result ?? null);
   }
 
+  /**
+   * @appApi
+   * summary: Get waitlist text message availability
+   * action: GetWaitlistSmsTextActionType
+   * route: sms-text
+   * httpMethod: get
+   * request: getWaitlistSmsTextActionSchema
+   * response: CustomerWaitlistTextOffer
+   */
   public async getCustomerWaitlistTextOffer(): Promise<CustomerWaitlistTextOffer> {
     const logger = this.loggerFactory("getCustomerWaitlistTextOffer");
     const offer = emptyCustomerWaitlistTextOffer();
@@ -841,6 +939,9 @@ export class WaitlistConnectedApp
    * @appApi
    * summary: Create a waitlist entry
    * action: CreateWaitlistEntryActionType
+   * route: entries
+   * httpMethod: post
+   * bodyField: entry
    * request: createWaitlistEntryActionSchema
    * response: WaitlistEntry
    */
@@ -1004,6 +1105,8 @@ export class WaitlistConnectedApp
    * @appApi
    * summary: Dismiss waitlist entries
    * action: DismissWaitlistEntriesActionType
+   * route: entries/dismissals
+   * httpMethod: post
    * request: dismissWaitlistEntriesActionSchema
    * response: "null"
    */
@@ -1050,6 +1153,8 @@ export class WaitlistConnectedApp
    * @appApi
    * summary: Get a waitlist entry
    * action: GetWaitlistEntryActionType
+   * route: entries/{entryId}
+   * httpMethod: get
    * request: getWaitlistEntryActionSchema
    * response: WaitlistEntryResponse
    */
@@ -1086,6 +1191,15 @@ export class WaitlistConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Get suggested slots
+   * action: GetWaitlistSuggestedSlotsActionType
+   * route: suggested-slots
+   * httpMethod: get
+   * request: getWaitlistSuggestedSlotsActionSchema
+   * response: WaitlistSuggestedSlotsResponse
+   */
   private async processGetWaitlistSuggestedSlotsRequest(
     appData: ConnectedAppData,
     data: GetWaitlistSuggestedSlotsAction,
@@ -1162,6 +1276,8 @@ export class WaitlistConnectedApp
    * @appApi
    * summary: List waitlist entries
    * action: GetWaitlistEntriesActionType
+   * route: entries
+   * httpMethod: get
    * request: getWaitlistEntriesActionSchema
    * response: WaitlistEntryListResponse
    */
@@ -1213,6 +1329,16 @@ export class WaitlistConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Update waitlist configuration
+   * action: SetConfigurationActionType
+   * route: configuration
+   * httpMethod: put
+   * request: setConfigurationActionSchema
+   * response: WaitlistConfigurationResponse
+   * bodyField: configuration
+   */
   private async processSetConfigurationRequest(
     appData: ConnectedAppData,
     data: SetConfigurationAction["configuration"],

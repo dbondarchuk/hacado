@@ -43,13 +43,21 @@ for (const app of readdirSync(appsRoot)) {
     ts.ScriptTarget.Latest,
     true,
   );
-  let doc: { summary: string; request: string; response: string } | undefined;
+  let doc:
+    | {
+        summary: string;
+        request: string;
+        response: string;
+        route?: string;
+        method?: "post" | "put";
+      }
+    | undefined;
   function visit(node: ts.Node) {
     if (
       ts.isMethodDeclaration(node) &&
       node.name &&
       ts.isIdentifier(node.name) &&
-      node.name.text === "processRequest"
+      (node.name.text === "connect" || node.name.text === "configure")
     ) {
       for (const c of ts.getLeadingCommentRanges(text, node.getFullStart()) ??
         []) {
@@ -94,10 +102,18 @@ for (const app of readdirSync(appsRoot)) {
   }
   visit(source);
   if (!doc) continue;
-  const { summary, request, response } = doc as {
+  const {
+    summary,
+    request,
+    response,
+    route,
+    method = "post",
+  } = doc as {
     summary: string;
     request: string;
     response: string;
+    route?: string;
+    method?: "post" | "put";
   };
   if (!summary || !request || !response)
     throw new Error(`${app}: incomplete @appApi`);
@@ -127,13 +143,13 @@ for (const app of readdirSync(appsRoot)) {
     servers: [{ url: "https://app.hacado.com" }],
     security: [{ apiToken: [] }],
     paths: {
-      "/api/apps/{id}/process": {
-        post: {
+      [route ? `/api/apps/{id}/admin/${route}` : "/api/apps/{id}/admin"]: {
+        [method]: {
           operationId: `configure_${app.replace(/-/g, "_")}`,
           summary,
           description:
             request === "none"
-              ? "Connects the installed app. Send JSON null; the handler ignores the parsed value. App access checks apply."
+              ? "Connects the installed app. App access checks apply."
               : "Updates this installed app's configuration. App access checks apply. Sensitive changes may require an additional critical-action grant.",
           parameters: [
             {
@@ -157,19 +173,21 @@ for (const app of readdirSync(appsRoot)) {
                   },
                 },
               }
-            : {
-                requestBody: {
-                  required: true,
-                  description:
-                    "The handler ignores the value, but the endpoint requires valid JSON. Send null.",
-                  content: {
-                    "application/json": {
-                      schema: { type: "null" },
-                      example: null,
+            : route
+              ? {}
+              : {
+                  requestBody: {
+                    required: true,
+                    description:
+                      "The handler ignores the value, but the endpoint requires valid JSON. Send null.",
+                    content: {
+                      "application/json": {
+                        schema: { type: "null" },
+                        example: null,
+                      },
                     },
                   },
-                },
-              }),
+                }),
           responses: {
             "200": {
               description:

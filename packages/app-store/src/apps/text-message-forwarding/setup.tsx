@@ -48,6 +48,11 @@ export const TextMessageForwardingAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<TextMessageForwardingConfiguration>({
       appId,
       appName: TextMessageForwardingApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: textMessageForwardingConfigurationSchema,
       onSuccess,
       onError,

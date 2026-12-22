@@ -5,7 +5,7 @@ import { APP_EVENT_CONFIGS } from "../../app-events/registry";
 
 /**
  * Core platform event types plus app-specific types only for apps installed on this organization.
- * Used from {@link WebhooksConnectedApp.processStaticRequest} (server only).
+ * Used from {@link WebhooksConnectedApp.processStaticAdminCall} (server only).
  */
 export async function getWebhookSelectableEventTypes(
   props: Pick<IConnectedAppProps, "services">,

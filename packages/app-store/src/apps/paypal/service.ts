@@ -90,7 +90,7 @@ class PaypalConnectedApp
     };
   }
 
-  public getRequiredCriticalGrantForProcess(appData: ConnectedAppData) {
+  private getConfigurationCriticalGrant(appData: ConnectedAppData) {
     return {
       action: "payment-credentials-change" as const,
       resourceId: appData._id,
@@ -100,16 +100,18 @@ class PaypalConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: paypalConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: PaypalConfiguration,
   ): Promise<
     ConnectedAppStatusWithText<PaypalAdminNamespace, PaypalAdminKeys>
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id },
       "Processing PayPal configuration request",
@@ -217,6 +219,42 @@ class PaypalConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async getRequiredCriticalGrantForAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return null;
+    }
+
+    return this.getConfigurationCriticalGrant(appData);
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async processAppCall(

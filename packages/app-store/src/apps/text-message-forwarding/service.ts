@@ -39,10 +39,12 @@ export default class TextMessageForwardingConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: textMessageForwardingConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: TextMessageForwardingConfiguration,
   ): Promise<
@@ -51,7 +53,7 @@ export default class TextMessageForwardingConnectedApp
       TextMessageForwardingAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     const { data, success, error } =
       textMessageForwardingConfigurationSchema.safeParse(request);
 
@@ -152,6 +154,26 @@ export default class TextMessageForwardingConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async respond(

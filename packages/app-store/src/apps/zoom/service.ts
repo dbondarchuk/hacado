@@ -51,9 +51,7 @@ export class ZoomConnectedApp
     IEventSubscriber
 {
   protected readonly loggerFactory: LoggerFactory;
-
-  /** OAuth-only; admin does not call processRequest for Zoom. */
-  processRequest?: IConnectedApp["processRequest"];
+  processAdminCall?: IConnectedApp["processAdminCall"];
 
   public constructor(protected readonly props: IConnectedAppProps) {
     this.loggerFactory = getLoggerFactory(

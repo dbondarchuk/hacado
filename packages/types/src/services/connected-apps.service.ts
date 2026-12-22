@@ -12,6 +12,7 @@ import {
   IConnectedApp,
   type ProcessCriticalGrantRequirement,
 } from "../apps/connected-app.service";
+import type { AppProcessStream } from "../apps/process-stream";
 import type { EventSource } from "../events/envelope";
 import type { RequiredPermission } from "../users/permissions";
 import type { SessionUser } from "../users/session-user";
@@ -21,14 +22,6 @@ export interface IConnectedAppsService {
   getAppMetadata(
     appName: string,
   ): Pick<App, "target" | "minimumPlanTier"> | undefined;
-  getProcessCriticalGrant(
-    appId: string,
-    data: unknown,
-  ): Promise<ProcessCriticalGrantRequirement | null>;
-  getProcessPermission(
-    appId: string,
-    data: unknown,
-  ): Promise<RequiredPermission | undefined>;
   createNewApp(
     name: string,
     memberId: string,
@@ -59,30 +52,34 @@ export interface IConnectedAppsService {
     slug: string[],
     request: ApiRequest,
   ): Promise<ApiResponse | undefined>;
+  getAdminCallPermission(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+  ): Promise<RequiredPermission | undefined>;
+  getAdminCallCriticalGrant(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+  ): Promise<ProcessCriticalGrantRequirement | null>;
+  processAdminCall(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+    source?: EventSource,
+  ): Promise<ApiResponse | AppProcessStream | undefined>;
   processAppExternalCall(
     appId: string,
     slug: string[],
     request: Request,
   ): Promise<Response | undefined>;
-  processRequest(
-    appId: string,
-    data: any,
-    request: ApiRequest,
-    user: SessionUser,
-    source?: EventSource,
-  ): Promise<any>;
-  processStaticRequest(
+  processStaticAdminCall(
     appName: string,
-    data: any,
+    slug: string[],
     request: ApiRequest,
     user: SessionUser,
-  ): Promise<any>;
-  processFormRequest(
-    appId: string,
-    formData: FormData,
-    request: ApiRequest,
-    user: SessionUser,
-  ): Promise<any>;
+  ): Promise<ApiResponse | undefined>;
   getAppStatus(appId: string): Promise<ConnectedApp>;
   getApps(): Promise<ConnectedApp[]>;
   getAppsByScope(...scope: AppScope[]): Promise<ConnectedApp[]>;

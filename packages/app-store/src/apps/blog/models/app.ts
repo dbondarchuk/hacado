@@ -1,6 +1,6 @@
 import { aiInstructionSchema } from "@hacado/types/ai";
 import { querySchema } from "@hacado/types/database";
-import { zObjectId, zTaggedUnion } from "@hacado/types/utils";
+import { zObjectId } from "@hacado/types/utils";
 import * as z from "zod";
 import { getBlogCommentsQuerySchema } from "./blog-comment";
 import { blogPostPatchSchema, blogPostSchema } from "./blog-post";
@@ -226,96 +226,3 @@ export const blogAiGenerateActionSchema = z.object({
 
 export type BlogAiGenerateAction = z.infer<typeof blogAiGenerateActionSchema>;
 export const BlogAiGenerateActionType = "blog-ai-generate" as const;
-
-// Request Action
-// export const requestActionSchema = z
-//   .object({
-//     type: z.literal(GetBlogPostsActionType),
-//     data: getBlogPostsActionSchema,
-//   })
-//   .or(
-//     z.object({
-//       type: z.literal(GetBlogPostActionType),
-//       data: getBlogPostActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(CreateBlogPostActionType),
-//       data: createBlogPostActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(UpdateBlogPostActionType),
-//       data: updateBlogPostActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(DeleteBlogPostActionType),
-//       data: deleteBlogPostActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(DeleteSelectedBlogPostsActionType),
-//       data: deleteSelectedBlogPostsActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(CheckBlogPostSlugUniqueActionType),
-//       data: checkBlogPostSlugUniqueActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(GetBlogTagsActionType),
-//       data: getBlogTagsActionSchema,
-//     }),
-//   )
-//   .or(
-//     z.object({
-//       type: z.literal(SetConfigurationActionType),
-//       data: setConfigurationActionSchema,
-//     }),
-//   );
-
-export const requestActionSchema = zTaggedUnion([
-  { type: GetBlogPostsActionType, data: getBlogPostsActionSchema },
-  { type: GetBlogPostActionType, data: getBlogPostActionSchema },
-  { type: CreateBlogPostActionType, data: createBlogPostActionSchema },
-  { type: UpdateBlogPostActionType, data: updateBlogPostActionSchema },
-  { type: PatchBlogPostActionType, data: patchBlogPostActionSchema },
-  { type: DeleteBlogPostActionType, data: deleteBlogPostActionSchema },
-  {
-    type: DeleteSelectedBlogPostsActionType,
-    data: deleteSelectedBlogPostsActionSchema,
-  },
-  {
-    type: CheckBlogPostSlugUniqueActionType,
-    data: checkBlogPostSlugUniqueActionSchema,
-  },
-  { type: GetBlogTagsActionType, data: getBlogTagsActionSchema },
-  { type: SetConfigurationActionType, data: setConfigurationActionSchema },
-  { type: GetBlogCommentsActionType, data: getBlogCommentsActionSchema },
-  { type: ApproveBlogCommentActionType, data: approveBlogCommentActionSchema },
-  { type: RejectBlogCommentActionType, data: rejectBlogCommentActionSchema },
-  { type: DeleteBlogCommentActionType, data: deleteBlogCommentActionSchema },
-  {
-    type: DeleteSelectedBlogCommentsActionType,
-    data: deleteSelectedBlogCommentsActionSchema,
-  },
-  {
-    type: ApproveSelectedBlogCommentsActionType,
-    data: approveSelectedBlogCommentsActionSchema,
-  },
-  {
-    type: RejectSelectedBlogCommentsActionType,
-    data: rejectSelectedBlogCommentsActionSchema,
-  },
-  { type: BlogAiGenerateActionType, data: blogAiGenerateActionSchema },
-]);
-
-export type RequestAction = z.infer<typeof requestActionSchema>;

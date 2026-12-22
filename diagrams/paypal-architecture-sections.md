@@ -8,7 +8,7 @@ PayPal app (`paypal`) is a **basic** app (not OAuth) with:
 
 `PaypalConnectedApp` implements:
 
-- Configuration processing (`processRequest`) for client/secret + button options.
+- Configuration processing (`processAdminCall`) for client/secret + button options.
 - Payment app calls (`processAppCall`) for order create/capture.
 - Refund processing (`refundPayment`).
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ## 3) Configuration + Secret Handling
 
-`processRequest(...)`:
+`processAdminCall(...)`:
 
 - Validates app configuration payload.
 - Encrypts `clientId` / `secretKey` before persistence.

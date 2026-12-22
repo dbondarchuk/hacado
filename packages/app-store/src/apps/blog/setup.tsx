@@ -42,8 +42,9 @@ export const BlogAppSetup: React.FC<AppSetupProps> = ({
         sendEmailOnNewComment: false,
       },
       processDataForSubmit: (data) => ({
-        type: "set-configuration",
-        configuration: data,
+        route: "configuration",
+        method: "PUT",
+        data,
       }),
     });
 

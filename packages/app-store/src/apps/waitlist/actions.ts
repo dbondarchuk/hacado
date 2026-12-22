@@ -2,14 +2,8 @@ import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { WithTotal } from "@hacado/types/database";
 import { CustomerWaitlistTextOffer } from "./customer-waitlist-text";
 import {
-  CreateWaitlistEntryActionType,
   CreateWaitlistEntryRequest,
-  DismissWaitlistEntriesActionType,
   GetWaitlistEntriesAction,
-  GetWaitlistEntriesActionType,
-  GetWaitlistEntryActionType,
-  GetWaitlistSmsTextActionType,
-  GetWaitlistSuggestedSlotsActionType,
   WaitlistEntry,
 } from "./models";
 
@@ -17,11 +11,13 @@ export async function getWaitlistSuggestedSlots(
   appId: string,
   ids: string[],
 ): Promise<Record<string, string[]>> {
-  const suggestions = await appsApi.processRequest<
+  const suggestions = await appsApi.callAdminApp<
     Record<string, (string | Date)[]>
-  >(appId, {
-    type: GetWaitlistSuggestedSlotsActionType,
-    ids,
+  >(appId, "suggested-slots", {
+    method: "GET",
+    query: {
+      ids,
+    },
   });
 
   // The API client revives ISO timestamps as Dates; offer links need ISO strings.
@@ -53,8 +49,8 @@ export async function getWaitlistEntries(
   logger.debug({ appId, query }, "Getting waitlist entries");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetWaitlistEntriesActionType,
+    const result = (await appsApi.callAdminApp(appId, "entries", {
+      method: "GET",
       query,
     })) as WithTotal<WaitlistEntry>;
 
@@ -79,10 +75,13 @@ export async function getWaitlistEntry(appId: string, id: string) {
   logger.debug({ appId, id }, "Getting waitlist entry");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetWaitlistEntryActionType,
-      id,
-    })) as WaitlistEntry;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `entries/${encodeURIComponent(id)}`,
+      {
+        method: "GET",
+      },
+    )) as WaitlistEntry;
 
     logger.info({ appId, id }, "Successfully retrieved waitlist entry");
     return result;
@@ -101,9 +100,11 @@ export async function dismissWaitlistEntries(appId: string, ids: string[]) {
   logger.debug({ appId, waitlistEntryIds: ids }, "Dismissing waitlist entries");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: DismissWaitlistEntriesActionType,
-      ids,
+    const result = await appsApi.callAdminApp(appId, "entries/dismissals", {
+      method: "POST",
+      data: {
+        ids,
+      },
     });
 
     logger.info(
@@ -134,9 +135,9 @@ export async function createWaitlistEntry(
   logger.debug({ appId, entry }, "Creating waitlist entry");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: CreateWaitlistEntryActionType,
-      entry,
+    const result = await appsApi.callAdminApp(appId, "entries", {
+      method: "POST",
+      data: entry,
     });
 
     logger.info({ appId, entry }, "Successfully created waitlist entry");
@@ -157,8 +158,8 @@ export async function getWaitlistSmsText(
   const logger = loggerFactory("getWaitlistSmsText");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetWaitlistSmsTextActionType,
+    const result = (await appsApi.callAdminApp(appId, "sms-text", {
+      method: "GET",
     })) as CustomerWaitlistTextOffer;
 
     logger.debug({ appId, result }, "Loaded waitlist SMS text offer");

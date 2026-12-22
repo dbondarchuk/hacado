@@ -32,7 +32,6 @@ import React from "react";
 import { CarddavApp } from "./app";
 import {
   CarddavConfiguration,
-  CarddavRequest,
   CarddavRequestGetConfigurationActionResponse,
   CarddavRequestInstallActionResponse,
   CarddavRequestResetPasswordActionResponse,
@@ -74,9 +73,12 @@ export const CarddavAppSetup: React.FC<AppSetupProps> = ({
       setIsLoading(true);
 
       try {
-        const { data } = (await appsApi.processRequest(existingAppId, {
-          type: "get-configuration",
-        })) as CarddavRequestGetConfigurationActionResponse;
+        const { data } =
+          await appsApi.callAdminApp<CarddavRequestGetConfigurationActionResponse>(
+            existingAppId,
+            "configuration",
+            { method: "GET" },
+          );
 
         setConfiguration(data as CarddavConfiguration);
       } catch (e: any) {
@@ -102,9 +104,12 @@ export const CarddavAppSetup: React.FC<AppSetupProps> = ({
 
       setIsPasswordRegenerating(true);
 
-      const { password } = (await appsApi.processRequest(appId, {
-        type: "reset-password",
-      })) as CarddavRequestResetPasswordActionResponse;
+      const { password } =
+        await appsApi.callAdminApp<CarddavRequestResetPasswordActionResponse>(
+          appId,
+          "password",
+          { method: "POST" },
+        );
 
       setConfiguration((prev) =>
         !prev
@@ -135,9 +140,12 @@ export const CarddavAppSetup: React.FC<AppSetupProps> = ({
         const _appId = appId || (await appsApi.addNewApp(CarddavApp.name));
         setAppId(_appId);
 
-        const { data, ...status } = (await appsApi.processRequest(_appId, {
-          type: "install",
-        } satisfies CarddavRequest)) as CarddavRequestInstallActionResponse;
+        const { data, ...status } =
+          await appsApi.callAdminApp<CarddavRequestInstallActionResponse>(
+            _appId,
+            "install",
+            { method: "POST" },
+          );
 
         setAppStatus(status);
 

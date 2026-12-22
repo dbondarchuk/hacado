@@ -1,5 +1,6 @@
 import type { IConnectedAppProps } from "@hacado/types/apps";
 import type { SessionUser } from "@hacado/types/users";
+import { parseJSON } from "@hacado/utils/fetch-with-json";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BLOG_POST_UPDATED_EVENT_TYPE } from "../events";
@@ -75,15 +76,24 @@ test("blog patch preserves omitted fields and enforces validation and app scope"
   const appData = { _id: "blog", organizationId: "org" } as any;
   const user = { memberId: "member" } as SessionUser;
   const patch = (post: unknown, postId = id, appId = "blog") =>
-    app.processRequest(
-      { ...appData, _id: appId },
-      { type: "patch-blog-post", id: postId, post } as any,
-      undefined,
-      user,
-    );
+    app
+      .processAdminCall(
+        { ...appData, _id: appId },
+        ["posts", postId],
+        new Request("http://localhost", {
+          method: "PATCH",
+          body: JSON.stringify(post),
+        }),
+        user,
+      )
+      .then(async (response) => parseJSON(await (response as Response).text()));
 
   assert.deepEqual(
-    app.getRequiredPermissionForProcess(appData, { type: "patch-blog-post" }),
+    app.getRequiredPermissionForAdminCall(
+      appData,
+      ["posts", id],
+      new Request("http://localhost", { method: "PATCH" }),
+    ),
     { resource: "page", action: "update" },
   );
 

@@ -48,6 +48,11 @@ export const UrlScheduleProviderAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<UrlScheduleProviderConfiguration>({
       appId,
       appName: URL_SCHEDULE_PROVIDER_APP_NAME,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: urlScheduleProviderConfigurationSchema as any,
       onSuccess,
       onError,

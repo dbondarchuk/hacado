@@ -4,11 +4,7 @@ import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import { getWeekIdentifier } from "@hacado/utils/time";
 
 import { BUSY_EVENTS_APP_NAME } from "../const";
-import {
-  GetWeeklyBusyEventsRequestType,
-  SetBusyEventsActionType,
-  type RequestAction,
-} from "../models";
+import { SetBusyEventsActionType } from "../models";
 
 function genericProposal(
   action: string,
@@ -91,9 +87,9 @@ export async function executeBusyEventsAiTool(
   args: Record<string, unknown>,
   input: {
     appData: ConnectedAppData;
-    processRequest: (
+    getWeeklyEvents: (
       appData: ConnectedAppData,
-      request: RequestAction,
+      week: number,
     ) => Promise<unknown>;
   },
 ): Promise<unknown> {
@@ -102,10 +98,7 @@ export async function executeBusyEventsAiTool(
       ? Math.floor(Number(args.week))
       : getWeekIdentifier(new Date());
 
-    const events = await input.processRequest(input.appData, {
-      type: GetWeeklyBusyEventsRequestType,
-      week,
-    });
+    const events = await input.getWeeklyEvents(input.appData, week);
 
     return { available: true, week, events };
   }

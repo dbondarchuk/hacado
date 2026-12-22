@@ -158,10 +158,12 @@ export class MyAppointmentNotificationsConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: myAppointmentNotificationsConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: MyAppointmentNotificationsConfiguration,
     _apiRequest?: unknown,
@@ -172,7 +174,7 @@ export class MyAppointmentNotificationsConnectedApp
       MyAppointmentNotificationsAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id },
       "Processing my appointment notifications configuration request",
@@ -276,6 +278,29 @@ export class MyAppointmentNotificationsConnectedApp
 
       throw error;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+    user: SessionUser,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(
+      await this.configure(appData, await request.json(), request, user),
+    );
   }
 
   public async onAppointmentCreated(

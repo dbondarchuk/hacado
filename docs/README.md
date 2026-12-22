@@ -118,23 +118,17 @@ variable behavior.
 
 ### App API reference
 
-Apps with a single configuration request use `@appApi` on `processRequest`,
-pointing to the Zod validator it uses. The generator checks the validator and
-response type against the handler and produces an OpenAPI file for each app.
-For handlers that ignore the body, `request: none` documents a JSON `null`
-body, which the shared endpoint requires in order to parse the request.
-The reference covers that configuration request; additional app actions and
-public callbacks must be documented separately.
+Apps with a single configuration request use `@appApi` on their configuration
+handler. The annotation identifies the route, HTTP method, Zod validator, and
+response type. The generator checks the validator and response type against
+the handler and produces an OpenAPI file for each app.
 
-Forms, Blog, Waitlist, Gift Card Studio, Busy Events, and Weekly Schedule actions are opted in using `@appApi` on their service handlers. Each
-annotation names the action constant, the existing request Zod schema, and an
-exported response type (or `boolean` / `null`). The action generator checks that the
-action matches the handler in the dispatcher and the validator in its tagged
-union. It generates an OpenAPI document per app; each reference displays
-each action with its own request and response while retaining the real shared
-`POST /api/apps/{id}/process` endpoint. The combined OpenAPI operation uses
-`oneOf` for requests and `anyOf` for responses, whose shapes may overlap. Annotations document behavior;
-they do not enforce response types or grant access.
+Forms, Blog, Waitlist, Gift Card Studio, Busy Events, and Weekly Schedule use
+`@appApi` on individual service handlers. Each annotation names the route,
+HTTP method, request schema, and exported response type (or `boolean` /
+`null`). The generator produces a separate OpenAPI operation for each route
+under `/api/apps/{id}/admin/`. Annotations document behavior; they do not
+enforce response types or grant access.
 
 When built in the monorepo, `yarn build` regenerates the admin and app schemas and concept
 pages. Run `yarn generate:admin-openapi` in `docs` to regenerate them directly;

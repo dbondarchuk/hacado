@@ -75,6 +75,11 @@ export const StripeAppSetup: React.FC<AppSetupProps> = ({
   } = useConnectedAppSetup({
     appId: connectedAppId,
     appName: StripeApp.name,
+    processDataForSubmit: (data) => ({
+      route: "configuration",
+      method: "PUT",
+      data,
+    }),
     schema: stripeSyncSettingsRequestSchema,
     successText: t("form.inStoreSync.saveSuccess"),
     errorText: t("form.inStoreSync.saveError"),

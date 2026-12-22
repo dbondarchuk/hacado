@@ -34,14 +34,16 @@ export default class SmartScheduleConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: smartScheduleConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     data: SmartScheduleConfiguration,
   ): Promise<ConnectedAppStatusWithText> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
 
     logger.debug(
       {
@@ -102,6 +104,26 @@ export default class SmartScheduleConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async getAvailability(

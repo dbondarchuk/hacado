@@ -17,7 +17,6 @@ import {
   ScriptContribution,
 } from "@hacado/types/apps";
 import { EventEnvelope } from "@hacado/types/events";
-import { okStatus } from "@hacado/types/general";
 import { OrganizationMember, SessionUser } from "@hacado/types/users";
 import { decrypt, encrypt } from "@hacado/utils/server";
 import { getAdminUrl } from "@hacado/utils/website";
@@ -35,8 +34,7 @@ import {
 import {
   DataStreamListItem,
   GoogleAnalyticsConfiguration,
-  RequestAction,
-  requestActionSchema,
+  setDataStreamRequestSchema,
 } from "./models";
 import {
   gaSessionCookieName,
@@ -138,109 +136,77 @@ class GoogleAnalyticsConnectedApp
     ];
   }
 
-  public async processRequest(
-    appData: ConnectedAppData<GoogleAnalyticsConfiguration>,
-    request: RequestAction,
-  ) {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, type: request.type },
-      "Processing Google Analytics request",
-    );
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
 
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid Google Analytics request");
+  public async processAdminCall(
+    appData: ConnectedAppData<GoogleAnalyticsConfiguration>,
+    slug: string[],
+    request: Request,
+  ): Promise<Response | undefined> {
+    if (slug.length !== 1) return undefined;
+    if (slug[0] === "streams" && request.method === "GET") {
+      return Response.json(await this.getDataStreamList(appData));
+    }
+
+    if (slug[0] !== "stream") return undefined;
+
+    if (request.method === "GET") {
+      const data = appData.data;
+      if (!data?.propertyId || !data.streamId || !data.measurementId) {
+        return Response.json(null);
+      }
+
+      return Response.json({
+        propertyId: data.propertyId,
+        propertyName: data.propertyName ?? "",
+        streamId: data.streamId,
+        streamName: data.streamName ?? "",
+        measurementId: data.measurementId,
+      } satisfies DataStreamListItem);
+    }
+
+    if (request.method !== "PUT") return undefined;
+
+    const input: unknown = await request.json();
+    const parsed = setDataStreamRequestSchema.safeParse(input);
+    if (!parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_google_analytics_request",
-        { request },
+        { request: input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
-    try {
-      switch (data.type) {
-        case "get-selected-data-stream": {
-          if (
-            !appData.data?.propertyId ||
-            !appData.data?.streamId ||
-            !appData.data?.measurementId
-          ) {
-            return undefined;
-          }
+    const { stream } = parsed.data;
+    const apiSecret = await this.ensureMeasurementProtocolSecret(
+      appData,
+      stream.propertyId,
+      stream.streamId,
+    );
 
-          return {
-            propertyId: appData.data.propertyId,
-            propertyName: appData.data.propertyName ?? "",
-            streamId: appData.data.streamId,
-            streamName: appData.data.streamName ?? "",
-            measurementId: appData.data.measurementId,
-          } satisfies DataStreamListItem;
-        }
+    await this.props.update({
+      data: {
+        ...(appData.data ?? {}),
+        propertyId: stream.propertyId,
+        propertyName: stream.propertyName,
+        streamId: stream.streamId,
+        streamName: stream.streamName,
+        measurementId: stream.measurementId,
+        apiSecret: encrypt(apiSecret),
+      },
+      account: {
+        ...((appData.account as any) ?? {}),
+        additional: `${stream.propertyName} - ${stream.streamName}`,
+      },
+      status: "connected",
+      statusText:
+        "app_google-analytics_admin.statusText.successfully_set_up" satisfies GoogleAnalyticsAdminAllKeys,
+    });
 
-        case "get-data-stream-list": {
-          const streamList = await this.getDataStreamList(appData);
-          logger.info(
-            { appId: appData._id, streamCount: streamList.length },
-            "Retrieved Google Analytics data stream list",
-          );
-
-          return streamList;
-        }
-
-        case "set-data-stream": {
-          const stream = data.stream;
-          const apiSecret = await this.ensureMeasurementProtocolSecret(
-            appData,
-            stream.propertyId,
-            stream.streamId,
-          );
-
-          const label = `${stream.propertyName} - ${stream.streamName}`;
-          await this.props.update({
-            data: {
-              ...(appData.data ?? {}),
-              propertyId: stream.propertyId,
-              propertyName: stream.propertyName,
-              streamId: stream.streamId,
-              streamName: stream.streamName,
-              measurementId: stream.measurementId,
-              apiSecret: encrypt(apiSecret),
-            },
-            account: {
-              ...((appData.account as any) ?? {}),
-              additional: label,
-            },
-            status: "connected",
-            statusText:
-              "app_google-analytics_admin.statusText.successfully_set_up" satisfies GoogleAnalyticsAdminAllKeys,
-          });
-
-          logger.info(
-            {
-              appId: appData._id,
-              propertyId: stream.propertyId,
-              streamId: stream.streamId,
-              measurementId: stream.measurementId,
-            },
-            "Set Google Analytics data stream",
-          );
-
-          return;
-        }
-
-        default:
-          return okStatus;
-      }
-    } catch (err: any) {
-      logger.error(
-        { appId: appData._id, type: data.type, error: err },
-        "Error processing Google Analytics request",
-      );
-
-      throw err;
-    }
+    return Response.json(null);
   }
 
   public async getLoginUrl(appId: string): Promise<string> {

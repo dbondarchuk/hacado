@@ -22,10 +22,11 @@ export function AvoHeaderButton() {
           : "text-muted-foreground hover:text-foreground",
       )}
       onClick={toggle}
+      aria-label={t("avo.open")}
       aria-pressed={open}
     >
       <Sparkles strokeWidth={1.5} className="size-4 shrink-0" />
-      <span className="hidden md:inline text-sm leading-none">
+      <span className="hidden @[768px]/admin-header:inline text-sm leading-none">
         {t("avo.open")}
       </span>
     </Button>

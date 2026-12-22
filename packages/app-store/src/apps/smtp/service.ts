@@ -50,14 +50,16 @@ export default class SmtpConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: smtpConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: SmtpConfiguration,
   ): Promise<ConnectedAppStatusWithText> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       {
         appId: appData._id,
@@ -173,6 +175,26 @@ export default class SmtpConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async sendMail(

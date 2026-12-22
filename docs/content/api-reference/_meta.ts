@@ -11,7 +11,6 @@ const meta: MetaRecord = {
   apps: "Apps",
   "asset-providers": "Asset Providers",
   assets: "Assets",
-  authentication: "Authentication",
   avo: "Avo",
   billing: "Billing",
   booking: "Booking",

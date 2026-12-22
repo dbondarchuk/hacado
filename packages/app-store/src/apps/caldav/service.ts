@@ -28,13 +28,7 @@ import {
   readProcessStringField,
   requireAppUrlChangeGrant,
 } from "../../lib/require-app-url-change-grant";
-import {
-  CaldavAction,
-  caldavActionSchema,
-  CaldavCalendarSource,
-  FetchActionType,
-  SaveActionType,
-} from "./models";
+import { CaldavCalendarSource, caldavCalendarSourceSchema } from "./models";
 import { CaldavAdminKeys, CaldavAdminNamespace } from "./translations/types";
 
 const attendeeStatusToPartStatusMap: Record<
@@ -84,23 +78,20 @@ export default class CaldavConnectedApp
     };
   }
 
-  public getRequiredCriticalGrantForProcess(
+  public async getRequiredCriticalGrantForAdminCall(
     appData: ConnectedAppData<CaldavCalendarSource>,
-    data: unknown,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      data && typeof data === "object" && "type" in data
-        ? (data as { type?: unknown }).type
-        : undefined;
-
-    if (type === FetchActionType) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
       return null;
     }
 
-    if (type !== SaveActionType && type !== undefined) {
-      return null;
-    }
-
+    const data: unknown = await request.json();
     return requireAppUrlChangeGrant({
       appId: appData._id,
       previousUrl: appData.data?.serverUrl,
@@ -108,19 +99,20 @@ export default class CaldavConnectedApp
     });
   }
 
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
-    request: CaldavAction,
+    request: CaldavCalendarSource,
+    fetchOnly: boolean,
   ): Promise<
     ConnectedAppStatusWithText<CaldavAdminNamespace, CaldavAdminKeys> | string[]
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
 
     const {
       data: parsedData,
       success,
       error,
-    } = caldavActionSchema.safeParse(request);
+    } = caldavCalendarSourceSchema.safeParse(request);
 
     if (!success) {
       logger.error({ error }, "Invalid request");
@@ -132,12 +124,12 @@ export default class CaldavConnectedApp
       );
     }
 
-    const { type, ...data } = parsedData;
+    const data = parsedData;
 
     logger.debug(
       {
         appId: appData._id,
-        action: type,
+        action: fetchOnly ? "fetchCalendars" : "save",
         serverUrl: data.serverUrl,
         username: data.username,
       },
@@ -150,7 +142,7 @@ export default class CaldavConnectedApp
       data.password = encrypt(data.password);
     }
 
-    if (type === "fetchCalendars") {
+    if (fetchOnly) {
       return await this.fetchCalendars(appData, data);
     }
 
@@ -271,10 +263,47 @@ export default class CaldavConnectedApp
     }
   }
 
-  public async processStaticRequest(
-    request: CaldavCalendarSource & { fetchCalendars: true },
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (slug.length !== 1) return undefined;
+    if (slug[0] === "configuration" && request.method === "PUT") {
+      return Response.json(
+        await this.configure(appData, await request.json(), false),
+      );
+    }
+
+    if (slug[0] === "calendars" && request.method === "POST") {
+      return Response.json(
+        await this.configure(appData, await request.json(), true),
+      );
+    }
+
+    return undefined;
+  }
+
+  public async processStaticAdminCall(slug: string[], request: Request) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "calendars" ||
+      request.method !== "POST"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.fetchStaticCalendars(await request.json()));
+  }
+
+  private async fetchStaticCalendars(
+    request: CaldavCalendarSource,
   ): Promise<string[]> {
-    const logger = this.loggerFactory("processStaticRequest");
+    const logger = this.loggerFactory("fetchStaticCalendars");
     logger.debug(
       { serverUrl: request.serverUrl, username: request.username },
       "Processing static request to fetch calendars",

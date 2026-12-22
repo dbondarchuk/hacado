@@ -6,6 +6,7 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 
 import {
   ApiRequest,
+  ApiResponse,
   App,
   AppScope,
   ConnectedApp,
@@ -19,6 +20,7 @@ import {
   IOAuthConnectedApp,
   IPublicEventContextProvider,
   isAppProcessStream,
+  type AppProcessStream,
   type ProcessCriticalGrantRequirement,
 } from "@hacado/types/apps";
 import {
@@ -699,6 +701,85 @@ export class ConnectedAppsService
     return result;
   }
 
+  public async getAdminCallPermission(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+  ) {
+    const { app, service } = await this.getAppService<IConnectedApp>(appId);
+    return service.getRequiredPermissionForAdminCall?.(app, slug, request);
+  }
+
+  public async getAdminCallCriticalGrant(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+  ): Promise<ProcessCriticalGrantRequirement | null> {
+    const { app, service } = await this.getAppService<IConnectedApp>(appId);
+    return (
+      (await service.getRequiredCriticalGrantForAdminCall?.(
+        app,
+        slug,
+        request,
+      )) ?? null
+    );
+  }
+
+  public async processAdminCall(
+    appId: string,
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+    source?: EventSource,
+  ): Promise<ApiResponse | AppProcessStream | undefined> {
+    const { app, service } = await this.getAppService<IConnectedApp>(appId);
+    if (!service.processAdminCall) {
+      return Response.json(
+        { error: "App does not support admin calls" },
+        { status: 405 },
+      );
+    }
+
+    const permission = await service.getRequiredPermissionForAdminCall?.(
+      app,
+      slug,
+      request.clone(),
+    );
+
+    const target = ServiceAvailableApps[app.name]?.target ?? "company";
+    if (!permission || !canInvokeAppProcess(user, target, permission)) {
+      throw new ConnectedAppRequestError(
+        "forbidden",
+        undefined,
+        403,
+        "Forbidden",
+      );
+    }
+
+    const requestSource =
+      source?.actor === "member" && source.actorId === user.memberId
+        ? source
+        : undefined;
+
+    const result = await runWithAppRequestSource(
+      this.organizationId,
+      requestSource,
+      () => service.processAdminCall!(app, slug, request, user, requestSource),
+    );
+
+    if (isAppProcessStream(result)) {
+      return {
+        ...result,
+        run: (ctx) =>
+          runWithAppRequestSource(this.organizationId, requestSource, () =>
+            result.run(ctx),
+          ),
+      };
+    }
+
+    return result;
+  }
+
   public async processAppExternalCall(
     appId: string,
     slug: string[],
@@ -738,143 +819,24 @@ export class ConnectedAppsService
     return result;
   }
 
-  public async getProcessCriticalGrant(
-    appId: string,
-    data: unknown,
-  ): Promise<ProcessCriticalGrantRequirement | null> {
-    const app = await this.getApp(appId);
-    const service = AvailableAppServices[app.name](
-      this.getAppServiceProps(appId),
-    );
-
-    if (!service.getRequiredCriticalGrantForProcess) {
-      return null;
-    }
-
-    return service.getRequiredCriticalGrantForProcess(app, data);
-  }
-
-  public async processRequest(
-    appId: string,
-    data: any,
-    request: ApiRequest,
-    user: SessionUser,
-    source?: EventSource,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug({ appId, data }, "Processing request");
-    const app = await this.getApp(appId);
-
-    const appService = AvailableAppServices[app.name](
-      this.getAppServiceProps(appId),
-    );
-
-    const permission = appService.getRequiredPermissionForProcess?.(app, data);
-    const target = ServiceAvailableApps[app.name]?.target ?? "company";
-    if (!canInvokeAppProcess(user, target, permission)) {
-      throw new ConnectedAppRequestError(
-        "forbidden",
-        undefined,
-        403,
-        "Forbidden",
-      );
-    }
-
-    if (!appService.processRequest) {
-      logger.error(
-        { appId, appName: app.name },
-        "App does not implement processRequest",
-      );
-
-      throw new Error(`App ${app.name} does not implement processRequest`);
-    }
-
-    const requestSource =
-      source?.actor === "member" && source.actorId === user.memberId
-        ? source
-        : undefined;
-
-    const result = await runWithAppRequestSource(
-      this.organizationId,
-      requestSource,
-      () => appService.processRequest!(app, data, request, user, requestSource),
-    );
-
-    if (isAppProcessStream(result)) {
-      return {
-        ...result,
-        run: (ctx: Parameters<typeof result.run>[0]) =>
-          runWithAppRequestSource(this.organizationId, requestSource, () =>
-            result.run(ctx),
-          ),
-      };
-    }
-
-    logger.debug({ appId }, "Returning request response");
-    return result;
-  }
-
-  public async getProcessPermission(appId: string, data: unknown) {
-    const app = await this.getApp(appId);
-    const service = AvailableAppServices[app.name](
-      this.getAppServiceProps(appId),
-    );
-
-    return service.getRequiredPermissionForProcess?.(app, data);
-  }
-
-  public async processStaticRequest(
+  public async processStaticAdminCall(
     appName: string,
-    data: any,
+    slug: string[],
     request: ApiRequest,
     user: SessionUser,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processStaticRequest");
-    logger.debug({ appName }, "Processing static request");
-    const appService = AvailableAppServices[appName](
+  ): Promise<ApiResponse | undefined> {
+    const service = AvailableAppServices[appName](
       this.getAppServiceStaticProps(appName),
     );
 
-    if (!appService.processStaticRequest) {
-      logger.error({ appName }, "App does not support static requests");
-      throw new Error(`App ${appName} does not support static requests`);
-    }
-
-    logger.debug({ appName }, "Returning static request response");
-    return await appService.processStaticRequest(data, request, user);
-  }
-
-  public async processFormRequest(
-    appId: string,
-    formData: FormData,
-    request: ApiRequest,
-    user: SessionUser,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processFormRequest");
-    logger.debug({ appId, formData }, "Processing form request");
-    const app = await this.getApp(appId);
-    const appService = AvailableAppServices[app.name](
-      this.getAppServiceProps(appId),
-    );
-
-    if (!appService.processFormRequest) {
-      logger.error(
-        { appId, appName: app.name },
-        "App does not implement processFormRequest",
+    if (!service.processStaticAdminCall) {
+      return Response.json(
+        { error: "App does not support static admin calls" },
+        { status: 405 },
       );
-
-      throw new Error(`App ${app.name} does not implement processFormRequest`);
     }
 
-    const result = await appService.processFormRequest(
-      app,
-      formData,
-      request,
-      user,
-    );
-
-    logger.debug({ appId }, "Returning form request response");
-    return result;
+    return service.processStaticAdminCall(slug, request, user);
   }
 
   public async getAppStatus(appId: string): Promise<ConnectedApp> {

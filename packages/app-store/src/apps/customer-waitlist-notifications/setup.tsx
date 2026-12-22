@@ -50,6 +50,11 @@ export const CustomerWaitlistNotificationsAppSetup: React.FC<{
     useConnectedAppSetup<CustomerWaitlistNotificationsConfiguration>({
       appId,
       appName: CustomerWaitlistNotificationsApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: customerWaitlistNotificationsConfigurationSchema,
     });
 

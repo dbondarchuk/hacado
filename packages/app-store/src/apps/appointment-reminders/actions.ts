@@ -9,11 +9,9 @@ import {
 import {
   AppointmentReminder,
   AppointmentRemindersAiGenerateAction,
-  AppointmentRemindersAiGenerateActionType,
   AppointmentRemindersAppData,
   AppointmentReminderUpdateModel,
   GetAppointmentRemindersAction,
-  RequestAction,
 } from "./models";
 
 const logger = (action: string) => ({
@@ -39,10 +37,11 @@ export const deleteAppointmentReminder = async (
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: "delete-appointment-reminders",
-      ids: [appointmentReminderId],
-    } as RequestAction);
+    const result = await appsApi.callAdminApp(
+      appId,
+      `reminders/${encodeURIComponent(appointmentReminderId)}`,
+      { method: "DELETE" },
+    );
 
     actionLogger.debug(
       { appId, appointmentReminderId },
@@ -75,10 +74,16 @@ export const deleteSelectedAppointmentReminders = async (
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: "delete-appointment-reminders",
-      ids: ids,
-    } as RequestAction);
+    const result = await appsApi.callAdminApp(
+      appId,
+      "reminders/bulk-deletions",
+      {
+        method: "POST",
+        data: {
+          ids: ids,
+        },
+      },
+    );
 
     actionLogger.debug(
       { appId, ids, count: ids.length },
@@ -112,10 +117,10 @@ export const getAppointmentReminders = async (
   );
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: "get-appointment-reminders",
-      query,
-    } as RequestAction)) as WithTotal<AppointmentReminder>;
+    const result = (await appsApi.callAdminApp(appId, "reminders", {
+      method: "GET",
+      query: query,
+    })) as WithTotal<AppointmentReminder>;
 
     actionLogger.debug(
       { appId, hasQuery: !!query, total: result.total },
@@ -141,10 +146,11 @@ export const getAppointmentReminder = async (appId: string, id: string) => {
   const actionLogger = logger("getAppointmentReminder");
   actionLogger.debug({ appId, id }, "Getting appointment reminder");
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: "get-appointment-reminder",
-      id,
-    } as RequestAction)) as AppointmentReminder;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `reminders/${encodeURIComponent(id)}`,
+      { method: "GET" },
+    )) as AppointmentReminder;
 
     actionLogger.debug(
       { appId, id, hasResult: !!result },
@@ -170,9 +176,9 @@ export const getAppointmentRemindersAppData = async (appId: string) => {
   const actionLogger = logger("getAppointmentRemindersAppData");
   actionLogger.debug({ appId }, "Getting app data");
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: "get-app-data",
-    } as RequestAction)) as AppointmentRemindersAppData;
+    const result = (await appsApi.callAdminApp(appId, "configuration", {
+      method: "GET",
+    })) as AppointmentRemindersAppData;
 
     actionLogger.debug({ appId, hasData: !!result }, "App data retrieved");
     return result;
@@ -197,10 +203,10 @@ export const setAppointmentRemindersAppData = async (
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: "set-app-data",
-      data,
-    } as RequestAction);
+    const result = await appsApi.callAdminApp(appId, "configuration", {
+      method: "PUT",
+      data: data,
+    });
 
     actionLogger.debug({ appId, hasData: !!data }, "App data set");
     return result;
@@ -226,11 +232,17 @@ export const checkUniqueName = async (
   const actionLogger = logger("checkUniqueName");
   actionLogger.debug({ appId, name, id }, "Checking unique name");
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: "check-unique-name",
-      name,
-      id,
-    } as RequestAction)) as boolean;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      "reminders/name-availability",
+      {
+        method: "GET",
+        query: {
+          name,
+          id,
+        },
+      },
+    )) as boolean;
 
     actionLogger.debug(
       { appId, name, id, isUnique: result },
@@ -264,10 +276,11 @@ export const create = async (
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: "create-appointment-reminder",
-      appointmentReminder,
-    } as RequestAction);
+    const result = await appsApi.callAdminApp<AppointmentReminder>(
+      appId,
+      "reminders",
+      { method: "POST", data: appointmentReminder },
+    );
 
     actionLogger.debug(
       { appId, hasAppointmentReminder: !!appointmentReminder },
@@ -301,11 +314,11 @@ export const update = async (
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: "update-appointment-reminder",
-      update,
-      id,
-    } as RequestAction);
+    const result = await appsApi.callAdminApp(
+      appId,
+      `reminders/${encodeURIComponent(id)}`,
+      { method: "PUT", data: update },
+    );
 
     actionLogger.debug(
       { appId, id, hasUpdate: !!update },
@@ -343,12 +356,12 @@ export async function generateAppointmentReminderAi(
   );
 
   try {
-    const raw = await appsApi.processRequestStream(
+    const raw = await appsApi.callAdminAppStream(
       appId,
+      "ai/generate",
       {
-        type: AppointmentRemindersAiGenerateActionType,
         ...input,
-      } as RequestAction,
+      },
       {
         signal: options?.signal,
         onEvent: options?.onEvent,

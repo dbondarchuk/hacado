@@ -79,7 +79,7 @@ export const getDesignsQuerySchema = z.object({
       }),
     )
     .optional(),
-  isArchived: z.array(z.coerce.boolean<boolean>()).optional(),
+  isArchived: z.array(z.boolean()).optional(),
   priorityIds: z.array(z.string()).optional(),
 });
 

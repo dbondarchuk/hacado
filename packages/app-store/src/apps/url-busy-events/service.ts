@@ -42,7 +42,7 @@ export default class UrlBusyEventsConnectedApp
     );
   }
 
-  public getRequiredCriticalGrantForProcess(
+  private getConfigurationCriticalGrant(
     appData: ConnectedAppData<UrlBusyEventsConfiguration>,
     data: unknown,
   ) {
@@ -56,10 +56,12 @@ export default class UrlBusyEventsConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: urlBusyEventsConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: UrlBusyEventsConfiguration,
   ): Promise<
@@ -68,7 +70,7 @@ export default class UrlBusyEventsConnectedApp
       UrlBusyEventsAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       {
         appId: appData._id,
@@ -145,6 +147,42 @@ export default class UrlBusyEventsConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async getRequiredCriticalGrantForAdminCall(
+    appData: ConnectedAppData<UrlBusyEventsConfiguration>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return null;
+    }
+
+    return this.getConfigurationCriticalGrant(appData, await request.json());
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async getBusyTimes(

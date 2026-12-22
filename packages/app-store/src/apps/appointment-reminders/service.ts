@@ -19,6 +19,7 @@ import {
   IConnectedAppProps,
   ICustomerAppointmentTextMessage,
   IEventSubscriber,
+  isAppProcessStream,
   IScheduled,
 } from "@hacado/types/apps";
 import { Appointment } from "@hacado/types/booking";
@@ -26,6 +27,9 @@ import { EventEnvelope } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event-dispatch";
+import { parseJSON } from "@hacado/utils/fetch-with-json";
+import { readHttpQuery } from "@hacado/utils/http-query";
+import { matchAppAdminRoute } from "../../lib/admin-route";
 import { getAppointmentReminderAiAction } from "./ai/actions";
 import { runAppointmentReminderAiGenerate } from "./ai/run";
 import {
@@ -37,14 +41,13 @@ import {
   executeAppointmentRemindersAiTool,
 } from "./ai/tools";
 import { AppointmentRemindersJobProcessor } from "./job-processor";
+import * as adminSchemas from "./models";
 import {
   AppointmentReminder,
   AppointmentRemindersAiGenerateAction,
   AppointmentRemindersAiGenerateActionType,
   AppointmentRemindersJobPayload,
   AppointmentReminderUpdateModel,
-  RequestAction,
-  requestActionSchema,
 } from "./models";
 import { AppointmentRemindersRepository } from "./repository";
 import { AppointmentRemindersTemplates } from "./templates";
@@ -52,6 +55,79 @@ import {
   AppointmentRemindersAdminKeys,
   AppointmentRemindersAdminNamespace,
 } from "./translations/types";
+
+const reminderAdminRoutes = [
+  {
+    method: "GET",
+    path: "reminders",
+    schema: adminSchemas.getAppointmentRemindersQuerySchema,
+    action: adminSchemas.GetAppointmentRemindersActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "reminders/:reminderId",
+    schema: adminSchemas.getAppointmentReminderActionSchema,
+    action: adminSchemas.GetAppointmentReminderActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "reminders/bulk-deletions",
+    schema: adminSchemas.deleteAppointmentRemindersActionSchema,
+    action: adminSchemas.DeleteAppointmentRemindersActionType,
+    input: "body",
+  },
+  {
+    method: "DELETE",
+    path: "reminders/:reminderId",
+    schema: adminSchemas.deleteAppointmentRemindersActionSchema,
+    action: adminSchemas.DeleteAppointmentRemindersActionType,
+    input: "singleDelete",
+  },
+  {
+    method: "POST",
+    path: "reminders",
+    schema: adminSchemas.createNewAppointmentReminderActionSchema,
+    action: adminSchemas.CreateNewAppointmentReminderActionType,
+    input: "reminder",
+  },
+  {
+    method: "PUT",
+    path: "reminders/:reminderId",
+    schema: adminSchemas.updateAppointmentReminderActionSchema,
+    action: adminSchemas.UpdateAppointmentReminderActionType,
+    input: "update",
+  },
+  {
+    method: "GET",
+    path: "reminders/name-availability",
+    schema: adminSchemas.checkUniqueAppointmentReminderNameActionSchema,
+    action: adminSchemas.CheckUniqueAppointmentReminderNameActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "GET",
+    path: "configuration",
+    schema: null,
+    action: adminSchemas.GetAppDataActionType,
+    input: "empty",
+  },
+  {
+    method: "PUT",
+    path: "configuration",
+    schema: adminSchemas.setAppDataActionSchema,
+    action: adminSchemas.SetAppDataActionType,
+    input: "configuration",
+  },
+  {
+    method: "POST",
+    path: "ai/generate",
+    schema: adminSchemas.appointmentRemindersAiGenerateActionSchema,
+    action: adminSchemas.AppointmentRemindersAiGenerateActionType,
+    input: "body",
+  },
+] as const;
 
 export default class AppointmentRemindersConnectedApp
   implements
@@ -103,29 +179,73 @@ export default class AppointmentRemindersConnectedApp
     });
   }
 
-  public async processRequest(
-    appData: ConnectedAppData,
-    request: RequestAction,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, actionType: request.type },
-      "Processing appointment reminders request",
-    );
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
 
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid appointment reminders request");
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    const match = matchAppAdminRoute(reminderAdminRoutes, slug, request.method);
+    if (!match) return undefined;
+
+    const { route, params } = match;
+    let input: unknown;
+    if (route.input === "query" || route.input === "flatQuery") {
+      const query = readHttpQuery(request, ["sort", "channel", "type"]);
+      input = route.input === "query" ? { query } : query;
+    } else if (route.input === "params") input = { id: params.reminderId };
+    else if (route.input === "singleDelete") {
+      input = { ids: [params.reminderId] };
+    } else if (route.input === "empty") input = {};
+    else {
+      const body: unknown = parseJSON(await request.text());
+      if (route.input === "reminder") input = { appointmentReminder: body };
+      else if (route.input === "update") {
+        input = { id: params.reminderId, update: body };
+      } else if (route.input === "configuration") input = { data: body };
+      else input = body;
+    }
+
+    const parsed = route.schema?.safeParse(input);
+    if (parsed && !parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_appointment_reminders_request",
-        { request },
+        { request: input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
+    const result = await this.runAdminOperation(
+      appData,
+      route.action,
+      parsed?.data ?? {},
+    );
+
+    return isAppProcessStream(result) ? result : Response.json(result ?? null);
+  }
+
+  private async runAdminOperation(
+    appData: ConnectedAppData,
+    type: string,
+    data: any,
+  ) {
+    const logger = this.loggerFactory("admin");
+    logger.debug(
+      { appId: appData._id, actionType: type },
+      "Processing appointment reminders request",
+    );
+
     try {
-      switch (data.type) {
+      switch (type) {
+        case "get-app-data":
+          return appData.data ?? null;
+        case "set-app-data":
+          await this.props.update({ data: data.data });
+          return null;
         case "get-appointment-reminder":
           logger.debug(
             { appId: appData._id, appointmentReminderId: data.id },
@@ -240,7 +360,7 @@ export default class AppointmentRemindersConnectedApp
       logger.error(
         {
           appId: appData._id,
-          actionType: data.type,
+          actionType: type,
           error: error?.message || error?.toString(),
         },
         "Error processing appointment reminders request",
@@ -489,7 +609,10 @@ export default class AppointmentRemindersConnectedApp
   ): Promise<unknown> {
     return executeAppointmentRemindersAiTool(name, args, {
       appData,
-      processRequest: (data, request) => this.processRequest(data, request),
+      getReminders: (data, query) =>
+        this.repository.getAppointmentReminders(data._id, query),
+      getReminder: (data, id) =>
+        this.repository.getAppointmentReminder(data._id, id),
     });
   }
 

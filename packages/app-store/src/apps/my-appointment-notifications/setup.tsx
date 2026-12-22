@@ -51,6 +51,11 @@ export const MyAppointmentNotificationsAppSetup: React.FC<{
     useConnectedAppSetup<MyAppointmentNotificationsConfiguration>({
       appId,
       appName: MyAppointmentNotificationsApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: myAppointmentNotificationsConfigurationSchema,
       initialData: {
         events: defaultMyAppointmentNotificationsEvents(),

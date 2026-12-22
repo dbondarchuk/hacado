@@ -5,6 +5,7 @@ import type { RequiredPermission } from "../users/permissions";
 import type { SessionUser } from "../users/session-user";
 import { ConnectedAppData, ConnectedAppResponse } from "./connected-app.data";
 import { IConnectedAppProps } from "./connected-app.props";
+import type { AppProcessStream } from "./process-stream";
 
 /** Returned by apps that need a critical grant before a given process body runs. */
 export type ProcessCriticalGrantRequirement = {
@@ -44,41 +45,14 @@ export type ConnectedAppUninstallResult = {
 // }
 
 export interface IConnectedApp<TData = any, TToken = any> {
-  /** Permission needed for an externally invoked admin process action. */
-  getRequiredPermissionForProcess?: (
-    appData: ConnectedAppData<TData, TToken>,
-    data: unknown,
-  ) => RequiredPermission;
   processAppData?: (
     appData: NonNullable<ConnectedAppData<TData, TToken>["data"]>,
   ) => Promise<NonNullable<ConnectedAppData<TData, TToken>["data"]>>;
-  /**
-   * When set, the admin process route asserts/consumes this critical grant
-   * before calling `processRequest`. Return null for non-sensitive actions
-   * (e.g. CalDAV fetchCalendars).
-   */
-  getRequiredCriticalGrantForProcess?: (
-    appData: ConnectedAppData<TData, TToken>,
-    data: unknown,
-  ) => ProcessCriticalGrantRequirement | null;
-  processRequest?: (
-    appData: ConnectedAppData<TData, TToken>,
-    data: any,
-    request?: ApiRequest,
-    user?: SessionUser,
-    source?: EventSource,
-  ) => Promise<any>;
-  processStaticRequest?: (
-    data: any,
-    request?: ApiRequest,
-    user?: SessionUser,
-  ) => Promise<any>;
-  processFormRequest?: (
-    appData: ConnectedAppData<TData, TToken>,
-    formData: FormData,
-    request?: ApiRequest,
-    user?: SessionUser,
-  ) => Promise<any>;
+  processStaticAdminCall?: (
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+  ) => Promise<ApiResponse | undefined>;
   install?: (appData: ConnectedAppData<TData, TToken>) => Promise<void>;
   unInstall?: (
     appData: ConnectedAppData<TData, TToken>,
@@ -88,6 +62,27 @@ export interface IConnectedApp<TData = any, TToken = any> {
     slug: string[],
     request: ApiRequest,
   ) => Promise<ApiResponse | undefined>;
+  /** Permission for an authenticated app-specific admin HTTP request. */
+  getRequiredPermissionForAdminCall?: (
+    appData: ConnectedAppData<TData, TToken>,
+    slug: string[],
+    request: ApiRequest,
+  ) => RequiredPermission | Promise<RequiredPermission>;
+  getRequiredCriticalGrantForAdminCall?: (
+    appData: ConnectedAppData<TData, TToken>,
+    slug: string[],
+    request: ApiRequest,
+  ) =>
+    | ProcessCriticalGrantRequirement
+    | null
+    | Promise<ProcessCriticalGrantRequirement | null>;
+  processAdminCall?: (
+    appData: ConnectedAppData<TData, TToken>,
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+    source?: EventSource,
+  ) => Promise<ApiResponse | AppProcessStream | undefined>;
   processAppExternalCall?: (
     appData: ConnectedAppData<TData, TToken>,
     slug: string[],

@@ -1,10 +1,8 @@
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
-import type { ApiRequest } from "@hacado/types/apps";
 import {
   AppAIToolDefinition,
   ConnectedAppData,
   ConnectedAppRequestError,
-  ConnectedAppStatusWithText,
   ConnectedAppUninstallResult,
   IConnectedApp,
   IConnectedAppProps,
@@ -25,6 +23,7 @@ import {
 } from "@hacado/types/events";
 import { WeekIdentifier } from "@hacado/types/general";
 import type { SessionUser } from "@hacado/types/users";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import {
   WEEKLY_SCHEDULE_EXCEPTIONS_COLLECTION_NAME,
   weekToDateRange,
@@ -41,27 +40,22 @@ import {
 } from "@hacado/utils/time";
 import { DateTime } from "luxon";
 import { ObjectId } from "mongodb";
+import { matchAppAdminRoute } from "../../lib/admin-route";
 import {
   executeWeeklyScheduleAiTool,
   WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS,
 } from "./ai/tools";
 import {
-  GetWeeklyScheduleRequestType,
-  RemoveAllSchedulesActionType,
-  RemoveRecurringScheduleActionType,
-  RemoveScheduleActionType,
-  RepeatScheduleActionType,
-  RequestAction,
-  requestActionSchema,
-  SetCompanyHolidaysActionType,
-  SetSchedulesActionType,
+  getWeeklyScheduleRequestSchema,
+  removeAllSchedulesActionSchema,
+  removeRecurringScheduleActionSchema,
+  removeScheduleActionSchema,
+  repeatScheduleActionSchema,
+  setCompanyHolidaysActionSchema,
+  setSchedulesActionSchema,
   WeeklyScheduleResponse,
 } from "./models";
-import {
-  WeeklyScheduleAdminAllKeys,
-  WeeklyScheduleAdminKeys,
-  WeeklyScheduleAdminNamespace,
-} from "./translations/types";
+import { WeeklyScheduleAdminAllKeys } from "./translations/types";
 
 export const SCHEDULE_COLLECTION_NAME =
   WEEKLY_SCHEDULE_EXCEPTIONS_COLLECTION_NAME;
@@ -136,6 +130,58 @@ function normalizeExceptionEntity(
   };
 }
 
+const weeklyScheduleAdminRoutes = [
+  {
+    method: "GET",
+    path: "weeks",
+    schema: getWeeklyScheduleRequestSchema,
+    operation: "get",
+    input: "query",
+  },
+  {
+    method: "PUT",
+    path: "schedules",
+    schema: setSchedulesActionSchema,
+    operation: "set",
+    input: "body",
+  },
+  {
+    method: "DELETE",
+    path: "weeks/:week",
+    schema: removeScheduleActionSchema,
+    operation: "remove",
+    input: "query",
+  },
+  {
+    method: "DELETE",
+    path: "weeks/:week/future",
+    schema: removeAllSchedulesActionSchema,
+    operation: "removeFuture",
+    input: "query",
+  },
+  {
+    method: "PUT",
+    path: "weeks/:week/holidays",
+    schema: setCompanyHolidaysActionSchema,
+    operation: "holidays",
+    input: "body",
+  },
+  {
+    method: "POST",
+    path: "recurrences",
+    schema: repeatScheduleActionSchema,
+    operation: "repeat",
+    input: "body",
+  },
+  {
+    method: "DELETE",
+    path: "recurrences/:exceptionId",
+    schema: removeRecurringScheduleActionSchema,
+    operation: "removeRecurring",
+    input: "query",
+  },
+] as const;
+
 export default class WeeklyScheduleConnectedApp
   implements IConnectedApp, IScheduleProvider
 {
@@ -160,79 +206,56 @@ export default class WeeklyScheduleConnectedApp
     );
   }
 
-  public getRequiredPermissionForProcess(
-    _appData: ConnectedAppData,
-    request: unknown,
+  public getRequiredPermissionForAdminCall(
+    _app: ConnectedAppData,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      request && typeof request === "object" && "type" in request
-        ? request.type
-        : undefined;
-
-    switch (type) {
-      case GetWeeklyScheduleRequestType:
-      case SetSchedulesActionType:
-      case RemoveScheduleActionType:
-      case RemoveAllSchedulesActionType:
-      case SetCompanyHolidaysActionType:
-      case RepeatScheduleActionType:
-      case RemoveRecurringScheduleActionType:
-        return { resource: "schedule", action: "update" } as const;
-      default:
-        return { resource: "app", action: "useCompany" } as const;
-    }
+    return matchAppAdminRoute(weeklyScheduleAdminRoutes, slug, request.method)
+      ? ({ resource: "schedule", action: "update" } as const)
+      : ({ resource: "app", action: "useCompany" } as const);
   }
 
-  public async processRequest(
+  public async processAdminCall(
     appData: ConnectedAppData,
-    request: RequestAction,
-    _apiRequest?: ApiRequest,
-    _user?: SessionUser,
+    slug: string[],
+    request: Request,
+    _user: SessionUser,
     source?: EventSource,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, requestType: request.type },
-      "Processing weekly schedule request",
+  ) {
+    const match = matchAppAdminRoute(
+      weeklyScheduleAdminRoutes,
+      slug,
+      request.method,
     );
 
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid weekly schedule request");
+    if (!match) return undefined;
+
+    const { route, params } = match;
+    const input: unknown =
+      route.input === "query"
+        ? { ...readHttpQuery(request), ...params }
+        : { ...(await request.json()), ...params };
+
+    const parsed = route.schema.safeParse(input);
+    if (!parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_weekly_schedule_request",
-        { request },
+        { request: input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
+    const data = parsed.data as any;
     try {
-      switch (data.type) {
-        case GetWeeklyScheduleRequestType:
-          logger.debug(
-            { appId: appData._id, week: data.week, memberId: data.memberId },
-            "Getting weekly schedule",
+      switch (route.operation) {
+        case "get":
+          return Response.json(
+            await this.getWeekSchedule(appData._id, data.week, data.memberId),
           );
-
-          return await this.getWeekSchedule(
-            appData._id,
-            data.week,
-            data.memberId,
-          );
-
-        case SetSchedulesActionType:
-          logger.info(
-            {
-              appId: appData._id,
-              weekCount: Object.keys(data.schedules).length,
-              replaceExisting: data.replaceExisting,
-              memberId: data.memberId,
-            },
-            "Setting weekly schedule exceptions",
-          );
-
-          return await this.setSchedules(
+        case "set":
+          await this.setSchedules(
             appData._id,
             data.schedules,
             data.replaceExisting,
@@ -240,63 +263,36 @@ export default class WeeklyScheduleConnectedApp
             source,
           );
 
-        case RemoveScheduleActionType:
-          logger.info(
-            { appId: appData._id, week: data.week, memberId: data.memberId },
-            "Removing weekly schedule exception",
-          );
-
-          return await this.removeSchedule(
+          break;
+        case "remove":
+          await this.removeSchedule(
             appData._id,
             data.week,
             data.memberId,
             source,
           );
 
-        case RemoveAllSchedulesActionType:
-          logger.info(
-            { appId: appData._id, week: data.week, memberId: data.memberId },
-            "Removing all weekly schedule exceptions from week",
-          );
-
-          return await this.removeAllSchedules(
+          break;
+        case "removeFuture":
+          await this.removeAllSchedules(
             appData._id,
             data.week,
             data.memberId,
             source,
           );
 
-        case SetCompanyHolidaysActionType:
-          logger.info(
-            {
-              appId: appData._id,
-              week: data.week,
-              holidayCount: data.holidays.length,
-            },
-            "Setting company holidays for week",
-          );
-
-          return await this.setCompanyHolidays(
+          break;
+        case "holidays":
+          await this.setCompanyHolidays(
             appData._id,
             data.week,
-            data.holidays as ScheduleWeekDay[],
+            data.holidays,
             source,
           );
 
-        case RepeatScheduleActionType:
-          logger.info(
-            {
-              appId: appData._id,
-              week: data.week,
-              interval: data.interval,
-              maxWeek: data.maxWeek,
-              replaceExisting: data.replaceExisting,
-              memberId: data.memberId,
-            },
-            "Creating recurring weekly schedule",
-          );
-
-          return await this.repeatSchedule(
+          break;
+        case "repeat":
+          await this.repeatSchedule(
             appData._id,
             data.week,
             data.interval,
@@ -306,51 +302,22 @@ export default class WeeklyScheduleConnectedApp
             source,
           );
 
-        case RemoveRecurringScheduleActionType:
-          logger.info(
-            {
-              appId: appData._id,
-              exceptionId: data.exceptionId,
-              memberId: data.memberId,
-            },
-            "Removing recurring weekly schedule",
-          );
-
-          return await this.removeRecurringSchedule(
+          break;
+        case "removeRecurring":
+          await this.removeRecurringSchedule(
             appData._id,
             data.exceptionId,
             data.memberId,
             source,
           );
 
-        default: {
-          logger.debug(
-            { appId: appData._id, requestType: request.type },
-            "Processing default action - app installation",
-          );
-
-          const status: ConnectedAppStatusWithText<
-            WeeklyScheduleAdminNamespace,
-            WeeklyScheduleAdminKeys
-          > = {
-            status: "connected",
-            statusText:
-              "app_weekly-schedule_admin.statusText.successfully_installed",
-          };
-
-          this.props.update({ ...status });
-
-          logger.info(
-            { appId: appData._id, status: status.status },
-            "Successfully installed weekly schedule app",
-          );
-
-          return status;
-        }
+          break;
       }
-    } catch (error: any) {
-      logger.error(
-        { appId: appData._id, requestType: request.type, error },
+
+      return Response.json(null);
+    } catch (error) {
+      this.loggerFactory("admin").error(
+        { appId: appData._id, path: slug.join("/"), error },
         "Error processing weekly schedule request",
       );
 
@@ -572,6 +539,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Set weekly schedules
    * action: SetSchedulesActionType
+   * route: schedules
+   * httpMethod: put
    * request: setSchedulesActionSchema
    * response: "null"
    */
@@ -754,6 +723,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Set company holidays
    * action: SetCompanyHolidaysActionType
+   * route: weeks/{week}/holidays
+   * httpMethod: put
    * request: setCompanyHolidaysActionSchema
    * response: "null"
    */
@@ -852,6 +823,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Remove a schedule
    * action: RemoveScheduleActionType
+   * route: weeks/{week}
+   * httpMethod: delete
    * request: removeScheduleActionSchema
    * response: "null"
    */
@@ -935,6 +908,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Remove all schedules for a week
    * action: RemoveAllSchedulesActionType
+   * route: weeks/{week}/future
+   * httpMethod: delete
    * request: removeAllSchedulesActionSchema
    * response: "null"
    */
@@ -1030,6 +1005,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Repeat a schedule
    * action: RepeatScheduleActionType
+   * route: recurrences
+   * httpMethod: post
    * request: repeatScheduleActionSchema
    * response: "null"
    */
@@ -1175,6 +1152,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Remove a recurring schedule
    * action: RemoveRecurringScheduleActionType
+   * route: recurrences/{exceptionId}
+   * httpMethod: delete
    * request: removeRecurringScheduleActionSchema
    * response: "null"
    */
@@ -1232,6 +1211,8 @@ export default class WeeklyScheduleConnectedApp
    * @appApi
    * summary: Get a week schedule
    * action: GetWeeklyScheduleRequestType
+   * route: weeks
+   * httpMethod: get
    * request: getWeeklyScheduleRequestSchema
    * response: "WeeklyScheduleResponse"
    */
@@ -1499,7 +1480,8 @@ export default class WeeklyScheduleConnectedApp
     return executeWeeklyScheduleAiTool(name, args, {
       appData,
       configurationService: this.props.services.configurationService,
-      processRequest: (data, request) => this.processRequest(data, request),
+      getWeeklySchedule: (data, week, memberId) =>
+        this.getWeekSchedule(data._id, week, memberId),
     });
   }
 }

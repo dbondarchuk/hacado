@@ -13,7 +13,14 @@ test("Smart Schedule validates configuration before saving it", async () => {
   } as unknown as IConnectedAppProps);
 
   await assert.rejects(
-    app.processRequest(appData, { maximizeForOption: 42 } as never),
+    app.processAdminCall(
+      appData,
+      ["configuration"],
+      new Request("http://localhost", {
+        method: "PUT",
+        body: JSON.stringify({ maximizeForOption: 42 }),
+      }),
+    ),
     (error: any) =>
       error.status === 400 &&
       error.code === "invalid_smart_schedule_configuration",
@@ -21,7 +28,16 @@ test("Smart Schedule validates configuration before saving it", async () => {
 
   assert.deepEqual(updates, []);
 
-  const status = await app.processRequest(appData, { preferBackToBack: true });
+  const response = await app.processAdminCall(
+    appData,
+    ["configuration"],
+    new Request("http://localhost", {
+      method: "PUT",
+      body: JSON.stringify({ preferBackToBack: true }),
+    }),
+  );
+
+  const status = await response!.json();
   assert.equal(status.status, "connected");
   assert.deepEqual(updates, [{ data: { preferBackToBack: true }, ...status }]);
 });

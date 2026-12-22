@@ -43,6 +43,11 @@ export const TextBeltAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<TextBeltConfiguration>({
       appId,
       appName: TextBeltApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: textBeltConfigurationSchema,
       onSuccess,
       onError,

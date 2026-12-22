@@ -22,7 +22,7 @@ import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
 import { ServicesContainer } from "@hacado/services/container";
-import type { ApiRequest } from "@hacado/types/apps";
+import { isAppProcessStream } from "@hacado/types/apps";
 import { BillingPlanTier } from "@hacado/types/billing";
 import type { PaymentsConfiguration } from "@hacado/types/configuration/booking";
 import { bookingConfigurationSchema } from "@hacado/types/configuration/booking";
@@ -34,6 +34,39 @@ import {
 } from "../default-booking";
 import { getDefaultScheduleConfiguration } from "../default-schedule";
 import { createInstallDefaultPages } from "./create-default-pages";
+
+async function callInstalledApp(
+  services: ReturnType<typeof ServicesContainer>,
+  appId: string,
+  route: string,
+  method: "GET" | "POST" | "PUT",
+  data: unknown,
+  user: SessionUser,
+): Promise<any> {
+  const query =
+    method === "GET"
+      ? `?${new URLSearchParams(Object.entries(data as Record<string, string>))}`
+      : "";
+
+  const request = new Request(`http://localhost/${query}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    ...(method === "GET" ? {} : { body: JSON.stringify(data) }),
+  });
+
+  const result = await services.connectedAppsService.processAdminCall(
+    appId,
+    route.split("/"),
+    request,
+    user,
+  );
+
+  if (!result || isAppProcessStream(result) || !result.ok) {
+    throw new Error(`Failed to configure installed app at ${route}`);
+  }
+
+  return result.json();
+}
 
 type InstallPreferences = {
   allowCancelReschedule: boolean;
@@ -299,10 +332,12 @@ async function ensureInstallCustomerNotificationTemplates(
 
   logger.debug({ appId: app._id }, "Configuring customer appointment updates");
 
-  await services.connectedAppsService.processRequest(
+  await callInstalledApp(
+    services,
     app._id,
+    "configuration",
+    "PUT",
     { events },
-    null as unknown as ApiRequest,
     user,
   );
 
@@ -348,36 +383,36 @@ async function ensureInstallAppointmentReminderDefaults(
     "wizard.finish.pageDefaults.appointmentNotifications.defaultReminderName",
   );
 
-  const isUnique = (await services.connectedAppsService.processRequest(
+  const isUnique = (await callInstalledApp(
+    services,
     app._id,
+    "reminders/name-availability",
+    "GET",
     {
-      type: "check-unique-name",
       name: defaultName,
     },
-    null as unknown as ApiRequest,
     user,
   )) as boolean;
 
   if (!isUnique) return;
 
   logger.debug({ appId: app._id }, "Creating appointment reminder default");
-  await services.connectedAppsService.processRequest(
+  await callInstalledApp(
+    services,
     app._id,
+    "reminders",
+    "POST",
     {
-      type: "create-appointment-reminder",
-      appointmentReminder: {
-        name: defaultName,
-        type: "timeBefore",
-        weeks: 0,
-        days: 1,
-        hours: 0,
-        minutes: 0,
-        appointmentCount: { type: "none" },
-        emailEnabled: true,
-        textEnabled: false,
-      },
+      name: defaultName,
+      type: "timeBefore",
+      weeks: 0,
+      days: 1,
+      hours: 0,
+      minutes: 0,
+      appointmentCount: { type: "none" },
+      emailEnabled: true,
+      textEnabled: false,
     },
-    null as unknown as ApiRequest,
     user,
   );
 
@@ -742,12 +777,14 @@ export async function runCompleteInstallSetupSteps(args: {
     );
 
     logger.debug({ writerId: writer._id }, "Configuring calendar writer app");
-    await services.connectedAppsService.processRequest(
+    await callInstalledApp(
+      services,
       writer._id,
+      "configuration",
+      "PUT",
       {
         appId: targetId,
       },
-      null as unknown as ApiRequest,
       user,
     );
 

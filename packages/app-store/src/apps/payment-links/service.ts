@@ -232,10 +232,12 @@ export class PaymentLinksConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: paymentLinksSettingsSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: PaymentLinksSettings,
   ): Promise<
@@ -244,7 +246,7 @@ export class PaymentLinksConnectedApp
       PaymentLinksAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug({ appId: appData._id }, "Processing Payment Links setup");
 
     const { data, success, error } =
@@ -291,6 +293,26 @@ export class PaymentLinksConnectedApp
 
       throw err;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async install(appData: ConnectedAppData): Promise<void> {

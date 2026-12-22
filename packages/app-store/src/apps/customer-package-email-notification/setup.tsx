@@ -53,6 +53,11 @@ export const CustomerPackageEmailNotificationAppSetup: React.FC<{
     useConnectedAppSetup<CustomerPackageEmailNotificationConfiguration>({
       appId,
       appName: CustomerPackageEmailNotificationApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: customerPackageEmailNotificationConfigurationSchema,
       initialData: {
         templates: {

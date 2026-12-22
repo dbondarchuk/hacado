@@ -19,7 +19,9 @@ export const withLogger: MiddlewareProxy = (next) => {
     const isAvoChat =
       request.nextUrl.pathname.startsWith("/api/avo/") ||
       request.nextUrl.pathname === "/api/builder-ai/chat" ||
-      /^\/api\/apps\/[^/]+\/process$/.test(request.nextUrl.pathname) ||
+      /^\/api\/apps\/[^/]+\/admin\/ai\/generate$/.test(
+        request.nextUrl.pathname,
+      ) ||
       request.headers.has("x-avo-request-id");
 
     const correlationId =

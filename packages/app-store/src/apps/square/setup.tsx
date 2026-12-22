@@ -75,6 +75,11 @@ export const SquareAppSetup: React.FC<AppSetupProps> = ({
   } = useConnectedAppSetup({
     appId: connectedAppId,
     appName: SquareApp.name,
+    processDataForSubmit: (data) => ({
+      route: "configuration",
+      method: "PUT",
+      data,
+    }),
     schema: squareSyncSettingsRequestSchema,
     successText: t("form.inStoreSync.saveSuccess"),
     errorText: t("form.inStoreSync.saveError"),

@@ -38,6 +38,11 @@ export const IcsAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<IcsLinkCalendarSource>({
       appId: existingAppId,
       appName: IcsApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: icsLinkCalendarSourceSchema,
       onSuccess,
       onError,

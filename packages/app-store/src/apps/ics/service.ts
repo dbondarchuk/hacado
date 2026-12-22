@@ -34,7 +34,7 @@ export default class IcsConnectedApp
     );
   }
 
-  public getRequiredCriticalGrantForProcess(
+  private getConfigurationCriticalGrant(
     appData: ConnectedAppData<IcsLinkCalendarSource>,
     data: unknown,
   ) {
@@ -48,14 +48,16 @@ export default class IcsConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: icsLinkCalendarSourceSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: IcsLinkCalendarSource,
   ): Promise<ConnectedAppStatusWithText<IcsAdminNamespace, IcsAdminKeys>> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id },
       "Processing ICS calendar connection request",
@@ -149,6 +151,42 @@ export default class IcsConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async getRequiredCriticalGrantForAdminCall(
+    appData: ConnectedAppData<IcsLinkCalendarSource>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return null;
+    }
+
+    return this.getConfigurationCriticalGrant(appData, await request.json());
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async getBusyTimes(

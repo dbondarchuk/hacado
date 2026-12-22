@@ -201,10 +201,12 @@ export class CalendarWriterConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: calendarWriterConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: CalendarWriterConfiguration,
     _apiRequest?: unknown,
@@ -215,7 +217,7 @@ export class CalendarWriterConnectedApp
       CalendarWriterAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id, targetAppId: request.appId },
       "Processing calendar writer configuration request",
@@ -326,6 +328,29 @@ export class CalendarWriterConnectedApp
     );
 
     return status;
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+    user: SessionUser,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(
+      await this.configure(appData, await request.json(), request, user),
+    );
   }
 
   public async onAppointmentCreated(

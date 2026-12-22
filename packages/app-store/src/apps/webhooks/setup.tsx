@@ -32,11 +32,7 @@ import React, { useEffect, useState } from "react";
 import * as z from "zod";
 import { useConnectedAppSetup } from "../../hooks/use-connected-app-setup";
 import { webhooksApp } from "./app";
-import {
-  LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE,
-  MASKED_SECRET,
-  webhooksConfigurationSchema,
-} from "./models";
+import { MASKED_SECRET, webhooksConfigurationSchema } from "./models";
 import {
   WebhooksAdminKeys,
   WebhooksAdminNamespace,
@@ -63,9 +59,9 @@ export const WebhooksAppSetup: React.FC<AppSetupProps> = ({
     let cancelled = false;
     (async () => {
       try {
-        const res = await appsApi.processStaticRequest<{
+        const res = await appsApi.callStaticAdminApp<{
           eventTypes: string[];
-        }>("webhooks", { type: LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE });
+        }>("webhooks", "event-types", { method: "GET" });
 
         if (
           cancelled ||
@@ -102,14 +98,11 @@ export const WebhooksAppSetup: React.FC<AppSetupProps> = ({
       schema: webhooksConfigurationSchema,
       onSuccess,
       onError,
-      processDataForSubmit: (data) => {
-        // Handle secret masking for editing
-        if (data.secret === MASKED_SECRET) {
-          return { ...data, secret: MASKED_SECRET };
-        }
-
-        return data;
-      },
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
     });
 
   const secretInputType = isEditingSecret || !appId ? "text" : "password";

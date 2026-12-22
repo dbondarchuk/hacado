@@ -8,11 +8,8 @@ import {
   appointmentReminderSchema,
   CreateNewAppointmentReminderActionType,
   DeleteAppointmentRemindersActionType,
-  GetAppointmentReminderActionType,
-  GetAppointmentRemindersActionType,
   UpdateAppointmentReminderActionType,
   type GetAppointmentRemindersAction,
-  type RequestAction,
 } from "../models";
 import { formatAppointmentReminderSchemaIssues } from "./schema";
 
@@ -176,10 +173,11 @@ export async function executeAppointmentRemindersAiTool(
   args: Record<string, unknown>,
   input: {
     appData: ConnectedAppData;
-    processRequest: (
+    getReminders: (
       appData: ConnectedAppData,
-      request: RequestAction,
+      query: GetAppointmentRemindersAction["query"],
     ) => Promise<unknown>;
+    getReminder: (appData: ConnectedAppData, id: string) => Promise<unknown>;
   },
 ): Promise<unknown> {
   if (name === "get_appointment_reminders") {
@@ -195,10 +193,10 @@ export async function executeAppointmentRemindersAiTool(
       query.search = args.search.trim();
     }
 
-    const result = await input.processRequest(input.appData, {
-      type: GetAppointmentRemindersActionType,
-      query: query as GetAppointmentRemindersAction["query"],
-    } as RequestAction);
+    const result = await input.getReminders(
+      input.appData,
+      query as GetAppointmentRemindersAction["query"],
+    );
 
     return { available: true, ...(result as object) };
   }
@@ -207,10 +205,7 @@ export async function executeAppointmentRemindersAiTool(
     const id = typeof args.id === "string" ? args.id.trim() : "";
     if (!id || !isValidObjectId(id)) return { error: "id is required" };
 
-    const reminder = await input.processRequest(input.appData, {
-      type: GetAppointmentReminderActionType,
-      id,
-    } as RequestAction);
+    const reminder = await input.getReminder(input.appData, id);
 
     if (!reminder) return { error: `Appointment reminder not found: ${id}` };
 
@@ -269,10 +264,7 @@ export async function executeAppointmentRemindersAiTool(
     const parsed = readReminder(args.update);
     if ("error" in parsed) return parsed;
 
-    const existing = await input.processRequest(input.appData, {
-      type: GetAppointmentReminderActionType,
-      id,
-    } as RequestAction);
+    const existing = await input.getReminder(input.appData, id);
 
     if (!existing) return { error: `Appointment reminder not found: ${id}` };
 

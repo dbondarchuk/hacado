@@ -97,6 +97,7 @@ export class OutlookConnectedApp
     IMeetingUrlProvider
 {
   protected readonly loggerFactory: LoggerFactory;
+  processAdminCall?: IConnectedApp["processAdminCall"];
 
   public constructor(protected readonly props: IConnectedAppProps) {
     this.loggerFactory = getLoggerFactory(
@@ -104,9 +105,6 @@ export class OutlookConnectedApp
       props.organizationId,
     );
   }
-
-  /** OAuth-only; admin does not call processRequest for Outlook. */
-  processRequest?: IConnectedApp["processRequest"];
 
   public async getLoginUrl(appId: string): Promise<string> {
     const logger = this.loggerFactory("getLoginUrl");

@@ -166,10 +166,12 @@ export default class CustomerAppointmentUpdatesConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: customerAppointmentUpdatesConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: CustomerAppointmentUpdatesConfiguration,
   ): Promise<
@@ -178,7 +180,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
       CustomerAppointmentUpdatesAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
 
     logger.debug(
       { appId: appData._id },
@@ -233,6 +235,26 @@ export default class CustomerAppointmentUpdatesConnectedApp
 
       throw error;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async onAppointmentCreated(

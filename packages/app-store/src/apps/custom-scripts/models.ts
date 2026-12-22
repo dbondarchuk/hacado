@@ -53,21 +53,6 @@ export type CustomScriptsConfiguration = z.infer<
   typeof customScriptsConfigurationSchema
 >;
 
-export const SetConfigurationActionType = "set-configuration" as const;
-
-export const setConfigurationActionSchema = z.object({
-  type: z.literal(SetConfigurationActionType),
-  configuration: customScriptsConfigurationSchema,
-});
-
-export type SetConfigurationAction = z.infer<
-  typeof setConfigurationActionSchema
->;
-
-export const requestActionSchema = setConfigurationActionSchema;
-
-export type RequestAction = SetConfigurationAction;
-
 export function nextUniqueScriptName(existingNames: string[]): string {
   const used = new Set(
     existingNames.map((name) => name.trim().toLowerCase()).filter(Boolean),

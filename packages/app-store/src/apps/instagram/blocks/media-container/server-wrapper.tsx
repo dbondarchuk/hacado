@@ -74,15 +74,14 @@ export const InstagramMediaContainerServerWrapper = async ({
   try {
     const services = ServicesContainer(organizationId);
     const { app, service } = await services.connectedAppsService.getAppService<{
-      processRequest?: (
+      listMedia?: (
         appData: any,
         data: any,
       ) => Promise<{ items?: InstagramBlockMediaItem[] }>;
     }>(appId);
 
-    const result = service.processRequest
-      ? await service.processRequest(app, {
-          type: "listMedia",
+    const result = service.listMedia
+      ? await service.listMedia(app, {
           query: props?.query,
           mediaType: props?.mediaType ?? "both",
           sort: props?.sort ?? "newest",

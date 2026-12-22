@@ -42,91 +42,47 @@ export function AppActionsApiReference({
               ? (weeklyScheduleDocument as unknown as typeof formsDocument)
               : formsDocument;
   const { resolvedTheme } = useTheme();
-  const path = "/api/apps/{id}/process";
-  const operation = document.paths[path].post;
   return (
     <>
-      {document["x-hacado-actions"].map((action) => (
-        <section key={action.name} id={action.name}>
-          <ApiReference
-            key={`${action.name}-${resolvedTheme}`}
-            configuration={{
-              content: {
-                ...document,
-                info: { ...document.info, title: action.summary },
-                paths: {
-                  [path]: {
-                    post: {
-                      ...operation,
-                      operationId: action.name,
-                      summary: action.summary,
-                      description: `Action type: ${action.name}${action.name === "gift-card-ai-generate" ? ". Set Accept: text/event-stream for progress events; otherwise the final result is returned as JSON." : ""}`,
-                      parameters: [
-                        ...operation.parameters,
-                        ...(action.name === "gift-card-ai-generate"
-                          ? [
-                              {
-                                name: "Accept",
-                                in: "header",
-                                schema: { type: "string" },
-                                description:
-                                  "Use text/event-stream for progress events.",
-                              },
-                            ]
-                          : []),
-                      ],
-                      requestBody: {
-                        ...operation.requestBody,
-                        content: {
-                          "application/json": {
-                            schema: {
-                              $ref: `#/components/schemas/${action.request}`,
-                            },
-                          },
-                        },
-                      },
-                      responses: {
-                        ...operation.responses,
-                        "200": {
-                          description: "Action result.",
-                          content: {
-                            ...(action.name === "gift-card-ai-generate"
-                              ? {
-                                  "text/event-stream": {
-                                    schema: { type: "string" },
-                                    description:
-                                      "Progress events followed by a done or error event.",
-                                  },
-                                }
-                              : {}),
-                            "application/json": {
-                              schema: {
-                                $ref: `#/components/schemas/${action.response}`,
-                              },
-                            },
-                          },
-                        },
-                      },
+      {document["x-hacado-actions"].map((action) => {
+        const routed = action as typeof action & {
+          route: string;
+          httpMethod: string;
+        };
+        const path = `/api/apps/{id}/admin/${routed.route}`;
+        const method = routed.httpMethod;
+        const operation = (document.paths as any)[path][method];
+        return (
+          <section key={action.name} id={action.name}>
+            <ApiReference
+              key={`${action.name}-${resolvedTheme}`}
+              configuration={{
+                content: {
+                  ...document,
+                  info: { ...document.info, title: action.summary },
+                  paths: {
+                    [path]: {
+                      [method]: operation,
                     },
                   },
                 },
-              },
-              forceDarkModeState: resolvedTheme === "dark" ? "dark" : "light",
-              hideDarkModeToggle: true,
-              showSidebar: false,
-              showDeveloperTools: "never",
-              hideModels: true,
-              hideModelNames: false,
-              maxVisibleRequestBodyProperties: 0,
-              expandAllParameters: true,
-              withDefaultFonts: false,
-              hideTestRequestButton: true,
-              hideClientButton: true,
-              documentDownloadType: "none",
-            }}
-          />
-        </section>
-      ))}
+                forceDarkModeState: resolvedTheme === "dark" ? "dark" : "light",
+                hideDarkModeToggle: true,
+                showSidebar: false,
+                showDeveloperTools: "never",
+                hideModels: true,
+                hideModelNames: false,
+                maxVisibleRequestBodyProperties: 0,
+                expandAllParameters: true,
+                withDefaultFonts: false,
+                hideTestRequestButton: true,
+                hideClientButton: true,
+                documentDownloadType: "none",
+              }}
+            />
+          </section>
+        );
+      })}
     </>
   );
 }

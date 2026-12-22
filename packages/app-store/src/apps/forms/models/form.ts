@@ -141,7 +141,7 @@ export type FormResponseListModel = FormResponseModel & {
 
 export const getFormsQuerySchema = querySchema.extend({
   priorityIds: z.array(zObjectId()).optional(),
-  isArchived: z.array(z.coerce.boolean<boolean>()).optional(),
+  isArchived: z.array(z.boolean()).optional(),
 });
 
 export type GetFormsQuery = z.infer<typeof getFormsQuerySchema>;

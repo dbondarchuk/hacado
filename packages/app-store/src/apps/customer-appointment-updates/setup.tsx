@@ -259,6 +259,11 @@ export const CustomerAppointmentUpdatesAppSetup: React.FC<{
     useConnectedAppSetup<CustomerAppointmentUpdatesConfiguration>({
       appId,
       appName: CustomerAppointmentUpdatesApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: customerAppointmentUpdatesConfigurationSchema,
     });
 

@@ -32,8 +32,9 @@ export const BlogSettingsPage: React.FC<{ appId: string }> = ({ appId }) => {
         sendEmailOnNewComment: false,
       },
       processDataForSubmit: (data) => ({
-        type: "set-configuration",
-        configuration: data,
+        route: "configuration",
+        method: "PUT",
+        data,
       }),
       successText: t("settings.toasts.saved"),
       errorText: t("settings.toasts.error"),

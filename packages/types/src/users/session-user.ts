@@ -7,8 +7,7 @@ import type { UserRole } from "./user";
 
 /**
  * Better Auth custom session `user` shape (admin `customSession`).
- * Passed into connected-app `processRequest` / `processStaticRequest` /
- * `processFormRequest` so apps have full actor + org context, not only `memberId`.
+ * Passed into connected-app admin handlers so apps have full actor and org context.
  */
 export type SessionUser = {
   id: string;

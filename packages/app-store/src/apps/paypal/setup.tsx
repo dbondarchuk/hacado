@@ -55,6 +55,11 @@ export const PaypalAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<PaypalConfiguration>({
       appId,
       appName: PaypalApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: paypalConfigurationSchema,
       onSuccess,
       onError,

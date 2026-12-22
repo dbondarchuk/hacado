@@ -52,12 +52,16 @@ export const SmartScheduleAppSetup: React.FC<AppSetupProps> = ({
         maximizeForService,
         maximizeForOption,
         ...configuration
-      }): SmartScheduleConfiguration => ({
-        ...configuration,
-        maximizeForOption:
-          maximizeForService === false
-            ? undefined
-            : maximizeForOption || undefined,
+      }) => ({
+        route: "configuration",
+        method: "PUT",
+        data: {
+          ...configuration,
+          maximizeForOption:
+            maximizeForService === false
+              ? undefined
+              : maximizeForOption || undefined,
+        } satisfies SmartScheduleConfiguration,
       }),
     });
 

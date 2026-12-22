@@ -34,6 +34,7 @@
     "./fonts": "./src/fonts.ts",
     "./format-arguments": "./src/format-arguments.ts",
     "./gate-member-ids": "./src/gate-member-ids.ts",
+    "./http-query": "./src/http-query.ts",
     "./get-arguments": "./src/get-arguments.ts",
     "./ics-uid": "./src/ics-uid.ts",
     "./incoming-message": "./src/incoming-message.ts",

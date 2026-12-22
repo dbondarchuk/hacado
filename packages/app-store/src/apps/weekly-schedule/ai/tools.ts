@@ -5,11 +5,7 @@ import type { IConfigurationService } from "@hacado/types/services";
 import { getWeekIdentifier } from "@hacado/utils/time";
 
 import { WEEKLY_SCHEDULE_APP_NAME } from "../const";
-import {
-  GetWeeklyScheduleRequestType,
-  SetSchedulesActionType,
-  type RequestAction,
-} from "../models";
+import { SetSchedulesActionType } from "../models";
 
 function genericProposal(
   action: string,
@@ -77,9 +73,10 @@ export async function executeWeeklyScheduleAiTool(
   input: {
     appData: ConnectedAppData;
     configurationService: IConfigurationService;
-    processRequest: (
+    getWeeklySchedule: (
       appData: ConnectedAppData,
-      request: RequestAction,
+      week: number,
+      memberId?: string,
     ) => Promise<unknown>;
   },
 ): Promise<unknown> {
@@ -93,11 +90,7 @@ export async function executeWeeklyScheduleAiTool(
 
     const [defaultSchedule, weekly] = await Promise.all([
       input.configurationService.getConfiguration("schedule"),
-      input.processRequest(input.appData, {
-        type: GetWeeklyScheduleRequestType,
-        week,
-        memberId,
-      }),
+      input.getWeeklySchedule(input.appData, week, memberId),
     ]);
 
     return {

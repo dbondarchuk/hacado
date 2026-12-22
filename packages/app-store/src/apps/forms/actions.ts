@@ -4,31 +4,13 @@ import type { AskUserRequest } from "@hacado/types/ai";
 import { WithTotal } from "@hacado/types/database";
 import { normalizeFormAiProposal, type FormAiRunResult } from "./ai/schema";
 import {
-  CheckFormNameUniqueActionType,
-  CreateFormActionType,
-  CreateFormResponseActionType,
-  DeleteFormActionType,
-  DeleteFormResponseActionType,
-  DeleteSelectedFormResponsesActionType,
-  DeleteSelectedFormsActionType,
   FormListModel,
   FormModel,
   FormResponseModel,
   FormsAiGenerateAction,
-  FormsAiGenerateActionType,
   FormUpdateModel,
-  GetFormByIdActionType,
-  GetFormResponseByIdActionType,
   GetFormResponsesAction,
-  GetFormResponsesActionType,
   GetFormsAction,
-  GetFormsActionType,
-  MarkFormResponsesReadActionType,
-  ReassignFormResponsesActionType,
-  SetFormArchivedActionType,
-  SetFormsArchivedActionType,
-  UpdateFormActionType,
-  UpdateFormResponseActionType,
   UpdateFormResponseModel,
 } from "./models";
 
@@ -49,8 +31,8 @@ export async function getForms(appId: string, query: GetFormsAction["query"]) {
   logger.debug({ appId, query }, "Getting forms");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetFormsActionType,
+    const result = (await appsApi.callAdminApp(appId, "forms", {
+      method: "GET",
       query,
     })) as WithTotal<FormListModel>;
 
@@ -75,10 +57,11 @@ export async function getFormById(appId: string, id: string) {
   logger.debug({ appId, id }, "Getting form");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetFormByIdActionType,
-      id,
-    })) as FormModel;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `forms/${encodeURIComponent(id)}`,
+      { method: "GET" },
+    )) as FormModel;
 
     logger.info({ appId, id }, "Successfully retrieved form");
     return result;
@@ -97,9 +80,9 @@ export async function createForm(appId: string, form: FormUpdateModel) {
   logger.debug({ appId, form }, "Creating form");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: CreateFormActionType,
-      form,
+    const result = (await appsApi.callAdminApp(appId, "forms", {
+      method: "POST",
+      data: form,
     })) as FormModel;
 
     logger.info({ appId }, "Successfully created form");
@@ -123,11 +106,11 @@ export async function updateForm(
   logger.debug({ appId, id, form }, "Updating form");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: UpdateFormActionType,
-      id,
-      form,
-    })) as FormModel;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `forms/${encodeURIComponent(id)}`,
+      { method: "PUT", data: form },
+    )) as FormModel;
 
     logger.info({ appId, id }, "Successfully updated form");
     return result;
@@ -146,10 +129,11 @@ export async function deleteForm(appId: string, id: string) {
   logger.debug({ appId, id }, "Deleting form");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: DeleteFormActionType,
-      id,
-    });
+    const result = await appsApi.callAdminApp(
+      appId,
+      `forms/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
 
     logger.info({ appId, id }, "Successfully deleted form");
     return result;
@@ -168,9 +152,11 @@ export async function deleteSelectedForms(appId: string, ids: string[]) {
   logger.debug({ appId, ids }, "Deleting selected forms");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: DeleteSelectedFormsActionType,
-      ids,
+    const result = await appsApi.callAdminApp(appId, "forms/bulk-deletions", {
+      method: "POST",
+      data: {
+        ids,
+      },
     });
 
     logger.info(
@@ -198,11 +184,11 @@ export async function setFormArchived(
   logger.debug({ appId, id, isArchived }, "Setting form archived");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: SetFormArchivedActionType,
-      id,
-      isArchived,
-    });
+    const result = await appsApi.callAdminApp(
+      appId,
+      `forms/${encodeURIComponent(id)}`,
+      { method: "PATCH", data: { isArchived: isArchived } },
+    );
 
     logger.info({ appId, id, isArchived }, "Form archived state updated");
     return result;
@@ -225,10 +211,12 @@ export async function setFormsArchived(
   logger.debug({ appId, ids, isArchived }, "Setting forms archived");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: SetFormsArchivedActionType,
-      ids,
-      isArchived,
+    const result = await appsApi.callAdminApp(appId, "forms", {
+      method: "PATCH",
+      data: {
+        ids,
+        isArchived,
+      },
     });
 
     logger.info(
@@ -255,8 +243,8 @@ export async function getFormResponses(
   logger.debug({ appId, query }, "Getting form responses");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetFormResponsesActionType,
+    const result = (await appsApi.callAdminApp(appId, "responses", {
+      method: "GET",
       query,
     })) as WithTotal<FormResponseModel>;
 
@@ -281,10 +269,11 @@ export async function getFormResponseById(appId: string, id: string) {
   logger.debug({ appId, id }, "Getting form response");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: GetFormResponseByIdActionType,
-      id,
-    })) as FormResponseModel | null;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `responses/${encodeURIComponent(id)}`,
+      { method: "GET" },
+    )) as FormResponseModel | null;
 
     logger.info({ appId, id }, "Successfully retrieved form response");
     return result;
@@ -307,11 +296,11 @@ export async function updateFormResponse(
   logger.debug({ appId, id, update }, "Updating form response");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: UpdateFormResponseActionType,
-      id,
-      update,
-    })) as FormResponseModel | null;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `responses/${encodeURIComponent(id)}`,
+      { method: "PUT", data: update },
+    )) as FormResponseModel | null;
 
     logger.info({ appId, id }, "Successfully updated form response");
     return result;
@@ -334,11 +323,11 @@ export async function createFormResponse(
   logger.debug({ appId, formId, update }, "Creating form response");
 
   try {
-    const result = (await appsApi.processRequest(appId, {
-      type: CreateFormResponseActionType,
-      formId,
-      update,
-    })) as FormResponseModel;
+    const result = (await appsApi.callAdminApp(
+      appId,
+      `forms/${encodeURIComponent(formId)}/responses`,
+      { method: "POST", data: update },
+    )) as FormResponseModel;
 
     logger.info({ appId }, "Successfully created form response");
     return result;
@@ -357,10 +346,11 @@ export async function deleteFormResponse(appId: string, id: string) {
   logger.debug({ appId, id }, "Deleting form response");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: DeleteFormResponseActionType,
-      id,
-    });
+    const result = await appsApi.callAdminApp(
+      appId,
+      `responses/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
 
     logger.info({ appId, id }, "Successfully deleted form response");
     return result;
@@ -382,10 +372,16 @@ export async function deleteSelectedFormResponses(
   logger.debug({ appId, ids }, "Deleting selected form responses");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: DeleteSelectedFormResponsesActionType,
-      ids,
-    });
+    const result = await appsApi.callAdminApp(
+      appId,
+      "responses/bulk-deletions",
+      {
+        method: "POST",
+        data: {
+          ids,
+        },
+      },
+    );
 
     logger.info(
       { appId, count: ids.length },
@@ -415,11 +411,17 @@ export async function reassignFormResponses(
   );
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: ReassignFormResponsesActionType,
-      ids,
-      customerId,
-    });
+    const result = await appsApi.callAdminApp(
+      appId,
+      "responses/reassignments",
+      {
+        method: "POST",
+        data: {
+          ids,
+          customerId,
+        },
+      },
+    );
 
     logger.info(
       { appId, count: ids.length, customerId },
@@ -442,8 +444,8 @@ export async function markFormResponsesRead(appId: string) {
   logger.debug({ appId }, "Marking form responses as read");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: MarkFormResponsesReadActionType,
+    const result = await appsApi.callAdminApp(appId, "responses/read", {
+      method: "PUT",
     });
 
     logger.info({ appId }, "Form responses marked as read");
@@ -467,11 +469,17 @@ export async function checkFormNameUnique(
   logger.debug({ appId, name, id }, "Checking form name uniqueness");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: CheckFormNameUniqueActionType,
-      name,
-      id,
-    });
+    const result = await appsApi.callAdminApp<boolean>(
+      appId,
+      "forms/name-availability",
+      {
+        method: "GET",
+        query: {
+          name,
+          id,
+        },
+      },
+    );
 
     logger.info(
       { appId, name, id },
@@ -504,10 +512,10 @@ export async function generateFormAi(
   );
 
   try {
-    const raw = await appsApi.processRequestStream(
+    const raw = await appsApi.callAdminAppStream(
       appId,
+      "ai/generate",
       {
-        type: FormsAiGenerateActionType,
         ...input,
       },
       {

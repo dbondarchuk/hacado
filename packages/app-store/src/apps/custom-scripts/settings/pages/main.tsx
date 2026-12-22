@@ -50,8 +50,9 @@ export const CustomScriptsSettingsPage: React.FC<{ appId: string }> = ({
       >,
       initialData: { scripts: [] },
       processDataForSubmit: (data) => ({
-        type: "set-configuration",
-        configuration: data,
+        route: "configuration",
+        method: "PUT",
+        data,
       }),
       successText: t("settings.toasts.saved"),
       errorText: t("settings.toasts.error"),

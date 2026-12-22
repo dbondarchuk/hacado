@@ -9,7 +9,7 @@ import { AppActionsApiReference } from "../../../components/app-actions-api-refe
 
 Use an [API token](/docs/api-reference/tokens) and the ID of an installed Waitlist app. Find the ID using the [Apps API](/docs/api-reference/apps). The token's user must have access to the app.
 
-Each action uses `POST /api/apps/{id}/process`; the `type` field selects the action. This reference covers creating, listing, retrieving, and dismissing waitlist entries. A lookup returns `null` when no entry is found; dismiss returns `null` on success.
+Use the routes below to create, list, retrieve, and dismiss waitlist entries. A lookup returns `null` when no entry is found; dismiss returns `null` on success.
 
 [Download the Waitlist OpenAPI schema](/openapi/waitlist/schema.json)
 

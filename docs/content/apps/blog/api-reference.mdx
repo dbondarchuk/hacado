@@ -9,17 +9,7 @@ import { AppActionsApiReference } from "../../../components/app-actions-api-refe
 
 Use an [API token](/docs/api-reference/tokens) and the ID of an installed Blog app. Find the ID using the [Apps API](/docs/api-reference/apps). The token's user must have access to the app.
 
-Each action uses `POST /api/apps/{id}/process`; the `type` field selects the action. This reference covers blog post creation, retrieval, update, and deletion. A post lookup requires an ID or a slug. A post lookup or update returns `null` when no post is found.
-
-To update only selected fields, use `patch-blog-post` with the post ID and a `post` object containing at least one field. Omitted fields stay unchanged; supplied arrays and nested objects replace their previous values. For example:
-
-```json
-{
-  "type": "patch-blog-post",
-  "id": "POST_ID",
-  "post": { "title": "A new title", "tags": ["news"] }
-}
-```
+Use the routes below to create, retrieve, update, and delete blog posts. A post lookup requires an ID or a slug. A post lookup or update returns `null` when no post is found.
 
 [Download the Blog OpenAPI schema](/openapi/blog/schema.json)
 

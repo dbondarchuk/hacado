@@ -301,26 +301,52 @@ export class InstagramConnectedApp
     return { url: resolved.posterUrl, mimeType: "image/jpeg" };
   }
 
-  public async processRequest(
+  public async listMedia(
     appData: ConnectedAppData<InstagramAppData, ConnectedOauthAppTokens>,
     data: any,
   ): Promise<any> {
-    if (data?.type === "listMedia") {
-      const items = await this.listFlatMedia(appData, {
-        query: data.query,
-        mediaType: data.mediaType ?? "both",
-        sort: data.sort ?? "newest",
-        take: data.take ?? 10,
-        carousel: data.carousel ?? "slides",
-        videoDisplay: data.videoDisplay === "poster" ? "poster" : "video",
-      });
+    const items = await this.listFlatMedia(appData, {
+      query: data.query,
+      mediaType: data.mediaType ?? "both",
+      sort: data.sort ?? "newest",
+      take: data.take ?? 10,
+      carousel: data.carousel ?? "slides",
+      videoDisplay: data.videoDisplay === "poster" ? "poster" : "video",
+    });
 
-      return {
-        items: items.map((item) => this.toBlockItem(appData._id, item)),
-      };
+    return {
+      items: items.map((item) => this.toBlockItem(appData._id, item)),
+    };
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData<InstagramAppData, ConnectedOauthAppTokens>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (slug.length !== 1 || slug[0] !== "media" || request.method !== "GET") {
+      return undefined;
     }
 
-    return { ok: true };
+    const query = new URL(request.url).searchParams;
+    const take = query.get("take");
+    return Response.json(
+      await this.listMedia(appData, {
+        query: query.get("query") ?? undefined,
+        mediaType: query.get("mediaType") ?? undefined,
+        sort: query.get("sort") ?? undefined,
+        take:
+          take !== null && Number.isFinite(Number(take))
+            ? Number(take)
+            : undefined,
+        carousel: query.get("carousel") ?? undefined,
+        videoDisplay: query.get("videoDisplay") ?? undefined,
+      }),
+    );
   }
 
   public async processAppCall(

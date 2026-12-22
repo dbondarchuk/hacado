@@ -20,7 +20,11 @@ export type UseConnectedAppSetupProps<T extends FieldValues> = {
   errorText?: string;
   onSuccess?: (appId: string) => void;
   onError?: (error: string) => void;
-  processDataForSubmit?: (data: T) => any;
+  processDataForSubmit: (data: T) => {
+    route: string;
+    data?: unknown;
+    method?: "POST" | "PUT" | "PATCH";
+  };
   initialData?: T;
 };
 
@@ -93,11 +97,14 @@ export function useConnectedAppSetup<T extends FieldValues>({
       const _appId = appId || (await appsApi.addNewApp(appName));
       setAppId(_appId);
 
-      const processedData = processDataForSubmit?.(data) || data;
-
-      const status = (await appsApi.processRequest(
+      const preparedRequest = processDataForSubmit(data);
+      const status = (await appsApi.callAdminApp(
         _appId,
-        processedData,
+        preparedRequest.route,
+        {
+          method: preparedRequest.method,
+          data: preparedRequest.data,
+        },
       )) as ConnectedAppStatusWithText;
 
       setAppStatus(status);

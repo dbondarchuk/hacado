@@ -18,7 +18,6 @@ import {
   requireAppUrlChangeGrant,
 } from "../../lib/require-app-url-change-grant";
 import {
-  LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE,
   MASKED_SECRET,
   WebhookEventType,
   WebhooksConfiguration,
@@ -50,24 +49,24 @@ export class WebhooksConnectedApp implements IConnectedApp, IEventSubscriber {
     };
   }
 
-  public async processStaticRequest(
-    data: any,
-  ): Promise<{ eventTypes: string[] }> {
-    if (data?.type !== LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE) {
-      throw new ConnectedAppRequestError(
-        "invalid_webhooks_static_request",
-        { data },
-        400,
-        "Unsupported static request",
-      );
+  public async processStaticAdminCall(
+    slug: string[],
+    request: Request,
+  ): Promise<Response | undefined> {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "event-types" ||
+      request.method !== "GET"
+    ) {
+      return undefined;
     }
 
-    return {
+    return Response.json({
       eventTypes: await getWebhookSelectableEventTypes(this.props),
-    };
+    });
   }
 
-  public getRequiredCriticalGrantForProcess(
+  private getConfigurationCriticalGrant(
     appData: ConnectedAppData<WebhooksConfiguration>,
     data: unknown,
   ) {
@@ -81,16 +80,18 @@ export class WebhooksConnectedApp implements IConnectedApp, IEventSubscriber {
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: webhooksConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     data: unknown,
   ): Promise<
     ConnectedAppStatusWithText<WebhooksAdminNamespace, WebhooksAdminKeys>
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
 
     logger.debug(
       { appId: appData._id },
@@ -136,6 +137,42 @@ export class WebhooksConnectedApp implements IConnectedApp, IEventSubscriber {
 
     logger.info({ appId: appData._id }, "Successfully configured webhooks");
     return status;
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async getRequiredCriticalGrantForAdminCall(
+    appData: ConnectedAppData<WebhooksConfiguration>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return null;
+    }
+
+    return this.getConfigurationCriticalGrant(appData, await request.json());
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async unInstall(

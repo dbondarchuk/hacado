@@ -114,7 +114,7 @@ type BaseApp<
    * When set, listed operations require a fresh critical grant before they
    * proceed (e.g. payment destinations gate disconnect + OAuth reconnect).
    * Process/update gates are decided per request by the app service via
-   * `getRequiredCriticalGrantForProcess`.
+   * `getRequiredCriticalGrantForAdminCall`.
    */
   sensitiveGrants?: AppSensitiveGrants;
 };

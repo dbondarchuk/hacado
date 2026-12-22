@@ -32,6 +32,7 @@ export const AutomaticAiDiscoveryAppSetup: React.FC<AppSetupProps> = ({
       appId: existingAppId,
       appName: AutomaticAiDiscoveryApp.name,
       schema: z.any(),
+      processDataForSubmit: () => ({ route: "connect" }),
       onSuccess,
       onError,
     },

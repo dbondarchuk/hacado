@@ -48,6 +48,11 @@ export const UrlBusyEventsAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<UrlBusyEventsConfiguration>({
       appId,
       appName: UrlBusyEventsApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: urlBusyEventsConfigurationSchema,
       onSuccess,
       onError,

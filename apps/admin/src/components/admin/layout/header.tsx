@@ -19,7 +19,7 @@ export default async function Header({}: {}) {
   const showActivity = canReadActivity(session?.user);
 
   return (
-    <header className="sticky inset-x-0 top-0 z-10 w-full bg-background/80 backdrop-blur-sm border-b border-border/70">
+    <header className="@container/admin-header sticky inset-x-0 top-0 z-10 w-full bg-background/80 backdrop-blur-sm border-b border-border/70">
       <nav className="flex items-center justify-between px-4 lg:px-8 py-2.5">
         <div className="flex items-center gap-2 min-w-0 w-full">
           <SidebarTrigger
@@ -43,10 +43,11 @@ export default async function Header({}: {}) {
             button
             size="sm"
             variant="outline"
+            aria-label={t("navigation.viewWebsite")}
             className="inline-flex items-center gap-1.5 rounded-full border-border/70 text-muted-foreground hover:text-foreground"
           >
             <Globe2 strokeWidth={1.5} className="size-4 shrink-0" />
-            <span className="hidden md:inline text-sm leading-none">
+            <span className="hidden @[768px]/admin-header:inline text-sm leading-none">
               {t("navigation.viewWebsite")}
             </span>
           </Link>

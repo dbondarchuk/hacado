@@ -17,6 +17,7 @@ import {
 } from "@hacado/types/configuration/schedule";
 import { WithDatabaseId } from "@hacado/types/database";
 import { WeekIdentifier } from "@hacado/types/general";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import {
   eachOfInterval,
   getWeekIdentifier,
@@ -30,13 +31,10 @@ import {
 import {
   BusyEventsSchedule,
   BusyEventsStatusResponse,
-  DefaultRequestType,
   GetWeeklyBusyEventsRequest,
-  GetWeeklyBusyEventsRequestType,
-  RequestAction,
-  requestActionSchema,
+  getWeeklyBusyEventsRequestSchema,
   SetBusyEventsAction,
-  SetBusyEventsActionType,
+  setBusyEventsActionSchema,
 } from "./models";
 import {
   BusyEventsAdminAllKeys,
@@ -142,49 +140,64 @@ export default class BusyEventsConnectedApp
     }
   }
 
-  public async processRequest(
-    appData: ConnectedAppData,
-    request: RequestAction,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, request: request.type },
-      "Processing request",
-    );
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
 
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid request");
-      throw new ConnectedAppRequestError(
-        "invalid_request",
-        { data, error },
-        400,
-        error.message,
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    const path = slug.join("/");
+    if (path === "connect" && request.method === "POST") {
+      return Response.json(await this.processDefaultRequest(appData));
+    }
+
+    const isRead = path === "weeks" && request.method === "GET";
+    const isWrite = path === "weeks" && request.method === "PUT";
+    if (!isRead && !isWrite) return undefined;
+
+    const input: unknown = isRead
+      ? readHttpQuery(request)
+      : await request.json();
+
+    if (isRead) {
+      const result = getWeeklyBusyEventsRequestSchema.safeParse(input);
+      if (!result.success) {
+        throw new ConnectedAppRequestError(
+          "invalid_request",
+          { input },
+          400,
+          result.error.message,
+        );
+      }
+
+      return Response.json(
+        await this.processGetWeeklyBusyEvents(appData, result.data),
       );
     }
 
-    try {
-      switch (data.type) {
-        case GetWeeklyBusyEventsRequestType:
-          return await this.processGetWeeklyBusyEvents(appData, data);
-        case SetBusyEventsActionType:
-          return await this.processSetBusyEvents(appData, data);
-        case DefaultRequestType:
-          return await this.processDefaultRequest(appData);
-        default:
-          return await this.processDefaultRequest(appData);
-      }
-    } catch (error) {
-      logger.error({ appId: appData._id, error }, "Error processing request");
-
-      throw error;
+    const result = setBusyEventsActionSchema.safeParse(input);
+    if (!result.success) {
+      throw new ConnectedAppRequestError(
+        "invalid_request",
+        { input },
+        400,
+        result.error.message,
+      );
     }
+
+    await this.processSetBusyEvents(appData, result.data);
+    return Response.json(null);
   }
 
   /**
    * @appApi
    * summary: Get weekly busy events
    * action: GetWeeklyBusyEventsRequestType
+   * route: weeks
+   * httpMethod: get
    * request: getWeeklyBusyEventsRequestSchema
    * response: BusyEventsSchedule
    */
@@ -192,7 +205,7 @@ export default class BusyEventsConnectedApp
     appData: ConnectedAppData,
     data: GetWeeklyBusyEventsRequest,
   ): Promise<BusyEventsSchedule> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id, week: data.week },
       "Getting weekly busy events",
@@ -211,6 +224,8 @@ export default class BusyEventsConnectedApp
    * @appApi
    * summary: Set weekly busy events
    * action: SetBusyEventsActionType
+   * route: weeks
+   * httpMethod: put
    * request: setBusyEventsActionSchema
    * response: "null"
    */
@@ -218,7 +233,7 @@ export default class BusyEventsConnectedApp
     appData: ConnectedAppData,
     data: SetBusyEventsAction,
   ): Promise<void> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       { appId: appData._id, week: data.week, eventCount: data.events.length },
       "Setting busy events",
@@ -235,13 +250,15 @@ export default class BusyEventsConnectedApp
    * @appApi
    * summary: Connect busy events
    * action: DefaultRequestType
+   * route: connect
+   * httpMethod: post
    * request: defaultRequestSchema
    * response: BusyEventsStatusResponse
    */
   private async processDefaultRequest(
     appData: ConnectedAppData,
   ): Promise<BusyEventsStatusResponse> {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug({ appId: appData._id }, "Processing default request");
     const status: ConnectedAppStatusWithText<
       BusyEventsAdminNamespace,
@@ -466,7 +483,8 @@ export default class BusyEventsConnectedApp
   ): Promise<unknown> {
     return executeBusyEventsAiTool(name, args, {
       appData,
-      processRequest: (data, request) => this.processRequest(data, request),
+      getWeeklyEvents: (data, week) =>
+        this.processGetWeeklyBusyEvents(data, { week }),
     });
   }
 }

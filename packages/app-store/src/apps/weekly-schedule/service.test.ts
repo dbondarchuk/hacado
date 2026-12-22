@@ -59,7 +59,46 @@ test("weekly schedule actions delegate to their existing operations", async () =
   ];
 
   for (const [input, expected] of cases) {
-    await app.processRequest(appData, input, undefined, undefined, source);
+    const routes: Record<string, [string, string]> = {
+      "get-weekly-schedule": ["weeks", "GET"],
+      "set-schedules": ["schedules", "PUT"],
+      "remove-schedule": [`weeks/${input.week}`, "DELETE"],
+      "remove-all-schedules": [`weeks/${input.week}/future`, "DELETE"],
+      "set-company-holidays": [`weeks/${input.week}/holidays`, "PUT"],
+      "repeat-schedule": ["recurrences", "POST"],
+      "remove-recurring-schedule": [
+        `recurrences/${input.exceptionId}`,
+        "DELETE",
+      ],
+    };
+
+    const { type, ...body } = input;
+    const [route, method] = routes[type as string];
+    await app.processAdminCall(
+      appData,
+      route.split("/"),
+      new Request(
+        method === "GET" || method === "DELETE"
+          ? `http://localhost?${new URLSearchParams(
+              Object.entries(body)
+                .filter(
+                  ([key]) =>
+                    (key === "week" && method === "GET") || key === "memberId",
+                )
+                .map(([key, value]) => [key, String(value)]),
+            )}`
+          : "http://localhost",
+        {
+          method,
+          ...(method === "GET" || method === "DELETE"
+            ? {}
+            : { body: JSON.stringify(body) }),
+        },
+      ),
+      undefined,
+      source,
+    );
+
     assert.deepEqual(calls.at(-1), expected);
   }
 });

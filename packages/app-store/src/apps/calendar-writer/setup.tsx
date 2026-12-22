@@ -45,6 +45,11 @@ export const CalendarWriterAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<CalendarWriterConfiguration>({
       appId: existingAppId,
       appName: CalendarWriterApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: calendarWriterConfigurationSchema,
       onSuccess,
       onError,

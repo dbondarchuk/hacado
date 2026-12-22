@@ -19,15 +19,21 @@ Tokens created before organization binding was introduced do not have an organiz
 
 ## Use a token
 
-Send the token in the `X-API-Key` header. For example, this request returns up to ten recently created pending or confirmed appointments:
+Send the token in the `X-API-Key` header. For example, set the token in your shell and request up to ten recently created pending or confirmed appointments:
 
 ```bash
+export HACADO_API_TOKEN='your-api-token'
+
 curl --get 'https://app.hacado.com/api/appointments' \
-  -H "X-API-Key: $HACADO_API_TOKEN" \
+  --header "X-API-Key: ${HACADO_API_TOKEN}" \
   --data-urlencode 'limit=10'
 ```
 
-Set `HACADO_API_TOKEN` in your environment to the token you created. If you host Hacado yourself, replace `https://app.hacado.com` with your admin URL.
+Replace `your-api-token` with the token you created. The response contains an `items` array and a `total` count.
+
+<Callout type="warning">
+API tokens cannot perform actions that require elevated or critical access, such as refunds and certain sensitive configuration changes. Complete those actions in Hacado using a browser session and the requested verification.
+</Callout>
 
 API requests are subject to the user's current access. Invalid or revoked tokens are rejected, and requests that the user cannot perform may return `403 Forbidden`. Account and token management endpoints require a browser session.
 

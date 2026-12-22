@@ -1,5 +1,5 @@
 import { aiInstructionSchema } from "@hacado/types/ai";
-import { zNonEmptyString, zObjectId, zTaggedUnion } from "@hacado/types/utils";
+import { zNonEmptyString, zObjectId } from "@hacado/types/utils";
 import * as z from "zod";
 import {
   formSchemaBase,
@@ -186,44 +186,3 @@ export const formsAiGenerateActionSchema = z.object({
 
 export type FormsAiGenerateAction = z.infer<typeof formsAiGenerateActionSchema>;
 export const FormsAiGenerateActionType = "forms-ai-generate" as const;
-
-export const requestActionSchema = zTaggedUnion([
-  { type: CreateFormActionType, data: createFormActionSchema },
-  { type: UpdateFormActionType, data: updateFormActionSchema },
-  { type: DeleteFormActionType, data: deleteFormActionSchema },
-  { type: GetFormsActionType, data: getFormsActionSchema },
-  { type: GetFormByIdActionType, data: getFormByIdActionSchema },
-  { type: GetFormResponsesActionType, data: getFormResponsesActionSchema },
-  { type: CreateFormResponseActionType, data: createFormResponseActionSchema },
-  {
-    type: GetFormResponseByIdActionType,
-    data: getFormResponseByIdActionSchema,
-  },
-  { type: UpdateFormResponseActionType, data: updateFormResponseActionSchema },
-  { type: DeleteFormResponseActionType, data: deleteFormResponseActionSchema },
-  {
-    type: DeleteSelectedFormsActionType,
-    data: deleteSelectedFormsActionSchema,
-  },
-  {
-    type: DeleteSelectedFormResponsesActionType,
-    data: deleteSelectedFormResponsesActionSchema,
-  },
-  {
-    type: ReassignFormResponsesActionType,
-    data: reassignFormResponsesActionSchema,
-  },
-  { type: SetFormArchivedActionType, data: setFormArchivedActionSchema },
-  { type: SetFormsArchivedActionType, data: setFormsArchivedActionSchema },
-  {
-    type: CheckFormNameUniqueActionType,
-    data: checkFormNameUniqueActionSchema,
-  },
-  {
-    type: MarkFormResponsesReadActionType,
-    data: markFormResponsesReadActionSchema,
-  },
-  { type: FormsAiGenerateActionType, data: formsAiGenerateActionSchema },
-]);
-
-export type RequestAction = z.infer<typeof requestActionSchema>;

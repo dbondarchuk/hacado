@@ -65,6 +65,11 @@ export const MyCabinetAppSetup: React.FC<AppSetupProps> = ({
   } = useConnectedAppSetup<MyCabinetSettings>({
     appId: connectedAppId,
     appName: MyCabinetApp.name,
+    processDataForSubmit: (data) => ({
+      route: "configuration",
+      method: "PUT",
+      data,
+    }),
     schema: myCabinetSettingsSchema,
     onSuccess: (appId) => {
       onSuccess(appId);
@@ -85,7 +90,7 @@ export const MyCabinetAppSetup: React.FC<AppSetupProps> = ({
     try {
       setIsLoading(true);
       // Install only - `install()` seeds header/footer. Do not call
-      // processRequest here or empty form values would overwrite seeded ids.
+      // Submitting here would overwrite seeded ids with empty form values.
       const appId = await toastPromise(appsApi.addNewApp(MyCabinetApp.name), {
         success: {
           message: tApps("common.connectedAppSetup.success.title"),

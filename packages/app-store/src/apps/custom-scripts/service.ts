@@ -16,9 +16,6 @@ import {
   CustomScript,
   CustomScriptsConfiguration,
   customScriptsConfigurationSchema,
-  RequestAction,
-  requestActionSchema,
-  SetConfigurationActionType,
 } from "./models";
 import {
   CustomScriptsAdminAllKeys,
@@ -78,20 +75,20 @@ export class CustomScriptsConnectedApp
     logger.info({ appId: appData._id }, "Custom Scripts installed");
   }
 
-  public getRequiredPermissionForProcess() {
+  public getRequiredPermissionForAdminCall() {
     return { resource: "settings", action: "update" } as const;
   }
 
-  public getRequiredCriticalGrantForProcess(
+  public getRequiredCriticalGrantForAdminCall(
     appData: ConnectedAppData,
-    data: unknown,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      data && typeof data === "object" && "type" in data
-        ? (data as { type?: unknown }).type
-        : undefined;
-
-    if (type !== SetConfigurationActionType) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
       return null;
     }
 
@@ -104,20 +101,22 @@ export class CustomScriptsConnectedApp
   /**
    * @appApi
    * summary: Update configuration
-   * request: requestActionSchema
+   * route: configuration
+   * method: put
+   * request: customScriptsConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
-    request: RequestAction,
+    request: CustomScriptsConfiguration,
   ): Promise<
     ConnectedAppStatusWithText<
       CustomScriptsAdminNamespace,
       CustomScriptsAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
-    const parsed = requestActionSchema.safeParse(request);
+    const logger = this.loggerFactory("admin");
+    const parsed = customScriptsConfigurationSchema.safeParse(request);
 
     if (!parsed.success) {
       logger.error({ error: parsed.error }, "Invalid Custom Scripts request");
@@ -130,9 +129,7 @@ export class CustomScriptsConnectedApp
     }
 
     try {
-      const configuration = customScriptsConfigurationSchema.parse(
-        parsed.data.configuration,
-      );
+      const configuration = parsed.data;
 
       const status: ConnectedAppStatusWithText<
         CustomScriptsAdminNamespace,
@@ -164,6 +161,22 @@ export class CustomScriptsConnectedApp
 
       throw error;
     }
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   private async canProvide(

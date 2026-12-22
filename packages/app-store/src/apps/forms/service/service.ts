@@ -20,6 +20,7 @@ import {
   IConnectedApp,
   IConnectedAppProps,
   IDashboardNotifierApp,
+  isAppProcessStream,
 } from "@hacado/types/apps";
 import {
   CUSTOMER_SESSION_COOKIE,
@@ -34,9 +35,11 @@ import { getClientIp as resolveClientIp } from "@hacado/utils/client-ip";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { buildAssetUrl } from "@hacado/utils/file";
 import { getArguments } from "@hacado/utils/get-arguments";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { v4 as uuidv4 } from "uuid";
+import { matchAppAdminRoute } from "../../../lib/admin-route";
 import { getFormAiAction } from "../ai/actions";
 import { runFormAiGenerate } from "../ai/run";
 import { validateMergedForm, type FormAiDraftContext } from "../ai/schema";
@@ -76,8 +79,6 @@ import {
   MarkFormResponsesReadActionType,
   ReassignFormResponsesAction,
   ReassignFormResponsesActionType,
-  RequestAction,
-  requestActionSchema,
   SetFormArchivedAction,
   SetFormArchivedActionType,
   SetFormsArchivedAction,
@@ -87,6 +88,7 @@ import {
   UpdateFormResponseAction,
   UpdateFormResponseActionType,
 } from "../models";
+import * as adminSchemas from "../models/app";
 import { getFormResponseSchema } from "../models/utils";
 import { FormsAdminAllKeys } from "../translations/types";
 import { FormsRepositoryService } from "./repository-service";
@@ -94,6 +96,135 @@ import {
   getFormsUnreadResponsesBadges,
   markFormResponsesRead,
 } from "./unread-responses-badge";
+
+const formsAdminRoutes = [
+  {
+    method: "GET",
+    path: "forms",
+    schema: adminSchemas.getFormsActionSchema,
+    action: adminSchemas.GetFormsActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "forms/:formId",
+    schema: adminSchemas.getFormByIdActionSchema,
+    action: adminSchemas.GetFormByIdActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "forms",
+    schema: adminSchemas.createFormActionSchema,
+    action: adminSchemas.CreateFormActionType,
+    input: "form",
+  },
+  {
+    method: "PUT",
+    path: "forms/:formId",
+    schema: adminSchemas.updateFormActionSchema,
+    action: adminSchemas.UpdateFormActionType,
+    input: "form",
+  },
+  {
+    method: "DELETE",
+    path: "forms/:formId",
+    schema: adminSchemas.deleteFormActionSchema,
+    action: adminSchemas.DeleteFormActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "forms/bulk-deletions",
+    schema: adminSchemas.deleteSelectedFormsActionSchema,
+    action: adminSchemas.DeleteSelectedFormsActionType,
+    input: "merge",
+  },
+  {
+    method: "PATCH",
+    path: "forms/:formId",
+    schema: adminSchemas.setFormArchivedActionSchema,
+    action: adminSchemas.SetFormArchivedActionType,
+    input: "merge",
+  },
+  {
+    method: "PATCH",
+    path: "forms",
+    schema: adminSchemas.setFormsArchivedActionSchema,
+    action: adminSchemas.SetFormsArchivedActionType,
+    input: "merge",
+  },
+  {
+    method: "GET",
+    path: "forms/name-availability",
+    schema: adminSchemas.checkFormNameUniqueActionSchema,
+    action: adminSchemas.CheckFormNameUniqueActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "GET",
+    path: "responses",
+    schema: adminSchemas.getFormResponsesActionSchema,
+    action: adminSchemas.GetFormResponsesActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "responses/:responseId",
+    schema: adminSchemas.getFormResponseByIdActionSchema,
+    action: adminSchemas.GetFormResponseByIdActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "forms/:formId/responses",
+    schema: adminSchemas.createFormResponseActionSchema,
+    action: adminSchemas.CreateFormResponseActionType,
+    input: "newResponse",
+  },
+  {
+    method: "PUT",
+    path: "responses/:responseId",
+    schema: adminSchemas.updateFormResponseActionSchema,
+    action: adminSchemas.UpdateFormResponseActionType,
+    input: "update",
+  },
+  {
+    method: "DELETE",
+    path: "responses/:responseId",
+    schema: adminSchemas.deleteFormResponseActionSchema,
+    action: adminSchemas.DeleteFormResponseActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "responses/bulk-deletions",
+    schema: adminSchemas.deleteSelectedFormResponsesActionSchema,
+    action: adminSchemas.DeleteSelectedFormResponsesActionType,
+    input: "merge",
+  },
+  {
+    method: "POST",
+    path: "responses/reassignments",
+    schema: adminSchemas.reassignFormResponsesActionSchema,
+    action: adminSchemas.ReassignFormResponsesActionType,
+    input: "merge",
+  },
+  {
+    method: "PUT",
+    path: "responses/read",
+    schema: adminSchemas.markFormResponsesReadActionSchema,
+    action: adminSchemas.MarkFormResponsesReadActionType,
+    input: "empty",
+  },
+  {
+    method: "POST",
+    path: "ai/generate",
+    schema: adminSchemas.formsAiGenerateActionSchema,
+    action: adminSchemas.FormsAiGenerateActionType,
+    input: "merge",
+  },
+] as const;
 
 export class FormsConnectedApp
   implements
@@ -133,25 +264,34 @@ export class FormsConnectedApp
     ];
   }
 
-  public getRequiredPermissionForProcess(
+  public async getRequiredPermissionForAdminCall(
     _appData: ConnectedAppData,
-    request: unknown,
+    slug: string[],
+    request: Request,
   ) {
-    const parsed = requestActionSchema.safeParse(request);
-    if (parsed.success && parsed.data.type === GetFormResponsesActionType) {
-      const customerIds = parsed.data.query.customerId;
-      if (
-        typeof customerIds === "string" ||
-        (Array.isArray(customerIds) && customerIds.length > 0)
-      ) {
-        return { resource: "customer", action: "read" } as const;
+    const type = matchAppAdminRoute(formsAdminRoutes, slug, request.method)
+      ?.route.action;
+
+    if (type === GetFormResponsesActionType) {
+      const parsed = adminSchemas.getFormResponsesActionSchema.safeParse({
+        query: readHttpQuery(request, [
+          "sort",
+          "formId",
+          "customerId",
+          "range",
+        ]),
+      });
+
+      if (parsed.success) {
+        const customerIds = parsed.data.query.customerId;
+        if (
+          typeof customerIds === "string" ||
+          (Array.isArray(customerIds) && customerIds.length > 0)
+        ) {
+          return { resource: "customer", action: "read" } as const;
+        }
       }
     }
-
-    const type =
-      request && typeof request === "object" && "type" in request
-        ? request.type
-        : undefined;
 
     switch (type) {
       case CreateFormActionType:
@@ -178,15 +318,74 @@ export class FormsConnectedApp
     }
   }
 
-  public async processRequest(
+  public async processAdminCall(
     appData: ConnectedAppData,
-    request: RequestAction,
-    apiRequest?: ApiRequest,
-    user?: SessionUser,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
+    slug: string[],
+    request: ApiRequest,
+    user: SessionUser,
+  ) {
+    const match = matchAppAdminRoute(formsAdminRoutes, slug, request.method);
+    if (!match) return undefined;
+
+    const { route, params } = match;
+    const id = params.formId ?? params.responseId;
+    let input: unknown;
+    if (route.input === "query" || route.input === "flatQuery") {
+      const query = readHttpQuery(
+        request,
+        ["sort", "priorityIds", "isArchived", "formId", "customerId", "range"],
+        { booleanArrayFields: ["isArchived"] },
+      );
+
+      input = route.input === "query" ? { query } : query;
+    } else if (route.input === "params") input = { id };
+    else if (route.input === "empty") input = {};
+    else {
+      const body: unknown = parseJSON(await request.text());
+      if (route.input === "form") input = { ...(id ? { id } : {}), form: body };
+      else if (route.input === "newResponse") {
+        input = { formId: params.formId, update: body };
+      } else if (route.input === "update") input = { id, update: body };
+      else {
+        input = {
+          ...(body && typeof body === "object" ? body : {}),
+          ...(id ? { id } : {}),
+        };
+      }
+    }
+
+    const parsed = route.schema.safeParse(input);
+    if (!parsed.success) {
+      throw new ConnectedAppRequestError(
+        "invalid_forms_request",
+        { request: input },
+        400,
+        parsed.error.message,
+      );
+    }
+
+    const result = await this.runAdminOperation(
+      appData,
+      route.action,
+      parsed.data,
+      request,
+      user,
+    );
+
+    return isAppProcessStream(result) ? result : Response.json(result ?? null);
+  }
+
+  private async runAdminOperation(
+    appData: ConnectedAppData,
+    type: string,
+    data: any,
+    apiRequest: ApiRequest,
+    user: SessionUser,
+  ) {
+    const request = data;
+    const logger = this.loggerFactory("admin");
     logger.debug(
-      { appId: appData._id, type: request.type },
+      { appId: appData._id, type: type },
       "Processing forms request",
     );
 
@@ -200,18 +399,7 @@ export class FormsConnectedApp
     }
 
     const memberId = user.memberId;
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid forms request");
-      throw new ConnectedAppRequestError(
-        "invalid_forms_request",
-        { request },
-        400,
-        error.message,
-      );
-    }
-
-    switch (data.type) {
+    switch (type) {
       case CreateFormActionType:
         return this.processCreateFormRequest(appData, data);
       case UpdateFormActionType:
@@ -682,6 +870,15 @@ export class FormsConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Mark form responses as read
+   * action: MarkFormResponsesReadActionType
+   * route: responses/read
+   * httpMethod: put
+   * request: markFormResponsesReadActionSchema
+   * response: FormResponsesReadResponse
+   */
   private async processMarkFormResponsesReadRequest(
     appData: ConnectedAppData,
     memberId?: string,
@@ -762,6 +959,9 @@ export class FormsConnectedApp
    * @appApi
    * summary: Create a form
    * action: CreateFormActionType
+   * route: forms
+   * httpMethod: post
+   * bodyField: form
    * request: createFormActionSchema
    * response: FormModel
    */
@@ -802,6 +1002,9 @@ export class FormsConnectedApp
    * @appApi
    * summary: Update a form
    * action: UpdateFormActionType
+   * route: forms/{formId}
+   * httpMethod: put
+   * bodyField: form
    * request: updateFormActionSchema
    * response: FormModel
    */
@@ -855,6 +1058,8 @@ export class FormsConnectedApp
    * @appApi
    * summary: Delete a form
    * action: DeleteFormActionType
+   * route: forms/{formId}
+   * httpMethod: delete
    * request: deleteFormActionSchema
    * response: boolean
    */
@@ -892,6 +1097,8 @@ export class FormsConnectedApp
    * @appApi
    * summary: List forms
    * action: GetFormsActionType
+   * route: forms
+   * httpMethod: get
    * request: getFormsActionSchema
    * response: FormListResponse
    */
@@ -920,6 +1127,8 @@ export class FormsConnectedApp
    * @appApi
    * summary: Get a form
    * action: GetFormByIdActionType
+   * route: forms/{formId}
+   * httpMethod: get
    * request: getFormByIdActionSchema
    * response: FormModel
    */
@@ -953,6 +1162,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: List form responses
+   * action: GetFormResponsesActionType
+   * route: responses
+   * httpMethod: get
+   * request: getFormResponsesActionSchema
+   * response: FormResponseListResponse
+   */
   private async processGetFormResponsesRequest(
     appData: ConnectedAppData,
     data: GetFormResponsesAction,
@@ -977,6 +1195,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Get a form response
+   * action: GetFormResponseByIdActionType
+   * route: responses/{responseId}
+   * httpMethod: get
+   * request: getFormResponseByIdActionSchema
+   * response: FormResponseModel
+   */
   private async processGetFormResponseByIdRequest(
     appData: ConnectedAppData,
     data: GetFormResponseByIdAction,
@@ -1007,6 +1234,16 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Update a form response
+   * action: UpdateFormResponseActionType
+   * route: responses/{responseId}
+   * httpMethod: put
+   * request: updateFormResponseActionSchema
+   * response: FormResponseUpdateResponse
+   * bodyField: update
+   */
   private async processUpdateFormResponseRequest(
     appData: ConnectedAppData,
     data: UpdateFormResponseAction,
@@ -1111,6 +1348,15 @@ export class FormsConnectedApp
     });
   }
 
+  /**
+   * @appApi
+   * summary: Delete a form response
+   * action: DeleteFormResponseActionType
+   * route: responses/{responseId}
+   * httpMethod: delete
+   * request: deleteFormResponseActionSchema
+   * response: boolean
+   */
   private async processDeleteFormResponseRequest(
     appData: ConnectedAppData,
     data: DeleteFormResponseAction,
@@ -1141,6 +1387,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Delete selected forms
+   * action: DeleteSelectedFormsActionType
+   * route: forms/bulk-deletions
+   * httpMethod: post
+   * request: deleteSelectedFormsActionSchema
+   * response: number
+   */
   private async processDeleteSelectedFormsRequest(
     appData: ConnectedAppData,
     data: DeleteSelectedFormsAction,
@@ -1161,6 +1416,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Delete selected form responses
+   * action: DeleteSelectedFormResponsesActionType
+   * route: responses/bulk-deletions
+   * httpMethod: post
+   * request: deleteSelectedFormResponsesActionSchema
+   * response: number
+   */
   private async processDeleteSelectedFormResponsesRequest(
     appData: ConnectedAppData,
     data: DeleteSelectedFormResponsesAction,
@@ -1184,6 +1448,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Reassign form responses
+   * action: ReassignFormResponsesActionType
+   * route: responses/reassignments
+   * httpMethod: post
+   * request: reassignFormResponsesActionSchema
+   * response: number
+   */
   private async processReassignFormResponsesRequest(
     appData: ConnectedAppData,
     data: ReassignFormResponsesAction,
@@ -1245,6 +1518,15 @@ export class FormsConnectedApp
     return result;
   }
 
+  /**
+   * @appApi
+   * summary: Set form archive state
+   * action: SetFormArchivedActionType
+   * route: forms/{formId}
+   * httpMethod: patch
+   * request: setFormArchivedActionSchema
+   * response: boolean
+   */
   private async processSetFormArchivedRequest(
     appData: ConnectedAppData,
     data: SetFormArchivedAction,
@@ -1263,6 +1545,15 @@ export class FormsConnectedApp
     return repositoryService.setFormArchived(data.id, data.isArchived);
   }
 
+  /**
+   * @appApi
+   * summary: Set archive state for forms
+   * action: SetFormsArchivedActionType
+   * route: forms
+   * httpMethod: patch
+   * request: setFormsArchivedActionSchema
+   * response: number
+   */
   private async processSetFormsArchivedRequest(
     appData: ConnectedAppData,
     data: SetFormsArchivedAction,
@@ -1281,6 +1572,15 @@ export class FormsConnectedApp
     return repositoryService.setFormsArchived(data.ids, data.isArchived);
   }
 
+  /**
+   * @appApi
+   * summary: Check form name availability
+   * action: CheckFormNameUniqueActionType
+   * route: forms/name-availability
+   * httpMethod: get
+   * request: checkFormNameUniqueActionSchema
+   * response: boolean
+   */
   private async processCheckFormNameUniqueRequest(
     appData: ConnectedAppData,
     data: CheckFormNameUniqueAction,
@@ -1339,6 +1639,16 @@ export class FormsConnectedApp
     );
   }
 
+  /**
+   * @appApi
+   * summary: Create a form response
+   * action: CreateFormResponseActionType
+   * route: forms/{formId}/responses
+   * httpMethod: post
+   * request: createFormResponseActionSchema
+   * response: FormResponseModel
+   * bodyField: update
+   */
   private async processCreateFormResponseRequest(
     appData: ConnectedAppData,
     data: CreateFormResponseAction,
@@ -1866,6 +2176,15 @@ export class FormsConnectedApp
     }
   }
 
+  /**
+   * @appApi
+   * summary: Generate a form
+   * action: FormsAiGenerateActionType
+   * route: ai/generate
+   * httpMethod: post
+   * request: formsAiGenerateActionSchema
+   * response: FormAiRunResult
+   */
   private async processFormsAiGenerateRequest(
     appData: ConnectedAppData,
     data: FormsAiGenerateAction,

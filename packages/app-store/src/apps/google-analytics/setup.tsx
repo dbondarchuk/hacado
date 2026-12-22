@@ -14,7 +14,7 @@ import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import React from "react";
 import { GoogleAnalyticsApp } from "./app";
-import { DataStreamListItem, RequestAction } from "./models";
+import { DataStreamListItem } from "./models";
 import {
   GoogleAnalyticsAdminAllKeys,
   GoogleAnalyticsAdminKeys,
@@ -91,12 +91,12 @@ export const GoogleAnalyticsAppSetup: React.FC<AppSetupProps> = ({
       setIsLoadingStreams(true);
       try {
         const [streamList, selected] = await Promise.all([
-          appsApi.processRequest(appId, {
-            type: "get-data-stream-list",
-          } as RequestAction),
-          appsApi.processRequest(appId, {
-            type: "get-selected-data-stream",
-          } as RequestAction),
+          appsApi.callAdminApp<DataStreamListItem[]>(appId, "streams", {
+            method: "GET",
+          }),
+          appsApi.callAdminApp<DataStreamListItem | null>(appId, "stream", {
+            method: "GET",
+          }),
         ]);
 
         const list = (streamList ?? []) as DataStreamListItem[];
@@ -125,10 +125,10 @@ export const GoogleAnalyticsAppSetup: React.FC<AppSetupProps> = ({
     setIsSavingStream(true);
     try {
       await toastPromise(
-        appsApi.processRequest(appId, {
-          type: "set-data-stream",
-          stream,
-        } as RequestAction),
+        appsApi.callAdminApp(appId, "stream", {
+          method: "PUT",
+          data: { stream },
+        }),
         {
           success: t("toast.changes_saved"),
           error: t("toast.request_error"),

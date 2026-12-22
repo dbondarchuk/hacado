@@ -1,5 +1,5 @@
 /**
- * Generic streaming result for connected-app `processRequest`.
+ * Generic streaming result for connected-app admin calls.
  * The platform transports opaque named events; apps own event names/payloads.
  */
 

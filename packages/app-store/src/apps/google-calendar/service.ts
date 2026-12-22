@@ -26,7 +26,6 @@ import {
   AppointmentOnlineMeetingInformation,
 } from "@hacado/types/booking";
 import { WithDatabaseId } from "@hacado/types/database";
-import { okStatus } from "@hacado/types/general";
 import { decrypt, encrypt } from "@hacado/utils/server";
 import { getAdminUrl } from "@hacado/utils/website";
 import { Credentials, OAuth2Client } from "google-auth-library";
@@ -34,8 +33,7 @@ import { DateTime } from "luxon";
 import {
   CalendarListItem,
   GoogleCalendarConfiguration,
-  RequestAction,
-  requestActionSchema,
+  setCalendarRequestSchema,
 } from "./models";
 
 import {
@@ -108,97 +106,48 @@ class GoogleCalendarConnectedApp
     );
   }
 
-  public async processRequest(
-    appData: ConnectedAppData<GoogleCalendarConfiguration>,
-    request: RequestAction,
-  ) {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, type: request.type },
-      "Processing Google Calendar request",
-    );
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
 
-    const { data, success, error } = requestActionSchema.safeParse(request);
-    if (!success) {
-      logger.error({ error }, "Invalid Google Calendar request");
+  public async processAdminCall(
+    appData: ConnectedAppData<GoogleCalendarConfiguration>,
+    slug: string[],
+    request: Request,
+  ): Promise<Response | undefined> {
+    if (slug.length !== 1) return undefined;
+    if (slug[0] === "calendars" && request.method === "GET") {
+      return Response.json(await this.getCalendarList(appData));
+    }
+
+    if (slug[0] !== "calendar") return undefined;
+    if (request.method === "GET") {
+      return Response.json(appData.data?.calendar?.id ?? null);
+    }
+
+    if (request.method !== "PUT") return undefined;
+
+    const input: unknown = await request.json();
+    const parsed = setCalendarRequestSchema.safeParse(input);
+    if (!parsed.success) {
       throw new ConnectedAppRequestError(
         "invalid_google_calendar_request",
-        { request },
+        { request: input },
         400,
-        error.message,
+        parsed.error.message,
       );
     }
 
-    try {
-      switch (data.type) {
-        case "get-selected-calendar":
-          logger.debug({ appId: appData._id }, "Getting selected calendar ID");
-          const calendarId = appData.data?.calendar?.id;
-          logger.debug(
-            { appId: appData._id, calendarId },
-            "Retrieved selected calendar ID",
-          );
+    const { calendar } = parsed.data;
+    await this.props.update({
+      data: { ...(appData.data ?? {}), calendar },
+      account: {
+        ...((appData.account as any) ?? {}),
+        additional: calendar.name,
+      },
+    });
 
-          return calendarId;
-
-        case "get-calendar-list":
-          logger.debug({ appId: appData._id }, "Getting calendar list");
-          const calendarList = await this.getCalendarList(appData);
-          logger.info(
-            { appId: appData._id, calendarCount: calendarList?.length },
-            "Successfully retrieved calendar list",
-          );
-
-          return calendarList;
-
-        case "set-calendar":
-          logger.debug(
-            {
-              appId: appData._id,
-              calendarId: data.calendar.id,
-              calendarName: data.calendar.name,
-            },
-            "Setting calendar configuration",
-          );
-
-          await this.props.update({
-            data: {
-              ...(appData.data ?? {}),
-              calendar: data.calendar,
-            },
-            account: {
-              ...((appData.account as any) ?? {}),
-              additional: data.calendar.name,
-            },
-          });
-
-          logger.info(
-            {
-              appId: appData._id,
-              calendarId: data.calendar.id,
-              calendarName: data.calendar.name,
-            },
-            "Successfully set calendar configuration",
-          );
-
-          return;
-
-        default:
-          logger.debug(
-            { appId: appData._id, type: request.type },
-            "Processing default request",
-          );
-
-          return okStatus;
-      }
-    } catch (error: any) {
-      logger.error(
-        { appId: appData._id, type: data.type, error },
-        "Error processing Google Calendar request",
-      );
-
-      throw error;
-    }
+    return Response.json(null);
   }
 
   public async getLoginUrl(appId: string): Promise<string> {

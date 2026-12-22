@@ -106,8 +106,6 @@ const tokenSecurity = [
 ];
 const cookieSecurity = [{ sessionCookie: [] }, { secureSessionCookie: [] }];
 function securityFor(url: string) {
-  if (url.startsWith("/api/auth/sensitive-action/")) return cookieSecurity;
-  if (url.startsWith("/api/auth/")) return [{}, ...cookieSecurity];
   if (url.startsWith("/api/")) return tokenSecurity;
   if (url === "/health" || url === "/auth/email/verified") return [];
   // Non-API route authentication varies; the operation description identifies
@@ -236,7 +234,14 @@ function relocateSchemaReferences(value: unknown, name: string): unknown {
 }
 
 export function buildAdminOpenApi() {
-  const routes = discoverAdminRoutes();
+  // Browser authentication and token management do not accept API key requests.
+  const routes = discoverAdminRoutes().filter(
+    ({ url }) =>
+      url !== "/api/auth" &&
+      !url.startsWith("/api/auth/") &&
+      url !== "/auth" &&
+      !url.startsWith("/auth/"),
+  );
   const schemas: Record<string, unknown> = {};
   const tagDescriptions: Record<string, string> = {};
   for (const { contract, file } of routes) {
@@ -335,10 +340,7 @@ export function buildAdminOpenApi() {
       description:
         "Reference for admin route handlers. App dispatchers, catch-all routes, and service-defined results can have variable request and response formats.",
     },
-    servers: [
-      { url: "https://app.hacado.com", description: "Hacado" },
-      { url: "http://localhost:3001", description: "Local development" },
-    ],
+    servers: [{ url: "https://app.hacado.com", description: "Hacado" }],
     security: [{ apiToken: [] }],
     tags: [...tagNames].map((name) => ({
       name,

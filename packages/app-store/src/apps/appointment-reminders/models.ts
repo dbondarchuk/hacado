@@ -6,11 +6,7 @@ import {
   WithDatabaseId,
   WithOrganizationId,
 } from "@hacado/types/database";
-import {
-  asOptinalNumberField,
-  zObjectId,
-  zTaggedUnion,
-} from "@hacado/types/utils";
+import { asOptinalNumberField, zObjectId } from "@hacado/types/utils";
 import * as z from "zod";
 import { AppointmentRemindersAdminAllKeys } from "./translations/types";
 
@@ -505,41 +501,6 @@ export type AppointmentRemindersAiGenerateAction = z.infer<
 
 export const AppointmentRemindersAiGenerateActionType =
   "appointment-reminders-ai-generate" as const;
-
-export const requestActionSchema = zTaggedUnion([
-  {
-    type: GetAppointmentRemindersActionType,
-    data: getAppointmentRemindersQuerySchema,
-  },
-  {
-    type: GetAppointmentReminderActionType,
-    data: getAppointmentReminderActionSchema,
-  },
-  {
-    type: DeleteAppointmentRemindersActionType,
-    data: deleteAppointmentRemindersActionSchema,
-  },
-  {
-    type: CreateNewAppointmentReminderActionType,
-    data: createNewAppointmentReminderActionSchema,
-  },
-  {
-    type: UpdateAppointmentReminderActionType,
-    data: updateAppointmentReminderActionSchema,
-  },
-  {
-    type: CheckUniqueAppointmentReminderNameActionType,
-    data: checkUniqueAppointmentReminderNameActionSchema,
-  },
-  { type: GetAppDataActionType },
-  { type: SetAppDataActionType, data: setAppDataActionSchema },
-  {
-    type: AppointmentRemindersAiGenerateActionType,
-    data: appointmentRemindersAiGenerateActionSchema,
-  },
-]);
-
-export type RequestAction = z.infer<typeof requestActionSchema>;
 
 export type AppointmentRemindersJobPayload =
   | {

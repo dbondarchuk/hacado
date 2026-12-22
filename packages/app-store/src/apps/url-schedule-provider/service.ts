@@ -39,7 +39,7 @@ export default class UrlScheduleProviderConnectedApp
     );
   }
 
-  public getRequiredCriticalGrantForProcess(
+  private getConfigurationCriticalGrant(
     appData: ConnectedAppData<UrlScheduleProviderConfiguration>,
     data: unknown,
   ) {
@@ -53,10 +53,12 @@ export default class UrlScheduleProviderConnectedApp
   /**
    * @appApi
    * summary: Update configuration
+   * route: configuration
+   * method: put
    * request: urlScheduleProviderConfigurationSchema
    * response: ConnectedAppStatusWithText
    */
-  public async processRequest(
+  private async configure(
     appData: ConnectedAppData,
     request: UrlScheduleProviderConfiguration,
   ): Promise<
@@ -65,7 +67,7 @@ export default class UrlScheduleProviderConnectedApp
       UrlScheduleProviderAdminKeys
     >
   > {
-    const logger = this.loggerFactory("processRequest");
+    const logger = this.loggerFactory("admin");
     logger.debug(
       {
         appId: appData._id,
@@ -146,6 +148,42 @@ export default class UrlScheduleProviderConnectedApp
 
       return status;
     }
+  }
+
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async getRequiredCriticalGrantForAdminCall(
+    appData: ConnectedAppData<UrlScheduleProviderConfiguration>,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return null;
+    }
+
+    return this.getConfigurationCriticalGrant(appData, await request.json());
+  }
+
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ) {
+    if (
+      slug.length !== 1 ||
+      slug[0] !== "configuration" ||
+      request.method !== "PUT"
+    ) {
+      return undefined;
+    }
+
+    return Response.json(await this.configure(appData, await request.json()));
   }
 
   public async getSchedule(

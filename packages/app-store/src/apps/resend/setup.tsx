@@ -90,6 +90,11 @@ export const ResendAppSetup: React.FC<AppSetupProps> = ({
   } = useConnectedAppSetup<ResendFromSettings>({
     appId: formAppId,
     appName: ResendApp.name,
+    processDataForSubmit: (data) => ({
+      route: "configuration",
+      method: "PUT",
+      data,
+    }),
     schema: resendFromSettingsSchema,
     successText: t("form.saveSuccess"),
     errorText: t("form.saveError"),

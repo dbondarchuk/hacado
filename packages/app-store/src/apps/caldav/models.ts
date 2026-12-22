@@ -1,4 +1,4 @@
-import { zOptionalOrMaxLengthString, zTaggedUnion } from "@hacado/types/utils";
+import { zOptionalOrMaxLengthString } from "@hacado/types/utils";
 import * as z from "zod";
 import { CaldavAdminAllKeys } from "./translations/types";
 
@@ -35,13 +35,3 @@ export const caldavCalendarSourceSchema = z.object({
 });
 
 export type CaldavCalendarSource = z.infer<typeof caldavCalendarSourceSchema>;
-
-export const SaveActionType = "save" as const;
-export const FetchActionType = "fetchCalendars" as const;
-
-export const caldavActionSchema = zTaggedUnion([
-  { type: SaveActionType, data: caldavCalendarSourceSchema },
-  { type: FetchActionType, data: caldavCalendarSourceSchema },
-]);
-
-export type CaldavAction = z.infer<typeof caldavActionSchema>;

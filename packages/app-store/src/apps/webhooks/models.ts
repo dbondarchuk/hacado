@@ -1,10 +1,6 @@
 import * as z from "zod";
 import { WebhooksAdminAllKeys } from "./translations/types";
 
-/** Discriminator for webhooks `processStaticRequest` to list aggregated event type strings (see `webhooks/selectable-event-types`). */
-export const LIST_SELECTABLE_EVENT_TYPES_REQUEST_TYPE =
-  "listSelectableEventTypes" as const;
-
 export type WebhookEventType = string;
 
 export const webhooksConfigurationSchema = z.object({

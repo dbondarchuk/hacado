@@ -48,6 +48,11 @@ export const TextMessageAutoReplyAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<TextMessageAutoReplyConfiguration>({
       appId,
       appName: TextMessageAutoReplyApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: textMessageAutoReplyConfigurationSchema,
       onSuccess,
       onError,

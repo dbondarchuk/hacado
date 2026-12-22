@@ -6,7 +6,6 @@ import type {
 } from "@hacado/types/configuration/schedule";
 import { shiftsSchema } from "@hacado/types/configuration/schedule";
 import { weekIdentifierSchema } from "@hacado/types/general";
-import { zTaggedUnion } from "@hacado/types/utils";
 import * as z from "zod";
 
 export const setSchedulesActionSchema = z.object({
@@ -82,21 +81,6 @@ export type RemoveRecurringScheduleAction = z.infer<
 
 export const RemoveRecurringScheduleActionType =
   "remove-recurring-schedule" as const;
-
-export const requestActionSchema = zTaggedUnion([
-  { type: SetSchedulesActionType, data: setSchedulesActionSchema },
-  { type: RemoveScheduleActionType, data: removeScheduleActionSchema },
-  { type: RemoveAllSchedulesActionType, data: removeAllSchedulesActionSchema },
-  { type: SetCompanyHolidaysActionType, data: setCompanyHolidaysActionSchema },
-  { type: GetWeeklyScheduleRequestType, data: getWeeklyScheduleRequestSchema },
-  { type: RepeatScheduleActionType, data: repeatScheduleActionSchema },
-  {
-    type: RemoveRecurringScheduleActionType,
-    data: removeRecurringScheduleActionSchema,
-  },
-]);
-
-export type RequestAction = z.infer<typeof requestActionSchema>;
 
 /** The resolved schedule, its sources and recurrence for one week. */
 export type WeeklyScheduleResponse = {

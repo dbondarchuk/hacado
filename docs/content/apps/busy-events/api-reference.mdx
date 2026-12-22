@@ -9,7 +9,7 @@ import { AppActionsApiReference } from "../../../components/app-actions-api-refe
 
 Use an [API token](/docs/api-reference/tokens) and the ID of an installed app. Find the ID using the [Apps API](/docs/api-reference/apps). The token's user must have access to the app.
 
-Each action uses `POST /api/apps/{id}/process`; the `type` field selects the action. The schedule update actions return `null` on success. A `week` is a positive week number counted from January 5, 1970.
+Use the routes below to connect the app and read or update busy events. The schedule update returns `null` on success. A `week` is a positive week number counted from January 5, 1970.
 
 [Download the Busy Events OpenAPI schema](/openapi/busy-events/schema.json)
 

@@ -32,6 +32,7 @@ export const AutomaticStructuredDataAppSetup: React.FC<AppSetupProps> = ({
       appId: existingAppId,
       appName: AutomaticStructuredDataApp.name,
       schema: z.any(),
+      processDataForSubmit: () => ({ route: "connect" }),
       onSuccess,
       onError,
     },

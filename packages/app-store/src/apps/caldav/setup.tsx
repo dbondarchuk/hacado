@@ -52,7 +52,8 @@ export const CaldavAppSetup: React.FC<AppSetupProps> = ({
       onSuccess,
       onError,
       processDataForSubmit: (data) => ({
-        type: "save",
+        route: "configuration",
+        method: "PUT",
         data,
       }),
     });
@@ -76,14 +77,18 @@ export const CaldavAppSetup: React.FC<AppSetupProps> = ({
     setFetchingCalendars(true);
     try {
       const result = existingAppId
-        ? await appsApi.processRequest(existingAppId, {
-            type: "fetchCalendars",
+        ? await appsApi.callAdminApp<string[]>(existingAppId, "calendars", {
+            method: "POST",
             data: form.getValues(),
           })
-        : await appsApi.processStaticRequest(CALDAV_APP_NAME, {
-            ...form.getValues(),
-            fetchCalendars: true,
-          });
+        : await appsApi.callStaticAdminApp<string[]>(
+            CALDAV_APP_NAME,
+            "calendars",
+            {
+              method: "POST",
+              data: form.getValues(),
+            },
+          );
 
       setCalendars(result);
     } catch (error: any) {

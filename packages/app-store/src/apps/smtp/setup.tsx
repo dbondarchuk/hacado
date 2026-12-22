@@ -40,6 +40,11 @@ export const SmtpAppSetup: React.FC<AppSetupProps> = ({
     useConnectedAppSetup<SmtpConfiguration>({
       appId: existingAppId,
       appName: SmtpApp.name,
+      processDataForSubmit: (data) => ({
+        route: "configuration",
+        method: "PUT",
+        data,
+      }),
       schema: smtpConfigurationSchema,
       onSuccess,
       onError,

@@ -3,7 +3,6 @@
 import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { useCallback, useEffect, useState } from "react";
 import { FormModel } from "../../models";
-import { GetFormByIdActionType } from "../../models/app";
 
 type State =
   | { status: "idle"; form: null; error: null }
@@ -13,7 +12,7 @@ type State =
 
 /**
  * Fetches form by appId and formId via the admin process API.
- * Intended for use in the page builder editor (admin app) where /api/apps/[id]/process is available.
+ * Intended for use in the page builder editor (admin app) where /api/apps/[id]/admin is available.
  */
 export function useFormById(
   appId: string | undefined,
@@ -34,10 +33,11 @@ export function useFormById(
     setState({ status: "loading", form: null, error: null });
 
     try {
-      const res = await appsApi.processRequest<FormModel>(appId, {
-        type: GetFormByIdActionType,
-        id: formId,
-      });
+      const res = await appsApi.callAdminApp<FormModel>(
+        appId,
+        `forms/${encodeURIComponent(formId)}`,
+        { method: "GET" },
+      );
 
       if (!res || !res.fields) {
         setState({

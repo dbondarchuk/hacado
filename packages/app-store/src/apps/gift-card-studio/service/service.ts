@@ -29,6 +29,7 @@ import {
   IEventSubscriber,
   IPaymentLinkProvider,
   IPaymentProcessor,
+  isAppProcessStream,
   IScheduled,
 } from "@hacado/types/apps";
 import type {
@@ -52,11 +53,14 @@ import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { SessionUser } from "@hacado/types/users";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";
+import { parseJSON } from "@hacado/utils/fetch-with-json";
+import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
 import { normalizeToE164 } from "@hacado/utils/phone";
 import { canUseFeature } from "@hacado/utils/subscription";
 import { randomBytes } from "crypto";
 import { DateTime } from "luxon";
+import { matchAppAdminRoute } from "../../../lib/admin-route";
 import { getGiftCardAiAction } from "../ai/actions";
 import { runGiftCardAiGenerate } from "../ai/run";
 import {
@@ -109,14 +113,13 @@ import {
   MarkGiftCardStudioPurchasesReadActionType,
   PurchasedGiftCardModel,
   RegenerateGiftCardAssetsActionType,
-  RequestAction,
-  requestActionSchema,
   ResendEmailActionType,
   SetDesignArchivedActionType,
   SetDesignsArchivedActionType,
   UpdateDesignActionType,
   UpdateSettingsActionType,
 } from "../models";
+import * as adminSchemas from "../models/app";
 import {
   fetchPreviewPayloadSchema,
   FetchPreviewResponse,
@@ -144,6 +147,149 @@ const generateGiftCardCode = () => {
     Math.random().toString(36).substring(2, 5).toUpperCase()
   );
 };
+
+const giftCardStudioAdminRoutes = [
+  {
+    method: "GET",
+    path: "designs",
+    schema: adminSchemas.getDesignsActionSchema,
+    action: adminSchemas.GetDesignsActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "designs/:designId",
+    schema: adminSchemas.getDesignByIdActionSchema,
+    action: adminSchemas.GetDesignByIdActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "designs",
+    schema: adminSchemas.createDesignActionSchema,
+    action: adminSchemas.CreateDesignActionType,
+    input: "design",
+  },
+  {
+    method: "PUT",
+    path: "designs/:designId",
+    schema: adminSchemas.updateDesignActionSchema,
+    action: adminSchemas.UpdateDesignActionType,
+    input: "design",
+  },
+  {
+    method: "DELETE",
+    path: "designs/:designId",
+    schema: adminSchemas.deleteDesignActionSchema,
+    action: adminSchemas.DeleteDesignActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "designs/bulk-deletions",
+    schema: adminSchemas.deleteDesignsActionSchema,
+    action: adminSchemas.DeleteDesignsActionType,
+    input: "merge",
+  },
+  {
+    method: "PATCH",
+    path: "designs/:designId",
+    schema: adminSchemas.setDesignArchivedActionSchema,
+    action: adminSchemas.SetDesignArchivedActionType,
+    input: "merge",
+  },
+  {
+    method: "PATCH",
+    path: "designs",
+    schema: adminSchemas.setDesignsArchivedActionSchema,
+    action: adminSchemas.SetDesignsArchivedActionType,
+    input: "merge",
+  },
+  {
+    method: "GET",
+    path: "designs/name-availability",
+    schema: adminSchemas.checkDesignNameUniqueActionSchema,
+    action: adminSchemas.CheckDesignNameUniqueActionType,
+    input: "flatQuery",
+  },
+  {
+    method: "GET",
+    path: "purchases",
+    schema: adminSchemas.getPurchasedGiftCardsActionSchema,
+    action: adminSchemas.GetPurchasedGiftCardsActionType,
+    input: "query",
+  },
+  {
+    method: "GET",
+    path: "purchases/:purchaseId",
+    schema: adminSchemas.getPurchasedGiftCardByIdActionSchema,
+    action: adminSchemas.GetPurchasedGiftCardByIdActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "purchases",
+    schema: adminSchemas.createPurchasedGiftCardActionSchema,
+    action: adminSchemas.CreatePurchasedGiftCardActionType,
+    input: "purchase",
+  },
+  {
+    method: "DELETE",
+    path: "purchases/:purchaseId",
+    schema: adminSchemas.deletePurchasedGiftCardActionSchema,
+    action: adminSchemas.DeletePurchasedGiftCardActionType,
+    input: "params",
+  },
+  {
+    method: "POST",
+    path: "purchases/:purchaseId/asset-generation-jobs",
+    schema: adminSchemas.regenerateGiftCardAssetsActionSchema,
+    action: adminSchemas.RegenerateGiftCardAssetsActionType,
+    input: "merge",
+  },
+  {
+    method: "POST",
+    path: "purchases/:purchaseId/emails",
+    schema: adminSchemas.resendEmailActionSchema,
+    action: adminSchemas.ResendEmailActionType,
+    input: "merge",
+  },
+  {
+    method: "PUT",
+    path: "purchases/read",
+    schema: adminSchemas.markGiftCardStudioPurchasesReadActionSchema,
+    action: adminSchemas.MarkGiftCardStudioPurchasesReadActionType,
+    input: "empty",
+  },
+  {
+    method: "POST",
+    path: "previews",
+    schema: adminSchemas.getPreviewActionSchema,
+    action: adminSchemas.GetPreviewActionType,
+    input: "merge",
+  },
+  {
+    method: "GET",
+    path: "settings",
+    schema: adminSchemas.getSettingsActionSchema,
+    action: adminSchemas.GetSettingsActionType,
+    input: "empty",
+  },
+  {
+    method: "PUT",
+    path: "settings",
+    schema: adminSchemas.updateSettingsActionSchema,
+    action: adminSchemas.UpdateSettingsActionType,
+    input: "merge",
+  },
+  {
+    method: "POST",
+    path: "ai/generate",
+    schema: adminSchemas.giftCardAiGenerateActionSchema,
+    action: adminSchemas.GiftCardAiGenerateActionType,
+    input: "merge",
+  },
+] as const;
 
 export class GiftCardStudioConnectedApp
   implements
@@ -388,14 +534,16 @@ export class GiftCardStudioConnectedApp
     ];
   }
 
-  public getRequiredPermissionForProcess(
+  public getRequiredPermissionForAdminCall(
     _appData: ConnectedAppData,
-    request: unknown,
+    slug: string[],
+    request: Request,
   ) {
-    const type =
-      request && typeof request === "object" && "type" in request
-        ? request.type
-        : undefined;
+    const type = matchAppAdminRoute(
+      giftCardStudioAdminRoutes,
+      slug,
+      request.method,
+    )?.route.action;
 
     switch (type) {
       case GetDesignsActionType:
@@ -429,35 +577,83 @@ export class GiftCardStudioConnectedApp
     }
   }
 
-  public async processRequest(
+  public async processAdminCall(
     appData: ConnectedAppData,
-    request: RequestAction,
-    _request?: unknown,
-    user?: SessionUser,
-  ): Promise<unknown> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      { appId: appData._id, type: request.type },
-      "Processing Gift Card Studio request",
+    slug: string[],
+    request: Request,
+    user: SessionUser,
+  ) {
+    const match = matchAppAdminRoute(
+      giftCardStudioAdminRoutes,
+      slug,
+      request.method,
     );
 
-    const memberId = user?.memberId;
-    const parsed = requestActionSchema.safeParse(request);
+    if (!match) return undefined;
+
+    const { route, params } = match;
+    const id = params.designId ?? params.purchaseId;
+    let input: unknown;
+    if (route.input === "query" || route.input === "flatQuery") {
+      const query = readHttpQuery(
+        request,
+        ["sort", "isArchived", "priorityIds", "designId", "customerId"],
+        { booleanArrayFields: ["isArchived"] },
+      );
+
+      input = route.input === "query" ? { query } : query;
+    } else if (route.input === "params") input = { id };
+    else if (route.input === "empty") input = {};
+    else {
+      const body: unknown = parseJSON(await request.text());
+      if (route.input === "design") {
+        input = { ...(id ? { id } : {}), design: body };
+      } else if (route.input === "purchase") input = { purchase: body };
+      else {
+        input = {
+          ...(body && typeof body === "object" ? body : {}),
+          ...(id ? { id } : {}),
+        };
+      }
+    }
+
+    const parsed = route.schema.safeParse(input);
     if (!parsed.success) {
-      logger.error({ error: parsed.error }, "Invalid request");
       throw new ConnectedAppRequestError(
         "invalid_gift_card_studio_request",
-        { request },
+        { request: input },
         400,
         parsed.error.message,
       );
     }
 
-    const data = parsed.data;
+    const result = await this.runAdminOperation(
+      appData,
+      route.action,
+      parsed.data,
+      request,
+      user,
+    );
 
+    return isAppProcessStream(result) ? result : Response.json(result ?? null);
+  }
+
+  private async runAdminOperation(
+    appData: ConnectedAppData,
+    type: string,
+    data: any,
+    _request: unknown,
+    user: SessionUser,
+  ) {
+    const logger = this.loggerFactory("admin");
+    logger.debug(
+      { appId: appData._id, type: type },
+      "Processing Gift Card Studio request",
+    );
+
+    const memberId = user?.memberId;
     const repo = this.getRepositoryService(appData._id, appData.organizationId);
-
-    switch (data.type) {
+    switch (type) {
       case CreateDesignActionType:
         logger.debug({ designName: data.design?.name }, "Create design");
         return this.processCreateDesign(appData, data, repo, memberId);
@@ -573,6 +769,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Generate a gift card design with AI
    * action: GiftCardAiGenerateActionType
+   * route: ai/generate
+   * httpMethod: post
    * request: giftCardAiGenerateActionSchema
    * response: "GiftCardAiRunResult"
    */
@@ -966,6 +1164,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Mark purchases read
    * action: MarkGiftCardStudioPurchasesReadActionType
+   * route: purchases/read
+   * httpMethod: put
    * request: markGiftCardStudioPurchasesReadActionSchema
    * response: "GiftCardStudioSuccessResponse"
    */
@@ -996,6 +1196,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: List designs
    * action: GetDesignsActionType
+   * route: designs
+   * httpMethod: get
    * request: getDesignsActionSchema
    * response: "DesignListResponse"
    */
@@ -1010,6 +1212,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Get a design
    * action: GetDesignByIdActionType
+   * route: designs/{designId}
+   * httpMethod: get
    * request: getDesignByIdActionSchema
    * response: "DesignResponse"
    */
@@ -1024,6 +1228,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Check a design name
    * action: CheckDesignNameUniqueActionType
+   * route: designs/name-availability
+   * httpMethod: get
    * request: checkDesignNameUniqueActionSchema
    * response: "boolean"
    */
@@ -1038,6 +1244,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: List purchased gift cards
    * action: GetPurchasedGiftCardsActionType
+   * route: purchases
+   * httpMethod: get
    * request: getPurchasedGiftCardsActionSchema
    * response: "PurchasedGiftCardListResponse"
    */
@@ -1052,6 +1260,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Get a purchased gift card
    * action: GetPurchasedGiftCardByIdActionType
+   * route: purchases/{purchaseId}
+   * httpMethod: get
    * request: getPurchasedGiftCardByIdActionSchema
    * response: "PurchasedGiftCardResponse"
    */
@@ -1066,6 +1276,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Get settings
    * action: GetSettingsActionType
+   * route: settings
+   * httpMethod: get
    * request: getSettingsActionSchema
    * response: "GiftCardStudioSettingsResponse"
    */
@@ -1077,6 +1289,9 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Create a design
    * action: CreateDesignActionType
+   * route: designs
+   * httpMethod: post
+   * bodyField: design
    * request: createDesignActionSchema
    * response: "DesignModel"
    */
@@ -1120,6 +1335,9 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Update a design
    * action: UpdateDesignActionType
+   * route: designs/{designId}
+   * httpMethod: put
+   * bodyField: design
    * request: updateDesignActionSchema
    * response: "DesignModel"
    */
@@ -1177,6 +1395,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Delete a design
    * action: DeleteDesignActionType
+   * route: designs/{designId}
+   * httpMethod: delete
    * request: deleteDesignActionSchema
    * response: "boolean"
    */
@@ -1217,6 +1437,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Delete designs
    * action: DeleteDesignsActionType
+   * route: designs/bulk-deletions
+   * httpMethod: post
    * request: deleteDesignsActionSchema
    * response: "boolean"
    */
@@ -1265,6 +1487,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Archive or restore a design
    * action: SetDesignArchivedActionType
+   * route: designs/{designId}
+   * httpMethod: patch
    * request: setDesignArchivedActionSchema
    * response: "boolean"
    */
@@ -1310,6 +1534,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Archive or restore designs
    * action: SetDesignsArchivedActionType
+   * route: designs
+   * httpMethod: patch
    * request: setDesignsArchivedActionSchema
    * response: "boolean"
    */
@@ -1413,6 +1639,9 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Create a purchased gift card
    * action: CreatePurchasedGiftCardActionType
+   * route: purchases
+   * httpMethod: post
+   * bodyField: purchase
    * request: createPurchasedGiftCardActionSchema
    * response: "PurchasedGiftCardResponse"
    */
@@ -1719,6 +1948,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Delete a purchased gift card
    * action: DeletePurchasedGiftCardActionType
+   * route: purchases/{purchaseId}
+   * httpMethod: delete
    * request: deletePurchasedGiftCardActionSchema
    * response: "boolean"
    */
@@ -1811,6 +2042,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Regenerate gift card assets
    * action: RegenerateGiftCardAssetsActionType
+   * route: purchases/{purchaseId}/asset-generation-jobs
+   * httpMethod: post
    * request: regenerateGiftCardAssetsActionSchema
    * response: "null"
    */
@@ -1882,6 +2115,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Resend a purchase email
    * action: ResendEmailActionType
+   * route: purchases/{purchaseId}/emails
+   * httpMethod: post
    * request: resendEmailActionSchema
    * response: "boolean"
    */
@@ -1979,6 +2214,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Preview a gift card
    * action: GetPreviewActionType
+   * route: previews
+   * httpMethod: post
    * request: getPreviewActionSchema
    * response: "GiftCardStudioPreviewResponse"
    */
@@ -2040,6 +2277,8 @@ export class GiftCardStudioConnectedApp
    * @appApi
    * summary: Update settings
    * action: UpdateSettingsActionType
+   * route: settings
+   * httpMethod: put
    * request: updateSettingsActionSchema
    * response: "GiftCardStudioSettingsResponse"
    */

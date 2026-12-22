@@ -12,7 +12,6 @@ import { getAppsExternalUrl } from "@hacado/utils/website";
 import crypto from "crypto";
 import {
   CarddavConfiguration,
-  CarddavRequest,
   CarddavRequestGetConfigurationActionResponse,
   CarddavRequestInstallActionResponse,
   CarddavRequestResetPasswordActionResponse,
@@ -143,28 +142,29 @@ export default class CarddavConnectedApp
     );
   }
 
-  public async processRequest(
-    appData: ConnectedAppData,
-    data: CarddavRequest,
-  ): Promise<any> {
-    const logger = this.loggerFactory("processRequest");
-    logger.debug(
-      {
-        appId: appData._id,
-        type: data.type,
-      },
-      "Processing CardDAV configuration request",
-    );
+  public getRequiredPermissionForAdminCall() {
+    return { resource: "app", action: "useUser" } as const;
+  }
 
-    switch (data.type) {
-      case "reset-password":
-        return this.resetPassword(appData);
-      case "get-configuration":
-        return this.getConfiguration(appData);
-      case "install":
-      default:
-        return this.installApp(appData);
+  public async processAdminCall(
+    appData: ConnectedAppData,
+    slug: string[],
+    request: Request,
+  ): Promise<Response | undefined> {
+    if (slug.length !== 1) return undefined;
+    if (slug[0] === "configuration" && request.method === "GET") {
+      return Response.json(await this.getConfiguration(appData));
     }
+
+    if (slug[0] === "password" && request.method === "POST") {
+      return Response.json(await this.resetPassword(appData));
+    }
+
+    if (slug[0] === "install" && request.method === "POST") {
+      return Response.json(await this.installApp(appData));
+    }
+
+    return undefined;
   }
 
   private async resetPassword(appData: ConnectedAppData) {

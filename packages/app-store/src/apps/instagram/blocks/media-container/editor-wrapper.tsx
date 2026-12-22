@@ -44,16 +44,18 @@ export const InstagramMediaContainerEditorWrapper = ({
 
       setLoading(true);
       try {
-        const result = await appsApi.processRequest<{
+        const result = await appsApi.callAdminApp<{
           items?: InstagramBlockMediaItem[];
-        }>(appId, {
-          type: "listMedia",
-          query: props?.query,
-          mediaType: props?.mediaType ?? "both",
-          sort: props?.sort ?? "newest",
-          take: props?.take ?? 10,
-          carousel: props?.carousel ?? "slides",
-          videoDisplay: props?.videoDisplay ?? "video",
+        }>(appId, "media", {
+          method: "GET",
+          query: {
+            query: props?.query,
+            mediaType: props?.mediaType ?? "both",
+            sort: props?.sort ?? "newest",
+            take: props?.take ?? 10,
+            carousel: props?.carousel ?? "slides",
+            videoDisplay: props?.videoDisplay ?? "video",
+          },
         });
 
         if (!cancelled) {

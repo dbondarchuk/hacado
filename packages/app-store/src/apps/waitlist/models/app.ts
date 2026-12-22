@@ -1,6 +1,6 @@
 import { querySchema } from "@hacado/types/database";
 import { dateRangeSchema } from "@hacado/types/general";
-import { zObjectId, zTaggedUnion, zUniqueArray } from "@hacado/types/utils";
+import { zObjectId, zUniqueArray } from "@hacado/types/utils";
 import * as z from "zod";
 
 import { WaitlistAdminAllKeys } from "../translations/types";
@@ -155,28 +155,3 @@ export type GetWaitlistSmsTextAction = z.infer<
 >;
 
 export const GetWaitlistSmsTextActionType = "get-sms-text" as const;
-// Request action
-
-export const requestActionSchema = zTaggedUnion([
-  {
-    type: GetWaitlistSuggestedSlotsActionType,
-    data: getWaitlistSuggestedSlotsActionSchema,
-  },
-  { type: GetWaitlistEntriesActionType, data: getWaitlistEntriesActionSchema },
-  { type: GetWaitlistEntryActionType, data: getWaitlistEntryActionSchema },
-  {
-    type: DismissWaitlistEntriesActionType,
-    data: dismissWaitlistEntriesActionSchema,
-  },
-  { type: SetConfigurationActionType, data: setConfigurationActionSchema },
-  {
-    type: CreateWaitlistEntryActionType,
-    data: createWaitlistEntryActionSchema,
-  },
-  {
-    type: GetWaitlistSmsTextActionType,
-    data: getWaitlistSmsTextActionSchema,
-  },
-]);
-
-export type RequestAction = z.infer<typeof requestActionSchema>;

@@ -369,10 +369,7 @@ const settingsChangeEnvelope = z.object({
 const appRequestEnvelope = z.object({
   app: z.string().optional().describe("Connected app name"),
   appId: z.string().optional().describe("Connected app instance id"),
-  action: z
-    .string()
-    .min(1)
-    .describe("processRequest type / action name for the app"),
+  action: z.string().min(1).describe("Operation name for the app"),
 });
 
 const pageHeaderChangeEnvelope = z.object({
@@ -761,7 +758,7 @@ function otherGenericBundles(): ProposalSchemaBundle[] {
       ),
       notes: [
         "Prefer installed app propose_* tools (inputSchema is the contract).",
-        "Fallback: app or appId + action (= processRequest type) + action fields. Pass app/appId to this tool for AI tool schemas.",
+        "Fallback: app or appId + action (the app operation name) + operation fields. Pass app/appId to this tool for AI tool schemas.",
       ],
     },
     {

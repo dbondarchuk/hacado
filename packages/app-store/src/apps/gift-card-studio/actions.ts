@@ -8,34 +8,14 @@ import {
   type GiftCardAiProposal,
 } from "./ai/schema";
 import {
-  CheckDesignNameUniqueActionType,
-  CreateDesignActionType,
   CreatePurchasedGiftCardAction,
-  CreatePurchasedGiftCardActionType,
-  DeleteDesignActionType,
-  DeleteDesignsActionType,
-  DeletePurchasedGiftCardActionType,
   DesignListModel,
   DesignModel,
   DesignUpdateModel,
-  GetDesignByIdActionType,
   GetDesignsAction,
-  GetDesignsActionType,
-  GetPreviewActionType,
-  GetPurchasedGiftCardByIdActionType,
   GetPurchasedGiftCardsAction,
-  GetPurchasedGiftCardsActionType,
-  GetSettingsActionType,
   GiftCardAiGenerateAction,
-  GiftCardAiGenerateActionType,
-  MarkGiftCardStudioPurchasesReadActionType,
   PurchasedGiftCardListModel,
-  RegenerateGiftCardAssetsActionType,
-  ResendEmailActionType,
-  SetDesignArchivedActionType,
-  SetDesignsArchivedActionType,
-  UpdateDesignActionType,
-  UpdateSettingsActionType,
 } from "./models";
 import { GiftCardStudioSettings } from "./models/settings";
 
@@ -67,8 +47,8 @@ export async function getDesigns(
   const logger = loggerFactory("getDesigns");
   logger.debug({ appId, query }, "Getting designs");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetDesignsActionType,
+  const result = (await appsApi.callAdminApp(appId, "designs", {
+    method: "GET",
     query,
   })) as WithTotal<DesignListModel>;
 
@@ -84,10 +64,11 @@ export async function getDesignById(appId: string, id: string) {
   const logger = loggerFactory("getDesignById");
   logger.debug({ appId, id }, "Getting design by id");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetDesignByIdActionType,
-    id,
-  })) as DesignModel | null;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `designs/${encodeURIComponent(id)}`,
+    { method: "GET" },
+  )) as DesignModel | null;
 
   logger.debug({ appId, id, name: result?.name }, "Design got");
   return result;
@@ -97,9 +78,9 @@ export async function createDesign(appId: string, design: DesignUpdateModel) {
   const logger = loggerFactory("createDesign");
   logger.debug({ appId, design }, "Creating design");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: CreateDesignActionType,
-    design,
+  const result = (await appsApi.callAdminApp(appId, "designs", {
+    method: "POST",
+    data: design,
   })) as DesignModel;
 
   logger.debug({ appId, design, resultId: result._id }, "Design created");
@@ -114,11 +95,11 @@ export async function updateDesign(
   const logger = loggerFactory("updateDesign");
   logger.debug({ appId, id, design }, "Updating design");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: UpdateDesignActionType,
-    id,
-    design,
-  })) as DesignModel;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `designs/${encodeURIComponent(id)}`,
+    { method: "PUT", data: design },
+  )) as DesignModel;
 
   logger.debug({ appId, id, resultId: result._id }, "Design updated");
   return result;
@@ -128,10 +109,11 @@ export async function deleteDesign(appId: string, id: string) {
   const logger = loggerFactory("deleteDesign");
   logger.debug({ appId, id }, "Deleting design");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: DeleteDesignActionType,
-    id,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `designs/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  )) as boolean;
 
   logger.debug({ appId, id, result }, "Design deleted");
   return result;
@@ -141,9 +123,11 @@ export async function deleteDesigns(appId: string, ids: string[]) {
   const logger = loggerFactory("deleteDesigns");
   logger.debug({ appId, ids }, "Deleting designs");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: DeleteDesignsActionType,
-    ids,
+  const result = (await appsApi.callAdminApp(appId, "designs/bulk-deletions", {
+    method: "POST",
+    data: {
+      ids,
+    },
   })) as boolean;
 
   logger.debug({ appId, ids, result }, "Designs deleted");
@@ -158,11 +142,11 @@ export async function setDesignArchived(
   const logger = loggerFactory("setDesignArchived");
   logger.debug({ appId, id, isArchived }, "Setting design archived");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: SetDesignArchivedActionType,
-    id,
-    isArchived,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `designs/${encodeURIComponent(id)}`,
+    { method: "PATCH", data: { isArchived: isArchived } },
+  )) as boolean;
 
   logger.debug({ appId, id, result }, "Design archived");
   return result;
@@ -176,10 +160,12 @@ export async function setDesignsArchived(
   const logger = loggerFactory("setDesignsArchived");
   logger.debug({ appId, ids, isArchived }, "Setting designs archived");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: SetDesignsArchivedActionType,
-    ids,
-    isArchived,
+  const result = (await appsApi.callAdminApp(appId, "designs", {
+    method: "PATCH",
+    data: {
+      ids,
+      isArchived,
+    },
   })) as boolean;
 
   logger.debug({ appId, ids, result }, "Designs archived");
@@ -194,11 +180,17 @@ export async function checkDesignNameUnique(
   const logger = loggerFactory("checkDesignNameUnique");
   logger.debug({ appId, name, id }, "Checking design name uniqueness");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: CheckDesignNameUniqueActionType,
-    name,
-    id,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    "designs/name-availability",
+    {
+      method: "GET",
+      query: {
+        name,
+        id,
+      },
+    },
+  )) as boolean;
 
   logger.debug({ appId, name, id, result }, "Design name unique");
   return result;
@@ -211,8 +203,8 @@ export async function getPurchasedGiftCards(
   const logger = loggerFactory("getPurchasedGiftCards");
   logger.debug({ appId, query }, "Getting purchased gift cards");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetPurchasedGiftCardsActionType,
+  const result = (await appsApi.callAdminApp(appId, "purchases", {
+    method: "GET",
     query,
   })) as WithTotal<PurchasedGiftCardListModel>;
 
@@ -228,10 +220,11 @@ export async function getPurchasedGiftCardById(appId: string, id: string) {
   const logger = loggerFactory("getPurchasedGiftCardById");
   logger.debug({ appId, id }, "Getting purchased gift card by id");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetPurchasedGiftCardByIdActionType,
-    id,
-  })) as PurchasedGiftCardListModel | null;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `purchases/${encodeURIComponent(id)}`,
+    { method: "GET" },
+  )) as PurchasedGiftCardListModel | null;
 
   logger.debug(
     { appId, id, code: result?.giftCardCode },
@@ -248,9 +241,9 @@ export async function createPurchasedGiftCard(
   const logger = loggerFactory("createPurchasedGiftCard");
   logger.debug({ appId, purchase }, "Creating purchased gift card");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: CreatePurchasedGiftCardActionType,
-    purchase,
+  const result = (await appsApi.callAdminApp(appId, "purchases", {
+    method: "POST",
+    data: purchase,
   })) as PurchasedGiftCardListModel;
 
   logger.debug(
@@ -279,9 +272,11 @@ export async function getPreviewImage(
   const logger = loggerFactory("getPreviewImage");
   logger.debug({ appId, payload }, "Getting preview image");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetPreviewActionType,
-    ...payload,
+  const result = (await appsApi.callAdminApp(appId, "previews", {
+    method: "POST",
+    data: {
+      ...payload,
+    },
   })) as { success: true; imageDataUrl: string };
 
   logger.debug({ appId }, "Preview image got");
@@ -292,8 +287,8 @@ export async function getSettings(appId: string) {
   const logger = loggerFactory("getSettings");
   logger.debug({ appId }, "Getting settings");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: GetSettingsActionType,
+  const result = (await appsApi.callAdminApp(appId, "settings", {
+    method: "GET",
   })) as GiftCardStudioSettings;
 
   logger.debug({ appId }, "Settings got");
@@ -307,9 +302,11 @@ export async function updateSettings(
   const logger = loggerFactory("updateSettings");
   logger.debug({ appId }, "Updating settings");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: UpdateSettingsActionType,
-    ...settings,
+  const result = (await appsApi.callAdminApp(appId, "settings", {
+    method: "PUT",
+    data: {
+      ...settings,
+    },
   })) as GiftCardStudioSettings;
 
   logger.debug({ appId }, "Settings updated");
@@ -324,11 +321,11 @@ export async function regenerateGiftCardAssets(
   const logger = loggerFactory("regenerateGiftCardAssets");
   logger.debug({ appId, id, assetType }, "Regenerating gift card assets");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: RegenerateGiftCardAssetsActionType,
-    id,
-    assetType,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `purchases/${encodeURIComponent(id)}/asset-generation-jobs`,
+    { method: "POST", data: { assetType: assetType } },
+  )) as boolean;
 
   logger.debug(
     { appId, id, assetType, result },
@@ -342,10 +339,11 @@ export async function deletePurchasedGiftCard(appId: string, id: string) {
   const logger = loggerFactory("deletePurchasedGiftCard");
   logger.debug({ appId, id }, "Deleting purchased gift card");
 
-  const result = (await appsApi.processRequest(appId, {
-    type: DeletePurchasedGiftCardActionType,
-    id,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `purchases/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  )) as boolean;
 
   logger.debug({ appId, id, result }, "Purchased gift card deleted");
   return result;
@@ -356,8 +354,8 @@ export async function markGiftCardStudioPurchasesRead(appId: string) {
   logger.debug({ appId }, "Marking gift card studio purchases as read");
 
   try {
-    const result = await appsApi.processRequest(appId, {
-      type: MarkGiftCardStudioPurchasesReadActionType,
+    const result = await appsApi.callAdminApp(appId, "purchases/read", {
+      method: "PUT",
     });
 
     logger.info({ appId }, "Gift card studio purchases marked as read");
@@ -383,11 +381,11 @@ export async function resendEmail(
     `Resending email to ${participantType}`,
   );
 
-  const result = (await appsApi.processRequest(appId, {
-    type: ResendEmailActionType,
-    id,
-    participantType,
-  })) as boolean;
+  const result = (await appsApi.callAdminApp(
+    appId,
+    `purchases/${encodeURIComponent(id)}/emails`,
+    { method: "POST", data: { participantType: participantType } },
+  )) as boolean;
 
   logger.debug(
     { appId, id, participantType, result },
@@ -415,10 +413,10 @@ export async function generateGiftCardDesignAi(
   );
 
   try {
-    const raw = await appsApi.processRequestStream(
+    const raw = await appsApi.callAdminAppStream(
       appId,
+      "ai/generate",
       {
-        type: GiftCardAiGenerateActionType,
         ...input,
       },
       {

@@ -137,28 +137,43 @@ export const getAppLoginUrl = async (appId: string) => {
   }
 };
 
-export const processRequest = async <TResponse extends any = any>(
+export const callAdminApp = async <TResponse = unknown>(
   appId: string,
-  data: any,
-) => {
-  console.debug("Processing app request", {
-    appId,
-    hasData: !!data,
-  });
-
+  route: string,
+  options: {
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    data?: unknown;
+    query?: Record<string, unknown>;
+  } = {},
+): Promise<TResponse> => {
   try {
-    const response = await fetchAdminApi(`/apps/${appId}/process`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    if (options.method === "GET" && options.data !== undefined) {
+      throw new Error("GET requests use query parameters, not a request body");
+    }
 
-    const result = await response.json<TResponse>();
-    console.debug("App request processed", {
-      appId,
-      hasData: !!data,
-    });
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(options.query ?? {})) {
+      if (value === undefined || value === null) continue;
 
-    return result;
+      query.set(
+        key,
+        typeof value === "object" ? JSON.stringify(value) : String(value),
+      );
+    }
+
+    const queryString = query.toString();
+    const response = await fetchAdminApi(
+      `/apps/${appId}/admin/${route.replace(/^\/+/, "")}${queryString ? `?${queryString}` : ""}`,
+      {
+        method: options.method ?? "POST",
+        ...(options.method === "GET" ? { cache: "no-store" as const } : {}),
+        ...(options.data === undefined || options.method === "GET"
+          ? {}
+          : { body: JSON.stringify(options.data) }),
+      },
+    );
+
+    return await response.json<TResponse>();
   } catch (error) {
     return throwIfNeedsReauth(error, appId);
   }
@@ -171,15 +186,20 @@ export type ProcessRequestStreamOptions = {
   onEvent?: (event: string, data: unknown) => void;
 };
 
-/**
- * Opt-in SSE process: sends Accept: text/event-stream and resolves with the
- * reserved `done` payload. Mid-stream events are forwarded via `onEvent`.
- */
-export const processRequestStream = async <TResponse = unknown>(
+export const callAdminAppStream = async <TResponse = unknown>(
   appId: string,
+  route: string,
   data: unknown,
   options?: ProcessRequestStreamOptions,
-): Promise<TResponse> => {
+): Promise<TResponse> =>
+  callAdminAppStreamAt(appId, `/${route.replace(/^\/+/, "")}`, data, options);
+
+async function callAdminAppStreamAt<TResponse = unknown>(
+  appId: string,
+  route: string,
+  data: unknown,
+  options?: ProcessRequestStreamOptions,
+): Promise<TResponse> {
   const requestId = options?.requestId ?? crypto.randomUUID();
   console.debug("Processing app request (SSE)", {
     requestId,
@@ -190,7 +210,7 @@ export const processRequestStream = async <TResponse = unknown>(
   let response: Awaited<ReturnType<typeof fetchAdminApi>>;
 
   try {
-    response = await fetchAdminApi(`/apps/${appId}/process`, {
+    response = await fetchAdminApi(`/apps/${appId}/admin${route}`, {
       method: "POST",
       headers: {
         Accept: "text/event-stream",
@@ -268,52 +288,25 @@ export const processRequestStream = async <TResponse = unknown>(
 
   console.debug("App request stream completed", { appId, requestId });
   return donePayload as TResponse;
-};
+}
 
-export const processStaticRequest = async <TResponse extends any = any>(
+export const callStaticAdminApp = async <TResponse = unknown>(
   appName: string,
-  data: any,
-) => {
-  console.debug("Processing static app request", {
-    appName,
-    hasData: !!data,
-  });
+  route: string,
+  options: { method?: "GET" | "POST"; data?: unknown } = {},
+): Promise<TResponse> => {
+  const response = await fetchAdminApi(
+    `/apps/static/${appName}/admin/${route.replace(/^\/+/, "")}`,
+    {
+      method: options.method ?? "POST",
+      ...(options.method === "GET" ? { cache: "no-store" as const } : {}),
+      ...(options.data === undefined
+        ? {}
+        : { body: JSON.stringify(options.data) }),
+    },
+  );
 
-  const response = await fetchAdminApi(`/apps/static/${appName}/process`, {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-
-  const result = await response.json<TResponse>();
-  console.debug("Static app request processed", {
-    appName,
-    hasData: !!data,
-  });
-
-  return result;
-};
-
-export const processFormRequest = async <TResponse extends any = any>(
-  appId: string,
-  formData: FormData,
-) => {
-  console.debug("Processing form app request", {
-    appId,
-    hasData: !!formData,
-  });
-
-  const response = await fetchAdminApi(`/apps/${appId}/process/form`, {
-    method: "POST",
-    body: formData,
-  });
-
-  const result = await response.json<TResponse>();
-  console.debug("Form app request processed", {
-    appId,
-    hasData: !!formData,
-  });
-
-  return result;
+  return response.json<TResponse>();
 };
 
 export const deleteApp = async (appId: string) => {
