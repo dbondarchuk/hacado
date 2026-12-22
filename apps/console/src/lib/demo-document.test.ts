@@ -160,7 +160,7 @@ test("uses primary foreground for default text inside primary sections", () => {
   assert.deepEqual(fixDemoPrimaryTextColors(result), result);
 });
 
-test("renders generated lists as readable Plate list items", () => {
+test("converts generated Plate lists to rich text blocks", () => {
   const result = demoTextValue([
     {
       type: "ul",
@@ -181,16 +181,25 @@ test("renders generated lists as readable Plate list items", () => {
 
   assert.deepEqual(result, [
     {
-      type: "p",
-      indent: 1,
-      listStyleType: "disc",
-      children: [{ text: "Bring a photo", bold: true }],
-    },
-    {
-      type: "p",
-      indent: 1,
-      listStyleType: "disc",
-      children: [{ text: "Arrive on time" }],
+      type: "list",
+      ordered: false,
+      children: [
+        {
+          type: "listItem",
+          children: [
+            {
+              type: "paragraph",
+              content: [{ text: "Bring a photo", marks: { bold: true } }],
+            },
+          ],
+        },
+        {
+          type: "listItem",
+          children: [
+            { type: "paragraph", content: [{ text: "Arrive on time" }] },
+          ],
+        },
+      ],
     },
   ]);
 });
@@ -281,16 +290,48 @@ test("preserves nested list content", () => {
 
   assert.deepEqual(result, [
     {
-      type: "p",
-      indent: 1,
-      listStyleType: "decimal",
-      children: [{ text: "First" }],
+      type: "list",
+      ordered: true,
+      children: [
+        {
+          type: "listItem",
+          children: [
+            { type: "paragraph", content: [{ text: "First" }] },
+            {
+              type: "list",
+              ordered: false,
+              children: [
+                {
+                  type: "listItem",
+                  children: [
+                    { type: "paragraph", content: [{ text: "Nested" }] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
+  ]);
+});
+
+test("converts Markdown text and localizes links in generated rich text", () => {
+  const document = {
+    id: "text",
+    type: "Text",
+    data: { props: { value: "**Hello** [book](/book)" } },
+  };
+
+  const result = cleanDemoDocument(document, "/sample") as any;
+  assert.deepEqual(result.data.props.value, [
     {
-      type: "p",
-      indent: 2,
-      listStyleType: "disc",
-      children: [{ text: "Nested" }],
+      type: "paragraph",
+      content: [
+        { text: "Hello", marks: { bold: true } },
+        { text: " " },
+        { text: "book", url: "/sample/book" },
+      ],
     },
   ]);
 });

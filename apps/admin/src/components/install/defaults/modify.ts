@@ -21,13 +21,8 @@ export const modifyDefaultPage = (bookLabels: Record<string, string>) =>
           props: {
             value: [
               {
-                children: [
-                  {
-                    text: bookLabels.policiesText,
-                  },
-                ],
-                type: "p",
-                id: "KsqOqwpH7a",
+                type: "paragraph",
+                content: [{ text: bookLabels.policiesText }],
               },
             ],
           },

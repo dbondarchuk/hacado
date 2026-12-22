@@ -1,7 +1,9 @@
+import type { RichTextValue } from "@hacado/rte-inline/static";
+
 export type TemplateServiceArg = {
   id: string;
   name: string;
-  description: any;
+  description: RichTextValue;
   slug: string;
   pageSlug: string;
 };
@@ -1359,25 +1361,14 @@ export const homeDefaultPage = (
                                             props: {
                                               value: [
                                                 {
-                                                  type: "p",
-                                                  id: "8avldAUN0v",
-                                                  children: [
+                                                  type: "paragraph",
+                                                  content: [
                                                     {
-                                                      text: "",
-                                                    },
-                                                    {
-                                                      children: [
-                                                        {
-                                                          text: homeLabels.learnMoreLabel,
-                                                          fontSize: "20px",
-                                                        },
-                                                      ],
-                                                      type: "a",
+                                                      text: homeLabels.learnMoreLabel,
+                                                      marks: {
+                                                        fontSize: "20px",
+                                                      },
                                                       url: `/${service.pageSlug}`,
-                                                      id: "HpOUEl0B2V",
-                                                    },
-                                                    {
-                                                      text: "",
                                                     },
                                                   ],
                                                 },

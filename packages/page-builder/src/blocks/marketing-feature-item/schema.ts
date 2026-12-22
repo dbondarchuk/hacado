@@ -176,8 +176,8 @@ export const MarketingFeatureItemPropsDefaults = (
             props: {
               value: [
                 {
-                  type: "p",
-                  children: [
+                  type: "paragraph",
+                  content: [
                     {
                       text: t(
                         "builder.pageBuilder.marketingDefaults.featureItem.description",

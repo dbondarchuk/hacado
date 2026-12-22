@@ -114,7 +114,7 @@ const createText = (text: string): TEditorBlock => ({
   type: "Text",
   data: {
     props: {
-      value: [{ type: "p", children: [{ text }] }],
+      value: [{ type: "paragraph", content: [{ text }] }],
     },
     style: {
       textAlign: [{ value: "center" }],
@@ -196,6 +196,7 @@ const buildInstagramGalleryBlock = (
                       style: instagramGalleryGridStyle,
                       props: {
                         ...InstagramMediaContainerPropsDefaults.props,
+                        take: 9,
                         children: [buildInstagramMediaCell()],
                       },
                     },

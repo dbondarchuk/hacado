@@ -12,7 +12,8 @@ import {
   type PageLayoutKind,
   type WebsitePackId,
 } from "@hacado/page-builder/templates";
-import { deserializeMarkdown } from "@hacado/rte";
+import { bodyTextToString } from "@hacado/rte-inline/body-value";
+import { markdownToBodyText } from "@hacado/rte-inline/markdown";
 import { ServicesContainer } from "@hacado/services/container";
 import { flattenCatalogServiceIds } from "@hacado/types/configuration/booking";
 import type { Metadata } from "next";
@@ -39,25 +40,6 @@ function isPageLayoutKind(value: string): value is PageLayoutKind {
   return (LAYOUT_KINDS as string[]).includes(value);
 }
 
-function plateToPlainText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-
-  const parts: string[] = [];
-  const walk = (nodes: unknown[]) => {
-    for (const node of nodes) {
-      if (!node || typeof node !== "object") continue;
-
-      const record = node as Record<string, unknown>;
-      if (typeof record.text === "string") parts.push(record.text);
-      if (Array.isArray(record.children)) walk(record.children);
-    }
-  };
-
-  walk(value);
-  return parts.join("").trim();
-}
-
 async function loadLayoutServices(
   organizationId: string,
 ): Promise<LayoutTemplateService[]> {
@@ -75,7 +57,7 @@ async function loadLayoutServices(
     const descriptionMarkdown =
       typeof option.description === "string" ? option.description : "";
 
-    const descriptionPlate = deserializeMarkdown(descriptionMarkdown);
+    const description = markdownToBodyText(descriptionMarkdown);
     const name = String(option.name ?? "").trim() || "Service";
     const slug = name
       .toLowerCase()
@@ -88,7 +70,7 @@ async function loadLayoutServices(
     output.push({
       id: optionId,
       name,
-      description: plateToPlainText(descriptionPlate),
+      description: bodyTextToString(description).trim(),
       slug,
       pageSlug: `service/${slug}`,
     });

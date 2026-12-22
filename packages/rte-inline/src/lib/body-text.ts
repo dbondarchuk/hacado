@@ -279,7 +279,29 @@ function convert(node: unknown): BodyBlock[] {
   }
 
   if (type === "lic") {
-    return [{ type: "paragraph", content: leaves(children), ...props }];
+    const blocks: BodyBlock[] = [];
+    let inline: unknown[] = [];
+    const flush = () => {
+      if (inline.length) {
+        blocks.push({ type: "paragraph", content: leaves(inline), ...props });
+        inline = [];
+      }
+    };
+
+    for (const child of children) {
+      const childType = record(child).type;
+      if (childType === "ul" || childType === "ol") {
+        flush();
+        blocks.push(...convert(child));
+      } else {
+        inline.push(child);
+      }
+    }
+
+    flush();
+    return blocks.length
+      ? blocks
+      : [{ type: "paragraph", content: [{ text: "" }], ...props }];
   }
 
   if (type === "hr") return [{ type: "rule" }];

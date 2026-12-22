@@ -1,4 +1,4 @@
-import { normalizePlateBodyValue } from "@hacado/rte/plate-value";
+import { normalizePageTextValue } from "@hacado/ai-builder-core/operations";
 
 type Node = Record<string, any>;
 
@@ -150,42 +150,9 @@ export function ensureDemoBookingBlock<T>(document: T): T {
   } as T;
 }
 
-/** Convert list containers produced by AI into the indent-list format used by the reader. */
-export function demoTextValue(value: unknown): unknown {
-  const nodes = normalizePlateBodyValue(value) as Node[];
-
-  function convertList(list: Node, depth: number): Node[] {
-    const style = list.type === "ol" ? "decimal" : "disc";
-    return (list.children ?? []).flatMap((item: Node) => {
-      if (item.type !== "li") return [];
-
-      const content: Node[] = [];
-      const nested: Node[] = [];
-      for (const child of item.children ?? []) {
-        if (child.type === "ul" || child.type === "ol") nested.push(child);
-        else if (child.type === "lic" || child.type === "p") {
-          for (const entry of child.children ?? []) {
-            if (entry.type === "ul" || entry.type === "ol") nested.push(entry);
-            else content.push(entry);
-          }
-        } else content.push(child);
-      }
-
-      return [
-        {
-          type: "p",
-          indent: depth,
-          listStyleType: style,
-          children: content.length ? content : [{ text: "" }],
-        },
-        ...nested.flatMap((node) => convertList(node, depth + 1)),
-      ];
-    });
-  }
-
-  return nodes.flatMap((node) =>
-    node.type === "ul" || node.type === "ol" ? convertList(node, 1) : [node],
-  );
+/** Normalize generated text and legacy values to the page editor format. */
+export function demoTextValue(value: unknown) {
+  return normalizePageTextValue(value);
 }
 
 function galleryImages(node: unknown): number {
@@ -390,7 +357,12 @@ export function cleanDemoDocument(
   ) as Node;
 
   if (result.type === "Text" && result.data?.props?.value != null) {
-    result.data.props.value = demoTextValue(result.data.props.value);
+    result.data.props.value = cleanDemoDocument(
+      demoTextValue(result.data.props.value),
+      base,
+      inside,
+      `${path}-rich-text`,
+    );
   }
 
   const isGrid =

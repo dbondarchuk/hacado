@@ -19,7 +19,7 @@ function heading(level: "h1" | "h2"): Block {
 
 function text(): Block {
   const data = defaults("Text");
-  data.props.value = [{ type: "p", children: [{ text: placeholder }] }];
+  data.props.value = [{ type: "paragraph", content: [{ text: placeholder }] }];
   return { id: id(), type: "Text", data };
 }
 

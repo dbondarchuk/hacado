@@ -87,7 +87,7 @@ export function demoFooter(brief: DemoGenerationContext) {
                           },
                         ],
                       }
-                    : { value: [{ type: "p", children: [{ text }] }] },
+                    : { value: [{ type: "paragraph", content: [{ text }] }] },
                   style: {
                     padding: [
                       {

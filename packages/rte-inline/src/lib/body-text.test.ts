@@ -72,6 +72,71 @@ test("converts legacy Plate text, links, quotes and nested lists", () => {
   assert.equal(bodyTextToString(value).includes("two"), true);
 });
 
+test("preserves a nested list inside a legacy list-item content node", () => {
+  const value = toBodyTextValue([
+    {
+      type: "ol",
+      children: [
+        {
+          type: "li",
+          children: [
+            {
+              type: "lic",
+              children: [
+                { text: "First" },
+                {
+                  type: "ul",
+                  children: [
+                    {
+                      type: "li",
+                      children: [
+                        {
+                          type: "lic",
+                          children: [{ text: "Nested", bold: true }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+
+  assert.deepEqual(value, [
+    {
+      type: "list",
+      ordered: true,
+      children: [
+        {
+          type: "listItem",
+          children: [
+            { type: "paragraph", content: [{ text: "First" }] },
+            {
+              type: "list",
+              ordered: false,
+              children: [
+                {
+                  type: "listItem",
+                  children: [
+                    {
+                      type: "paragraph",
+                      content: [{ text: "Nested", marks: { bold: true } }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
 test("preserves inline code from Plate with other marks", () => {
   const value = toBodyTextValue([
     { type: "p", children: [{ text: "code", code: true, italic: true }] },
