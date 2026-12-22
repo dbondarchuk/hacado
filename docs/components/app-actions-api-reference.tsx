@@ -9,6 +9,7 @@ import formsDocument from "../public/openapi/forms/schema.json";
 import giftCardStudioDocument from "../public/openapi/gift-card-studio/schema.json";
 import waitlistDocument from "../public/openapi/waitlist/schema.json";
 import weeklyScheduleDocument from "../public/openapi/weekly-schedule/schema.json";
+import { sortApiPaths } from "./sort-api-paths";
 
 const ApiReference = dynamic(
   () =>
@@ -18,17 +19,26 @@ const ApiReference = dynamic(
   { ssr: false, loading: () => <p>Loading API reference…</p> },
 );
 
-export function AppActionsApiReference({
-  app,
-}: {
-  app:
-    | "forms"
-    | "blog"
-    | "waitlist"
-    | "gift-card-studio"
-    | "busy-events"
-    | "weekly-schedule";
-}) {
+type App =
+  | "forms"
+  | "blog"
+  | "waitlist"
+  | "gift-card-studio"
+  | "busy-events"
+  | "weekly-schedule";
+
+const methods = new Set([
+  "get",
+  "post",
+  "put",
+  "patch",
+  "delete",
+  "options",
+  "head",
+  "trace",
+]);
+
+export function AppActionsApiReference({ app }: { app: App }) {
   const document =
     app === "blog"
       ? (blogDocument as unknown as typeof formsDocument)
@@ -42,47 +52,40 @@ export function AppActionsApiReference({
               ? (weeklyScheduleDocument as unknown as typeof formsDocument)
               : formsDocument;
   const { resolvedTheme } = useTheme();
+  const group = document.info.title;
+  const paths = Object.fromEntries(
+    Object.entries(document.paths).map(([path, operations]) => [
+      path,
+      Object.fromEntries(
+        Object.entries(operations).map(([method, operation]) => [
+          method,
+          methods.has(method) ? { ...operation, tags: [group] } : operation,
+        ]),
+      ),
+    ]),
+  );
   return (
-    <>
-      {document["x-hacado-actions"].map((action) => {
-        const routed = action as typeof action & {
-          route: string;
-          httpMethod: string;
-        };
-        const path = `/api/apps/{id}/admin/${routed.route}`;
-        const method = routed.httpMethod;
-        const operation = (document.paths as any)[path][method];
-        return (
-          <section key={action.name} id={action.name}>
-            <ApiReference
-              key={`${action.name}-${resolvedTheme}`}
-              configuration={{
-                content: {
-                  ...document,
-                  info: { ...document.info, title: action.summary },
-                  paths: {
-                    [path]: {
-                      [method]: operation,
-                    },
-                  },
-                },
-                forceDarkModeState: resolvedTheme === "dark" ? "dark" : "light",
-                hideDarkModeToggle: true,
-                showSidebar: false,
-                showDeveloperTools: "never",
-                hideModels: true,
-                hideModelNames: false,
-                maxVisibleRequestBodyProperties: 0,
-                expandAllParameters: true,
-                withDefaultFonts: false,
-                hideTestRequestButton: true,
-                hideClientButton: true,
-                documentDownloadType: "none",
-              }}
-            />
-          </section>
-        );
-      })}
-    </>
+    <ApiReference
+      key={resolvedTheme}
+      configuration={{
+        content: {
+          ...document,
+          tags: [{ name: group }],
+          paths: sortApiPaths(paths),
+        },
+        forceDarkModeState: resolvedTheme === "dark" ? "dark" : "light",
+        hideDarkModeToggle: true,
+        showSidebar: false,
+        showDeveloperTools: "never",
+        hideModels: false,
+        hideModelNames: false,
+        maxVisibleRequestBodyProperties: 0,
+        expandAllParameters: true,
+        withDefaultFonts: false,
+        hideTestRequestButton: true,
+        hideClientButton: true,
+        documentDownloadType: "none",
+      }}
+    />
   );
 }

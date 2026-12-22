@@ -1,4 +1,5 @@
 import document from "../public/openapi/admin/schema.json";
+import { sortApiPaths } from "./sort-api-paths";
 
 export type ApiSection = string;
 
@@ -92,6 +93,6 @@ export function buildApiSectionDocument(section: ApiSection) {
         Object.entries(schemas).filter(([name]) => needed.has(name)),
       ),
     },
-    paths,
+    paths: sortApiPaths(paths),
   };
 }

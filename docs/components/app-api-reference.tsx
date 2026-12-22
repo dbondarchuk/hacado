@@ -4,6 +4,7 @@ import "@scalar/api-reference-react/style.css";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { sortApiPaths } from "./sort-api-paths";
 
 const ApiReference = dynamic(
   () =>
@@ -24,9 +25,13 @@ export function AppApiReference({ app }: { app: string }) {
     fetch(`/openapi/${app}/schema.json`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Cannot load API reference");
-        return response.text();
+        return response.json();
       })
-      .then(setContent)
+      .then((document) =>
+        setContent(
+          JSON.stringify({ ...document, paths: sortApiPaths(document.paths) }),
+        ),
+      )
       .catch((reason) => {
         if (reason.name !== "AbortError") setError(true);
       });
