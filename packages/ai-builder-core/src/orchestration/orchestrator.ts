@@ -74,6 +74,10 @@ export type OrchestratorOptions = {
   /** Surface-specific soft gate (e.g. email Mustache/name). */
   qualityGate?: {
     needsFix: (input: QualityGateInput) => boolean;
+    /** Issues that must still prevent returning a proposal after retries. */
+    blocksProposal?: (input: QualityGateInput) => boolean;
+    getIssue?: (input: QualityGateInput) => string | undefined;
+    getDiagnostics?: (input: QualityGateInput) => Record<string, unknown>;
     nudge: string;
   };
   /** Organization services container — enables shared platform tools via @hacado/ai-tools. */
@@ -474,6 +478,8 @@ export async function runBuilderAIOrchestrator(
 
     const promptCacheKey = `hacado-ai:${options.organizationId}:${request.builder}`;
     const qualityNeedsFix = options.qualityGate?.needsFix ?? (() => false);
+    const qualityBlocksProposal =
+      options.qualityGate?.blocksProposal ?? qualityNeedsFix;
 
     const qualityNudge = options.qualityGate?.nudge ?? "";
 
@@ -509,7 +515,14 @@ export async function runBuilderAIOrchestrator(
     });
 
     const proposalReady = () => {
-      if (qualityNeedsFix(qualityInput())) return false;
+      const quality = qualityInput();
+      if (
+        qualityNeedsFix(quality) &&
+        (emailQualityNudgeCount < maxEmailQualityNudges ||
+          qualityBlocksProposal(quality))
+      ) {
+        return false;
+      }
 
       if (request.builder === "text-message") {
         return settingsProposalComplete(request.builder, settingsProposal);
@@ -858,9 +871,28 @@ export async function runBuilderAIOrchestrator(
         ) {
           emailQualityNudgeCount += 1;
           retries += 1;
+          const quality = qualityInput();
+          const issue = options.qualityGate?.getIssue?.(quality);
+
+          logger.info(
+            {
+              conversationId,
+              builder: request.builder,
+              task,
+              attempt: emailQualityNudgeCount,
+              maxAttempts: maxEmailQualityNudges,
+              qualityIssue: issue,
+              qualityDiagnostics:
+                options.qualityGate?.getDiagnostics?.(quality),
+            },
+            "Builder proposal needs quality improvement",
+          );
+
           messages.push({
             role: "user",
-            content: qualityNudge,
+            content: issue
+              ? `${qualityNudge}\nQuality issue to fix: ${issue}.`
+              : qualityNudge,
           });
 
           continue;
@@ -1008,7 +1040,11 @@ export async function runBuilderAIOrchestrator(
 
     const hasOpsProposal = isValidProposal(proposal);
     const hasSettings = isValidSettingsProposal(settingsProposal);
-    const qualityIncomplete = qualityNeedsFix(qualityInput());
+    const quality = qualityInput();
+    const qualityNeedsImprovement = qualityNeedsFix(quality);
+    const qualityIncomplete =
+      qualityNeedsImprovement && qualityBlocksProposal(quality);
+
     const hasProposal =
       !qualityIncomplete &&
       (options.requireDocumentOperations
@@ -1060,6 +1096,22 @@ export async function runBuilderAIOrchestrator(
 
     success = status === "completed";
 
+    if (qualityNeedsImprovement) {
+      logger.warn(
+        {
+          conversationId,
+          builder: request.builder,
+          task,
+          status,
+          qualityIssue: options.qualityGate?.getIssue?.(quality),
+          qualityDiagnostics: options.qualityGate?.getDiagnostics?.(quality),
+          qualityIncomplete,
+          qualityNudges: emailQualityNudgeCount,
+        },
+        "Builder proposal finished with outstanding quality issues",
+      );
+    }
+
     logger.debug(
       {
         conversationId,
@@ -1077,6 +1129,11 @@ export async function runBuilderAIOrchestrator(
         hasSettings: Boolean(hasSettings),
         hasValidOperations: hasOpsProposal,
         qualityIncomplete,
+        qualityNeedsImprovement,
+        qualityIssue: options.qualityGate?.getIssue?.(quality),
+        qualityDiagnostics: qualityNeedsImprovement
+          ? options.qualityGate?.getDiagnostics?.(quality)
+          : undefined,
         hasValidationWarnings: failedWarnings.length > 0,
         askUser: Boolean(askUser),
         validationIssueCount:

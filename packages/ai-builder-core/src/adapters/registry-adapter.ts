@@ -252,8 +252,10 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
   }
 
   private pageTextView<T>(value: T): T {
-    return this.builder === "page" || this.builder === "footer"
-      ? pageTextViewForAi(value)
+    return this.builder === "page" ||
+      this.builder === "footer" ||
+      this.builder === "email"
+      ? pageTextViewForAi(value, this.builder === "email")
       : value;
   }
 

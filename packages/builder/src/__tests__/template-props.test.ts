@@ -56,4 +56,42 @@ describe("templatePropsWithPending", () => {
     assert.equal(result.pending, true);
     assert.equal(result.props.props.src, "");
   });
+
+  it("resolves variables in rich text and links without changing the stored value", () => {
+    const data = {
+      props: {
+        value: [
+          {
+            type: "paragraph",
+            content: [
+              { text: "Hello {{customer.name}}", marks: { bold: true } },
+              { text: "Book", url: "{{booking.url}}" },
+              { text: "{{#services}}{{name}}, {{/services}}" },
+            ],
+          },
+          { type: "image", src: "{{media.url}}", alt: "{{customer.name}}" },
+        ],
+      },
+    };
+
+    const result = templatePropsWithPending(data, {
+      customer: { name: "Jane & Sam" },
+      booking: { url: "/book" },
+      services: [{ name: "Cut" }, { name: "Color" }],
+      media: { url: "/photo.png" },
+    });
+
+    assert.deepEqual(result.props.props.value[0].content, [
+      { text: "Hello Jane & Sam", marks: { bold: true } },
+      { text: "Book", url: "/book" },
+      { text: "Cut, Color, " },
+    ]);
+
+    assert.equal(result.props.props.value[1].src, "/photo.png");
+    assert.equal(result.props.props.value[1].alt, "Jane & Sam");
+    assert.equal(
+      data.props.value[0].content?.[0].text,
+      "Hello {{customer.name}}",
+    );
+  });
 });

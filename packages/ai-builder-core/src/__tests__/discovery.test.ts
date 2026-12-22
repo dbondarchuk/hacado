@@ -105,7 +105,7 @@ describe("block discovery", () => {
     assert.equal(
       (email.getBlocksByIds(document, ["text-1"])[0]!.data as any).props
         .value[0].type,
-      "p",
+      "paragraph",
     );
   });
 

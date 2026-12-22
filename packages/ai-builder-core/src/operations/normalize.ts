@@ -32,7 +32,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-/** Email Text blocks need Plate nodes; models often pass a plain string. */
+/** Preserve the previous fallback when no builder context is available. */
 function coerceEmailTextPlateValue(value: unknown): unknown {
   if (Array.isArray(value)) return value;
 
@@ -75,6 +75,7 @@ function normalizeBlockTreeData(
       props.value != null &&
       (options?.builder === "page" ||
         options?.builder === "footer" ||
+        options?.builder === "email" ||
         typeof props.value === "string")
     ) {
       next.data = {
@@ -82,7 +83,9 @@ function normalizeBlockTreeData(
         props: {
           ...props,
           value:
-            options?.builder === "page" || options?.builder === "footer"
+            options?.builder === "page" ||
+            options?.builder === "footer" ||
+            options?.builder === "email"
               ? normalizePageTextValue(props.value)
               : coerceEmailTextPlateValue(props.value),
         },
@@ -114,23 +117,23 @@ function normalizeSetBlockDataPayload(
 
   const props = asRecord(record.props);
 
-  const isPageText =
-    (options?.builder === "page" || options?.builder === "footer") &&
+  const isRichText =
+    (options?.builder === "page" ||
+      options?.builder === "footer" ||
+      options?.builder === "email") &&
     options.document &&
     findBlockById(options.document, blockId)?.type === "Text";
 
   if (
     props &&
     props.value != null &&
-    (isPageText ||
-      (!options?.builder && typeof props.value === "string") ||
-      (options?.builder === "email" && typeof props.value === "string"))
+    (isRichText || (!options?.builder && typeof props.value === "string"))
   ) {
     return {
       ...record,
       props: {
         ...props,
-        value: isPageText
+        value: isRichText
           ? normalizePageTextValue(props.value)
           : coerceEmailTextPlateValue(props.value),
       },

@@ -3,7 +3,6 @@ import type {
   TEditorBlock,
 } from "@hacado/builder/editor-types";
 import { generateId } from "@hacado/builder/helpers";
-import { normalizePlateBodyValue } from "@hacado/rte/plate-value";
 import type { BuilderKind } from "../types";
 import { normalizePageTextValue } from "./page-text";
 
@@ -312,7 +311,7 @@ export function normalizeAiBlockData(
   if (isPlainObject(next.props)) {
     const props = { ...next.props };
 
-    // Page text uses body blocks; email continues to use Plate nodes.
+    // Text blocks use the same rich-text format in page and email builders.
     if (type === "Text") {
       if (props.value == null && typeof props.text === "string") {
         props.value = props.text;
@@ -320,10 +319,7 @@ export function normalizeAiBlockData(
       }
 
       if (props.value != null) {
-        props.value =
-          options?.builder === "email"
-            ? normalizePlateBodyValue(props.value)
-            : normalizePageTextValue(props.value);
+        props.value = normalizePageTextValue(props.value);
       }
     }
 

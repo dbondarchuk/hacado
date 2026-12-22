@@ -2,14 +2,13 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
-import { BodyTextReader, toBodyTextValue } from "@hacado/rte-inline/reader";
+import { BodyTextReader } from "@hacado/rte-inline/reader";
 import { cn } from "@hacado/ui/cn";
 import { TextReaderProps } from "./schema";
 import { styles } from "./styles";
 import { getDefaults } from "./styles.default";
 
 export const TextReader = ({ props, style, block }: TextReaderProps) => {
-  const value = toBodyTextValue(props?.value);
   const defaults = getDefaults({ props, style }, false);
 
   const className = generateClassName();
@@ -24,7 +23,7 @@ export const TextReader = ({ props, style, block }: TextReaderProps) => {
         defaults={defaults}
       />
       <div className={cn(className, base?.className)} id={base?.id}>
-        <BodyTextReader value={value} />
+        <BodyTextReader value={props?.value} />
       </div>
     </>
   );

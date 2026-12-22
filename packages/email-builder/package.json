@@ -6,6 +6,7 @@
   "scripts": {
     "type-check": "tsc --pretty --noEmit",
     "type-check:ci": "tsc-absolute --pretty --noEmit",
+    "test": "node --import tsx --test src/blocks/text/*.test.tsx",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
@@ -22,22 +23,30 @@
     "@hacado/tailwind-config": "*",
     "@hacado/typescript-config": "*",
     "@types/node": "^20",
+    "@types/hast": "^3.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
     "@types/sanitize-html": "^2.13.0",
+    "tsx": "4.19.0",
     "typescript": "6.0.2"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",
     "@hacado/builder": "*",
     "@hacado/rte": "*",
+    "@hacado/rte-inline": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/utils": "*",
     "juice": "^11.0.3",
     "lucide-react": "^0.555.0",
     "react-dom": "19.3.1",
-    "sanitize-html": "^2.14.0"
+    "sanitize-html": "^2.14.0",
+    "unified": "^11.0.5",
+    "remark-parse": "^11.0.0",
+    "remark-gfm": "4.0.0",
+    "remark-rehype": "^11.0.0",
+    "rehype-raw": "^7.0.0"
   }
 }

@@ -3,6 +3,7 @@
 import {
   useCurrentBlock,
   useDispatchAction,
+  useEditorArgs,
   useIsCurrentBlockOverlay,
   useIsSelectedBlock,
 } from "@hacado/builder/editor";
@@ -25,6 +26,7 @@ import { getDefaults } from "./styles.default";
 export const TextEditor = ({ props, style }: TextProps) => {
   const t = useI18n("builder");
   const currentBlock = useCurrentBlock<TextProps>();
+  const variables = useEditorArgs();
   const overlayProps = useBlockEditor(currentBlock.id);
   const value = toBodyTextValue(currentBlock?.data?.props?.value);
   const empty =
@@ -88,6 +90,7 @@ export const TextEditor = ({ props, style }: TextProps) => {
             onUploadComplete={dispatchValue}
             key={currentBlock.id}
             value={value}
+            variables={variables}
             onChange={onChange}
             className="w-full min-w-0 bg-transparent border-0 rounded-none h-auto p-0 border-none leading-normal md:leading-normal"
             portalElement={overlayHost}
@@ -97,7 +100,7 @@ export const TextEditor = ({ props, style }: TextProps) => {
             {t("pageBuilder.blocks.inlineText.placeholder")}
           </span>
         ) : (
-          <BodyTextReader value={value} />
+          <BodyTextReader value={props?.value ?? value} />
         )}
       </div>
     </>

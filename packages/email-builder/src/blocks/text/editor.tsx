@@ -1,13 +1,19 @@
+"use client";
+
 import {
   useCurrentBlock,
   useCurrentBlockId,
   useDispatchAction,
+  useEditorArgs,
+  useIsCurrentBlockOverlay,
   useIsSelectedBlock,
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
-import { PlateEditor, PlateStaticEditor } from "@hacado/rte";
+import { EditableText, type RichTextValue } from "@hacado/rte-inline";
+import React from "react";
 import { coerceEmailTextValue } from "./coerce-value";
+import { EmailRichTextReader } from "./rich-text-reader";
 import { TextProps } from "./schema";
 import { getStyles } from "./styles";
 
@@ -15,16 +21,21 @@ export const TextEditor = ({ props, style }: TextProps) => {
   const styles = getStyles({ style });
   const currentBlock = useCurrentBlock<TextProps>();
   const dispatchAction = useDispatchAction();
+  const variables = useEditorArgs();
 
   const currentBlockId = useCurrentBlockId();
   const overlayProps = useBlockEditor(currentBlockId);
-  const { document } = usePortalContext();
+  const { overlayHost } = usePortalContext();
   const isSelected = useIsSelectedBlock(currentBlockId);
-  const plateValue = coerceEmailTextValue(
+  const isOverlay = useIsCurrentBlockOverlay();
+  const [uploading, setUploading] = React.useState(false);
+  const value = coerceEmailTextValue(
     currentBlock?.data?.props?.value ?? props?.value,
   );
 
-  const onChange = (value: any) => {
+  const previewValue = coerceEmailTextValue(props?.value ?? value);
+
+  const dispatchValue = (value: RichTextValue) => {
     dispatchAction({
       type: "set-block-data",
       value: {
@@ -42,17 +53,25 @@ export const TextEditor = ({ props, style }: TextProps) => {
 
   return (
     <div {...overlayProps} style={styles} className="min-w-0 max-w-full">
-      {isSelected ? (
-        <PlateEditor
-          value={plateValue}
-          onChange={onChange}
-          overlayToolbar
-          document={document}
-          className="w-full min-w-0 bg-transparent border-0 focus-visible:ring-0 rounded-none h-auto p-0 sm:px-0 border-none leading-normal md:leading-normal"
+      {(isSelected || uploading) && !isOverlay ? (
+        <EditableText
+          key={currentBlock.id}
+          multiline
+          value={value}
+          onChange={dispatchValue}
+          onUploadingChange={setUploading}
+          onUploadComplete={dispatchValue}
+          disabled={!isSelected}
+          variables={variables}
+          portalElement={overlayHost}
+          className="w-full min-w-0 bg-transparent border-0 rounded-none h-auto p-0 leading-normal"
           usesAbsoluteUrl
         />
       ) : (
-        <PlateStaticEditor value={plateValue} />
+        <EmailRichTextReader
+          value={previewValue}
+          colors={variables?.colors as Record<string, unknown> | undefined}
+        />
       )}
     </div>
   );

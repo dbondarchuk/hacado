@@ -312,12 +312,12 @@ export const SendCommunicationDialog: React.FC<
                     onItemSelect={setTemplateId}
                     className="w-full"
                   />
-                  <FormDescription className="text-destructive">
+                  <p className="text-sm text-destructive">
                     <span className="font-bold">
                       {t("communications.attention")}!
                     </span>{" "}
                     {t("communications.templateReplaceWarning")}
-                  </FormDescription>
+                  </p>
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>

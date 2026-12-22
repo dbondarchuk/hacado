@@ -160,7 +160,7 @@ describe("operations", () => {
     ]);
   });
 
-  it("keeps unrelated page values and email Text normalization separate", () => {
+  it("keeps unrelated page values and normalizes email Text", () => {
     const unrelated = normalizeEditorOperations(
       [
         {
@@ -187,8 +187,36 @@ describe("operations", () => {
     );
 
     assert.deepEqual((email.operations[0] as any).value.data.props.value, [
-      { type: "p", children: [{ text: "hello" }] },
+      { type: "paragraph", content: [{ text: "hello" }] },
     ]);
+
+    const added = normalizeEditorOperations(
+      [
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "root",
+            index: "last",
+            block: {
+              id: "new-email-text",
+              type: "Text",
+              data: { props: { value: "**{{fields.name}}**" } },
+            },
+          },
+        },
+      ],
+      { builder: "email", document },
+    );
+
+    assert.deepEqual(
+      (added.operations[0] as any).value.block.data.props.value,
+      [
+        {
+          type: "paragraph",
+          content: [{ text: "{{fields.name}}", marks: { bold: true } }],
+        },
+      ],
+    );
   });
 
   it("computes stable document revisions", () => {

@@ -33,7 +33,10 @@ import {
   buildEmailSystemPrompt,
   createEmailBuilderAIAdapter,
   EMAIL_QUALITY_NUDGE,
+  emailHasBlockingQualityIssue,
   emailNeedsQualityFix,
+  emailQualityDiagnostics,
+  emailQualityIssue,
 } from "@hacado/ai-builder-email/server";
 import {
   buildPageSystemPrompt,
@@ -1085,9 +1088,33 @@ async function runPlatformBuilderAgent(input: {
                       hints.reusableCustomerMessage === true,
                     requireGiftCardDetails: hints.giftCardMessage === true,
                   }),
+                blocksProposal: (gateInput) =>
+                  emailHasBlockingQualityIssue({
+                    ...gateInput,
+                    directCustomerMessage: hints.directCustomerMessage === true,
+                    requireCustomerPlaceholder:
+                      hints.reusableCustomerMessage === true,
+                    requireGiftCardDetails: hints.giftCardMessage === true,
+                  }),
+                getIssue: (gateInput) =>
+                  emailQualityIssue({
+                    ...gateInput,
+                    directCustomerMessage: hints.directCustomerMessage === true,
+                    requireCustomerPlaceholder:
+                      hints.reusableCustomerMessage === true,
+                    requireGiftCardDetails: hints.giftCardMessage === true,
+                  }),
+                getDiagnostics: (gateInput) =>
+                  emailQualityDiagnostics({
+                    ...gateInput,
+                    directCustomerMessage: hints.directCustomerMessage === true,
+                    requireCustomerPlaceholder:
+                      hints.reusableCustomerMessage === true,
+                    requireGiftCardDetails: hints.giftCardMessage === true,
+                  }),
                 nudge:
                   hints.reusableCustomerMessage === true
-                    ? `Create the customer email body with proposeDocumentOperations, include {{customer.name}}, and set its name and subject with proposeDocumentSettings. ${hints.giftCardMessage === true ? "Include {{giftCard.code}} and {{giftCard.amountLeftFormatted}}." : ""} Use supported placeholders for personal details; do not invent a payment URL. A simple readable layout is sufficient.`
+                    ? `Create the customer email body with proposeDocumentOperations, include {{customer.name}}, and set its name and subject with proposeDocumentSettings. ${hints.giftCardMessage === true ? "Include {{giftCard.code}} and {{giftCard.amountLeftFormatted}}." : ""} Use Heading only for titles and Text blocks for greetings and body paragraphs. Use supported placeholders for personal details; do not invent a payment URL. A simple readable layout is sufficient.`
                     : EMAIL_QUALITY_NUDGE,
               }
             : undefined,

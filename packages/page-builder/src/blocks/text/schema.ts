@@ -18,7 +18,7 @@ export const TextPropsSchema = z.object({
         .optional()
         .nullable()
         .describe(
-          "Rich text body as body blocks. Preserve existing content and formatting when editing; replacing value replaces the entire text. Prefer a separate Heading block for new page titles, but retain existing headings and use them when requested.",
+          "Rich text body as body blocks. Preserve existing content, formatting and Mustache variables when editing; replacing value replaces the entire text. Prefer a separate Heading block for new page titles, but retain existing headings and use them when requested.",
         ),
     })
     .optional()

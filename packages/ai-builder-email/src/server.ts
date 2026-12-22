@@ -2,7 +2,10 @@ export { createEmailBuilderAIAdapter } from "./create-adapter";
 export {
   EMAIL_QUALITY_NUDGE,
   collectProposalBlockTypes,
+  emailHasBlockingQualityIssue,
   emailNeedsQualityFix,
+  emailQualityDiagnostics,
+  emailQualityIssue,
   isPlainTextHeavyEmailProposal,
   looksLikeEmailBodyCreate,
   looksLikeSubjectOnlyAsk,

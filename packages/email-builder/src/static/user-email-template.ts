@@ -98,33 +98,18 @@ export const renderUserEmailTemplate = async (
             props: {
               value: [
                 {
-                  type: "p",
+                  type: "paragraph",
                   align: "center",
-                  id: "FcuEZnvN7_",
-                  children: [
+                  content: [
                     {
-                      text: `© ${new Date().getFullYear()}`,
-                      fontSize: "11px",
-                      color: EMAIL_BRAND.muted,
+                      text: `? ${new Date().getFullYear()} `,
+                      marks: { fontSize: "11px", color: EMAIL_BRAND.muted },
                     },
                     {
-                      text: " ",
-                    },
-                    {
-                      children: [
-                        {
-                          fontSize: "11px",
-                          color: EMAIL_BRAND.muted,
-                          text: "Hacado",
-                        },
-                      ],
-                      target: "_blank",
-                      type: "a",
+                      text: "Hacado",
                       url: "https://hacado.com",
-                      id: "X72UXuZzN_",
-                    },
-                    {
-                      text: "",
+                      newTab: true,
+                      marks: { fontSize: "11px", color: EMAIL_BRAND.muted },
                     },
                   ],
                 },

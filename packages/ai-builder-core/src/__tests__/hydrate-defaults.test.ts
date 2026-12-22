@@ -151,7 +151,7 @@ describe("hydrate-defaults", () => {
     ]);
   });
 
-  it("continues to normalize email Text to Plate", () => {
+  it("normalizes email Text to rich text", () => {
     const email = normalizeAiBlockData(
       "Text",
       {
@@ -162,8 +162,8 @@ describe("hydrate-defaults", () => {
 
     assert.deepEqual((email.props as { value: unknown }).value, [
       {
-        type: "p",
-        children: [{ text: "Hello " }, { text: "world", bold: true }],
+        type: "paragraph",
+        content: [{ text: "Hello " }, { text: "world", marks: { bold: true } }],
       },
     ]);
   });

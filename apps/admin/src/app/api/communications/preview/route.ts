@@ -159,6 +159,9 @@ export async function POST(request: NextRequest) {
   const locale = config.brand.language;
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
+  const manageLink =
+    await servicesContainer.pagesService.findManageAppointmentUrl(websiteUrl);
+
   const args = getArguments({
     appointment,
     config,
@@ -167,6 +170,7 @@ export async function POST(request: NextRequest) {
     adminUrl,
     websiteUrl,
     user: member,
+    additionalProperties: { manageLink },
   });
 
   try {

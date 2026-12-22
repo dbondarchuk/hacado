@@ -23,7 +23,7 @@ export type BuiltCustomerEmailTemplate = {
 
 /**
  * Builds a customer-facing email template document (structure only - not rendered HTML).
- * Text blocks are stored as Plate markdown. Mustache placeholders are kept as literals.
+ * Text blocks use rich text. Mustache placeholders are kept as literals.
  */
 export function buildCustomerEmailTemplate({
   id,
@@ -119,57 +119,46 @@ export function buildCustomerEmailTemplate({
               props: {
                 value: [
                   {
-                    type: "p",
+                    type: "paragraph",
                     align: "center",
-                    children: [
+                    content: [
                       {
-                        text: `© ${new Date().getFullYear()}`,
-                        fontSize: "11px",
-                        color: "{{colors.mutedForeground}}",
+                        text: `? ${new Date().getFullYear()} `,
+                        marks: {
+                          fontSize: "11px",
+                          color: "{{colors.mutedForeground}}",
+                        },
                       },
                       {
-                        text: " ",
-                      },
-                      {
-                        type: "a",
+                        text: "{{config.name}}",
                         url: "{{websiteUrl}}",
-                        target: "_blank",
-                        children: [
-                          {
-                            text: "{{config.name}}",
-                            fontSize: "11px",
-                            color: "{{colors.mutedForeground}}",
-                          },
-                        ],
-                      },
-                      {
-                        text: "",
+                        newTab: true,
+                        marks: {
+                          fontSize: "11px",
+                          color: "{{colors.mutedForeground}}",
+                        },
                       },
                     ],
                   },
                   {
-                    type: "p",
+                    type: "paragraph",
                     align: "center",
-                    children: [
+                    content: [
                       {
                         text: "Sent via ",
-                        fontSize: "11px",
-                        color: "{{colors.mutedForeground}}",
+                        marks: {
+                          fontSize: "11px",
+                          color: "{{colors.mutedForeground}}",
+                        },
                       },
                       {
-                        type: "a",
+                        text: "Hacado",
                         url: "https://hacado.com",
-                        target: "_blank",
-                        children: [
-                          {
-                            text: "Hacado",
-                            fontSize: "11px",
-                            color: "{{colors.mutedForeground}}",
-                          },
-                        ],
-                      },
-                      {
-                        text: "",
+                        newTab: true,
+                        marks: {
+                          fontSize: "11px",
+                          color: "{{colors.mutedForeground}}",
+                        },
                       },
                     ],
                   },
