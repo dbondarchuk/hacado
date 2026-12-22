@@ -14,7 +14,7 @@ import {
 } from "@hacado/ui/tooltip-responsive";
 import { Sketch } from "@uiw/react-color";
 import { Plus, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   isCustomHexColor,
   readRecentColors,
@@ -66,6 +66,14 @@ export const FIXED_PRESET_COLORS = [
   // },
 ] as const;
 
+function normalizeColor(color: string | undefined) {
+  if (!color || typeof document === "undefined") return color;
+
+  const element = document.createElement("span");
+  element.style.color = color;
+  return element.style.color || color;
+}
+
 export interface ColorPickerButtonProps {
   mark: string;
   active?: boolean;
@@ -97,7 +105,7 @@ function ColorSwatch({
         <button
           type="button"
           className={cn(
-            "size-6 rounded border border-border transition-transform hover:scale-110",
+            "size-6 max-w-full rounded border border-border transition-transform hover:scale-110",
             selected &&
               "ring-2 ring-primary ring-offset-1 ring-offset-background scale-105",
           )}
@@ -117,7 +125,7 @@ function RecentColorPlaceholder() {
     <TooltipResponsive>
       <TooltipResponsiveTrigger>
         <div
-          className="size-6 rounded border border-dashed border-muted-foreground/50 flex items-center justify-center"
+          className="size-6 max-w-full rounded border border-dashed border-muted-foreground/50 flex items-center justify-center"
           aria-hidden
         >
           <Plus className="size-3 text-muted-foreground/70" strokeWidth={2} />
@@ -149,6 +157,10 @@ export const ColorPickerButton = ({
     currentColor,
   );
 
+  useEffect(() => {
+    setSketchColor(currentColor);
+  }, [currentColor, open]);
+
   const applyColor = useCallback(
     (next: string, options?: { rememberCustom?: boolean }) => {
       if (options?.rememberCustom && isCustomHexColor(next)) {
@@ -170,16 +182,29 @@ export const ColorPickerButton = ({
       <PopoverTrigger asChild>
         <ToolbarButton
           size="sm"
-          className="h-7 w-7 p-0"
+          className="relative h-7 w-7 p-0"
+          aria-label={tooltip}
           tooltip={tooltip}
           pressed={active}
         >
           <Icon className="h-3.5 w-3.5" />
+          {currentColor && (
+            <span
+              aria-hidden
+              className="absolute bottom-0.5 left-1 right-1 h-0.5 rounded"
+              style={{ backgroundColor: currentColor }}
+            />
+          )}
         </ToolbarButton>
       </PopoverTrigger>
       <PopoverContent
         ref={contentRef}
         className="border-none w-min p-0 flex flex-col gap-2"
+        style={{
+          maxWidth: "calc(100vw - 16px)",
+          maxHeight: "calc(100vh - 16px)",
+          overflow: "auto",
+        }}
         align="start"
       >
         <Sketch
@@ -190,6 +215,7 @@ export const ColorPickerButton = ({
           }}
           presetColors={false}
           className="!shadow-none"
+          style={{ width: "min(218px, calc(100vw - 16px))" }}
         />
         <div className="px-1">
           <Button
@@ -210,13 +236,13 @@ export const ColorPickerButton = ({
           <div
             className="grid gap-0.5 justify-items-center"
             style={{
-              gridTemplateColumns: `repeat(${PRESET_GRID_COLUMNS}, minmax(0, 1.5rem))`,
+              gridTemplateColumns: `repeat(${PRESET_GRID_COLUMNS}, minmax(0, 1fr))`,
             }}
           >
             <TooltipResponsive>
               <TooltipResponsiveTrigger>
                 <button
-                  className="size-6 rounded border border-dashed border-muted-foreground/50 flex items-center justify-center"
+                  className="size-6 max-w-full rounded border border-dashed border-muted-foreground/50 flex items-center justify-center"
                   aria-label={t("rte.common.clear")}
                   onClick={() => applyColor("inherit")}
                 >
@@ -235,7 +261,9 @@ export const ColorPickerButton = ({
                 key={color}
                 color={color}
                 label={label}
-                selected={color === currentColor}
+                selected={
+                  normalizeColor(color) === normalizeColor(currentColor)
+                }
                 onPick={() => applyColor(color)}
               />
             ))}
@@ -244,7 +272,9 @@ export const ColorPickerButton = ({
                 key={color}
                 color={color}
                 label={label}
-                selected={color === currentColor}
+                selected={
+                  normalizeColor(color) === normalizeColor(currentColor)
+                }
                 onPick={() => applyColor(color)}
               />
             ))}
@@ -254,7 +284,9 @@ export const ColorPickerButton = ({
                   key={`recent-${color}`}
                   color={color}
                   label={"rte.colors.options.custom" satisfies BuilderKeys}
-                  selected={color === currentColor}
+                  selected={
+                    normalizeColor(color) === normalizeColor(currentColor)
+                  }
                   onPick={() => applyColor(color)}
                 />
               ) : (

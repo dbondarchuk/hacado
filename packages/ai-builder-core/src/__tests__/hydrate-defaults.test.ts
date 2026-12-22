@@ -69,123 +69,103 @@ describe("hydrate-defaults", () => {
 
     assert.equal(normalized.style, undefined);
     assert.deepEqual((normalized.props as { value: unknown }).value, [
-      { type: "p", children: [{ text: "Dmytro Bondarchuk" }] },
+      { type: "paragraph", content: [{ text: "Dmytro Bondarchuk" }] },
     ]);
 
     assert.equal((normalized.props as { text?: string }).text, undefined);
   });
 
-  it("rewrites Plate paragraph aliases and accepts markdown Text value", () => {
-    const aliased = normalizeAiBlockData("Text", {
-      props: {
-        value: [
-          {
-            type: "paragraph",
-            children: [{ text: "Hello" }],
-          },
-        ],
+  it("normalizes page Markdown and legacy Plate to body blocks", () => {
+    const markdown = normalizeAiBlockData(
+      "Text",
+      {
+        props: { value: "Intro **bold**\n\n- One\n- Two" },
       },
+      { builder: "page" },
+    );
+
+    const value = (markdown.props as { value: any[] }).value;
+    assert.deepEqual(value[0], {
+      type: "paragraph",
+      content: [{ text: "Intro " }, { text: "bold", marks: { bold: true } }],
     });
 
-    assert.deepEqual((aliased.props as { value: unknown }).value, [
-      { type: "p", children: [{ text: "Hello" }] },
+    assert.equal(value[1].type, "list");
+    assert.equal(value[1].children.length, 2);
+
+    const legacy = normalizeAiBlockData(
+      "Text",
+      {
+        props: {
+          value: [{ type: "p", children: [{ text: "Hello", bold: true }] }],
+        },
+      },
+      { builder: "page" },
+    );
+
+    assert.deepEqual((legacy.props as { value: unknown }).value, [
+      {
+        type: "paragraph",
+        content: [{ text: "Hello", marks: { bold: true } }],
+      },
     ]);
 
-    const markdown = normalizeAiBlockData("Text", {
-      props: {
-        value: "Support for nails\n\n- Gel removal\n- Nail shaping",
+    const wrapped = normalizeAiBlockData(
+      "Text",
+      {
+        props: { value: [{ type: "p", children: [{ text: "**bold**" }] }] },
       },
-    });
+      { builder: "page" },
+    );
 
-    const nodes = (markdown.props as { value: unknown[] }).value;
-
-    assert.equal((nodes[0] as { type: string }).type, "p");
-    assert.equal((nodes[1] as { type: string }).type, "ul");
-
-    const wrappedMarkdown = normalizeAiBlockData("Text", {
-      props: {
-        value: [
-          {
-            type: "p",
-            children: [{ text: "**$75**  ·  **120 minutes**" }],
-          },
-          {
-            type: "p",
-            children: [
-              {
-                text: "- Gel polish removal\n- Nail shaping\n- Hard gel strengthening",
-              },
-            ],
-          },
-        ],
-      },
-    });
-
-    const wrapped = (wrappedMarkdown.props as { value: unknown[] }).value;
-    const price = wrapped[0] as {
-      type: string;
-      children: Array<{ text: string; bold?: boolean }>;
-    };
-
-    assert.equal(price.type, "p");
-    assert.deepEqual(price.children, [
-      { text: "$75", bold: true },
-      { text: "  ·  " },
-      { text: "120 minutes", bold: true },
+    assert.deepEqual((wrapped.props as { value: unknown }).value, [
+      { type: "paragraph", content: [{ text: "bold", marks: { bold: true } }] },
     ]);
 
-    const withLink = normalizeAiBlockData("Text", {
-      props: {
-        value: [
-          {
-            type: "p",
-            children: [
-              {
-                text: "Book online at [hacado.com](https://hacado.com) today.",
-              },
-            ],
-          },
+    const wrappedList = normalizeAiBlockData(
+      "Text",
+      {
+        props: { value: [{ type: "p", children: [{ text: "- One\n- Two" }] }] },
+      },
+      { builder: "page" },
+    );
+
+    assert.equal((wrappedList.props as { value: any[] }).value[0].type, "list");
+    const linked = normalizeAiBlockData(
+      "Text",
+      {
+        props: { value: "See [booking](/book)." },
+      },
+      { builder: "page" },
+    );
+
+    assert.deepEqual((linked.props as { value: unknown }).value, [
+      {
+        type: "paragraph",
+        content: [
+          { text: "See " },
+          { text: "booking", url: "/book" },
+          { text: "." },
         ],
       },
-    });
+    ]);
+  });
 
-    assert.deepEqual((withLink.props as { value: unknown }).value, [
+  it("continues to normalize email Text to Plate", () => {
+    const email = normalizeAiBlockData(
+      "Text",
+      {
+        props: { value: "Hello **world**" },
+      },
+      { builder: "email" },
+    );
+
+    assert.deepEqual((email.props as { value: unknown }).value, [
       {
         type: "p",
-        children: [
-          { text: "Book online at " },
-          {
-            type: "a",
-            url: "https://hacado.com",
-            children: [{ text: "hacado.com" }],
-          },
-          { text: " today." },
-        ],
+        children: [{ text: "Hello " }, { text: "world", bold: true }],
       },
     ]);
-
-    const markdownLink = normalizeAiBlockData("Text", {
-      props: {
-        value: "See our [booking page](/book) for openings.",
-      },
-    });
-
-    assert.deepEqual((markdownLink.props as { value: unknown }).value, [
-      {
-        type: "p",
-        children: [
-          { text: "See our " },
-          {
-            type: "a",
-            url: "/book",
-            children: [{ text: "booking page" }],
-          },
-          { text: " for openings." },
-        ],
-      },
-    ]);
-
-    assert.equal((wrapped[1] as { type: string }).type, "ul");
   });
 
   it("coerces page Heading props.text into InlineText children", () => {

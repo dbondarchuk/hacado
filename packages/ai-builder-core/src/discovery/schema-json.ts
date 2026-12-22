@@ -111,6 +111,75 @@ export function zodSchemaToJson(
   return json;
 }
 
+/** Keep compatibility-only union branches out of the authoring schema. */
+function authoringSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(authoringSchema);
+  if (!value || typeof value !== "object") return value;
+
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(record)
+      .filter(([key]) => key !== "aiLegacyOnly")
+      .map(([key, child]) => [
+        key,
+        (key === "anyOf" || key === "oneOf") && Array.isArray(child)
+          ? child
+              .filter(
+                (branch) =>
+                  !branch ||
+                  typeof branch !== "object" ||
+                  !(branch as Record<string, unknown>).aiLegacyOnly,
+              )
+              .map(authoringSchema)
+          : authoringSchema(child),
+      ]),
+  );
+}
+
+/** Move nested definitions to the document root, where JSON Schema refs resolve. */
+function extractPropsDefinitions(props: unknown): {
+  props: unknown;
+  definitions?: Record<string, unknown>;
+} {
+  if (!props || typeof props !== "object" || Array.isArray(props)) {
+    return { props };
+  }
+
+  const { $defs, ...rest } = props as Record<string, unknown>;
+  if (!$defs || typeof $defs !== "object" || Array.isArray($defs)) {
+    return { props };
+  }
+
+  const definitions = $defs as Record<string, unknown>;
+  const used = new Set<string>();
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) return value.forEach(visit);
+    if (!value || typeof value !== "object") return;
+
+    for (const [key, child] of Object.entries(value)) {
+      if (
+        key === "$ref" &&
+        typeof child === "string" &&
+        child.startsWith("#/$defs/")
+      ) {
+        const name = child.slice("#/$defs/".length);
+        if (!used.has(name) && name in definitions) {
+          used.add(name);
+          visit(definitions[name]);
+        }
+      } else visit(child);
+    }
+  };
+
+  visit(rest);
+  return {
+    props: rest,
+    definitions: Object.fromEntries(
+      [...used].map((name) => [name, definitions[name]]),
+    ),
+  };
+}
+
 /**
  * AI-facing block schema: full props, style stub + style key names.
  * Avoids inlining huge style JSON that truncates lock/prop fields.
@@ -145,15 +214,23 @@ export function blockSchemaForAi(
   };
 
   if (!rootShape) {
-    result = { schema: zodSchemaToJson(schema) };
+    result = { schema: authoringSchema(zodSchemaToJson(schema)) };
   } else {
     const properties: Record<string, unknown> = {};
+    let definitions: Record<string, unknown> | undefined;
 
     if (rootShape.props) {
-      properties.props = zodSchemaToJson(
-        rootShape.props,
-        cacheKey ? `${cacheKey}:props` : undefined,
+      const extracted = extractPropsDefinitions(
+        authoringSchema(
+          zodSchemaToJson(
+            rootShape.props,
+            cacheKey ? `${cacheKey}:props` : undefined,
+          ),
+        ),
       );
+
+      properties.props = extracted.props;
+      definitions = extracted.definitions;
     }
 
     if (rootShape.style) {
@@ -163,9 +240,11 @@ export function blockSchemaForAi(
     for (const [key, value] of Object.entries(rootShape)) {
       if (key === "props" || key === "style") continue;
 
-      properties[key] = zodSchemaToJson(
-        value,
-        cacheKey ? `${cacheKey}:field:${key}` : undefined,
+      properties[key] = authoringSchema(
+        zodSchemaToJson(
+          value,
+          cacheKey ? `${cacheKey}:field:${key}` : undefined,
+        ),
       );
     }
 
@@ -173,6 +252,9 @@ export function blockSchemaForAi(
       schema: {
         type: "object",
         properties,
+        ...(definitions && Object.keys(definitions).length
+          ? { $defs: definitions }
+          : {}),
         description: supportedStyleProperties?.length
           ? "Block data schema. Style value definitions are omitted - use supportedStyles + getStyleSchema. Prop field descriptions come from the schema."
           : undefined,

@@ -27,7 +27,7 @@ export const SelectedBlockOverlay = forwardRef<
   return (
     <div
       ref={ref}
-      className="absolute border-2 border-blue-500"
+      className="absolute border-2 border-transparent"
       style={{
         top,
         left,

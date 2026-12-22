@@ -57,6 +57,7 @@ test("app SDK calls use the admin and public route namespaces", async () => {
         ["/api/apps/app-id/resource/123", "PATCH"],
       ],
     );
+
     assert.equal(calls[2].init?.cache, "no-store");
   } finally {
     globalThis.fetch = originalFetch;

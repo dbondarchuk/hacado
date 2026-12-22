@@ -1,5 +1,5 @@
 import type {
-  RichTextValue,
+  InlineRichTextValue,
   TextMark,
   VariableData,
 } from "../lib/rich-text-types";
@@ -28,8 +28,8 @@ export interface RTEContextValue {
   clearFormat: () => void;
 
   // Editor state
-  value: RichTextValue;
-  onChange: (value: RichTextValue) => void;
+  value: InlineRichTextValue;
+  onChange: (value: InlineRichTextValue) => void;
   editorRef: React.RefObject<HTMLDivElement | null>;
   defaultView: Window;
   documentElement: Document;

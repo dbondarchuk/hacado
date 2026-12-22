@@ -3,7 +3,7 @@
 import type React from "react";
 import { createContext, useCallback, useContext, useRef } from "react";
 import type {
-  RichTextValue,
+  InlineRichTextValue,
   TextMark,
   VariableData,
 } from "../lib/rich-text-types";
@@ -28,8 +28,8 @@ export function useRTEContext(): RTEContextValue {
 }
 
 export interface RTEProviderProps {
-  value: RichTextValue;
-  onChange: (value: RichTextValue) => void;
+  value: InlineRichTextValue;
+  onChange: (value: InlineRichTextValue) => void;
   editorRef: React.RefObject<HTMLDivElement | null>;
   defaultView: Window;
   documentElement: Document;
@@ -162,7 +162,7 @@ export function RTEProvider({
       const endPos = getBlockPosition(value, end);
 
       const activeMarks = getActiveMarks();
-      let newValue: RichTextValue;
+      let newValue: InlineRichTextValue;
 
       if (formatValue === "inherit") {
         newValue = removeMarkFromRange(

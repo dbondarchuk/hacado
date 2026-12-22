@@ -30,6 +30,7 @@ type BaseComboboxProps = React.ButtonHTMLAttributes<any> & {
   searchLabel?: string;
   placeholder?: string;
   noResultsLabel?: string;
+  popoverStyle?: React.CSSProperties;
   value?: string;
   listClassName?: string;
   useCategories?: boolean;
@@ -289,6 +290,7 @@ export const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       value: valueProp,
       useCategories,
       noResultsLabel,
+      popoverStyle,
       allowClear,
       ...rest
     } = props;
@@ -350,6 +352,7 @@ export const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
         </PopoverTrigger>
         <PopoverContent
           className={"min-w-max p-0 w-[var(--radix-popper-anchor-width)]"}
+          style={popoverStyle}
         >
           <Command shouldFilter={false}>
             <CommandInput

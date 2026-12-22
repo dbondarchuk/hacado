@@ -5,6 +5,7 @@ import type {
 import { generateId } from "@hacado/builder/helpers";
 import { normalizePlateBodyValue } from "@hacado/rte/plate-value";
 import type { BuilderKind } from "../types";
+import { normalizePageTextValue } from "./page-text";
 
 /** Matches page-builder-base `breakpoints` - keep in sync. */
 const VALID_BREAKPOINTS = new Set([
@@ -133,6 +134,10 @@ function collectPlatePlainText(value: unknown): string {
 
     if (record.children != null) {
       parts.push(collectPlatePlainText(record.children));
+    }
+
+    if (record.content != null) {
+      parts.push(collectPlatePlainText(record.content));
     }
   }
 
@@ -307,7 +312,7 @@ export function normalizeAiBlockData(
   if (isPlainObject(next.props)) {
     const props = { ...next.props };
 
-    // Text body: Plate nodes or markdown (schema); normalize aliases like "paragraph"→"p"
+    // Page text uses body blocks; email continues to use Plate nodes.
     if (type === "Text") {
       if (props.value == null && typeof props.text === "string") {
         props.value = props.text;
@@ -315,7 +320,10 @@ export function normalizeAiBlockData(
       }
 
       if (props.value != null) {
-        props.value = normalizePlateBodyValue(props.value);
+        props.value =
+          options?.builder === "email"
+            ? normalizePlateBodyValue(props.value)
+            : normalizePageTextValue(props.value);
       }
     }
 

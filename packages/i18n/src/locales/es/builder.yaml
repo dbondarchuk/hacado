@@ -5931,6 +5931,109 @@ emailBuilder:
       type: Tipo
       logoUrl: URL del logotipo
 rte:
+  body:
+    openLink: Abrir enlace
+    listStyle: Estilo de lista
+    listStyles:
+      disc: Disco
+      circle: Círculo
+      square: Cuadrado
+      decimal: Números
+      lowerAlpha: Letras minúsculas
+      upperAlpha: Letras mayúsculas
+      lowerRoman: Números romanos en minúsculas
+      upperRoman: Números romanos en mayúsculas
+    paragraph: Párrafo
+    quote: Cita
+    heading1: Encabezado 1
+    heading2: Encabezado 2
+    heading3: Encabezado 3
+    heading4: Encabezado 4
+    heading5: Encabezado 5
+    heading6: Encabezado 6
+    bullets: Lista con viñetas
+    numbers: Lista numerada
+    codeBlock: Bloque de código
+    codeLanguage: Lenguaje del código
+    codeLanguages:
+      plain: Texto sin formato
+      javascript: JavaScript
+      typescript: TypeScript
+      jsx: JSX
+      tsx: TSX
+      markup: HTML / XML
+      css: CSS
+      json: JSON
+      bash: Bash
+      python: Python
+      sql: SQL
+      java: Java
+      c: C
+      cpp: C++
+      csharp: "C#"
+      go: Go
+      rust: Rust
+      yaml: YAML
+      powershell: PowerShell
+      makefile: Makefile
+      dockerfile: Dockerfile
+      dart: Dart
+      fsharp: "F#"
+      gradle: Gradle
+      groovy: Groovy
+      kotlin: Kotlin
+      scala: Scala
+      php: PHP
+      scss: SCSS
+      swift: Swift
+      ruby: Ruby
+      markdown: Markdown
+      lua: Lua
+    table: "Tabla"
+    resizeColumn: "Cambiar ancho de columna"
+    resizeRow: "Cambiar altura de fila"
+    insertTable: "Insertar tabla"
+    rowBefore: "Insertar fila antes"
+    rowAfter: "Insertar fila después"
+    deleteRow: "Eliminar fila"
+    columnBefore: "Insertar columna antes"
+    columnAfter: "Insertar columna después"
+    deleteColumn: "Eliminar columna"
+    deleteTable: "Eliminar tabla"
+    mergeCells: "Combinar celdas"
+    splitCell: "Dividir celda"
+    headerCell: "Alternar celda de encabezado"
+    cellBorders: "Bordes de celda"
+    borderTop: "Borde superior"
+    borderRight: "Borde derecho"
+    borderBottom: "Borde inferior"
+    borderLeft: "Borde izquierdo"
+    borderNone: "Sin bordes"
+    borderAll: "Todos los bordes"
+    inlineCode: Código en línea
+    inlineCodeTooltip: Código en línea (⌘E)
+    image: Imagen
+    imageUrl: URL de la imagen
+    uploadImage: Subir desde el ordenador
+    imageCaption: Leyenda
+    imageAlt: Texto alternativo
+    removeImage: Eliminar imagen
+    resizeImage: Cambiar tamaño de imagen
+    imageUploadFailed: Error al subir la imagen
+    imageUploadProgress: "Subiendo {loaded} / {total}"
+    selectPage: Seleccionar página
+    rule: Separador
+    indent: Aumentar sangría
+    outdent: Reducir sangría
+    alignment: Alineación
+    alignLeft: Alinear a la izquierda
+    alignCenter: Centrar
+    alignRight: Alinear a la derecha
+    link: Enlace
+    unlink: Quitar enlace
+    linkUrl: URL del enlace
+    linkText: Texto del enlace
+    openNewTab: Abrir en una pestaña nueva
   toolbar:
     undo: Deshacer (⌘Z)
     redo: Rehacer (⌘⇧Z)

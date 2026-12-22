@@ -1,7 +1,9 @@
 import { isSlotLikeObject } from "@hacado/builder/reader";
 import {
+  bodyTextToString,
+  isBodyTextValue,
   richTextToString,
-  type RichTextValue,
+  type InlineRichTextValue,
 } from "@hacado/rte-inline/reader";
 import { plateValueToPlainTextBlocks } from "@hacado/rte/plain-text";
 import sanitizeHtml from "sanitize-html";
@@ -76,7 +78,7 @@ function stringifyInlineText(text: unknown): string {
   }
 
   if (typeof text === "string" || Array.isArray(text)) {
-    return richTextToString(text as string | RichTextValue).trim();
+    return richTextToString(text as string | InlineRichTextValue).trim();
   }
 
   return "";
@@ -97,6 +99,13 @@ function extractBlockText(block: EditorBlockLike): string[] {
 
   switch (type) {
     case "Text":
+      if (isBodyTextValue(props.value)) {
+        return bodyTextToString(props.value)
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+      }
+
       return plateValueToPlainTextBlocks(props.value as never)
         .map((line) => line.trim())
         .filter(Boolean);

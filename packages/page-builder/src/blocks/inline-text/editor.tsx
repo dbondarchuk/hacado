@@ -4,8 +4,6 @@ import {
   useCurrentBlock,
   useDispatchAction,
   useEditorArgs,
-  useIsSelectedBlock,
-  useSetSelectedBlockId,
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
@@ -18,30 +16,19 @@ import {
 import { EditableText, RichTextValue } from "@hacado/rte-inline";
 import { cn } from "@hacado/ui/cn";
 import { useDebounceCallback } from "@hacado/ui/hooks";
-import { useCallback, useRef } from "react";
 import { InlineTextProps } from "./schema";
 import { styles } from "./styles";
 
 export function InlineTextEditor({ props, style }: InlineTextProps) {
   const t = useI18n("builder");
-  const ref = useRef<HTMLInputElement>(null);
   const args = useEditorArgs();
   const currentBlock = useCurrentBlock<InlineTextProps>();
   const value = currentBlock?.data?.props?.text;
   const dispatchAction = useDispatchAction();
-  const setSelectedBlockId = useSetSelectedBlockId();
   const onResize = useResizeBlockStyles();
-  // const setRef = useSetCurrentBlockRef();
   const overlayProps = useBlockEditor(currentBlock.id, onResize);
 
-  const { document, overlayHost } = usePortalContext();
-
-  const isSelected = useIsSelectedBlock(currentBlock?.id);
-
-  const sanitizeConf = {
-    allowedTags: [],
-    allowedAttributes: {},
-  };
+  const { overlayHost } = usePortalContext();
 
   const onChange = useDebounceCallback(
     (value: RichTextValue) => {
@@ -63,15 +50,6 @@ export function InlineTextEditor({ props, style }: InlineTextProps) {
     300,
   );
 
-  const handleKeyPress = useCallback((e: React.KeyboardEvent) => {
-    const { key } = e;
-    if (key === "Enter") {
-      e.preventDefault();
-      ref?.current?.blur();
-      setSelectedBlockId(null);
-    }
-  }, []);
-
   const className = useClassName();
   const base = currentBlock.base;
 
@@ -83,29 +61,6 @@ export function InlineTextEditor({ props, style }: InlineTextProps) {
         styles={style}
         isEditor
       />
-      {/* {isSelected ? (
-        <EditableText
-          value={value ?? "Simple text"}
-          onChange={onChange}
-          placeholder={t("pageBuilder.blocks.inlineText.placeholder")}
-          className={cn(className, base?.className)}
-          id={base?.id}
-          onClick={overlayProps.onClick}
-          inline={true}
-          variables={args}
-          documentElement={document}
-          ref={overlayProps.ref}
-        />
-      ) : (
-        <StaticText
-          value={value ?? "Simple text"}
-          inline={true}
-          className={cn(className, base?.className)}
-          id={base?.id}
-          onClick={overlayProps.onClick}
-          ref={overlayProps.ref}
-        />
-      )} */}
       <EditableText
         value={value ?? ""}
         onChange={onChange}
@@ -113,12 +68,10 @@ export function InlineTextEditor({ props, style }: InlineTextProps) {
         className={cn(className, base?.className)}
         id={base?.id}
         onClick={overlayProps.onClick}
-        inline={true}
-        variables={args}
-        documentElement={document}
         portalElement={overlayHost}
+        variables={args}
         allowCatalogFonts
-        ref={overlayProps.ref}
+        editorRef={overlayProps.ref}
       />
     </>
   );

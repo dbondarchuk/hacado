@@ -251,6 +251,7 @@ async function executeBuilderAIToolInner(
     case "validateOperations": {
       const normalized = normalizeEditorOperations(
         Array.isArray(args.operations) ? args.operations : [],
+        { builder: deps.adapter.builder, document: deps.document },
       );
 
       if (normalized.issues.length) {
@@ -298,6 +299,7 @@ async function executeBuilderAIToolInner(
     case "proposeDocumentOperations": {
       const normalized = normalizeEditorOperations(
         Array.isArray(args.operations) ? args.operations : [],
+        { builder: deps.adapter.builder, document: deps.document },
       );
 
       const operations =

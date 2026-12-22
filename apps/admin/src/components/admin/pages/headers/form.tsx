@@ -11,7 +11,7 @@ import { I18nRichText } from "@hacado/i18n/components";
 import type { AdminKeys } from "@hacado/i18n/keys";
 import { Header } from "@hacado/page-builder-base/reader";
 import { ColorExtendedInput } from "@hacado/page-builder-base/style-inputs";
-import { EditableText, richTextToString } from "@hacado/rte-inline";
+import { bodyTextToString, EditableText } from "@hacado/rte-inline";
 import { LinkMenuItem } from "@hacado/types/configuration/styling";
 import {
   getPageHeaderSchemaWithUniqueNameCheck,
@@ -539,7 +539,7 @@ export const PageHeaderForm: React.FC<{
                   }
                   onChange={(value) => {
                     field.onChange(
-                      richTextToString(value).trim() ? value : undefined,
+                      bodyTextToString(value).trim() ? value : undefined,
                     );
                   }}
                   className={cn(

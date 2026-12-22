@@ -131,6 +131,7 @@ export type FontLibraryComboboxProps = {
   detail?: "full" | "compact";
   /** Sort the current value to the top of the list (install wizard). */
   prioritizeSelected?: boolean;
+  popoverStyle?: React.CSSProperties;
 };
 
 export function FontLibraryCombobox({
@@ -143,6 +144,7 @@ export function FontLibraryCombobox({
   size,
   detail = "full",
   prioritizeSelected = false,
+  popoverStyle,
 }: FontLibraryComboboxProps) {
   const t = useI18n("admin");
 
@@ -177,6 +179,7 @@ export function FontLibraryCombobox({
     size,
     searchLabel: searchLabel ?? t("appearance.styling.form.selectFont"),
     customSearch,
+    popoverStyle,
   };
 
   if (allowClear) {

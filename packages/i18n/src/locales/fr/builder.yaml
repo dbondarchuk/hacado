@@ -5931,6 +5931,109 @@ emailBuilder:
       type: Taper
       logoUrl: URL du logo
 rte:
+  body:
+    openLink: Ouvrir le lien
+    listStyle: Style de liste
+    listStyles:
+      disc: Disque
+      circle: Cercle
+      square: Carré
+      decimal: Nombres
+      lowerAlpha: Lettres minuscules
+      upperAlpha: Lettres majuscules
+      lowerRoman: Chiffres romains minuscules
+      upperRoman: Chiffres romains majuscules
+    paragraph: Paragraphe
+    quote: Citation
+    heading1: Titre 1
+    heading2: Titre 2
+    heading3: Titre 3
+    heading4: Titre 4
+    heading5: Titre 5
+    heading6: Titre 6
+    bullets: Liste à puces
+    numbers: Liste numérotée
+    codeBlock: Bloc de code
+    codeLanguage: Langage du code
+    codeLanguages:
+      plain: Texte brut
+      javascript: JavaScript
+      typescript: TypeScript
+      jsx: JSX
+      tsx: TSX
+      markup: HTML / XML
+      css: CSS
+      json: JSON
+      bash: Bash
+      python: Python
+      sql: SQL
+      java: Java
+      c: C
+      cpp: C++
+      csharp: "C#"
+      go: Go
+      rust: Rust
+      yaml: YAML
+      powershell: PowerShell
+      makefile: Makefile
+      dockerfile: Dockerfile
+      dart: Dart
+      fsharp: "F#"
+      gradle: Gradle
+      groovy: Groovy
+      kotlin: Kotlin
+      scala: Scala
+      php: PHP
+      scss: SCSS
+      swift: Swift
+      ruby: Ruby
+      markdown: Markdown
+      lua: Lua
+    table: "Tableau"
+    resizeColumn: "Redimensionner la colonne"
+    resizeRow: "Redimensionner la ligne"
+    insertTable: "Insérer un tableau"
+    rowBefore: "Insérer une ligne avant"
+    rowAfter: "Insérer une ligne après"
+    deleteRow: "Supprimer la ligne"
+    columnBefore: "Insérer une colonne avant"
+    columnAfter: "Insérer une colonne après"
+    deleteColumn: "Supprimer la colonne"
+    deleteTable: "Supprimer le tableau"
+    mergeCells: "Fusionner les cellules"
+    splitCell: "Diviser la cellule"
+    headerCell: "Basculer la cellule d’en-tête"
+    cellBorders: "Bordures de cellule"
+    borderTop: "Bordure supérieure"
+    borderRight: "Bordure droite"
+    borderBottom: "Bordure inférieure"
+    borderLeft: "Bordure gauche"
+    borderNone: "Sans bordure"
+    borderAll: "Toutes les bordures"
+    inlineCode: Code en ligne
+    inlineCodeTooltip: Code en ligne (⌘E)
+    image: Image
+    imageUrl: URL de l’image
+    uploadImage: Importer depuis l’ordinateur
+    imageCaption: Légende
+    imageAlt: Texte alternatif
+    removeImage: Supprimer l’image
+    resizeImage: Redimensionner l’image
+    imageUploadFailed: Échec de l’importation de l’image
+    imageUploadProgress: "Importation {loaded} / {total}"
+    selectPage: Choisir une page
+    rule: Séparateur
+    indent: Augmenter le retrait
+    outdent: Réduire le retrait
+    alignment: Alignement
+    alignLeft: Aligner à gauche
+    alignCenter: Centrer
+    alignRight: Aligner à droite
+    link: Lien
+    unlink: Supprimer le lien
+    linkUrl: URL du lien
+    linkText: Texte du lien
+    openNewTab: Ouvrir dans un nouvel onglet
   toolbar:
     undo: Annuler (⌘Z)
     redo: Refaire (⌘⇧Z)

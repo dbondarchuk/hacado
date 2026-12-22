@@ -2,6 +2,7 @@ export type TextMark = {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  code?: boolean;
   strikethrough?: boolean;
   superscript?: boolean;
   subscript?: boolean;
@@ -25,7 +26,8 @@ export type Block = {
   content: TextNode[];
 };
 
-export type RichTextValue = Block[];
+export type InlineRichTextValue = Block[];
+export type { RichTextValue } from "./body-text";
 
 export type DisabledFeatures = Array<
   keyof TextMark | "clearFormat" | "undo" | "redo"

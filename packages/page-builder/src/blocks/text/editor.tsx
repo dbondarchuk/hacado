@@ -8,47 +8,60 @@ import {
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
+import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
-import { PlateEditor, PlateStaticEditor } from "@hacado/rte";
-import { normalizePlateBodyValue } from "@hacado/rte/plate-value";
+import {
+  BodyTextReader,
+  EditableText,
+  toBodyTextValue,
+} from "@hacado/rte-inline";
 import { cn } from "@hacado/ui/cn";
 import { useDebounceCallback } from "@hacado/ui/hooks";
+import React from "react";
 import { TextProps } from "./schema";
 import { styles } from "./styles";
 import { getDefaults } from "./styles.default";
 
 export const TextEditor = ({ props, style }: TextProps) => {
+  const t = useI18n("builder");
   const currentBlock = useCurrentBlock<TextProps>();
   const overlayProps = useBlockEditor(currentBlock.id);
-  const value = normalizePlateBodyValue(currentBlock?.data?.props?.value);
+  const value = toBodyTextValue(currentBlock?.data?.props?.value);
+  const empty =
+    value.length === 1 &&
+    value[0].type === "paragraph" &&
+    (value[0].content ?? []).every((leaf) => !leaf.text && !leaf.break);
+
   const dispatchAction = useDispatchAction();
   const isSelected = useIsSelectedBlock(currentBlock?.id);
   const isOverlay = useIsCurrentBlockOverlay();
+  const [uploading, setUploading] = React.useState(false);
 
-  const shouldShowEditor = isSelected && !isOverlay;
+  const shouldShowEditor = (isSelected || uploading) && !isOverlay;
+
+  const dispatchValue = (value: any) => {
+    dispatchAction({
+      type: "set-block-data",
+      value: {
+        blockId: currentBlock.id,
+        data: {
+          ...currentBlock.data,
+          props: { ...currentBlock.data?.props, value },
+        },
+      },
+    });
+  };
 
   const onChange = useDebounceCallback(
     (value: any) => {
-      dispatchAction({
-        type: "set-block-data",
-        value: {
-          blockId: currentBlock.id,
-          data: {
-            ...currentBlock.data,
-            props: {
-              ...currentBlock.data?.props,
-              value,
-            },
-          },
-        },
-      });
+      dispatchValue(value);
     },
     [dispatchAction, currentBlock],
     300,
   );
 
   const className = useClassName();
-  const { document } = usePortalContext();
+  const { overlayHost } = usePortalContext();
   const defaults = getDefaults({ props, style }, true);
   const base = currentBlock?.base;
 
@@ -67,19 +80,24 @@ export const TextEditor = ({ props, style }: TextProps) => {
         {...overlayProps}
       >
         {shouldShowEditor ? (
-          <PlateEditor
+          <EditableText
+            multiline
+            allowCatalogFonts
+            disabled={!isSelected}
+            onUploadingChange={setUploading}
+            onUploadComplete={dispatchValue}
+            key={currentBlock.id}
             value={value}
             onChange={onChange}
-            overlayToolbar
-            className={cn(
-              "w-full min-w-0 bg-transparent border-0 focus-visible:ring-0 rounded-none h-auto p-0 border-none leading-normal md:leading-normal",
-              className,
-              base?.className,
-            )}
-            document={document}
+            className="w-full min-w-0 bg-transparent border-0 rounded-none h-auto p-0 border-none leading-normal md:leading-normal"
+            portalElement={overlayHost}
           />
+        ) : empty ? (
+          <span style={{ opacity: 0.5 }}>
+            {t("pageBuilder.blocks.inlineText.placeholder")}
+          </span>
         ) : (
-          <PlateStaticEditor value={value} />
+          <BodyTextReader value={value} />
         )}
       </div>
     </>

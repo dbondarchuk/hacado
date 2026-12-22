@@ -378,4 +378,42 @@ imageZoom:
   zoomIn: Zoomer
   zoomOut: Zoom arrière
   resetZoom: Réinitialiser le zoom
-
+codeBlock:
+  language: Langage du code
+  copy: Copier le code
+  copied: Copié
+  copyFailed: Impossible de copier le code
+  languages:
+    plain: Texte brut
+    javascript: JavaScript
+    typescript: TypeScript
+    jsx: JSX
+    tsx: TSX
+    markup: HTML / XML
+    css: CSS
+    json: JSON
+    bash: Bash
+    python: Python
+    sql: SQL
+    java: Java
+    c: C
+    cpp: C++
+    csharp: "C#"
+    go: Go
+    rust: Rust
+    yaml: YAML
+    powershell: PowerShell
+    makefile: Makefile
+    dockerfile: Dockerfile
+    dart: Dart
+    fsharp: "F#"
+    gradle: Gradle
+    groovy: Groovy
+    kotlin: Kotlin
+    scala: Scala
+    php: PHP
+    scss: SCSS
+    swift: Swift
+    ruby: Ruby
+    markdown: Markdown
+    lua: Lua

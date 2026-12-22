@@ -17,6 +17,10 @@ import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
 import { Type } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useRTEContext } from "../../context/rte-context";
+import {
+  monospaceFontFamily,
+  normalizeFontFamily,
+} from "../../lib/text-format-styles";
 
 export const FONT_FAMILIES: {
   name: string;
@@ -91,7 +95,7 @@ export const FONT_FAMILIES: {
   {
     name: "MONOSPACE",
     label: "rte.plugins.fontFamily.options.monospace",
-    value: '"Nimbus Mono PS", "Courier New", "Cutive Mono", monospace',
+    value: monospaceFontFamily,
   },
 ];
 
@@ -131,7 +135,13 @@ function ensureCatalogFontLoaded(family: string) {
 
 function activeIsCustom(active?: string) {
   if (!active || active === "inherit") return false;
-  if (FONT_FAMILIES.some((font) => font.value === active)) return false;
+  if (
+    FONT_FAMILIES.some(
+      (font) => normalizeFontFamily(font.value) === normalizeFontFamily(active),
+    )
+  ) {
+    return false;
+  }
 
   const first = active
     .split(",")[0]
@@ -141,14 +151,14 @@ function activeIsCustom(active?: string) {
   return !!first && isCatalogFont(first);
 }
 
-function activeCustomFamily(active?: string) {
+export function activeCustomFamily(active?: string) {
   if (!active) return undefined;
   if (isCatalogFont(active)) return active;
 
   const first = active
     .split(",")[0]
-    ?.replace(/^["']|["']$/g, "")
-    .trim();
+    ?.trim()
+    .replace(/^["']|["']$/g, "");
 
   return first && isCatalogFont(first) ? first : undefined;
 }
@@ -231,7 +241,8 @@ export function FontFamilyToolbarButton() {
             checked={
               (!isCustom &&
                 !pickingCustom &&
-                (activeMarks.fontFamily === font.value ||
+                (normalizeFontFamily(activeMarks.fontFamily ?? "") ===
+                  normalizeFontFamily(font.value) ||
                   (!activeMarks.fontFamily && font.value === "inherit"))) ||
               false
             }

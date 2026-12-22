@@ -97,6 +97,15 @@ function applyOverlayGeometry(box: HTMLElement, geometry: BlockGeometry) {
   box.style.height = `${geometry.height}px`;
 }
 
+function outlineGeometry(geometry: BlockGeometry): BlockGeometry {
+  return {
+    top: geometry.top - 2,
+    left: geometry.left - 2,
+    width: geometry.width + 4,
+    height: geometry.height + 4,
+  };
+}
+
 // ---------------------------
 // Types
 // ---------------------------
@@ -520,6 +529,7 @@ const OverlayLayer = () => {
 
   const [isResizing, setIsResizing] = useState(false);
   const selectedBoxRef = useRef<HTMLDivElement>(null);
+  const selectedOutlineRef = useRef<HTMLDivElement>(null);
   const hoveredBoxRef = useRef<HTMLDivElement>(null);
 
   const disableAnimation = useDisableAnimation();
@@ -545,14 +555,19 @@ const OverlayLayer = () => {
     let raf = 0;
     const tick = () => {
       if (selectedBlockElement && selectedBoxRef.current) {
-        applyOverlayGeometry(
-          selectedBoxRef.current,
-          toOverlayGeometry(
-            selectedBlockElement.getBoundingClientRect(),
-            overlayHost,
-            document.defaultView,
-          ),
+        const geometry = toOverlayGeometry(
+          selectedBlockElement.getBoundingClientRect(),
+          overlayHost,
+          document.defaultView,
         );
+
+        applyOverlayGeometry(selectedBoxRef.current, geometry);
+        if (selectedOutlineRef.current) {
+          applyOverlayGeometry(
+            selectedOutlineRef.current,
+            outlineGeometry(geometry),
+          );
+        }
       }
 
       if (
@@ -664,18 +679,38 @@ const OverlayLayer = () => {
 
   return createPortal(
     <div className="absolute inset-0 pointer-events-none z-[25] overflow-visible">
-      {hoveredBlock && selectedId !== hoveredId && !isResizing && (
-        <div
-          ref={hoveredBoxRef}
-          className="absolute border border-blue-300"
-          style={{
-            top: hoveredBlock.top,
-            left: hoveredBlock.left,
-            width: hoveredBlock.width,
-            height: hoveredBlock.height,
-          }}
-        />
-      )}
+      <div
+        className={
+          overlayHost
+            ? "absolute inset-0 overflow-hidden"
+            : "absolute inset-0 overflow-visible"
+        }
+      >
+        {hoveredBlock && selectedId !== hoveredId && !isResizing && (
+          <div
+            ref={hoveredBoxRef}
+            className="absolute border border-blue-300"
+            style={{
+              top: hoveredBlock.top,
+              left: hoveredBlock.left,
+              width: hoveredBlock.width,
+              height: hoveredBlock.height,
+            }}
+          />
+        )}
+        {selectedBlock &&
+          selectedId &&
+          rootBlockId !== selectedId &&
+          selectedBlockMeta &&
+          !disable?.overlay && (
+            <div
+              ref={selectedOutlineRef}
+              aria-hidden="true"
+              className="absolute border-2 border-blue-500"
+              style={outlineGeometry(selectedBlock)}
+            />
+          )}
+      </div>
 
       {selectedBlock &&
         selectedId &&

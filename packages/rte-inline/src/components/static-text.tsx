@@ -1,10 +1,10 @@
 import { forwardRef, Ref } from "react";
-import type { RichTextValue } from "../lib/rich-text-types";
+import type { InlineRichTextValue } from "../lib/rich-text-types";
 import { stringToRichText } from "../lib/rich-text-utils";
 import { richTextToHtml } from "../styles/apply-text-styles";
 
 interface StaticTextProps {
-  value: RichTextValue | string;
+  value: InlineRichTextValue | string;
   inline?: boolean;
   className?: string;
   id?: string;

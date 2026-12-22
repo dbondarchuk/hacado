@@ -28,6 +28,7 @@ export type AssetImageConstraints = {
 
 export type AssetSelectorInputProps = {
   value?: string | null;
+  id?: string;
   onChange?: (value: string, label?: string) => void;
   onBlur?: () => void;
   accept?: string;
@@ -40,6 +41,10 @@ export type AssetSelectorInputProps = {
   className?: string;
   imageConstraints?: AssetImageConstraints;
   onConstraintError?: (code: FaviconConstraintErrorCode) => void;
+  onOpenChange?: (open: boolean) => void;
+  portalContainer?: React.ComponentProps<
+    typeof AssetSelectorDialog
+  >["portalContainer"];
 } & VariantProps<typeof inputVariants>;
 
 const isAbsoluteUrl = (url: string) => /^https?:\/\//i.test(url);
@@ -71,10 +76,17 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
   className,
   imageConstraints,
   onConstraintError,
+  onOpenChange,
+  portalContainer,
   ...rest
 }) => {
   const t = useI18n("ui");
   const [open, setIsOpen] = React.useState(false);
+  const acceptList = React.useMemo(() => parseAcceptList(accept), [accept]);
+  const setOpen = (value: boolean) => {
+    setIsOpen(value);
+    onOpenChange?.(value);
+  };
 
   const reportConstraintError = (code: FaviconConstraintErrorCode) => {
     toast.error(
@@ -163,11 +175,12 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
   return (
     <InputGroup className={className}>
       <AssetSelectorDialog
-        accept={parseAcceptList(accept)}
+        accept={acceptList}
         onlyAssets={onlyAssets}
         allowPrivate={allowPrivate}
         isOpen={open}
-        close={() => setIsOpen(false)}
+        close={() => setOpen(false)}
+        portalContainer={portalContainer}
         onSelected={(asset) => {
           void select(asset);
         }}
@@ -190,7 +203,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
         variant="outline"
         disabled={disabled}
         className={InputGroupAddonClasses({ h: rest.h })}
-        onClick={() => setIsOpen(true)}
+        onClick={() => setOpen(true)}
       >
         {t("form.select")}
       </Button>

@@ -1,7 +1,12 @@
 import type React from "react";
 // @ts-ignore It's there but not typed
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import type { RichTextValue, TextMark, TextNode } from "../lib/rich-text-types";
+import type {
+  InlineRichTextValue,
+  TextMark,
+  TextNode,
+} from "../lib/rich-text-types";
+import { inlineCodeStyle } from "../lib/text-format-styles";
 import { pluginRegistry } from "../plugins";
 
 export function applyTextStyles(node: TextNode): React.CSSProperties {
@@ -40,7 +45,17 @@ export function wrapWithMarkElements(
 
   // Apply styles first if there are any
   if (Object.keys(styles).length > 0) {
-    content = <span style={styles}>{content}</span>;
+    const inlineStyles = marks.code
+      ? {
+          ...styles,
+          fontFamily: undefined,
+          fontSize: undefined,
+          lineHeight: undefined,
+          backgroundColor: undefined,
+        }
+      : styles;
+
+    content = <span style={inlineStyles}>{content}</span>;
   }
 
   // Apply element wrappers from plugins
@@ -71,10 +86,27 @@ export function wrapWithMarkElements(
     }
   }
 
+  if (marks.code) {
+    content = (
+      <code
+        data-rte-inline-code="true"
+        style={{
+          ...inlineCodeStyle,
+          fontFamily: marks.fontFamily ?? inlineCodeStyle.fontFamily,
+        }}
+      >
+        {content}
+      </code>
+    );
+  }
+
   return content;
 }
 
-export function richTextToHtml(value: RichTextValue, inline = false): string {
+export function richTextToHtml(
+  value: InlineRichTextValue,
+  inline = false,
+): string {
   const blocks = value.map((block) =>
     block.content.map((node) => {
       const styles = applyTextStyles(node);

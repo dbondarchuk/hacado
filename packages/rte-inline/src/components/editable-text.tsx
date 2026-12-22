@@ -1,970 +1,800 @@
 "use client";
 
-import { cn } from "@hacado/ui/cn";
-import { useDebounceCallback } from "@hacado/ui/hooks";
-import { mergeRefs } from "@hacado/ui/utils";
-import type React from "react";
 import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@hacado/ui/context-menu";
+import React from "react";
 import { createPortal } from "react-dom";
-import { RTEProvider, useRTEContext } from "../context/rte-context";
-import type {
-  DisabledFeatures,
-  RichTextValue,
-  TextMark,
-  VariableData,
-} from "../lib/rich-text-types";
+import { codeText } from "../lib/code-text";
+import { bodyTextToMarkdown, markdownToBodyText } from "../lib/markdown";
+import { CodeBlockActions } from "./code-block-actions";
 import {
-  getSelectionPositions,
-  htmlToRichText,
-  normalizeRichText,
-  stringToRichText,
-} from "../lib/rich-text-utils";
-import { pluginRegistry } from "../plugins";
-import { richTextToHtml } from "../styles/apply-text-styles";
-import { FloatingToolbar } from "./floating-toolbar";
+  exitCodeBlock,
+  exitCodeBlockAtEnd,
+  isAtCodeBlockEnd,
+  normalizeTrailingCodeBreak,
+} from "./editable-text/code-block";
+import { BLOCK_TAGS } from "./editable-text/dom-parser";
+import { ImageActions } from "./editable-text/image-actions";
+import {
+  normalizeTypingAnchors,
+  preserveTypingAnchorCaret,
+  typingAnchorForRange,
+} from "./editable-text/inline-commands";
+import { TableFloatingToolbar } from "./editable-text/table-floating-toolbar";
+import { resizeTable, tableTab } from "./editable-text/table-interaction";
+import { TableResizeHandles } from "./editable-text/table-resize-handles";
 import { VariableAutocomplete } from "./variable-autocomplete";
 
-interface EditableTextProps {
-  value: RichTextValue | string;
-  onChange: (value: RichTextValue) => void;
-  placeholder?: string;
-  className?: string;
-  inline?: boolean;
-  variables?: VariableData;
-  disabledFeatures?: DisabledFeatures;
-  id?: string;
-  onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
-  documentElement?: Document;
-  /** CSS selector within documentElement (default: body). Ignored when portalElement is set. */
-  portalContainer?: string;
-  /**
-   * Explicit portal host (e.g. builder overlay host outside the iframe).
-   * When set, toolbar coordinates are mapped into this element's box.
-   */
-  portalElement?: HTMLElement | null;
-  /** Enable Google Fonts catalog picker (page/footer builder only). */
-  allowCatalogFonts?: boolean;
-  disabled?: boolean;
-}
-
-/**
- * Map an iframe-viewport client rect into coordinates relative to portalHost
- * (parent-page overlay). Mirrors builder overlay geometry mapping.
- */
-function positionInPortalHost(
-  rect: DOMRect,
-  portalHost: HTMLElement,
-  sourceView: Window,
-  offsetTop = 0,
-): { top: number; left: number } {
-  const hostRect = portalHost.getBoundingClientRect();
-  const ownerDoc = portalHost.ownerDocument;
-  let frameTop = hostRect.top;
-  let frameLeft = hostRect.left;
-
-  for (const frame of ownerDoc.querySelectorAll("iframe")) {
-    try {
-      if (frame.contentWindow !== sourceView) continue;
-
-      const iframeRect = frame.getBoundingClientRect();
-      frameTop = iframeRect.top;
-      frameLeft = iframeRect.left;
-      break;
-    } catch {
-      // cross-origin
-    }
-  }
-
-  return {
-    top: rect.top + frameTop - hostRect.top + offsetTop,
-    left: rect.left + frameLeft - hostRect.left + rect.width / 2,
-  };
-}
-
-// Inner component that uses the context
-const EditableTextInner = forwardRef<
-  HTMLDivElement,
-  Omit<EditableTextProps, "value" | "onChange"> & {
-    richTextValue: RichTextValue;
-    popoverRefs: React.RefObject<Set<HTMLElement>>;
-  }
->(
-  (
-    {
-      placeholder = "Type something...",
-      className = "",
-      inline = false,
-      variables,
-      id,
-      onClick,
-      disabledFeatures = [],
-      documentElement = document,
-      portalContainer = "body",
-      portalElement = null,
-      richTextValue,
-      popoverRefs,
-      disabled = false,
-    },
-    ref,
-  ) => {
-    const rteContext = useRTEContext();
-    const defaultView = documentElement.defaultView ?? window;
-    const editorRef = rteContext.editorRef;
-    const toolbarRef = useRef<HTMLDivElement>(null);
-    const autocompleteRef = useRef<HTMLDivElement>(null);
-    const savedSelectionRef = useRef<{ start: number; end: number } | null>(
-      null,
-    );
-
-    const [showToolbar, setShowToolbar] = useState(false);
-    const [toolbarPosition, setToolbarPosition] = useState({ top: 0, left: 0 });
-    const [activeMarks, setActiveMarks] = useState<{
-      marks: Partial<TextMark>;
-      hasMixed: Set<keyof TextMark>;
-    }>({
-      marks: {},
-      hasMixed: new Set(),
-    });
-
-    const [showAutocomplete, setShowAutocomplete] = useState(false);
-    const [autocompletePosition, setAutocompletePosition] = useState({
-      top: 0,
-      left: 0,
-    });
-
-    const [variableQuery, setVariableQuery] = useState("");
-
-    const renderToHTML = useCallback(
-      (blocks: RichTextValue): string => {
-        return richTextToHtml(blocks, inline);
-        // if (disableNewlines) {
-        //   return blocks
-        //     .map((block) =>
-        //       block.content
-        //         .map((node) => {
-        //           const styles = applyTextStyles(node);
-        //           let content: string = node.text;
-        //           let styleStr = "";
-
-        //           if (Object.keys(styles).length > 0) {
-        //             styleStr = Object.entries(styles)
-        //               .map(([key, val]) => {
-        //                 const cssKey = key
-        //                   .replace(/([A-Z])/g, "-$1")
-        //                   .toLowerCase();
-        //                 return `${cssKey}:${val}`;
-        //               })
-        //               .join(";");
-        //           }
-
-        //           if (node.marks) {
-        //             if (node.marks.superscript)
-        //               content = `<sup style="${styleStr}">${content}</sup>`;
-        //             else if (node.marks.subscript)
-        //               content = `<sub style="${styleStr}">${content}</sub>`;
-        //             else if (node.marks.bold && !node.marks.fontWeight)
-        //               content = `<strong style="${styleStr}">${content}</strong>`;
-        //             else if (styleStr)
-        //               content = `<span style="${styleStr}">${content}</span>`;
-
-        //             if (node.marks.italic) content = `<em>${content}</em>`;
-        //             if (node.marks.underline) content = `<u>${content}</u>`;
-        //             if (node.marks.strikethrough) content = `<s>${content}</s>`;
-        //           } else if (styleStr) {
-        //             content = `<span style="${styleStr}">${content}</span>`;
-        //           }
-
-        //           return content;
-        //         })
-        //         .join("")
-        //     )
-        //     .join(" ");
-        // }
-
-        // return blocks
-        //   .map((block) => {
-        //     const content = block.content
-        //       .map((node) => {
-        //         const styles = applyTextStyles(node);
-        //         let content: string = node.text || "<br>";
-        //         let styleStr = "";
-
-        //         if (Object.keys(styles).length > 0) {
-        //           styleStr = Object.entries(styles)
-        //             .map(([key, val]) => {
-        //               const cssKey = key.replace(/([A-Z])/g, "-$1").toLowerCase();
-        //               return `${cssKey}:${val}`;
-        //             })
-        //             .join(";");
-        //         }
-
-        //         if (node.marks) {
-        //           if (node.marks.superscript)
-        //             content = `<sup style="${styleStr}">${content}</sup>`;
-        //           else if (node.marks.subscript)
-        //             content = `<sub style="${styleStr}">${content}</sub>`;
-        //           else if (node.marks.bold && !node.marks.fontWeight)
-        //             content = `<strong style="${styleStr}">${content}</strong>`;
-        //           else if (styleStr)
-        //             content = `<span style="${styleStr}">${content}</span>`;
-
-        //           if (node.marks.italic) content = `<em>${content}</em>`;
-        //           if (node.marks.underline) content = `<u>${content}</u>`;
-        //           if (node.marks.strikethrough) content = `<s>${content}</s>`;
-        //         } else if (styleStr) {
-        //           content = `<span style="${styleStr}">${content}</span>`;
-        //         }
-
-        //         return content;
-        //       })
-        //       .join("");
-
-        //     return `<div>${content || "<br>"}</div>`;
-        //   })
-        //   .join("");
-      },
-      [inline],
-    );
-
-    const getTextOffset = useCallback(
-      (root: Node, node: Node, offset: number): number => {
-        let pos = 0;
-        const walker = documentElement.createTreeWalker(
-          root,
-          NodeFilter.SHOW_TEXT,
-        );
-
-        let currentNode = walker.nextNode();
-        while (currentNode) {
-          if (currentNode === node) {
-            return pos + offset;
-          }
-
-          pos += currentNode.textContent?.length || 0;
-          currentNode = walker.nextNode();
-        }
-
-        return pos;
-      },
-      [documentElement],
-    );
-
-    const setRangeFromOffset = useCallback(
-      (root: Node, range: Range, start: number, end: number) => {
-        let pos = 0;
-        const walker = documentElement.createTreeWalker(
-          root,
-          NodeFilter.SHOW_TEXT,
-        );
-
-        let startSet = false;
-        let endSet = false;
-
-        let currentNode = walker.nextNode();
-        while (currentNode && !endSet) {
-          const nodeLength = currentNode.textContent?.length || 0;
-
-          if (!startSet && pos + nodeLength >= start) {
-            range.setStart(currentNode, Math.min(start - pos, nodeLength));
-            startSet = true;
-          }
-
-          if (startSet && pos + nodeLength >= end) {
-            range.setEnd(currentNode, Math.min(end - pos, nodeLength));
-            endSet = true;
-          }
-
-          pos += nodeLength;
-          currentNode = walker.nextNode();
-        }
-      },
-      [documentElement],
-    );
-
-    const isUpdatingRef = useRef(false);
-
-    useEffect(() => {
-      if (!editorRef.current || isUpdatingRef.current) return;
-
-      const expectedHTML = renderToHTML(richTextValue);
-      const currentHTML = editorRef.current.innerHTML;
-
-      if (currentHTML === expectedHTML) return;
-
-      const selection = defaultView.getSelection();
-      let savedRange: { start: number; end: number } | null = null;
-
-      if (
-        selection &&
-        selection.rangeCount > 0 &&
-        editorRef.current.contains(selection.anchorNode)
-      ) {
-        const range = selection.getRangeAt(0);
-        savedRange = {
-          start: getTextOffset(
-            editorRef.current,
-            range.startContainer,
-            range.startOffset,
-          ),
-          end: getTextOffset(
-            editorRef.current,
-            range.endContainer,
-            range.endOffset,
-          ),
-        };
-      }
-
-      isUpdatingRef.current = true;
-      editorRef.current.innerHTML = expectedHTML;
-      isUpdatingRef.current = false;
-
-      if (savedRange && editorRef.current.firstChild) {
-        try {
-          const newRange = documentElement.createRange();
-          const sel = defaultView.getSelection();
-          setRangeFromOffset(
-            editorRef.current,
-            newRange,
-            savedRange.start,
-            savedRange.end,
-          );
-
-          sel?.removeAllRanges();
-          sel?.addRange(newRange);
-        } catch (e) {
-          // Ignore cursor restoration errors
-        }
-      }
-    }, [
-      richTextValue,
-      renderToHTML,
-      getTextOffset,
-      setRangeFromOffset,
-      editorRef,
-      defaultView,
-      documentElement,
-    ]);
-
-    const parseHTMLToRichText = useCallback(
-      (html: string): RichTextValue => {
-        return htmlToRichText(html, defaultView);
-      },
-      [defaultView],
-    );
-
-    const handleInput = useCallback(() => {
-      if (!editorRef.current || isUpdatingRef.current) return;
-
-      const html = editorRef.current.innerHTML;
-
-      const newValue = parseHTMLToRichText(html);
-      const normalized = normalizeRichText(newValue);
-
-      rteContext.onChange(normalized);
-
-      setTimeout(() => detectVariableInput(), 0);
-    }, [rteContext, parseHTMLToRichText]);
-
-    const detectVariableInput = useCallback(() => {
-      if (!variables || !editorRef.current) return;
-
-      const selection = defaultView.getSelection();
-      if (!selection || selection.rangeCount === 0) return;
-
-      const range = selection.getRangeAt(0);
-      const textBefore =
-        range.startContainer.textContent?.slice(0, range.startOffset) || "";
-
-      const lastOpenBrace = textBefore.lastIndexOf("{{");
-
-      if (lastOpenBrace === -1) {
-        setShowAutocomplete(false);
-        return;
-      }
-
-      const textAfterBrace = textBefore.slice(lastOpenBrace + 2);
-      const hasCloseBrace = textAfterBrace.includes("}}");
-
-      if (!hasCloseBrace) {
-        setVariableQuery(textAfterBrace);
-        setShowAutocomplete(true);
-
-        const rect = range.getBoundingClientRect();
-
-        if (portalElement) {
-          const mapped = positionInPortalHost(
-            rect,
-            portalElement,
-            defaultView,
-            rect.height + 4,
-          );
-
-          setAutocompletePosition({
-            top: mapped.top,
-            left: mapped.left - rect.width / 2,
-          });
-        } else {
-          setAutocompletePosition({
-            top: rect.bottom + defaultView.scrollY + 4,
-            left: rect.left + defaultView.scrollX,
-          });
-        }
-      } else {
-        setShowAutocomplete(false);
-      }
-    }, [variables, portalElement, defaultView]);
-
-    const handleVariableSelect = useCallback(
-      (variable: string) => {
-        if (!editorRef.current) return;
-
-        const selection = defaultView.getSelection();
-        if (!selection || selection.rangeCount === 0) return;
-
-        const textContent = editorRef.current.textContent || "";
-        const range = selection.getRangeAt(0);
-        const cursorPos = getTextOffset(
-          editorRef.current,
-          range.startContainer,
-          range.startOffset,
-        );
-
-        const textBefore = textContent.slice(0, cursorPos);
-        const lastOpenBrace = textBefore.lastIndexOf("{{");
-
-        if (lastOpenBrace === -1) return;
-
-        const beforeBrace = textContent.slice(0, lastOpenBrace);
-        const afterCursor = textContent.slice(cursorPos);
-        const newText = `${beforeBrace}{{${variable}}}${afterCursor}`;
-
-        editorRef.current.textContent = newText;
-        handleInput();
-
-        const newCursorPos = lastOpenBrace + variable.length + 4;
-        setTimeout(() => {
-          const textNode = editorRef.current?.firstChild;
-          if (textNode) {
-            const newRange = documentElement.createRange();
-            const sel = defaultView.getSelection();
-            newRange.setStart(
-              textNode,
-              Math.min(newCursorPos, (textNode.textContent || "").length),
-            );
-
-            newRange.collapse(true);
-            sel?.removeAllRanges();
-            sel?.addRange(newRange);
-          }
-        }, 0);
-
-        setShowAutocomplete(false);
-      },
-      [handleInput],
-    );
-
-    const handleSelectionChange = useCallback(() => {
-      if (!editorRef.current?.contains(documentElement.activeElement)) return;
-
-      const selection = defaultView.getSelection();
-      if (!selection || selection.rangeCount === 0) {
-        setShowToolbar(false);
-        return;
-      }
-
-      const range = selection.getRangeAt(0);
-      if (range.collapsed) {
-        setShowToolbar(false);
-        return;
-      }
-
-      const { startPos, endPos } = getSelectionPositions(
-        editorRef.current,
-        richTextValue,
-        defaultView,
+import { EditableToolbar } from "./editable-text/editable-toolbar";
+import { LinkAction } from "./editable-text/link-action";
+import { useContextCaret } from "./editable-text/use-context-caret";
+import { useContextMenuPlacement } from "./editable-text/use-context-menu-placement";
+import type { EditableTextProps } from "./editable-text/use-editable-text-controller";
+import { useEditableTextController } from "./editable-text/use-editable-text-controller";
+
+export const EditableText = Object.assign(
+  React.forwardRef<HTMLElement, EditableTextProps>(
+    function EditableText(props, forwardedRef) {
+      const editor = useEditableTextController(props);
+      const {
+        toolbarPosition,
+        portalElement,
+        className,
+        style,
+        variant,
+        linkAction,
+        variablePopup,
+        variables,
+        ref,
+        codeOverlayRef,
+        codeControlsRef,
+        codeBlocks,
+        openCodeLanguageId,
+        setOpenCodeLanguageId,
+        changeCodeLanguage,
+        popupId,
+        setVariablePopup,
+        variableRangeRef,
+        emit,
+        editorRef,
+        id,
+        onClick,
+        selectImage,
+        uploadImages,
+        imageAssetOpen,
+        pageSelectorOpen,
+        onBlur,
+        disabled,
+        placeholder,
+        empty,
+        initial,
+        detectVariable,
+        paste,
+        copyCode,
+        saveSelection,
+        inline,
+        selectionRef,
+        command,
+        toggleInlineCode,
+        caretToolbar,
+        contextMenuOpenRef,
+        contextMenuRef,
+        contextMenuCloseRef,
+        contextMenuOpen,
+        overflowItems,
+        setContextMenuOpen,
+      } = editor;
+
+      useContextMenuPlacement(
+        contextMenuRef,
+        contextMenuOpen,
+        overflowItems,
+        ref,
+        selectionRef,
+        portalElement,
       );
 
-      if (startPos.blockIndex === -1 || endPos.blockIndex === -1) {
-        setShowToolbar(false);
-        return;
-      }
+      useContextCaret(ref, selectionRef, contextMenuOpen);
 
-      const marksInfo = rteContext.getActiveMarks();
-      setActiveMarks(marksInfo);
-      rteContext.saveSelection();
-      setShowToolbar(true);
-
-      const rect = range.getBoundingClientRect();
-
-      if (portalElement) {
-        setToolbarPosition(
-          positionInPortalHost(rect, portalElement, defaultView, -50),
-        );
-      } else {
-        setToolbarPosition({
-          top: rect.top + defaultView.scrollY - 50,
-          left: rect.left + defaultView.scrollX + rect.width / 2,
-        });
-      }
-    }, [
-      richTextValue,
-      rteContext,
-      defaultView,
-      getSelectionPositions,
-      editorRef,
-      documentElement,
-      portalElement,
-    ]);
-
-    useEffect(() => {
-      documentElement.addEventListener(
-        "selectionchange",
-        handleSelectionChange,
-      );
-
-      return () => {
-        documentElement.removeEventListener(
-          "selectionchange",
-          handleSelectionChange,
-        );
-      };
-    }, [handleSelectionChange, defaultView, rteContext]);
-
-    useEffect(() => {
-      const handleClickOutside = (e: MouseEvent) => {
-        const target = e.target as Node;
-
-        // Check if click is inside any registered popover
-        let isInsidePopover = false;
-        popoverRefs.current?.forEach((popoverEl) => {
-          if (popoverEl.contains(target)) {
-            isInsidePopover = true;
-            e.stopPropagation();
-          }
-        });
-
-        if (
-          editorRef.current &&
-          !editorRef.current.contains(target) &&
-          toolbarRef.current &&
-          !toolbarRef.current.contains(target) &&
-          !isInsidePopover &&
-          (!autocompleteRef.current ||
-            !autocompleteRef.current.contains(target))
-        ) {
-          setShowToolbar(false);
-          setShowAutocomplete(false);
-        }
-      };
-
-      documentElement.addEventListener("mousedown", handleClickOutside);
-      return () =>
-        documentElement.removeEventListener("mousedown", handleClickOutside);
-    }, [popoverRefs, editorRef, toolbarRef, autocompleteRef, documentElement]);
-
-    const handleFormat = useCallback(
-      async (
-        type: keyof TextMark,
-        value?: string | number | boolean | "inherit",
-      ) => {
-        await rteContext.restoreSelection();
-        rteContext.applyFormat(type, value);
-      },
-      [rteContext],
-    );
-
-    const handleUndo = useCallback(() => {
-      rteContext.undo();
-    }, [rteContext]);
-
-    const handleRedo = useCallback(() => {
-      rteContext.redo();
-    }, [rteContext]);
-
-    const handleKeyDown = useCallback(
-      (e: React.KeyboardEvent) => {
-        if (inline && e.key === "Enter") {
-          e.preventDefault();
-          return;
-        }
-
-        if ((e.metaKey || e.ctrlKey) && !e.altKey) {
-          if (e.shiftKey && e.key.toLowerCase() === "z") {
-            e.preventDefault();
-            handleRedo();
-            return;
-          }
-
-          if (e.key.toLowerCase() === "z") {
-            e.preventDefault();
-            handleUndo();
-            return;
-          }
-
-          // Check plugins for keyboard shortcuts
-          const plugins = pluginRegistry.getAll();
-          for (const plugin of plugins) {
-            if (plugin.keyboardShortcut) {
-              const shortcut = plugin.keyboardShortcut;
-              const keyMatch =
-                e.key.toLowerCase() === shortcut.key.toLowerCase();
-
-              const metaMatch =
-                shortcut.metaKey === undefined ||
-                (shortcut.metaKey && (e.metaKey || e.ctrlKey));
-
-              const ctrlMatch =
-                shortcut.ctrlKey === undefined ||
-                (shortcut.ctrlKey && (e.metaKey || e.ctrlKey));
-
-              const shiftMatch =
-                shortcut.shiftKey === undefined ||
-                (shortcut.shiftKey && e.shiftKey);
-
-              const altMatch =
-                shortcut.altKey === undefined || (shortcut.altKey && e.altKey);
-
-              if (
-                keyMatch &&
-                metaMatch &&
-                ctrlMatch &&
-                shiftMatch &&
-                altMatch
-              ) {
-                e.preventDefault();
-                if (plugin.apply) {
-                  plugin.apply(rteContext);
-                } else {
-                  handleFormat(plugin.name);
-                }
-
-                return;
-              }
-            }
-          }
-        }
-      },
-      [inline, handleUndo, handleRedo, handleFormat, rteContext],
-    );
-
-    const handlePaste = useCallback(
-      (e: React.ClipboardEvent) => {
-        e.preventDefault();
-        const html = e.clipboardData.getData("text/html");
-        const text = e.clipboardData.getData("text/plain");
-
-        if (html) {
-          const parsed = parseHTMLToRichText(html);
-          const selection = defaultView.getSelection();
-          if (selection && selection.rangeCount > 0 && editorRef.current) {
-            const range = selection.getRangeAt(0);
-            range.deleteContents();
-
-            const fragment = documentElement.createDocumentFragment();
-            const div = documentElement.createElement("div");
-            div.innerHTML = renderToHTML(parsed);
-            while (div.firstChild) {
-              fragment.appendChild(div.firstChild);
-            }
-
-            range.insertNode(fragment);
-
-            handleInput();
-          }
-        } else if (text) {
-          documentElement.execCommand("insertText", false, text);
-        }
-      },
-      [parseHTMLToRichText, renderToHTML, handleInput],
-    );
-
-    const Component = inline ? "span" : "div";
-
-    useEffect(() => {
-      if (!editorRef.current || !savedSelectionRef.current) return;
-
-      const renderSelectionHighlight = () => {
-        // Remove existing highlights
-        editorRef.current
-          ?.querySelectorAll(".custom-selection-highlight")
-          .forEach((el) => el.remove());
-
-        // Only show custom highlight if popovers have focus
-        if (
-          documentElement.activeElement &&
-          !(
-            popoverRefs.current &&
-            popoverRefs.current.size > 0 &&
-            Array.from(popoverRefs.current).some((el) =>
-              el.contains(documentElement.activeElement),
-            )
-          )
-        ) {
-          return;
-        }
-
-        const selection = savedSelectionRef.current;
-        if (!selection || !editorRef.current) return;
-
-        const newRange = documentElement.createRange();
-        setRangeFromOffset(
-          editorRef.current,
-          newRange,
-          selection.start,
-          selection.end,
-        );
-
-        const rects = newRange.getClientRects();
-
-        Array.from(rects).forEach((rect) => {
-          const highlight = documentElement.createElement("div");
-          highlight.className = "custom-selection-highlight";
-          highlight.style.cssText = `
-          position: absolute;
-          background-color: rgb(59 130 246 / 0.1);
-          pointer-events: none;
-          z-index: 1;
-          top: ${rect.top + defaultView.scrollY}px;
-          left: ${rect.left + defaultView.scrollX}px;
-          width: ${rect.width}px;
-          height: ${rect.height}px;
-        `;
-
-          documentElement.body.appendChild(highlight);
-        });
-      };
-
-      renderSelectionHighlight();
-
-      // Re-render on scroll or resize
-      const handleUpdate = () => renderSelectionHighlight();
-      defaultView.addEventListener("scroll", handleUpdate, true);
-      defaultView.addEventListener("resize", handleUpdate);
-      defaultView.addEventListener("focusin", handleUpdate);
-
-      return () => {
-        editorRef.current
-          ?.querySelectorAll(".custom-selection-highlight")
-          .forEach((el) => el.remove());
-
-        documentElement.body
-          .querySelectorAll(".custom-selection-highlight")
-          .forEach((el) => el.remove());
-
-        defaultView.removeEventListener("scroll", handleUpdate, true);
-        defaultView.removeEventListener("resize", handleUpdate);
-        defaultView.removeEventListener("focusin", handleUpdate);
-      };
-    }, [showToolbar, savedSelectionRef.current]);
-
-    const portalContainerElement = useMemo(() => {
-      if (portalElement) return portalElement;
-
-      if (portalContainer === "body") {
-        return documentElement.body;
-      }
-
+      const Component = inline ? "span" : "div";
+      const Wrapper = inline ? "span" : "div";
       return (
-        documentElement.querySelector(portalContainer) ?? documentElement.body
-      );
-    }, [portalContainer, documentElement, portalElement]);
-
-    const portalDocument =
-      portalContainerElement?.ownerDocument ?? documentElement;
-
-    return (
-      <>
-        <Component
-          ref={mergeRefs(ref, editorRef)}
-          contentEditable
-          suppressContentEditableWarning
-          onInput={handleInput}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          className={cn(`outline-none focus:outline-none`, className)}
-          // @ts-ignore ignore placeholder attribute
-          placeholder={placeholder}
-          id={id}
-          onClick={onClick}
-          disabled={disabled}
-        />
-
-        {showToolbar &&
-          portalContainerElement &&
-          typeof defaultView !== "undefined" &&
-          createPortal(
-            <div ref={toolbarRef} className="pointer-events-auto">
-              <FloatingToolbar
-                position={toolbarPosition}
-                documentElement={portalDocument}
-              />
-            </div>,
-            portalContainerElement,
-          )}
-
-        {showAutocomplete &&
-          variables &&
-          portalContainerElement &&
-          typeof defaultView !== "undefined" &&
-          createPortal(
-            <div ref={autocompleteRef} className="pointer-events-auto">
+        <Wrapper
+          style={{
+            position: "relative",
+            ...(inline && empty ? { display: "inline-grid" } : {}),
+          }}
+        >
+          {!disabled &&
+            toolbarPosition &&
+            !caretToolbar &&
+            (portalElement ? (
+              createPortal(
+                <div className="pointer-events-auto">
+                  <EditableToolbar editor={editor} />
+                </div>,
+                portalElement,
+              )
+            ) : (
+              <EditableToolbar editor={editor} />
+            ))}
+          {linkAction &&
+            (portalElement ? (
+              createPortal(<LinkAction editor={editor} />, portalElement)
+            ) : (
+              <LinkAction editor={editor} />
+            ))}
+          {variablePopup &&
+            variables &&
+            ref.current &&
+            createPortal(
               <VariableAutocomplete
-                position={autocompletePosition}
-                query={variableQuery}
+                position={variablePopup}
+                query={variablePopup.query}
                 variables={variables}
-                onSelect={handleVariableSelect}
-                onClose={() => setShowAutocomplete(false)}
-                documentElement={portalDocument}
-              />
-            </div>,
-            portalContainerElement,
+                documentElement={ref.current.ownerDocument}
+                onClose={() => setVariablePopup(null)}
+                onSelect={(value) => {
+                  const root = ref.current;
+                  const range = variableRangeRef.current;
+                  if (
+                    !root ||
+                    !range ||
+                    !root.contains(range.commonAncestorContainer)
+                  ) {
+                    return;
+                  }
+
+                  range.deleteContents();
+                  const text = root.ownerDocument.createTextNode(
+                    `{{${value}}}`,
+                  );
+
+                  range.insertNode(text);
+                  range.setStartAfter(text);
+                  range.collapse(true);
+                  const selection = root.ownerDocument.getSelection();
+                  selection?.removeAllRanges();
+                  selection?.addRange(range);
+                  root.focus();
+                  setVariablePopup(null);
+                  emit();
+                }}
+              />,
+              portalElement ?? ref.current.ownerDocument.body,
+            )}
+          {!inline && !disabled && variant !== "markdown" && (
+            <TableResizeHandles editor={editor} />
           )}
-      </>
-    );
-  },
-);
+          {empty && !disabled && placeholder && (
+            <span
+              aria-hidden="true"
+              style={{
+                ...(inline
+                  ? { gridArea: "1 / 1" }
+                  : { position: "absolute", top: 0, left: 0 }),
+                opacity: 0.5,
+                pointerEvents: "none",
+                userSelect: "none",
+              }}
+            >
+              {placeholder}
+            </span>
+          )}
+          <ContextMenu
+            modal={false}
+            onOpenChange={(open) => {
+              contextMenuOpenRef.current = open;
+              setContextMenuOpen(open);
+            }}
+          >
+            <ContextMenuTrigger
+              asChild
+              disabled={inline || disabled || !caretToolbar}
+            >
+              <Component
+                ref={(element) => {
+                  ref.current = element;
+                  if (typeof forwardedRef === "function") forwardedRef(element);
+                  else if (forwardedRef) forwardedRef.current = element;
 
-EditableTextInner.displayName = "EditableTextInner";
+                  if (typeof editorRef === "function") editorRef(element);
+                  else if (editorRef && "current" in editorRef) {
+                    editorRef.current = element;
+                  }
+                }}
+                id={id}
+                onClick={(event) => {
+                  const target = event.target as Element;
+                  const image = target.closest<HTMLElement>(
+                    "figure[data-rte-image]",
+                  );
 
-// Outer component that provides the context
-export const EditableText = forwardRef<HTMLDivElement, EditableTextProps>(
-  (
-    {
-      value,
-      onChange,
-      placeholder = "Type something...",
-      className = "",
-      inline = false,
-      variables,
-      id,
-      onClick,
-      disabledFeatures = [],
-      documentElement = document,
-      portalContainer = "body",
-      portalElement = null,
-      allowCatalogFonts = false,
+                  if (
+                    !inline &&
+                    !disabled &&
+                    image &&
+                    ref.current?.contains(image)
+                  ) {
+                    selectImage(image);
+                  }
+
+                  if (target.closest?.("a")) event.preventDefault();
+                  onClick?.(event);
+                }}
+                onAuxClick={(event) => {
+                  if ((event.target as Element).closest?.("a")) {
+                    event.preventDefault();
+                  }
+                }}
+                onBlur={onBlur}
+                onContextMenu={(event) => {
+                  if (
+                    (event.target as Element).closest("figure[data-rte-image]")
+                  ) {
+                    event.preventDefault();
+                    return;
+                  }
+
+                  const root = ref.current;
+                  const selection = root?.ownerDocument.getSelection();
+                  if (
+                    !root ||
+                    !selection ||
+                    (!selection.isCollapsed &&
+                      root.contains(selection.anchorNode)) ||
+                    inline ||
+                    disabled ||
+                    !caretToolbar
+                  ) {
+                    return;
+                  }
+
+                  const document = root.ownerDocument;
+                  const range = document.caretRangeFromPoint?.(
+                    event.clientX,
+                    event.clientY,
+                  );
+
+                  const position =
+                    !range &&
+                    document.caretPositionFromPoint?.(
+                      event.clientX,
+                      event.clientY,
+                    );
+
+                  let caret =
+                    range ?? (position ? document.createRange() : null);
+
+                  if (caret && position && !range) {
+                    caret.setStart(position.offsetNode, position.offset);
+                  }
+
+                  caret = preserveTypingAnchorCaret(
+                    root,
+                    selectionRef.current,
+                    caret,
+                  );
+
+                  if (caret && root.contains(caret.startContainer)) {
+                    caret.collapse(true);
+                    root.focus({ preventScroll: true });
+                    selection.removeAllRanges();
+                    selection.addRange(caret);
+                    saveSelection();
+                  }
+
+                  contextMenuOpenRef.current = true;
+                  const frame = root.ownerDocument.defaultView?.frameElement;
+                  if (
+                    portalElement &&
+                    frame &&
+                    portalElement.ownerDocument !== root.ownerDocument
+                  ) {
+                    const rect = frame.getBoundingClientRect();
+                    const scaleX =
+                      rect.width / (frame as HTMLElement).offsetWidth || 1;
+
+                    const scaleY =
+                      rect.height / (frame as HTMLElement).offsetHeight || 1;
+
+                    const x =
+                      rect.left + (frame.clientLeft + event.clientX) * scaleX;
+
+                    const y =
+                      rect.top + (frame.clientTop + event.clientY) * scaleY;
+
+                    Object.defineProperties(event, {
+                      clientX: { value: x },
+                      clientY: { value: y },
+                    });
+                  }
+                }}
+                aria-disabled={disabled || undefined}
+                aria-placeholder={placeholder || undefined}
+                data-placeholder={placeholder}
+                className={className}
+                style={{
+                  ...style,
+                  outline: "none",
+                  minHeight: "1em",
+                  ...(empty
+                    ? {
+                        ...(inline
+                          ? {
+                              display: "inline-block",
+                              minWidth: "1ch",
+                              gridArea: "1 / 1",
+                            }
+                          : {}),
+                      }
+                    : {}),
+                }}
+                contentEditable={!disabled}
+                suppressContentEditableWarning
+                dangerouslySetInnerHTML={{ __html: initial.current }}
+                onPointerDown={(event) => {
+                  if (
+                    event.button === 2 &&
+                    typingAnchorForRange(ref.current, selectionRef.current)
+                  ) {
+                    event.preventDefault();
+                  }
+
+                  if (!inline && !disabled) resizeTable(event, emit);
+                }}
+                onInput={(event) => {
+                  if (contextMenuOpenRef.current) {
+                    contextMenuCloseRef.current?.click();
+                  }
+
+                  if ((event.nativeEvent as InputEvent).isComposing) return;
+
+                  if (ref.current) normalizeTypingAnchors(ref.current);
+                  emit();
+                  detectVariable();
+                }}
+                onCompositionEnd={() => {
+                  if (ref.current) normalizeTypingAnchors(ref.current);
+                  emit();
+                  detectVariable();
+                }}
+                onPaste={paste}
+                onDragOver={(event) => {
+                  if (
+                    Array.from(event.dataTransfer.items).some(
+                      (item) =>
+                        item.kind === "file" &&
+                        (!item.type || item.type.startsWith("image/")),
+                    )
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+                onDrop={(event) => {
+                  const files = Array.from(event.dataTransfer.files).filter(
+                    (file) => file.type.startsWith("image/"),
+                  );
+
+                  if (!files.length) return;
+
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (inline) return;
+
+                  const root = ref.current;
+                  const range = root?.ownerDocument.caretRangeFromPoint?.(
+                    event.clientX,
+                    event.clientY,
+                  );
+
+                  const position =
+                    !range &&
+                    root?.ownerDocument.caretPositionFromPoint?.(
+                      event.clientX,
+                      event.clientY,
+                    );
+
+                  const caret =
+                    range ?? (position && root?.ownerDocument.createRange());
+
+                  if (caret && position && !range) {
+                    caret.setStart(position.offsetNode, position.offset);
+                  }
+
+                  if (
+                    root &&
+                    caret &&
+                    root.contains(caret.commonAncestorContainer)
+                  ) {
+                    selectionRef.current = caret.cloneRange();
+                    const selection = root.ownerDocument.getSelection();
+                    selection?.removeAllRanges();
+                    selection?.addRange(caret);
+                  }
+
+                  uploadImages(files);
+                }}
+                onCopy={(event) => copyCode(event)}
+                onCut={(event) => copyCode(event, true)}
+                onMouseUp={(event) => {
+                  if (
+                    !(event.target as Element).closest("figure[data-rte-image]")
+                  ) {
+                    saveSelection();
+                  }
+                }}
+                onKeyUp={saveSelection}
+                onKeyDown={(event) => {
+                  if (
+                    variant === "markdown" &&
+                    event.key === "Enter" &&
+                    !event.nativeEvent.isComposing
+                  ) {
+                    const anchor =
+                      ref.current?.ownerDocument.getSelection()?.anchorNode;
+
+                    const element =
+                      anchor?.nodeType === 1
+                        ? (anchor as Element)
+                        : anchor?.parentElement;
+
+                    const cell = element?.closest("td,th");
+                    if (cell && ref.current?.contains(cell)) {
+                      event.preventDefault();
+                      return;
+                    }
+                  }
+
+                  if (
+                    variant === "markdown" &&
+                    (event.metaKey || event.ctrlKey) &&
+                    !event.altKey &&
+                    event.key.toLowerCase() === "u"
+                  ) {
+                    event.preventDefault();
+                    return;
+                  }
+
+                  if (!inline && tableTab(event, emit)) return;
+
+                  if (
+                    (event.ctrlKey || event.metaKey) &&
+                    !event.altKey &&
+                    !event.shiftKey &&
+                    !event.nativeEvent.isComposing &&
+                    event.key.toLowerCase() === "e"
+                  ) {
+                    const root = ref.current;
+                    const selection = root?.ownerDocument.getSelection();
+                    if (
+                      root &&
+                      selection?.rangeCount &&
+                      !selection.isCollapsed &&
+                      root.contains(
+                        selection.getRangeAt(0).commonAncestorContainer,
+                      )
+                    ) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      if (!event.repeat) {
+                        selectionRef.current = selection
+                          .getRangeAt(0)
+                          .cloneRange();
+
+                        toggleInlineCode();
+                      }
+                    }
+
+                    return;
+                  }
+
+                  if (
+                    !inline &&
+                    event.key === "Backspace" &&
+                    !event.altKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.shiftKey
+                  ) {
+                    const root = ref.current;
+                    const selection = root?.ownerDocument.getSelection();
+                    if (
+                      root &&
+                      selection?.rangeCount &&
+                      selection.isCollapsed
+                    ) {
+                      const range = selection.getRangeAt(0);
+                      const node = range.startContainer;
+                      const element =
+                        node.nodeType === 1
+                          ? (node as Element)
+                          : node.parentElement;
+
+                      const code = element?.closest<HTMLElement>(
+                        "pre[data-rte-code-block]",
+                      );
+
+                      if (code && root.contains(code)) {
+                        const restored = exitCodeBlock(code, range);
+                        if (restored) {
+                          event.preventDefault();
+                          root.focus();
+                          selection.removeAllRanges();
+                          selection.addRange(restored);
+                          selectionRef.current = restored.cloneRange();
+                          emit();
+                          saveSelection();
+                          return;
+                        }
+                      }
+
+                      const item = element?.closest("li");
+                      const list = item?.parentElement;
+                      if (
+                        item &&
+                        list &&
+                        root.contains(list) &&
+                        /^(UL|OL)$/.test(list.tagName)
+                      ) {
+                        const before = root.ownerDocument.createRange();
+                        before.selectNodeContents(item);
+                        before.setEnd(range.startContainer, range.startOffset);
+                        const fragment = before.cloneContents();
+                        if (
+                          !fragment.textContent &&
+                          !fragment.querySelector("br,hr,img")
+                        ) {
+                          event.preventDefault();
+                          selectionRef.current = range.cloneRange();
+                          if (list.parentElement?.tagName === "LI") {
+                            command("outdent");
+                          } else {
+                            root.ownerDocument.execCommand(
+                              list.tagName === "UL"
+                                ? "insertUnorderedList"
+                                : "insertOrderedList",
+                            );
+
+                            emit();
+                          }
+                        }
+                      } else {
+                        const quote = element?.closest("blockquote");
+                        if (quote && root.contains(quote)) {
+                          let block = element;
+                          while (
+                            block &&
+                            block.parentElement !== quote &&
+                            block !== quote
+                          ) {
+                            block = block.parentElement;
+                          }
+
+                          const line =
+                            block &&
+                            block !== quote &&
+                            BLOCK_TAGS.has(block.tagName)
+                              ? block
+                              : quote;
+
+                          const before = root.ownerDocument.createRange();
+                          before.selectNodeContents(line);
+                          before.setEnd(
+                            range.startContainer,
+                            range.startOffset,
+                          );
+
+                          const fragment = before.cloneContents();
+                          if (
+                            !fragment.textContent &&
+                            !fragment.querySelector("br,hr,img")
+                          ) {
+                            event.preventDefault();
+                            let start = range.startContainer;
+                            const offset = range.startOffset;
+                            if (line === quote) {
+                              const paragraph =
+                                root.ownerDocument.createElement("p");
+
+                              while (quote.firstChild) {
+                                paragraph.appendChild(quote.firstChild);
+                              }
+
+                              quote.replaceWith(paragraph);
+                              if (start === quote) start = paragraph;
+                            } else {
+                              const following = quote.cloneNode(
+                                false,
+                              ) as HTMLElement;
+
+                              while (line.nextSibling) {
+                                following.appendChild(line.nextSibling);
+                              }
+
+                              quote.after(line);
+                              if (following.childNodes.length) {
+                                line.after(following);
+                              }
+
+                              if (!quote.childNodes.length) quote.remove();
+                            }
+
+                            if (root.contains(start)) {
+                              const restored = root.ownerDocument.createRange();
+                              restored.setStart(start, offset);
+                              restored.collapse(true);
+                              selection.removeAllRanges();
+                              selection.addRange(restored);
+                              selectionRef.current = restored.cloneRange();
+                            }
+
+                            emit();
+                          }
+                        }
+                      }
+                    }
+
+                    return;
+                  }
+
+                  if (event.key !== "Enter") return;
+
+                  if (!inline && !event.nativeEvent.isComposing) {
+                    const root = ref.current;
+                    const selection = root?.ownerDocument.getSelection();
+                    const node = selection?.anchorNode;
+                    const parent =
+                      node?.nodeType === 1
+                        ? (node as Element)
+                        : node?.parentElement;
+
+                    const code = parent?.closest<HTMLElement>("pre");
+
+                    if (root && code && root.contains(code)) {
+                      event.preventDefault();
+                      if (
+                        !event.shiftKey &&
+                        !event.altKey &&
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        code.hasAttribute("data-rte-code-block") &&
+                        selection?.rangeCount
+                      ) {
+                        const restored = exitCodeBlockAtEnd(
+                          code,
+                          selection.getRangeAt(0),
+                        );
+
+                        if (restored) {
+                          root.focus();
+                          selection.removeAllRanges();
+                          selection.addRange(restored);
+                          selectionRef.current = restored.cloneRange();
+                          emit();
+                          saveSelection();
+                          return;
+                        }
+                      }
+
+                      const atEnd =
+                        code.hasAttribute("data-rte-code-block") &&
+                        selection?.rangeCount &&
+                        isAtCodeBlockEnd(code, selection.getRangeAt(0));
+
+                      root.ownerDocument.execCommand("insertLineBreak");
+                      if (atEnd) normalizeTrailingCodeBreak(code);
+                      emit();
+                      return;
+                    }
+                  }
+
+                  if (inline) {
+                    event.preventDefault();
+                  } else if (event.shiftKey) {
+                    event.preventDefault();
+                    ref.current?.ownerDocument.execCommand("insertLineBreak");
+                    emit();
+                  }
+                }}
+              />
+            </ContextMenuTrigger>
+            {!inline && !disabled && (
+              <ContextMenuContent
+                ref={contextMenuRef}
+                container={portalElement ?? ref.current?.ownerDocument.body}
+                data-rte-popup={popupId}
+                className="z-[60] min-w-0 overflow-visible border-0 bg-transparent p-0 shadow-none"
+                style={{ animation: "none" }}
+                onOpenAutoFocus={(event) => event.preventDefault()}
+                onCloseAutoFocus={(event) => event.preventDefault()}
+                onInteractOutside={(event) => {
+                  const target = event.target as Element;
+                  if (
+                    imageAssetOpen ||
+                    pageSelectorOpen ||
+                    target.closest?.(`[data-rte-popup="${popupId}"]`)
+                  ) {
+                    event.preventDefault();
+                  }
+                }}
+              >
+                <EditableToolbar editor={editor} contextMenu />
+                <ContextMenuItem
+                  ref={contextMenuCloseRef}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  style={{ display: "none" }}
+                />
+              </ContextMenuContent>
+            )}
+          </ContextMenu>
+          {!inline && !disabled && <ImageActions editor={editor} />}
+          {!inline && !disabled && variant !== "markdown" && (
+            <TableFloatingToolbar editor={editor} />
+          )}
+          {!inline && (
+            <div
+              ref={codeOverlayRef}
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                zIndex: 1,
+                pointerEvents: "none",
+                userSelect: "none",
+              }}
+            />
+          )}
+          {!inline && (
+            <div
+              ref={codeControlsRef}
+              style={{
+                position: "absolute",
+                inset: 0,
+                zIndex: 2,
+                pointerEvents: "none",
+              }}
+            >
+              {codeBlocks.map(({ id, block, top, left, width, language }) => (
+                <span
+                  key={id}
+                  style={{
+                    position: "absolute",
+                    top,
+                    left,
+                    width,
+                    height: "2.5rem",
+                    pointerEvents: "none",
+                  }}
+                >
+                  <CodeBlockActions
+                    language={language}
+                    getText={() => codeText(block)}
+                    popupId={popupId}
+                    languageOpen={openCodeLanguageId === id}
+                    onLanguageOpenChange={
+                      disabled
+                        ? undefined
+                        : (open) => setOpenCodeLanguageId(open ? id : null)
+                    }
+                    onLanguageChange={
+                      disabled
+                        ? undefined
+                        : (next) => changeCodeLanguage(block, next)
+                    }
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+        </Wrapper>
+      );
     },
-    ref,
-  ) => {
-    const defaultView = documentElement.defaultView ?? window;
-    const editorRef = useRef<HTMLDivElement>(null);
-    const [history, setHistory] = useState<{
-      history: RichTextValue[];
-      historyIndex: number;
-    }>({
-      history: [],
-      historyIndex: -1,
-    });
-
-    const isUndoRedoRef = useRef(false);
-    const lastValueRef = useRef<string>("");
-    const popoverRefs = useRef<Set<HTMLElement>>(new Set());
-
-    const registerPopoverRef = useCallback((element: HTMLElement | null) => {
-      if (element) {
-        popoverRefs.current.add(element);
-      }
-
-      return () => {
-        if (element) {
-          popoverRefs.current.delete(element);
-        }
-      };
-    }, []);
-
-    const richTextValue =
-      typeof value === "string" ? stringToRichText(value) : value;
-
-    const debouncedHistoryChange = useDebounceCallback(
-      (value: RichTextValue) => {
-        setHistory(({ history, historyIndex }) => {
-          const newHistory = history.slice(0, historyIndex + 1);
-          newHistory.push(value);
-
-          if (newHistory.length > 50) {
-            newHistory.shift();
-            return { history: newHistory, historyIndex };
-          }
-
-          return { history: newHistory, historyIndex: historyIndex + 1 };
-        });
-      },
-      [],
-      500,
-    );
-
-    useEffect(() => {
-      const valueStr = JSON.stringify(richTextValue);
-
-      if (isUndoRedoRef.current) {
-        isUndoRedoRef.current = false;
-        lastValueRef.current = valueStr;
-        return;
-      }
-
-      if (valueStr === lastValueRef.current) {
-        return;
-      }
-
-      lastValueRef.current = valueStr;
-      debouncedHistoryChange(richTextValue);
-    }, [richTextValue, debouncedHistoryChange]);
-
-    const handleHistoryChange = useCallback(
-      (index: number) => {
-        isUndoRedoRef.current = true;
-        const newValue = history.history[index];
-        setHistory(({ history }) => ({
-          history,
-          historyIndex: index,
-        }));
-
-        onChange(newValue);
-      },
-      [onChange, history.history],
-    );
-
-    return (
-      <RTEProvider
-        value={richTextValue}
-        onChange={onChange}
-        editorRef={editorRef}
-        defaultView={defaultView}
-        documentElement={documentElement}
-        variables={variables}
-        historyIndex={history.historyIndex}
-        historyLength={history.history.length}
-        onHistoryChange={handleHistoryChange}
-        disabledFeatures={disabledFeatures}
-        allowCatalogFonts={allowCatalogFonts}
-        registerPopoverRef={registerPopoverRef}
-      >
-        <EditableTextInner
-          ref={ref}
-          placeholder={placeholder}
-          className={className}
-          inline={inline}
-          variables={variables}
-          id={id}
-          onClick={onClick}
-          disabledFeatures={disabledFeatures}
-          documentElement={documentElement}
-          portalContainer={portalContainer}
-          portalElement={portalElement}
-          allowCatalogFonts={allowCatalogFonts}
-          richTextValue={richTextValue}
-          popoverRefs={popoverRefs}
-        />
-      </RTEProvider>
-    );
-  },
+  ),
+  { toMarkdown: bodyTextToMarkdown, fromMarkdown: markdownToBodyText },
 );
-
-EditableText.displayName = "EditableText";

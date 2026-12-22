@@ -377,4 +377,42 @@ imageZoom:
   zoomIn: Збільшити
   zoomOut: Зменшити
   resetZoom: Скинути збільшення
-
+codeBlock:
+  language: Мова коду
+  copy: Копіювати код
+  copied: Скопійовано
+  copyFailed: Не вдалося скопіювати код
+  languages:
+    plain: Звичайний текст
+    javascript: JavaScript
+    typescript: TypeScript
+    jsx: JSX
+    tsx: TSX
+    markup: HTML / XML
+    css: CSS
+    json: JSON
+    bash: Bash
+    python: Python
+    sql: SQL
+    java: Java
+    c: C
+    cpp: C++
+    csharp: "C#"
+    go: Go
+    rust: Rust
+    yaml: YAML
+    powershell: PowerShell
+    makefile: Makefile
+    dockerfile: Dockerfile
+    dart: Dart
+    fsharp: "F#"
+    gradle: Gradle
+    groovy: Groovy
+    kotlin: Kotlin
+    scala: Scala
+    php: PHP
+    scss: SCSS
+    swift: Swift
+    ruby: Ruby
+    markdown: Markdown
+    lua: Lua

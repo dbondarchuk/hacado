@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as z from "zod";
+import { createRegistryAdapter } from "../adapters";
 import { applyDocumentProposal } from "../operations/apply";
 import { normalizeEditorOperations } from "../operations/normalize";
 import { computeDocumentRevision } from "../operations/revision";
 import { validateOperationsAgainstDocument } from "../operations/validate";
+import { executeBuilderAITool } from "../tools/executor";
 
 const textSchema = z.object({
   props: z.object({
@@ -27,6 +29,168 @@ const document = {
 } as any;
 
 describe("operations", () => {
+  it("proposes page Markdown updates through the real tool pipeline", async () => {
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "Text",
+          displayName: "Text",
+          category: "content",
+          providerName: "core",
+          schema: z.object({
+            props: z.object({
+              value: z.array(z.object({ type: z.string() }).passthrough()),
+            }),
+          }),
+        },
+      ],
+    });
+
+    const doc = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "text-1",
+            type: "Text",
+            data: {
+              props: {
+                value: [
+                  {
+                    type: "heading",
+                    level: 2,
+                    content: [{ text: "Existing" }],
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    } as any;
+
+    const result = (await executeBuilderAITool(
+      "proposeDocumentOperations",
+      {
+        operations: [
+          {
+            type: "set-block-data",
+            value: {
+              blockId: "text-1",
+              data: { props: { value: "**Updated**" } },
+            },
+          },
+        ],
+        summary: "Update text",
+      },
+      {
+        adapter,
+        document: doc,
+        selection: {
+          builder: "page",
+          documentRevision: "rev",
+          selectionType: "block",
+          selectedBlockIds: ["text-1"],
+          selectedBlockTypes: ["Text"],
+        },
+      },
+    )) as any;
+
+    assert.equal(result.validation.valid, true);
+    assert.deepEqual(result.proposal.operations[0].value.data.props.value, [
+      {
+        type: "paragraph",
+        content: [{ text: "Updated", marks: { bold: true } }],
+      },
+    ]);
+  });
+
+  it("normalizes page text creation and updates to the new body format", () => {
+    const richValue = [
+      { type: "heading", level: 2, content: [{ text: "Title" }] },
+      { type: "image", src: "/photo.png", caption: "Photo", width: 200 },
+      {
+        type: "paragraph",
+        content: [{ text: "Link", url: "/page", marks: { bold: true } }],
+      },
+    ];
+
+    const result = normalizeEditorOperations(
+      [
+        {
+          type: "set-block-data",
+          value: {
+            blockId: "text-1",
+            data: { props: { value: "**Hello**\n\n- One" } },
+          },
+        },
+        {
+          type: "set-block-data",
+          value: { blockId: "text-1", data: { props: { value: richValue } } },
+        },
+        {
+          type: "add-block",
+          value: {
+            parentBlockId: "root",
+            index: "last",
+            block: {
+              id: "new",
+              type: "Text",
+              data: { props: { value: "[Link](/book)" } },
+            },
+          },
+        },
+      ],
+      { builder: "page", document },
+    );
+
+    assert.deepEqual(result.issues, []);
+    const [update, richUpdate, added] = result.operations as any[];
+    assert.deepEqual(update.value.data.props.value[0], {
+      type: "paragraph",
+      content: [{ text: "Hello", marks: { bold: true } }],
+    });
+
+    assert.equal(update.value.data.props.value[1].type, "list");
+    assert.deepEqual(richUpdate.value.data.props.value, richValue);
+    assert.deepEqual(added.value.block.data.props.value, [
+      { type: "paragraph", content: [{ text: "Link", url: "/book" }] },
+    ]);
+  });
+
+  it("keeps unrelated page values and email Text normalization separate", () => {
+    const unrelated = normalizeEditorOperations(
+      [
+        {
+          type: "set-block-data",
+          value: { blockId: "root", data: { props: { value: "literal" } } },
+        },
+      ],
+      { builder: "page", document },
+    );
+
+    assert.equal(
+      (unrelated.operations[0] as any).value.data.props.value,
+      "literal",
+    );
+
+    const email = normalizeEditorOperations(
+      [
+        {
+          type: "set-block-data",
+          value: { blockId: "text-1", data: { props: { value: "hello" } } },
+        },
+      ],
+      { builder: "email", document },
+    );
+
+    assert.deepEqual((email.operations[0] as any).value.data.props.value, [
+      { type: "p", children: [{ text: "hello" }] },
+    ]);
+  });
+
   it("computes stable document revisions", () => {
     const a = computeDocumentRevision(document);
     const b = computeDocumentRevision(document);
@@ -162,7 +326,7 @@ describe("operations", () => {
     assert.equal(result.valid, false);
   });
 
-  it("rejects Text blocks that fake titles with Plate heading nodes", () => {
+  it("accepts existing heading nodes in Text blocks", () => {
     const pageTextSchema = z.object({
       props: z
         .object({
@@ -218,12 +382,8 @@ describe("operations", () => {
       ],
     });
 
-    assert.equal(result.valid, false);
-    assert.ok(
-      result.issues.some((issue) =>
-        issue.message.includes("use a Heading block"),
-      ),
-    );
+    assert.equal(result.valid, true);
+    assert.deepEqual(result.issues, []);
   });
 
   it("rejects nested invalid styles inside add-block trees", () => {

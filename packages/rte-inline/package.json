@@ -6,28 +6,44 @@
   "scripts": {
     "type-check": "tsc --pretty --noEmit",
     "type-check:ci": "tsc-absolute --pretty --noEmit",
+    "test": "node --import tsx --test src/components/body-text.test.tsx src/components/editable-text/clipboard.test.ts src/lib/body-text.test.ts src/lib/markdown.test.ts src/lib/text-value-schema.test.ts src/lib/toolbar-layout.test.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./reader": "./src/reader.ts"
+    "./reader": "./src/reader.ts",
+    "./body-value": "./src/lib/body-text.ts",
+    "./markdown": "./src/lib/markdown.ts",
+    "./static": "./src/static.ts",
+    "./schema": "./src/lib/text-value-schema.ts"
   },
   "devDependencies": {
+    "@hacado/eslint-config": "*",
+    "@hacado/tailwind-config": "*",
+    "@hacado/typescript-config": "*",
+    "@types/hast": "^3.0.0",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-window": "^1.8.8",
-    "@hacado/eslint-config": "*",
-    "@hacado/tailwind-config": "*",
-    "@hacado/typescript-config": "*",
+    "next-intl": "^4.13.5",
+    "tsx": "4.19.0",
     "typescript": "6.0.2"
   },
   "dependencies": {
-    "@hacado/ui": "*",
-    "@hacado/ui-admin": "*",
     "@hacado/i18n": "*",
     "@hacado/types": "*",
-    "@hacado/utils": "*"
+    "@hacado/ui": "*",
+    "@hacado/ui-admin": "*",
+    "@hacado/utils": "*",
+    "highlight.js": "11.11.1",
+    "lowlight": "3.3.0",
+    "remark-gfm": "4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5",
+    "zod": "4.6.7"
   }
 }

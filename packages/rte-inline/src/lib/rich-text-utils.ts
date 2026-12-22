@@ -1,15 +1,17 @@
 // Utility functions for rich text editor
 
 import { pluginRegistry } from "../plugins";
+import { bodyTextToString } from "./body-text";
 import type {
   Block,
+  InlineRichTextValue,
   RichTextValue,
   TextMark,
   TextNode,
 } from "./rich-text-types";
 
-// Convert plain string to RichTextValue (blocks)
-export function stringToRichText(text: string): RichTextValue {
+// Convert plain string to InlineRichTextValue (blocks)
+export function stringToRichText(text: string): InlineRichTextValue {
   const lines = text.split("\n");
   return lines.map((line) => ({
     type: "paragraph" as const,
@@ -17,22 +19,20 @@ export function stringToRichText(text: string): RichTextValue {
   }));
 }
 
-// Convert RichTextValue to plain string
+// Convert rich text to plain string.
 export function richTextToString(
   value: RichTextValue | string | undefined,
 ): string {
   if (!value || typeof value === "string") return value ?? "";
 
-  return value
-    .map((block) => block.content.map((node) => node.text).join(""))
-    .join("\n");
+  return bodyTextToString(value);
 }
 
-// Parse HTML to RichTextValue (for paste support)
+// Parse HTML to InlineRichTextValue (for paste support)
 export function htmlToRichText(
   html: string,
   defaultView: Window,
-): RichTextValue {
+): InlineRichTextValue {
   const div = defaultView.document.createElement("div");
   div.innerHTML = html;
 
@@ -139,7 +139,9 @@ export function normalizeBlock(content: TextNode[]): TextNode[] {
   return normalized;
 }
 
-export function normalizeRichText(value: RichTextValue): RichTextValue {
+export function normalizeRichText(
+  value: InlineRichTextValue,
+): InlineRichTextValue {
   return value.map((block) => ({
     ...block,
     content: normalizeBlock(block.content),
@@ -148,7 +150,7 @@ export function normalizeRichText(value: RichTextValue): RichTextValue {
 
 // Get total text position from block and offset within block
 export function getAbsolutePosition(
-  blocks: RichTextValue,
+  blocks: InlineRichTextValue,
   blockIndex: number,
   offsetInBlock: number,
 ): number {
@@ -163,7 +165,7 @@ export function getAbsolutePosition(
 
 // Get block index and offset from absolute position
 export function getBlockPosition(
-  blocks: RichTextValue,
+  blocks: InlineRichTextValue,
   absolutePos: number,
 ): { blockIndex: number; offset: number } {
   let pos = 0;
@@ -243,13 +245,13 @@ export function applyMarksToBlockRange(
 
 // Apply marks across multiple blocks
 export function applyMarksToRange(
-  value: RichTextValue,
+  value: InlineRichTextValue,
   startBlock: number,
   startOffset: number,
   endBlock: number,
   endOffset: number,
   marks: Partial<TextMark>,
-): RichTextValue {
+): InlineRichTextValue {
   return value.map((block, index) => {
     if (index < startBlock || index > endBlock) {
       return block;
@@ -272,13 +274,13 @@ export function applyMarksToRange(
 
 // Remove mark from range
 export function removeMarkFromRange(
-  value: RichTextValue,
+  value: InlineRichTextValue,
   startBlock: number,
   startOffset: number,
   endBlock: number,
   endOffset: number,
   markKey: keyof TextMark,
-): RichTextValue {
+): InlineRichTextValue {
   return value.map((block, index) => {
     if (index < startBlock || index > endBlock) {
       return block;
@@ -346,7 +348,7 @@ export function removeMarkFromRange(
 
 // Get marks in range
 export function getMarksInRange(
-  value: RichTextValue,
+  value: InlineRichTextValue,
   startBlock: number,
   startOffset: number,
   endBlock: number,
@@ -417,13 +419,13 @@ export function getMarksInRange(
 
 // Adjust font sizes in range
 export function adjustFontSizesInRange(
-  value: RichTextValue,
+  value: InlineRichTextValue,
   startBlock: number,
   startOffset: number,
   endBlock: number,
   endOffset: number,
   delta: number,
-): RichTextValue {
+): InlineRichTextValue {
   return value.map((block, index) => {
     if (index < startBlock || index > endBlock) {
       return block;
@@ -495,13 +497,13 @@ export function adjustFontSizesInRange(
 
 // Adjust font weights in range
 export function adjustFontWeightsInRange(
-  value: RichTextValue,
+  value: InlineRichTextValue,
   startBlock: number,
   startOffset: number,
   endBlock: number,
   endOffset: number,
   delta: number,
-): RichTextValue {
+): InlineRichTextValue {
   return value.map((block, index) => {
     if (index < startBlock || index > endBlock) {
       return block;
@@ -594,7 +596,7 @@ export function adjustFontWeightsInRange(
 // Get selection positions from editor element and rich text value
 export function getSelectionPositions(
   editorElement: HTMLElement,
-  richTextValue: RichTextValue,
+  richTextValue: InlineRichTextValue,
   defaultView: Window,
 ): {
   startPos: { blockIndex: number; offset: number };

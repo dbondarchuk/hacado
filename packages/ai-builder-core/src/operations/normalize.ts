@@ -1,5 +1,13 @@
-import type { EditorHistoryEntry } from "@hacado/builder/editor-types";
+import type {
+  EditorHistoryEntry,
+  TEditorBlock,
+} from "@hacado/builder/editor-types";
 import { generateId } from "@hacado/builder/helpers";
+import { findBlockById } from "../discovery/document-structure";
+import type { BuilderKind } from "../types";
+import { normalizePageTextValue } from "./page-text";
+
+type NormalizeOptions = { builder?: BuilderKind; document?: TEditorBlock };
 
 const NATIVE_OPERATION_TYPES = new Set<EditorHistoryEntry["type"]>([
   "document",
@@ -35,18 +43,21 @@ function coerceEmailTextPlateValue(value: unknown): unknown {
   return value;
 }
 
-function normalizeBlockTreeData(value: unknown): unknown {
+function normalizeBlockTreeData(
+  value: unknown,
+  options?: NormalizeOptions,
+): unknown {
   if (!value || typeof value !== "object") return value;
 
   if (Array.isArray(value)) {
-    return value.map((item) => normalizeBlockTreeData(item));
+    return value.map((item) => normalizeBlockTreeData(item, options));
   }
 
   const record = value as Record<string, unknown>;
   const next: Record<string, unknown> = {};
 
   for (const [key, nested] of Object.entries(record)) {
-    next[key] = normalizeBlockTreeData(nested);
+    next[key] = normalizeBlockTreeData(nested, options);
   }
 
   if (
@@ -59,12 +70,21 @@ function normalizeBlockTreeData(value: unknown): unknown {
     const data = next.data as Record<string, unknown>;
     const props = asRecord(data.props);
 
-    if (props && typeof props.value === "string") {
+    if (
+      props &&
+      props.value != null &&
+      (options?.builder === "page" ||
+        options?.builder === "footer" ||
+        typeof props.value === "string")
+    ) {
       next.data = {
         ...data,
         props: {
           ...props,
-          value: coerceEmailTextPlateValue(props.value),
+          value:
+            options?.builder === "page" || options?.builder === "footer"
+              ? normalizePageTextValue(props.value)
+              : coerceEmailTextPlateValue(props.value),
         },
       };
     }
@@ -83,24 +103,41 @@ function normalizeBlockTreeData(value: unknown): unknown {
   return next;
 }
 
-function normalizeSetBlockDataPayload(data: unknown): unknown {
+function normalizeSetBlockDataPayload(
+  data: unknown,
+  blockId: string,
+  options?: NormalizeOptions,
+): unknown {
   const record = asRecord(data);
 
   if (!record) return data;
 
   const props = asRecord(record.props);
 
-  if (props && typeof props.value === "string") {
+  const isPageText =
+    (options?.builder === "page" || options?.builder === "footer") &&
+    options.document &&
+    findBlockById(options.document, blockId)?.type === "Text";
+
+  if (
+    props &&
+    props.value != null &&
+    (isPageText ||
+      (!options?.builder && typeof props.value === "string") ||
+      (options?.builder === "email" && typeof props.value === "string"))
+  ) {
     return {
       ...record,
       props: {
         ...props,
-        value: coerceEmailTextPlateValue(props.value),
+        value: isPageText
+          ? normalizePageTextValue(props.value)
+          : coerceEmailTextPlateValue(props.value),
       },
     };
   }
 
-  return normalizeBlockTreeData(data);
+  return normalizeBlockTreeData(data, options);
 }
 
 function normalizeSetBlockRepeatable(
@@ -163,6 +200,7 @@ function normalizeRepeatableCount(value: unknown): number | undefined {
 
 function normalizeSetBlockData(
   operation: Record<string, unknown>,
+  options?: NormalizeOptions,
 ): EditorHistoryEntry | null {
   const value = asRecord(operation.value);
   const blockId = String(
@@ -179,7 +217,7 @@ function normalizeSetBlockData(
     type: "set-block-data",
     value: {
       blockId,
-      data: normalizeSetBlockDataPayload(data),
+      data: normalizeSetBlockDataPayload(data, blockId, options),
     },
   };
 }
@@ -187,7 +225,10 @@ function normalizeSetBlockData(
 /**
  * Map model-invented operation aliases to native EditorHistoryEntry shapes.
  */
-export function normalizeEditorOperations(operations: unknown[]): {
+export function normalizeEditorOperations(
+  operations: unknown[],
+  options?: NormalizeOptions,
+): {
   operations: EditorHistoryEntry[];
   issues: string[];
 } {
@@ -209,7 +250,7 @@ export function normalizeEditorOperations(operations: unknown[]): {
       "value" in operation
     ) {
       if (operation.type === "set-block-data") {
-        const next = normalizeSetBlockData(operation);
+        const next = normalizeSetBlockData(operation, options);
 
         if (next) {
           normalized.push(next);
@@ -240,7 +281,7 @@ export function normalizeEditorOperations(operations: unknown[]): {
             type: "add-block",
             value: {
               ...(value as any),
-              block: normalizeBlockTreeData(value.block) as any,
+              block: normalizeBlockTreeData(value.block, options) as any,
             },
           });
 
@@ -278,7 +319,7 @@ export function normalizeEditorOperations(operations: unknown[]): {
       operation.type === "setBlockData" ||
       operation.type === "set-block-data"
     ) {
-      const next = normalizeSetBlockData(operation);
+      const next = normalizeSetBlockData(operation, options);
 
       if (!next) {
         issues.push(
@@ -308,7 +349,7 @@ export function normalizeEditorOperations(operations: unknown[]): {
       normalized.push({
         type: "add-block",
         value: {
-          block: normalizeBlockTreeData(block) as any,
+          block: normalizeBlockTreeData(block, options) as any,
           parentBlockId: String(value.parentBlockId ?? ""),
           parentBlockProperty: value.parentBlockProperty
             ? String(value.parentBlockProperty)

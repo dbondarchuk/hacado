@@ -2,7 +2,7 @@ import type { TextProps } from "./schema";
 
 export const TextPropsDefaults = {
   props: {
-    value: [{ type: "p", children: [{ text: "" }] }],
+    value: [{ type: "paragraph", content: [{ text: "" }] }],
   },
   style: {
     padding: [
