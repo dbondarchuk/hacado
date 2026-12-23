@@ -3,8 +3,8 @@ import {
   bodyTextToString,
   richTextToString,
   type InlineRichTextValue,
-} from "@hacado/rte-inline/reader";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+} from "@hacado/rte/reader";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import sanitizeHtml from "sanitize-html";
 
 type EditorBlockLike = {

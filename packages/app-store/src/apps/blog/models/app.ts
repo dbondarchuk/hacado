@@ -1,4 +1,4 @@
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { aiInstructionSchema } from "@hacado/types/ai";
 import { querySchema } from "@hacado/types/database";
 import { zObjectId } from "@hacado/types/utils";

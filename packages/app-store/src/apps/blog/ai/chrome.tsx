@@ -1,6 +1,6 @@
 "use client";
 
-import { bodyTextToString } from "@hacado/rte-inline/body-value";
+import { bodyTextToString } from "@hacado/rte/body-value";
 import { normalizeBlogContent } from "../rich-content";
 
 import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";

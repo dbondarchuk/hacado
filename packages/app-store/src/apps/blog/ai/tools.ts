@@ -1,4 +1,4 @@
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
 import { normalizeBlogContent } from "../rich-content";

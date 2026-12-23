@@ -1,4 +1,4 @@
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import * as z from "zod";
 import { zStyles } from "../../style-inputs/helpers/zod";
 

@@ -1,5 +1,5 @@
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import type { UseFormReturn } from "react-hook-form";
 import type { BlogPostUpdateModel } from "../models";
 import { normalizeBlogContent } from "../rich-content";

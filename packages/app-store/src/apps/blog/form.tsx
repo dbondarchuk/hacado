@@ -2,7 +2,7 @@
 
 import { usersApi } from "@hacado/api-sdk/admin/users";
 import { useI18n } from "@hacado/i18n/client";
-import { EditableText } from "@hacado/rte-inline";
+import { EditableText } from "@hacado/rte";
 import { DatabaseId } from "@hacado/types/database";
 import { AssetPreview } from "@hacado/ui-admin/asset-preview";
 import { AssetSelectorInput } from "@hacado/ui-admin/asset-selector-input";

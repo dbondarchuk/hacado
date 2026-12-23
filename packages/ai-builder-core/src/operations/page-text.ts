@@ -1,4 +1,4 @@
-import { markdownToBodyText } from "@hacado/rte-inline/markdown";
+import { markdownToBodyText } from "@hacado/rte/markdown";
 
 /** Normalize AI-authored Markdown; structured values must use the current schema. */
 export function normalizePageTextValue(value: unknown) {

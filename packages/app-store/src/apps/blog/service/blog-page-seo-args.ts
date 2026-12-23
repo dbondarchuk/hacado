@@ -1,4 +1,4 @@
-import { bodyTextToString } from "@hacado/rte-inline/body-value";
+import { bodyTextToString } from "@hacado/rte/body-value";
 
 import type {
   ConnectedAppData,

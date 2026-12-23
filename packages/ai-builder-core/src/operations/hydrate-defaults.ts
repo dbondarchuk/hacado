@@ -3,10 +3,7 @@ import type {
   TEditorBlock,
 } from "@hacado/builder/editor-types";
 import { generateId } from "@hacado/builder/helpers";
-import {
-  bodyTextToString,
-  isBodyTextValue,
-} from "@hacado/rte-inline/body-value";
+import { bodyTextToString, isBodyTextValue } from "@hacado/rte/body-value";
 import type { BuilderKind } from "../types";
 import { normalizePageTextValue } from "./page-text";
 

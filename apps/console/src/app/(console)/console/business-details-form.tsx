@@ -71,7 +71,7 @@ function focusMarkdownEditor(element: HTMLElement | null) {
 }
 
 const MarkdownEditor = dynamic(
-  () => import("@hacado/rte-inline").then((mod) => mod.MarkdownEditor),
+  () => import("@hacado/rte").then((mod) => mod.MarkdownEditor),
   { ssr: false },
 );
 

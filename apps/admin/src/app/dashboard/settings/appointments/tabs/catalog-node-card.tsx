@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import {
   BookingCatalogNode,
   BookingConfiguration,

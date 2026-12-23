@@ -4,8 +4,8 @@ import {
   type BodyBlock,
   type BodyInline,
   type RichTextValue,
-} from "@hacado/rte-inline/body-value";
-import { markdownToBodyText } from "@hacado/rte-inline/markdown";
+} from "@hacado/rte/body-value";
+import { markdownToBodyText } from "@hacado/rte/markdown";
 import type { Element, ElementContent, Root, RootContent } from "hast";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";

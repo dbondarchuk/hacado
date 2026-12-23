@@ -1,6 +1,6 @@
 import { useI18n } from "@hacado/i18n/client";
 import { I18nRichText } from "@hacado/i18n/components";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { BooleanSelect } from "@hacado/ui/boolean-select";
 import { Button } from "@hacado/ui/button";

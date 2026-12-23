@@ -2,8 +2,8 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
-import { BodyTextReader } from "@hacado/rte-inline/reader";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { BodyTextReader } from "@hacado/rte/reader";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { cn } from "@hacado/ui/cn";
 import { TextReaderProps } from "./schema";
 import { styles } from "./styles";

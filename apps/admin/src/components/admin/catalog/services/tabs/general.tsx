@@ -1,5 +1,5 @@
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { Button } from "@hacado/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@hacado/ui/card";

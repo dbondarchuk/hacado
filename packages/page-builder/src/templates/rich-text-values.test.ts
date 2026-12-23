@@ -1,4 +1,4 @@
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AccordionItemPropsDefaults } from "../blocks/accordion-item/defaults";

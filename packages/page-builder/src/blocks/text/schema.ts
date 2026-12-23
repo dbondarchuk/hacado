@@ -1,6 +1,6 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
 

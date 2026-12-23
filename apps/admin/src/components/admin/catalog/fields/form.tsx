@@ -7,7 +7,7 @@ import {
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { fieldsApi } from "@hacado/api-sdk/admin/fields";
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import {
   fieldTypes,
   fileFieldAcceptItemSchema,

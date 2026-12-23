@@ -1,5 +1,5 @@
-import { markdownToBodyText } from "@hacado/rte-inline/markdown";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { markdownToBodyText } from "@hacado/rte/markdown";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bookDefaultPage } from "./book";

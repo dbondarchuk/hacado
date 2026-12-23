@@ -1,9 +1,9 @@
-import { BodyTextReader } from "@hacado/rte-inline/body-reader";
+import { BodyTextReader } from "@hacado/rte/body-reader";
 import {
   emailColor,
   emailFontFamily,
   emailStyleValue,
-} from "@hacado/rte-inline/email-style";
+} from "@hacado/rte/email-style";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import React, { createElement } from "react";

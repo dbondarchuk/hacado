@@ -10,11 +10,7 @@ import {
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
-import {
-  BodyTextReader,
-  EditableText,
-  type RichTextValue,
-} from "@hacado/rte-inline";
+import { BodyTextReader, EditableText, type RichTextValue } from "@hacado/rte";
 import React from "react";
 import { coerceEmailTextValue } from "./coerce-value";
 import { TextProps } from "./schema";

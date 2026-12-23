@@ -21,7 +21,7 @@
     "@hacado/i18n": "*",
     "@hacado/logger": "*",
     "@hacado/page-builder": "*",
-    "@hacado/rte-inline": "*",
+    "@hacado/rte": "*",
     "@hacado/tailwind-config": "*",
     "@hacado/types": "*",
     "@hacado/ui": "*",

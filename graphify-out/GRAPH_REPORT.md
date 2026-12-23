@@ -2184,7 +2184,7 @@ Nodes (38): DesignSelectorProps, FormValues, manualPurchaseSchema, noDestination
 
 ### Community 111 - "Community 111"
 Cohesion: 0.04
-Nodes (48): dependencies, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, @hacado/builder, @hacado/i18n, @hacado/rte, @hacado/rte-inline (+40 more)
+Nodes (48): dependencies, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, @hacado/builder, @hacado/i18n, @hacado/rte, @hacado/rte (+40 more)
 
 ### Community 112 - "Community 112"
 Cohesion: 0.08

@@ -7,7 +7,7 @@ import {
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { packagesApi } from "@hacado/api-sdk/admin/packages";
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import {
   AppointmentPackage,
   AppointmentPackageUpdateModel,

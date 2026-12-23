@@ -3,7 +3,7 @@ import {
   emailFontFamily,
   emailStyleValue,
   type EmailColors,
-} from "@hacado/rte-inline/email-style";
+} from "@hacado/rte/email-style";
 import { CSSProperties } from "react";
 import { getFontFamily, getPadding } from "../../style-inputs/helpers/styles";
 import { TextProps } from "./schema";

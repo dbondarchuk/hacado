@@ -4,7 +4,7 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
-import { BodyTextReader } from "@hacado/rte-inline/reader";
+import { BodyTextReader } from "@hacado/rte/reader";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
 import { BlogPublicAllKeys } from "../../translations/types";

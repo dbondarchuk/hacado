@@ -1,6 +1,6 @@
 "use client";
 
-import { BodyTextReader } from "@hacado/rte-inline/reader";
+import { BodyTextReader } from "@hacado/rte/reader";
 
 import { useCurrentBlock, useEditorArgs } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";

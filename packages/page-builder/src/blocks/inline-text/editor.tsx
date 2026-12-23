@@ -13,7 +13,7 @@ import {
   useClassName,
   useResizeBlockStyles,
 } from "@hacado/page-builder-base/helpers";
-import { EditableText, RichTextValue } from "@hacado/rte-inline";
+import { EditableText, RichTextValue } from "@hacado/rte";
 import { cn } from "@hacado/ui/cn";
 import { useDebounceCallback } from "@hacado/ui/hooks";
 import { InlineTextProps } from "./schema";

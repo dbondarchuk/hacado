@@ -1,5 +1,5 @@
-import type { RichTextValue } from "@hacado/rte-inline/body-value";
-import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
+import type { RichTextValue } from "@hacado/rte/body-value";
+import { normalizeRichTextValue } from "@hacado/rte/markdown";
 import { emailMarkdownToRichText } from "./markdown";
 
 /**

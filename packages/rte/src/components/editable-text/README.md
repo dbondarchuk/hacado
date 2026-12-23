@@ -11,7 +11,7 @@ control order in `../../lib/toolbar-feature-layout.ts`. The same layout policy d
 the toolbar and overflow measurement, including inline and caret-only modes.
 Controls that belong in the persistent More menu live in `more-options.tsx`.
 
-The server-safe `@hacado/rte-inline/schema` entry point exports Zod schemas for
+The server-safe `@hacado/rte/schema` entry point exports Zod schemas for
 inline values (`inlineTextValueSchema`), body values (`richTextValueSchema`),
 their blocks and runs, and shared formatting marks. Consumers can wrap these
 schemas with their own compatibility rules for legacy stored values.
@@ -24,7 +24,7 @@ schemas with their own compatibility rules for legacy stored values.
 <EditableText variant="markdown" value={markdown} onChange={setMarkdown} />
 ```
 
-Use `markdownToBodyText(markdown)` and `bodyTextToMarkdown(value)` from `@hacado/rte-inline` or `@hacado/rte-inline/markdown` for conversion outside the editor. Use the `/markdown` entry point in server or Node code. The same functions are available on the client as `EditableText.fromMarkdown` and `EditableText.toMarkdown`.
+Use `markdownToBodyText(markdown)` and `bodyTextToMarkdown(value)` from `@hacado/rte` or `@hacado/rte/markdown` for conversion outside the editor. Use the `/markdown` entry point in server or Node code. The same functions are available on the client as `EditableText.fromMarkdown` and `EditableText.toMarkdown`.
 
 Conversion supports CommonMark and GFM headings, paragraphs, inline marks, links, images, nested lists, task markers, quotes, fenced code blocks, dividers, and tables. A table without a header receives an empty Markdown header. Markdown does not represent every full-editor feature: styles such as fonts, colors, underline, alignment, image dimensions, merged cells, and cell borders are omitted when exporting. Image captions are retained as text after the image. Unsupported raw HTML and footnotes are converted to text where possible.
 
@@ -43,5 +43,5 @@ Use `<EditableText multiline appearance="email" />` for email editing and
 email previews and serialized email. The shared email appearance uses matching
 typography, resolves theme colors, and renders email-safe markup without image
 zoom or other interactive controls. Import `BodyTextReader` from
-`@hacado/rte-inline/body-reader` in server-side email rendering to avoid loading
+`@hacado/rte/body-reader` in server-side email rendering to avoid loading
 the unrelated inline text renderer.

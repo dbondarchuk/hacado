@@ -1,6 +1,6 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
-import { inlineTextValueSchema } from "@hacado/rte-inline/schema";
+import { inlineTextValueSchema } from "@hacado/rte/schema";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
 import { aiLegacyOnly } from "../schema-compatibility";

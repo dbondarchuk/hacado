@@ -10,7 +10,7 @@ import {
 } from "@hacado/api-sdk/admin/schemas/user";
 import { languages } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import { CalendarSourceConfiguration } from "@hacado/types/configuration/booking";
 import { AppSelector } from "@hacado/ui-admin/app-selector";
 import { AssetSelectorDialog } from "@hacado/ui-admin/assets-selector-dialog";

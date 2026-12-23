@@ -1,9 +1,6 @@
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
-import {
-  bodyTextToMarkdown,
-  markdownToBodyText,
-} from "@hacado/rte-inline/markdown";
+import { bodyTextToMarkdown, markdownToBodyText } from "@hacado/rte/markdown";
 import type {
   IAvoInsightMaterialProvider,
   InsightMaterialPreparationResult,

@@ -1,5 +1,5 @@
 import { useI18n } from "@hacado/i18n/client";
-import { MarkdownEditor } from "@hacado/rte-inline";
+import { MarkdownEditor } from "@hacado/rte";
 import { fileFieldAcceptItemSchema } from "@hacado/types/booking";
 import { BooleanSelect } from "@hacado/ui/boolean-select";
 import { Button } from "@hacado/ui/button";

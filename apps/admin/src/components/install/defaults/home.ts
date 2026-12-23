@@ -1,4 +1,4 @@
-import type { RichTextValue } from "@hacado/rte-inline/static";
+import type { RichTextValue } from "@hacado/rte/static";
 
 export type TemplateServiceArg = {
   id: string;

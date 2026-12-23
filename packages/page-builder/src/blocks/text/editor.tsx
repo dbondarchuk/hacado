@@ -11,12 +11,8 @@ import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
 import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
-import {
-  BodyTextReader,
-  EditableText,
-  type RichTextValue,
-} from "@hacado/rte-inline";
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { BodyTextReader, EditableText, type RichTextValue } from "@hacado/rte";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { cn } from "@hacado/ui/cn";
 import { useDebounceCallback } from "@hacado/ui/hooks";
 import React from "react";

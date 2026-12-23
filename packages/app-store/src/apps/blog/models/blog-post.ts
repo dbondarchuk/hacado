@@ -1,4 +1,4 @@
-import { richTextValueSchema } from "@hacado/rte-inline/schema";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import {
   WithDatabaseId,
   WithOrganizationId,

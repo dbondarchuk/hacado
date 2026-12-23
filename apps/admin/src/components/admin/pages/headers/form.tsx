@@ -11,7 +11,7 @@ import { I18nRichText } from "@hacado/i18n/components";
 import type { AdminKeys } from "@hacado/i18n/keys";
 import { Header } from "@hacado/page-builder-base/reader";
 import { ColorExtendedInput } from "@hacado/page-builder-base/style-inputs";
-import { bodyTextToString, EditableText } from "@hacado/rte-inline";
+import { bodyTextToString, EditableText } from "@hacado/rte";
 import { LinkMenuItem } from "@hacado/types/configuration/styling";
 import {
   getPageHeaderSchemaWithUniqueNameCheck,

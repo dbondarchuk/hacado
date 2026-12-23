@@ -1,4 +1,4 @@
-import type { RichTextValue } from "@hacado/rte-inline/body-value";
+import type { RichTextValue } from "@hacado/rte/body-value";
 import type { BlogAiActionId } from "./actions";
 
 export type BlogAiDraftContext = {

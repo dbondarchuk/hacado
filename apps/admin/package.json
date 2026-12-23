@@ -29,7 +29,7 @@
     "@hacado/logger": "*",
     "@hacado/page-builder": "*",
     "@hacado/page-builder-base": "*",
-    "@hacado/rte-inline": "*",
+    "@hacado/rte": "*",
     "@hacado/services": "*",
     "@hacado/types": "*",
     "@hacado/ui": "*",

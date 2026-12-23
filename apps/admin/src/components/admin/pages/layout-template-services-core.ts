@@ -1,6 +1,6 @@
 import type { LayoutTemplateService } from "@hacado/builder/types";
-import { bodyTextToString } from "@hacado/rte-inline/body-value";
-import { markdownToBodyText } from "@hacado/rte-inline/markdown";
+import { bodyTextToString } from "@hacado/rte/body-value";
+import { markdownToBodyText } from "@hacado/rte/markdown";
 import { flattenCatalogServiceIds } from "@hacado/types/configuration/booking";
 import type { IServicesContainer } from "@hacado/types/services";
 

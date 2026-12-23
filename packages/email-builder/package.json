@@ -34,7 +34,7 @@
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",
     "@hacado/builder": "*",
-    "@hacado/rte-inline": "*",
+    "@hacado/rte": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/utils": "*",

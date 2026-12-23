@@ -1,4 +1,4 @@
-import { BodyTextReader } from "@hacado/rte-inline/body-reader";
+import { BodyTextReader } from "@hacado/rte/body-reader";
 import { coerceEmailTextValue } from "./coerce-value";
 import { TextProps } from "./schema";
 import { getEmailStyles } from "./styles";
