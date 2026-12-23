@@ -1,8 +1,5 @@
-import {
-  bodyTextToString,
-  isBodyTextValue,
-} from "@hacado/rte-inline/body-value";
-import { plateValueToPlainTextBlocks } from "@hacado/rte/plain-text";
+import { bodyTextToString } from "@hacado/rte-inline/body-value";
+
 import type {
   ConnectedAppData,
   IConnectedAppProps,
@@ -16,13 +13,7 @@ import { BlogRepositoryService } from "./repository-service";
 
 /** First non-empty lines of extracted content, regardless of their block type. */
 export function blogPostContentDescription(value: unknown, max = 3): string {
-  const text = isBodyTextValue(value)
-    ? bodyTextToString(value)
-    : Array.isArray(value)
-      ? plateValueToPlainTextBlocks(
-          value as Parameters<typeof plateValueToPlainTextBlocks>[0],
-        ).join("\n")
-      : bodyTextToString(value);
+  const text = value == null ? "" : bodyTextToString(value);
 
   return text
     .split(/\r?\n/)

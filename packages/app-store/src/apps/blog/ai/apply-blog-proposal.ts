@@ -1,8 +1,8 @@
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
-import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
 import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import type { UseFormReturn } from "react-hook-form";
 import type { BlogPostUpdateModel } from "../models";
+import { normalizeBlogContent } from "../rich-content";
 import type { BlogAiProposal } from "./schema";
 
 export type ApplyBlogProposalInput = {
@@ -55,7 +55,7 @@ export async function applyBlogProposalToForm(
   const { form, slugManuallyChanged, onSlugManualChange, generateSlug } = input;
   const nextContent =
     resolved.content != null || resolved.contentMarkdown != null
-      ? normalizeRichTextValue(
+      ? normalizeBlogContent(
           resolved.content != null
             ? richTextValueSchema.parse(resolved.content)
             : resolved.contentMarkdown,

@@ -3,7 +3,6 @@ import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
 import {
   bodyTextToMarkdown,
   markdownToBodyText,
-  normalizeRichTextValue,
 } from "@hacado/rte-inline/markdown";
 import type {
   IAvoInsightMaterialProvider,
@@ -100,6 +99,7 @@ import {
   UpdateBlogPostActionType,
 } from "../models";
 import * as adminSchemas from "../models/app";
+import { normalizeBlogContent } from "../rich-content";
 import {
   BlogAdminAllKeys,
   BlogAdminKeys,
@@ -303,7 +303,7 @@ export class BlogConnectedApp
             (result.data?.post as Record<string, unknown>)?.title ?? "",
           ),
           markdown: bodyTextToMarkdown(
-            normalizeRichTextValue(
+            normalizeBlogContent(
               (result.data?.post as Record<string, unknown>)?.content ??
                 result.data?.contentMarkdown ??
                 "",
@@ -330,7 +330,7 @@ export class BlogConnectedApp
       ...postData,
       ...(postData.content != null || typeof data.contentMarkdown === "string"
         ? {
-            content: normalizeRichTextValue(
+            content: normalizeBlogContent(
               postData.content ?? data.contentMarkdown,
             ),
           }
@@ -1597,7 +1597,7 @@ export class BlogConnectedApp
             slug: data.slug,
             tags: data.tags,
             content: data.content
-              ? normalizeRichTextValue(data.content)
+              ? normalizeBlogContent(data.content)
               : undefined,
             contentText: data.contentText,
             publicationDate: data.publicationDate,
@@ -1747,7 +1747,7 @@ export class BlogConnectedApp
             title: titleHint || existing.title,
             slug: slugHint || existing.slug,
             tags: existing.tags,
-            content: normalizeRichTextValue(existing.content),
+            content: normalizeBlogContent(existing.content),
             publicationDate: existing.publicationDate,
             isPublished: existing.isPublished,
             featuredImage: existing.featuredImage,
@@ -1805,7 +1805,7 @@ export class BlogConnectedApp
 
       const content =
         proposal.content != null
-          ? normalizeRichTextValue(proposal.content)
+          ? normalizeBlogContent(proposal.content)
           : proposal.contentMarkdown != null
             ? markdownToBodyText(proposal.contentMarkdown)
             : (existing?.content ?? []);

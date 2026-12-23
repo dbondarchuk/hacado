@@ -1,7 +1,7 @@
 "use client";
 
 import { bodyTextToString } from "@hacado/rte-inline/body-value";
-import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
+import { normalizeBlogContent } from "../rich-content";
 
 import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
 import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
@@ -340,7 +340,7 @@ export function BlogPostAiChrome({
           ? Object.keys(form.formState.dirtyFields)
           : undefined,
         contentPreview: bodyTextToString(
-          normalizeRichTextValue(values.content),
+          normalizeBlogContent(values.content),
         ).slice(0, 200),
         appId,
       },
@@ -384,7 +384,7 @@ export function BlogPostAiChrome({
             title: values.title,
             slug: values.slug,
             tags: values.tags,
-            content: normalizeRichTextValue(values.content),
+            content: normalizeBlogContent(values.content),
             publicationDate: values.publicationDate,
             isPublished: values.isPublished,
             featuredImage: values.featuredImage,

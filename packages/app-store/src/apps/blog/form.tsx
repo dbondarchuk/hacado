@@ -303,7 +303,7 @@ export const BlogPostForm: React.FC<{
                                 }}
                                 className="bg-background min-h-[400px] px-4 pt-4 pb-24 sm:px-4"
                                 disabled={loading}
-                                value={field.value || []}
+                                value={field.value ?? []}
                                 onChange={(v) => {
                                   field.onChange(v);
                                   field.onBlur();

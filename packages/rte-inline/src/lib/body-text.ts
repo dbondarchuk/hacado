@@ -480,6 +480,8 @@ export function isBodyTextValue(value: unknown): value is RichTextValue {
 }
 
 export function toBodyTextValue(value: unknown): RichTextValue {
+  if (!value) return empty();
+
   if (isBodyTextValue(value)) return value.length ? value : empty();
   if (typeof value === "string") {
     return value
@@ -494,6 +496,8 @@ export function toBodyTextValue(value: unknown): RichTextValue {
 }
 
 export function bodyTextToString(value: unknown): string {
+  if (!value) return "";
+
   return toBodyTextValue(value)
     .map(function walk(block): string {
       if (block.type === "tableRow") {

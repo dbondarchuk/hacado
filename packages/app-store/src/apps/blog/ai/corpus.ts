@@ -1,5 +1,4 @@
 import { bodyTextToString } from "@hacado/rte-inline/body-value";
-import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
 import type { BlogPost } from "../models";
 
 export type BlogAiCorpusEntry = {
@@ -11,9 +10,9 @@ export type BlogAiCorpusEntry = {
 
 const EXCERPT_MAX = 500;
 
-/** Extract text from both current rich-text and legacy blog posts. */
+/** Extract text from current rich-text blog posts. */
 export function blogContentToPlainText(value: unknown): string {
-  return bodyTextToString(normalizeRichTextValue(value)).trim();
+  return value == null ? "" : bodyTextToString(value).trim();
 }
 
 function truncate(text: string, max: number): string {

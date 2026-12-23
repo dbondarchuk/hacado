@@ -1,7 +1,7 @@
-import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
 import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
+import { normalizeBlogContent } from "../rich-content";
 
 import {
   paginationHint,
@@ -178,7 +178,7 @@ export async function executeBlogAiTool(
 
     return {
       available: true,
-      post: { ...post, content: normalizeRichTextValue(post.content) },
+      post: { ...post, content: normalizeBlogContent(post.content) },
     };
   }
 

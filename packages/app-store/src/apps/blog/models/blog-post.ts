@@ -62,8 +62,8 @@ export const blogPostSchema = z.object({
       /^(?:[a-z0-9-]+|\[(?:\.{3})?[a-zA-Z0-9_-]+\])(\/(?:[a-z0-9-]+|\[(?:\.{3})?[a-zA-Z0-9_-]+\]))*$/g,
       "app_blog_admin.validation.post.slug.pattern" satisfies BlogAdminAllKeys,
     ),
-  content: z
-    .union([richTextValueSchema, z.any().meta({ aiLegacyOnly: true })])
+  content: richTextValueSchema
+    .nullable()
     .optional()
     .describe(
       "Blog post body as rich-text blocks. Preserve existing formatting, links, images and tables. Replacing this value replaces the entire body.",

@@ -76,7 +76,10 @@ function AvoAttachmentChip(props: {
   onClear?: () => void;
 }) {
   return (
-    <span className="text-muted-foreground inline-flex max-w-full items-center gap-1 text-[11px]">
+    <span
+      className="text-muted-foreground inline-flex min-w-0 max-w-full items-center gap-1 text-[11px]"
+      title={props.label}
+    >
       <Link2 className="size-3 shrink-0 opacity-70" />
       {props.onFocus ? (
         <button

@@ -106,7 +106,7 @@ test("Avo nested post proposals apply rich text and Markdown remains a fallback"
   );
 });
 
-test("excerpts and corpus handle both legacy and current paragraphs", () => {
+test("excerpts and corpus only handle current paragraphs", () => {
   const legacy = [
     { type: "p", children: [{ text: "Old post" }] },
     { type: "h2", children: [{ text: "Heading" }] },
@@ -118,10 +118,9 @@ test("excerpts and corpus handle both legacy and current paragraphs", () => {
     showOnlyTextParagraphs: true,
   };
 
-  assert.deepEqual(getShortPostContent(legacy, options), [legacy[0]]);
+  assert.deepEqual(getShortPostContent(legacy, options), []);
   assert.deepEqual(getShortPostContent(content, options), [content[1]]);
   assert.match(blogContentToPlainText(content), /Hello details/);
-  assert.match(blogContentToPlainText(legacy), /Old post/);
 });
 
 test("blog Avo tools publish the recursive rich-text schema", () => {
