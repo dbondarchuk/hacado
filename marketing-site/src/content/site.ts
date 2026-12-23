@@ -244,7 +244,7 @@ export const plans: Plan[] = [
     cta: "Start with Free",
     benefits: [
       "Up to 15 appointments per billing cycle",
-      "1 bookable service",
+      "Unlimited bookable services",
       "Up to 10 pages",
       "Custom booking page with your branding",
       "Avo for pages, email, and SMS",
