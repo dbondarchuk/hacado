@@ -24,7 +24,6 @@
     "@hacado/builder": "*",
     "@hacado/i18n": "*",
     "@hacado/logger": "*",
-    "@hacado/rte": "*",
     "@hacado/rte-inline": "*",
     "@hacado/types": "*",
     "zod": "4.6.7"

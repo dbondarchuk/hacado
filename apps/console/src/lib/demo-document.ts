@@ -150,7 +150,7 @@ export function ensureDemoBookingBlock<T>(document: T): T {
   } as T;
 }
 
-/** Normalize generated text and legacy values to the page editor format. */
+/** Normalize generated Markdown to the page editor format. */
 export function demoTextValue(value: unknown) {
   return normalizePageTextValue(value);
 }

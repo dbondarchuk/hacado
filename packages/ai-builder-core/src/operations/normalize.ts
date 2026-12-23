@@ -32,17 +32,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-/** Preserve the previous fallback when no builder context is available. */
-function coerceEmailTextPlateValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value;
-
-  if (typeof value === "string") {
-    return [{ type: "p", children: [{ text: value }] }];
-  }
-
-  return value;
-}
-
 function normalizeBlockTreeData(
   value: unknown,
   options?: NormalizeOptions,
@@ -82,12 +71,7 @@ function normalizeBlockTreeData(
         ...data,
         props: {
           ...props,
-          value:
-            options?.builder === "page" ||
-            options?.builder === "footer" ||
-            options?.builder === "email"
-              ? normalizePageTextValue(props.value)
-              : coerceEmailTextPlateValue(props.value),
+          value: normalizePageTextValue(props.value),
         },
       };
     }
@@ -133,9 +117,7 @@ function normalizeSetBlockDataPayload(
       ...record,
       props: {
         ...props,
-        value: isRichText
-          ? normalizePageTextValue(props.value)
-          : coerceEmailTextPlateValue(props.value),
+        value: normalizePageTextValue(props.value),
       },
     };
   }

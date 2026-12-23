@@ -52,7 +52,7 @@ describe("block discovery", () => {
     },
   ];
 
-  it("shows page text in the editor format without changing the stored legacy document", () => {
+  it("shows current page text without changing the stored document", () => {
     const document = {
       id: "root",
       type: "PageLayout",
@@ -64,7 +64,10 @@ describe("block discovery", () => {
             data: {
               props: {
                 value: [
-                  { type: "p", children: [{ text: "Hello", bold: true }] },
+                  {
+                    type: "paragraph",
+                    content: [{ text: "Hello", marks: { bold: true } }],
+                  },
                 ],
               },
             },
@@ -100,7 +103,11 @@ describe("block discovery", () => {
 
     const clone = adapter.cloneBlockForInsert(document, "text-1");
     assert.deepEqual((clone.block!.data as any).props.value, expected);
-    assert.equal(document.data.children[0].data.props.value[0].type, "p");
+    assert.equal(
+      document.data.children[0].data.props.value[0].type,
+      "paragraph",
+    );
+
     const email = createRegistryAdapter({ builder: "email", blocks });
     assert.equal(
       (email.getBlocksByIds(document, ["text-1"])[0]!.data as any).props

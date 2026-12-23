@@ -4,6 +4,7 @@ import test from "node:test";
 import { AccordionItemPropsDefaults } from "../blocks/accordion-item/defaults";
 import { PopupPropsDefaults } from "../blocks/popup/defaults";
 import { StickyBannerPropsDefaults } from "../blocks/sticky-banner/defaults";
+import { TextPropsSchema } from "../blocks/text/schema";
 test("page block defaults author rich text values", () => {
   let checked = 0;
 
@@ -32,4 +33,21 @@ test("page block defaults author rich text values", () => {
   ]);
 
   assert.equal(checked, 3);
+});
+
+test("page Text accepts current rich text and rejects Plate values", () => {
+  const block = (value: unknown) => ({ props: { value }, style: {} });
+  assert.equal(
+    TextPropsSchema.safeParse(
+      block([{ type: "paragraph", content: [{ text: "Hello" }] }]),
+    ).success,
+    true,
+  );
+
+  assert.equal(
+    TextPropsSchema.safeParse(
+      block([{ type: "p", children: [{ text: "Hello" }] }]),
+    ).success,
+    false,
+  );
 });

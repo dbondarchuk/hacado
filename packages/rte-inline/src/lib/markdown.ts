@@ -13,12 +13,7 @@ import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import type { BodyBlock, BodyInline, RichTextValue } from "./body-text";
-import {
-  isBodyTextValue,
-  safeImageUrl,
-  safeLinkUrl,
-  toBodyTextValue,
-} from "./body-text";
+import { safeImageUrl, safeLinkUrl, toBodyTextValue } from "./body-text";
 
 const markdown = unified()
   .use(remarkParse)
@@ -323,52 +318,11 @@ export function markdownToBodyText(value: string): RichTextValue {
     : [{ type: "paragraph", content: [{ text: "" }] }];
 }
 
-/** Convert text, including legacy Plate values, to rich-text blocks. */
+/** Convert Markdown strings and accept current rich-text values. */
 export function normalizeRichTextValue(value: unknown) {
-  if (typeof value === "string") return markdownToBodyText(value);
-  if (!Array.isArray(value) || isBodyTextValue(value)) {
-    return toBodyTextValue(value);
-  }
-
-  // Models sometimes wrap Markdown in an otherwise unformatted Plate paragraph.
-  // Preserve other legacy nodes together so lists and rich formatting convert normally.
-  const result: ReturnType<typeof toBodyTextValue> = [];
-  let legacy: unknown[] = [];
-  const flush = () => {
-    if (legacy.length) result.push(...toBodyTextValue(legacy));
-    legacy = [];
-  };
-
-  for (const item of value) {
-    const node =
-      item && typeof item === "object"
-        ? (item as Record<string, unknown>)
-        : null;
-
-    const children = node?.children;
-    const leaf =
-      Array.isArray(children) && children.length === 1 ? children[0] : null;
-
-    const text =
-      leaf &&
-      typeof leaf === "object" &&
-      Object.keys(leaf).length === 1 &&
-      typeof leaf.text === "string"
-        ? leaf.text
-        : null;
-
-    if (
-      (node?.type === "p" || node?.type === "paragraph") &&
-      text &&
-      containsMarkdownSyntax(text)
-    ) {
-      flush();
-      result.push(...markdownToBodyText(text));
-    } else legacy.push(item);
-  }
-
-  flush();
-  return result;
+  return typeof value === "string"
+    ? markdownToBodyText(value)
+    : toBodyTextValue(value);
 }
 
 function inlines(content: BodyInline[] = [], table = false): PhrasingContent[] {
@@ -531,7 +485,7 @@ function tableNode(table: BodyBlock): RootContent {
   return { type: "table", align, children: output };
 }
 
-/** Serialize an editor value or legacy Plate value to CommonMark/GFM.
+/** Serialize an editor rich-text value to CommonMark/GFM.
  * Formatting that has no Markdown equivalent is omitted; content is retained where possible. */
 export function bodyTextToMarkdown(value: unknown): string {
   const convert = (blocks: BodyBlock[]): RootContent[] =>

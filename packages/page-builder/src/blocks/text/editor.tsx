@@ -14,8 +14,9 @@ import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
 import {
   BodyTextReader,
   EditableText,
-  toBodyTextValue,
+  type RichTextValue,
 } from "@hacado/rte-inline";
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import { cn } from "@hacado/ui/cn";
 import { useDebounceCallback } from "@hacado/ui/hooks";
 import React from "react";
@@ -28,11 +29,16 @@ export const TextEditor = ({ props, style }: TextProps) => {
   const currentBlock = useCurrentBlock<TextProps>();
   const variables = useEditorArgs();
   const overlayProps = useBlockEditor(currentBlock.id);
-  const value = toBodyTextValue(currentBlock?.data?.props?.value);
+  const rawValue = currentBlock?.data?.props?.value;
+  const value: RichTextValue = richTextValueSchema.safeParse(rawValue).success
+    ? (rawValue as RichTextValue)
+    : [{ type: "paragraph", content: [{ text: "" }] }];
+
   const empty =
-    value.length === 1 &&
-    value[0].type === "paragraph" &&
-    (value[0].content ?? []).every((leaf) => !leaf.text && !leaf.break);
+    value.length === 0 ||
+    (value.length === 1 &&
+      value[0].type === "paragraph" &&
+      (value[0].content ?? []).every((leaf) => !leaf.text && !leaf.break));
 
   const dispatchAction = useDispatchAction();
   const isSelected = useIsSelectedBlock(currentBlock?.id);
@@ -100,7 +106,7 @@ export const TextEditor = ({ props, style }: TextProps) => {
             {t("pageBuilder.blocks.inlineText.placeholder")}
           </span>
         ) : (
-          <BodyTextReader value={props?.value ?? value} imageZoom={false} />
+          <BodyTextReader value={value} imageZoom={false} />
         )}
       </div>
     </>

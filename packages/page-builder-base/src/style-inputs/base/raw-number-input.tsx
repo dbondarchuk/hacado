@@ -193,7 +193,6 @@ export const RawNumberInput: React.FC<RawNumberInputProps> = ({
                   setIsFocused(false);
                 }
               }}
-              data-plate-focus="true"
               type="text"
               inputMode={float ? "decimal" : "numeric"}
               id={inputId}

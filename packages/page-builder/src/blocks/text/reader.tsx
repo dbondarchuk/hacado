@@ -3,6 +3,7 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { BodyTextReader } from "@hacado/rte-inline/reader";
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import { cn } from "@hacado/ui/cn";
 import { TextReaderProps } from "./schema";
 import { styles } from "./styles";
@@ -23,7 +24,13 @@ export const TextReader = ({ props, style, block }: TextReaderProps) => {
         defaults={defaults}
       />
       <div className={cn(className, base?.className)} id={base?.id}>
-        <BodyTextReader value={props?.value} />
+        <BodyTextReader
+          value={
+            richTextValueSchema.safeParse(props?.value).success
+              ? props?.value
+              : []
+          }
+        />
       </div>
     </>
   );

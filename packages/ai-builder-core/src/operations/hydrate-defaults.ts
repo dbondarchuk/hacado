@@ -3,6 +3,10 @@ import type {
   TEditorBlock,
 } from "@hacado/builder/editor-types";
 import { generateId } from "@hacado/builder/helpers";
+import {
+  bodyTextToString,
+  isBodyTextValue,
+} from "@hacado/rte-inline/body-value";
 import type { BuilderKind } from "../types";
 import { normalizePageTextValue } from "./page-text";
 
@@ -116,33 +120,6 @@ const INLINE_CHILD_PARENTS = new Set([
   "InlineContainer",
 ]);
 
-function collectPlatePlainText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-
-  const parts: string[] = [];
-
-  for (const node of value) {
-    if (!node || typeof node !== "object") continue;
-
-    const record = node as Record<string, unknown>;
-
-    if (typeof record.text === "string") {
-      parts.push(record.text);
-    }
-
-    if (record.children != null) {
-      parts.push(collectPlatePlainText(record.children));
-    }
-
-    if (record.content != null) {
-      parts.push(collectPlatePlainText(record.content));
-    }
-  }
-
-  return parts.join("").trim();
-}
-
 function extractInlineLabelText(block: TEditorBlock): string | null {
   const data = isPlainObject(block.data) ? block.data : {};
   const props = isPlainObject(data.props) ? data.props : {};
@@ -152,7 +129,12 @@ function extractInlineLabelText(block: TEditorBlock): string | null {
   }
 
   if (block.type === "Text") {
-    const fromValue = collectPlatePlainText(props.value);
+    const fromValue =
+      typeof props.value === "string"
+        ? props.value
+        : isBodyTextValue(props.value)
+          ? bodyTextToString(props.value)
+          : "";
 
     if (fromValue) return fromValue;
 

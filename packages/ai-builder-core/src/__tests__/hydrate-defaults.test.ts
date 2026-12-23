@@ -75,7 +75,7 @@ describe("hydrate-defaults", () => {
     assert.equal((normalized.props as { text?: string }).text, undefined);
   });
 
-  it("normalizes page Markdown and legacy Plate to body blocks", () => {
+  it("normalizes page Markdown to body blocks and leaves invalid legacy values for validation", () => {
     const markdown = normalizeAiBlockData(
       "Text",
       {
@@ -93,44 +93,18 @@ describe("hydrate-defaults", () => {
     assert.equal(value[1].type, "list");
     assert.equal(value[1].children.length, 2);
 
+    const legacyValue = [
+      { type: "p", children: [{ text: "Hello", bold: true }] },
+    ];
+
     const legacy = normalizeAiBlockData(
       "Text",
-      {
-        props: {
-          value: [{ type: "p", children: [{ text: "Hello", bold: true }] }],
-        },
-      },
+      { props: { value: legacyValue } },
       { builder: "page" },
     );
 
-    assert.deepEqual((legacy.props as { value: unknown }).value, [
-      {
-        type: "paragraph",
-        content: [{ text: "Hello", marks: { bold: true } }],
-      },
-    ]);
+    assert.deepEqual((legacy.props as { value: unknown }).value, legacyValue);
 
-    const wrapped = normalizeAiBlockData(
-      "Text",
-      {
-        props: { value: [{ type: "p", children: [{ text: "**bold**" }] }] },
-      },
-      { builder: "page" },
-    );
-
-    assert.deepEqual((wrapped.props as { value: unknown }).value, [
-      { type: "paragraph", content: [{ text: "bold", marks: { bold: true } }] },
-    ]);
-
-    const wrappedList = normalizeAiBlockData(
-      "Text",
-      {
-        props: { value: [{ type: "p", children: [{ text: "- One\n- Two" }] }] },
-      },
-      { builder: "page" },
-    );
-
-    assert.equal((wrappedList.props as { value: any[] }).value[0].type, "list");
     const linked = normalizeAiBlockData(
       "Text",
       {
@@ -212,7 +186,10 @@ describe("hydrate-defaults", () => {
             data: {
               props: {
                 value: [
-                  { type: "p", children: [{ text: "Gel strengthening" }] },
+                  {
+                    type: "paragraph",
+                    content: [{ text: "Gel strengthening" }],
+                  },
                 ],
               },
             },
@@ -246,7 +223,7 @@ describe("hydrate-defaults", () => {
             type: "Text",
             data: {
               props: {
-                value: [{ type: "p", children: [{ text: "Book now" }] }],
+                value: [{ type: "paragraph", content: [{ text: "Book now" }] }],
               },
             },
           },

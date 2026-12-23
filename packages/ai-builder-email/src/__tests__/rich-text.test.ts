@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { createEmailBuilderAIAdapter } from "../create-adapter";
 import { buildEmailMechanicsPrompt } from "../prompts";
 
-test("Avo reads legacy email text and proposes rich-text updates with variables", async () => {
+test("Avo reads current email rich text and proposes updates with variables", async () => {
   const adapter = createEmailBuilderAIAdapter();
   const [schema] = await adapter.getBlockSchemas({ blockTypes: ["Text"] });
   const schemaJson = JSON.stringify(schema?.schema);
@@ -16,7 +16,12 @@ test("Avo reads legacy email text and proposes rich-text updates with variables"
     type: "Text",
     data: {
       props: {
-        value: [{ type: "p", children: [{ text: "Old", bold: true }] }],
+        value: [
+          {
+            type: "paragraph",
+            content: [{ text: "Old", marks: { bold: true } }],
+          },
+        ],
       },
       style: {},
     },
@@ -25,25 +30,6 @@ test("Avo reads legacy email text and proposes rich-text updates with variables"
   const [loaded] = adapter.getBlocksByIds(document, ["text-1"]);
   assert.deepEqual((loaded!.data as any).props.value, [
     { type: "paragraph", content: [{ text: "Old", marks: { bold: true } }] },
-  ]);
-
-  assert.equal(document.data.props.value[0].type, "p");
-  const markdownDocument = {
-    ...document,
-    data: {
-      ...document.data,
-      props: {
-        value: [{ type: "p", children: [{ text: "**{{fields.name}}**" }] }],
-      },
-    },
-  };
-
-  const [markdownLoaded] = adapter.getBlocksByIds(markdownDocument, ["text-1"]);
-  assert.deepEqual((markdownLoaded!.data as any).props.value, [
-    {
-      type: "paragraph",
-      content: [{ text: "{{fields.name}}", marks: { bold: true } }],
-    },
   ]);
 
   const result = (await executeBuilderAITool(
@@ -84,5 +70,25 @@ test("Avo reads legacy email text and proposes rich-text updates with variables"
     },
   ]);
 
-  assert.doesNotMatch(buildEmailMechanicsPrompt(), /MUST be Plate/);
+  const prompt = buildEmailMechanicsPrompt();
+  assert.match(prompt, /props\.value/);
+  assert.match(prompt, /marks/);
+  assert.match(prompt, /Never use Plate nodes/);
+
+  const rejected = await adapter.validateOperations({
+    document,
+    operations: [
+      {
+        type: "set-block-data",
+        value: {
+          blockId: "text-1",
+          data: {
+            props: { value: [{ type: "p", children: [{ text: "old" }] }] },
+          },
+        },
+      },
+    ],
+  } as any);
+
+  assert.equal(rejected.valid, false);
 });

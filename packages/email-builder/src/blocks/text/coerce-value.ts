@@ -3,7 +3,7 @@ import { normalizeRichTextValue } from "@hacado/rte-inline/markdown";
 import { emailMarkdownToRichText } from "./markdown";
 
 /**
- * Convert existing Plate values or Markdown into the editor's rich-text format.
+ * Convert Markdown or current rich-text values into the editor format.
  */
 export function coerceEmailTextValue(value: unknown): RichTextValue {
   return typeof value === "string"

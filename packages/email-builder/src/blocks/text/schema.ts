@@ -1,5 +1,4 @@
 import { richTextValueSchema } from "@hacado/rte-inline/schema";
-import { plateBodyValueSchema } from "@hacado/rte/plate-value";
 import * as z from "zod";
 import { zStyles } from "../../style-inputs/helpers/zod";
 
@@ -9,14 +8,7 @@ export const TextPropsSchema = z.object({
   ),
   props: z
     .object({
-      value: z
-        .union([
-          richTextValueSchema,
-          plateBodyValueSchema.meta({ aiLegacyOnly: true }),
-          z
-            .array(z.object({ type: z.string() }).passthrough())
-            .meta({ aiLegacyOnly: true }),
-        ])
+      value: richTextValueSchema
         .optional()
         .nullable()
         .describe(

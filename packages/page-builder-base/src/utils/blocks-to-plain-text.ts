@@ -1,11 +1,10 @@
 import { isSlotLikeObject } from "@hacado/builder/reader";
 import {
   bodyTextToString,
-  isBodyTextValue,
   richTextToString,
   type InlineRichTextValue,
 } from "@hacado/rte-inline/reader";
-import { plateValueToPlainTextBlocks } from "@hacado/rte/plain-text";
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import sanitizeHtml from "sanitize-html";
 
 type EditorBlockLike = {
@@ -99,16 +98,12 @@ function extractBlockText(block: EditorBlockLike): string[] {
 
   switch (type) {
     case "Text":
-      if (isBodyTextValue(props.value)) {
-        return bodyTextToString(props.value)
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean);
-      }
-
-      return plateValueToPlainTextBlocks(props.value as never)
-        .map((line) => line.trim())
-        .filter(Boolean);
+      return richTextValueSchema.safeParse(props.value).success
+        ? bodyTextToString(props.value)
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        : [];
     case "InlineText": {
       const text = stringifyInlineText(props.text);
       return text ? [text] : [];

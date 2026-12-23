@@ -16,25 +16,17 @@ import { TextReader } from "./reader";
 
 import { getStyles } from "./styles";
 
-test("reads old Plate text and renders email-safe rich text", () => {
+test("renders current rich text with email-safe formatting", () => {
   const value = coerceEmailTextValue([
     {
-      type: "p",
+      type: "paragraph",
       align: "center",
-      children: [
-        { text: "Hi ", bold: true },
-        {
-          type: "a",
-          url: "https://example.com",
-          children: [{ text: "there", italic: true }],
-        },
+      content: [
+        { text: "Hi ", marks: { bold: true } },
+        { text: "there", marks: { italic: true }, url: "https://example.com" },
       ],
     },
-    {
-      type: "code_block",
-      lang: "js",
-      children: [{ children: [{ text: "let x = 1" }] }],
-    },
+    { type: "code", language: "js", content: [{ text: "let x = 1" }] },
   ]);
 
   const html = renderReact(
@@ -47,8 +39,8 @@ test("reads old Plate text and renders email-safe rich text", () => {
   assert.match(html, /let x = 1/);
   assert.doesNotMatch(html, /<button|hsl\(var\(--|data-rte/);
   assert.deepEqual(
-    coerceEmailTextValue([{ type: "p", children: [{ text: "**Bold**" }] }]),
-    [{ type: "paragraph", content: [{ text: "Bold", marks: { bold: true } }] }],
+    coerceEmailTextValue([{ type: "p", children: [{ text: "old" }] }]),
+    [{ type: "paragraph", content: [{ text: "" }] }],
   );
 });
 

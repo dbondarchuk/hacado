@@ -1,20 +1,13 @@
 import { BaseReaderBlockProps } from "@hacado/builder/reader";
 import { ALL_STYLES_SCHEMA as zStyles } from "@hacado/page-builder-base/style/definitions";
 import { richTextValueSchema } from "@hacado/rte-inline/schema";
-import { plateBodyValueSchema } from "@hacado/rte/plate-value";
 import { Prettify } from "@hacado/types/utils";
 import * as z from "zod";
-import { aiLegacyOnly } from "../schema-compatibility";
 
 export const TextPropsSchema = z.object({
   props: z
     .object({
-      value: z
-        .union([
-          richTextValueSchema,
-          aiLegacyOnly(plateBodyValueSchema),
-          aiLegacyOnly(z.array(z.object({ type: z.string() }).passthrough())),
-        ])
+      value: richTextValueSchema
         .optional()
         .nullable()
         .describe(

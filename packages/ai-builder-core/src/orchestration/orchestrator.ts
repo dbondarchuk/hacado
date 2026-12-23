@@ -325,14 +325,28 @@ async function runModelTurnOnce(input: {
   return result;
 }
 
-/** One automatic retry for transient gateway/stream drops (e.g. other side closed). */
-async function runModelTurn(
+/** Retry transient failures and fall back to a non-streaming request if needed. */
+export async function runModelTurn(
   input: Parameters<typeof runModelTurnOnce>[0],
 ): Promise<GenerateResult> {
   const logger = getLoggerFactory("ai-builder-core")("runModelTurn");
+  // Keep text from failed attempts out of the UI; a retry may produce different text.
+  const attempt = async () => {
+    const pending: AIStreamEvent[] = [];
+    const result = await runModelTurnOnce({
+      ...input,
+      onEvent: (event) => {
+        if (event.type === "text-delta") pending.push(event);
+        else input.onEvent?.(event);
+      },
+    });
+
+    for (const event of pending) input.onEvent?.(event);
+    return result;
+  };
 
   try {
-    return await runModelTurnOnce(input);
+    return await attempt();
   } catch (error) {
     if (
       !(error instanceof BuilderAIError) ||
@@ -359,7 +373,29 @@ async function runModelTurn(
       throw new DOMException("Aborted", "AbortError");
     }
 
-    return runModelTurnOnce(input);
+    try {
+      return await attempt();
+    } catch (retryError) {
+      if (
+        !(retryError instanceof BuilderAIError) ||
+        retryError.code !== "timeout" ||
+        !retryError.retryable ||
+        input.abortSignal?.aborted ||
+        typeof input.provider.stream !== "function"
+      ) {
+        throw retryError;
+      }
+
+      logger.warn(
+        { err: retryError, model: input.model, task: input.task },
+        "Stream retry failed; trying a non-streaming model request",
+      );
+
+      const { onEvent, ...generateInput } = input;
+      const result = await input.provider.generate(generateInput);
+      if (result.text) onEvent?.({ type: "text-delta", text: result.text });
+      return result;
+    }
   }
 }
 

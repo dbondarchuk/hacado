@@ -18,7 +18,6 @@ import {
 } from "../discovery/schema-json";
 import { searchBlockCatalog, searchStyleCatalog } from "../discovery/search";
 import { hydrateEditorOperations } from "../operations/hydrate-defaults";
-import { pageTextViewForAi } from "../operations/page-text";
 import { validateOperationsAgainstDocument } from "../operations/validate";
 import type {
   BlockAICapability,
@@ -240,23 +239,15 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
         ? findAncestorChain(structure, selection.selectedBlockIds[0])
         : [];
 
-    return { blocks: this.pageTextView(blocks), ancestors };
+    return { blocks: blocks, ancestors };
   }
 
   getBlocksByIds(document: TEditorBlock, blockIds: string[]) {
-    return this.pageTextView(getDocumentBlocksByIds(document, blockIds));
+    return getDocumentBlocksByIds(document, blockIds);
   }
 
   cloneBlockForInsert(document: TEditorBlock, blockId: string) {
-    return this.pageTextView(cloneBlockSubtreeForInsert(document, blockId));
-  }
-
-  private pageTextView<T>(value: T): T {
-    return this.builder === "page" ||
-      this.builder === "footer" ||
-      this.builder === "email"
-      ? pageTextViewForAi(value, this.builder === "email")
-      : value;
+    return cloneBlockSubtreeForInsert(document, blockId);
   }
 
   async getBlockAICapabilities(input: {

@@ -24,27 +24,21 @@ function renderToStaticMarkup(element: ReactNode) {
   );
 }
 
-test("renders converted content and rejects unsafe link targets", () => {
+test("renders current content and rejects unsafe link targets", () => {
   const html = renderToStaticMarkup(
     createElement(BodyTextReader, {
       value: [
-        { type: "h2", children: [{ text: "Title" }] },
+        { type: "heading", level: 2, content: [{ text: "Title" }] },
         {
-          type: "p",
-          children: [
-            {
-              type: "a",
-              url: "javascript:alert(1)",
-              children: [{ text: "Unsafe" }],
-            },
-          ],
+          type: "paragraph",
+          content: [{ text: "Unsafe", url: "javascript:alert(1)" }],
         },
         {
-          type: "ul",
+          type: "list",
           children: [
             {
-              type: "li",
-              children: [{ type: "lic", children: [{ text: "Item" }] }],
+              type: "listItem",
+              children: [{ type: "paragraph", content: [{ text: "Item" }] }],
             },
           ],
         },
@@ -385,7 +379,7 @@ test("renders image URLs, dimensions and escaped captions, but not unsafe images
   assert.doesNotMatch(inline, /<img/);
 });
 
-test("renders converted tables with semantic cells and dimensions", () => {
+test("renders tables with semantic cells and dimensions", () => {
   const html = renderToStaticMarkup(
     createElement(BodyTextReader, {
       value: [
@@ -394,14 +388,17 @@ test("renders converted tables with semantic cells and dimensions", () => {
           colSizes: [150, 200],
           children: [
             {
-              type: "tr",
+              type: "tableRow",
               size: 35,
               children: [
                 {
-                  type: "th",
+                  type: "tableCell",
+                  header: true,
                   colSpan: 2,
                   background: "#eee",
-                  children: [{ type: "p", children: [{ text: "Header" }] }],
+                  children: [
+                    { type: "paragraph", content: [{ text: "Header" }] },
+                  ],
                 },
               ],
             },
@@ -780,8 +777,10 @@ test("email appearance applies shared typography without changing indentation", 
 test("email reader uses safe styles and never emits interactive web controls", () => {
   const value = [
     {
-      type: "p",
-      children: [{ text: "Brand", color: "hsl(var(--value-primary-color))" }],
+      type: "paragraph",
+      content: [
+        { text: "Brand", marks: { color: "hsl(var(--value-primary-color))" } },
+      ],
     },
     {
       type: "image",
