@@ -1,7 +1,11 @@
 "use client";
 
 import { inlineCodeStyle } from "../../lib/text-format-styles";
-import { clearConflictingCodeMarks, unwrapCodeText } from "./dom-operations";
+import {
+  clearConflictingCodeMarks,
+  clearInlineFontSize,
+  unwrapCodeText,
+} from "./dom-operations";
 
 import type { EditorCommandOptions } from "./editor-commands";
 
@@ -309,6 +313,10 @@ export function createInlineCommands({
         range.insertNode(anchor);
       }
 
+      if (property === "fontSize" && !value) {
+        clearInlineFontSize(root, anchor.firstChild as Text);
+      }
+
       anchor.style[property] = value;
       const nextRange = document.createRange();
       nextRange.setStart(anchor.firstChild!, 1);
@@ -341,6 +349,10 @@ export function createInlineCommands({
     for (const { node, start, end } of textNodes.reverse()) {
       if (end < node.length) node.splitText(end);
       const selected = start ? node.splitText(start) : node;
+      if (property === "fontSize" && !value) {
+        clearInlineFontSize(root, selected);
+      }
+
       let target: Node = selected;
       const code = selected.parentElement?.closest("code");
       if (code && root.contains(code) && !code.closest("pre")) {

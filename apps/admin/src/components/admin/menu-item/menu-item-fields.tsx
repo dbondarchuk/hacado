@@ -49,6 +49,9 @@ export type MenuItemFieldsProps = {
   enableMobileHeaderPin?: boolean;
 };
 
+const inlineEditorInputLayout =
+  "[&>span]:w-full [&>span>span[aria-hidden=true]]:self-center [&>span>span[aria-hidden=true]]:px-2 [&>span>span[aria-hidden=true]]:text-base sm:[&>span>span[aria-hidden=true]]:text-sm";
+
 const linkVariantsValues = LinkVariants.map(
   (variant) =>
     ({
@@ -729,7 +732,7 @@ export const MenuItemFields: React.FC<MenuItemFieldsProps> = ({
           control={form.control}
           name={`${name}.label`}
           render={({ field }) => (
-            <FormItem>
+            <FormItem className={inlineEditorInputLayout}>
               <FormLabelWithRequiredIndicator required>
                 {t("menuItem.fields.label")}
               </FormLabelWithRequiredIndicator>
@@ -738,7 +741,7 @@ export const MenuItemFields: React.FC<MenuItemFieldsProps> = ({
                   value={field.value ?? ""}
                   onChange={field.onChange}
                   placeholder={t("menuItem.fields.labelPlaceholder")}
-                  className="w-full border border-input rounded-md p-2 text-base sm:text-sm h-9"
+                  className="block h-auto min-h-9 w-full overflow-x-auto whitespace-nowrap rounded-md border border-input p-2 text-base sm:text-sm"
                   disabled={disabled}
                   inline
                 />
@@ -779,14 +782,14 @@ export const MenuItemFields: React.FC<MenuItemFieldsProps> = ({
                     control={form.control}
                     name={`${name}.mobile.label`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className={inlineEditorInputLayout}>
                         <FormLabel>{t("menuItem.fields.label")}</FormLabel>
                         <FormControl>
                           <EditableText
                             value={field.value ?? ""}
                             onChange={field.onChange}
                             placeholder={t("menuItem.fields.labelPlaceholder")}
-                            className="w-full border border-input rounded-md p-2 text-base sm:text-sm h-9"
+                            className="block h-auto min-h-9 w-full overflow-x-auto whitespace-nowrap rounded-md border border-input p-2 text-base sm:text-sm"
                             disabled={disabled}
                             inline
                           />

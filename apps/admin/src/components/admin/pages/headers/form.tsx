@@ -526,7 +526,7 @@ export const PageHeaderForm: React.FC<{
         <FormItem>
           <FormControl>
             <InputGroup>
-              <InputGroupInput>
+              <InputGroupInput className="[&>span]:w-full [&>span>span[aria-hidden=true]]:self-center [&>span>span[aria-hidden=true]]:px-2 [&>span>span[aria-hidden=true]]:text-base sm:[&>span>span[aria-hidden=true]]:text-sm">
                 <EditableText
                   key={logoTextEditorKeys[name] ?? 0}
                   value={
@@ -543,7 +543,7 @@ export const PageHeaderForm: React.FC<{
                     );
                   }}
                   className={cn(
-                    "w-full border border-input rounded-md p-2 text-base sm:text-sm h-9 block",
+                    "block h-auto min-h-9 w-full overflow-x-auto whitespace-nowrap rounded-md border border-input p-2 text-base sm:text-sm",
                     InputGroupInputClasses({ variant: "suffix" }),
                   )}
                   disabled={loading}
@@ -556,7 +556,10 @@ export const PageHeaderForm: React.FC<{
                   variant="outline"
                   size="sm"
                   disabled={loading}
-                  className={cn(InputGroupAddonClasses({ variant: "suffix" }))}
+                  className={cn(
+                    InputGroupAddonClasses({ variant: "suffix" }),
+                    "h-auto self-stretch",
+                  )}
                   onClick={() => {
                     field.onChange(undefined);
                     setLogoTextEditorKeys((keys) => ({

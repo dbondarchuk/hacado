@@ -489,14 +489,17 @@ export function useEditableTextController({
     fontSizeDirtyRef.current = false;
     const size = Number(fontSizeDraftRef.current);
     if (
-      fontSizeDraftRef.current &&
-      Number.isFinite(size) &&
-      size > 0 &&
-      size <= 300
+      !fontSizeDraftRef.current ||
+      (Number.isFinite(size) && size > 0 && size <= 300)
     ) {
       const input = fontSizeInputRef.current;
       const hadFocus = input?.ownerDocument.activeElement === input;
-      inlineStyle("fontSize", `${size}px`, false);
+      inlineStyle(
+        "fontSize",
+        fontSizeDraftRef.current ? `${size}px` : "",
+        false,
+      );
+
       if (
         hadFocus &&
         input?.isConnected &&

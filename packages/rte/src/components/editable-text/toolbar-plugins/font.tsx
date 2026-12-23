@@ -127,7 +127,7 @@ export function createFontToolbarGroup(
                       (nativeEvent.type === "input" && !nativeEvent.inputType)
                     ) {
                       commitFontSizeRef.current();
-                    } else {
+                    } else if (event.currentTarget.value) {
                       fontSizeTimerRef.current = setTimeout(
                         () => commitFontSizeRef.current(),
                         1000,
@@ -174,6 +174,20 @@ export function createFontToolbarGroup(
                   }}
                 />
               </div>
+              <DropdownMenuCheckboxItem
+                checked={!fontSize}
+                onSelect={() => {
+                  fontSizeDirtyRef.current = false;
+                  if (fontSizeTimerRef.current) {
+                    clearTimeout(fontSizeTimerRef.current);
+                    fontSizeTimerRef.current = null;
+                  }
+
+                  inlineStyle("fontSize", "");
+                }}
+              >
+                {t("rte.common.inherit")}
+              </DropdownMenuCheckboxItem>
               {[12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72].map((size) => (
                 <DropdownMenuCheckboxItem
                   key={size}

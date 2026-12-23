@@ -289,6 +289,39 @@ export function clearConflictingCodeMarks(root: HTMLElement, text: Text) {
   }
 }
 
+/** Remove an inline font size from one isolated text node, preserving siblings. */
+export function clearInlineFontSize(root: HTMLElement, text: Text) {
+  let child: Node = text;
+  let parent = text.parentElement;
+  while (parent && parent !== root && !BLOCK_TAGS.has(parent.tagName)) {
+    const nextParent = parent.parentElement;
+    const before = root.ownerDocument.createRange();
+    before.selectNodeContents(parent);
+    before.setEndBefore(child);
+    const beforeContents = before.extractContents();
+    const after = root.ownerDocument.createRange();
+    after.selectNodeContents(parent);
+    after.setStartAfter(child);
+    const afterContents = after.extractContents();
+
+    if (beforeContents.hasChildNodes()) {
+      const beforeElement = parent.cloneNode(false) as HTMLElement;
+      beforeElement.appendChild(beforeContents);
+      parent.before(beforeElement);
+    }
+
+    if (afterContents.hasChildNodes()) {
+      const afterElement = parent.cloneNode(false) as HTMLElement;
+      afterElement.appendChild(afterContents);
+      parent.after(afterElement);
+    }
+
+    parent.style.removeProperty("font-size");
+    child = parent;
+    parent = nextParent;
+  }
+}
+
 export function selectedBlockOffsets(root: HTMLElement, range: Range) {
   const walker = root.ownerDocument.createTreeWalker(
     root,
