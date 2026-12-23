@@ -605,6 +605,14 @@ export function AvoSidebar() {
       noteProgress(t("avo.progress.understanding"));
 
       try {
+        // Save the pending turn before starting work so a refresh can recover it.
+        // It is retryable if the browser disconnects before the turn finishes.
+        await persistAvoMessages(
+          [...priorMessages, { ...userMessage, deliveryFailed: true }],
+          activeConversationId,
+          liveAssistantId,
+        );
+
         if (submittedImages.length) {
           const form = new FormData();
           submittedImages.forEach((file) => form.append("images", file));
@@ -629,6 +637,11 @@ export function AvoSidebar() {
             current.map((entry) =>
               entry.id === userMessage.id ? { ...userMessage } : entry,
             ),
+          );
+          await persistAvoMessages(
+            [...priorMessages, { ...userMessage, deliveryFailed: true }],
+            activeConversationId,
+            liveAssistantId,
           );
         }
 
@@ -1058,6 +1071,7 @@ export function AvoSidebar() {
         userMessageId: userMessage.id,
         replyToQuestion: userMessage.replyToQuestion,
         historyBefore: truncated,
+        attachmentOverride: userMessage.attachment,
         imageReference: userMessage.imageAnalysis
           ? {
               imageAnalysis: userMessage.imageAnalysis,
@@ -1296,6 +1310,7 @@ export function AvoSidebar() {
 
                 return (
                   <AvoProposalCard
+                    className="mt-2"
                     key={proposal.id}
                     proposal={proposal}
                     outcome={outcome}

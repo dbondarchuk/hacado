@@ -110,6 +110,28 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem("avo-sidebar-open") === "true") {
+        setOpenStore(true);
+      }
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }, [setOpenStore]);
+
+  useEffect(() => {
+    const unsubscribe = useAvoStore.subscribe((state, previous) => {
+      if (state.open === previous.open) return;
+      try {
+        sessionStorage.setItem("avo-sidebar-open", String(state.open));
+      } catch {
+        // The conversation remains available from the server.
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     const unsubOpen = subscribeOpenAvo((detail) => {
       if (detail.context) {
         setContextOverride(detail.context);
@@ -231,6 +253,11 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
       })
       .then((payload) => {
         if (cancelled || !payload) return;
+
+        const current = useAvoStore.getState();
+        if (current.loading || current.conversationId || current.messages.length) {
+          return;
+        }
 
         hydrate({
           conversationId: payload.conversationId,
