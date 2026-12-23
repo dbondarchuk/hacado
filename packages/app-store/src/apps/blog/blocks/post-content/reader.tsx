@@ -4,6 +4,7 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
+import { BodyTextReader, isBodyTextValue } from "@hacado/rte-inline/reader";
 import { PlateStaticEditor } from "@hacado/rte/static";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
@@ -43,6 +44,13 @@ export const BlogPostContentReader = ({
             }
           />
         </div>
+      ) : isBodyTextValue(displayContent) ? (
+        <BodyTextReader
+          appearance="article"
+          value={displayContent}
+          className={cn(className, base?.className)}
+          id={base?.id}
+        />
       ) : (
         <PlateStaticEditor
           value={displayContent}

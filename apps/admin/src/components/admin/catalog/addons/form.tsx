@@ -7,7 +7,7 @@ import {
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { addonsApi } from "@hacado/api-sdk/admin/addons";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte-inline";
 import {
   AppointmentAddonUpdateModel,
   getAppointmentAddonSchemaWithUniqueCheck,
@@ -55,6 +55,7 @@ export const AddonForm: React.FC<{
 }> = ({ initialData }) => {
   const t = useI18n("admin");
   const currencySymbol = useCurrencySymbol();
+  const descriptionLabelId = React.useId();
 
   const cachedUniqueNameCheck = useDebounceCacheFn(
     addonsApi.checkAddonUniqueName,
@@ -239,14 +240,17 @@ export const AddonForm: React.FC<{
                   name="description"
                   render={({ field }) => (
                     <FormItem className="min-w-0">
-                      <FormLabelWithRequiredIndicator>
+                      <FormLabelWithRequiredIndicator id={descriptionLabelId}>
                         {t("catalog.addons.form.description")}
                       </FormLabelWithRequiredIndicator>
                       <FormControl>
-                        <PlateMarkdownEditor
-                          className="bg-background px-4 sm:px-4 pb-24"
+                        <MarkdownEditor
+                          fixedToolbar
+                          className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                           disabled={loading}
-                          value={field.value}
+                          value={field.value ?? ""}
+                          aria-labelledby={descriptionLabelId}
+                          onBlur={field.onBlur}
                           onChange={(v) => {
                             field.onChange(v);
                             field.onBlur();

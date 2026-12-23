@@ -7,7 +7,7 @@ import {
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { packagesApi } from "@hacado/api-sdk/admin/packages";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte-inline";
 import {
   AppointmentPackage,
   AppointmentPackageUpdateModel,
@@ -255,10 +255,15 @@ export const PackageForm: React.FC<{
                         {t("catalog.packages.form.description.label")}
                       </FormLabelWithRequiredIndicator>
                       <FormControl>
-                        <PlateMarkdownEditor
-                          className="bg-background px-4 sm:px-4 pb-24"
+                        <MarkdownEditor
+                          fixedToolbar
+                          aria-label={t(
+                            "catalog.packages.form.description.label",
+                          )}
+                          className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                           disabled={loading}
-                          value={field.value}
+                          value={field.value ?? ""}
+                          onBlur={field.onBlur}
                           onChange={(v) => {
                             field.onChange(v);
                             field.onBlur();

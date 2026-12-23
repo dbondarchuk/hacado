@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte-inline";
 import {
   BookingCatalogNode,
   BookingConfiguration,
@@ -304,11 +304,16 @@ export const CatalogNodeCard: React.FC<{
                     {t("settings.appointments.form.options.groupDescription")}
                   </FormLabel>
                   <FormControl>
-                    <PlateMarkdownEditor
-                      className="bg-background px-4 sm:px-4 pb-16"
+                    <MarkdownEditor
+                      fixedToolbar
+                      aria-label={t(
+                        "settings.appointments.form.options.groupDescription",
+                      )}
+                      className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-16"
                       disabled={disabled}
                       value={(field.value as string) ?? ""}
                       onChange={field.onChange}
+                      onBlur={field.onBlur}
                     />
                   </FormControl>
                   <FormMessage />

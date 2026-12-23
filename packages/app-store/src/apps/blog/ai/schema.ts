@@ -1,3 +1,4 @@
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import * as z from "zod";
 
 /** Admin fetch JSON revives ISO strings to Date — normalize back to string. */
@@ -19,6 +20,7 @@ export const blogAiProposalSchema = z.object({
   title: z.string().min(1).max(256).optional(),
   slug: z.string().min(1).max(256).optional(),
   tags: z.array(z.string().min(2).max(64)).max(20).optional(),
+  content: richTextValueSchema.optional(),
   contentMarkdown: z.string().optional(),
   publicationDate: blogAiPublicationDateSchema,
   isPublished: z.boolean().optional(),

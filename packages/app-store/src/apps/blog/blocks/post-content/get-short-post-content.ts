@@ -19,7 +19,7 @@ export const getShortPostContent = (
         node &&
         typeof node === "object" &&
         "type" in node &&
-        (node as { type?: string }).type === "p",
+        ["p", "paragraph"].includes((node as { type?: string }).type ?? ""),
     );
   }
 

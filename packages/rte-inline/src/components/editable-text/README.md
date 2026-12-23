@@ -35,3 +35,13 @@ Conversion supports CommonMark and GFM headings, paragraphs, inline marks, links
 ```
 
 The Markdown variant hides controls for formatting that cannot be represented. Existing GFM tables can be edited as single-line cells; table layout controls and nested block types are unavailable in that variant. Pasting Markdown parses it into editor content. Pasting rich HTML converts the supported structure and formatting, discarding unsupported markup; Markdown variant paste is restricted to the Markdown-representable subset.
+
+## Email appearance
+
+Use `<EditableText multiline appearance="email" />` for email editing and
+`<BodyTextReader appearance="email" value={value} colors={colors} />` for
+email previews and serialized email. The shared email appearance uses matching
+typography, resolves theme colors, and renders email-safe markup without image
+zoom or other interactive controls. Import `BodyTextReader` from
+`@hacado/rte-inline/body-reader` in server-side email rendering to avoid loading
+the unrelated inline text renderer.

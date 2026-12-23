@@ -1,3 +1,4 @@
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import {
   WithDatabaseId,
   WithOrganizationId,
@@ -61,7 +62,12 @@ export const blogPostSchema = z.object({
       /^(?:[a-z0-9-]+|\[(?:\.{3})?[a-zA-Z0-9_-]+\])(\/(?:[a-z0-9-]+|\[(?:\.{3})?[a-zA-Z0-9_-]+\]))*$/g,
       "app_blog_admin.validation.post.slug.pattern" satisfies BlogAdminAllKeys,
     ),
-  content: z.any().optional(),
+  content: z
+    .union([richTextValueSchema, z.any().meta({ aiLegacyOnly: true })])
+    .optional()
+    .describe(
+      "Blog post body as rich-text blocks. Preserve existing formatting, links, images and tables. Replacing this value replaces the entire body.",
+    ),
   isPublished: z.coerce.boolean<boolean>(),
   publicationDate: z.coerce.date<Date>(
     "app_blog_admin.validation.post.publicationDate.required" satisfies BlogAdminAllKeys,

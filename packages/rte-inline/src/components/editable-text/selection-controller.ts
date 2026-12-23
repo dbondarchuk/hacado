@@ -11,8 +11,10 @@ type SelectionOptions = {
   selectionRef: React.RefObject<Range | null>;
   inline: boolean;
   disabled: boolean;
+  fixedToolbar: boolean;
   portalElement?: HTMLElement | null;
   toolbarRef: React.RefObject<HTMLDivElement | null>;
+  fixedToolbarRef: React.RefObject<HTMLDivElement | null>;
   setToolbarPosition: SetState<{ top: number; left: number } | null>;
   setLinkAction: SetState<{ href: string; top: number; left: number } | null>;
   moreOpen: boolean;
@@ -42,6 +44,7 @@ export function createSelectionController({
   inline,
   setToolbarPosition,
   disabled,
+  fixedToolbar,
   portalElement,
   setLinkAction,
   moreOpen,
@@ -55,6 +58,7 @@ export function createSelectionController({
   openPicker,
   openFontMenu,
   toolbarRef,
+  fixedToolbarRef,
   setCaretToolbar,
   setSelectedStyles,
   setActive,
@@ -127,6 +131,18 @@ export function createSelectionController({
       removeUnusedTypingAnchors(root, selection);
     }
 
+    const anchorElement =
+      selection?.anchorNode?.nodeType === 1
+        ? (selection.anchorNode as Element)
+        : selection?.anchorNode?.parentElement;
+
+    if (root && anchorElement?.closest("figcaption[data-rte-image-caption]")) {
+      selectionRef.current = null;
+      setToolbarPosition(null);
+      setLinkAction(null);
+      return;
+    }
+
     if (
       root &&
       !disabled &&
@@ -182,10 +198,23 @@ export function createSelectionController({
         !linkOpen &&
         !openPicker &&
         !openFontMenu &&
-        !toolbarRef.current?.contains(root?.ownerDocument.activeElement ?? null)
+        !toolbarRef.current?.contains(
+          root?.ownerDocument.activeElement ?? null,
+        ) &&
+        !fixedToolbarRef.current?.contains(
+          root?.ownerDocument.activeElement ?? null,
+        )
       ) {
         setToolbarPosition(null);
         selectionRef.current = null;
+        if (fixedToolbar) {
+          setActive({});
+          setSelectedTypes([]);
+          setSelectedStyles({});
+          setBlockType("p");
+          setSelectedAlignments([]);
+          setListStyle("");
+        }
       }
 
       return;

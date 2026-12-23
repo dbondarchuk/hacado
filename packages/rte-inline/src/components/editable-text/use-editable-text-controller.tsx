@@ -6,8 +6,13 @@ import { toast } from "@hacado/ui/sonner";
 import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
 import React, { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import {
+  applyArticleStyles,
+  type RichTextAppearance,
+} from "../../lib/article-styles";
 import type { RichTextValue } from "../../lib/body-text";
 import { safeLinkUrl, toBodyTextValue } from "../../lib/body-text";
+import { applyEmailTextStyles } from "../../lib/email-text-styles";
 import { bodyTextToMarkdown, markdownToBodyText } from "../../lib/markdown";
 import type { VariableData } from "../../lib/rich-text-types";
 import { blockView, inlineView } from "../body-text-reader";
@@ -27,11 +32,18 @@ import { useCodeOverlays } from "./use-code-overlays";
 import { useImageEditor } from "./use-image-editor";
 import { useToolbarLayout } from "./use-toolbar-layout";
 
-type EditableTextCommonProps = {
+type EditableTextCommonProps = Pick<
+  React.AriaAttributes,
+  "aria-describedby" | "aria-labelledby" | "aria-label" | "aria-invalid"
+> & {
   document?: Document;
   className?: string;
   style?: React.CSSProperties;
   multiline?: boolean;
+  /** Keep a toolbar visible above the multiline editor. */
+  fixedToolbar?: boolean;
+  /** Optional typography shared with the corresponding reader. */
+  appearance?: RichTextAppearance;
   inline?: boolean;
   disabled?: boolean;
   variables?: VariableData;
@@ -68,6 +80,8 @@ export function useEditableTextController({
   className,
   style,
   variant = "full",
+  fixedToolbar: fixedToolbarProp = false,
+  appearance,
   multiline: multilineProp,
   portalElement,
   id,
@@ -83,6 +97,7 @@ export function useEditableTextController({
   onUploadComplete,
 }: EditableTextProps) {
   const multiline = multilineProp ?? variant === "markdown";
+  const fixedToolbar = multiline && fixedToolbarProp;
   const t = useI18n("builder");
   const locale = useLocale();
   const placeholder =
@@ -93,10 +108,17 @@ export function useEditableTextController({
   const linkNewTabId = React.useId();
   const popupId = React.useId();
   const ref = useRef<HTMLDivElement | HTMLSpanElement>(null);
+  const lastEmittedMarkdown = useRef(
+    variant === "markdown" ? value : undefined,
+  );
+
+  const pendingMarkdownSync = useRef(false);
+  const [blurSyncVersion, setBlurSyncVersion] = useState(0);
   const codeOverlayRef = useRef<HTMLDivElement>(null);
   const codeControlsRef = useRef<HTMLDivElement>(null);
 
   const selectionRef = useRef<Range | null>(null);
+  const fixedAvoidRef = useRef<HTMLDivElement | null>(null);
   const linkActionRef = useRef<HTMLDivElement>(null);
   const [linkAction, setLinkAction] = useState<{
     href: string;
@@ -134,6 +156,10 @@ export function useEditableTextController({
   const [active, setActive] = useState<Record<string, boolean>>({});
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [caretToolbar, setCaretToolbar] = useState(true);
+  const [activeToolbar, setActiveToolbar] = useState<"fixed" | "floating">(
+    "fixed",
+  );
+
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const contextMenuOpenRef = useRef(false);
   const contextMenuRef = useRef<HTMLDivElement>(null);
@@ -213,8 +239,12 @@ export function useEditableTextController({
   const codeBlocks = useCodeOverlays(ref, codeOverlayRef, inline);
   const renderValue = () =>
     inline
-      ? current.flatMap((block) => block.content ?? []).map(inlineView)
-      : current.map((block, index) => blockView(block, index, true));
+      ? current
+          .flatMap((block) => block.content ?? [])
+          .map((leaf, index) => inlineView(leaf, index, appearance))
+      : current.map((block, index) =>
+          blockView(block, index, true, false, appearance),
+        );
 
   const initial = useRef(
     renderToStaticMarkup(
@@ -225,6 +255,9 @@ export function useEditableTextController({
   const emit = () => {
     const root = ref.current;
     if (!root) return;
+
+    if (appearance === "article") applyArticleStyles(root);
+    else if (appearance === "email") applyEmailTextStyles(root);
 
     updateEmpty(root);
 
@@ -273,7 +306,10 @@ export function useEditableTextController({
         ];
 
     if (variant === "markdown") {
-      (onChange as (value: string) => void)(bodyTextToMarkdown(result));
+      const markdown = bodyTextToMarkdown(result);
+      lastEmittedMarkdown.current = markdown;
+      pendingMarkdownSync.current = false;
+      (onChange as (value: string) => void)(markdown);
     } else (onChange as (value: RichTextValue) => void)(result);
 
     return result;
@@ -362,9 +398,16 @@ export function useEditableTextController({
 
   useEffect(() => {
     const root = ref.current;
+    if (root && root === root.ownerDocument.activeElement) {
+      if (variant === "markdown" && value !== lastEmittedMarkdown.current) {
+        pendingMarkdownSync.current = true;
+      }
+
+      return;
+    }
+
     if (
       !root ||
-      root === root.ownerDocument.activeElement ||
       contextMenuOpenRef.current ||
       images.uploading ||
       images.imageOpen ||
@@ -389,9 +432,15 @@ export function useEditableTextController({
     );
 
     if (root.innerHTML !== html) root.innerHTML = html;
+    if (variant === "markdown") {
+      lastEmittedMarkdown.current = value;
+      pendingMarkdownSync.current = false;
+    }
+
     updateEmpty(root);
   }, [
     value,
+    blurSyncVersion,
     moreOpen,
     tableOpen,
     tableBordersOpen,
@@ -605,18 +654,25 @@ export function useEditableTextController({
     toolbarOffsetY,
   } = useToolbarLayout({
     toolbarPosition,
+    fixedToolbar: false,
+    avoidToolbarRef: fixedToolbar ? fixedAvoidRef : undefined,
     inline,
     variant,
     markdownTableCell,
     blockType,
     caretToolbar,
     contextMenuOpen,
-    openFontMenu,
-    openPicker,
-    blockMenuOpen,
-    listStyleOpen,
-    alignMenuOpen,
-    linkOpen,
+    openFontMenu:
+      !fixedToolbar || activeToolbar === "floating" ? openFontMenu : null,
+    openPicker:
+      !fixedToolbar || activeToolbar === "floating" ? openPicker : null,
+    blockMenuOpen:
+      (!fixedToolbar || activeToolbar === "floating") && blockMenuOpen,
+    listStyleOpen:
+      (!fixedToolbar || activeToolbar === "floating") && listStyleOpen,
+    alignMenuOpen:
+      (!fixedToolbar || activeToolbar === "floating") && alignMenuOpen,
+    linkOpen: (!fixedToolbar || activeToolbar === "floating") && linkOpen,
     commitFontSizeRef,
     setOpenFontMenu,
     setOpenPicker,
@@ -624,7 +680,7 @@ export function useEditableTextController({
     setListStyleOpen,
     setAlignMenuOpen,
     setLinkOpen,
-    moreOpen,
+    moreOpen: (!fixedToolbar || activeToolbar === "floating") && moreOpen,
     setMoreOpen,
     restoreEditorSelection: () => restoreEditorSelection(),
     portalElement,
@@ -633,6 +689,45 @@ export function useEditableTextController({
     selectedStyles,
   });
 
+  const fixedToolbarLayout = useToolbarLayout({
+    toolbarPosition,
+    fixedToolbar: true,
+    inline,
+    variant,
+    markdownTableCell,
+    blockType,
+    caretToolbar: false,
+    contextMenuOpen,
+    openFontMenu: activeToolbar === "fixed" ? openFontMenu : null,
+    openPicker: activeToolbar === "fixed" ? openPicker : null,
+    blockMenuOpen: activeToolbar === "fixed" && blockMenuOpen,
+    listStyleOpen: activeToolbar === "fixed" && listStyleOpen,
+    alignMenuOpen: activeToolbar === "fixed" && alignMenuOpen,
+    linkOpen: activeToolbar === "fixed" && linkOpen,
+    commitFontSizeRef,
+    setOpenFontMenu,
+    setOpenPicker,
+    setBlockMenuOpen,
+    setListStyleOpen,
+    setAlignMenuOpen,
+    setLinkOpen,
+    moreOpen: activeToolbar === "fixed" && moreOpen,
+    setMoreOpen,
+    restoreEditorSelection: () => restoreEditorSelection(),
+    portalElement,
+    ref,
+    selectionRef,
+    selectedStyles,
+  });
+
+  const setFixedToolbarRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      fixedAvoidRef.current = node;
+      fixedToolbarLayout.setToolbarRef(node);
+    },
+    [fixedToolbarLayout.setToolbarRef],
+  );
+
   const { restoreEditorSelection, saveSelection, updateToolbarPosition } =
     createSelectionController({
       ref,
@@ -640,6 +735,7 @@ export function useEditableTextController({
       inline,
       setToolbarPosition,
       disabled,
+      fixedToolbar,
       portalElement,
       setLinkAction,
       moreOpen,
@@ -657,6 +753,7 @@ export function useEditableTextController({
       openPicker,
       openFontMenu,
       toolbarRef,
+      fixedToolbarRef: fixedToolbarLayout.toolbarRef,
       setCaretToolbar,
       setSelectedStyles,
       setActive,
@@ -686,6 +783,7 @@ export function useEditableTextController({
       !images.imageAssetOpen &&
       !images.selectedImage &&
       !contextMenuOpen &&
+      !fixedToolbar &&
       (!toolbarPosition || caretToolbar)
     ) {
       images.setImageOpen(false);
@@ -697,6 +795,7 @@ export function useEditableTextController({
     contextMenuOpen,
     toolbarPosition,
     caretToolbar,
+    fixedToolbar,
   ]);
 
   useEffect(() => {
@@ -706,7 +805,12 @@ export function useEditableTextController({
 
     let frame = 0;
     const onScroll = (event: Event) => {
-      if (!event.isTrusted || !toolbarRef.current) return;
+      if (
+        !event.isTrusted ||
+        (!toolbarRef.current && !fixedToolbarLayout.toolbarRef.current)
+      ) {
+        return;
+      }
 
       updateToolbarPosition();
       if (frame) target.cancelAnimationFrame(frame);
@@ -833,7 +937,9 @@ export function useEditableTextController({
       ) {
         if (
           images.imageOpen &&
-          (images.selectedImage || !toolbarRef.current?.contains(target))
+          (images.selectedImage ||
+            (!toolbarRef.current?.contains(target) &&
+              !fixedToolbarLayout.toolbarRef.current?.contains(target)))
         ) {
           images.setImageOpen(false);
         }
@@ -843,6 +949,7 @@ export function useEditableTextController({
 
       if (
         toolbarRef.current?.contains(target) ||
+        fixedToolbarLayout.toolbarRef.current?.contains(target) ||
         linkActionRef.current?.contains(target) ||
         codeControlsRef.current?.contains(target)
       ) {
@@ -895,6 +1002,14 @@ export function useEditableTextController({
       if (!insideEditor) {
         selectionRef.current = null;
         setToolbarPosition(null);
+        if (fixedToolbar) {
+          setActive({});
+          setSelectedTypes([]);
+          setSelectedStyles({});
+          setBlockType("p");
+          setSelectedAlignments([]);
+          setListStyle("");
+        }
       }
     };
 
@@ -911,6 +1026,7 @@ export function useEditableTextController({
     images.imageOpen,
     images.imageAssetOpen,
     pageSelectorOpen,
+    fixedToolbar,
   ]);
 
   useEffect(() => {
@@ -1012,7 +1128,9 @@ export function useEditableTextController({
         React.createElement(
           React.Fragment,
           null,
-          clipboardInline(blocks).map(inlineView),
+          clipboardInline(blocks).map((leaf, index) =>
+            inlineView(leaf, index, appearance),
+          ),
         ),
       );
 
@@ -1030,7 +1148,9 @@ export function useEditableTextController({
       React.createElement(
         React.Fragment,
         null,
-        pasteBlocks.map((block, index) => blockView(block, index, true)),
+        pasteBlocks.map((block, index) =>
+          blockView(block, index, true, false, appearance),
+        ),
       ),
     );
 
@@ -1102,6 +1222,26 @@ export function useEditableTextController({
     }
   };
 
+  const activateToolbar = (next: "fixed" | "floating") => {
+    if (!fixedToolbar || activeToolbar === next) return;
+
+    commitFontSizeRef.current();
+    setMoreOpen(false);
+    setTableOpen(false);
+    setTableBordersOpen(false);
+    setBlockMenuOpen(false);
+    setListStyleOpen(false);
+    setAlignMenuOpen(false);
+    setLinkOpen(false);
+    setOpenPicker(null);
+    setOpenFontMenu(null);
+    if (!images.selectedImage && !images.imageAssetOpen) {
+      images.setImageOpen(false);
+    }
+
+    setActiveToolbar(next);
+  };
+
   return {
     className,
     style,
@@ -1114,7 +1254,19 @@ export function useEditableTextController({
     onClick,
     editorRef,
     disabled,
-    onBlur,
+    fixedToolbar,
+    activeToolbar,
+    activateToolbar,
+    fixedToolbarLayout: {
+      ...fixedToolbarLayout,
+      setToolbarRef: setFixedToolbarRef,
+    },
+    onBlur: (event: React.FocusEvent<HTMLDivElement | HTMLSpanElement>) => {
+      onBlur?.(event);
+      if (pendingMarkdownSync.current) {
+        setBlurSyncVersion((version) => version + 1);
+      }
+    },
     variables,
     allowCatalogFonts,
     usesAbsoluteUrl,

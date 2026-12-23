@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolbarLayoutGroups } from "./toolbar-feature-layout";
-import { clampToolbarOffset, fitToolbarItems } from "./toolbar-layout";
+import {
+  avoidFixedToolbar,
+  clampToolbarOffset,
+  fitToolbarItems,
+} from "./toolbar-layout";
 
 const groups = [
   {
@@ -49,6 +53,24 @@ test("keeps the toolbar inside either viewport edge", () => {
   assert.equal(clampToolbarOffset(290, 200, 0, 320), -78);
   assert.equal(clampToolbarOffset(160, 200, 0, 320), 0);
   assert.equal(clampToolbarOffset(130, 100, 100, 320), 28);
+});
+
+test("places the selection toolbar clear of the fixed toolbar", () => {
+  const input = {
+    top: 94,
+    left: 8,
+    width: 640,
+    height: 38,
+    belowTop: 165,
+    minTop: 8,
+    maxTop: 760,
+    fixed: { top: 100, bottom: 137, left: 142, right: 1258 },
+  };
+
+  assert.equal(avoidFixedToolbar(input), 165);
+  assert.equal(avoidFixedToolbar({ ...input, top: 160 }), 160);
+  assert.equal(avoidFixedToolbar({ ...input, left: 1300 }), 94);
+  assert.equal(avoidFixedToolbar({ ...input, maxTop: 150 }), 58);
 });
 
 test("selects toolbar features for inline, multiline, and caret modes", () => {

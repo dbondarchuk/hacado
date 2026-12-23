@@ -595,3 +595,200 @@ test("renders linked images with safe URLs", () => {
 
   assert.match(html, /<img src="\/image\.png" alt="Alt" title="Image title"/);
 });
+
+test("article appearance gives the editor and reader matching legacy typography", () => {
+  const blocks = [
+    { type: "heading" as const, level: 2, content: [{ text: "Heading" }] },
+    {
+      type: "paragraph" as const,
+      indent: 2,
+      content: [{ text: "Link", url: "/page" }],
+    },
+    {
+      type: "quote" as const,
+      children: [{ type: "paragraph" as const, content: [{ text: "Quote" }] }],
+    },
+  ];
+
+  const reader = renderToStaticMarkup(
+    createElement(BodyTextReader, { value: blocks, appearance: "article" }),
+  );
+
+  const editor = blocks
+    .map((block, index) =>
+      renderToStaticMarkup(blockView(block, index, true, false, "article")),
+    )
+    .join("");
+
+  for (const html of [reader, editor]) {
+    assert.match(html, /margin-top:1\.4em/);
+    assert.match(html, /margin-bottom:0\.25rem/);
+    assert.match(html, /line-height:1\.5/);
+    assert.match(html, /padding:0\.25rem 0/);
+    assert.match(html, /margin-left:3em/);
+    assert.match(html, /border-left-width:2px/);
+    assert.match(html, /padding-left:1\.5rem/);
+    assert.match(html, /data-rte-default-link-style="true"/);
+  }
+
+  const explicitLineHeight = renderToStaticMarkup(
+    blockView(
+      {
+        type: "heading",
+        level: 2,
+        lineHeight: 2,
+        content: [{ text: "Title" }],
+      },
+      0,
+      false,
+      false,
+      "article",
+    ),
+  );
+
+  assert.match(explicitLineHeight, /line-height:2/);
+  assert.doesNotMatch(explicitLineHeight, /data-rte-default-line-height/);
+});
+
+test("read-only images provide zoom without changing linked-image navigation", () => {
+  const value = [
+    {
+      type: "image",
+      src: "/assets/public/photo.png",
+      alt: "Photo",
+      width: 320,
+    },
+    {
+      type: "image",
+      src: "/assets/public/linked.png",
+      alt: "Linked",
+      linkUrl: "/page",
+      linkNewTab: true,
+    },
+  ];
+
+  const html = renderToStaticMarkup(createElement(BodyTextReader, { value }));
+  assert.equal((html.match(/aria-label="Zoom in"/g) ?? []).length, 2);
+  assert.match(html, /srcSet="[^"]*size=thumb/);
+  assert.match(html, /sizes="\(max-width: 768px\) 100vw, 320px"/);
+  assert.match(
+    html,
+    /href="\/page"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/,
+  );
+
+  const preview = renderToStaticMarkup(
+    createElement(BodyTextReader, { value, imageZoom: false }),
+  );
+
+  assert.doesNotMatch(preview, /<button/);
+  assert.match(preview, /href="\/page"/);
+  const editable = renderToStaticMarkup(blockView(value[0] as any, 0, true));
+  assert.doesNotMatch(editable, /<button/);
+});
+
+test("email appearance applies shared typography without changing indentation", () => {
+  const paragraph = renderToStaticMarkup(
+    blockView(
+      { type: "paragraph", indent: 2, content: [{ text: "Text" }] },
+      0,
+      true,
+      false,
+      "email",
+    ),
+  );
+
+  assert.match(paragraph, /margin-top:0/);
+  assert.match(paragraph, /margin-bottom:1em/);
+  assert.match(paragraph, /margin-left:3em/);
+  const heading = renderToStaticMarkup(
+    blockView(
+      { type: "heading", level: 2, content: [{ text: "Heading" }] },
+      0,
+      true,
+      false,
+      "email",
+    ),
+  );
+
+  assert.match(heading, /font-size:1\.5rem/);
+  assert.match(heading, /font-weight:600/);
+  assert.match(heading, /line-height:1\.25/);
+  const quote = renderToStaticMarkup(
+    blockView(
+      {
+        type: "quote",
+        children: [{ type: "paragraph", content: [{ text: "Quote" }] }],
+      },
+      0,
+      true,
+      false,
+      "email",
+    ),
+  );
+
+  assert.match(quote, /border-left:4px solid #d1d5db/);
+  assert.match(quote, /padding-left:16px/);
+  const code = renderToStaticMarkup(
+    blockView(
+      { type: "paragraph", content: [{ text: "code", marks: { code: true } }] },
+      0,
+      true,
+      false,
+      "email",
+    ),
+  );
+
+  assert.match(code, /font-family:monospace/);
+  assert.match(code, /background-color:#f3f4f6/);
+  assert.match(code, /padding:2px 4px/);
+});
+
+test("email reader uses safe styles and never emits interactive web controls", () => {
+  const value = [
+    {
+      type: "p",
+      children: [{ text: "Brand", color: "hsl(var(--value-primary-color))" }],
+    },
+    {
+      type: "image",
+      src: "https://example.com/photo.png",
+      alt: "Photo",
+      caption: "Caption",
+    },
+    {
+      type: "code",
+      language: "typescript",
+      content: [{ text: "const value = 1" }],
+    },
+    {
+      type: "table",
+      children: [
+        {
+          type: "tableRow",
+          children: [
+            {
+              type: "tableCell",
+              background: "hsl(0 100% 50%)",
+              children: [{ type: "paragraph", content: [{ text: "Cell" }] }],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const html = renderToStaticMarkup(
+    createElement(BodyTextReader, {
+      value,
+      appearance: "email",
+      colors: { primary: "#123456" },
+    }),
+  );
+
+  assert.match(html, /color:#123456/);
+  assert.match(html, /background:#FF0000/);
+  assert.match(html, /<img[^>]+src="https:\/\/example\.com\/photo\.png"/);
+  assert.match(html, /<table/);
+  assert.match(html, /const value = 1/);
+  assert.doesNotMatch(html, /<button|<input|data-rte|\b(?:var|hsla?)\s*\(/i);
+});

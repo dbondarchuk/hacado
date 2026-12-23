@@ -1,3 +1,4 @@
+import { articleHeadingStyle } from "../../lib/article-styles";
 import { headingLevelStyle, headingStyle } from "../../lib/text-format-styles";
 import { BLOCK_TAGS } from "./dom-parser";
 
@@ -370,11 +371,20 @@ export function clearDefaultHeadingStyles(heading: HTMLElement) {
 
   delete heading.dataset.rteDefaultHeading;
   if (heading.dataset.rteDefaultLineHeight === "true") {
-    if (heading.style.lineHeight === String(headingStyle.lineHeight)) {
+    const articleHeight = articleHeadingStyle(
+      Number(heading.tagName.slice(1)) || 2,
+    ).lineHeight;
+
+    if (
+      heading.style.lineHeight === String(headingStyle.lineHeight) ||
+      (heading.dataset.rteArticleLineHeight === "true" &&
+        heading.style.lineHeight === String(articleHeight))
+    ) {
       heading.style.removeProperty("line-height");
     }
 
     delete heading.dataset.rteDefaultLineHeight;
+    delete heading.dataset.rteArticleLineHeight;
   }
 }
 

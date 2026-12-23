@@ -100,7 +100,7 @@ export const TextEditor = ({ props, style }: TextProps) => {
             {t("pageBuilder.blocks.inlineText.placeholder")}
           </span>
         ) : (
-          <BodyTextReader value={props?.value ?? value} />
+          <BodyTextReader value={props?.value ?? value} imageZoom={false} />
         )}
       </div>
     </>

@@ -13,7 +13,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./reader": "./src/reader.ts",
+    "./body-reader": "./src/components/body-text-reader.tsx",
     "./body-value": "./src/lib/body-text.ts",
+    "./email-text-styles": "./src/lib/email-text-styles.ts",
+    "./email-style": "./src/lib/email-style.ts",
     "./markdown": "./src/lib/markdown.ts",
     "./static": "./src/static.ts",
     "./schema": "./src/lib/text-value-schema.ts"
@@ -22,6 +25,7 @@
     "@hacado/eslint-config": "*",
     "@hacado/tailwind-config": "*",
     "@hacado/typescript-config": "*",
+    "@types/color": "^4.2.0",
     "@types/hast": "^3.0.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "^20",
@@ -38,6 +42,7 @@
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/utils": "*",
+    "color": "^5.0.0",
     "highlight.js": "11.11.1",
     "lowlight": "3.3.0",
     "remark-gfm": "4.0.0",

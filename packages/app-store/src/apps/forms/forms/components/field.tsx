@@ -1,5 +1,5 @@
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte-inline";
 import { fileFieldAcceptItemSchema } from "@hacado/types/booking";
 import { BooleanSelect } from "@hacado/ui/boolean-select";
 import { Button } from "@hacado/ui/button";
@@ -439,10 +439,13 @@ export const FormFieldEditor: React.FC<{
           <FormItem>
             <FormLabel>{t("form.fields.description.label")}</FormLabel>
             <FormControl>
-              <PlateMarkdownEditor
-                className="bg-background px-4 sm:px-4 pb-24"
+              <MarkdownEditor
+                fixedToolbar
+                aria-label={t("form.fields.description.label")}
+                className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                 disabled={disabled}
-                value={field.value}
+                value={field.value ?? ""}
+                onBlur={field.onBlur}
                 onChange={(v) => {
                   field.onChange(v);
                   field.onBlur();

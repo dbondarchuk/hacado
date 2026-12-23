@@ -57,6 +57,7 @@ export function useCodeOverlays(
 
       const fragment = editor.ownerDocument.createDocumentFragment();
       const highlighted = new Map<HTMLElement, string>();
+      const overlays = new Map<HTMLElement, HTMLElement>();
       const controls: CodeBlockControl[] = [];
       for (const block of editor.querySelectorAll<HTMLElement>(
         "pre[data-rte-code-block], pre[data-code-language]",
@@ -91,6 +92,8 @@ export function useCodeOverlays(
           top: `${(rect.top - wrapperRect.top) / (scaleY || 1)}px`,
           left: `${(rect.left - wrapperRect.left) / (scaleX || 1)}px`,
           width: `${rect.width / (scaleX || 1)}px`,
+          height: `${rect.height / (scaleY || 1)}px`,
+          overflow: "hidden",
           boxSizing: "border-box",
           padding: computed.padding,
           border: computed.border,
@@ -107,8 +110,8 @@ export function useCodeOverlays(
           textTransform: computed.textTransform,
           direction: computed.direction,
           color: computed.color,
-          whiteSpace: "pre-wrap",
-          overflowWrap: "anywhere",
+          whiteSpace: computed.whiteSpace,
+          overflowWrap: computed.overflowWrap,
           pointerEvents: "none",
           userSelect: "none",
         });
@@ -137,10 +140,15 @@ export function useCodeOverlays(
 
         overlay.innerHTML = cached.html;
         fragment.appendChild(overlay);
+        overlays.set(block, overlay);
         highlighted.set(code, computed.color);
       }
 
       container.replaceChildren(fragment);
+      for (const [block, overlay] of overlays) {
+        overlay.scrollLeft = block.scrollLeft;
+      }
+
       setCodeBlocks((previous) =>
         previous.length === controls.length &&
         previous.every((item, index) => {

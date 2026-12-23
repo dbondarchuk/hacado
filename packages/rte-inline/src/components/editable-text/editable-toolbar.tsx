@@ -1,6 +1,7 @@
 "use client";
 
 import { ToolbarGroup } from "@hacado/ui/toolbar";
+import React from "react";
 import { toolbarLayoutGroups } from "../../lib/toolbar-feature-layout";
 import { FloatingToolbarSurface } from "../floating-toolbar-surface";
 
@@ -13,12 +14,34 @@ import { toolbarFeatures } from "./toolbar-plugins";
 export function EditableToolbar({
   editor,
   contextMenu = false,
+  fixed = false,
 }: {
   editor: EditableTextController;
   contextMenu?: boolean;
+  fixed?: boolean;
 }) {
+  const inactiveFontSizeTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const contextGroupRefs = React.useRef<Record<string, HTMLDivElement | null>>(
+    {},
+  );
+
+  const contextItemRefs = React.useRef<Record<string, HTMLSpanElement | null>>(
+    {},
+  );
+
+  const contextMoreRef = React.useRef<HTMLDivElement>(null);
+  const groupRefCallbacks = React.useRef<
+    Record<string, (node: HTMLDivElement | null) => void>
+  >({});
+
+  const itemRefCallbacks = React.useRef<
+    Record<string, (node: HTMLSpanElement | null) => void>
+  >({});
+
   const {
     toolbarPosition,
+    fixedToolbar,
+    activeToolbar,
     t,
     active,
     selectedAlignments,
@@ -27,20 +50,58 @@ export function EditableToolbar({
     variant,
     markdownTableCell,
     blockType,
+  } = editor;
+
+  if (!toolbarPosition && !fixed) return null;
+
+  const layout = fixed
+    ? editor.fixedToolbarLayout
+    : contextMenu && fixedToolbar
+      ? {
+          ...editor,
+          overflowItems: editor.fixedToolbarLayout.overflowItems,
+          toolbarGroupRefs: contextGroupRefs,
+          toolbarItemRefs: contextItemRefs,
+          moreGroupRef: contextMoreRef,
+        }
+      : editor;
+
+  const {
     overflowItems,
     setToolbarRef,
     toolbarOffsetY,
     toolbarOffset,
     toolbarGroupRefs,
     toolbarItemRefs,
-  } = editor;
+  } = layout;
 
-  if (!toolbarPosition) return null;
+  const isActive =
+    !fixedToolbar || activeToolbar === (fixed ? "fixed" : "floating");
 
-  const context = createToolbarPluginContext(editor);
+  const context = createToolbarPluginContext({
+    ...editor,
+    caretToolbar: fixed ? false : editor.caretToolbar,
+    moreGroupRef: layout.moreGroupRef,
+    fontSizeTriggerRef: isActive
+      ? editor.fontSizeTriggerRef
+      : inactiveFontSizeTriggerRef,
+    moreOpen: isActive && editor.moreOpen,
+    blockMenuOpen: isActive && editor.blockMenuOpen,
+    listStyleOpen: isActive && editor.listStyleOpen,
+    alignMenuOpen: isActive && editor.alignMenuOpen,
+    linkOpen: isActive && editor.linkOpen,
+    imageOpen: isActive && !editor.selectedImage && editor.imageOpen,
+    imageAssetOpen: isActive && !editor.selectedImage && editor.imageAssetOpen,
+    pageSelectorOpen: isActive && editor.pageSelectorOpen,
+    tableOpen: isActive && editor.tableOpen,
+    tableBordersOpen: isActive && editor.tableBordersOpen,
+    openPicker: isActive ? editor.openPicker : null,
+    openFontMenu: isActive ? editor.openFontMenu : null,
+  });
+
   const availableGroups = toolbarLayoutGroups({
     inline,
-    caretToolbar,
+    caretToolbar: fixed ? false : caretToolbar,
     blockType,
     variant,
     markdownTableCell,
@@ -101,17 +162,18 @@ export function EditableToolbar({
 
   return (
     <FloatingToolbarSurface
-      ref={setToolbarRef}
+      ref={contextMenu && fixedToolbar ? undefined : setToolbarRef}
+      fixed={fixed}
       style={
-        contextMenu
+        contextMenu || fixed
           ? undefined
           : {
-              top: toolbarPosition.top + toolbarOffsetY,
-              left: toolbarPosition.left + toolbarOffset,
+              top: toolbarPosition!.top + toolbarOffsetY,
+              left: toolbarPosition!.left + toolbarOffset,
             }
       }
       className={
-        contextMenu
+        contextMenu || fixed
           ? "pointer-events-auto"
           : "pointer-events-auto absolute z-[60] -translate-x-1/2 -translate-y-full"
       }
@@ -124,17 +186,21 @@ export function EditableToolbar({
       {visibleGroups.map((group) => (
         <ToolbarGroup
           key={group.key}
-          ref={(element) => {
-            toolbarGroupRefs.current[group.key] = element;
-          }}
+          ref={
+            (groupRefCallbacks.current[group.key] ??= (element) => {
+              toolbarGroupRefs.current[group.key] = element;
+            })
+          }
         >
           {group.items.map((item) => (
             <span
               key={item.key}
               data-rte-toolbar-item={item.key}
-              ref={(element) => {
-                toolbarItemRefs.current[item.key] = element;
-              }}
+              ref={
+                (itemRefCallbacks.current[item.key] ??= (element) => {
+                  toolbarItemRefs.current[item.key] = element;
+                })
+              }
               style={{ display: "inline-flex", flexShrink: 0 }}
             >
               {item.content}

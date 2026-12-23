@@ -1,9 +1,11 @@
+import type { RichTextValue } from "@hacado/rte-inline/body-value";
 import type { BlogAiActionId } from "./actions";
 
 export type BlogAiDraftContext = {
   title?: string;
   slug?: string;
   tags?: string[];
+  content?: RichTextValue;
   contentText?: string;
   publicationDate?: string | Date;
   isPublished?: boolean;
@@ -40,13 +42,17 @@ export function buildBlogAiSystemPrompt(language = "en"): string {
     "- Never use em dashes or en dashes; prefer commas, periods, colons, parentheses, or a plain hyphen (-).",
     "",
     "When finished (and not asking the user), return JSON only (no markdown fences) matching this shape:",
-    '{"title":string?,"slug":string?,"tags":string[]?,"contentMarkdown":string?,"publicationDate":string?,"isPublished":boolean?,"featuredImageQuery":string?,"summary":string?}',
+    '{"title":string?,"slug":string?,"tags":string[]?,"content":RichTextBlock[]?,"contentMarkdown":string?,"publicationDate":string?,"isPublished":boolean?,"featuredImageQuery":string?,"summary":string?}',
     "Rules:",
     "- Only include fields you are changing or creating for this request.",
     "- title: plain text, no markdown.",
     "- slug: lowercase kebab-case using a-z, 0-9, hyphens, and optional / segments; no spaces.",
     "- tags: short lowercase phrases, 2-64 chars each.",
-    "- contentMarkdown: markdown body without a leading # title line (title is a separate field). Use paragraphs, lists, **bold**, _italic_, [links](url), images ![alt text](image.png), and other markdown elements.",
+    "- content: complete replacement array of rich-text blocks, not Markdown. Omit it when not changing the body. Preserve all unaffected blocks, formatting, links, images, dimensions, and tables from the current draft. Never flatten existing formatted content into plain text.",
+    '- Blocks: paragraph/heading/code use content runs: {"type":"paragraph","content":[{"text":"Hello ","marks":{"bold":true}},{"text":"link","url":"/page","newTab":true}]}. Runs may have marks bold, italic, underline, strikethrough, code, superscript, subscript, color, backgroundColor, fontFamily, fontSize, fontWeight, letterSpacing, textTransform, lineHeight. Headings use type heading and level 1-6.',
+    '- quote has children blocks. list has ordered and children listItem blocks, each with children paragraphs or nested lists; listStyleType and start are optional. code has content text and optional language. image uses src and optional alt, caption, width, linkUrl. table has children tableRow blocks with tableCell children, each containing blocks; cells may have header, colSpan, rowSpan, background and borders. rule is {"type":"rule"}. Blocks may have align, indent and lineHeight.',
+    "- Use contentMarkdown only as a fallback when rich text cannot be produced; Markdown loses formatting such as colors, fonts, alignment, image dimensions and table layout. Do not use fallback to rewrite a formatted existing draft.",
+    "- The post title is separate: avoid repeating it as a leading heading in the body.",
     "- publicationDate: ISO-8601 datetime when suggesting schedule.",
     "- isPublished: true for published, false for draft.",
     "- featuredImageQuery: short English stock-photo search phrase (3-8 words) for Unsplash; never invent image URLs.",
@@ -65,7 +71,7 @@ export function buildBlogAiUserPrompt(input: {
   const isCreatingPost =
     input.actionId === "generate_post" ||
     input.actionId === "suggest_featured_image" ||
-    !input.draft.contentText?.trim();
+    !(input.draft.content?.length || input.draft.contentText?.trim());
 
   const draftLines = [
     `Action: ${input.actionId}`,
@@ -82,8 +88,10 @@ export function buildBlogAiUserPrompt(input: {
         : String(input.draft.isPublished)
     }`,
     `- featuredImage: ${hasFeaturedImage ? "(set)" : "(none)"}`,
-    `- content:`,
-    input.draft.contentText?.trim() || "(empty)",
+    `- content (rich-text JSON):`,
+    input.draft.content
+      ? JSON.stringify(input.draft.content)
+      : input.draft.contentText?.trim() || "(empty)",
     "",
   ];
 

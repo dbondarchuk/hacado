@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BodyBlock } from "../../lib/body-text";
 import { clipboardInline, clipboardMarkdownCell } from "./clipboard";
+import { parseInline } from "./dom-parser";
 
 test("flattens unsupported blocks for a Markdown table cell while keeping links and images", () => {
   const input: BodyBlock[] = [
@@ -52,4 +53,41 @@ test("flattens Markdown to a single line without links for the inline editor", (
   assert.equal(value.map((leaf) => leaf.text).join(""), "Link next");
   assert.equal(value[0].marks?.bold, true);
   assert.equal(value[0].url, undefined);
+});
+
+test("article link defaults do not become user formatting", () => {
+  const link: any = {
+    nodeType: 1,
+    tagName: "A",
+    dataset: { rteDefaultLinkStyle: "true" },
+    style: {
+      color: "hsl(var(--primary))",
+      fontWeight: "500",
+      textDecoration: "underline",
+    },
+    getAttribute(name: string) {
+      return name === "href" ? "/page" : null;
+    },
+    hasAttribute() {
+      return false;
+    },
+    childNodes: [],
+  };
+
+  link.childNodes.push({
+    nodeType: 3,
+    textContent: "Link",
+    parentElement: link,
+  });
+
+  assert.deepEqual(parseInline(link), [{ text: "Link", url: "/page" }]);
+  link.style.color = "red";
+  link.style.fontWeight = "700";
+  assert.deepEqual(parseInline(link), [
+    {
+      text: "Link",
+      url: "/page",
+      marks: { bold: true, color: "red", fontWeight: "700" },
+    },
+  ]);
 });

@@ -10,18 +10,22 @@ import {
 } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { usePortalContext } from "@hacado/builder/portal";
-import { EditableText, type RichTextValue } from "@hacado/rte-inline";
+import {
+  BodyTextReader,
+  EditableText,
+  type RichTextValue,
+} from "@hacado/rte-inline";
 import React from "react";
 import { coerceEmailTextValue } from "./coerce-value";
-import { EmailRichTextReader } from "./rich-text-reader";
 import { TextProps } from "./schema";
-import { getStyles } from "./styles";
+import { getEmailStyles } from "./styles";
 
 export const TextEditor = ({ props, style }: TextProps) => {
-  const styles = getStyles({ style });
   const currentBlock = useCurrentBlock<TextProps>();
   const dispatchAction = useDispatchAction();
   const variables = useEditorArgs();
+  const colors = variables?.colors as Record<string, unknown> | undefined;
+  const styles = getEmailStyles({ style }, colors);
 
   const currentBlockId = useCurrentBlockId();
   const overlayProps = useBlockEditor(currentBlockId);
@@ -57,6 +61,7 @@ export const TextEditor = ({ props, style }: TextProps) => {
         <EditableText
           key={currentBlock.id}
           multiline
+          appearance="email"
           value={value}
           onChange={dispatchValue}
           onUploadingChange={setUploading}
@@ -68,9 +73,10 @@ export const TextEditor = ({ props, style }: TextProps) => {
           usesAbsoluteUrl
         />
       ) : (
-        <EmailRichTextReader
+        <BodyTextReader
+          appearance="email"
           value={previewValue}
-          colors={variables?.colors as Record<string, unknown> | undefined}
+          colors={colors}
         />
       )}
     </div>

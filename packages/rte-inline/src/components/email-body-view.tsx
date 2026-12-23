@@ -1,41 +1,29 @@
+import React from "react";
 import {
   safeImageUrl,
   safeLinkUrl,
   type BodyBlock,
   type BodyInline,
   type RichTextValue,
-} from "@hacado/rte-inline/body-value";
-import { EMAIL_BRAND_COLOR_FALLBACK } from "@hacado/utils/email-brand-colors";
-import React from "react";
+} from "../lib/body-text";
+import {
+  emailColor,
+  emailFontFamily,
+  emailStyleValue,
+  type EmailColors,
+} from "../lib/email-style";
+import {
+  emailHeadingStyle,
+  emailInlineCodeStyle,
+  emailListStyle,
+  emailParagraphStyle,
+  emailQuoteStyle,
+} from "../lib/email-text-styles";
 
-type Colors = Record<string, unknown> | undefined;
-
-function emailColor(
-  value: string | undefined,
-  colors: Colors,
-): string | undefined {
-  if (!value) return undefined;
-
-  const token = /^hsl\(\s*var\(--value-([a-z-]+)-color\)\s*\)$/i.exec(value);
-  if (!token) return value.includes("var(") ? undefined : value;
-
-  const key = token[1].replace(/-([a-z])/g, (_, letter: string) =>
-    letter.toUpperCase(),
-  );
-
-  const result =
-    colors?.[key] ??
-    (EMAIL_BRAND_COLOR_FALLBACK as Record<string, string>)[key];
-
-  return typeof result === "string" && !result.includes("var(")
-    ? result
-    : undefined;
-}
-
-function inlineView(
+export function emailInlineView(
   run: BodyInline,
   index: number,
-  colors: Colors,
+  colors: EmailColors,
 ): React.ReactNode {
   const marks = run.marks;
   let content: React.ReactNode = run.break ? <br /> : run.text;
@@ -49,9 +37,10 @@ function inlineView(
     content = (
       <code
         style={{
-          fontFamily: "monospace",
-          backgroundColor: "#f3f4f6",
-          padding: "2px 4px",
+          ...emailInlineCodeStyle,
+          fontFamily:
+            emailFontFamily(marks?.fontFamily) ??
+            emailInlineCodeStyle.fontFamily,
         }}
       >
         {content}
@@ -79,20 +68,20 @@ function inlineView(
       style={{
         color: emailColor(marks?.color, colors),
         backgroundColor: emailColor(marks?.backgroundColor, colors),
-        fontFamily: marks?.fontFamily?.includes("var(")
-          ? undefined
-          : marks?.fontFamily,
-        fontSize: marks?.fontSize,
-        fontWeight: marks?.fontWeight,
-        lineHeight: marks?.lineHeight,
-        letterSpacing:
+        fontFamily: emailFontFamily(marks?.fontFamily),
+        fontSize: emailStyleValue(marks?.fontSize),
+        fontWeight: emailStyleValue(marks?.fontWeight),
+        lineHeight: emailStyleValue(marks?.lineHeight),
+        letterSpacing: emailStyleValue(
           marks?.letterSpacing === "tight"
             ? "-0.025em"
             : marks?.letterSpacing === "wide"
               ? "0.05em"
               : marks?.letterSpacing,
-        textTransform:
-          marks?.textTransform as React.CSSProperties["textTransform"],
+        ),
+        textTransform: emailStyleValue(
+          marks?.textTransform,
+        ) as React.CSSProperties["textTransform"],
       }}
     >
       {content}
@@ -103,32 +92,50 @@ function inlineView(
 function blockView(
   block: BodyBlock,
   index: number,
-  colors: Colors,
+  colors: EmailColors,
 ): React.ReactNode {
-  const content = block.content?.map((run, i) => inlineView(run, i, colors));
+  const content = block.content?.map((run, i) =>
+    emailInlineView(run, i, colors),
+  );
+
   const children = block.children?.map((child, i) =>
     blockView(child, i, colors),
   );
 
   const style: React.CSSProperties = {
-    textAlign: block.align as React.CSSProperties["textAlign"],
+    textAlign: emailStyleValue(block.align) as React.CSSProperties["textAlign"],
     marginLeft: block.indent ? `${block.indent * 1.5}em` : undefined,
-    lineHeight: block.lineHeight,
+    lineHeight: emailStyleValue(block.lineHeight),
   };
 
   switch (block.type) {
     case "paragraph":
       return (
-        <p key={index} style={{ margin: "0 0 1em", ...style }}>
+        <p
+          key={index}
+          style={{
+            ...emailParagraphStyle,
+            ...style,
+            marginLeft: style.marginLeft ?? 0,
+          }}
+        >
           {content?.length ? content : <br />}
         </p>
       );
     case "heading": {
-      const Tag =
-        `h${Math.max(1, Math.min(6, block.level ?? 2))}` as keyof React.JSX.IntrinsicElements;
+      const level = Math.max(1, Math.min(6, block.level ?? 2));
+      const Tag = `h${level}` as keyof React.JSX.IntrinsicElements;
 
       return (
-        <Tag key={index} style={style}>
+        <Tag
+          key={index}
+          style={{
+            ...emailHeadingStyle(level),
+            ...style,
+            marginLeft: style.marginLeft ?? 0,
+            lineHeight: style.lineHeight ?? emailHeadingStyle(level).lineHeight,
+          }}
+        >
           {content}
         </Tag>
       );
@@ -138,10 +145,9 @@ function blockView(
         <blockquote
           key={index}
           style={{
-            borderLeft: "4px solid #d1d5db",
-            paddingLeft: "16px",
-            fontStyle: "italic",
+            ...emailQuoteStyle,
             ...style,
+            marginLeft: style.marginLeft ?? 0,
           }}
         >
           {children ?? content}
@@ -154,10 +160,12 @@ function blockView(
           key={index}
           start={block.ordered ? block.start : undefined}
           style={{
-            paddingLeft: "24px",
+            ...emailListStyle,
             listStyleType:
-              block.listStyleType ?? (block.ordered ? "decimal" : "disc"),
+              emailStyleValue(block.listStyleType) ??
+              (block.ordered ? "decimal" : "disc"),
             ...style,
+            marginLeft: style.marginLeft ?? 0,
           }}
         >
           {children}
@@ -203,7 +211,7 @@ function blockView(
           style={{
             display: "block",
             maxWidth: "100%",
-            width: block.width,
+            width: emailStyleValue(block.width),
             height: "auto",
           }}
         />
@@ -213,7 +221,7 @@ function blockView(
         <div
           key={index}
           style={{
-            textAlign: (block.align ??
+            textAlign: (emailStyleValue(block.align) ??
               "center") as React.CSSProperties["textAlign"],
             margin: "0 auto",
           }}
@@ -243,7 +251,7 @@ function blockView(
           style={{
             borderCollapse: "collapse",
             maxWidth: "100%",
-            marginLeft: block.marginLeft,
+            marginLeft: emailStyleValue(block.marginLeft),
           }}
         >
           <tbody>{children}</tbody>
@@ -251,7 +259,7 @@ function blockView(
       );
     case "tableRow":
       return (
-        <tr key={index} style={{ height: block.size }}>
+        <tr key={index} style={{ height: emailStyleValue(block.size) }}>
           {children}
         </tr>
       );
@@ -267,7 +275,7 @@ function blockView(
             `border${side[0].toUpperCase()}${side.slice(1)}`,
             border?.size === 0
               ? "none"
-              : `${border?.size ?? 1}px ${border?.style ?? "solid"} ${emailColor(border?.color, colors) ?? "#d1d5db"}`,
+              : `${typeof border?.size === "number" && Number.isFinite(border.size) ? border.size : 1}px ${emailStyleValue(border?.style) ?? "solid"} ${emailColor(border?.color, colors) ?? "#d1d5db"}`,
           ];
         }),
       );
@@ -306,12 +314,7 @@ function blockView(
   }
 }
 
-export function EmailRichTextReader({
-  value,
-  colors,
-}: {
-  value: RichTextValue;
-  colors?: Colors;
-}) {
-  return <>{value.map((block, index) => blockView(block, index, colors))}</>;
+/** Email-safe blocks used by BodyTextReader's email appearance. */
+export function emailBlockViews(value: RichTextValue, colors: EmailColors) {
+  return value.map((block, index) => blockView(block, index, colors));
 }

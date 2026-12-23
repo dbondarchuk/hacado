@@ -1,4 +1,13 @@
 import React from "react";
+import {
+  articleCodeStyle,
+  articleHeadingStyle,
+  articleLinkStyle,
+  articleParagraphStyle,
+  articleQuoteStyle,
+  articleRuleStyle,
+  type RichTextAppearance,
+} from "../lib/article-styles";
 import type { BodyBlock, BodyInline } from "../lib/body-text";
 import { safeImageUrl, safeLinkUrl, toBodyTextValue } from "../lib/body-text";
 import {
@@ -7,14 +16,27 @@ import {
   renderCodeSyntax,
 } from "../lib/code-syntax";
 import {
+  emailHeadingStyle,
+  emailInlineCodeStyle,
+  emailListStyle,
+  emailParagraphStyle,
+  emailQuoteStyle,
+} from "../lib/email-text-styles";
+import {
   headingLevelStyle,
   inlineCodeStyle,
   listStyle,
   quoteStyle,
 } from "../lib/text-format-styles";
 import { CodeBlockActions } from "./code-block-actions";
+import { emailBlockViews, emailInlineView } from "./email-body-view";
+import { RichTextImage } from "./rich-text-image";
 
-export function inlineView(inline: BodyInline, index: number) {
+export function inlineView(
+  inline: BodyInline,
+  index: number,
+  appearance?: RichTextAppearance,
+) {
   let content: React.ReactNode = inline.break ? <br /> : inline.text;
   const marks = inline.marks;
   if (marks?.bold) content = <strong>{content}</strong>;
@@ -28,8 +50,12 @@ export function inlineView(inline: BodyInline, index: number) {
       <code
         data-rte-inline-code="true"
         style={{
-          ...inlineCodeStyle,
-          fontFamily: marks.fontFamily ?? inlineCodeStyle.fontFamily,
+          ...(appearance === "email" ? emailInlineCodeStyle : inlineCodeStyle),
+          fontFamily:
+            marks.fontFamily ??
+            (appearance === "email"
+              ? emailInlineCodeStyle.fontFamily
+              : inlineCodeStyle.fontFamily),
         }}
       >
         {content}
@@ -42,7 +68,14 @@ export function inlineView(inline: BodyInline, index: number) {
       <a
         href={inline.url}
         title={inline.title}
-        style={{ textDecoration: "underline" }}
+        data-rte-default-link-style={
+          appearance === "article" ? "true" : undefined
+        }
+        style={
+          appearance === "article"
+            ? articleLinkStyle
+            : { textDecoration: "underline" }
+        }
         target={inline.newTab ? "_blank" : undefined}
         rel={inline.newTab ? "noopener noreferrer" : undefined}
       >
@@ -79,8 +112,13 @@ export function blockView(
   index: number,
   editable = false,
   inTableCell = false,
+  appearance?: RichTextAppearance,
+  imageZoom = true,
 ): React.ReactNode {
-  const content = block.content?.map(inlineView);
+  const content = block.content?.map((leaf, i) =>
+    inlineView(leaf, i, appearance),
+  );
+
   const emptyContent = !block.content?.some((leaf) => leaf.text || leaf.break);
   const children = block.children?.map((child, childIndex) =>
     blockView(
@@ -88,6 +126,8 @@ export function blockView(
       childIndex,
       editable,
       inTableCell || block.type === "tableCell",
+      appearance,
+      imageZoom,
     ),
   );
 
@@ -104,7 +144,11 @@ export function blockView(
         <div
           key={index}
           data-rte-table-wrapper="true"
-          style={{ maxWidth: "100%", overflowX: "auto" }}
+          style={{
+            maxWidth: "100%",
+            overflowX: "auto",
+            ...(appearance === "article" ? { paddingBlock: "1.25rem" } : {}),
+          }}
         >
           <table
             data-rte-table="true"
@@ -169,7 +213,11 @@ export function blockView(
           style={{
             ...borderStyle,
             minWidth: 48,
-            padding: "0.5rem 0.75rem",
+            padding:
+              appearance === "article" ? "0.5rem 1rem" : "0.5rem 0.75rem",
+            ...(appearance === "article" && block.header
+              ? { fontWeight: "normal" }
+              : {}),
             verticalAlign: "top",
             textAlign: (block.align ??
               "left") as React.CSSProperties["textAlign"],
@@ -189,11 +237,28 @@ export function blockView(
           key={index}
           style={{
             ...headingStyle,
+            ...(appearance === "article"
+              ? articleHeadingStyle(level)
+              : appearance === "email"
+                ? emailHeadingStyle(level)
+                : {}),
             ...style,
-            lineHeight: block.lineHeight ?? headingStyle.lineHeight,
+            ...(appearance === "email" && !block.indent
+              ? { marginLeft: 0 }
+              : {}),
+            lineHeight:
+              block.lineHeight ??
+              (appearance === "article"
+                ? articleHeadingStyle(level).lineHeight
+                : headingStyle.lineHeight),
           }}
           data-rte-default-line-height={
             block.lineHeight === undefined ? "true" : undefined
+          }
+          data-rte-article-line-height={
+            appearance === "article" && block.lineHeight === undefined
+              ? "true"
+              : undefined
           }
           data-rte-default-heading="true"
         >
@@ -204,7 +269,21 @@ export function blockView(
     }
     case "quote":
       return (
-        <blockquote key={index} style={{ ...quoteStyle, ...style }}>
+        <blockquote
+          key={index}
+          style={{
+            ...quoteStyle,
+            ...(appearance === "article"
+              ? articleQuoteStyle
+              : appearance === "email"
+                ? emailQuoteStyle
+                : {}),
+            ...style,
+            ...(appearance === "email" && !block.indent
+              ? { marginLeft: 0 }
+              : {}),
+          }}
+        >
           {children ?? content}
         </blockquote>
       );
@@ -215,7 +294,11 @@ export function blockView(
           start={block.start}
           style={{
             ...listStyle,
+            ...(appearance === "email" ? emailListStyle : {}),
             ...style,
+            ...(appearance === "email" && !block.indent
+              ? { marginLeft: 0 }
+              : {}),
             listStyleType: block.listStyleType ?? "decimal",
           }}
         >
@@ -226,7 +309,11 @@ export function blockView(
           key={index}
           style={{
             ...listStyle,
+            ...(appearance === "email" ? emailListStyle : {}),
             ...style,
+            ...(appearance === "email" && !block.indent
+              ? { marginLeft: 0 }
+              : {}),
             listStyleType: block.listStyleType ?? "disc",
           }}
         >
@@ -262,13 +349,23 @@ export function blockView(
           data-rte-default-code-line-height={
             block.lineHeight === undefined ? "true" : undefined
           }
+          data-rte-article-code-line-height={
+            appearance === "article" && block.lineHeight === undefined
+              ? "true"
+              : undefined
+          }
           data-code-language={block.language || undefined}
           data-code-meta={block.codeMeta || undefined}
           style={{
             ...codeBlockStyle,
+            ...(appearance === "article" ? articleCodeStyle : {}),
             ...style,
             minWidth: inTableCell ? codeBlockCellMinWidth : undefined,
-            lineHeight: block.lineHeight ?? codeBlockStyle.lineHeight,
+            lineHeight:
+              block.lineHeight ??
+              (appearance === "article"
+                ? articleCodeStyle.lineHeight
+                : codeBlockStyle.lineHeight),
           }}
         >
           {!editable && (
@@ -313,7 +410,12 @@ export function blockView(
         </div>
       );
     case "rule":
-      return <hr key={index} />;
+      return (
+        <hr
+          key={index}
+          style={appearance === "article" ? articleRuleStyle : undefined}
+        />
+      );
     case "image": {
       if (!block.src || !safeImageUrl(block.src)) return null;
 
@@ -347,11 +449,26 @@ export function blockView(
                   ? "0 0 0 auto"
                   : "0 auto",
             maxWidth: "100%",
+            ...(appearance === "article" ? { paddingBlock: "0.625rem" } : {}),
             width: block.width ?? "fit-content",
             textAlign: "center",
           }}
         >
-          {block.linkUrl && safeLinkUrl(block.linkUrl) ? (
+          {!editable && imageZoom ? (
+            <RichTextImage
+              src={block.src}
+              alt={block.alt ?? block.caption ?? ""}
+              title={block.title}
+              width={block.width}
+              linkUrl={
+                block.linkUrl && safeLinkUrl(block.linkUrl)
+                  ? block.linkUrl
+                  : undefined
+              }
+              linkTitle={block.linkTitle}
+              linkNewTab={block.linkNewTab}
+            />
+          ) : block.linkUrl && safeLinkUrl(block.linkUrl) ? (
             <a
               href={block.linkUrl}
               title={block.linkTitle}
@@ -366,7 +483,11 @@ export function blockView(
           {block.caption && (
             <figcaption
               data-rte-image-caption="true"
-              style={{ marginTop: "0.5rem", textAlign: "center" }}
+              style={{
+                marginTop: "0.5rem",
+                textAlign: "center",
+                ...(editable ? { userSelect: "none" } : {}),
+              }}
             >
               {block.caption}
             </figcaption>
@@ -376,7 +497,20 @@ export function blockView(
     }
     default:
       return (
-        <p key={index} style={style}>
+        <p
+          key={index}
+          style={{
+            ...(appearance === "article"
+              ? articleParagraphStyle
+              : appearance === "email"
+                ? emailParagraphStyle
+                : {}),
+            ...style,
+            ...(appearance === "email" && !block.indent
+              ? { marginLeft: 0 }
+              : {}),
+          }}
+        >
           {content}
           {emptyContent && (
             <br data-rte-empty-line={editable ? "true" : undefined} />
@@ -391,12 +525,41 @@ export function BodyTextReader({
   className,
   inline = false,
   id,
+  appearance,
+  imageZoom = true,
+  colors,
 }: {
   value: unknown;
   className?: string;
   inline?: boolean;
   id?: string;
+  appearance?: RichTextAppearance;
+  /** Enable image preview in read-only content. Disable in builder previews. */
+  imageZoom?: boolean;
+  /** Resolved palette for email color tokens. */
+  colors?: Record<string, unknown>;
 }) {
+  if (appearance === "email") {
+    const blocks = toBodyTextValue(value);
+    if (inline) {
+      const content = blocks.flatMap((block) => block.content ?? []);
+      return (
+        <span id={id} className={className}>
+          {content.map((leaf, index) => emailInlineView(leaf, index, colors))}
+        </span>
+      );
+    }
+
+    const content = emailBlockViews(blocks, colors);
+    return id || className ? (
+      <div id={id} className={className}>
+        {content}
+      </div>
+    ) : (
+      <>{content}</>
+    );
+  }
+
   if (inline) {
     const content = toBodyTextValue(value).flatMap(
       (block) => block.content ?? [],
@@ -404,14 +567,24 @@ export function BodyTextReader({
 
     return (
       <span id={id} className={className}>
-        {content.map(inlineView)}
+        {content.map((leaf, index) => inlineView(leaf, index, appearance))}
       </span>
     );
   }
 
   return (
-    <div id={id} className={className}>
-      {toBodyTextValue(value).map((block, index) => blockView(block, index))}
+    <div
+      id={id}
+      className={className}
+      style={
+        appearance === "article"
+          ? { whiteSpace: "pre-wrap", overflowWrap: "break-word" }
+          : undefined
+      }
+    >
+      {toBodyTextValue(value).map((block, index) =>
+        blockView(block, index, false, false, appearance, imageZoom),
+      )}
     </div>
   );
 }

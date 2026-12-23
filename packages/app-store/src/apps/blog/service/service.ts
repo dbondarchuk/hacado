@@ -1,5 +1,10 @@
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory, LoggerFactory } from "@hacado/logger";
+import {
+  bodyTextToMarkdown,
+  markdownToBodyText,
+  normalizeRichTextValue,
+} from "@hacado/rte-inline/markdown";
 import type {
   IAvoInsightMaterialProvider,
   InsightMaterialPreparationResult,
@@ -297,7 +302,13 @@ export class BlogConnectedApp
           title: String(
             (result.data?.post as Record<string, unknown>)?.title ?? "",
           ),
-          markdown: String(result.data?.contentMarkdown ?? ""),
+          markdown: bodyTextToMarkdown(
+            normalizeRichTextValue(
+              (result.data?.post as Record<string, unknown>)?.content ??
+                result.data?.contentMarkdown ??
+                "",
+            ),
+          ),
         },
       };
     }
@@ -314,11 +325,15 @@ export class BlogConnectedApp
     }
 
     const { blogPostSchema } = await import("../models/blog-post");
-    const { deserializeMarkdown } = await import("@hacado/rte/markdown");
+    const postData = (data.post ?? {}) as Record<string, unknown>;
     const post = blogPostSchema.parse({
-      ...(data.post as object),
-      ...(typeof data.contentMarkdown === "string" && data.contentMarkdown
-        ? { content: deserializeMarkdown(data.contentMarkdown) }
+      ...postData,
+      ...(postData.content != null || typeof data.contentMarkdown === "string"
+        ? {
+            content: normalizeRichTextValue(
+              postData.content ?? data.contentMarkdown,
+            ),
+          }
         : {}),
       isPublished: false,
     });
@@ -1581,6 +1596,9 @@ export class BlogConnectedApp
             title: data.title,
             slug: data.slug,
             tags: data.tags,
+            content: data.content
+              ? normalizeRichTextValue(data.content)
+              : undefined,
             contentText: data.contentText,
             publicationDate: data.publicationDate,
             isPublished: data.isPublished,
@@ -1713,8 +1731,6 @@ export class BlogConnectedApp
     );
 
     try {
-      const { plateValueToPlainText } = await import("../ai/corpus");
-
       const existing = existingId
         ? await repositoryService.getBlogPost(existingId)
         : null;
@@ -1731,7 +1747,7 @@ export class BlogConnectedApp
             title: titleHint || existing.title,
             slug: slugHint || existing.slug,
             tags: existing.tags,
-            contentText: plateValueToPlainText(existing.content),
+            content: normalizeRichTextValue(existing.content),
             publicationDate: existing.publicationDate,
             isPublished: existing.isPublished,
             featuredImage: existing.featuredImage,
@@ -1763,7 +1779,6 @@ export class BlogConnectedApp
       }
 
       const proposal = generate.proposal;
-      const { deserializeMarkdown } = await import("@hacado/rte/markdown");
 
       const title =
         proposal.title?.trim() || draft.title || titleHint || "Untitled post";
@@ -1788,9 +1803,12 @@ export class BlogConnectedApp
 
       const finalSlug = unique ? slug : `${slug}-${Date.now().toString(36)}`;
 
-      const content = proposal.contentMarkdown
-        ? deserializeMarkdown(proposal.contentMarkdown)
-        : (existing?.content ?? []);
+      const content =
+        proposal.content != null
+          ? normalizeRichTextValue(proposal.content)
+          : proposal.contentMarkdown != null
+            ? markdownToBodyText(proposal.contentMarkdown)
+            : (existing?.content ?? []);
 
       const postPayload = {
         title,
@@ -1818,7 +1836,8 @@ export class BlogConnectedApp
           summary: proposal.summary,
           data: {
             post: { ...postPayload, isPublished: false },
-            contentMarkdown: proposal.contentMarkdown,
+            contentMarkdown:
+              proposal.contentMarkdown ?? bodyTextToMarkdown(content),
           },
         };
       }

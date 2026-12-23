@@ -47,3 +47,32 @@ export function clampToolbarOffset(
   const right = viewportLeft + viewportWidth - margin - halfWidth;
   return Math.max(left, Math.min(center, right)) - center;
 }
+
+/** Keep a floating toolbar clear of an overlapping fixed toolbar when possible. */
+export function avoidFixedToolbar(input: {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  belowTop: number;
+  minTop: number;
+  maxTop: number;
+  fixed:
+    | { top: number; right: number; bottom: number; left: number }
+    | undefined;
+}) {
+  const { top, left, width, height, fixed, minTop, maxTop } = input;
+  if (
+    !fixed ||
+    left >= fixed.right ||
+    left + width <= fixed.left ||
+    top >= fixed.bottom + 4 ||
+    top + height <= fixed.top - 4
+  ) {
+    return top;
+  }
+
+  const below = Math.max(input.belowTop, fixed.bottom + 4);
+  const above = fixed.top - height - 4;
+  return below <= maxTop ? below : above >= minTop ? above : below;
+}

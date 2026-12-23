@@ -1,4 +1,8 @@
-import { plateValueToPlainTextDescription } from "@hacado/rte/plain-text";
+import {
+  bodyTextToString,
+  isBodyTextValue,
+} from "@hacado/rte-inline/body-value";
+import { plateValueToPlainTextBlocks } from "@hacado/rte/plain-text";
 import type {
   ConnectedAppData,
   IConnectedAppProps,
@@ -9,6 +13,24 @@ import { getWebsiteUrl } from "@hacado/utils/website";
 import { BlogPost } from "../models/blog-post";
 import { pageUsesBlogApp } from "./blog-sitemap";
 import { BlogRepositoryService } from "./repository-service";
+
+/** First non-empty lines of extracted content, regardless of their block type. */
+export function blogPostContentDescription(value: unknown, max = 3): string {
+  const text = isBodyTextValue(value)
+    ? bodyTextToString(value)
+    : Array.isArray(value)
+      ? plateValueToPlainTextBlocks(
+          value as Parameters<typeof plateValueToPlainTextBlocks>[0],
+        ).join("\n")
+      : bodyTextToString(value);
+
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, Math.max(0, max))
+    .join(" ");
+}
 
 function toAbsoluteWebsiteUrl(websiteUrl: string, pathOrUrl: string): string {
   const trimmed = pathOrUrl.trim();
@@ -58,7 +80,8 @@ export async function provideBlogPageSeoArguments(
 
   const postAuthor = (await getPostAuthorName(post, props)) ?? undefined;
 
-  const postDescription = plateValueToPlainTextDescription(post.content, 3);
+  const postDescription = blogPostContentDescription(post.content);
+
   let postFeaturedImage: string | undefined;
   if (post.featuredImage?.trim()) {
     const organization =

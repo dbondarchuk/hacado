@@ -1,3 +1,4 @@
+import { articleHeadingStyle } from "../../lib/article-styles";
 import type { BodyBlock, BodyInline } from "../../lib/body-text";
 import { safeImageUrl } from "../../lib/body-text";
 import { codeText } from "../../lib/code-text";
@@ -62,7 +63,14 @@ export function parseInline(
   if (element.tagName === "CODE") next.code = true;
   if (element.tagName === "SUP") next.superscript = true;
   if (element.tagName === "SUB") next.subscript = true;
-  const fontWeight = element.style.fontWeight;
+  const defaultLink =
+    element.tagName === "A" && element.dataset.rteDefaultLinkStyle === "true";
+
+  const fontWeight =
+    defaultLink && element.style.fontWeight === "500"
+      ? ""
+      : element.style.fontWeight;
+
   if (fontWeight) {
     if (fontWeight === "bold" || Number.parseInt(fontWeight, 10) >= 600) {
       next.bold = true;
@@ -97,7 +105,14 @@ export function parseInline(
   const ownCodeStyle =
     element.tagName === "CODE" && element.dataset.rteInlineCode === "true";
 
-  if (!ownCodeStyle && element.style.color) next.color = element.style.color;
+  if (
+    !ownCodeStyle &&
+    element.style.color &&
+    !(defaultLink && element.style.color === "hsl(var(--primary))")
+  ) {
+    next.color = element.style.color;
+  }
+
   if (!ownCodeStyle && element.style.backgroundColor) {
     next.backgroundColor = element.style.backgroundColor;
   }
@@ -110,8 +125,8 @@ export function parseInline(
     next.fontSize = element.style.fontSize;
   }
 
-  if (!ownCodeStyle && element.style.fontWeight) {
-    next.fontWeight = element.style.fontWeight;
+  if (!ownCodeStyle && fontWeight) {
+    next.fontWeight = fontWeight;
   }
 
   if (!ownCodeStyle && element.style.lineHeight) {
@@ -328,11 +343,16 @@ function parseBlock(element: Element): BodyBlock[] {
     ...(htmlElement.style?.lineHeight &&
     !(
       htmlElement.dataset.rteDefaultLineHeight === "true" &&
-      htmlElement.style.lineHeight === "1.25"
+      (htmlElement.style.lineHeight === "1.25" ||
+        (htmlElement.dataset.rteArticleLineHeight === "true" &&
+          htmlElement.style.lineHeight ===
+            String(articleHeadingStyle(Number(tag.slice(1))).lineHeight)))
     ) &&
     !(
       htmlElement.dataset.rteDefaultCodeLineHeight === "true" &&
-      htmlElement.style.lineHeight === "1.5"
+      (htmlElement.style.lineHeight === "1.5" ||
+        (htmlElement.dataset.rteArticleCodeLineHeight === "true" &&
+          htmlElement.style.lineHeight === "normal"))
     )
       ? { lineHeight: htmlElement.style.lineHeight }
       : {}),

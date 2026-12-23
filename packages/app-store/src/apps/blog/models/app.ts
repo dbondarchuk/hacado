@@ -1,3 +1,4 @@
+import { richTextValueSchema } from "@hacado/rte-inline/schema";
 import { aiInstructionSchema } from "@hacado/types/ai";
 import { querySchema } from "@hacado/types/database";
 import { zObjectId } from "@hacado/types/utils";
@@ -217,6 +218,7 @@ export const blogAiGenerateActionSchema = z.object({
   title: z.string().optional(),
   slug: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  content: richTextValueSchema.optional(),
   contentText: z.string().max(50_000).optional(),
   // process route parseJSON revives ISO strings to Date
   publicationDate: z.union([z.string(), z.date()]).optional(),

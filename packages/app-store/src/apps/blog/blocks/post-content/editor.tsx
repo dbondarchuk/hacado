@@ -1,5 +1,7 @@
 "use client";
 
+import { BodyTextReader, isBodyTextValue } from "@hacado/rte-inline/reader";
+
 import { useCurrentBlock, useEditorArgs } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { useI18n } from "@hacado/i18n/client";
@@ -59,6 +61,18 @@ export const BlogPostContentEditor = ({
           {...overlayProps}
         >
           {t("notInBlogContext")}
+        </div>
+      ) : isBodyTextValue(displayContent) ? (
+        <div
+          className={cn(className, base?.className)}
+          id={base?.id}
+          {...overlayProps}
+        >
+          <BodyTextReader
+            appearance="article"
+            value={displayContent}
+            imageZoom={false}
+          />
         </div>
       ) : (
         <PlateStaticEditor

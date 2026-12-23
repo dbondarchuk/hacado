@@ -10,7 +10,7 @@ import {
 } from "@hacado/api-sdk/admin/schemas/user";
 import { languages } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte-inline";
 import { CalendarSourceConfiguration } from "@hacado/types/configuration/booking";
 import { AppSelector } from "@hacado/ui-admin/app-selector";
 import { AssetSelectorDialog } from "@hacado/ui-admin/assets-selector-dialog";
@@ -330,8 +330,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <PlateMarkdownEditor
-                        {...field}
+                      <MarkdownEditor
+                        fixedToolbar
+                        aria-label={t("users.profile.form.bio")}
+                        ref={field.ref}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                         value={field.value ?? ""}
                         disabled={loading}
                         placeholder={t("users.profile.form.bioPlaceholder")}

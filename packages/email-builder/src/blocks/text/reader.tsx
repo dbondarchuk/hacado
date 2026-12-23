@@ -1,19 +1,19 @@
+import { BodyTextReader } from "@hacado/rte-inline/body-reader";
 import { coerceEmailTextValue } from "./coerce-value";
-import { EmailRichTextReader } from "./rich-text-reader";
 import { TextProps } from "./schema";
-import { getStyles } from "./styles";
+import { getEmailStyles } from "./styles";
 
 export const TextReader = ({
   style,
   props,
   args,
 }: TextProps & { args?: Record<string, any> }) => {
-  const styles = getStyles({ style });
+  const styles = getEmailStyles({ style }, args?.colors);
   const value = coerceEmailTextValue(props?.value);
 
   return (
     <div style={styles}>
-      <EmailRichTextReader value={value} colors={args?.colors} />
+      <BodyTextReader appearance="email" value={value} colors={args?.colors} />
     </div>
   );
 };

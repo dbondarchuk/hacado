@@ -1,10 +1,16 @@
 import type React from "react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { toolbarLayoutGroups } from "../../lib/toolbar-feature-layout";
-import { clampToolbarOffset, fitToolbarItems } from "../../lib/toolbar-layout";
+import {
+  avoidFixedToolbar,
+  clampToolbarOffset,
+  fitToolbarItems,
+} from "../../lib/toolbar-layout";
 
 type ToolbarLayoutOptions = {
   toolbarPosition: { top: number; left: number } | null;
+  fixedToolbar: boolean;
+  avoidToolbarRef?: React.RefObject<HTMLElement | null>;
   inline: boolean;
   variant: "full" | "markdown";
   markdownTableCell: boolean;
@@ -39,6 +45,8 @@ type ToolbarLayoutOptions = {
 
 export function useToolbarLayout({
   toolbarPosition,
+  fixedToolbar,
+  avoidToolbarRef,
   inline,
   variant,
   markdownTableCell,
@@ -67,10 +75,23 @@ export function useToolbarLayout({
   selectedStyles,
 }: ToolbarLayoutOptions) {
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const lastToolbarNode = useRef<HTMLDivElement | null>(null);
   const [toolbarNode, setToolbarNode] = useState<HTMLDivElement | null>(null);
   const setToolbarRef = useCallback((node: HTMLDivElement | null) => {
     toolbarRef.current = node;
-    setToolbarNode(node);
+    if (node) {
+      if (lastToolbarNode.current !== node) {
+        lastToolbarNode.current = node;
+        setToolbarNode(node);
+      }
+    } else {
+      queueMicrotask(() => {
+        if (!toolbarRef.current && lastToolbarNode.current) {
+          lastToolbarNode.current = null;
+          setToolbarNode(null);
+        }
+      });
+    }
   }, []);
 
   const toolbarGroupRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -89,7 +110,15 @@ export function useToolbarLayout({
     const surface = toolbar?.firstElementChild as HTMLElement | null;
     const more = moreGroupRef.current;
     const view = toolbar?.ownerDocument.defaultView;
-    if (!toolbar || !surface || !more || !view || !toolbarPosition) return;
+    if (
+      !toolbar ||
+      !surface ||
+      !more ||
+      !view ||
+      (!toolbarPosition && !fixedToolbar)
+    ) {
+      return;
+    }
 
     const groups = toolbarLayoutGroups({
       inline,
@@ -113,7 +142,16 @@ export function useToolbarLayout({
       const viewport = view.visualViewport;
       const viewportWidth = viewport?.width ?? view.innerWidth;
       const viewportLeft = viewport?.offsetLeft ?? 0;
-      const available = Math.max(0, viewportWidth - 16);
+      const available = Math.max(
+        0,
+        fixedToolbar
+          ? Math.min(
+              viewportWidth - 16,
+              toolbar.parentElement?.getBoundingClientRect().width ??
+                viewportWidth - 16,
+            )
+          : viewportWidth - 16,
+      );
 
       for (const group of groups) {
         const groupElement = toolbarGroupRefs.current[group.key];
@@ -206,9 +244,12 @@ export function useToolbarLayout({
       }
 
       const container = portalElement ?? ref.current?.parentElement;
-      if (container) {
+      if (container && toolbarPosition && !fixedToolbar) {
         const containerRect = container.getBoundingClientRect();
-        const center = containerRect.left + toolbarPosition.left;
+        const toolbarRect = toolbar.getBoundingClientRect();
+        const center = avoidToolbarRef?.current
+          ? toolbarRect.left + toolbarRect.width / 2 - toolbarOffset
+          : containerRect.left + toolbarPosition.left;
 
         const nextOffset = clampToolbarOffset(
           center,
@@ -221,8 +262,11 @@ export function useToolbarLayout({
           Math.abs(previous - nextOffset) < 0.5 ? previous : nextOffset,
         );
 
-        const height = toolbar.getBoundingClientRect().height;
-        const anchorY = containerRect.top + toolbarPosition.top;
+        const height = toolbarRect.height;
+        const anchorY = avoidToolbarRef?.current
+          ? toolbarRect.top + height - toolbarOffsetY
+          : containerRect.top + toolbarPosition.top;
+
         const viewportTop = viewport?.offsetTop ?? 0;
         const viewportHeight = viewport?.height ?? view.innerHeight;
         const minTop = viewportTop + 8;
@@ -238,6 +282,20 @@ export function useToolbarLayout({
 
           desiredTop = anchorY + 16 + selectionHeight;
         }
+
+        desiredTop = avoidFixedToolbar({
+          top: desiredTop,
+          left: center + nextOffset - width / 2,
+          width,
+          height,
+          belowTop:
+            anchorY +
+            16 +
+            (selectionRef.current?.getBoundingClientRect().height ?? 0),
+          minTop,
+          maxTop,
+          fixed: avoidToolbarRef?.current?.getBoundingClientRect(),
+        });
 
         const nextOffsetY =
           Math.max(minTop, Math.min(desiredTop, maxTop)) - (anchorY - height);
@@ -255,6 +313,10 @@ export function useToolbarLayout({
         : new ResizeObserver(measure);
 
     observer?.observe(surface);
+    if (fixedToolbar && toolbar.parentElement) {
+      observer?.observe(toolbar.parentElement);
+    }
+
     observer?.observe(more);
     Object.values(toolbarItemRefs.current).forEach((item) => {
       if (item) observer?.observe(item);
@@ -271,6 +333,8 @@ export function useToolbarLayout({
     };
   }, [
     toolbarPosition,
+    fixedToolbar,
+    avoidToolbarRef,
     toolbarNode,
     inline,
     variant,
@@ -280,6 +344,8 @@ export function useToolbarLayout({
     blockType,
     overflowItems,
     selectedStyles,
+    toolbarOffset,
+    toolbarOffsetY,
     portalElement,
     openFontMenu,
     openPicker,

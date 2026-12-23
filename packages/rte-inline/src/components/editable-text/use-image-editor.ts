@@ -31,6 +31,8 @@ export function useImageEditor(options: Options) {
     null,
   );
 
+  const [alignmentVersion, setAlignmentVersion] = React.useState(0);
+
   const [imagePosition, setImagePosition] = React.useState<{
     top: number;
     left: number;
@@ -461,7 +463,22 @@ export function useImageEditor(options: Options) {
       view.removeEventListener("scroll", onScroll, true);
       view.removeEventListener("resize", schedule);
     };
-  }, [selectedImage, options.portalElement]);
+  }, [selectedImage, options.portalElement, alignmentVersion]);
+
+  const alignImage = (alignment: "left" | "center" | "right") => {
+    if (!selectedImage) return;
+
+    selectedImage.dataset.rteImageAlign = alignment;
+    selectedImage.style.margin =
+      alignment === "left"
+        ? "0 auto 0 0"
+        : alignment === "right"
+          ? "0 0 0 auto"
+          : "0 auto";
+
+    setAlignmentVersion((version) => version + 1);
+    optionsRef.current.emit();
+  };
 
   const updateImage = (src: string, caption?: string, alt?: string) => {
     if (!selectedImage || !safeImageUrl(src)) return;
@@ -481,6 +498,7 @@ export function useImageEditor(options: Options) {
         Object.assign(captionElement.style, {
           marginTop: "0.5rem",
           textAlign: "center",
+          userSelect: "none",
         });
 
         selectedImage.appendChild(captionElement);
@@ -544,6 +562,7 @@ export function useImageEditor(options: Options) {
     insertImage,
     uploadImages,
     updateImage,
+    alignImage,
     resizeImage,
     resizeImageBy,
   };

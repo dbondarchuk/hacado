@@ -69,6 +69,9 @@ export const EditableText = Object.assign(
         pageSelectorOpen,
         onBlur,
         disabled,
+        fixedToolbar,
+        activateToolbar,
+        fixedToolbarLayout,
         placeholder,
         empty,
         initial,
@@ -92,7 +95,9 @@ export const EditableText = Object.assign(
       useContextMenuPlacement(
         contextMenuRef,
         contextMenuOpen,
-        overflowItems,
+        fixedToolbar && contextMenuOpen
+          ? fixedToolbarLayout.overflowItems
+          : overflowItems,
         ref,
         selectionRef,
         portalElement,
@@ -100,8 +105,40 @@ export const EditableText = Object.assign(
 
       useContextCaret(ref, selectionRef, contextMenuOpen);
 
+      const assignEditorRef = React.useCallback(
+        (element: HTMLDivElement | HTMLSpanElement | null) => {
+          ref.current = element;
+          if (typeof forwardedRef === "function") forwardedRef(element);
+          else if (forwardedRef) forwardedRef.current = element;
+
+          if (typeof editorRef === "function") editorRef(element);
+          else if (editorRef && "current" in editorRef) {
+            editorRef.current = element;
+          }
+        },
+        [ref, forwardedRef, editorRef],
+      );
+
       const Component = inline ? "span" : "div";
       const Wrapper = inline ? "span" : "div";
+      const focusFixedToolbarSelection = () => {
+        const root = ref.current;
+        if (!root) return;
+
+        let range = selectionRef.current;
+        if (!range || !root.contains(range.commonAncestorContainer)) {
+          range = root.ownerDocument.createRange();
+          range.selectNodeContents(root);
+          range.collapse(false);
+        }
+
+        root.focus({ preventScroll: true });
+        const selection = root.ownerDocument.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        saveSelection();
+      };
+
       return (
         <Wrapper
           style={{
@@ -109,18 +146,69 @@ export const EditableText = Object.assign(
             ...(inline && empty ? { display: "inline-grid" } : {}),
           }}
         >
+          {fixedToolbar && !disabled && (
+            <div
+              data-rte-fixed-toolbar="true"
+              className="sticky top-0.5 left-0 z-40 mx-auto w-[calc(100%-4px)] min-w-0 max-w-full"
+              onPointerDownCapture={(event) => {
+                if (!event.currentTarget.contains(event.target as Node)) return;
+
+                activateToolbar("fixed");
+                const root = ref.current;
+                const range = selectionRef.current;
+                if (
+                  !root ||
+                  !(event.target as Element).closest("button") ||
+                  (range && root.contains(range.commonAncestorContainer))
+                ) {
+                  return;
+                }
+
+                focusFixedToolbarSelection();
+              }}
+              onFocusCapture={(event) => {
+                if (event.currentTarget.contains(event.target as Node)) {
+                  activateToolbar("fixed");
+                }
+              }}
+              onClickCapture={(event) => {
+                if (
+                  event.detail === 0 &&
+                  event.currentTarget.contains(event.target as Node) &&
+                  (event.target as Element).closest("button") &&
+                  ref.current &&
+                  !ref.current.contains(ref.current.ownerDocument.activeElement)
+                ) {
+                  focusFixedToolbarSelection();
+                }
+              }}
+            >
+              <EditableToolbar editor={editor} fixed />
+            </div>
+          )}
           {!disabled &&
             toolbarPosition &&
             !caretToolbar &&
             (portalElement ? (
               createPortal(
-                <div className="pointer-events-auto">
+                <div
+                  data-rte-floating-toolbar="true"
+                  className="pointer-events-auto"
+                  onPointerDownCapture={() => activateToolbar("floating")}
+                  onFocusCapture={() => activateToolbar("floating")}
+                >
                   <EditableToolbar editor={editor} />
                 </div>,
                 portalElement,
               )
             ) : (
-              <EditableToolbar editor={editor} />
+              <div
+                data-rte-floating-toolbar="true"
+                onPointerDownCapture={() => activateToolbar("floating")}
+                onFocusCapture={() => activateToolbar("floating")}
+              >
+                <EditableToolbar editor={editor} />
+              </div>
             ))}
           {linkAction &&
             (portalElement ? (
@@ -176,7 +264,14 @@ export const EditableText = Object.assign(
               style={{
                 ...(inline
                   ? { gridArea: "1 / 1" }
-                  : { position: "absolute", top: 0, left: 0 }),
+                  : {
+                      position: "absolute",
+                      top: fixedToolbar
+                        ? (fixedToolbarLayout.toolbarRef.current?.parentElement
+                            ?.offsetHeight ?? 0)
+                        : 0,
+                      left: 0,
+                    }),
                 opacity: 0.5,
                 pointerEvents: "none",
                 userSelect: "none",
@@ -197,16 +292,7 @@ export const EditableText = Object.assign(
               disabled={inline || disabled || !caretToolbar}
             >
               <Component
-                ref={(element) => {
-                  ref.current = element;
-                  if (typeof forwardedRef === "function") forwardedRef(element);
-                  else if (forwardedRef) forwardedRef.current = element;
-
-                  if (typeof editorRef === "function") editorRef(element);
-                  else if (editorRef && "current" in editorRef) {
-                    editorRef.current = element;
-                  }
-                }}
+                ref={assignEditorRef}
                 id={id}
                 onClick={(event) => {
                   const target = event.target as Element;
@@ -255,6 +341,7 @@ export const EditableText = Object.assign(
                   }
 
                   const document = root.ownerDocument;
+                  activateToolbar("floating");
                   const range = document.caretRangeFromPoint?.(
                     event.clientX,
                     event.clientY,
@@ -315,7 +402,13 @@ export const EditableText = Object.assign(
                   }
                 }}
                 aria-disabled={disabled || undefined}
+                aria-describedby={props["aria-describedby"]}
+                aria-labelledby={props["aria-labelledby"]}
+                aria-label={props["aria-label"]}
+                aria-invalid={props["aria-invalid"]}
+                aria-multiline={!inline || undefined}
                 aria-placeholder={placeholder || undefined}
+                role="textbox"
                 data-placeholder={placeholder}
                 className={className}
                 style={{

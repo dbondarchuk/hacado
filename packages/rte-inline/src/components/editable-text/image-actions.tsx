@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@hacado/ui/button";
-import { ImageIcon, Trash2 } from "lucide-react";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  ImageIcon,
+  Trash2,
+} from "lucide-react";
 import { createPortal } from "react-dom";
 import { ImagePicker } from "./image-picker";
 import type { EditableTextController } from "./use-editable-text-controller";
@@ -15,6 +21,7 @@ export function ImageActions({ editor }: { editor: EditableTextController }) {
     portalElement,
     resizeImage,
     resizeImageBy,
+    alignImage,
     emit,
     t,
     popupId,
@@ -27,7 +34,7 @@ export function ImageActions({ editor }: { editor: EditableTextController }) {
     <div
       ref={imageActionRef}
       data-rte-popup={popupId}
-      className="pointer-events-auto absolute z-[60] -translate-x-1/2 rounded-lg border border-border bg-popover p-1 shadow-lg"
+      className="pointer-events-auto absolute z-[60] flex -translate-x-1/2 rounded-lg border border-border bg-popover p-1 shadow-lg"
       style={{ top: imagePosition.toolbarTop, left: imagePosition.toolbarLeft }}
       onMouseDown={(event) => {
         if ((event.target as HTMLElement).closest("button")) {
@@ -45,6 +52,29 @@ export function ImageActions({ editor }: { editor: EditableTextController }) {
           <ImageIcon className="size-4" />
         </Button>
       </ImagePicker>
+      {variant !== "markdown" &&
+        (
+          [
+            ["left", AlignLeft, t("rte.body.alignLeft")],
+            ["center", AlignCenter, t("rte.body.alignCenter")],
+            ["right", AlignRight, t("rte.body.alignRight")],
+          ] as const
+        ).map(([alignment, Icon, label]) => (
+          <Button
+            key={alignment}
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label={label}
+            aria-pressed={
+              (selectedImage.dataset.rteImageAlign || "center") === alignment
+            }
+            className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            onClick={() => alignImage(alignment)}
+          >
+            <Icon className="size-4" />
+          </Button>
+        ))}
       <Button
         type="button"
         size="icon"

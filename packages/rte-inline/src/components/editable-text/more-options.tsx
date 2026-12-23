@@ -60,6 +60,7 @@ export function MoreOptions({
     ref,
     selectionRef,
     saveSelection,
+    fixedToolbar,
   } = context;
 
   const applyStyle = (
@@ -67,7 +68,7 @@ export function MoreOptions({
     value: string,
   ) => {
     inlineStyle(property, value);
-    if (!contextMenu) return;
+    if (!contextMenu && !fixedToolbar) return;
 
     const root = ref.current;
     const range = selectionRef.current?.cloneRange();
