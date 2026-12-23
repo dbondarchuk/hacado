@@ -1,6 +1,6 @@
 import { useI18n } from "@hacado/i18n/client";
 import { I18nRichText } from "@hacado/i18n/components";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { BooleanSelect } from "@hacado/ui/boolean-select";
 import { Button } from "@hacado/ui/button";
@@ -160,10 +160,15 @@ export const DuplicatesTab: React.FC<TabProps> = ({ form, disabled }) => {
                           )}
                         </FormLabelWithRequiredIndicator>
                         <FormControl>
-                          <PlateMarkdownEditor
-                            className="bg-background px-4 sm:px-4 pb-24"
+                          <MarkdownEditor
+                            fixedToolbar
+                            aria-label={t(
+                              "catalog.services.form.duplicateAppointmentCheck.message",
+                            )}
+                            className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                             disabled={disabled}
-                            value={field.value}
+                            value={field.value ?? ""}
+                            onBlur={field.onBlur}
                             onChange={(v) => {
                               field.onChange(v);
                               field.onBlur();

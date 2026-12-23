@@ -52,6 +52,70 @@ describe("block discovery", () => {
     },
   ];
 
+  it("shows current page text without changing the stored document", () => {
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          {
+            id: "text-1",
+            type: "Text",
+            data: {
+              props: {
+                value: [
+                  {
+                    type: "paragraph",
+                    content: [{ text: "Hello", marks: { bold: true } }],
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    } as any;
+
+    const adapter = createRegistryAdapter({ builder: "page", blocks });
+    const expected = [
+      {
+        type: "paragraph",
+        content: [{ text: "Hello", marks: { bold: true } }],
+      },
+    ];
+
+    const [loaded] = adapter.getBlocksByIds(document, ["text-1"]);
+    assert.deepEqual((loaded!.data as any).props.value, expected);
+    const selection = adapter.getSelectionContext(document, {
+      builder: "page",
+      documentRevision: "rev",
+      selectionType: "block",
+      selectedBlockIds: ["text-1"],
+      selectedBlockTypes: ["Text"],
+    });
+
+    assert.deepEqual((selection.blocks[0]!.data as any).props.value, expected);
+    const [root] = adapter.getBlocksByIds(document, ["root"]);
+    assert.deepEqual(
+      (root!.data as any).children[0].data.props.value,
+      expected,
+    );
+
+    const clone = adapter.cloneBlockForInsert(document, "text-1");
+    assert.deepEqual((clone.block!.data as any).props.value, expected);
+    assert.equal(
+      document.data.children[0].data.props.value[0].type,
+      "paragraph",
+    );
+
+    const email = createRegistryAdapter({ builder: "email", blocks });
+    assert.equal(
+      (email.getBlocksByIds(document, ["text-1"])[0]!.data as any).props
+        .value[0].type,
+      "paragraph",
+    );
+  });
+
   it("searches core and app blocks with provenance", () => {
     const hits = searchBlockCatalog(blocks, { query: "blog" });
     assert.equal(hits.length, 1);

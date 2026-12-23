@@ -36,6 +36,7 @@ export type AssetSelectorProps = {
   isOpen: boolean;
   close: () => void;
   onlyAssets?: boolean;
+  portalContainer?: React.ComponentProps<typeof Modal>["portalContainer"];
   /** When false (default), only list public/ assets. */
   allowPrivate?: boolean;
   addTo?: {
@@ -118,6 +119,7 @@ const itemToUploadedFile = (item: AssetProviderItem): UploadedFile => {
     description: item.alt,
     url: item.url,
     source: "third-party",
+    credits: item.credits,
   };
 };
 
@@ -129,6 +131,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
   addTo,
   onlyAssets,
   allowPrivate = false,
+  portalContainer,
 }) => {
   const t = useI18n("ui");
   const tAdmin = useI18n("admin");
@@ -372,6 +375,7 @@ export const AssetSelectorDialog: React.FC<AssetSelectorProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       className="sm:max-w-[80%]"
+      portalContainer={portalContainer}
     >
       {showProviderSwitch && (
         <div className="w-full mb-4 flex flex-wrap gap-3 justify-between">

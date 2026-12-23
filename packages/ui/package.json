@@ -99,6 +99,7 @@
   "exports": {
     ".": "./src/index.tsx",
     "./cn": "./src/utils/cn.ts",
+    "./cn-react": "./src/utils/cn-react.tsx",
     "./hooks": "./src/hooks/index.tsx",
     "./context": "./src/context/index.ts",
     "./utils": "./src/utils/index.ts",

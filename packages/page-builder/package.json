@@ -44,7 +44,6 @@
     "@hacado/page-builder-base": "*",
     "@hacado/types": "*",
     "@hacado/rte": "*",
-    "@hacado/rte-inline": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/api-sdk": "*",

@@ -58,8 +58,20 @@ import { ProspectProfileFields } from "./prospect-profile-form";
 import { DemoManager } from "./ui";
 import { UploadedFilePreview } from "./uploaded-file-preview";
 
-const PlateMarkdownEditor = dynamic(
-  () => import("@hacado/rte").then((mod) => mod.PlateMarkdownEditor),
+function focusMarkdownEditor(element: HTMLElement | null) {
+  if (!element) return;
+
+  element.focus({ preventScroll: true });
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  range.collapse(false);
+  const selection = element.ownerDocument.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+const MarkdownEditor = dynamic(
+  () => import("@hacado/rte").then((mod) => mod.MarkdownEditor),
   { ssr: false },
 );
 
@@ -934,7 +946,10 @@ export function BusinessDetailsForm({
                           aria-labelledby={`description-label-${serviceKeys[index]}`}
                         >
                           {editingDescription === serviceKeys[index] ? (
-                            <PlateMarkdownEditor
+                            <MarkdownEditor
+                              fixedToolbar
+                              ref={focusMarkdownEditor}
+                              aria-labelledby={`description-label-${serviceKeys[index]}`}
                               className="bg-background px-4 sm:px-4 pb-16"
                               value={service.description ?? ""}
                               onChange={(value) =>

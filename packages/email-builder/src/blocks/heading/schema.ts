@@ -4,7 +4,13 @@ import { zStyles } from "../../style-inputs/helpers/zod";
 export const HeadingPropsSchema = z.object({
   props: z
     .object({
-      text: z.string().optional().nullable().describe("Heading title text."),
+      text: z
+        .string()
+        .optional()
+        .nullable()
+        .describe(
+          "Short heading or section title. Use a Text block for greetings, body paragraphs, descriptions, and footer copy.",
+        ),
       level: z
         .enum(["h1", "h2", "h3"])
         .optional()

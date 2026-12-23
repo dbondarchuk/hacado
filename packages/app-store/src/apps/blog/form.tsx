@@ -2,7 +2,7 @@
 
 import { usersApi } from "@hacado/api-sdk/admin/users";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateEditor, type PlateEditorHandle } from "@hacado/rte";
+import { EditableText } from "@hacado/rte";
 import { DatabaseId } from "@hacado/types/database";
 import { AssetPreview } from "@hacado/ui-admin/asset-preview";
 import { AssetSelectorInput } from "@hacado/ui-admin/asset-selector-input";
@@ -37,7 +37,7 @@ import { DateTimePicker } from "@hacado/ui/time-picker";
 import { fileNameToMimeType } from "@hacado/utils/assets";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import {
@@ -81,6 +81,7 @@ export const BlogPostForm: React.FC<{
   const tAdmin = useI18n("admin");
 
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [slugManuallyChanged, setSlugManuallyChanged] = useState(false);
   const [authorMembers, setAuthorMembers] = useState<
     OrganizationAuthorMember[]
@@ -114,11 +115,6 @@ export const BlogPostForm: React.FC<{
       author: { type: "member", memberId: "" },
     },
   });
-
-  const contentEditorRef = useRef<PlateEditorHandle | null>(null);
-  const setContentMarkdown = useCallback((markdown: string) => {
-    contentEditorRef.current?.setMarkdown(markdown);
-  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -206,6 +202,8 @@ export const BlogPostForm: React.FC<{
   }, [title, slugManuallyChanged, slug, form]);
 
   const onSubmit = async (data: z.infer<typeof blogPostSchema>) => {
+    if (uploading) return;
+
     try {
       setLoading(true);
 
@@ -264,8 +262,7 @@ export const BlogPostForm: React.FC<{
           slugManuallyChanged={slugManuallyChanged}
           onSlugManualChange={() => setSlugManuallyChanged(true)}
           generateSlug={generateSlug}
-          setContentMarkdown={setContentMarkdown}
-          disabled={loading}
+          disabled={loading || uploading}
         >
           {({ toolbar: aiToolbar }) => (
             <form
@@ -288,11 +285,25 @@ export const BlogPostForm: React.FC<{
                               {aiToolbar}
                             </div>
                             <div className="min-h-0 flex-1 overflow-y-auto">
-                              <PlateEditor
-                                editorRef={contentEditorRef}
-                                className="bg-background min-h-[400px] px-4 pb-24 sm:px-4"
+                              <EditableText
+                                appearance="article"
+                                multiline
+                                fixedToolbar
+                                aria-label={t("form.content")}
+                                onBlur={field.onBlur}
+                                onUploadingChange={setUploading}
+                                onUploadComplete={(value) =>
+                                  field.onChange(value)
+                                }
+                                style={{
+                                  fontSize: "1rem",
+                                  lineHeight: 1.5,
+                                  whiteSpace: "pre-wrap",
+                                  overflowWrap: "break-word",
+                                }}
+                                className="bg-background min-h-[400px] px-4 pt-4 pb-24 sm:px-4"
                                 disabled={loading}
-                                value={field.value || []}
+                                value={field.value ?? []}
                                 onChange={(v) => {
                                   field.onChange(v);
                                   field.onBlur();
@@ -556,7 +567,7 @@ export const BlogPostForm: React.FC<{
                   />
                 </div>
               </div>
-              <SaveButton form={form} />
+              <SaveButton form={form} disabled={uploading} />
             </form>
           )}
         </BlogPostAiChrome>

@@ -104,7 +104,7 @@ const bodyText = (
       ...TextPropsDefaults.style,
     },
     props: {
-      value: [{ type: "p", children: [{ text: t(textKey) }] }],
+      value: [{ type: "paragraph", content: [{ text: t(textKey) }] }],
     },
   },
 });

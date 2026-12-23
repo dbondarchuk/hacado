@@ -58,8 +58,20 @@ import { AlertCircle, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const PlateMarkdownEditor = dynamic(
-  () => import("@hacado/rte").then((mod) => mod.PlateMarkdownEditor),
+function focusMarkdownEditor(element: HTMLElement | null) {
+  if (!element) return;
+
+  element.focus({ preventScroll: true });
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  range.collapse(false);
+  const selection = element.ownerDocument.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+const MarkdownEditor = dynamic(
+  () => import("@hacado/rte").then((mod) => mod.MarkdownEditor),
   { ssr: false },
 );
 
@@ -831,7 +843,21 @@ export function StepService() {
                   data-service-description=""
                 >
                   {editingDescription === row.clientId ? (
-                    <PlateMarkdownEditor
+                    <MarkdownEditor
+                      fixedToolbar
+                      ref={focusMarkdownEditor}
+                      className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
+                      aria-labelledby={`${row.clientId}-description-label`}
+                      aria-invalid={
+                        serviceIssues
+                          .get(row.clientId)
+                          ?.includes("description") || undefined
+                      }
+                      aria-describedby={
+                        serviceIssues.get(row.clientId)?.includes("description")
+                          ? `${row.clientId}-description-error`
+                          : undefined
+                      }
                       value={row.description}
                       onChange={(v) =>
                         updateRow(row.clientId, { description: v })

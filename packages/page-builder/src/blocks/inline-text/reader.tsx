@@ -2,7 +2,7 @@ import {
   BlockStyle,
   generateClassName,
 } from "@hacado/page-builder-base/reader";
-import { StaticText } from "@hacado/rte-inline/reader";
+import { BodyTextReader } from "@hacado/rte/reader";
 import { cn } from "@hacado/ui/cn";
 import { PendingSkeleton } from "../pending-skeleton";
 import { InlineTextPropsDefaults, InlineTextReaderProps } from "./schema";
@@ -31,7 +31,7 @@ export const InlineText = ({
           id={base?.id}
         />
       ) : (
-        <StaticText
+        <BodyTextReader
           value={text}
           className={cn(className, base?.className)}
           id={base?.id}

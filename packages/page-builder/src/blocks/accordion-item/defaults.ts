@@ -40,8 +40,16 @@ export const AccordionItemPropsDefaults = () =>
                     type: "Text",
                     data: {
                       props: {
-                        value:
-                          "Accordion item content goes here. You can add any blocks inside this content area.",
+                        value: [
+                          {
+                            type: "paragraph",
+                            content: [
+                              {
+                                text: "Accordion item content goes here. You can add any blocks inside this content area.",
+                              },
+                            ],
+                          },
+                        ],
                       },
                       style: {
                         fontFamily: [

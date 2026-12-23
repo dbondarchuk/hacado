@@ -362,7 +362,7 @@ export function bodyText(
         ],
       },
       props: {
-        value: [{ type: "p", children: [{ text: t(textKey) }] }],
+        value: [{ type: "paragraph", content: [{ text: t(textKey) }] }],
       },
     },
   };

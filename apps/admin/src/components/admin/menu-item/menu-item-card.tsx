@@ -1,7 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useI18n } from "@hacado/i18n/client";
-import { StaticText } from "@hacado/rte-inline/reader";
+import { StaticText } from "@hacado/rte/reader";
 import {
   MenuItem,
   MenuItemType,

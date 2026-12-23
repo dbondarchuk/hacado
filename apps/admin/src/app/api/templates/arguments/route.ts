@@ -45,6 +45,7 @@ export const revalidate = 10;
  *     description: Formatted template variables. Appointment, customer, configuration and app-specific variables depend on the context.
  *     properties:
  *       websiteUrl: { type: string }
+ *       manageLink: { type: [string, "null"], description: URL of the published appointment management page, when available. }
  *       adminUrl: { type: string }
  *       locale: { type: string }
  *       currency: { type: string }
@@ -168,6 +169,9 @@ export async function GET(request: NextRequest) {
 
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
+  const manageLink =
+    await servicesContainer.pagesService.findManageAppointmentUrl(websiteUrl);
+
   const args = getArguments({
     appointment,
     config,
@@ -175,6 +179,7 @@ export async function GET(request: NextRequest) {
     locale: config.brand.language,
     adminUrl,
     websiteUrl,
+    additionalProperties: { manageLink },
   });
 
   logger.debug(

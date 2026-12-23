@@ -33,7 +33,7 @@ yarn-error.log*
 .env.prod
 
 # Docs rewrite account created by the app-docs skill
-.cursor/skills/app-docs/account.local.json
+.*/skills/app-docs/account.local.json
 
 # vercel
 .vercel

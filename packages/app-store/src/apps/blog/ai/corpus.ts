@@ -1,3 +1,4 @@
+import { bodyTextToString } from "@hacado/rte/body-value";
 import type { BlogPost } from "../models";
 
 export type BlogAiCorpusEntry = {
@@ -9,33 +10,9 @@ export type BlogAiCorpusEntry = {
 
 const EXCERPT_MAX = 500;
 
-/** Walk Plate / loose JSON nodes into plain text for corpus excerpts. */
-export function plateValueToPlainText(value: unknown): string {
-  if (value == null) return "";
-
-  if (typeof value === "string") return value.trim();
-
-  if (Array.isArray(value)) {
-    return value
-      .map((node) => plateValueToPlainText(node))
-      .filter(Boolean)
-      .join("\n")
-      .trim();
-  }
-
-  if (typeof value === "object") {
-    const node = value as Record<string, unknown>;
-
-    if (typeof node.text === "string") {
-      return node.text;
-    }
-
-    if (Array.isArray(node.children)) {
-      return plateValueToPlainText(node.children);
-    }
-  }
-
-  return "";
+/** Extract text from current rich-text blog posts. */
+export function blogContentToPlainText(value: unknown): string {
+  return value == null ? "" : bodyTextToString(value).trim();
 }
 
 function truncate(text: string, max: number): string {
@@ -59,7 +36,7 @@ export function formatBlogPostsForAiCorpus(
       title: post.title,
       slug: post.slug,
       tags: post.tags ?? [],
-      excerpt: truncate(plateValueToPlainText(post.content), EXCERPT_MAX),
+      excerpt: truncate(blogContentToPlainText(post.content), EXCERPT_MAX),
     }));
 }
 

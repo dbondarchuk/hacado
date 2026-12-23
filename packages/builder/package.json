@@ -41,7 +41,6 @@
   },
   "dependencies": {
     "@hacado/i18n": "*",
-    "@hacado/rte": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@uiw/react-json-view": "2.0.0-alpha.30",

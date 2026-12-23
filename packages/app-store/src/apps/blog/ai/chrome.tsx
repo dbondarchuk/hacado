@@ -1,5 +1,8 @@
 "use client";
 
+import { bodyTextToString } from "@hacado/rte/body-value";
+import { normalizeBlogContent } from "../rich-content";
+
 import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
 import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
 import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
@@ -41,7 +44,6 @@ import {
   applyBlogAvoFormFill,
   applyBlogProposalToForm,
 } from "./apply-blog-proposal";
-import { plateValueToPlainText } from "./corpus";
 import {
   BLOG_AI_SSE_DELTA,
   BLOG_AI_SSE_PROGRESS,
@@ -293,7 +295,6 @@ export function BlogPostAiChrome({
   slugManuallyChanged,
   onSlugManualChange,
   generateSlug,
-  setContentMarkdown,
   disabled,
   children,
 }: {
@@ -303,8 +304,6 @@ export function BlogPostAiChrome({
   slugManuallyChanged: boolean;
   onSlugManualChange: () => void;
   generateSlug: (title: string) => string;
-  /** Apply body markdown through the live Plate editor (tables, headings, …). */
-  setContentMarkdown: (markdown: string) => void;
   disabled?: boolean;
   children: (api: BlogPostAiChromeApi) => ReactNode;
 }) {
@@ -340,7 +339,9 @@ export function BlogPostAiChrome({
         dirtyFields: form.formState.dirtyFields
           ? Object.keys(form.formState.dirtyFields)
           : undefined,
-        contentPreview: plateValueToPlainText(values.content).slice(0, 200),
+        contentPreview: bodyTextToString(
+          normalizeBlogContent(values.content),
+        ).slice(0, 200),
         appId,
       },
     };
@@ -351,7 +352,6 @@ export function BlogPostAiChrome({
     slugManuallyChanged,
     onSlugManualChange,
     generateSlug,
-    setContentMarkdown,
   });
 
   applyInputRef.current = {
@@ -359,7 +359,6 @@ export function BlogPostAiChrome({
     slugManuallyChanged,
     onSlugManualChange,
     generateSlug,
-    setContentMarkdown,
   };
 
   const runTurn = useCallback(
@@ -385,7 +384,7 @@ export function BlogPostAiChrome({
             title: values.title,
             slug: values.slug,
             tags: values.tags,
-            contentText: plateValueToPlainText(values.content),
+            content: normalizeBlogContent(values.content),
             publicationDate: values.publicationDate,
             isPublished: values.isPublished,
             featuredImage: values.featuredImage,
@@ -506,18 +505,11 @@ export function BlogPostAiChrome({
           slugManuallyChanged,
           onSlugManualChange,
           generateSlug,
-          setContentMarkdown,
         },
         detail.proposal,
       );
     });
-  }, [
-    form,
-    generateSlug,
-    onSlugManualChange,
-    setContentMarkdown,
-    slugManuallyChanged,
-  ]);
+  }, [form, generateSlug, onSlugManualChange, slugManuallyChanged]);
 
   const toolbar = (
     <BlogAskAIToolbar

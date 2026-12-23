@@ -156,15 +156,21 @@ export async function GET(request: NextRequest) {
         "styling",
       );
 
+      const websiteUrl = customer ? await getWebsiteUrl() : undefined;
+      const manageLink = customer
+        ? await services.pagesService.findManageAppointmentUrl(websiteUrl!)
+        : undefined;
+
       const args = customer
         ? getArguments({
             appointment,
             customer,
             config,
             locale: config.brand.language,
-            websiteUrl: await getWebsiteUrl(),
+            websiteUrl: websiteUrl!,
             adminUrl: getAdminUrl(),
             additionalProperties: {
+              manageLink,
               ...(giftCard
                 ? { giftCard: insightGiftCardArguments(giftCard) }
                 : {}),

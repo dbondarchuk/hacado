@@ -43,7 +43,6 @@
     "@hacado/builder": "*",
     "@hacado/email-builder": "*",
     "@hacado/i18n": "*",
-    "@hacado/rte": "*",
     "@hacado/page-builder-base": "*",
     "@hacado/types": "*",
     "@hacado/utils": "*",

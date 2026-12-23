@@ -3277,6 +3277,9 @@ describe("access and insight lifecycle", () => {
       organizationService: {
         getOrganization: async () => ({ slug: "studio", feesExempt: true }),
       },
+      pagesService: {
+        findManageAppointmentUrl: async () => "https://studio.example/manage",
+      },
       notificationService: {
         sendEmail: async (email: EmailNotificationRequest) => {
           sent.push(email);
@@ -3547,6 +3550,55 @@ describe("access and insight lifecycle", () => {
       ).shouldSend,
       false,
     );
+  });
+
+  it("renders the published management link in an approved customer email", async () => {
+    const ctx = emailApproval();
+    ctx.input.message.subject = "Manage: {{manageLink}}";
+    ctx.input.message.content.data.children = [
+      {
+        id: "text",
+        type: "Text",
+        data: {
+          style: {},
+          props: {
+            value: [
+              {
+                type: "paragraph",
+                content: [
+                  { text: "Manage appointment", url: "{{manageLink}}" },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ] as never[];
+
+    await queueInsightEmail(ctx.service, ctx.access, ctx.input);
+
+    assert.equal(
+      ctx.sent[0]?.email.subject,
+      "Manage: https://studio.example/manage",
+    );
+
+    assert.match(
+      ctx.sent[0]!.email.body,
+      /href="https:\/\/studio\.example\/manage"/,
+    );
+  });
+
+  it("does not invent a management link when no public page is available", async () => {
+    const ctx = emailApproval();
+    ctx.service.services.pagesService.findManageAppointmentUrl = async () =>
+      undefined;
+
+    ctx.input.message.subject =
+      "{{#manageLink}}Manage: {{manageLink}}{{/manageLink}}{{^manageLink}}Contact us{{/manageLink}}";
+
+    await queueInsightEmail(ctx.service, ctx.access, ctx.input);
+
+    assert.equal(ctx.sent[0]?.email.subject, "Contact us");
   });
 
   it("queues edited reminders through a durable approval and deduplicates concurrent submissions", async () => {

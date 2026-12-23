@@ -64,7 +64,7 @@ export function heading(
 export function text(body: string, style: Record<string, unknown> = {}) {
   return block("Text", {
     props: {
-      value: [{ type: "p", children: [{ text: body }] }],
+      value: [{ type: "paragraph", content: [{ text: body }] }],
     },
     style: {
       padding: emptyPad,
@@ -81,7 +81,10 @@ export function texts(
 ) {
   return block("Text", {
     props: {
-      value: paragraphs.map((p) => ({ type: "p", children: [{ text: p }] })),
+      value: paragraphs.map((p) => ({
+        type: "paragraph",
+        content: [{ text: p }],
+      })),
     },
     style: {
       padding: emptyPad,

@@ -1,11 +1,12 @@
 "use client";
 
+import { BodyTextReader } from "@hacado/rte/reader";
+
 import { useCurrentBlock, useEditorArgs } from "@hacado/builder/editor";
 import { useBlockEditor } from "@hacado/builder/overlay";
 import { useI18n } from "@hacado/i18n/client";
 import { BlockStyle, useClassName } from "@hacado/page-builder-base/helpers";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
-import { PlateStaticEditor } from "@hacado/rte";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
 import {
@@ -61,12 +62,17 @@ export const BlogPostContentEditor = ({
           {t("notInBlogContext")}
         </div>
       ) : (
-        <PlateStaticEditor
-          value={displayContent}
+        <div
           className={cn(className, base?.className)}
           id={base?.id}
           {...overlayProps}
-        />
+        >
+          <BodyTextReader
+            appearance="article"
+            value={displayContent}
+            imageZoom={false}
+          />
+        </div>
       )}
     </>
   );

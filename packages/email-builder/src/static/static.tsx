@@ -6,16 +6,13 @@ import {
 import { BaseZodDictionary } from "@hacado/builder/types";
 import juice from "juice";
 import { ReaderBlocks } from "../blocks/reader";
-import { tailwindCss } from "./tailwind";
 
 export async function renderToStaticMarkup<T extends BaseZodDictionary>(
   props: Omit<TReaderProps<T>, "blocks">,
 ) {
   const element = (
     <html>
-      <head>
-        <style dangerouslySetInnerHTML={{ __html: tailwindCss }} />
-      </head>
+      <head />
       <body>
         <Reader {...props} blocks={ReaderBlocks} />
       </body>

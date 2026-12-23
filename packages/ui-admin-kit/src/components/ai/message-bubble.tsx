@@ -311,6 +311,10 @@ export function AiMessageBubble(props: {
                 />
               );
             })}
+            {props.thinkingActive &&
+            segments![segments!.length - 1]?.type !== "steps" ? (
+              <AiThinkingSteps steps={[]} active elapsedLabel={elapsedLabel} />
+            ) : null}
           </div>
         ) : message.content || message.replyToQuestion ? (
           <div className="space-y-1">

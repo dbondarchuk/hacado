@@ -1,6 +1,6 @@
 import { generateId as generateBlockId } from "@hacado/builder/helpers";
 import { TReaderBlock } from "@hacado/builder/reader";
-import { deserializeMarkdown } from "@hacado/rte/markdown";
+import { emailMarkdownToRichText } from "../blocks/text/markdown";
 
 export type EmailTemplateButton = {
   text: string;
@@ -86,8 +86,7 @@ const identity = (text: string) => text;
 function buildBusinessFooterBlock(): TReaderBlock {
   const muted = (text: string) => ({
     text,
-    fontSize: "11px",
-    color: "{{colors.mutedForeground}}",
+    marks: { fontSize: "11px", color: "{{colors.mutedForeground}}" },
   });
 
   return {
@@ -97,19 +96,19 @@ function buildBusinessFooterBlock(): TReaderBlock {
       props: {
         value: [
           {
-            type: "p",
+            type: "paragraph",
             align: "center",
-            children: [muted("{{config.name}}")],
+            content: [muted("{{config.name}}")],
           },
           {
-            type: "p",
+            type: "paragraph",
             align: "center",
-            children: [muted("{{config.address.formatted}}")],
+            content: [muted("{{config.address.formatted}}")],
           },
           {
-            type: "p",
+            type: "paragraph",
             align: "center",
-            children: [muted("{{config.phone}}")],
+            content: [muted("{{config.phone}}")],
           },
         ],
       },
@@ -226,9 +225,7 @@ export function buildEmailContentBlock(
             textAlign: block.align,
           },
           props: {
-            value: deserializeMarkdown(transformText(block.text, true), {
-              allowHtml: true,
-            }),
+            value: emailMarkdownToRichText(transformText(block.text, true)),
           },
         },
       };

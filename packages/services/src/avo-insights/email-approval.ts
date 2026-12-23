@@ -273,18 +273,24 @@ export async function queueInsightEmail(
     throw new Error("Organization not found");
   }
 
+  const websiteUrl = getWebsiteUrl(org);
+  const manageLink =
+    await services.pagesService.findManageAppointmentUrl(websiteUrl);
+
   const args = getArguments({
     appointment: appointment ?? undefined,
     customer,
     config,
     locale: config.brand.language,
     adminUrl: getAdminUrl(),
-    websiteUrl: getWebsiteUrl(org),
+    websiteUrl,
     user: member ?? undefined,
-    additionalProperties:
-      "giftCard" in resolved && resolved.giftCard
+    additionalProperties: {
+      manageLink,
+      ...("giftCard" in resolved && resolved.giftCard
         ? { giftCard: resolved.giftCard }
-        : undefined,
+        : {}),
+    },
   });
 
   for (const destination of destinations) {

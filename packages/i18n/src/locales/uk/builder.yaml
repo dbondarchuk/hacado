@@ -5933,6 +5933,110 @@ emailBuilder:
       type: Тип
       logoUrl: URL логотипу
 rte:
+  body:
+    openLink: Відкрити посилання
+    listStyle: Стиль списку
+    listStyles:
+      disc: Диск
+      circle: Коло
+      square: Квадрат
+      decimal: Числа
+      lowerAlpha: Малі літери
+      upperAlpha: Великі літери
+      lowerRoman: Малі римські цифри
+      upperRoman: Великі римські цифри
+    paragraph: Абзац
+    quote: Цитата
+    heading1: Заголовок 1
+    heading2: Заголовок 2
+    heading3: Заголовок 3
+    heading4: Заголовок 4
+    heading5: Заголовок 5
+    heading6: Заголовок 6
+    bullets: Маркований список
+    numbers: Нумерований список
+    codeBlock: Блок коду
+    codeLanguage: Мова коду
+    codeLanguages:
+      plain: Звичайний текст
+      javascript: JavaScript
+      typescript: TypeScript
+      jsx: JSX
+      tsx: TSX
+      markup: HTML / XML
+      css: CSS
+      json: JSON
+      bash: Bash
+      python: Python
+      sql: SQL
+      java: Java
+      c: C
+      cpp: C++
+      csharp: "C#"
+      go: Go
+      rust: Rust
+      yaml: YAML
+      powershell: PowerShell
+      makefile: Makefile
+      dockerfile: Dockerfile
+      dart: Dart
+      fsharp: "F#"
+      gradle: Gradle
+      groovy: Groovy
+      kotlin: Kotlin
+      scala: Scala
+      php: PHP
+      scss: SCSS
+      swift: Swift
+      ruby: Ruby
+      markdown: Markdown
+      lua: Lua
+    table: "Таблиця"
+    resizeColumn: "Змінити ширину стовпця"
+    resizeRow: "Змінити висоту рядка"
+    insertTable: "Вставити таблицю"
+    rowBefore: "Вставити рядок перед"
+    rowAfter: "Вставити рядок після"
+    deleteRow: "Видалити рядок"
+    columnBefore: "Вставити стовпець перед"
+    columnAfter: "Вставити стовпець після"
+    deleteColumn: "Видалити стовпець"
+    deleteTable: "Видалити таблицю"
+    mergeCells: "Об’єднати клітинки"
+    splitCell: "Розділити клітинку"
+    headerCell: "Перемкнути клітинку заголовка"
+    cellBorders: "Межі клітинки"
+    borderTop: "Верхня межа"
+    borderRight: "Права межа"
+    borderBottom: "Нижня межа"
+    borderLeft: "Ліва межа"
+    borderNone: "Без меж"
+    borderAll: "Усі межі"
+    inlineCode: Рядковий код
+    inlineCodeTooltip: Рядковий код (⌘E)
+    image: Зображення
+    imageUrl: URL зображення
+    uploadImage: Завантажити з комп’ютера
+    imageCaption: Підпис
+    imageAttribution: "Фото {name} на {source}"
+    imageAlt: Альтернативний текст
+    removeImage: Видалити зображення
+    resizeImage: Змінити розмір зображення
+    imageUploadFailed: Не вдалося завантажити зображення
+    imageUploadProgress: "Завантаження {loaded} / {total}"
+    selectPage: Вибрати сторінку
+    rule: Роздільник
+    indent: Збільшити відступ
+    outdent: Зменшити відступ
+    alignment: Вирівнювання
+    alignLeft: Вирівняти ліворуч
+    alignCenter: Вирівняти по центру
+    alignRight: Вирівняти праворуч
+    link: Посилання
+    unlink: Прибрати посилання
+    linkUrl: URL посилання
+    linkText: Текст посилання
+    openNewTab: Відкрити в новій вкладці
   toolbar:
     undo: Скасувати (⌘Z)
     redo: Повторити (⌘⇧Z)

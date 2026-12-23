@@ -1,12 +1,12 @@
-import {
-  normalizePlateBodyValue,
-  type PlateEditorValue,
-} from "@hacado/rte/plate-value";
+import type { RichTextValue } from "@hacado/rte/body-value";
+import { normalizeRichTextValue } from "@hacado/rte/markdown";
+import { emailMarkdownToRichText } from "./markdown";
 
 /**
- * Email Text blocks store Plate rich-text nodes in `props.value`.
- * AI / defaults may provide markdown, plain string, or aliased node types.
+ * Convert Markdown or current rich-text values into the editor format.
  */
-export function coerceEmailTextValue(value: unknown): PlateEditorValue {
-  return normalizePlateBodyValue(value);
+export function coerceEmailTextValue(value: unknown): RichTextValue {
+  return typeof value === "string"
+    ? emailMarkdownToRichText(value)
+    : normalizeRichTextValue(value);
 }

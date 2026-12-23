@@ -189,7 +189,7 @@ export async function runBlogAiGenerate(input: {
         task: "copywriting",
         model: resolved.model,
         temperature: 0.4,
-        maxOutputTokens: 4096,
+        maxOutputTokens: 16384,
         promptCacheKey: `blog-ai:${input.appData.organizationId}`,
         messages,
         tools: session.definitions,
@@ -354,7 +354,9 @@ export async function runBlogAiGenerate(input: {
         durationMs: Date.now() - started,
         textChars: assistantText.length,
         hasSummary: Boolean(summary),
-        hasBody: Boolean(proposal.contentMarkdown?.trim()),
+        hasBody: Boolean(
+          proposal.content?.length || proposal.contentMarkdown?.trim(),
+        ),
       },
       "Blog AI generate completed",
     );

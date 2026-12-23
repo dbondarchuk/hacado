@@ -77,7 +77,7 @@ export const FONT_FAMILIES: Record<FontFamilyToken, ValueLabel> = {
   },
   MONOSPACE: {
     label: "Monospace",
-    value: '"Nimbus Mono PS", "Courier New", "Cutive Mono", monospace',
+    value: "ui-monospace, monospace",
   },
 };
 

@@ -9,8 +9,6 @@ import type { BlockCatalogEntry } from "../adapters/types";
 import { findBlockById } from "../discovery/document-structure";
 import type { BuilderKind, ValidationIssue, ValidationResult } from "../types";
 
-const PLATE_HEADING_TYPES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
-
 const KNOWN_ERROR_MESSAGE_HINTS: Record<string, string> = {
   "builder.pageBuilder.styleInputs.color.unknownType":
     'Invalid color value: use a theme token from getDesignTokens (e.g. "var(--value-card-color)"), HSL string (e.g. "220 14% 96%"), "transparent", or "currentColor"',
@@ -153,55 +151,6 @@ export function formatValidationIssue(issue: ValidationIssue): string {
   return issue.path
     ? `${scope}${issue.path}: ${issue.message}`
     : `${scope}${issue.message}`;
-}
-
-function plateNodesContainHeading(value: unknown): string | null {
-  if (!Array.isArray(value)) return null;
-
-  for (const node of value) {
-    if (!node || typeof node !== "object") continue;
-
-    const record = node as Record<string, unknown>;
-    const type = record.type;
-
-    if (typeof type === "string" && PLATE_HEADING_TYPES.has(type)) {
-      return type;
-    }
-
-    const nested = plateNodesContainHeading(record.children);
-
-    if (nested) return nested;
-  }
-
-  return null;
-}
-
-/** Text is body copy; titles belong in Heading blocks. */
-function assertPageTextComposition(
-  block: TEditorBlock,
-  pathPrefix: string,
-  issues: ValidationIssue[],
-  catalogByType?: Map<string, BlockCatalogEntry>,
-) {
-  if (block.type !== "Text") return;
-
-  const data = block.data as Record<string, unknown> | undefined;
-  const props = data?.props as Record<string, unknown> | undefined;
-  const headingType = plateNodesContainHeading(props?.value);
-
-  if (!headingType) return;
-
-  const headingHint =
-    catalogByType && !catalogByType.has("InlineContainer")
-      ? "props.text + props.level"
-      : "props.level + InlineContainer/InlineText children";
-
-  issues.push({
-    path: joinValidationPath(pathPrefix, "props.value"),
-    blockId: block.id,
-    blockType: block.type,
-    message: `Text must not use "${headingType}" Plate nodes - use a Heading block for titles (${headingHint})`,
-  });
 }
 
 function assertAllowedChild(
@@ -478,8 +427,6 @@ function validateBlockTree(
     );
   }
 
-  assertPageTextComposition(block, pathPrefix, issues, catalogByType);
-
   const data = block.data as Record<string, unknown> | undefined;
   if (!data) return;
 
@@ -599,13 +546,6 @@ export function validateOperationsAgainstDocument(input: {
           }),
         );
       }
-
-      assertPageTextComposition(
-        { ...block, data: merged },
-        `operations[${index}].value.data`,
-        issues,
-        input.catalogByType,
-      );
 
       if (patch && typeof patch === "object") {
         visitNestedBlockChildren(

@@ -5918,6 +5918,110 @@ emailBuilder:
       type: Type
       logoUrl: Logo URL
 rte:
+  body:
+    paragraph: Paragraph
+    quote: Quote
+    heading1: Heading 1
+    heading2: Heading 2
+    heading3: Heading 3
+    heading4: Heading 4
+    heading5: Heading 5
+    heading6: Heading 6
+    bullets: Bulleted list
+    listStyle: List style
+    listStyles:
+      disc: Disc
+      circle: Circle
+      square: Square
+      decimal: Numbers
+      lowerAlpha: Lowercase letters
+      upperAlpha: Uppercase letters
+      lowerRoman: Lowercase Roman numerals
+      upperRoman: Uppercase Roman numerals
+    numbers: Numbered list
+    codeBlock: Code block
+    codeLanguage: Code language
+    codeLanguages:
+      plain: Plain text
+      javascript: JavaScript
+      typescript: TypeScript
+      jsx: JSX
+      tsx: TSX
+      markup: HTML / XML
+      css: CSS
+      json: JSON
+      bash: Bash
+      python: Python
+      sql: SQL
+      java: Java
+      c: C
+      cpp: C++
+      csharp: "C#"
+      go: Go
+      rust: Rust
+      yaml: YAML
+      powershell: PowerShell
+      makefile: Makefile
+      dockerfile: Dockerfile
+      dart: Dart
+      fsharp: "F#"
+      gradle: Gradle
+      groovy: Groovy
+      kotlin: Kotlin
+      scala: Scala
+      php: PHP
+      scss: SCSS
+      swift: Swift
+      ruby: Ruby
+      markdown: Markdown
+      lua: Lua
+    table: "Table"
+    resizeColumn: "Resize column"
+    resizeRow: "Resize row"
+    insertTable: "Insert table"
+    rowBefore: "Insert row before"
+    rowAfter: "Insert row after"
+    deleteRow: "Delete row"
+    columnBefore: "Insert column before"
+    columnAfter: "Insert column after"
+    deleteColumn: "Delete column"
+    deleteTable: "Delete table"
+    mergeCells: "Merge cells"
+    splitCell: "Split cell"
+    headerCell: "Toggle header cell"
+    cellBorders: "Cell borders"
+    borderTop: "Top border"
+    borderRight: "Right border"
+    borderBottom: "Bottom border"
+    borderLeft: "Left border"
+    borderNone: "No borders"
+    borderAll: "All borders"
+    inlineCode: Inline code
+    inlineCodeTooltip: Inline code (⌘E)
+    image: Image
+    imageUrl: Image URL
+    uploadImage: Upload from computer
+    imageCaption: Caption
+    imageAttribution: "Photo by {name} on {source}"
+    imageAlt: Alternative text
+    removeImage: Remove image
+    resizeImage: Resize image
+    imageUploadFailed: Image upload failed
+    imageUploadProgress: "Uploading {loaded} / {total}"
+    selectPage: Select page
+    rule: Divider
+    indent: Indent
+    outdent: Outdent
+    alignment: Alignment
+    alignLeft: Align left
+    alignCenter: Align center
+    alignRight: Align right
+    link: Link
+    openLink: Open link
+    unlink: Remove link
+    linkUrl: Link URL
+    linkText: Link text
+    openNewTab: Open in new tab
   toolbar:
     undo: Undo (⌘Z)
     redo: Redo (⌘⇧Z)

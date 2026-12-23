@@ -1,25 +1,8 @@
 import type { LayoutTemplateService } from "@hacado/builder/types";
+import { bodyTextToString } from "@hacado/rte/body-value";
+import { markdownToBodyText } from "@hacado/rte/markdown";
 import { flattenCatalogServiceIds } from "@hacado/types/configuration/booking";
 import type { IServicesContainer } from "@hacado/types/services";
-
-function plainText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-
-  const parts: string[] = [];
-  const walk = (nodes: unknown[]) => {
-    for (const node of nodes) {
-      if (!node || typeof node !== "object") continue;
-
-      const record = node as Record<string, unknown>;
-      if (typeof record.text === "string") parts.push(record.text);
-      if (Array.isArray(record.children)) walk(record.children);
-    }
-  };
-
-  walk(value);
-  return parts.join("").trim();
-}
 
 function serviceSlug(name: string): string {
   return name
@@ -34,7 +17,6 @@ function serviceSlug(name: string): string {
 /** Read only booking-catalog services, using the tenant's server container. */
 export async function loadLayoutTemplateServicesCore(
   services: IServicesContainer,
-  deserializeMarkdown: (markdown: string) => unknown,
 ): Promise<LayoutTemplateService[]> {
   const booking =
     await services.configurationService.getConfiguration("booking");
@@ -55,7 +37,9 @@ export async function loadLayoutTemplateServicesCore(
         id: ids[index],
         name,
         slug: serviceSlug(name),
-        description: plainText(deserializeMarkdown(option.description || "")),
+        description: bodyTextToString(
+          markdownToBodyText(option.description || ""),
+        ).trim(),
         pageSlug: "",
       },
     ];

@@ -4,7 +4,7 @@ import {
   generateClassName,
 } from "@hacado/page-builder-base/reader";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
-import { PlateStaticEditor } from "@hacado/rte/static";
+import { BodyTextReader } from "@hacado/rte/reader";
 import { cn } from "@hacado/ui/cn";
 import { useMemo } from "react";
 import { BlogPublicAllKeys } from "../../translations/types";
@@ -44,7 +44,8 @@ export const BlogPostContentReader = ({
           />
         </div>
       ) : (
-        <PlateStaticEditor
+        <BodyTextReader
+          appearance="article"
           value={displayContent}
           className={cn(className, base?.className)}
           id={base?.id}

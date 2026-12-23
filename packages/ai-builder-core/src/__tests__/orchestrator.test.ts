@@ -220,6 +220,111 @@ describe("orchestrator", () => {
     assert.equal(events.length, 1);
   });
 
+  it("returns a valid proposal after advisory quality retries, but blocks required issues", async () => {
+    const document = {
+      id: "root",
+      type: "PageLayout",
+      data: {
+        children: [
+          { id: "text-1", type: "Text", data: { props: { text: "Hello" } } },
+        ],
+      },
+    } as any;
+
+    const adapter = createRegistryAdapter({
+      builder: "page",
+      blocks: [
+        {
+          type: "PageLayout",
+          displayName: "Page",
+          category: "layout",
+          schema: z.object({ children: z.array(z.any()) }),
+        },
+        {
+          type: "Text",
+          displayName: "Text",
+          category: "content",
+          schema: textSchema,
+        },
+      ],
+    });
+
+    const revision = computeDocumentRevision(document);
+    for (const blocking of [false, true]) {
+      resetAIProvidersForTests();
+      let calls = 0;
+      let sawSpecificQualityFeedback = false;
+      registerAIProvider(
+        new MockAIProvider(async (input) => {
+          calls += 1;
+          if (
+            JSON.stringify(input.messages).includes(
+              "Quality issue to fix: plain_layout",
+            )
+          ) {
+            sawSpecificQualityFeedback = true;
+          }
+
+          return {
+            text: "Updated the text.",
+            toolCalls: [
+              {
+                id: `call-${calls}`,
+                name: "proposeDocumentOperations",
+                arguments: {
+                  summary: "Rewrite greeting",
+                  operations: [
+                    {
+                      type: "set-block-data",
+                      value: {
+                        blockId: "text-1",
+                        data: { props: { text: "Welcome" } },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          };
+        }),
+      );
+
+      const response = await runBuilderAIOrchestrator(
+        {
+          builder: "page",
+          document,
+          documentRevision: revision,
+          selection: {
+            builder: "page",
+            documentRevision: revision,
+            selectionType: "block",
+            selectedBlockIds: ["text-1"],
+            selectedBlockTypes: ["Text"],
+          },
+          message: "Rewrite this text to say Welcome",
+        },
+        {
+          adapter,
+          organizationId: "org-1",
+          providerId: "mock",
+          maxToolIterations: 4,
+          qualityGate: {
+            needsFix: () => true,
+            blocksProposal: () => blocking,
+            getIssue: () => "plain_layout",
+            getDiagnostics: () => ({ issues: ["plain_layout"] }),
+            nudge: "Improve the layout",
+          },
+        },
+      );
+
+      assert.ok(calls >= 3);
+      assert.equal(sawSpecificQualityFeedback, true);
+      assert.equal(response.status, blocking ? "failed" : "completed");
+      assert.equal(Boolean(response.proposal), !blocking);
+    }
+  });
+
   it("nudges and refuses false Done without a proposal", async () => {
     let generateCalls = 0;
     registerAIProvider(

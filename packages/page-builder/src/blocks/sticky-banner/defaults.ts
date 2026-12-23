@@ -61,8 +61,8 @@ export const StickyBannerPropsDefaults = () =>
                       props: {
                         value: [
                           {
-                            type: "p",
-                            children: [
+                            type: "paragraph",
+                            content: [
                               {
                                 text: "Announcement banner message goes here.",
                               },

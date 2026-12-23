@@ -66,8 +66,8 @@ function textBlock(text: string, style: Record<string, unknown>) {
       props: {
         value: [
           {
-            type: "p",
-            children: [{ text }],
+            type: "paragraph",
+            content: [{ text }],
           },
         ],
       },

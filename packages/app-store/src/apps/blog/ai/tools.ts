@@ -1,4 +1,7 @@
+import { richTextValueSchema } from "@hacado/rte/schema";
 import { randomUUID } from "node:crypto";
+import * as z from "zod";
+import { normalizeBlogContent } from "../rich-content";
 
 import {
   paginationHint,
@@ -37,6 +40,22 @@ function genericProposal(
     },
   };
 }
+
+// Reuse the editor schema so app-level Avo tools expose the same block and mark
+// vocabulary as the blog editor, including recursive nested lists and tables.
+const {
+  $schema: _schema,
+  $defs: richTextDefs,
+  ...richTextJsonSchema
+} = z.toJSONSchema(richTextValueSchema, { unrepresentable: "any" });
+
+const blogPostToolSchema = {
+  type: "object",
+  description:
+    "Blog post fields. For content, supply the entire rich-text value; preserve all unchanged blocks and formatting.",
+  properties: { content: richTextJsonSchema },
+  additionalProperties: true,
+};
 
 export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
   {
@@ -110,10 +129,11 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     inputSchema: {
       type: "object",
       properties: {
-        post: { type: "object" },
+        post: blogPostToolSchema,
         title: { type: "string" },
         summary: { type: "string" },
       },
+      $defs: richTextDefs,
       required: ["post"],
       additionalProperties: false,
     },
@@ -130,10 +150,11 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
       type: "object",
       properties: {
         id: { type: "string" },
-        post: { type: "object" },
+        post: blogPostToolSchema,
         title: { type: "string" },
         summary: { type: "string" },
       },
+      $defs: richTextDefs,
       required: ["id", "post"],
       additionalProperties: false,
     },
@@ -155,7 +176,10 @@ export async function executeBlogAiTool(
     const post = await input.repositoryService.getBlogPost(id);
     if (!post) return { available: false, error: "Post not found" };
 
-    return { available: true, post };
+    return {
+      available: true,
+      post: { ...post, content: normalizeBlogContent(post.content) },
+    };
   }
 
   if (name === "search_blog_posts") {

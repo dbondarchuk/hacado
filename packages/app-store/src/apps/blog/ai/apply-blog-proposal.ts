@@ -1,6 +1,8 @@
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
+import { richTextValueSchema } from "@hacado/rte/schema";
 import type { UseFormReturn } from "react-hook-form";
 import type { BlogPostUpdateModel } from "../models";
+import { normalizeBlogContent } from "../rich-content";
 import type { BlogAiProposal } from "./schema";
 
 export type ApplyBlogProposalInput = {
@@ -8,7 +10,6 @@ export type ApplyBlogProposalInput = {
   slugManuallyChanged: boolean;
   onSlugManualChange: () => void;
   generateSlug: (title: string) => string;
-  setContentMarkdown: (markdown: string) => void;
 };
 
 function isAvoProposal(
@@ -28,7 +29,15 @@ function asBlogFields(
 
   if (!payload || typeof payload !== "object") return {};
 
-  return payload as Partial<BlogAiProposal>;
+  const post =
+    "post" in payload &&
+    payload.post &&
+    typeof payload.post === "object" &&
+    !Array.isArray(payload.post)
+      ? payload.post
+      : payload;
+
+  return post as Partial<BlogAiProposal>;
 }
 
 export async function applyBlogProposalToForm(
@@ -43,13 +52,15 @@ export async function applyBlogProposalToForm(
       featuredImage ?? (fields as { featuredImage?: string }).featuredImage,
   };
 
-  const {
-    form,
-    slugManuallyChanged,
-    onSlugManualChange,
-    generateSlug,
-    setContentMarkdown,
-  } = input;
+  const { form, slugManuallyChanged, onSlugManualChange, generateSlug } = input;
+  const nextContent =
+    resolved.content != null || resolved.contentMarkdown != null
+      ? normalizeBlogContent(
+          resolved.content != null
+            ? richTextValueSchema.parse(resolved.content)
+            : resolved.contentMarkdown,
+        )
+      : undefined;
 
   if (resolved.title != null) {
     form.setValue("title", resolved.title, {
@@ -84,8 +95,11 @@ export async function applyBlogProposalToForm(
     });
   }
 
-  if (resolved.contentMarkdown != null) {
-    setContentMarkdown(resolved.contentMarkdown);
+  if (nextContent) {
+    form.setValue("content", nextContent, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   }
 
   if (resolved.publicationDate) {

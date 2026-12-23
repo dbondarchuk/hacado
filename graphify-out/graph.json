@@ -178560,14 +178560,14 @@
       "norm_label": "@hacado/rte"
     },
     {
-      "label": "@hacado/rte-inline",
+      "label": "@hacado/rte",
       "file_type": "code",
       "source_file": "packages/page-builder-base/package.json",
       "source_location": "L45",
       "_origin": "ast",
       "id": "page_builder_base_package_dependencies_hacado_rte_inline",
       "community": 111,
-      "norm_label": "@hacado/rte-inline"
+      "norm_label": "@hacado/rte"
     },
     {
       "label": "@hacado/ui",
@@ -187810,14 +187810,14 @@
       "norm_label": "@hacado/rte"
     },
     {
-      "label": "@hacado/rte-inline",
+      "label": "@hacado/rte",
       "file_type": "code",
       "source_file": "packages/page-builder/package.json",
       "source_location": "L45",
       "_origin": "ast",
       "id": "page_builder_package_dependencies_hacado_rte_inline",
       "community": 98,
-      "norm_label": "@hacado/rte-inline"
+      "norm_label": "@hacado/rte"
     },
     {
       "label": "@hacado/ui",

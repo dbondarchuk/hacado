@@ -47,7 +47,6 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@hacado/builder": "*",
     "@hacado/rte": "*",
-    "@hacado/rte-inline": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
     "@hacado/i18n": "*",

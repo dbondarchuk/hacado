@@ -3,11 +3,11 @@
 import React from "react";
 
 import * as ToolbarPrimitive from "@radix-ui/react-toolbar";
-import { withCn, withRef, withVariants } from "@udecode/cn";
 import { type VariantProps, cva } from "class-variance-authority";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "../utils/cn";
+import { withCn, withVariants } from "../utils/cn-react";
 import { Separator } from "./separator";
 import { withTooltip } from "./tooltip";
 
@@ -231,10 +231,14 @@ export const ToolbarToggleItem = withVariants(
   ["variant", "size"],
 );
 
-export const ToolbarGroup = withRef<"div">(({ children, className }, ref) => {
+export const ToolbarGroup = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<"div">
+>(({ children, className, ...props }, ref) => {
   return (
     <div
       ref={ref}
+      {...props}
       className={cn(
         "group/toolbar-group",
         "relative hidden has-[button]:flex",

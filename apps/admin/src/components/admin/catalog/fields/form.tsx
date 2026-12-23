@@ -7,7 +7,7 @@ import {
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { fieldsApi } from "@hacado/api-sdk/admin/fields";
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte";
 import {
   fieldTypes,
   fileFieldAcceptItemSchema,
@@ -365,10 +365,13 @@ export const ServiceFieldForm: React.FC<{
                         {t("catalog.fields.form.description")}
                       </FormLabel>
                       <FormControl>
-                        <PlateMarkdownEditor
-                          className="bg-background px-4 sm:px-4 pb-24"
+                        <MarkdownEditor
+                          fixedToolbar
+                          aria-label={t("catalog.fields.form.description")}
+                          className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                           disabled={loading}
-                          value={field.value}
+                          value={field.value ?? ""}
+                          onBlur={field.onBlur}
                           onChange={(v) => {
                             field.onChange(v);
                             field.onBlur();

@@ -150,8 +150,8 @@ function cookieAcknowledgmentBanner(
                                 props: {
                                   value: [
                                     {
-                                      type: "p",
-                                      children: [
+                                      type: "paragraph",
+                                      content: [
                                         {
                                           text: t(
                                             `${prefix}.cookieAcknowledgmentBanner.message` as BaseAllKeys,

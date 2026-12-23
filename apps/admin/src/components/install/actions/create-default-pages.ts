@@ -18,7 +18,8 @@ import {
   WEBSITE_PACKS,
   type WebsitePackId,
 } from "@hacado/page-builder/templates";
-import { deserializeMarkdown } from "@hacado/rte";
+import { bodyTextToString } from "@hacado/rte/body-value";
+import { markdownToBodyText } from "@hacado/rte/markdown";
 import { flattenCatalogServiceIds } from "@hacado/types/configuration/booking";
 import { systemEventSource } from "@hacado/types/events";
 import { IServicesContainer } from "@hacado/types/services";
@@ -325,13 +326,13 @@ async function getTemplateServices(
     const descriptionMarkdown =
       typeof option.description === "string" ? option.description : "";
 
-    const descriptionPlate = deserializeMarkdown(descriptionMarkdown);
+    const description = markdownToBodyText(descriptionMarkdown);
 
     const slug = generateSlug(option.name ?? "");
     output.push({
       id: optionId,
       name: String(option.name ?? "").trim() || "Service",
-      description: descriptionPlate,
+      description,
       slug,
       pageSlug: `service/${slug}`,
     });
@@ -341,32 +342,13 @@ async function getTemplateServices(
   return output;
 }
 
-function plateToPlainText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
-
-  const parts: string[] = [];
-  const walk = (nodes: unknown[]) => {
-    for (const node of nodes) {
-      if (!node || typeof node !== "object") continue;
-
-      const record = node as Record<string, unknown>;
-      if (typeof record.text === "string") parts.push(record.text);
-      if (Array.isArray(record.children)) walk(record.children);
-    }
-  };
-
-  walk(value);
-  return parts.join("").trim();
-}
-
 function toLayoutServices(
   templateServices: TemplateServiceArg[],
 ): LayoutTemplateService[] {
   return templateServices.map((service) => ({
     id: service.id,
     name: service.name,
-    description: plateToPlainText(service.description),
+    description: bodyTextToString(service.description).trim(),
     slug: service.slug,
     pageSlug: service.pageSlug,
   }));

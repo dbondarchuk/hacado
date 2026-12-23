@@ -188,8 +188,8 @@ export const PopupPropsDefaults = () =>
                       props: {
                         value: [
                           {
-                            type: "p",
-                            children: [
+                            type: "paragraph",
+                            content: [
                               {
                                 text: "Share a short announcement or update here.",
                               },

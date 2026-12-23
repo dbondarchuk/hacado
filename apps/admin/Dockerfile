@@ -36,6 +36,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --parents apps/admin ./
 COPY --parents packages ./
 COPY --parents migrations ./
+COPY --parents migration-support ./
 COPY --parents docs/content ./
 COPY --parents *.* ./
 
@@ -86,6 +87,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/admin/.next/static ./apps/ad
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/geoip-lite ./node_modules/geoip-lite
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@visulima/disposable-email-domains ./node_modules/@visulima/disposable-email-domains
 COPY --from=builder --chown=nextjs:nodejs /app/migrations ./migrations
+COPY --from=builder --chown=nextjs:nodejs /app/migration-support ./migration-support
 COPY --from=builder --chown=nextjs:nodejs /app/migrate-mongo-config.js ./migrate-mongo-config.js
 COPY --from=builder --chown=nextjs:nodejs /app/apps/admin/entrypoint.sh ./entrypoint.sh
 

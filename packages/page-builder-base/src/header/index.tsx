@@ -1,7 +1,7 @@
 "use client";
 
 import { usePortalContext } from "@hacado/builder/portal";
-import { richTextToString, StaticText } from "@hacado/rte-inline/reader";
+import { richTextToString, StaticText } from "@hacado/rte/reader";
 import {
   ButtonMenuItem,
   LinkMenuItem,

@@ -1,5 +1,5 @@
 import { useI18n } from "@hacado/i18n/client";
-import { PlateMarkdownEditor } from "@hacado/rte";
+import { MarkdownEditor } from "@hacado/rte";
 import { SwitchCardFormItem } from "@hacado/ui-admin/switch-card-form-item";
 import { Button } from "@hacado/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@hacado/ui/card";
@@ -43,6 +43,7 @@ const durationStepOptions = [1, 5, 10, 15, 20, 30, 60, 120, 180, 360] as const;
 export const GeneralTab: React.FC<TabProps> = ({ form, disabled }) => {
   const t = useI18n("admin");
   const currencySymbol = useCurrencySymbol();
+  const descriptionLabelId = React.useId();
 
   const durationType = form.watch("durationType");
 
@@ -60,14 +61,17 @@ export const GeneralTab: React.FC<TabProps> = ({ form, disabled }) => {
             name="description"
             render={({ field }) => (
               <FormItem className="min-w-0">
-                <FormLabelWithRequiredIndicator>
+                <FormLabelWithRequiredIndicator id={descriptionLabelId}>
                   {t("catalog.services.form.description")}
                 </FormLabelWithRequiredIndicator>
                 <FormControl>
-                  <PlateMarkdownEditor
-                    className="bg-background px-4 sm:px-4 pb-24"
+                  <MarkdownEditor
+                    fixedToolbar
+                    className="w-full min-w-0 break-words whitespace-pre-wrap bg-background px-4 pt-4 pb-24"
                     disabled={disabled}
-                    value={field.value}
+                    value={field.value ?? ""}
+                    aria-labelledby={descriptionLabelId}
+                    onBlur={field.onBlur}
                     onChange={(v) => {
                       field.onChange(v);
                       field.onBlur();

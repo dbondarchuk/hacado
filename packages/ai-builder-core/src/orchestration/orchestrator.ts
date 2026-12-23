@@ -74,6 +74,10 @@ export type OrchestratorOptions = {
   /** Surface-specific soft gate (e.g. email Mustache/name). */
   qualityGate?: {
     needsFix: (input: QualityGateInput) => boolean;
+    /** Issues that must still prevent returning a proposal after retries. */
+    blocksProposal?: (input: QualityGateInput) => boolean;
+    getIssue?: (input: QualityGateInput) => string | undefined;
+    getDiagnostics?: (input: QualityGateInput) => Record<string, unknown>;
     nudge: string;
   };
   /** Organization services container — enables shared platform tools via @hacado/ai-tools. */
@@ -321,14 +325,28 @@ async function runModelTurnOnce(input: {
   return result;
 }
 
-/** One automatic retry for transient gateway/stream drops (e.g. other side closed). */
-async function runModelTurn(
+/** Retry transient failures and fall back to a non-streaming request if needed. */
+export async function runModelTurn(
   input: Parameters<typeof runModelTurnOnce>[0],
 ): Promise<GenerateResult> {
   const logger = getLoggerFactory("ai-builder-core")("runModelTurn");
+  // Keep text from failed attempts out of the UI; a retry may produce different text.
+  const attempt = async () => {
+    const pending: AIStreamEvent[] = [];
+    const result = await runModelTurnOnce({
+      ...input,
+      onEvent: (event) => {
+        if (event.type === "text-delta") pending.push(event);
+        else input.onEvent?.(event);
+      },
+    });
+
+    for (const event of pending) input.onEvent?.(event);
+    return result;
+  };
 
   try {
-    return await runModelTurnOnce(input);
+    return await attempt();
   } catch (error) {
     if (
       !(error instanceof BuilderAIError) ||
@@ -355,7 +373,29 @@ async function runModelTurn(
       throw new DOMException("Aborted", "AbortError");
     }
 
-    return runModelTurnOnce(input);
+    try {
+      return await attempt();
+    } catch (retryError) {
+      if (
+        !(retryError instanceof BuilderAIError) ||
+        retryError.code !== "timeout" ||
+        !retryError.retryable ||
+        input.abortSignal?.aborted ||
+        typeof input.provider.stream !== "function"
+      ) {
+        throw retryError;
+      }
+
+      logger.warn(
+        { err: retryError, model: input.model, task: input.task },
+        "Stream retry failed; trying a non-streaming model request",
+      );
+
+      const { onEvent, ...generateInput } = input;
+      const result = await input.provider.generate(generateInput);
+      if (result.text) onEvent?.({ type: "text-delta", text: result.text });
+      return result;
+    }
   }
 }
 
@@ -474,6 +514,8 @@ export async function runBuilderAIOrchestrator(
 
     const promptCacheKey = `hacado-ai:${options.organizationId}:${request.builder}`;
     const qualityNeedsFix = options.qualityGate?.needsFix ?? (() => false);
+    const qualityBlocksProposal =
+      options.qualityGate?.blocksProposal ?? qualityNeedsFix;
 
     const qualityNudge = options.qualityGate?.nudge ?? "";
 
@@ -509,7 +551,14 @@ export async function runBuilderAIOrchestrator(
     });
 
     const proposalReady = () => {
-      if (qualityNeedsFix(qualityInput())) return false;
+      const quality = qualityInput();
+      if (
+        qualityNeedsFix(quality) &&
+        (emailQualityNudgeCount < maxEmailQualityNudges ||
+          qualityBlocksProposal(quality))
+      ) {
+        return false;
+      }
 
       if (request.builder === "text-message") {
         return settingsProposalComplete(request.builder, settingsProposal);
@@ -858,9 +907,28 @@ export async function runBuilderAIOrchestrator(
         ) {
           emailQualityNudgeCount += 1;
           retries += 1;
+          const quality = qualityInput();
+          const issue = options.qualityGate?.getIssue?.(quality);
+
+          logger.info(
+            {
+              conversationId,
+              builder: request.builder,
+              task,
+              attempt: emailQualityNudgeCount,
+              maxAttempts: maxEmailQualityNudges,
+              qualityIssue: issue,
+              qualityDiagnostics:
+                options.qualityGate?.getDiagnostics?.(quality),
+            },
+            "Builder proposal needs quality improvement",
+          );
+
           messages.push({
             role: "user",
-            content: qualityNudge,
+            content: issue
+              ? `${qualityNudge}\nQuality issue to fix: ${issue}.`
+              : qualityNudge,
           });
 
           continue;
@@ -1008,7 +1076,11 @@ export async function runBuilderAIOrchestrator(
 
     const hasOpsProposal = isValidProposal(proposal);
     const hasSettings = isValidSettingsProposal(settingsProposal);
-    const qualityIncomplete = qualityNeedsFix(qualityInput());
+    const quality = qualityInput();
+    const qualityNeedsImprovement = qualityNeedsFix(quality);
+    const qualityIncomplete =
+      qualityNeedsImprovement && qualityBlocksProposal(quality);
+
     const hasProposal =
       !qualityIncomplete &&
       (options.requireDocumentOperations
@@ -1060,6 +1132,22 @@ export async function runBuilderAIOrchestrator(
 
     success = status === "completed";
 
+    if (qualityNeedsImprovement) {
+      logger.warn(
+        {
+          conversationId,
+          builder: request.builder,
+          task,
+          status,
+          qualityIssue: options.qualityGate?.getIssue?.(quality),
+          qualityDiagnostics: options.qualityGate?.getDiagnostics?.(quality),
+          qualityIncomplete,
+          qualityNudges: emailQualityNudgeCount,
+        },
+        "Builder proposal finished with outstanding quality issues",
+      );
+    }
+
     logger.debug(
       {
         conversationId,
@@ -1077,6 +1165,11 @@ export async function runBuilderAIOrchestrator(
         hasSettings: Boolean(hasSettings),
         hasValidOperations: hasOpsProposal,
         qualityIncomplete,
+        qualityNeedsImprovement,
+        qualityIssue: options.qualityGate?.getIssue?.(quality),
+        qualityDiagnostics: qualityNeedsImprovement
+          ? options.qualityGate?.getDiagnostics?.(quality)
+          : undefined,
         hasValidationWarnings: failedWarnings.length > 0,
         askUser: Boolean(askUser),
         validationIssueCount:

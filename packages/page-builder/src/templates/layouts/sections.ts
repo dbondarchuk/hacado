@@ -1105,7 +1105,7 @@ function withCtaCopy(
   }
 
   if (text?.data?.props) {
-    text.data.props.value = [{ type: "p", children: [{ text: body }] }];
+    text.data.props.value = [{ type: "paragraph", content: [{ text: body }] }];
     text.data.style = {
       ...text.data.style,
       color: [{ value: COLORS["primary-foreground"].value }],

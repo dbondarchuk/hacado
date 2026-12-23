@@ -42,9 +42,7 @@ test("editor loads only booking-catalog services and links verified published pa
     },
   } as unknown as IServicesContainer;
 
-  const result = await loadLayoutTemplateServicesCore(container, (markdown) => [
-    { children: [{ text: markdown.replaceAll("**", "") }] },
-  ]);
+  const result = await loadLayoutTemplateServicesCore(container);
 
   assert.deepEqual(requested, ["a", "b"]);
   assert.deepEqual(
@@ -87,7 +85,7 @@ test("ambiguous slugs never resolve a published detail link", async () => {
     },
   } as unknown as IServicesContainer;
 
-  const result = await loadLayoutTemplateServicesCore(container, () => []);
+  const result = await loadLayoutTemplateServicesCore(container);
   assert.deepEqual(
     result.map((item) => item.pageSlug),
     ["", ""],

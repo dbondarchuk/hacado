@@ -299,7 +299,7 @@ export function styledStatCell(
 
   if (supporting?.data?.props) {
     supporting.data.props.value = [
-      { type: "p", children: [{ text: t(keys.supporting) }] },
+      { type: "paragraph", content: [{ text: t(keys.supporting) }] },
     ];
   }
 
@@ -370,7 +370,7 @@ export function styledStep(
 
   if (bulletsBlock?.data?.props) {
     bulletsBlock.data.props.value = [
-      { type: "p", children: [{ text: t(keys.bullets) }] },
+      { type: "paragraph", content: [{ text: t(keys.bullets) }] },
     ];
   }
 
@@ -689,7 +689,7 @@ function introBody(
         textAlign: [{ value: "center" }],
       },
       props: {
-        value: [{ type: "p", children: [{ text: t(textKey) }] }],
+        value: [{ type: "paragraph", content: [{ text: t(textKey) }] }],
       },
     },
   };
@@ -761,7 +761,9 @@ export function accordionItem(
 
   if (contentText?.data?.props) {
     const props = contentText.data.props as { value?: unknown };
-    props.value = [{ type: "p", children: [{ text: String(t(contentKey)) }] }];
+    props.value = [
+      { type: "paragraph", content: [{ text: String(t(contentKey)) }] },
+    ];
   }
 
   return {

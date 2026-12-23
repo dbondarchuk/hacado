@@ -22,7 +22,10 @@ import {
   buildEmailSystemPrompt,
   createEmailBuilderAIAdapter,
   EMAIL_QUALITY_NUDGE,
+  emailHasBlockingQualityIssue,
   emailNeedsQualityFix,
+  emailQualityDiagnostics,
+  emailQualityIssue,
 } from "@hacado/ai-builder-email/server";
 import {
   buildPageSystemPrompt,
@@ -333,6 +336,9 @@ export async function POST(request: NextRequest) {
                   : isEmail
                     ? {
                         needsFix: emailNeedsQualityFix,
+                        blocksProposal: emailHasBlockingQualityIssue,
+                        getIssue: emailQualityIssue,
+                        getDiagnostics: emailQualityDiagnostics,
                         nudge: EMAIL_QUALITY_NUDGE,
                       }
                     : undefined,

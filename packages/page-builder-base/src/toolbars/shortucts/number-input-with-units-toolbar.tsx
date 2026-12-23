@@ -155,7 +155,6 @@ export const NumberInputWithUnitsToolbarMenu = ({
                     setIsFocused(false);
                   }
                 }}
-                data-plate-focus="true"
                 type="number"
               />
             </PopoverTrigger>

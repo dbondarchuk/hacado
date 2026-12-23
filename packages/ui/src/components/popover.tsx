@@ -39,18 +39,30 @@ const popoverVariants = cva(
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> &
-    VariantProps<typeof popoverVariants>
->(({ className, align = "center", animate, sideOffset = 4, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
-      ref={ref}
-      align={align}
-      sideOffset={sideOffset}
-      className={cn(popoverVariants({ animate }), className)}
-      {...props}
-    />
-  </PopoverPrimitive.Portal>
-));
+    VariantProps<typeof popoverVariants> & { container?: HTMLElement | null }
+>(
+  (
+    {
+      className,
+      align = "center",
+      animate,
+      sideOffset = 4,
+      container,
+      ...props
+    },
+    ref,
+  ) => (
+    <PopoverPrimitive.Portal container={container}>
+      <PopoverPrimitive.Content
+        ref={ref}
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(popoverVariants({ animate }), className)}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
+  ),
+);
 
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 

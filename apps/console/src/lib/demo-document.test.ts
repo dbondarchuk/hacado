@@ -160,39 +160,26 @@ test("uses primary foreground for default text inside primary sections", () => {
   assert.deepEqual(fixDemoPrimaryTextColors(result), result);
 });
 
-test("renders generated lists as readable Plate list items", () => {
-  const result = demoTextValue([
+test("preserves generated rich text lists", () => {
+  const value = [
     {
-      type: "ul",
+      type: "list",
+      ordered: false,
       children: [
         {
-          type: "li",
+          type: "listItem",
           children: [
-            { type: "lic", children: [{ text: "Bring a photo", bold: true }] },
+            {
+              type: "paragraph",
+              content: [{ text: "Bring a photo", marks: { bold: true } }],
+            },
           ],
-        },
-        {
-          type: "li",
-          children: [{ type: "lic", children: [{ text: "Arrive on time" }] }],
         },
       ],
     },
-  ]);
+  ];
 
-  assert.deepEqual(result, [
-    {
-      type: "p",
-      indent: 1,
-      listStyleType: "disc",
-      children: [{ text: "Bring a photo", bold: true }],
-    },
-    {
-      type: "p",
-      indent: 1,
-      listStyleType: "disc",
-      children: [{ text: "Arrive on time" }],
-    },
-  ]);
+  assert.deepEqual(demoTextValue(value), value);
 });
 
 test("wraps image-only galleries once while preserving other layouts and links", () => {
@@ -249,26 +236,23 @@ test("wraps image-only galleries once while preserving other layouts and links",
 });
 
 test("preserves nested list content", () => {
-  const result = demoTextValue([
+  const value = [
     {
-      type: "ol",
+      type: "list",
+      ordered: true,
       children: [
         {
-          type: "li",
+          type: "listItem",
           children: [
+            { type: "paragraph", content: [{ text: "First" }] },
             {
-              type: "lic",
+              type: "list",
+              ordered: false,
               children: [
-                { text: "First" },
                 {
-                  type: "ul",
+                  type: "listItem",
                   children: [
-                    {
-                      type: "li",
-                      children: [
-                        { type: "lic", children: [{ text: "Nested" }] },
-                      ],
-                    },
+                    { type: "paragraph", content: [{ text: "Nested" }] },
                   ],
                 },
               ],
@@ -277,20 +261,27 @@ test("preserves nested list content", () => {
         },
       ],
     },
-  ]);
+  ];
 
-  assert.deepEqual(result, [
+  assert.deepEqual(demoTextValue(value), value);
+});
+
+test("converts Markdown text and localizes links in generated rich text", () => {
+  const document = {
+    id: "text",
+    type: "Text",
+    data: { props: { value: "**Hello** [book](/book)" } },
+  };
+
+  const result = cleanDemoDocument(document, "/sample") as any;
+  assert.deepEqual(result.data.props.value, [
     {
-      type: "p",
-      indent: 1,
-      listStyleType: "decimal",
-      children: [{ text: "First" }],
-    },
-    {
-      type: "p",
-      indent: 2,
-      listStyleType: "disc",
-      children: [{ text: "Nested" }],
+      type: "paragraph",
+      content: [
+        { text: "Hello", marks: { bold: true } },
+        { text: " " },
+        { text: "book", url: "/sample/book" },
+      ],
     },
   ]);
 });

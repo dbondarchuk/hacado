@@ -86,7 +86,7 @@ export function paragraphFromText(
         ],
       },
       props: {
-        value: [{ type: "p", children: [{ text }] }],
+        value: [{ type: "paragraph", content: [{ text }] }],
       },
     },
   };

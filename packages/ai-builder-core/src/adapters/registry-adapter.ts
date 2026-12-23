@@ -239,7 +239,7 @@ export class RegistryBuilderAIAdapter implements BuilderAIAdapter {
         ? findAncestorChain(structure, selection.selectedBlockIds[0])
         : [];
 
-    return { blocks, ancestors };
+    return { blocks: blocks, ancestors };
   }
 
   getBlocksByIds(document: TEditorBlock, blockIds: string[]) {
