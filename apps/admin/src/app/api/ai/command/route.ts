@@ -66,8 +66,7 @@ function toAIMessages(
 }
 
 /**
- * Encode AI SDK v3/v4 data-stream chunks for `ai/react` useChat in @hacado/rte
- * (ai@4). Do not use ai@7 UI message streams here.
+ * Encode AI SDK v3/v4 data-stream chunks. Do not use ai@7 UI message streams here.
  */
 function encodeDataStreamTextDelta(text: string): Uint8Array {
   return new TextEncoder().encode(`0:${JSON.stringify(text)}\n`);
