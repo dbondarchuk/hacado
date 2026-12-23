@@ -8,6 +8,9 @@ import {
 } from "@hacado/ui/dropdown-menu";
 import { ToolbarButton, ToolbarGroup } from "@hacado/ui/toolbar";
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -91,6 +94,7 @@ export function TableFloatingToolbar({
     portalElement,
     popupId,
     t,
+    variant,
     toolbarRef,
     tableBordersOpen,
     setTableBordersOpen,
@@ -98,6 +102,7 @@ export function TableFloatingToolbar({
 
   const toolbar = useRef<HTMLDivElement>(null);
   const [activeTable, setActiveTable] = useState<HTMLTableElement | null>(null);
+  const [alignmentOpen, setAlignmentOpen] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const { table, cell, mergeCells, borderChecked, modify } =
     useTableCommands(editor);
@@ -119,6 +124,7 @@ export function TableFloatingToolbar({
       const focused =
         root.contains(document.activeElement) ||
         tableBordersOpen ||
+        alignmentOpen ||
         !!toolbar.current?.contains(document.activeElement);
 
       setActiveTable(next && root.contains(next) && focused ? next : null);
@@ -141,6 +147,7 @@ export function TableFloatingToolbar({
       if (!activeTable?.contains(target)) {
         setActiveTable(null);
         setTableBordersOpen(false);
+        setAlignmentOpen(false);
       }
     };
 
@@ -166,6 +173,7 @@ export function TableFloatingToolbar({
     portalElement,
     popupId,
     tableBordersOpen,
+    alignmentOpen,
     toolbarRef,
     activeTable,
     setTableBordersOpen,
@@ -321,6 +329,19 @@ export function TableFloatingToolbar({
     </ToolbarButton>
   );
 
+  const currentAlignment =
+    activeTable.dataset.rteTableAlign ||
+    (activeTable.style.marginLeft && activeTable.style.marginLeft !== "auto"
+      ? "left"
+      : "center");
+
+  const AlignmentIcon =
+    currentAlignment === "left"
+      ? AlignLeft
+      : currentAlignment === "right"
+        ? AlignRight
+        : AlignCenter;
+
   const ui = (
     <FloatingToolbarSurface
       ref={toolbar}
@@ -392,6 +413,51 @@ export function TableFloatingToolbar({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        {variant !== "markdown" && (
+          <DropdownMenu
+            modal={false}
+            open={alignmentOpen}
+            onOpenChange={setAlignmentOpen}
+          >
+            <DropdownMenuTrigger asChild>
+              <ToolbarButton
+                size="sm"
+                aria-label={t("rte.body.alignment")}
+                tooltip={t("rte.body.alignment")}
+              >
+                <AlignmentIcon className="size-4" />
+              </ToolbarButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              container={portalElement}
+              data-rte-popup={popupId}
+              style={{ zIndex: 70 }}
+              onCloseAutoFocus={(event) => event.preventDefault()}
+            >
+              {(
+                [
+                  ["left", AlignLeft, t("rte.body.alignLeft")],
+                  ["center", AlignCenter, t("rte.body.alignCenter")],
+                  ["right", AlignRight, t("rte.body.alignRight")],
+                ] as const
+              ).map(([alignment, Icon, label]) => (
+                <DropdownMenuCheckboxItem
+                  key={alignment}
+                  checked={currentAlignment === alignment}
+                  onSelect={() => {
+                    setAlignmentOpen(false);
+                    modify(
+                      `align${alignment[0].toUpperCase()}${alignment.slice(1)}`,
+                    );
+                  }}
+                >
+                  <Icon className="mr-2 size-4" />
+                  {label}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         {iconButton("deleteTable", t("rte.body.deleteTable"), Trash2)}
       </ToolbarGroup>
       <ToolbarGroup>

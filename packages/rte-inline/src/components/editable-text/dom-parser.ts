@@ -267,7 +267,10 @@ function parseBlock(element: Element): BodyBlock[] {
         type: "table",
         children: rows.flatMap(parseBlock),
         ...(colSizes.some(Boolean) ? { colSizes } : {}),
-        ...(htmlElement.style.marginLeft
+        ...(htmlElement.dataset.rteTableAlign
+          ? { align: htmlElement.dataset.rteTableAlign }
+          : {}),
+        ...(!htmlElement.dataset.rteTableAlign && htmlElement.style.marginLeft
           ? { marginLeft: Number.parseFloat(htmlElement.style.marginLeft) || 0 }
           : {}),
       },

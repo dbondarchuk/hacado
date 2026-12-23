@@ -6016,6 +6016,7 @@ rte:
     imageUrl: URL de la imagen
     uploadImage: Subir desde el ordenador
     imageCaption: Leyenda
+    imageAttribution: "Foto de {name} en {source}"
     imageAlt: Texto alternativo
     removeImage: Eliminar imagen
     resizeImage: Cambiar tamaño de imagen

@@ -152,11 +152,29 @@ export function blockView(
         >
           <table
             data-rte-table="true"
+            data-rte-table-align={
+              block.align || (block.marginLeft == null ? "center" : undefined)
+            }
             style={{
               borderCollapse: "collapse",
               tableLayout: "fixed",
               width: "max-content",
-              marginLeft: block.marginLeft,
+              marginLeft:
+                block.align === "center" ||
+                block.align === "right" ||
+                (!block.align && block.marginLeft == null)
+                  ? "auto"
+                  : block.align === "left"
+                    ? 0
+                    : block.marginLeft,
+              marginRight:
+                block.align === "center" ||
+                block.align === "left" ||
+                (!block.align && block.marginLeft == null)
+                  ? "auto"
+                  : block.align === "right"
+                    ? 0
+                    : undefined,
             }}
           >
             {block.colSizes?.length ? (

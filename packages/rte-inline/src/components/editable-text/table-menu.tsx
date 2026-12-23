@@ -137,8 +137,9 @@ export function useTableCommands(editor: EditableTextController) {
     const existing = new Set(root.querySelectorAll("table"));
     const created = doc.createElement("table");
     created.setAttribute("data-rte-table", "true");
+    created.dataset.rteTableAlign = "center";
     created.style.cssText =
-      "border-collapse:collapse;table-layout:fixed;width:max-content";
+      "border-collapse:collapse;table-layout:fixed;width:max-content;margin-left:auto;margin-right:auto";
 
     const body = created.createTBody();
     for (let row = 0; row < rowCount; row++) {
@@ -188,7 +189,16 @@ export function useTableCommands(editor: EditableTextController) {
     ) => {
       let target: HTMLElement | null = cell;
       const doc = table.ownerDocument;
-      if (action === "deleteTable") {
+      if (
+        action === "alignLeft" ||
+        action === "alignCenter" ||
+        action === "alignRight"
+      ) {
+        const alignment = action.slice(5).toLowerCase();
+        table.dataset.rteTableAlign = alignment;
+        table.style.marginLeft = alignment === "left" ? "0" : "auto";
+        table.style.marginRight = alignment === "right" ? "0" : "auto";
+      } else if (action === "deleteTable") {
         const paragraph = doc.createElement("p");
         paragraph.innerHTML = "<br>";
         table.replaceWith(paragraph);

@@ -2,6 +2,12 @@
 
 import { Button } from "@hacado/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@hacado/ui/dropdown-menu";
+import {
   AlignCenter,
   AlignLeft,
   AlignRight,
@@ -30,6 +36,14 @@ export function ImageActions({ editor }: { editor: EditableTextController }) {
 
   if (!selectedImage || !imagePosition) return null;
 
+  const currentAlignment = selectedImage.dataset.rteImageAlign || "center";
+  const AlignmentIcon =
+    currentAlignment === "left"
+      ? AlignLeft
+      : currentAlignment === "right"
+        ? AlignRight
+        : AlignCenter;
+
   const controls = (
     <div
       ref={imageActionRef}
@@ -52,29 +66,44 @@ export function ImageActions({ editor }: { editor: EditableTextController }) {
           <ImageIcon className="size-4" />
         </Button>
       </ImagePicker>
-      {variant !== "markdown" &&
-        (
-          [
-            ["left", AlignLeft, t("rte.body.alignLeft")],
-            ["center", AlignCenter, t("rte.body.alignCenter")],
-            ["right", AlignRight, t("rte.body.alignRight")],
-          ] as const
-        ).map(([alignment, Icon, label]) => (
-          <Button
-            key={alignment}
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label={label}
-            aria-pressed={
-              (selectedImage.dataset.rteImageAlign || "center") === alignment
-            }
-            className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-            onClick={() => alignImage(alignment)}
+      {variant !== "markdown" && (
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              aria-label={t("rte.body.alignment")}
+            >
+              <AlignmentIcon className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            container={portalElement}
+            data-rte-popup={popupId}
+            data-rte-image-alignment={popupId}
+            style={{ zIndex: 70 }}
+            onCloseAutoFocus={(event) => event.preventDefault()}
           >
-            <Icon className="size-4" />
-          </Button>
-        ))}
+            {(
+              [
+                ["left", AlignLeft, t("rte.body.alignLeft")],
+                ["center", AlignCenter, t("rte.body.alignCenter")],
+                ["right", AlignRight, t("rte.body.alignRight")],
+              ] as const
+            ).map(([alignment, Icon, label]) => (
+              <DropdownMenuCheckboxItem
+                key={alignment}
+                checked={currentAlignment === alignment}
+                onSelect={() => alignImage(alignment)}
+              >
+                <Icon className="mr-2 size-4" />
+                {label}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
       <Button
         type="button"
         size="icon"

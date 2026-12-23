@@ -316,7 +316,7 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
   {
     name: "platform_searchStockImages",
     description:
-      "Search stock photos from Unsplash/Pexels (when configured). Call before filling Image src. Use returned url + alt only - never invent CDN URLs. Optional provider: unsplash | pexels | all.",
+      "Search stock photos from Unsplash/Pexels (when configured). Call before filling an image src. Use the returned url and alt; never invent CDN URLs. For an image inserted into rich text, set its caption to 'Photo by [credit] on [provider]' using that item's returned credit and provider and current language; do not invent missing attribution. Optional provider: unsplash | pexels | all.",
     ui: {
       label: "Searching stock images…",
       labelKey: "builder.ai.tools.searchingImages",

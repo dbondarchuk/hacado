@@ -208,6 +208,7 @@ function convert(node: unknown): BodyBlock[] {
       {
         type: "table",
         children: children.flatMap(convert),
+        ...(typeof item.align === "string" ? { align: item.align } : {}),
         ...(typeof item.marginLeft === "number"
           ? { marginLeft: item.marginLeft }
           : {}),

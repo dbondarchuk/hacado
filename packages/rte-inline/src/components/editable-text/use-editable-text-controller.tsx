@@ -815,7 +815,9 @@ export function useEditableTextController({
       updateToolbarPosition();
       if (frame) target.cancelAnimationFrame(frame);
       frame = target.requestAnimationFrame(() => {
-        target.dispatchEvent(new target.Event("scroll"));
+        // Document scroll events reach window listeners while providing a Node
+        // target for components that inspect the scrolling ancestor.
+        target.document.dispatchEvent(new target.Event("scroll"));
       });
     };
 
@@ -929,11 +931,16 @@ export function useEditableTextController({
         `[data-rte-image-resize="${popupId}"]`,
       );
 
+      const insideImageAlignment = !!element?.closest(
+        `[data-rte-image-alignment="${popupId}"]`,
+      );
+
       if (
         !insideImage &&
         !insideImageAction &&
         !insideImagePopover &&
-        !insideImageResize
+        !insideImageResize &&
+        !insideImageAlignment
       ) {
         if (
           images.imageOpen &&

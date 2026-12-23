@@ -6002,6 +6002,7 @@ rte:
     imageUrl: Image URL
     uploadImage: Upload from computer
     imageCaption: Caption
+    imageAttribution: "Photo by {name} on {source}"
     imageAlt: Alternative text
     removeImage: Remove image
     resizeImage: Resize image

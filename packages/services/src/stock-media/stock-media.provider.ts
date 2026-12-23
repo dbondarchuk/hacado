@@ -225,7 +225,7 @@ export class StockMediaProvider implements IStockMediaProvider {
       providers,
       items,
       hint: items.length
-        ? "Use each item.url as Image props.src and item.alt as props.alt. Prefer distinct items across a gallery."
+        ? "Use each item.url as the image src and item.alt as alt. For images inserted into rich text, set caption to 'Photo by [credit] on [provider]' using that item's credit and provider and current language; do not invent missing attribution. Prefer distinct items across a gallery."
         : "No stock photos matched. Broaden the query or keep schema placeholders; do not invent CDN URLs.",
     };
   }

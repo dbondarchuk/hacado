@@ -119,6 +119,7 @@ const itemToUploadedFile = (item: AssetProviderItem): UploadedFile => {
     description: item.alt,
     url: item.url,
     source: "third-party",
+    credits: item.credits,
   };
 };
 

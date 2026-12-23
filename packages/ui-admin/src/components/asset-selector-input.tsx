@@ -30,6 +30,7 @@ export type AssetSelectorInputProps = {
   value?: string | null;
   id?: string;
   onChange?: (value: string, label?: string) => void;
+  onAssetSelected?: (asset: UploadedFile) => void;
   onBlur?: () => void;
   accept?: string;
   fullUrl?: boolean;
@@ -66,6 +67,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
   value,
   onBlur,
   onChange,
+  onAssetSelected,
   accept,
   placeholder,
   disabled,
@@ -157,6 +159,7 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
     }
 
     onChange?.(nextValue, asset.filename);
+    onAssetSelected?.(asset);
     onBlur?.();
   };
 

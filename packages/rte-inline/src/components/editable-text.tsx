@@ -64,6 +64,8 @@ export const EditableText = Object.assign(
         id,
         onClick,
         selectImage,
+        selectedImage,
+        setSelectedImage,
         uploadImages,
         imageAssetOpen,
         pageSelectorOpen,
@@ -307,6 +309,7 @@ export const EditableText = Object.assign(
                     ref.current?.contains(image)
                   ) {
                     selectImage(image);
+                    ref.current.focus({ preventScroll: true });
                   }
 
                   if (target.closest?.("a")) event.preventDefault();
@@ -523,6 +526,44 @@ export const EditableText = Object.assign(
                 }}
                 onKeyUp={saveSelection}
                 onKeyDown={(event) => {
+                  if (
+                    (event.key === "Backspace" || event.key === "Delete") &&
+                    !event.altKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.shiftKey &&
+                    !event.nativeEvent.isComposing &&
+                    selectedImage &&
+                    ref.current?.contains(selectedImage)
+                  ) {
+                    event.preventDefault();
+                    const root = ref.current;
+                    const range = root.ownerDocument.createRange();
+                    range.setStartBefore(selectedImage);
+                    range.collapse(true);
+                    selectedImage.remove();
+                    const selection = root.ownerDocument.getSelection();
+                    selection?.removeAllRanges();
+                    selection?.addRange(range);
+                    selectionRef.current = range.cloneRange();
+                    setSelectedImage(null);
+                    emit();
+                    return;
+                  }
+
+                  if (
+                    selectedImage &&
+                    (event.key.startsWith("Arrow") ||
+                      event.key === "Home" ||
+                      event.key === "End" ||
+                      (event.key.length === 1 &&
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        !event.altKey))
+                  ) {
+                    setSelectedImage(null);
+                  }
+
                   if (
                     variant === "markdown" &&
                     event.key === "Enter" &&

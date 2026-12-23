@@ -421,6 +421,40 @@ test("renders converted tables with semantic cells and dimensions", () => {
   assert.match(html, /Header/);
 });
 
+test("renders table alignment while preserving legacy table margins", () => {
+  const defaultTable = renderToStaticMarkup(
+    createElement(BodyTextReader, {
+      value: [{ type: "table", children: [] }],
+    }),
+  );
+
+  assert.match(defaultTable, /data-rte-table-align="center"/);
+  assert.match(defaultTable, /margin-left:auto;margin-right:auto/);
+
+  for (const [align, margins] of [
+    ["left", /margin-left:0;margin-right:auto/],
+    ["center", /margin-left:auto;margin-right:auto/],
+    ["right", /margin-left:auto;margin-right:0/],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      createElement(BodyTextReader, {
+        value: [{ type: "table", align, children: [] }],
+      }),
+    );
+
+    assert.match(html, new RegExp(`data-rte-table-align="${align}"`));
+    assert.match(html, margins);
+  }
+
+  const legacy = renderToStaticMarkup(
+    createElement(BodyTextReader, {
+      value: [{ type: "table", marginLeft: 24, children: [] }],
+    }),
+  );
+
+  assert.match(legacy, /margin-left:24px/);
+});
+
 test("renders rich blocks inside a table cell", () => {
   const value = [
     {

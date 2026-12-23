@@ -161,10 +161,16 @@ export function useImageEditor(options: Options) {
     selectionRef.current = caret.cloneRange();
   };
 
-  const insertImage = (src: string, alt?: string) => {
+  const insertImage = (src: string, alt?: string, caption?: string) => {
     if (!safeImageUrl(src)) return;
 
-    const node = createImage({ type: "image", src, ...(alt ? { alt } : {}) });
+    const node = createImage({
+      type: "image",
+      src,
+      ...(alt ? { alt } : {}),
+      ...(caption ? { caption } : {}),
+    });
+
     if (!node) return;
 
     insertNode(node);

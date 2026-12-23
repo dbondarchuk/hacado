@@ -45,7 +45,7 @@ export function ImagePicker({
     if (!safeImageUrl(src)) return;
 
     if (target) updateImage(src, caption, alt);
-    else insertImage(src);
+    else insertImage(src, alt, variant === "markdown" ? undefined : caption);
 
     setImageOpen(false);
   };
@@ -72,7 +72,13 @@ export function ImagePicker({
         container={portalElement}
         data-rte-popup={popupId}
         className="w-72 space-y-3 p-3"
-        style={{ maxWidth: "calc(100vw - 16px)", zIndex: 70 }}
+        style={{
+          maxWidth: "calc(100vw - 16px)",
+          zIndex: 70,
+          // Radix caches the popper wrapper's z-index when it mounts, so hide
+          // the picker while keeping it mounted for the asset dialog.
+          visibility: imageAssetOpen ? "hidden" : undefined,
+        }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           const target = event.target as HTMLInputElement;
@@ -107,7 +113,24 @@ export function ImagePicker({
             fullUrl={usesAbsoluteUrl}
             portalContainer={portalElement?.ownerDocument.body}
             onOpenChange={setImageAssetOpen}
-            onChange={setUrl}
+            onChange={(value) => {
+              setUrl(value);
+              if (!target) {
+                setCaption("");
+                setAlt("");
+              }
+            }}
+            onAssetSelected={(asset) => {
+              const name = asset.credits?.name?.trim();
+              const source = asset.credits?.sourceName?.trim();
+              setCaption(
+                name && source
+                  ? t("rte.body.imageAttribution", { name, source })
+                  : "",
+              );
+
+              setAlt(asset.description ?? "");
+            }}
           />
         </div>
         {target && (

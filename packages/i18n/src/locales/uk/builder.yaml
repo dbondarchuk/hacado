@@ -6018,6 +6018,7 @@ rte:
     imageUrl: URL зображення
     uploadImage: Завантажити з комп’ютера
     imageCaption: Підпис
+    imageAttribution: "Фото {name} на {source}"
     imageAlt: Альтернативний текст
     removeImage: Видалити зображення
     resizeImage: Змінити розмір зображення
