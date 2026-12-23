@@ -122,12 +122,14 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsubscribe = useAvoStore.subscribe((state, previous) => {
       if (state.open === previous.open) return;
+
       try {
         sessionStorage.setItem("avo-sidebar-open", String(state.open));
       } catch {
         // The conversation remains available from the server.
       }
     });
+
     return unsubscribe;
   }, []);
 
@@ -255,7 +257,11 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
         if (cancelled || !payload) return;
 
         const current = useAvoStore.getState();
-        if (current.loading || current.conversationId || current.messages.length) {
+        if (
+          current.loading ||
+          current.conversationId ||
+          current.messages.length
+        ) {
           return;
         }
 

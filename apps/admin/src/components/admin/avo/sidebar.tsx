@@ -638,6 +638,7 @@ export function AvoSidebar() {
               entry.id === userMessage.id ? { ...userMessage } : entry,
             ),
           );
+
           await persistAvoMessages(
             [...priorMessages, { ...userMessage, deliveryFailed: true }],
             activeConversationId,
