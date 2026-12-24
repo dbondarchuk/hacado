@@ -84,6 +84,8 @@ export type OrchestratorOptions = {
   services?: IServicesContainer;
   cache?: ToolResultCache;
   extraJobTools?: AIToolsJobTool[];
+  /** Stock search for isolated hosts that do not have organization services. */
+  searchStockImages?: (args: Record<string, unknown>) => Promise<unknown>;
   searchDesignPatterns?: (input: {
     query: string;
     limit?: number;
@@ -648,6 +650,10 @@ export async function runBuilderAIOrchestrator(
       // Unit-test / no-services path: map platform_* onto legacy executor names.
       if (name === "platform_askUser") {
         return executeAskUser(args);
+      }
+
+      if (name === "platform_searchStockImages" && options.searchStockImages) {
+        return options.searchStockImages(args);
       }
 
       const legacyName =

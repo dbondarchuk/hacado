@@ -22,6 +22,7 @@
     "@hacado/logger": "*",
     "@hacado/page-builder": "*",
     "@hacado/rte": "*",
+    "@hacado/services": "*",
     "@hacado/tailwind-config": "*",
     "@hacado/types": "*",
     "@hacado/ui": "*",

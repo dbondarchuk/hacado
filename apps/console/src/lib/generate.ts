@@ -18,6 +18,7 @@ import {
 import { galleryDirection, galleryDirectionPrompt } from "./gallery-direction";
 import { searchHomePatterns } from "./home-patterns";
 import { planHomePage, reviewHomePage, type HomePlan } from "./home-workflow";
+import { searchConsoleStockImages } from "./stock-images";
 import type { DemoGenerationContext } from "./types";
 
 /** Generate or revise a page using only the supplied prospect brief, without organization services. */
@@ -55,6 +56,8 @@ export async function generateProspectDemoPage(input: {
       ? ensureDemoBookingBlock(input.document)
       : input.document,
   );
+
+  const stockImages: { name: string; url: string }[] = [];
 
   let homePlan: HomePlan | undefined;
   if (input.page === "home" && input.homeWorkflow) {
@@ -109,13 +112,13 @@ export async function generateProspectDemoPage(input: {
             ? "The site supplies its own header and footer. BookingModern is simulated for this demo and uses the prospect's services; do not lock a service or staff member or set a confirmation URL. Do not add other booking, appointment modification, custom HTML, or redirect blocks. Call proposeDocumentOperations to create the page content; document settings alone are not used. Do not ask questions: omit any information not in the brief."
             : "The site supplies its own header and footer. Do not add booking, appointment modification, custom HTML, or redirect blocks. Call proposeDocumentOperations to create the page content; document settings alone are not used. Do not ask questions: omit any information not in the brief.",
           "The header is outside the page document and automatically displays the saved logo when logoUrl is present. A general instruction to use the logo is already satisfied; add another logo only if a separate placement is explicitly requested.",
-          "Use only supplied image URLs, never placeholders. Wrap every non-hero image in a Lightbox: use one Lightbox around an entire gallery, or one around an individual image. Do not wrap hero images or images used as links. Galleries must use a regular GridContainer, a masonry grid of image columns, or a Carousel. Avoid galleries if no images are supplied.",
+          "Prioritize supplied prospect images. If there are not enough suitable supplied images for the page, call platform_searchStockImages to find relevant stock photos to fill the gaps. Use only supplied URLs or URLs returned by the tool; never invent image URLs or use placeholders. Do not imply stock photos depict the actual business, staff, or work. Wrap every non-hero image in a Lightbox: use one Lightbox around an entire gallery, or one around an individual image. Do not wrap hero images or images used as links. Galleries must use a regular GridContainer, a masonry grid of image columns, or a Carousel. If no suitable images are available, omit them.",
           gallery ? galleryDirectionPrompt(gallery) : "",
           homePlan
             ? `Home page design plan (use this as creative direction, unless the team instruction overrides it): ${JSON.stringify(homePlan)}`
             : "",
           input.page === "home" && input.homeWorkflow
-            ? "Use searchDesignPatterns to find curated, editable home-page section trees. Adapt their structure to the brief; replace every __CUSTOMIZE_FOR_PROSPECT__ placeholder or remove its block. Use varied composition and 4–6 purposeful sections when supported by the brief; use fewer for sparse briefs. Never invent facts or testimonials. The supplied images are the only image sources."
+            ? "Use searchDesignPatterns to find curated, editable home-page section trees. Adapt their structure to the brief; replace every __CUSTOMIZE_FOR_PROSPECT__ placeholder or remove its block. Use varied composition and 4–6 purposeful sections when supported by the brief; use fewer for sparse briefs. Never invent facts or testimonials."
             : "",
           "Set text blocks on a primary background to var(--value-primary-foreground-color), including nested text blocks: they do not inherit the section's text color. Use matching foreground colors for other background tokens as well.",
           `Prospect brief: ${JSON.stringify(input.brief)}`,
@@ -134,6 +137,17 @@ export async function generateProspectDemoPage(input: {
       },
       {
         adapter: createPageBuilderAIAdapter({ builder: "page" }),
+        searchStockImages: async (args) => {
+          const result = await searchConsoleStockImages(args);
+          stockImages.push(
+            ...result.items.map((item) => ({
+              name: `Stock photo: ${item.alt}`,
+              url: item.url,
+            })),
+          );
+
+          return result;
+        },
         // This is an isolated usage key, not an organization or a services container.
         organizationId: "prospect-demo",
         providerId: input.providerId,
@@ -154,7 +168,7 @@ export async function generateProspectDemoPage(input: {
         onEvent: (event) => {
           if (event.type === "step") input.onToolStep?.(event);
         },
-        systemPrompt: `${buildPageSystemPrompt("page")}\nFor this prospect demo there are no organization services, platform tools, stock assets, or page settings. Do not call platform tools or proposeDocumentSettings. Use the supplied brief as the only source of business facts, use only supplied image URLs, and use /book for booking links. Call proposeDocumentOperations to create or revise page content.`,
+        systemPrompt: `${buildPageSystemPrompt("page")}\nFor this prospect demo, platform_searchStockImages is available as a fallback when supplied images are insufficient. Other organization platform tools and page settings are unavailable. Do not call other platform tools or proposeDocumentSettings. Use the supplied brief as the only source of business facts, use supplied or stock-search image URLs, and use /book for booking links. Call proposeDocumentOperations to create or revise page content.`,
       },
     );
 
@@ -214,7 +228,7 @@ export async function generateProspectDemoPage(input: {
       const review = await reviewHomePage({
         document: result,
         brief: input.brief,
-        images: input.images ?? [],
+        images: [...(input.images ?? []), ...stockImages],
         instruction: input.instruction,
         providerId: input.providerId,
         abortSignal: input.abortSignal,

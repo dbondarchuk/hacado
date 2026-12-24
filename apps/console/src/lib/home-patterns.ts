@@ -132,7 +132,7 @@ export function searchHomePatterns(query: string, limit = 5) {
     source: "prospect-home-patterns",
     available: patterns.map((pattern) => pattern.name),
     patterns: [] as { name: string; description: string; block: Block }[],
-    hint: `These are editable block trees built from page-builder defaults, not blocks in the current document. Pass the returned block directly to an add-block operation; cloneBlockForInsert cannot find it. Adapt it with unique IDs. Replace every ${placeholder} with relevant supplied facts or supplied image URLs, or remove that block. Never publish placeholder text, invented claims or stock image URLs.`,
+    hint: `These are editable block trees built from page-builder defaults, not blocks in the current document. Pass the returned block directly to an add-block operation; cloneBlockForInsert cannot find it. Adapt it with unique IDs. Replace every ${placeholder} with relevant supplied facts, supplied image URLs, or stock image URLs returned by search, or remove that block. Never publish placeholder text or invented claims or image URLs.`,
   };
 
   for (const { name, description, create } of (matches.length
