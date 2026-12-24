@@ -15,6 +15,7 @@ import { formatElapsed } from "@hacado/ui/utils";
 import { Check, Copy, Hash, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AiAskUserCard } from "./ask-user-card";
+import { isExternalChatLink } from "./external-chat-link";
 import { finalizeMessageSegments } from "./finalize-message-segments";
 import {
   formatUserFacingAiAnswer,
@@ -23,10 +24,36 @@ import {
 import { AiThinkingSteps } from "./thinking-steps";
 import type { AiChatMessage } from "./types";
 
-function AssistantMarkdown(props: { text: string; className?: string }) {
+function AssistantMarkdown(props: {
+  text: string;
+  className?: string;
+  openExternalLinksInNewTab?: boolean;
+}) {
+  const [pageUrl, setPageUrl] = useState<string>();
+  useEffect(() => {
+    if (props.openExternalLinksInNewTab) setPageUrl(window.location.href);
+  }, [props.openExternalLinksInNewTab]);
+
   return (
     <Markdown
       markdown={props.text}
+      components={
+        props.openExternalLinksInNewTab
+          ? {
+              a: ({ node: _node, href, ...anchor }) => {
+                const external = isExternalChatLink(href, pageUrl);
+                return (
+                  <a
+                    {...anchor}
+                    href={href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                  />
+                );
+              },
+            }
+          : undefined
+      }
       prose="simple"
       className={cn(
         "text-[13px] leading-relaxed [&_p]:my-1.5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
@@ -177,6 +204,7 @@ export function AiMessageBubble(props: {
   onRetry?: (messageId: string) => void;
   retryDisabled?: boolean;
   retryLabel?: string;
+  openExternalLinksInNewTab?: boolean;
 }) {
   const { message } = props;
   const t = useI18n("admin");
@@ -303,6 +331,7 @@ export function AiMessageBubble(props: {
                 <AssistantMarkdown
                   key={`text-${index}`}
                   text={segment.text}
+                  openExternalLinksInNewTab={props.openExternalLinksInNewTab}
                   className={
                     isLatestText
                       ? "text-foreground"
@@ -327,7 +356,10 @@ export function AiMessageBubble(props: {
               isUser ? (
                 <UserMessageBody text={message.content} />
               ) : (
-                <AssistantMarkdown text={message.content} />
+                <AssistantMarkdown
+                  text={message.content}
+                  openExternalLinksInNewTab={props.openExternalLinksInNewTab}
+                />
               )
             ) : null}
           </div>
@@ -335,7 +367,10 @@ export function AiMessageBubble(props: {
           isUser ? (
             <UserMessageBody text={message.content} />
           ) : (
-            <AssistantMarkdown text={message.content} />
+            <AssistantMarkdown
+              text={message.content}
+              openExternalLinksInNewTab={props.openExternalLinksInNewTab}
+            />
           )
         ) : null}
 

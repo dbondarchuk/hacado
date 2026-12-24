@@ -45,6 +45,7 @@ export function storeAvoTurn(
       ...(retryIndex >= 0 ? messages[retryIndex] : undefined),
       ...userMessage,
       deliveryFailed: undefined,
+      deliveryPending: undefined,
       requestError: undefined,
     },
     assistantMessage,

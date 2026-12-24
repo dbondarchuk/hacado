@@ -14,20 +14,18 @@ import {
   type AvoContext,
   type AvoProposal,
 } from "@hacado/ai-avo";
+import { appAvoEditorSurfaces } from "@hacado/app-store/avo-editor-surfaces";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
 const EDITOR_FORM_FILL_SURFACES = new Set([
-  "blog",
+  ...appAvoEditorSurfaces,
   "page-builder",
   "email-builder",
   "text-message-builder",
-  "gift-card-design",
   "page-header",
-  "forms",
-  "appointment-reminders",
 ]);
 
 function matchesFormFillSurface(

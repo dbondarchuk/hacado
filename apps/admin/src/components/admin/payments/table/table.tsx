@@ -4,10 +4,10 @@ import {
   paymentsSearchParamsCache,
 } from "@hacado/api-sdk/admin/search-params/payments";
 import { getI18nAsync } from "@hacado/i18n/server";
+import { PaymentMobileCard } from "@hacado/ui-admin-kit/payments";
 import { DataTable } from "@hacado/ui-admin/data-table";
 import { AddPaymentButton } from "../add-payment-button";
 import { columns } from "./columns";
-import { PaymentMobileCard } from "./payment-mobile-card";
 
 export const PaymentsTable: React.FC<{
   customerId?: string;

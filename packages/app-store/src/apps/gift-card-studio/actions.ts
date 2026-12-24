@@ -1,12 +1,7 @@
-import { readRelatedProposals } from "@hacado/ai-avo";
 import { appsApi } from "@hacado/api-sdk/admin/apps";
-import type { AskUserRequest } from "@hacado/types/ai";
 import { WithTotal } from "@hacado/types/database";
 import type { GiftCardAiRunResult } from "./ai/run";
-import {
-  normalizeGiftCardAiProposal,
-  type GiftCardAiProposal,
-} from "./ai/schema";
+import { type GiftCardAiProposal } from "./ai/schema";
 import {
   CreatePurchasedGiftCardAction,
   DesignListModel,
@@ -14,7 +9,6 @@ import {
   DesignUpdateModel,
   GetDesignsAction,
   GetPurchasedGiftCardsAction,
-  GiftCardAiGenerateAction,
   PurchasedGiftCardListModel,
 } from "./models";
 import { GiftCardStudioSettings } from "./models/settings";
@@ -393,119 +387,6 @@ export async function resendEmail(
   );
 
   return result;
-}
-
-export async function generateGiftCardDesignAi(
-  appId: string,
-  input: Omit<GiftCardAiGenerateAction, never>,
-  options?: {
-    requestId?: string;
-    signal?: AbortSignal;
-    onEvent?: (event: string, data: unknown) => void;
-  },
-): Promise<GiftCardAiRunResult> {
-  const requestId = options?.requestId ?? crypto.randomUUID();
-  const logger = loggerFactory("generateGiftCardDesignAi", requestId);
-
-  logger.debug(
-    { appId, actionId: input.actionId },
-    "Generating gift card design AI proposal",
-  );
-
-  try {
-    const raw = await appsApi.callAdminAppStream(
-      appId,
-      "ai/generate",
-      {
-        ...input,
-      },
-      {
-        signal: options?.signal,
-        requestId,
-        onEvent: options?.onEvent,
-      },
-    );
-
-    const result = normalizeGiftCardAiRunResult(raw);
-
-    logger.info(
-      { appId, actionId: input.actionId, status: result.status },
-      "Successfully finished gift card design AI generate",
-    );
-
-    return result;
-  } catch (error: any) {
-    logger.error(
-      { appId, error: error?.message || error?.toString() },
-      "Error generating gift card design AI proposal",
-    );
-
-    throw error;
-  }
-}
-
-function normalizeGiftCardAiRunResult(value: unknown): GiftCardAiRunResult {
-  if (
-    value &&
-    typeof value === "object" &&
-    "status" in value &&
-    (value as { status: string }).status === "waiting_for_user" &&
-    "askUser" in value
-  ) {
-    const waiting = value as {
-      askUser: AskUserRequest;
-      text?: unknown;
-    };
-
-    return {
-      status: "waiting_for_user",
-      askUser: waiting.askUser,
-      text: typeof waiting.text === "string" ? waiting.text : undefined,
-      relatedProposals: readRelatedProposals(value),
-    };
-  }
-
-  const relatedProposals = readRelatedProposals(value);
-  if (
-    value &&
-    typeof value === "object" &&
-    "status" in value &&
-    (value as { status: string }).status === "completed" &&
-    relatedProposals &&
-    !("proposal" in value)
-  ) {
-    const summary = (value as { summary?: unknown }).summary;
-
-    return {
-      status: "completed",
-      summary:
-        typeof summary === "string"
-          ? summary
-          : "I prepared that in the part of Hacado that owns it.",
-      relatedProposals,
-    };
-  }
-
-  if (
-    value &&
-    typeof value === "object" &&
-    "status" in value &&
-    (value as { status: string }).status === "completed" &&
-    "proposal" in value
-  ) {
-    return {
-      status: "completed",
-      proposal: normalizeGiftCardAiProposal(
-        (value as { proposal: unknown }).proposal,
-      ),
-      relatedProposals,
-    };
-  }
-
-  return {
-    status: "completed",
-    proposal: normalizeGiftCardAiProposal(value),
-  };
 }
 
 export type { GiftCardAiProposal, GiftCardAiRunResult };

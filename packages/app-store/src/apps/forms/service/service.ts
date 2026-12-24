@@ -45,7 +45,6 @@ import { runFormAiGenerate } from "../ai/run";
 import { validateMergedForm, type FormAiDraftContext } from "../ai/schema";
 import { executeFormsAiTool, FORMS_AI_TOOL_DEFINITIONS } from "../ai/tools";
 import { getEmailTemplate } from "../emails/utils";
-import { FORM_RESPONSE_CREATED_EVENT_TYPE } from "../events";
 import {
   CheckFormNameUniqueAction,
   CheckFormNameUniqueActionType,
@@ -89,6 +88,7 @@ import {
   UpdateFormResponseActionType,
 } from "../models";
 import * as adminSchemas from "../models/app";
+import { FORM_RESPONSE_CREATED_EVENT_TYPE } from "../models/events";
 import { getFormResponseSchema } from "../models/utils";
 import { FormsAdminAllKeys } from "../translations/types";
 import { FormsRepositoryService } from "./repository-service";

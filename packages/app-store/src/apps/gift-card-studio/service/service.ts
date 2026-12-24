@@ -71,13 +71,6 @@ import { DEFAULT_MAX_AMOUNT, DEFAULT_MIN_AMOUNT } from "../const";
 import { demoPurchasedGiftCard } from "../demo-arguments";
 import { renderGiftCard } from "../designer/lib/render/render";
 import { FieldKeyValues } from "../designer/lib/types";
-import {
-  GIFT_CARD_STUDIO_DESIGN_CREATED_EVENT_TYPE,
-  GIFT_CARD_STUDIO_DESIGN_DELETED_EVENT_TYPE,
-  GIFT_CARD_STUDIO_DESIGN_UPDATED_EVENT_TYPE,
-  GIFT_CARD_STUDIO_PURCHASE_CREATED_EVENT_TYPE,
-  GIFT_CARD_STUDIO_PURCHASE_DELETED_EVENT_TYPE,
-} from "../events";
 import type {
   CheckDesignNameUniqueAction,
   CreatePurchasedGiftCardAction,
@@ -120,6 +113,13 @@ import {
   UpdateSettingsActionType,
 } from "../models";
 import * as adminSchemas from "../models/app";
+import {
+  GIFT_CARD_STUDIO_DESIGN_CREATED_EVENT_TYPE,
+  GIFT_CARD_STUDIO_DESIGN_DELETED_EVENT_TYPE,
+  GIFT_CARD_STUDIO_DESIGN_UPDATED_EVENT_TYPE,
+  GIFT_CARD_STUDIO_PURCHASE_CREATED_EVENT_TYPE,
+  GIFT_CARD_STUDIO_PURCHASE_DELETED_EVENT_TYPE,
+} from "../models/events";
 import {
   fetchPreviewPayloadSchema,
   FetchPreviewResponse,

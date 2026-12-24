@@ -31,6 +31,14 @@ describe("compactToolResult", () => {
     assert.equal(raw.includes("truncated"), false);
   });
 
+  it("preserves large saved reference page trees", () => {
+    const payload = { available: true, content: { value: "x".repeat(20_000) } };
+    assert.deepEqual(
+      JSON.parse(compactToolResult(payload, "platform_getPage")),
+      payload,
+    );
+  });
+
   it("compacts verbose supportedStyles in getBlockSchemas without truncating defaultValue", () => {
     const supportedStyles = Array.from({ length: 85 }, (_, index) => ({
       name: `styleProp${index}`,

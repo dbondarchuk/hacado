@@ -28,13 +28,13 @@ import { Label } from "@hacado/ui/label";
 import { deepMemo } from "@hacado/ui/utils";
 import { Clock, GripVertical, Plus, Timer, Trash2 } from "lucide-react";
 import { useCallback, useMemo } from "react";
+import { inlineTextShortcuts } from "../inline-text/shortcuts";
 import {
   PhraseCyclePhrase,
   PhraseCycleProps,
   PhraseMotion,
   phraseMotions,
 } from "./schema";
-import { phraseCycleShortcuts } from "./shortcuts";
 import { styles } from "./styles";
 
 const motionLabelKey = {
@@ -169,7 +169,7 @@ export const PhraseCycleConfiguration = deepMemo(
         styles={data.style ?? {}}
         onStylesChange={updateStyle}
         availableStyles={styles}
-        shortcuts={phraseCycleShortcuts}
+        shortcuts={inlineTextShortcuts}
         base={base}
         onBaseChange={onBaseChange}
       >

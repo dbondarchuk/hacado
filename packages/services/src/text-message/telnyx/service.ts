@@ -4,10 +4,10 @@ import {
   TextMessage,
   TextMessageResponse,
 } from "@hacado/types/apps";
+import { countSmsSegments } from "@hacado/utils/sms-segments";
 import { maskify } from "@hacado/utils/string";
 import { appendStopFooter } from "../compliance";
 import { SmsTransientError } from "../errors";
-import { countSmsSegments } from "../segments";
 import { getTelnyxConfiguration, TelnyxConfiguration } from "./config";
 import { resolveSender } from "./sender";
 

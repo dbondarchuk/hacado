@@ -84,6 +84,8 @@ export type DeliveredPushPayload = {
  * notification-sender (one browser PushSubscription).
  */
 export type PushNotificationRequest = {
+  /** Stable delivery key used to avoid enqueueing the same push twice. */
+  idempotencyKey?: string;
   endpoint: string;
   keys: PushSubscriptionKeys;
   expirationTime?: number | null;

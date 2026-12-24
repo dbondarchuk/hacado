@@ -17,6 +17,7 @@ import {
 } from "@hacado/ui-admin-kit/ai";
 import { renderAdminAskUserInput } from "@hacado/ui-admin/ai-ask-user-fields";
 import { cn } from "@hacado/ui/cn";
+import { Skeleton } from "@hacado/ui/skeleton";
 import { formatElapsed } from "@hacado/ui/utils";
 import { Link2, Sparkles, SquarePen, X } from "lucide-react";
 import Link from "next/link";
@@ -29,14 +30,23 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { cancelActiveAvoWork } from "./cancel-active-work";
 import { useAvo } from "./context";
+import { formActionMatches } from "./form-action";
 import {
   findAvoModalDock,
   sizeAvoDockHost,
   type AvoModalDock,
 } from "./modal-dock";
+import { playAvoNotificationSound } from "./notification-sound";
+import {
+  PersistentAvoTaskError,
+  runPersistentAvoChat,
+} from "./persistent-chat";
 import { AvoProposalCard } from "./proposal-card";
 import { useAvoStore } from "./store";
+import { emitAvoTaskUpdate } from "./task-updates";
+import { getPersistentAvoTask } from "./task-watch";
 import {
   appendAvoProgressStep,
   appendAvoTextSegment,
@@ -47,7 +57,7 @@ import {
   withAvoProposalOutcome,
   type AvoChatMessage,
 } from "./types";
-import { persistAvoMessages, runAvoChat } from "./use-avo-chat";
+import { persistAvoMessages } from "./use-avo-chat";
 
 const renderAvoAskUserInput = createAppAskUserInputRenderer(
   renderAdminAskUserInput,
@@ -356,6 +366,7 @@ export function AvoSidebar() {
   } = useAvo();
 
   const setConversationId = useAvoStore((state) => state.setConversationId);
+  const historyLoading = useAvoStore((state) => state.historyLoading);
   const surfaceAdapters = useAvoStore((state) => state.surfaceAdapters);
   const pendingAutoSubmit = useAvoStore((state) => state.pendingAutoSubmit);
   const clearPendingAutoSubmit = useAvoStore(
@@ -363,6 +374,12 @@ export function AvoSidebar() {
   );
 
   const abortRef = useRef<AbortController | null>(null);
+  const turnCompletionRef = useRef<Promise<void> | null>(null);
+  const pendingConversationSaveRef = useRef<Promise<{
+    conversationId: string;
+  }> | null>(null);
+
+  const startingFreshRef = useRef(false);
   const liveSegmentsRef = useRef(messages[0]?.segments ?? []);
   const progressIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -405,16 +422,44 @@ export function AvoSidebar() {
       const trimmed =
         message.trim() || (images.length ? t("avo.images.imageOnly") : "");
 
-      if (!trimmed || loading) return;
+      if (!trimmed || loading || startingFreshRef.current) return;
 
+      const previousSave = pendingConversationSaveRef.current;
+      const previousRecovery = useAvoStore.getState().recoveryCompletion;
       abortRef.current?.abort();
       clearIdleProgressTimer();
       const abortController = new AbortController();
       abortRef.current = abortController;
+      let finishTurn!: () => void;
+      const completion = new Promise<void>((resolve) => {
+        finishTurn = resolve;
+      });
+
+      turnCompletionRef.current = completion;
       setLoading(true);
 
       const activeConversationId = ensureConversationId(conversationId);
       setConversationId(activeConversationId);
+      const pendingQuestion = [...(options?.historyBefore ?? messages)]
+        .reverse()
+        .find(
+          (entry) =>
+            entry.role === "assistant" &&
+            entry.askUser &&
+            !entry.askUserAnswered,
+        );
+
+      const replyToQuestion =
+        options?.replyToQuestion ?? pendingQuestion?.askUser?.question ?? null;
+
+      const answeredQuestion = [...(options?.historyBefore ?? messages)]
+        .reverse()
+        .find(
+          (entry) =>
+            entry.role === "assistant" &&
+            entry.askUser?.question === replyToQuestion &&
+            !entry.askUserAnswered,
+        );
 
       const turnAttachment =
         options && "attachmentOverride" in options
@@ -440,7 +485,7 @@ export function AvoSidebar() {
         id: options?.userMessageId ?? createMessageId(),
         role: "user",
         content: trimmed,
-        replyToQuestion: options?.replyToQuestion ?? null,
+        replyToQuestion,
         attachment: turnAttachment,
         createdAt: Date.now(),
         ...imageReference,
@@ -480,7 +525,7 @@ export function AvoSidebar() {
 
       const priorMessages = markPendingAvoProposalsIgnored(
         (options?.historyBefore ?? messages).map((entry) =>
-          entry.role === "assistant" && entry.askUser && !entry.askUserAnswered
+          entry.id === answeredQuestion?.id
             ? { ...entry, askUserAnswered: true }
             : entry,
         ),
@@ -488,8 +533,13 @@ export function AvoSidebar() {
 
       const requestContext = {
         ...context,
+        ...(activeAdapter?.getContext() ?? {}),
         attachment: turnAttachment,
       };
+
+      if (context.actionId) {
+        useAvoStore.getState().setContext({ ...context, actionId: undefined });
+      }
 
       setMessages([...priorMessages, userMessage, liveAssistant]);
       setDraft("");
@@ -605,10 +655,14 @@ export function AvoSidebar() {
       noteProgress(t("avo.progress.understanding"));
 
       try {
+        if (previousRecovery) await previousRecovery.catch(() => undefined);
+        if (previousSave) await previousSave.catch(() => undefined);
+        if (abortController.signal.aborted) return;
+
         // Save the pending turn before starting work so a refresh can recover it.
-        // It is retryable if the browser disconnects before the turn finishes.
+        // Keep pending work distinct from a failed delivery during recovery.
         await persistAvoMessages(
-          [...priorMessages, { ...userMessage, deliveryFailed: true }],
+          [...priorMessages, { ...userMessage, deliveryPending: true }],
           activeConversationId,
           liveAssistantId,
         );
@@ -617,21 +671,22 @@ export function AvoSidebar() {
           const form = new FormData();
           submittedImages.forEach((file) => form.append("images", file));
           form.append("message", trimmed);
-          const upload = await fetch("/api/avo/image-analysis", {
-            method: "POST",
-            body: form,
-            signal: abortController.signal,
-            headers: { "x-avo-request-id": liveAssistantId },
-          });
+          const upload = await fetch(
+            "/api/avo/image-analysis?uploadOnly=true",
+            {
+              method: "POST",
+              body: form,
+              signal: abortController.signal,
+              headers: { "x-avo-request-id": liveAssistantId },
+            },
+          );
 
           if (!upload.ok) throw new Error("Image analysis failed");
 
           const analyzed = (await upload.json()) as {
-            analysis: string;
             media: Array<{ storageKey: string; url: string; labelKey: string }>;
           };
 
-          userMessage.imageAnalysis = analyzed.analysis;
           userMessage.segments = [{ type: "media", items: analyzed.media }];
           setMessages((current) =>
             current.map((entry) =>
@@ -640,7 +695,7 @@ export function AvoSidebar() {
           );
 
           await persistAvoMessages(
-            [...priorMessages, { ...userMessage, deliveryFailed: true }],
+            [...priorMessages, { ...userMessage, deliveryPending: true }],
             activeConversationId,
             liveAssistantId,
           );
@@ -658,18 +713,55 @@ export function AvoSidebar() {
         }
 
         let latestMessages: AvoChatMessage[] = [...priorMessages, userMessage];
+        const imageKeys = submittedImages.length
+          ? userMessage.segments?.flatMap((segment) =>
+              segment.type === "media"
+                ? segment.items.map((item) => item.storageKey)
+                : [],
+            )
+          : undefined;
+
+        const onImageAnalysis = (analysis: string) => {
+          userMessage.imageAnalysis = analysis;
+          setMessages((current) =>
+            current.map((entry) =>
+              entry.id === userMessage.id
+                ? { ...entry, imageAnalysis: analysis }
+                : entry,
+            ),
+          );
+        };
 
         const surfaceAdapter =
           surfaceAdapters.get(requestContext.surface) ?? activeAdapter;
 
         const surfaceTurn = surfaceAdapter?.runTurn;
+        const backgroundTurn = surfaceAdapter?.prepareBackgroundTurn?.({
+          message: modelMessage,
+          actionId: requestContext.actionId,
+          attachment: turnAttachment,
+        });
 
         let completedAssistant: AvoChatMessage;
 
-        if (surfaceTurn) {
+        if (surfaceTurn && !backgroundTurn) {
+          if (
+            !["page-builder", "email-builder", "text-message-builder"].includes(
+              surfaceAdapter.surface,
+            )
+          ) {
+            throw new Error("Avo surface must submit a persistent task.");
+          }
+
           const surfaceResult = await surfaceTurn({
             message: modelMessage,
             requestId: liveAssistantId,
+            userMessageId: userMessage.id,
+            conversationId: activeConversationId,
+            messages: priorMessages,
+            replyToQuestion,
+            imageKeys,
+            onImageAnalysis,
             actionId: requestContext.actionId,
             attachment: turnAttachment,
             signal: abortController.signal,
@@ -725,6 +817,8 @@ export function AvoSidebar() {
 
           completedAssistant = {
             id: liveAssistantId,
+            taskId: surfaceResult.taskId,
+            taskResultEventId: surfaceResult.taskResultEventId,
             role: "assistant",
             content: assistantText || liveMessage?.content || "",
             segments:
@@ -741,7 +835,7 @@ export function AvoSidebar() {
             createdAt: liveMessage?.createdAt ?? Date.now(),
           };
         } else {
-          const result = await runAvoChat({
+          const result = await runPersistentAvoChat({
             message: modelMessage,
             requestId: liveAssistantId,
             userMessageId: userMessage.id,
@@ -749,9 +843,12 @@ export function AvoSidebar() {
             messages: priorMessages,
             conversationId: activeConversationId,
             actionId: requestContext.actionId,
-            replyToQuestion: options?.replyToQuestion,
+            replyToQuestion,
+            imageKeys,
+            backgroundTurn,
             signal: abortController.signal,
             handlers: {
+              onImageAnalysis,
               onProgress: (payload) => {
                 if (payload.stepPhase !== "start") return;
 
@@ -820,6 +917,8 @@ export function AvoSidebar() {
 
           completedAssistant = {
             id: liveAssistantId,
+            taskId: result.taskId,
+            taskResultEventId: result.taskResultEventId,
             role: "assistant",
             content: assistantText || liveMessage?.content || "",
             segments:
@@ -853,9 +952,38 @@ export function AvoSidebar() {
           ]),
         );
 
-        const saved = await persistAvoMessages(latestMessages).catch(
-          () => null,
-        );
+        if (completedAssistant.taskId) {
+          emitAvoTaskUpdate({
+            taskId: completedAssistant.taskId,
+            refreshBadge: true,
+          });
+        }
+
+        playAvoNotificationSound({
+          taskId: completedAssistant.taskId ?? liveAssistantId,
+          status: completedAssistant.askUser
+            ? "waiting_for_answer"
+            : "completed",
+          event: {
+            id: completedAssistant.taskResultEventId ?? liveAssistantId,
+            type: "result",
+            data: null,
+            createdAt: new Date(),
+          },
+        });
+
+        const save = persistAvoMessages(latestMessages, activeConversationId);
+        pendingConversationSaveRef.current = save;
+        clearIdleProgressTimer();
+        if (abortRef.current === abortController) {
+          abortRef.current = null;
+          setLoading(false);
+        }
+
+        const saved = await save.catch(() => null);
+        if (pendingConversationSaveRef.current === save) {
+          pendingConversationSaveRef.current = null;
+        }
 
         if (saved?.conversationId) {
           setConversationId(saved.conversationId);
@@ -956,6 +1084,12 @@ export function AvoSidebar() {
                 ? {
                     ...entry,
                     requestError,
+                    ...(error instanceof PersistentAvoTaskError
+                      ? {
+                          taskId: error.taskId,
+                          taskResultEventId: error.taskResultEventId,
+                        }
+                      : {}),
                     durationMs: Date.now() - entry.createdAt,
                   }
                 : entry.id === userMessage.id
@@ -963,6 +1097,10 @@ export function AvoSidebar() {
                   : entry,
             ),
           );
+
+          if (error instanceof PersistentAvoTaskError) {
+            emitAvoTaskUpdate({ taskId: error.taskId, refreshBadge: true });
+          }
 
           const failedMessages = useAvoStore.getState().messages;
           await persistAvoMessages(failedMessages, activeConversationId).catch(
@@ -988,13 +1126,17 @@ export function AvoSidebar() {
           ).catch(() => undefined);
         }
 
-        clearIdleProgressTimer();
-
         if (abortRef.current === abortController) {
+          clearIdleProgressTimer();
           abortRef.current = null;
+          setLoading(false);
         }
 
-        setLoading(false);
+        if (turnCompletionRef.current === completion) {
+          turnCompletionRef.current = null;
+        }
+
+        finishTurn();
       }
     },
     [
@@ -1016,7 +1158,7 @@ export function AvoSidebar() {
   );
 
   useEffect(() => {
-    if (!open || !pendingAutoSubmit || loading) return;
+    if (!open || !pendingAutoSubmit || loading || historyLoading) return;
 
     const prompt = draft.trim();
     clearPendingAutoSubmit();
@@ -1027,6 +1169,7 @@ export function AvoSidebar() {
   }, [
     clearPendingAutoSubmit,
     draft,
+    historyLoading,
     loading,
     open,
     pendingAutoSubmit,
@@ -1089,6 +1232,165 @@ export function AvoSidebar() {
       setApplyBusyId(proposal.id);
 
       try {
+        if (
+          proposal.payload?.avoBuilderAction ||
+          proposal.payload?.avoEditorAction ||
+          proposal.payload?.avoFormAction
+        ) {
+          const message = useAvoStore
+            .getState()
+            .messages.find((entry) => entry.id === messageId);
+
+          if (!message?.taskId) throw new Error("Avo task is unavailable");
+
+          const task = await getPersistentAvoTask(message.taskId);
+          if (
+            task.browserClaimId &&
+            task.browserClaimProposalId === proposal.id
+          ) {
+            setMessages((current) =>
+              current.map((entry) =>
+                entry.id === messageId
+                  ? {
+                      ...entry,
+                      uncertainProposalIds: [
+                        ...new Set([
+                          ...(entry.uncertainProposalIds ?? []),
+                          proposal.id,
+                        ]),
+                      ],
+                    }
+                  : entry,
+              ),
+            );
+
+            throw new Error(t("avo.actionUncertain"));
+          }
+
+          const result = [...task.events]
+            .reverse()
+            .find((event) => event.type === "result")?.data;
+
+          const canonical = result?.proposals?.find(
+            (entry: AvoProposal) => entry.id === proposal.id,
+          ) as AvoProposal | undefined;
+
+          const action =
+            canonical?.payload?.avoBuilderAction ??
+            canonical?.payload?.avoEditorAction ??
+            canonical?.payload?.avoFormAction;
+
+          const isBuilder = Boolean(canonical?.payload?.avoBuilderAction);
+          const isEditor = Boolean(canonical?.payload?.avoEditorAction);
+          const editorSurface =
+            !isBuilder &&
+            typeof (action as { surface?: unknown })?.surface === "string"
+              ? (action as { surface: string }).surface
+              : context.surface;
+
+          const adapter = surfaceAdapters.get(editorSurface);
+          if (
+            !action ||
+            typeof action !== "object" ||
+            !adapter ||
+            (isBuilder || isEditor ? !adapter.browserAction : !adapter.fillForm)
+          ) {
+            throw new Error(
+              "Open the original editor before applying these changes.",
+            );
+          }
+
+          const verify = async () => {
+            if (isBuilder || isEditor) {
+              return adapter.browserAction!(
+                action as Record<string, unknown>,
+                false,
+              );
+            }
+
+            if (
+              !formActionMatches(
+                action as Record<string, unknown>,
+                adapter.getContext(),
+                canonical?.payload?.entityType,
+              )
+            ) {
+              throw new Error(
+                "The form changed. Restore its original contents before applying.",
+              );
+            }
+          };
+
+          await verify();
+          if (isBuilder) {
+            const builderAction = action as {
+              documentId?: string | null;
+              documentSettings?: { slug?: string } | null;
+              settingsProposal?: { settings?: { slug?: string } } | null;
+            };
+
+            const nextSlug = builderAction.settingsProposal?.settings?.slug;
+            if (
+              builderAction.documentId &&
+              typeof nextSlug === "string" &&
+              nextSlug.trim() &&
+              nextSlug !== builderAction.documentSettings?.slug &&
+              !window.confirm(t("avo.confirmUrlChange"))
+            ) {
+              return;
+            }
+          }
+
+          const claimId = crypto.randomUUID();
+          const submit = async (operation: string) => {
+            const response = await fetch("/api/avo/tasks", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                operation,
+                id: task._id,
+                revision: task.revision,
+                eventId: proposal.id,
+                claimId,
+              }),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                "This action is no longer available or may already have been applied.",
+              );
+            }
+          };
+
+          await submit("claim_browser");
+          await verify();
+          if (isBuilder || isEditor) {
+            await adapter.browserAction!(
+              action as Record<string, unknown>,
+              true,
+            );
+          } else {
+            const { avoFormAction: _action, ...payload } = canonical!.payload;
+            const filled = { ...canonical!, payload };
+            await adapter.fillForm!(filled);
+          }
+
+          await submit("ack_browser");
+          setMessages((current) =>
+            current.map((entry) =>
+              entry.id === messageId
+                ? withAvoProposalOutcome(entry, proposal.id, "applied")
+                : entry,
+            ),
+          );
+
+          await persistAvoMessages(useAvoStore.getState().messages).catch(
+            () => undefined,
+          );
+
+          return;
+        }
+
         const response = await fetch("/api/avo/apply", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1180,19 +1482,33 @@ export function AvoSidebar() {
   );
 
   const startFreshChat = useCallback(async () => {
-    restoredImagesRef.current = null;
-    if (loading) {
-      abortRef.current?.abort();
-    }
+    if (startingFreshRef.current) return;
 
-    const freshConversationId = createMessageId();
-    setConversationId(freshConversationId);
-    setMessages([]);
-    setDraft("");
-    setAttachment(null);
-    await persistAvoMessages([], freshConversationId).catch(() => undefined);
-    setImages([]);
-  }, [loading, setAttachment, setConversationId, setDraft, setMessages]);
+    startingFreshRef.current = true;
+    restoredImagesRef.current = null;
+    try {
+      const recovery = useAvoStore.getState();
+      await cancelActiveAvoWork({
+        turn: abortRef.current,
+        turnCompletion: turnCompletionRef.current,
+        recoveredTaskId: recovery.recoveredTaskId,
+        recoveryAbort: recovery.recoveryAbort,
+        recoveryCompletion: recovery.recoveryCompletion,
+      });
+
+      const freshConversationId = createMessageId();
+      setConversationId(freshConversationId);
+      setMessages([]);
+      setDraft("");
+      setAttachment(null);
+      useAvoStore.getState().setRecoveredTaskId(undefined);
+      setLoading(false);
+      await persistAvoMessages([], freshConversationId).catch(() => undefined);
+      setImages([]);
+    } finally {
+      startingFreshRef.current = false;
+    }
+  }, [setAttachment, setConversationId, setDraft, setLoading, setMessages]);
 
   const dock = useAvoModalDock(open);
 
@@ -1235,7 +1551,7 @@ export function AvoSidebar() {
             className="text-muted-foreground hover:text-foreground rounded-full p-1.5 disabled:opacity-50"
             aria-label={t("avo.newChat")}
             title={t("avo.newChat")}
-            disabled={loading || (!messages.length && !conversationId)}
+            disabled={!loading && !messages.length && !conversationId}
             onClick={() => {
               void startFreshChat();
             }}
@@ -1256,88 +1572,237 @@ export function AvoSidebar() {
       <div className="min-h-0 flex-1 px-2 pb-2">
         <AiChatShell
           emptyHint={t("avo.empty")}
-          isEmpty={!messages.length}
+          isEmpty={!historyLoading && !messages.length}
+          jumpToLatestLabel={loading ? t("avo.jumpToLatest") : undefined}
           scrollDeps={[messages, loading]}
-          messages={messages.map((message) => (
-            <AiMessageBubble
-              key={message.id}
-              message={message}
-              before={
-                message.role === "user" && message.attachment ? (
-                  <AvoAttachmentChip
-                    label={message.attachment.label}
-                    removeLabel={t("avo.removeAttachment")}
-                    onFocus={() =>
-                      activeAdapter?.focusAttachment?.(message.attachment!)
-                    }
-                  />
-                ) : null
-              }
-              thinkingActive={
-                loading &&
-                message.role === "assistant" &&
-                message.id === messages[messages.length - 1]?.id
-              }
-              elapsedLabel={loading ? formatElapsed(elapsedMs, tUi) : undefined}
-              renderAskUserInput={renderAvoAskUserInput}
-              retryLabel={t("avo.retry")}
-              retryDisabled={loading}
-              onRetry={
-                !loading &&
-                message.role === "user" &&
-                message.id === lastUserMessageId
-                  ? (messageId) => {
-                      void retryFromUserMessage(messageId);
-                    }
-                  : undefined
-              }
-              onAnswerAskUser={(_, answer) => {
-                void sendChat(answer, {
-                  replyToQuestion: message.askUser?.question,
-                });
-              }}
-              onSkipAskUser={(messageId) => {
-                setMessages((current) =>
-                  current.map((entry) =>
-                    entry.id === messageId
-                      ? { ...entry, askUserAnswered: true }
-                      : entry,
-                  ),
-                );
-              }}
-            >
-              {message.proposals?.map((proposal) => {
-                const outcome = getAvoProposalOutcome(message, proposal.id);
+          scrollResetDeps={[
+            historyLoading,
+            open,
+            conversationId,
+            lastUserMessageId,
+          ]}
+          messages={
+            historyLoading ? (
+              <div
+                role="status"
+                aria-label={t("common.labels.loading")}
+                className="flex flex-col gap-5 py-2"
+              >
+                <div className="flex justify-end">
+                  <Skeleton className="h-10 w-2/3 rounded-2xl" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-4/5 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-4 w-3/5 rounded-md" />
+                </div>
+                <div className="flex justify-end">
+                  <Skeleton className="h-10 w-1/2 rounded-2xl" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-4 w-2/3 rounded-md" />
+                </div>
+              </div>
+            ) : (
+              messages.map((message) => (
+                <AiMessageBubble
+                  key={message.id}
+                  message={message}
+                  openExternalLinksInNewTab
+                  before={
+                    message.role === "user" && message.attachment ? (
+                      <AvoAttachmentChip
+                        label={message.attachment.label}
+                        removeLabel={t("avo.removeAttachment")}
+                        onFocus={() =>
+                          activeAdapter?.focusAttachment?.(message.attachment!)
+                        }
+                      />
+                    ) : null
+                  }
+                  thinkingActive={
+                    loading &&
+                    message.role === "assistant" &&
+                    message.id === messages[messages.length - 1]?.id
+                  }
+                  elapsedLabel={
+                    loading ? formatElapsed(elapsedMs, tUi) : undefined
+                  }
+                  renderAskUserInput={renderAvoAskUserInput}
+                  retryLabel={t("avo.retry")}
+                  retryDisabled={loading}
+                  onRetry={
+                    !loading &&
+                    message.role === "user" &&
+                    message.id === lastUserMessageId
+                      ? (messageId) => {
+                          void retryFromUserMessage(messageId);
+                        }
+                      : undefined
+                  }
+                  onAnswerAskUser={(_, answer) => {
+                    void sendChat(answer, {
+                      replyToQuestion: message.askUser?.question,
+                    });
+                  }}
+                  onSkipAskUser={() => {
+                    void sendChat(t("avo.skipQuestionAnswer"), {
+                      replyToQuestion: message.askUser?.question,
+                    });
+                  }}
+                >
+                  {message.proposals?.map((proposal) => {
+                    const outcome = getAvoProposalOutcome(message, proposal.id);
 
-                return (
-                  <AvoProposalCard
-                    className="mt-2"
-                    key={proposal.id}
-                    proposal={proposal}
-                    outcome={outcome}
-                    applying={applyBusyId === proposal.id}
-                    onApply={() => void applyProposal(message.id, proposal)}
-                    onDiscard={() => {
-                      setMessages((current) => {
-                        const next = current.map((entry) =>
-                          entry.id === message.id
-                            ? withAvoProposalOutcome(
-                                entry,
-                                proposal.id,
-                                "dismissed",
-                              )
-                            : entry,
-                        );
+                    return (
+                      <AvoProposalCard
+                        className="mt-2"
+                        key={proposal.id}
+                        proposal={proposal}
+                        outcome={outcome}
+                        applying={applyBusyId === proposal.id}
+                        onContinue={
+                          message.uncertainProposalIds?.includes(proposal.id) &&
+                          message.taskId
+                            ? () => {
+                                void (async () => {
+                                  try {
+                                    setApplyBusyId(proposal.id);
+                                    const task = await getPersistentAvoTask(
+                                      message.taskId!,
+                                    );
 
-                        void persistAvoMessages(next).catch(() => undefined);
-                        return next;
-                      });
-                    }}
-                  />
-                );
-              })}
-            </AiMessageBubble>
-          ))}
+                                    const response = await fetch(
+                                      "/api/avo/tasks",
+                                      {
+                                        method: "POST",
+                                        headers: {
+                                          "Content-Type": "application/json",
+                                        },
+                                        body: JSON.stringify({
+                                          operation: "continue_browser",
+                                          id: task._id,
+                                          revision: task.revision,
+                                          eventId: proposal.id,
+                                        }),
+                                      },
+                                    );
+
+                                    if (!response.ok) {
+                                      throw new Error(t("avo.errorGeneric"));
+                                    }
+
+                                    setMessages((current) => {
+                                      const next = current.map((entry) =>
+                                        entry.id === message.id
+                                          ? withAvoProposalOutcome(
+                                              entry,
+                                              proposal.id,
+                                              "ignored",
+                                            )
+                                          : entry,
+                                      );
+
+                                      void persistAvoMessages(next).catch(
+                                        () => undefined,
+                                      );
+
+                                      return next;
+                                    });
+                                  } catch (error) {
+                                    setMessages((current) =>
+                                      current.map((entry) =>
+                                        entry.id === message.id
+                                          ? {
+                                              ...entry,
+                                              content: `${entry.content}\n\n${error instanceof Error ? error.message : t("avo.errorGeneric")}`,
+                                            }
+                                          : entry,
+                                      ),
+                                    );
+                                  } finally {
+                                    setApplyBusyId(null);
+                                  }
+                                })();
+                              }
+                            : undefined
+                        }
+                        onApply={() => void applyProposal(message.id, proposal)}
+                        onDiscard={() => {
+                          void (async () => {
+                            try {
+                              setApplyBusyId(proposal.id);
+                              if (
+                                message.taskId &&
+                                (proposal.payload?.avoBuilderAction ||
+                                  proposal.payload?.avoEditorAction ||
+                                  proposal.payload?.avoFormAction)
+                              ) {
+                                const task = await getPersistentAvoTask(
+                                  message.taskId,
+                                );
+
+                                const response = await fetch("/api/avo/tasks", {
+                                  method: "POST",
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({
+                                    operation: "dismiss_browser",
+                                    id: task._id,
+                                    revision: task.revision,
+                                    eventId: proposal.id,
+                                  }),
+                                });
+
+                                if (!response.ok) {
+                                  throw new Error(
+                                    "This action is no longer available or may already have been applied.",
+                                  );
+                                }
+                              }
+
+                              setMessages((current) => {
+                                const next = current.map((entry) =>
+                                  entry.id === message.id
+                                    ? withAvoProposalOutcome(
+                                        entry,
+                                        proposal.id,
+                                        "dismissed",
+                                      )
+                                    : entry,
+                                );
+
+                                void persistAvoMessages(next).catch(
+                                  () => undefined,
+                                );
+
+                                return next;
+                              });
+                            } catch (error) {
+                              setMessages((current) =>
+                                current.map((entry) =>
+                                  entry.id === message.id
+                                    ? {
+                                        ...entry,
+                                        content: `${entry.content}\n\n${error instanceof Error ? error.message : t("avo.errorGeneric")}`,
+                                      }
+                                    : entry,
+                                ),
+                              );
+                            } finally {
+                              setApplyBusyId(null);
+                            }
+                          })();
+                        }}
+                      />
+                    );
+                  })}
+                </AiMessageBubble>
+              ))
+            )
+          }
           composer={
             <AiComposer
               images={images}
@@ -1354,6 +1819,7 @@ export function AvoSidebar() {
               value={draft}
               onChange={setDraft}
               loading={loading || Boolean(applyBusyId)}
+              disabled={historyLoading}
               placeholder={t("avo.placeholder")}
               leading={
                 supportsAttach ? (
@@ -1422,7 +1888,19 @@ export function AvoSidebar() {
 
                 void sendChat(draft);
               }}
-              onStop={() => abortRef.current?.abort()}
+              onStop={() => {
+                if (abortRef.current) abortRef.current.abort();
+                else {
+                  const id = useAvoStore.getState().recoveredTaskId;
+                  if (id) {
+                    void fetch("/api/avo/tasks", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ operation: "cancel", id }),
+                    });
+                  }
+                }
+              }}
             />
           }
         />

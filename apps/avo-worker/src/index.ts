@@ -1,8 +1,11 @@
+import { closeAvoChatQueue } from "@hacado/avo-runtime/chat-queue";
 import { getLoggerFactory } from "@hacado/logger";
 import { runWithLogContext } from "@hacado/logger/context";
+import { getRedisClient } from "@hacado/services/bullmq";
 import { Worker } from "bullmq";
 import Redis from "ioredis";
 import { createServer } from "node:http";
+import { createChatWorker } from "./chat-worker";
 import {
   captureOwnPage,
   inspectSite,
@@ -55,6 +58,7 @@ const connection = new Redis({
 });
 
 const controller = new AbortController();
+const chatWorker = createChatWorker(connection, controller.signal);
 const worker = new Worker(
   process.env.AVO_WORKER_QUEUE_NAME || "avo-worker",
   async (bullJob) => {
@@ -151,12 +155,22 @@ const health = createServer((request, response) => {
     return;
   }
 
-  response.writeHead(worker.isRunning() && proxy.server.listening ? 200 : 503, {
-    "content-type": "application/json",
-  });
+  response.writeHead(
+    worker.isRunning() && chatWorker.isRunning() && proxy.server.listening
+      ? 200
+      : 503,
+    {
+      "content-type": "application/json",
+    },
+  );
 
   response.end(
-    JSON.stringify({ status: worker.isRunning() ? "ok" : "unavailable" }),
+    JSON.stringify({
+      status:
+        worker.isRunning() && chatWorker.isRunning() && proxy.server.listening
+          ? "ok"
+          : "unavailable",
+    }),
   );
 });
 
@@ -173,9 +187,7 @@ proxy.server.once("error", (error) => {
     "Avo proxy failed",
   );
 
-  void shutdown().finally(() => {
-    process.exitCode = 1;
-  });
+  exitAfterShutdown(1);
 });
 
 proxy.server.listen(proxyPort, "127.0.0.1", () => {
@@ -190,9 +202,16 @@ proxy.server.listen(proxyPort, "127.0.0.1", () => {
       "Avo worker stopped unexpectedly",
     );
 
-    void shutdown().finally(() => {
-      process.exitCode = 1;
-    });
+    exitAfterShutdown(1);
+  });
+
+  void chatWorker.run().catch((error) => {
+    getLoggerFactory("AvoChatWorker")("run").error(
+      { err: error },
+      "Avo chat worker stopped unexpectedly",
+    );
+
+    exitAfterShutdown(1);
   });
 });
 
@@ -202,14 +221,35 @@ async function shutdown() {
   controller.abort();
   health.close();
   await worker.close();
+  await chatWorker.close();
+  await closeAvoChatQueue();
+  await getRedisClient().quit();
   proxy.close();
   await connection.quit();
 }
 
 process.once("SIGTERM", () => {
-  void shutdown();
+  exitAfterShutdown(0);
 });
 
 process.once("SIGINT", () => {
-  void shutdown();
+  exitAfterShutdown(0);
 });
+
+let stopping = false;
+
+function exitAfterShutdown(code: number) {
+  if (stopping) return;
+
+  stopping = true;
+  void shutdown()
+    .then(() => process.exit(code))
+    .catch((error) => {
+      getLoggerFactory("AvoWorker")("shutdown").error(
+        { err: error },
+        "Avo worker shutdown failed",
+      );
+
+      process.exit(1);
+    });
+}

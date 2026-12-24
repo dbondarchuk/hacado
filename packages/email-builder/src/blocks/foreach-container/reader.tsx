@@ -1,4 +1,4 @@
-import { evaluate } from "@hacado/builder/helpers";
+import { evaluate } from "@hacado/utils/expression";
 import { Fragment } from "react";
 import { ForeachContainerReaderProps } from "./schema";
 import { sliceForeachArray } from "./utils";

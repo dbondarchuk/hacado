@@ -4,7 +4,7 @@ import type { I18nFn } from "@hacado/i18n";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { COLORS } from "@hacado/page-builder-base/style";
 import { AccordionItemPropsDefaults } from "../blocks/accordion-item";
-import { AccordionPropsDefaults } from "../blocks/accordion/props.default";
+import { AccordionPropsDefaults } from "../blocks/accordion/defaults";
 import { BeforeAfterPropsDefaults } from "../blocks/before-after/schema";
 import { ContainerPropsDefaults } from "../blocks/container";
 import { HeadingPropsDefaults } from "../blocks/heading/schema";

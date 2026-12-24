@@ -450,8 +450,8 @@ export const SPECIALIST_AGENTS_INDEX = {
     "Use only agent ids returned by avo_listAgents; app agents use opaque ids app:{connectedAppId}:{localAgentId}.",
     "Omit id to create. Pass id (from search/list/get) to load and update an existing artifact via update*.",
     "platform:header is form-based (menu/logo/colors), not a block document. Generative redesign: avo_runAgent with id. Structured form-fill on the header editor: avo_proposePageHeaderChange.",
-    "Blog/gift-card: agent+id for rewrite/redesign; prefer propose_update_* for small field patches.",
-    "Confirm brief with platform_askUser before avo_runAgent. Prefer surface runTurn when already in a builder/app editor. Share editHref after success.",
+    "For existing artifacts, pass the agent the id for rewrite or redesign; prefer installed propose_update_* tools for small field patches.",
+    "Confirm brief with platform_askUser before avo_runAgent. Share editHref after success.",
   ],
 } as const;
 

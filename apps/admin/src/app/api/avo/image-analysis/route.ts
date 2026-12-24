@@ -1,11 +1,11 @@
 import { getServicesContainer, getSession } from "@/app/utils";
-import { prepareAvoImage } from "@/lib/avo/image-input";
 import { analyzeVisualReference } from "@hacado/ai-avo";
 import {
   checkRateLimit,
   getAIProvider,
   resolveModelForTask,
 } from "@hacado/ai-core";
+import { prepareAvoImage } from "@hacado/avo-runtime/image-input";
 import { getLoggerFactory } from "@hacado/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
@@ -127,6 +127,39 @@ export async function POST(request: NextRequest) {
         };
       }),
     );
+
+    if (request.nextUrl.searchParams.get("uploadOnly") === "true") {
+      const media = [];
+      for (const attachment of attachments) {
+        request.signal.throwIfAborted();
+        const png = await sharp(attachment.data).png().toBuffer();
+        const key = `private/avo-inspections/${randomUUID()}.png`;
+        await services.assetsStorage.saveFile(
+          key,
+          Readable.from([png]),
+          png.length,
+          {
+            contentType: "image/png",
+            publicRead: false,
+            cacheControl: "private, no-store",
+          },
+        );
+
+        savedKeys.push(key);
+        await services.redisClient.set(
+          `avo:image-owner:${session.user.organizationId}:${key}`,
+          session.user.id,
+        );
+
+        media.push({
+          storageKey: key,
+          url: `/api/avo/inspection-assets?key=${encodeURIComponent(key)}&requestId=${encodeURIComponent(request.headers.get("x-avo-request-id") ?? "")}`,
+          labelKey: "avo.images.reference",
+        });
+      }
+
+      return NextResponse.json({ media });
+    }
 
     const model = resolveModelForTask("layout_analysis");
     logger.debug(

@@ -43,6 +43,7 @@
     "./utils": "./src/utils.ts",
     "./public-discovery": "./src/lib/public-discovery/index.ts",
     "./ask-user-inputs": "./src/ask-user-inputs.tsx",
+    "./avo-editor-surfaces": "./src/lib/avo-editor-surfaces.ts",
     "./blocks/ai-catalog": "./src/blocks/ai-catalog.ts"
   },
   "devDependencies": {

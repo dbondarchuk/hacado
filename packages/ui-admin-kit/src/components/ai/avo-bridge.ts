@@ -3,7 +3,6 @@ import type {
   AvoContextAttachment,
   AvoProposal,
 } from "@hacado/ai-avo/contracts";
-import type { AskUserRequest } from "@hacado/types/ai";
 
 export const AVO_OPEN_EVENT = "hacado:avo-open" as const;
 export const AVO_REGISTER_SURFACE_EVENT =
@@ -24,37 +23,6 @@ export type OpenAvoDetail = {
   attachment?: AvoContextAttachment | null;
 };
 
-export type AvoSurfaceBridgeTurnInput = {
-  requestId?: string;
-  message: string;
-  actionId?: string;
-  attachment?: AvoContextAttachment | null;
-  signal?: AbortSignal;
-  onProgress?: (label: string) => void;
-  onTextDelta?: (text: string) => void;
-  onMedia?: (media: {
-    storageKey: string;
-    url: string;
-    labelKey: string;
-    viewport?: string;
-  }) => void;
-};
-
-export type AvoSurfaceBridgeTurnResult =
-  | {
-      status: "completed";
-      text: string;
-      applied?: boolean;
-      proposals?: AvoProposal[];
-    }
-  | {
-      status: "waiting_for_user";
-      text?: string;
-      askUser: AskUserRequest;
-      proposals?: AvoProposal[];
-    }
-  | { status: "error"; message: string };
-
 export type AvoSurfaceBridgeRegistration = {
   surface: string;
   /** Static snapshot; prefer getContext when the surface can update live. */
@@ -62,10 +30,22 @@ export type AvoSurfaceBridgeRegistration = {
   getContext?: () => AvoContext;
   /** What the user can attach right now, if anything. */
   getAttachable?: () => AvoContextAttachment | null;
-  /** Surface-local chat turn that can mutate the live canvas/form. */
-  runTurn?: (
-    input: AvoSurfaceBridgeTurnInput,
-  ) => Promise<AvoSurfaceBridgeTurnResult>;
+  fillForm?: (proposal: AvoProposal) => void | Promise<void>;
+  prepareBackgroundTurn?: (input: {
+    message: string;
+    actionId?: string;
+    attachment?: AvoContextAttachment | null;
+  }) => {
+    kind: "app_editor";
+    appId: string;
+    surface: string;
+    request: Record<string, unknown>;
+    snapshot: Record<string, unknown>;
+  };
+  browserAction?: (
+    action: Record<string, unknown>,
+    apply: boolean,
+  ) => Promise<void>;
 };
 
 export type AvoFormFillDetail = {

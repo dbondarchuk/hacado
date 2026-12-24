@@ -1,7 +1,10 @@
+import {
+  prepareAvoImage,
+  prepareAvoScreenshot,
+} from "@hacado/avo-runtime/image-input";
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { prepareAvoImage, prepareAvoScreenshot } from "./image-input";
 
 test("preserves the detail and full extent of tall screenshots for analysis", async () => {
   const png = await sharp({

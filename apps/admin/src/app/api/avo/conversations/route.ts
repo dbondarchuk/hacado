@@ -1,6 +1,7 @@
 import { getSession } from "@/app/utils";
 import {
   getActiveConversation,
+  getConversation,
   saveActiveConversation,
   type StoredAvoMessage,
 } from "@/lib/avo/conversation-store";
@@ -44,6 +45,7 @@ function createConversationId() {
  *                   requestError: { type: string }
  *                   durationMs: { type: number }
  *                   deliveryFailed: { type: boolean }
+ *                   deliveryPending: { type: boolean }
  *                   askUserAnswered: { type: boolean }
  *                   replyToQuestion: { type: [string, "null"] }
  *                   appliedProposalIds:
@@ -57,7 +59,7 @@ function createConversationId() {
  *   "500":
  *     description: Request failed.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/conversations")("GET");
 
   try {
@@ -68,10 +70,10 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const conversation = await getActiveConversation(
-      user.organizationId,
-      user.id,
-    );
+    const id = request.nextUrl.searchParams.get("id");
+    const conversation = id
+      ? await getConversation(user.organizationId, user.id, id)
+      : await getActiveConversation(user.organizationId, user.id);
 
     if (!conversation) {
       return NextResponse.json({

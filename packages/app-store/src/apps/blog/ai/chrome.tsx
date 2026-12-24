@@ -3,16 +3,14 @@
 import { bodyTextToString } from "@hacado/rte/body-value";
 import { normalizeBlogContent } from "../rich-content";
 
-import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
+import type { AvoContext } from "@hacado/ai-avo";
 import { stockMediaApi } from "@hacado/api-sdk/admin/stock-media";
-import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
+import { useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
   requestUnregisterAvoSurface,
   subscribeAvoFormFill,
-  type AvoSurfaceBridgeTurnInput,
-  type AvoSurfaceBridgeTurnResult,
 } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
@@ -28,7 +26,7 @@ import {
   type ReactNode,
 } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { generateBlogPostAi } from "../actions";
+import { matchesAvoEditorSnapshot } from "../../../lib/avo-editor-snapshot";
 import type { BlogPostUpdateModel } from "../models";
 import {
   BlogAdminKeys,
@@ -44,12 +42,8 @@ import {
   applyBlogAvoFormFill,
   applyBlogProposalToForm,
 } from "./apply-blog-proposal";
-import {
-  BLOG_AI_SSE_DELTA,
-  BLOG_AI_SSE_PROGRESS,
-  type BlogAiDeltaPayload,
-  type BlogAiProgressPayload,
-} from "./events";
+import { blogDraftSnapshot } from "./draft-snapshot";
+import type { BlogAiProposal } from "./schema";
 
 const TOOLBAR_GAP_PX = 4;
 const ASK_AI_BUTTON_CLASS = "h-7 shrink-0 gap-1.5 text-xs";
@@ -59,11 +53,6 @@ type ResolvedAction = {
   id: BlogAiActionId;
   label: string;
 };
-
-function looksLikeJsonPayload(text: string): boolean {
-  const trimmed = text.trim();
-  return trimmed.startsWith("{") || trimmed.startsWith("```");
-}
 
 async function resolveBlogStockUrl(query: string): Promise<string | undefined> {
   try {
@@ -320,8 +309,6 @@ export function BlogPostAiChrome({
     [t],
   );
 
-  const tAll = useI18n();
-
   const buildAvoContext = useCallback((): AvoContext => {
     const values = form.getValues();
     const route =
@@ -361,107 +348,76 @@ export function BlogPostAiChrome({
     generateSlug,
   };
 
-  const runTurn = useCallback(
-    async (
-      input: AvoSurfaceBridgeTurnInput,
-    ): Promise<AvoSurfaceBridgeTurnResult> => {
-      const trimmed = input.message.trim();
+  const currentDraft = useCallback(() => {
+    const values = form.getValues();
+    return {
+      title: values.title,
+      slug: values.slug,
+      tags: values.tags,
+      content: normalizeBlogContent(values.content),
+      publicationDate: values.publicationDate,
+      isPublished: values.isPublished,
+      featuredImage: values.featuredImage,
+    };
+  }, [form]);
 
-      if (!trimmed) {
-        return { status: "error", message: t("ai.errorGeneric") };
-      }
+  const currentSnapshot = useCallback(() => {
+    const draft = currentDraft();
+    return blogDraftSnapshot(
+      postId,
+      draft,
+      form.getFieldState("publicationDate").isDirty,
+    );
+  }, [currentDraft, form, postId]);
 
-      const values = form.getValues();
-      const actionId = input.actionId?.trim() || "custom_instruction";
+  const prepareBackgroundTurn = useCallback(
+    (input: { message: string; actionId?: string }) => ({
+      kind: "app_editor" as const,
+      appId,
+      surface: "blog" as const,
+      request: {
+        actionId: input.actionId?.trim() || "custom_instruction",
+        instruction: input.message.trim(),
+        postId,
+        ...currentDraft(),
+      },
+      snapshot: currentSnapshot(),
+    }),
+    [appId, postId, currentDraft, currentSnapshot],
+  );
 
-      try {
-        const result = await generateBlogPostAi(
-          appId,
-          {
-            actionId,
-            instruction: trimmed,
-            postId,
-            title: values.title,
-            slug: values.slug,
-            tags: values.tags,
-            content: normalizeBlogContent(values.content),
-            publicationDate: values.publicationDate,
-            isPublished: values.isPublished,
-            featuredImage: values.featuredImage,
-          },
-          {
-            signal: input.signal,
-            onEvent: (event, data) => {
-              if (event === BLOG_AI_SSE_PROGRESS) {
-                const payload = data as BlogAiProgressPayload | undefined;
-                if (!payload) return;
-
-                const label = resolveI18nLabel(tAll, payload, "admin");
-
-                if (label) input.onProgress?.(label);
-                return;
-              }
-
-              if (event === BLOG_AI_SSE_DELTA) {
-                const payload = data as BlogAiDeltaPayload | undefined;
-                if (!payload?.text) return;
-                if (looksLikeJsonPayload(payload.text)) return;
-
-                input.onTextDelta?.(payload.text);
-              }
-            },
-          },
-        );
-
-        if (result.status === "waiting_for_user") {
-          return {
-            status: "waiting_for_user",
-            askUser: result.askUser,
-            text: result.text,
-            proposals: result.relatedProposals,
-          };
-        }
-
-        const patched = editorDraftWasPatched(result.proposal);
-
-        if (patched) {
-          let featuredImage: string | undefined;
-
-          if (result.proposal.featuredImageQuery?.trim()) {
-            featuredImage = await resolveBlogStockUrl(
-              result.proposal.featuredImageQuery,
-            );
-          }
-
-          await applyBlogProposalToForm(
-            applyInputRef.current,
-            result.proposal,
-            featuredImage,
+  const browserAction = useCallback(
+    async (action: Record<string, unknown>, apply: boolean) => {
+      const verify = () => {
+        if (
+          !matchesAvoEditorSnapshot(action, {
+            appId,
+            surface: "blog",
+            snapshot: currentSnapshot(),
+          })
+        ) {
+          throw new Error(
+            "The blog editor changed. Restore the original draft before applying.",
           );
         }
+      };
 
-        return {
-          status: "completed",
-          text: result.proposal.summary?.trim() || t("ai.summaryFallback"),
-          applied: patched,
-          proposals: result.relatedProposals,
-        };
-      } catch (error: any) {
-        if (
-          (error instanceof DOMException && error.name === "AbortError") ||
-          (error instanceof Error && error.name === "AbortError") ||
-          input.signal?.aborted
-        ) {
-          return { status: "error", message: "Aborted" };
-        }
+      verify();
+      if (!apply) return;
 
-        return {
-          status: "error",
-          message: error?.message || t("ai.errorGeneric"),
-        };
+      const proposal = action.proposal as BlogAiProposal;
+      if (!proposal || typeof proposal !== "object") {
+        throw new Error("Invalid blog proposal");
       }
+
+      const image = proposal.featuredImageQuery?.trim()
+        ? await resolveBlogStockUrl(proposal.featuredImageQuery)
+        : undefined;
+
+      verify();
+      await applyBlogProposalToForm(applyInputRef.current, proposal, image);
     },
-    [appId, form, postId, t, tAll],
+    [appId, currentSnapshot],
   );
 
   const openInAvo = useCallback(
@@ -482,7 +438,8 @@ export function BlogPostAiChrome({
         surface: "blog",
         context: buildAvoContext(),
         getContext: buildAvoContext,
-        runTurn,
+        prepareBackgroundTurn,
+        browserAction,
       });
     };
 
@@ -493,7 +450,7 @@ export function BlogPostAiChrome({
       subscription.unsubscribe();
       requestUnregisterAvoSurface("blog");
     };
-  }, [buildAvoContext, form, runTurn]);
+  }, [buildAvoContext, form, prepareBackgroundTurn, browserAction]);
 
   useEffect(() => {
     return subscribeAvoFormFill((detail) => {

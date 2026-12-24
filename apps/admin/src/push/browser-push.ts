@@ -24,6 +24,7 @@ function navigateFromPushMessage(url: string): void {
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
   if (target === current) {
+    if (next.searchParams.has("avoTask")) window.location.reload();
     return;
   }
 

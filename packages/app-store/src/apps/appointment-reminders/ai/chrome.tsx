@@ -1,14 +1,12 @@
 "use client";
 
-import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
-import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
+import type { AvoContext } from "@hacado/ai-avo";
+import { useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
   requestUnregisterAvoSurface,
   subscribeAvoFormFill,
-  type AvoSurfaceBridgeTurnInput,
-  type AvoSurfaceBridgeTurnResult,
 } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
@@ -23,7 +21,7 @@ import {
   useState,
 } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { generateAppointmentReminderAi } from "../actions";
+import { matchesAvoEditorSnapshot } from "../../../lib/avo-editor-snapshot";
 import type { AppointmentReminderUpdateModel } from "../models";
 import {
   AppointmentRemindersAdminKeys,
@@ -39,13 +37,10 @@ import {
   applyAppointmentReminderAvoFormFill,
   applyAppointmentReminderProposalToForm,
 } from "./apply-reminder-proposal";
-import {
-  APPOINTMENT_REMINDERS_AI_SSE_DELTA,
-  APPOINTMENT_REMINDERS_AI_SSE_PROGRESS,
-  type AppointmentRemindersAiDeltaPayload,
-  type AppointmentRemindersAiProgressPayload,
-} from "./events";
-import type { AppointmentReminderAiDraftContext } from "./schema";
+import type {
+  AppointmentReminderAiDraftContext,
+  AppointmentReminderAiProposal,
+} from "./schema";
 
 const TOOLBAR_GAP_PX = 4;
 const ASK_AI_BUTTON_CLASS = "h-7 shrink-0 gap-1.5 text-xs";
@@ -55,11 +50,6 @@ type ResolvedAction = {
   id: AppointmentReminderAiActionId;
   label: string;
 };
-
-function looksLikeJsonPayload(text: string): boolean {
-  const trimmed = text.trim();
-  return trimmed.startsWith("{") || trimmed.startsWith("```");
-}
 
 function asNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -302,7 +292,6 @@ export function AppointmentReminderAiChrome({
     AppointmentRemindersAdminKeys
   >(appointmentRemindersAdminNamespace);
 
-  const tAll = useI18n();
   const quickActions = useMemo<ResolvedAction[]>(
     () =>
       APPOINTMENT_REMINDER_AI_ACTIONS.filter(
@@ -335,96 +324,53 @@ export function AppointmentReminderAiChrome({
     };
   }, [appId, form, reminderId]);
 
-  const runTurn = useCallback(
-    async (
-      input: AvoSurfaceBridgeTurnInput,
-    ): Promise<AvoSurfaceBridgeTurnResult> => {
-      const trimmed = input.message.trim();
-      if (!trimmed) {
-        return { status: "error", message: t("ai.errorGeneric") };
+  const currentDraft = useCallback(() => draftFromForm(form), [form]);
+  const prepareBackgroundTurn = useCallback(
+    (input: { message: string; actionId?: string }) => {
+      const draft = currentDraft();
+      const { type: timingType, ...draftFields } = draft;
+      return {
+        kind: "app_editor" as const,
+        surface: "appointment-reminders" as const,
+        appId,
+        request: {
+          actionId: input.actionId?.trim() || "custom_instruction",
+          instruction: input.message.trim(),
+          reminderId,
+          timingType,
+          ...draftFields,
+        },
+        snapshot: { reminderId: reminderId ?? null, draft },
+      };
+    },
+    [appId, currentDraft, reminderId],
+  );
+
+  const browserAction = useCallback(
+    async (action: Record<string, unknown>, apply: boolean) => {
+      if (
+        !matchesAvoEditorSnapshot(action, {
+          appId,
+          surface: "appointment-reminders",
+          snapshot: {
+            reminderId: reminderId ?? null,
+            draft: currentDraft(),
+          },
+        })
+      ) {
+        throw new Error(
+          "The reminder changed. Restore the original draft before applying.",
+        );
       }
 
-      const draft = draftFromForm(form);
-      const actionId = input.actionId?.trim() || "custom_instruction";
-      const { type: timingType, ...draftFields } = draft;
-
-      try {
-        const result = await generateAppointmentReminderAi(
-          appId,
-          {
-            actionId,
-            instruction: trimmed,
-            reminderId,
-            timingType,
-            ...draftFields,
-          },
-          {
-            signal: input.signal,
-            onEvent: (event, data) => {
-              if (event === APPOINTMENT_REMINDERS_AI_SSE_PROGRESS) {
-                const payload = data as
-                  | AppointmentRemindersAiProgressPayload
-                  | undefined;
-
-                if (!payload) return;
-
-                const label = resolveI18nLabel(tAll, payload, "admin");
-
-                if (label) input.onProgress?.(label);
-                return;
-              }
-
-              if (event === APPOINTMENT_REMINDERS_AI_SSE_DELTA) {
-                const payload = data as
-                  | AppointmentRemindersAiDeltaPayload
-                  | undefined;
-
-                if (!payload?.text || looksLikeJsonPayload(payload.text)) {
-                  return;
-                }
-
-                input.onTextDelta?.(payload.text);
-              }
-            },
-          },
+      if (apply) {
+        applyAppointmentReminderProposalToForm(
+          form,
+          action.proposal as AppointmentReminderAiProposal,
         );
-
-        if (result.status === "waiting_for_user") {
-          return {
-            status: "waiting_for_user",
-            askUser: result.askUser,
-            text: result.text,
-            proposals: result.relatedProposals,
-          };
-        }
-
-        const patched = editorDraftWasPatched(result.proposal);
-        if (patched) {
-          applyAppointmentReminderProposalToForm(form, result.proposal);
-        }
-
-        return {
-          status: "completed",
-          text: result.proposal.summary?.trim() || t("ai.summaryFallback"),
-          applied: patched,
-          proposals: result.relatedProposals,
-        };
-      } catch (error: any) {
-        if (
-          (error instanceof DOMException && error.name === "AbortError") ||
-          (error instanceof Error && error.name === "AbortError") ||
-          input.signal?.aborted
-        ) {
-          return { status: "error", message: "Aborted" };
-        }
-
-        return {
-          status: "error",
-          message: error?.message || t("ai.errorGeneric"),
-        };
       }
     },
-    [appId, form, reminderId, t, tAll],
+    [appId, currentDraft, form, reminderId],
   );
 
   const openInAvo = useCallback(
@@ -445,7 +391,8 @@ export function AppointmentReminderAiChrome({
         surface: "appointment-reminders",
         context: buildAvoContext(),
         getContext: buildAvoContext,
-        runTurn,
+        prepareBackgroundTurn,
+        browserAction,
       });
     };
 
@@ -456,7 +403,7 @@ export function AppointmentReminderAiChrome({
       subscription.unsubscribe();
       requestUnregisterAvoSurface("appointment-reminders");
     };
-  }, [buildAvoContext, form, runTurn]);
+  }, [buildAvoContext, form, prepareBackgroundTurn, browserAction]);
 
   useEffect(() => {
     return subscribeAvoFormFill((detail) => {

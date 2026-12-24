@@ -1,7 +1,7 @@
 import {
   getExpressionError,
   MAX_EXPRESSION_LENGTH,
-} from "@hacado/builder/helpers";
+} from "@hacado/utils/expression";
 import * as z from "zod";
 import type { BaseStyleDictionary, BlockStyles } from "./types";
 import { zBreakpoint, zStateWithTarget } from "./zod";

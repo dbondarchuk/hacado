@@ -98,6 +98,12 @@ export function BuilderAvoSurface(props: {
                 : undefined,
           });
       },
+      browserAction: async (action, apply) => {
+        const handler = useBuilderAIStore.getState().surfaceBrowserAction;
+        if (!handler) throw new Error("Builder is not ready");
+
+        await handler(action, apply);
+      },
       runTurn: async (input) => {
         const turn = useBuilderAIStore.getState().surfaceRunTurn;
 

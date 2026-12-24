@@ -605,9 +605,11 @@ export const AppointmentScheduleForm: React.FC<
         dateTime: dateTime?.toISOString?.() ?? undefined,
         promoCode: promoCode || undefined,
         totalPrice: price,
+        note: form.getValues("note") || undefined,
       },
     };
   }, [
+    form,
     pathname,
     isEdit,
     id,
@@ -632,6 +634,15 @@ export const AppointmentScheduleForm: React.FC<
         surface: AVO_APPOINTMENT_SURFACE,
         context: buildAvoContext(),
         getContext: buildAvoContext,
+        fillForm: (proposal) =>
+          applyAppointmentProposalToForm(
+            form.setValue as (
+              name: string,
+              value: unknown,
+              options?: object,
+            ) => void,
+            proposal,
+          ),
       });
     };
 

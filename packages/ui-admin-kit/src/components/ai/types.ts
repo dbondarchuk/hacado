@@ -13,7 +13,7 @@ export type AiChatStreamSegment =
       }>;
     };
 
-/** Minimal chat message shape shared by Builder, Blog, and other hosts. */
+/** Minimal chat message shape shared by chat hosts. */
 export type AiChatMessage = {
   id: string;
   role: "user" | "assistant";

@@ -36,8 +36,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCallback, useMemo } from "react";
+import { inlineTextShortcuts } from "../inline-text/shortcuts";
 import { TypewriterPhrase, TypewriterTextProps } from "./schema";
-import { typewriterTextShortcuts } from "./shortcuts";
 import { styles } from "./styles";
 
 function SortablePhraseRow({
@@ -188,7 +188,7 @@ export const TypewriterTextConfiguration = deepMemo(
         styles={data.style ?? {}}
         onStylesChange={updateStyle}
         availableStyles={styles}
-        shortcuts={typewriterTextShortcuts}
+        shortcuts={inlineTextShortcuts}
         base={base}
         onBaseChange={onBaseChange}
       >

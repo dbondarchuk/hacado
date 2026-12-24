@@ -1,6 +1,5 @@
 import PageContainer from "@/components/admin/layout/page-container";
 import { OpenPaymentDetailsFromQuery } from "@/components/admin/payments/table/open-payment-details-from-query";
-import { PaymentMobileCardSkeleton } from "@/components/admin/payments/table/payment-mobile-card";
 import { PaymentsTable } from "@/components/admin/payments/table/table";
 import { PaymentsTableAction } from "@/components/admin/payments/table/table-action";
 import {
@@ -8,6 +7,7 @@ import {
   paymentsSearchParamsSerializer,
 } from "@hacado/api-sdk/admin/search-params/payments";
 import { getI18nAsync } from "@hacado/i18n/server";
+import { PaymentMobileCardSkeleton } from "@hacado/ui-admin-kit/payments";
 import { DataTableSkeleton } from "@hacado/ui-admin/data-table";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { Metadata } from "next";

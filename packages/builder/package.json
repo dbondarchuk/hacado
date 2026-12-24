@@ -43,6 +43,7 @@
     "@hacado/i18n": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
+    "@hacado/utils": "*",
     "@uiw/react-json-view": "2.0.0-alpha.30",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.555.0",

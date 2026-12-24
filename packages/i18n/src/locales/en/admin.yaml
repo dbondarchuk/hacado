@@ -4885,6 +4885,15 @@ ai:
   askUserSubmit: Send answer
 avo:
   title: Avo
+  jumpToLatest: Jump to the latest message
+  editorChangesReady: Changes ready to apply
+  taskReady: Avo has an update
+  taskReadyDescription: Open Avo to continue your task.
+  actionUncertain: The previous Apply may have finished. Check the editor before continuing without applying again.
+  continueWithoutApplying: Continue without applying again
+  unseenUpdates: Updates available
+  skipQuestionAnswer: Skip this question and continue.
+  confirmUrlChange: This changes the page URL and may affect existing links. Apply the change?
   siteLook:
     screenshotLinkQuestion: Cloudflare blocked the site preview. Can you paste a public link to a screenshot of the page?
     screenshotLinkReason: The site blocks automated previews.

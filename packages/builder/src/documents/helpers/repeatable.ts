@@ -1,5 +1,5 @@
+import { evaluate } from "@hacado/utils/expression";
 import { BlockRepeatable } from "../types";
-import { evaluate } from "./evaluate";
 
 export const REPEATABLE_ITEM_NAME_REGEX = /^[a-zA-Z_$][a-zA-Z_$0-9]*$/;
 

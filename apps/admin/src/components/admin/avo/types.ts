@@ -29,6 +29,10 @@ export function removeAvoMessageMedia(
 }
 
 export type AvoChatMessage = AiChatMessage & {
+  deliveryPending?: boolean;
+  taskId?: string;
+  taskResultEventId?: string;
+  uncertainProposalIds?: string[];
   proposals?: AvoProposal[];
   /** @deprecated Prefer proposalStatuses; kept for older saved chats. */
   appliedProposalIds?: string[];
@@ -92,6 +96,14 @@ export function markPendingAvoProposalsIgnored(
 
     for (const proposal of entry.proposals) {
       if (getAvoProposalOutcome(entry, proposal.id) !== "pending") continue;
+      if (
+        entry.taskId &&
+        (proposal.payload?.avoBuilderAction ||
+          proposal.payload?.avoFormAction ||
+          proposal.payload?.avoEditorAction)
+      ) {
+        continue;
+      }
 
       proposalStatuses[proposal.id] = "ignored";
       changed = true;
@@ -106,6 +118,12 @@ export function markPendingAvoProposalsIgnored(
 export type AvoSurfaceTurnInput = {
   message: string;
   requestId?: string;
+  userMessageId?: string;
+  conversationId?: string;
+  messages?: AvoChatMessage[];
+  replyToQuestion?: string | null;
+  imageKeys?: string[];
+  onImageAnalysis?: (analysis: string) => void;
   actionId?: string;
   attachment?: AvoContextAttachment | null;
   signal?: AbortSignal;
@@ -125,28 +143,44 @@ export type AvoSurfaceTurnResult =
       text: string;
       applied?: boolean;
       proposals?: AvoProposal[];
+      taskId?: string;
+      taskResultEventId?: string;
     }
   | {
       status: "waiting_for_user";
       text?: string;
       askUser: AskUserRequest;
       proposals?: AvoProposal[];
+      taskId?: string;
+      taskResultEventId?: string;
     }
   | { status: "error"; message: string };
 
 export type AvoSurfaceAdapter = {
   surface: string;
   getContext: () => AvoContext;
+  prepareBackgroundTurn?: (input: {
+    message: string;
+    actionId?: string;
+    attachment?: AvoContextAttachment | null;
+  }) => {
+    kind: "app_editor";
+    appId: string;
+    surface: string;
+    request: Record<string, unknown>;
+    snapshot: Record<string, unknown>;
+  };
   fillForm?: (proposal: AvoProposal) => void | Promise<void>;
   /** Live candidate the user can attach for extra focus (block, selection, …). */
   getAttachable?: () => AvoContextAttachment | null;
   /** Focus an attached item in the host UI (optional). */
   focusAttachment?: (attachment: AvoContextAttachment) => void;
-  /**
-   * When present, Avo routes the chat turn through this surface-local engine
-   * (builder / gift-card / blog / …) so mutations apply to the live UI.
-   */
+  /** Prepare and submit a persistent builder task from the live document. */
   runTurn?: (input: AvoSurfaceTurnInput) => Promise<AvoSurfaceTurnResult>;
+  browserAction?: (
+    action: Record<string, unknown>,
+    apply: boolean,
+  ) => Promise<void>;
 };
 
 export type PendingAvoProposal = {

@@ -1,6 +1,10 @@
 "use client";
 
 import { openBuilderAvo } from "@/components/admin/avo/open-avo";
+import {
+  PersistentAvoTaskError,
+  runPersistentAvoChat,
+} from "@/components/admin/avo/persistent-chat";
 import type {
   AvoSurfaceTurnInput,
   AvoSurfaceTurnResult,
@@ -26,118 +30,12 @@ import {
   useSetSelectedBlockId,
 } from "@hacado/builder/editor";
 import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import { useStore } from "zustand";
-import { runBuilderAIChat } from "./api";
 import type { BuilderAIApplyError } from "./apply-error";
+import { builderActionMatches } from "./browser-action";
 import { useBuilderAIStore, type BuilderAIConfig } from "./store";
-import {
-  type AttachedBlock,
-  type BuilderAIChatMessage,
-  type BuilderAIStreamSegment,
-} from "./types";
-
-const PROGRESS_MAX_VISIBLE = 12;
-const PROGRESS_IDLE_MS = 5_000;
-
-const PROGRESS_FILLER_KEYS = [
-  "drafting",
-  "preparing",
-  "doubleChecking",
-  "polishing",
-  "styles",
-  "pixels",
-  "blocks",
-  "margins",
-  "lineBreaks",
-  "looseEnds",
-  "stillThinking",
-  "spirits",
-  "mustache",
-  "hero",
-] as const;
-
-function appendStepSegment(
-  segments: BuilderAIStreamSegment[],
-  label: string,
-): BuilderAIStreamSegment[] {
-  const last = segments[segments.length - 1];
-
-  if (last?.type === "steps") {
-    if (last.steps[last.steps.length - 1] === label) return segments;
-
-    return [
-      ...segments.slice(0, -1),
-      { type: "steps", steps: [...last.steps, label] },
-    ];
-  }
-
-  return [...segments, { type: "steps", steps: [label] }];
-}
-
-function appendTextSegment(
-  segments: BuilderAIStreamSegment[],
-  text: string,
-): BuilderAIStreamSegment[] {
-  if (!text) return segments;
-
-  const last = segments[segments.length - 1];
-
-  if (last?.type === "text") {
-    return [
-      ...segments.slice(0, -1),
-      { type: "text", text: `${last.text}${text}` },
-    ];
-  }
-
-  return [...segments, { type: "text", text }];
-}
-
-function flattenSegmentSteps(segments: BuilderAIStreamSegment[]): string[] {
-  return segments.flatMap((segment) =>
-    segment.type === "steps" ? segment.steps : [],
-  );
-}
-
-function finalizeSegmentsWithSummary(
-  segments: BuilderAIStreamSegment[],
-  summary: string,
-): BuilderAIStreamSegment[] {
-  const withoutTrailingEmptyText = [...segments];
-
-  while (withoutTrailingEmptyText.length) {
-    const last = withoutTrailingEmptyText[withoutTrailingEmptyText.length - 1];
-
-    if (last?.type === "text" && !last.text.trim()) {
-      withoutTrailingEmptyText.pop();
-      continue;
-    }
-
-    break;
-  }
-
-  const trimmed = summary.trim();
-
-  if (!trimmed) return withoutTrailingEmptyText;
-
-  const last = withoutTrailingEmptyText[withoutTrailingEmptyText.length - 1];
-
-  if (last?.type === "text") {
-    if (last.text.trim() === trimmed) return withoutTrailingEmptyText;
-
-    // Keep earlier plan text; append the done summary as its own segment.
-    if (last.text.trim() && last.text.trim() !== trimmed) {
-      return [...withoutTrailingEmptyText, { type: "text", text: trimmed }];
-    }
-
-    return [
-      ...withoutTrailingEmptyText.slice(0, -1),
-      { type: "text", text: trimmed },
-    ];
-  }
-
-  return [...withoutTrailingEmptyText, { type: "text", text: trimmed }];
-}
+import { type AttachedBlock, type BuilderAIChatMessage } from "./types";
 
 type Translate = {
   (key: string): string;
@@ -150,14 +48,6 @@ type QuickActionOptions = {
 };
 
 type BuilderAIActions = {
-  run: (
-    message: string,
-    actionId?: string,
-    attachmentOverride?: AttachedBlock | null,
-    options?: { replyToQuestion?: string },
-  ) => Promise<void>;
-  stop: () => void;
-  retryFromMessage: (assistantMessageId: string) => Promise<void>;
   runQuickAction: (
     label: string,
     actionId: string,
@@ -280,28 +170,13 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
   const editorStore = useEditorStateStore();
   const t = useI18n("builder");
   const tAll = useI18n();
-  // Real SSE steps + idle filler when nothing new arrives for a bit.
-  const progressStepsRef = useRef<string[]>([]);
-  const liveSegmentsRef = useRef<BuilderAIStreamSegment[]>([]);
-  const progressIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-
-  const progressFillerIndexRef = useRef(0);
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const liveAssistantIdRef = useRef<string | null>(null);
-
   const setConfig = useBuilderAIStore((s) => s.setConfig);
   const registerOpenPanel = useBuilderAIStore((s) => s.registerOpenPanel);
   const registerSurfaceRunTurn = useBuilderAIStore(
     (s) => s.registerSurfaceRunTurn,
   );
 
-  const openPanel = useBuilderAIStore((s) => s.openPanel);
-  const setLoading = useBuilderAIStore((s) => s.setLoading);
-  const setProgressSteps = useBuilderAIStore((s) => s.setProgressSteps);
   const setMessages = useBuilderAIStore((s) => s.setMessages);
-  const setDraft = useBuilderAIStore((s) => s.setDraft);
   const setAttachedBlock = useBuilderAIStore((s) => s.setAttachedBlock);
   const setConversationId = useBuilderAIStore((s) => s.setConversationId);
   const setApplyError = useBuilderAIStore((s) => s.setApplyError);
@@ -320,13 +195,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     props.documentSettings,
     setConfig,
   ]);
-
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-    };
-  }, []);
 
   useEffect(() => {
     return registerOpenPanel(() => {
@@ -415,102 +283,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     });
   }, [setApplyError, setMessages]);
 
-  const clearIdleProgressTimer = useCallback(() => {
-    if (progressIdleTimerRef.current) {
-      clearTimeout(progressIdleTimerRef.current);
-      progressIdleTimerRef.current = null;
-    }
-  }, []);
-
-  const clearProgress = useCallback(() => {
-    clearIdleProgressTimer();
-    progressStepsRef.current = [];
-    progressFillerIndexRef.current = 0;
-    setProgressSteps([]);
-  }, [clearIdleProgressTimer, setProgressSteps]);
-
-  const syncLiveAssistantProgress = useCallback(() => {
-    const liveId = liveAssistantIdRef.current;
-
-    if (!liveId) return;
-
-    setMessages((current) =>
-      current.map((message) =>
-        message.id === liveId
-          ? {
-              ...message,
-              steps: [...progressStepsRef.current],
-              segments: [...liveSegmentsRef.current],
-            }
-          : message,
-      ),
-    );
-  }, [setMessages]);
-
-  const appendProgressStep = useCallback(
-    (label: string) => {
-      const prev = progressStepsRef.current;
-
-      if (prev[prev.length - 1] === label) return;
-
-      const next =
-        prev.length < PROGRESS_MAX_VISIBLE
-          ? [...prev, label]
-          : [...prev.slice(1), label];
-
-      progressStepsRef.current = next;
-      liveSegmentsRef.current = appendStepSegment(
-        liveSegmentsRef.current,
-        label,
-      );
-
-      setProgressSteps(next);
-      syncLiveAssistantProgress();
-    },
-    [setProgressSteps, syncLiveAssistantProgress],
-  );
-
-  const scheduleIdleFiller = useCallback(() => {
-    clearIdleProgressTimer();
-
-    progressIdleTimerRef.current = setTimeout(() => {
-      const fillers = PROGRESS_FILLER_KEYS.map((key) =>
-        t(`ai.progress.${key}`),
-      );
-
-      let attempts = 0;
-      let label = fillers[progressFillerIndexRef.current % fillers.length]!;
-
-      while (
-        attempts < fillers.length &&
-        progressStepsRef.current[progressStepsRef.current.length - 1] === label
-      ) {
-        progressFillerIndexRef.current += 1;
-        label = fillers[progressFillerIndexRef.current % fillers.length]!;
-        attempts += 1;
-      }
-
-      progressFillerIndexRef.current += 1;
-      appendProgressStep(label);
-      scheduleIdleFiller();
-    }, PROGRESS_IDLE_MS);
-  }, [appendProgressStep, clearIdleProgressTimer, t]);
-
-  const noteProgressActivity = useCallback(() => {
-    scheduleIdleFiller();
-  }, [scheduleIdleFiller]);
-
-  const beginProgress = useCallback(() => {
-    clearIdleProgressTimer();
-    progressFillerIndexRef.current = 0;
-
-    const initial = [t("ai.progress.understanding")];
-    progressStepsRef.current = initial;
-    liveSegmentsRef.current = [{ type: "steps", steps: [...initial] }];
-    setProgressSteps(initial);
-    scheduleIdleFiller();
-  }, [clearIdleProgressTimer, scheduleIdleFiller, setProgressSteps, t]);
-
   const resolveToolStepLabel = useCallback(
     (step: { label: string; labelKey?: string }) =>
       resolveI18nLabel(tAll, step, "admin"),
@@ -598,292 +370,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     [],
   );
 
-  const run = useCallback(
-    async (
-      message: string,
-      actionId?: string,
-      attachmentOverride?: AttachedBlock | null,
-      options?: { replyToQuestion?: string },
-    ) => {
-      if (!document) {
-        setApplyError({
-          message: t("ai.requestFailed"),
-          details: t("ai.documentNotReady"),
-        });
-
-        return;
-      }
-
-      const trimmed = message.trim();
-
-      if (!trimmed) return;
-
-      openPanel();
-      abortControllerRef.current?.abort();
-      const abortController = new AbortController();
-      abortControllerRef.current = abortController;
-      setLoading(true);
-      setApplyError(null);
-      beginProgress();
-
-      const attachment =
-        attachmentOverride === undefined
-          ? useBuilderAIStore.getState().attachedBlock
-          : attachmentOverride;
-
-      if (attachment) {
-        setAttachedBlock(attachment);
-      }
-
-      const priorHistory = toConversationHistory(
-        useBuilderAIStore.getState().messages,
-      );
-
-      const conversationId = ensureConversationId();
-      const replyToQuestion = options?.replyToQuestion?.trim() || null;
-      const userMessage: BuilderAIChatMessage = {
-        id: createId(),
-        role: "user",
-        content: trimmed,
-        attachedBlock: attachment,
-        replyToQuestion,
-        createdAt: Date.now(),
-      };
-
-      const liveAssistantId = createId();
-      liveAssistantIdRef.current = liveAssistantId;
-
-      const liveAssistant: BuilderAIChatMessage = {
-        id: liveAssistantId,
-        role: "assistant",
-        content: "",
-        steps: [...progressStepsRef.current],
-        segments: [...liveSegmentsRef.current],
-        createdAt: Date.now(),
-      };
-
-      setMessages((current) => [
-        ...current.map((message) => {
-          let next = message.documentBeforeApply
-            ? { ...message, documentBeforeApply: undefined }
-            : message;
-
-          if (
-            next.role === "assistant" &&
-            next.askUser &&
-            !next.askUserAnswered
-          ) {
-            next = { ...next, askUserAnswered: true };
-          }
-
-          return next;
-        }),
-        userMessage,
-        liveAssistant,
-      ]);
-
-      setDraft("");
-
-      try {
-        const documentRevision = computeDocumentRevision(document);
-        // Only the explicit chat attachment scopes selection - live canvas
-        // selection alone does not, so asking about another block still works.
-        const selectedBlockIds = attachment ? [attachment.id] : [];
-
-        const response = await runBuilderAIChat({
-          builder: props.builder,
-          requestId: liveAssistantId,
-          document,
-          documentRevision,
-          documentId: props.documentId,
-          conversationId,
-          actionId,
-          message: trimmed,
-          messages: priorHistory,
-          apps: props.apps,
-          args: editorArgs,
-          documentSettings:
-            useBuilderAIStore.getState().config?.documentSettings,
-          signal: abortController.signal,
-          selection: {
-            builder: props.builder,
-            documentId: props.documentId,
-            documentRevision,
-            selectionType: selectedBlockIds.length ? "block" : "document",
-            selectedBlockIds,
-            selectedBlockTypes: attachment ? [attachment.type] : [],
-            selectedSlot: null,
-          },
-          onStep: (step) => {
-            if (step.phase !== "start") return;
-
-            noteProgressActivity();
-            appendProgressStep(resolveToolStepLabel(step));
-          },
-          onTextDelta: (text) => {
-            noteProgressActivity();
-            liveSegmentsRef.current = appendTextSegment(
-              liveSegmentsRef.current,
-              text,
-            );
-
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === liveAssistantId
-                  ? {
-                      ...message,
-                      content: `${message.content}${text}`,
-                      segments: [...liveSegmentsRef.current],
-                    }
-                  : message,
-              ),
-            );
-          },
-        });
-
-        if (response.status === "failed") {
-          throw new Error(response.text || "Avo request failed");
-        }
-
-        setConversationId(response.conversationId);
-
-        const completedSegments = finalizeSegmentsWithSummary(
-          liveSegmentsRef.current,
-          response.text,
-        );
-
-        liveSegmentsRef.current = completedSegments;
-
-        const completedSteps =
-          flattenSegmentSteps(completedSegments).length > 0
-            ? flattenSegmentSteps(completedSegments)
-            : progressStepsRef.current.length > 0
-              ? [...progressStepsRef.current]
-              : [t("ai.progress.understanding")];
-
-        const waitingForUser = response.status === "waiting_for_user";
-        let pendingSlug: string | null = null;
-
-        if (!waitingForUser && response.settingsProposal) {
-          pendingSlug = applySettingsProposalSafely(
-            response.settingsProposal,
-          ).pendingSlug;
-        }
-
-        setMessages((current) =>
-          current.map((message) =>
-            message.id === liveAssistantId
-              ? {
-                  ...message,
-                  content: response.text,
-                  steps: completedSteps,
-                  segments: completedSegments,
-                  status: response.status,
-                  askUser: response.askUser ?? null,
-                  askUserAnswered: false,
-                  proposal: waitingForUser ? null : (response.proposal ?? null),
-                  settingsProposal: waitingForUser
-                    ? null
-                    : (response.settingsProposal ?? null),
-                  pendingSlug: waitingForUser ? null : pendingSlug,
-                }
-              : message,
-          ),
-        );
-
-        if (!waitingForUser && response.proposal?.operations.length) {
-          const documentBeforeApply = JSON.parse(JSON.stringify(document));
-          const applied = applyProposalSafely(response.proposal);
-
-          if (!applied.ok) {
-            const failure = formatApplyFailureReason(applied as any, t);
-
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === liveAssistantId
-                  ? { ...message, applyError: failure }
-                  : message,
-              ),
-            );
-          } else {
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === liveAssistantId
-                  ? { ...message, documentBeforeApply }
-                  : message,
-              ),
-            );
-          }
-        }
-      } catch (err) {
-        if (isAbortError(err)) {
-          setMessages((current) =>
-            current.filter((message) => {
-              if (message.id !== liveAssistantId) return true;
-
-              return Boolean(message.content.trim());
-            }),
-          );
-
-          return;
-        }
-
-        const { classifyAvoFailure } = await import("@/lib/avo/request-error");
-        const failure = {
-          message: t("ai.requestFailed"),
-          details: err instanceof Error ? err.message : String(err),
-        };
-
-        setApplyError(failure);
-        setMessages((current) =>
-          current.map((message) =>
-            message.id === liveAssistantId
-              ? {
-                  ...message,
-                  content: message.content.trim() || t("ai.requestFailed"),
-                  applyError: failure,
-                  requestError: classifyAvoFailure(err),
-                }
-              : message,
-          ),
-        );
-      } finally {
-        if (abortControllerRef.current === abortController) {
-          abortControllerRef.current = null;
-        }
-
-        if (liveAssistantIdRef.current === liveAssistantId) {
-          liveAssistantIdRef.current = null;
-        }
-
-        clearProgress();
-        setLoading(false);
-      }
-    },
-    [
-      appendProgressStep,
-      applyProposalSafely,
-      applySettingsProposalSafely,
-      beginProgress,
-      clearProgress,
-      document,
-      editorArgs,
-      noteProgressActivity,
-      openPanel,
-      props.apps,
-      props.builder,
-      props.documentId,
-      resolveToolStepLabel,
-      setApplyError,
-      setAttachedBlock,
-      setConversationId,
-      setDraft,
-      setLoading,
-      setMessages,
-      t,
-    ],
-  );
-
   const surfaceRunTurn = useCallback(
     async (input: AvoSurfaceTurnInput): Promise<AvoSurfaceTurnResult> => {
       const liveDocument = editorStore.getState().document ?? document;
@@ -956,128 +442,60 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
       try {
         const documentRevision = computeDocumentRevision(liveDocument);
 
-        const response = await runBuilderAIChat({
-          builder: props.builder,
-          requestId: input.requestId,
-          document: liveDocument,
-          documentRevision,
-          documentId: props.documentId,
-          conversationId,
-          actionId: input.actionId,
+        const response = await runPersistentAvoChat({
+          requestId: input.requestId ?? crypto.randomUUID(),
+          userMessageId: input.userMessageId ?? crypto.randomUUID(),
+          conversationId: input.conversationId,
           message: trimmed,
-          messages: priorHistory,
-          apps: props.apps,
-          args: editorArgs,
-          documentSettings:
-            useBuilderAIStore.getState().config?.documentSettings,
+          messages: input.messages,
+          replyToQuestion: input.replyToQuestion,
+          imageKeys: input.imageKeys,
+          context: {
+            route: "",
+            surface: props.builder,
+            mode: props.documentId ? "edit" : "create",
+          },
           signal: input.signal,
-          selection: {
+          handlers: {
+            onTextDelta: input.onTextDelta,
+            onMedia: input.onMedia,
+            onImageAnalysis: input.onImageAnalysis,
+            onBuilderStep: (step) => {
+              if (step.phase === "start") {
+                input.onProgress?.(resolveToolStepLabel(step));
+              }
+            },
+          },
+          builderRequest: {
             builder: props.builder,
-            documentId: props.documentId,
+            document: liveDocument,
             documentRevision,
-            selectionType: selectedBlockIds.length ? "block" : "document",
-            selectedBlockIds,
-            selectedBlockTypes: selectedBlockType ? [selectedBlockType] : [],
-            selectedSlot: null,
+            documentId: props.documentId,
+            conversationId,
+            actionId: input.actionId,
+            message: trimmed,
+            messages: priorHistory,
+            apps: props.apps,
+            args: editorArgs,
+            documentSettings:
+              useBuilderAIStore.getState().config?.documentSettings,
+            selection: {
+              builder: props.builder,
+              documentId: props.documentId,
+              documentRevision,
+              selectionType: selectedBlockIds.length ? "block" : "document",
+              selectedBlockIds,
+              selectedBlockTypes: selectedBlockType ? [selectedBlockType] : [],
+              selectedSlot: null,
+            },
           },
-          onStep: (step) => {
-            if (step.phase !== "start") return;
-
-            input.onProgress?.(resolveToolStepLabel(step));
-          },
-          onTextDelta: (text) => {
-            input.onTextDelta?.(text);
-          },
-          onMedia: (media) => input.onMedia?.(media),
         });
 
-        setConversationId(response.conversationId);
+        if (response.status === "waiting_for_user") return response;
 
-        if (response.status === "failed") {
-          return {
-            status: "error",
-            message: response.text || t("ai.requestFailed"),
-          };
-        }
-
-        if (response.status === "waiting_for_user" && response.askUser) {
-          const askUser = response.askUser;
-
-          setMessages((current) => [
-            ...current,
-            {
-              id: createId(),
-              role: "assistant",
-              content: response.text || askUser.question,
-              askUser,
-              askUserAnswered: false,
-              status: response.status,
-              createdAt: Date.now(),
-            },
-          ]);
-
-          return {
-            status: "waiting_for_user",
-            text: response.text,
-            askUser,
-          };
-        }
-
-        let applied = false;
-
-        if (response.settingsProposal) {
-          applySettingsProposalSafely(response.settingsProposal);
-          applied = true;
-        }
-
-        if (response.proposal?.operations.length) {
-          const applyResult = applyProposalSafely(response.proposal);
-
-          if (!applyResult.ok) {
-            const failure = formatApplyFailureReason(applyResult as any, t);
-
-            setMessages((current) => [
-              ...current,
-              {
-                id: createId(),
-                role: "assistant",
-                content: response.text || failure.message,
-                applyError: failure,
-                status: response.status,
-                createdAt: Date.now(),
-              },
-            ]);
-
-            return {
-              status: "error",
-              message: failure.details
-                ? `${failure.message}: ${failure.details}`
-                : failure.message,
-            };
-          }
-
-          applied = true;
-        }
-
-        setMessages((current) => [
-          ...current,
-          {
-            id: createId(),
-            role: "assistant",
-            content: response.text,
-            status: response.status,
-            proposal: response.proposal ?? null,
-            settingsProposal: response.settingsProposal ?? null,
-            createdAt: Date.now(),
-          },
-        ]);
-
-        return {
-          status: "completed",
-          text: response.text,
-          applied,
-        };
+        return { ...response, status: "completed", text: response.text };
       } catch (err) {
+        if (err instanceof PersistentAvoTaskError) throw err;
         if (isAbortError(err) || input.signal?.aborted) {
           return { status: "error", message: "Aborted" };
         }
@@ -1109,12 +527,63 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     return registerSurfaceRunTurn(surfaceRunTurn);
   }, [registerSurfaceRunTurn, surfaceRunTurn]);
 
-  const stop = useCallback(() => {
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
-    clearProgress();
-    setLoading(false);
-  }, [clearProgress, setLoading]);
+  useEffect(
+    () =>
+      useBuilderAIStore
+        .getState()
+        .registerSurfaceBrowserAction(async (action, apply) => {
+          const config = useBuilderAIStore.getState().config;
+          const liveDocument = editorStore.getState().document ?? document;
+          if (
+            !liveDocument ||
+            !builderActionMatches(action, {
+              builder: props.builder,
+              documentId: props.documentId,
+              documentRevision: computeDocumentRevision(liveDocument),
+              documentSettings: config?.documentSettings,
+            })
+          ) {
+            throw new Error(
+              "The builder or its contents changed. Restore the original document before applying.",
+            );
+          }
+
+          if (!apply) return;
+
+          if (action.proposal) {
+            const applied = applyProposalSafely(
+              action.proposal as DocumentProposal,
+            );
+
+            if (!applied.ok) {
+              throw new Error("Unable to apply the proposed document changes.");
+            }
+          }
+
+          if (action.settingsProposal) {
+            const { pendingSlug } = applySettingsProposalSafely(
+              action.settingsProposal as DocumentSettingsProposal,
+            );
+
+            if (pendingSlug) {
+              useBuilderAIStore
+                .getState()
+                .applyDocumentSettings(
+                  { slug: pendingSlug },
+                  { preserveSlug: true },
+                );
+            }
+          }
+        }),
+    [
+      editorStore,
+      document,
+      props.builder,
+      props.documentId,
+      applyProposalSafely,
+      applySettingsProposalSafely,
+    ],
+  );
 
   const runQuickAction = useCallback(
     async (label: string, actionId: string, options?: QuickActionOptions) => {
@@ -1151,56 +620,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
       });
     },
     [resolveBlockLabel, selectedBlockId, setAttachedBlock],
-  );
-
-  const retryFromMessage = useCallback(
-    async (assistantMessageId: string) => {
-      if (useBuilderAIStore.getState().loading) return;
-
-      const current = useBuilderAIStore.getState().messages;
-      const assistantIndex = current.findIndex(
-        (message) => message.id === assistantMessageId,
-      );
-
-      if (assistantIndex < 0) return;
-
-      let latestAssistantIndex = -1;
-
-      for (let index = current.length - 1; index >= 0; index -= 1) {
-        if (current[index]?.role === "assistant") {
-          latestAssistantIndex = index;
-          break;
-        }
-      }
-
-      if (assistantIndex !== latestAssistantIndex) return;
-
-      const assistantMessage = current[assistantIndex]!;
-      let userIndex = assistantIndex - 1;
-
-      while (userIndex >= 0 && current[userIndex]?.role !== "user") {
-        userIndex -= 1;
-      }
-
-      const userMessage = userIndex >= 0 ? current[userIndex] : null;
-
-      if (!userMessage) return;
-
-      if (assistantMessage.documentBeforeApply) {
-        dispatch({
-          type: "document",
-          value: { document: assistantMessage.documentBeforeApply },
-        });
-      }
-
-      setMessages(current.slice(0, userIndex));
-      await run(
-        userMessage.content,
-        undefined,
-        userMessage.attachedBlock ?? null,
-      );
-    },
-    [dispatch, run, setMessages],
   );
 
   const openCustomInPanel = useCallback(() => {
@@ -1245,10 +664,6 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
 
   useEffect(() => {
     registerBuilderAIActions({
-      run: (message, actionId, attachmentOverride, options) =>
-        run(message, actionId, attachmentOverride, options),
-      stop,
-      retryFromMessage,
       runQuickAction,
       openCustomInPanel,
       applyProposal: (proposal, messageId) => {
@@ -1288,13 +703,10 @@ export function BuilderAIRuntime(props: BuilderAIConfig) {
     attachBlockById,
     document,
     openCustomInPanel,
-    retryFromMessage,
-    run,
     runQuickAction,
     selectedBlockId,
     setAttachedBlock,
     setMessages,
-    stop,
   ]);
 
   return null;
@@ -1348,15 +760,6 @@ export function useBuilderAI() {
     clearAttachedBlock: () => {
       actionsBridge.current?.clearAttachedBlock();
     },
-    run: async (message: string, actionId?: string) => {
-      await actionsBridge.current?.run(message, actionId);
-    },
-    stop: () => {
-      actionsBridge.current?.stop();
-    },
-    retryFromMessage: async (assistantMessageId: string) => {
-      await actionsBridge.current?.retryFromMessage(assistantMessageId);
-    },
     runQuickAction: async (
       label: string,
       actionId: string,
@@ -1384,40 +787,6 @@ export function useBuilderAI() {
     },
     dismissPendingSlug: (messageId: string) => {
       updateMessage(messageId, { pendingSlug: null });
-    },
-    answerAskUser: (messageId: string, answer: string) => {
-      const trimmed = answer.trim();
-
-      if (!trimmed || useBuilderAIStore.getState().loading) return;
-
-      const question = useBuilderAIStore
-        .getState()
-        .messages.find((entry) => entry.id === messageId)
-        ?.askUser?.question?.trim();
-
-      updateMessage(messageId, { askUserAnswered: true });
-      void actionsBridge.current?.run(
-        trimmed,
-        undefined,
-        undefined,
-        question ? { replyToQuestion: question } : undefined,
-      );
-    },
-    skipAskUser: (messageId: string) => {
-      if (useBuilderAIStore.getState().loading) return;
-
-      const question = useBuilderAIStore
-        .getState()
-        .messages.find((entry) => entry.id === messageId)
-        ?.askUser?.question?.trim();
-
-      updateMessage(messageId, { askUserAnswered: true });
-      void actionsBridge.current?.run(
-        "Skipped",
-        undefined,
-        undefined,
-        question ? { replyToQuestion: question } : undefined,
-      );
     },
     discardProposal,
   };

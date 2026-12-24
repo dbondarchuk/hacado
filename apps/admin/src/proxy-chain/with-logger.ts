@@ -18,7 +18,6 @@ export const withLogger: MiddlewareProxy = (next) => {
 
     const isAvoChat =
       request.nextUrl.pathname.startsWith("/api/avo/") ||
-      request.nextUrl.pathname === "/api/builder-ai/chat" ||
       /^\/api\/apps\/[^/]+\/admin\/ai\/generate$/.test(
         request.nextUrl.pathname,
       ) ||

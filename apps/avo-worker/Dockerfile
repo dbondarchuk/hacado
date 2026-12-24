@@ -8,6 +8,7 @@ COPY apps/avo-worker ./apps/avo-worker
 COPY packages ./packages
 COPY docs/content ./docs/content
 COPY tsconfig.json turbo.json ./
+RUN yarn workspace @hacado/i18n generate-locales
 RUN yarn turbo run build --filter=@hacado/avo-worker
 
 FROM mcr.microsoft.com/playwright:v1.58.0-noble

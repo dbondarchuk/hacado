@@ -115,6 +115,12 @@ type BuilderAIStore = {
   focusBlockFn: FocusBlockFn | null;
   /** Avo surface-local turn (builder AI + apply). */
   surfaceRunTurn: BuilderSurfaceRunTurn | null;
+  surfaceBrowserAction:
+    | ((action: Record<string, unknown>, apply: boolean) => Promise<void>)
+    | null;
+  registerSurfaceBrowserAction: (
+    fn: (action: Record<string, unknown>, apply: boolean) => Promise<void>,
+  ) => () => void;
   setConfig: (config: BuilderAIConfig) => void;
   registerSurfaceRunTurn: (fn: BuilderSurfaceRunTurn) => () => void;
   setLoading: (loading: boolean) => void;
@@ -166,6 +172,15 @@ export const useBuilderAIStore = create<BuilderAIStore>((set, get) => ({
   selectedBlockType: null,
   focusBlockFn: null,
   surfaceRunTurn: null,
+  surfaceBrowserAction: null,
+  registerSurfaceBrowserAction: (fn) => {
+    set({ surfaceBrowserAction: fn });
+    return () => {
+      if (get().surfaceBrowserAction === fn) {
+        set({ surfaceBrowserAction: null });
+      }
+    };
+  },
   setConfig: (config) => {
     const prev = get().config;
     const documentChanged =

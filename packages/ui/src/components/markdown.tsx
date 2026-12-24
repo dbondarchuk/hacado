@@ -1,3 +1,4 @@
+import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -7,12 +8,14 @@ export type MarkdownProps = {
   markdown: string;
   className?: string;
   prose?: "prose" | "none" | "simple";
+  components?: Components;
 };
 
 export const Markdown: React.FC<MarkdownProps> = ({
   markdown,
   className,
   prose = "prose",
+  components,
 }) => {
   return (
     <div
@@ -24,7 +27,10 @@ export const Markdown: React.FC<MarkdownProps> = ({
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+      <ReactMarkdown
+        components={components}
+        remarkPlugins={[remarkGfm, remarkBreaks]}
+      >
         {markdown}
       </ReactMarkdown>
     </div>

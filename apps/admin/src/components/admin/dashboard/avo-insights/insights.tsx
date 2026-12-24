@@ -210,22 +210,17 @@ export function AvoInsights({
 
   useEffect(() => {
     void load();
-    const interval = setInterval(() => {
-      void load();
-    }, 30_000);
-
     const update = () => {
       void load();
     };
 
     window.addEventListener("avo-insights-changed", update);
-    window.addEventListener("focus", update);
+    if (!compact) window.addEventListener("focus", update);
     return () => {
-      clearInterval(interval);
       window.removeEventListener("avo-insights-changed", update);
       window.removeEventListener("focus", update);
     };
-  }, [load]);
+  }, [load, compact]);
 
   const open = useCallback(
     async (id: string) => {

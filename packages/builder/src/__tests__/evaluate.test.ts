@@ -1,6 +1,6 @@
+import { evaluate } from "@hacado/utils/expression";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evaluate } from "../documents/helpers/evaluate";
 
 const args = {
   addons: [{ price: 10 }, { price: 0 }],

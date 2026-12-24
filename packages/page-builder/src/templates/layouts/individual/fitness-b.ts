@@ -3,7 +3,7 @@ import { generateId } from "@hacado/builder/helpers";
 import type { I18nFn } from "@hacado/i18n";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { AccordionItemPropsDefaults } from "../../../blocks/accordion-item";
-import { AccordionPropsDefaults } from "../../../blocks/accordion/props.default";
+import { AccordionPropsDefaults } from "../../../blocks/accordion/defaults";
 import { ImagePropsDefaults } from "../../../blocks/image/schema";
 import { LightboxPropsDefaults } from "../../../blocks/lightbox/schema";
 import { imageBackgroundStyle } from "../../fluid-helpers";

@@ -46,6 +46,7 @@
     "@hacado/rte": "*",
     "@hacado/ui": "*",
     "@hacado/ui-admin": "*",
+    "@hacado/utils": "*",
     "@hacado/api-sdk": "*",
     "@hacado/i18n": "*",
     "lucide-react": "^0.555.0",

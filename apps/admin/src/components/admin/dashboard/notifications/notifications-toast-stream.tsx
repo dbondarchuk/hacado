@@ -2,6 +2,16 @@
 
 import { authClient } from "@/app/auth-client";
 import {
+  playAvoNotificationSound,
+  prepareAvoNotificationSound,
+} from "@/components/admin/avo/notification-sound";
+import { useAvoStore } from "@/components/admin/avo/store";
+import {
+  emitAvoTaskReconnect,
+  emitAvoTaskUpdate,
+  openAvoTask,
+} from "@/components/admin/avo/task-updates";
+import {
   useActivityFeedStore,
   useNotificationsStore,
 } from "@/notifications/store";
@@ -77,6 +87,8 @@ export const NotificationsToastStream: React.FC = () => {
 
   const lastDate = React.useRef<Date | undefined>(undefined);
 
+  React.useEffect(() => prepareAvoNotificationSound(), []);
+
   // when session updates, we need to remember last member id to avoid unnecessary re-renders
   const memberId = React.useRef<string>("");
   const sessionUser = session?.user as SessionUser | undefined;
@@ -106,25 +118,81 @@ export const NotificationsToastStream: React.FC = () => {
       return;
     }
 
-    const dateQueryParam = lastDate.current
-      ? `?date=${lastDate.current.toISOString()}`
-      : "";
+    const tabId = crypto.randomUUID();
+    const params = new URLSearchParams({
+      avoTabId: tabId,
+      avoVisible: document.visibilityState === "visible" ? "1" : "0",
+      avoOpen: useAvoStore.getState().open ? "1" : "0",
+    });
+
+    if (lastDate.current) params.set("date", lastDate.current.toISOString());
+    let ready = false;
+    const reportPresence = (
+      visible = document.visibilityState === "visible",
+      avoOpen = useAvoStore.getState().open,
+    ) => {
+      if (!ready) return;
+
+      void fetch("/api/avo/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          tabId,
+          visible,
+          avoOpen,
+        }),
+      }).catch(() => undefined);
+    };
+
+    const onVisibility = () => reportPresence();
+    const onPageHide = () => reportPresence(false, false);
+    const unsubscribeAvo = useAvoStore.subscribe((state, previous) => {
+      if (state.open !== previous.open) reportPresence();
+    });
+
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
 
     // Create an EventSource to listen to SSE events
     const eventSource = new EventSource(
-      `${BASE_ADMIN_API_URL}/notifications${dateQueryParam}`,
+      `${BASE_ADMIN_API_URL}/notifications?${params}`,
     );
 
     eventSource.onopen = () => {
       lastDate.current = new Date();
     };
 
+    eventSource.addEventListener("avo-ready", () => {
+      ready = true;
+      reportPresence();
+      emitAvoTaskReconnect();
+    });
+
+    eventSource.addEventListener("avo-task-update", (event) => {
+      try {
+        const update = JSON.parse((event as MessageEvent).data);
+        emitAvoTaskUpdate(update);
+        playAvoNotificationSound(update);
+      } catch {
+        /* Ignore malformed events. */
+      }
+    });
+
     // Handle incoming messages
     eventSource.onmessage = (event) => {
       const data = JSON.parse(event.data) as DashboardNotification;
+      if (data.type === "avo-task-changed" && data.toast?.action?.href) {
+        const taskId = new URL(
+          data.toast.action.href,
+          window.location.origin,
+        ).searchParams.get("avoTask");
+
+        if (taskId) emitAvoTaskUpdate({ taskId, resync: true });
+      }
+
       if (data.type === "avo-insights-changed") {
         window.dispatchEvent(new Event("avo-insights-changed"));
-        router.refresh();
       }
 
       if (data.badges) {
@@ -181,7 +249,16 @@ export const NotificationsToastStream: React.FC = () => {
                     currency,
                   ),
                   onClick: () => {
-                    router.push(data.toast!.action!.href);
+                    if (data.type === "avo-task-changed") {
+                      const taskId = new URL(
+                        data.toast!.action!.href,
+                        window.location.origin,
+                      ).searchParams.get("avoTask");
+
+                      if (taskId) openAvoTask(taskId);
+                    } else {
+                      router.push(data.toast!.action!.href);
+                    }
                   },
                 }
               : undefined,
@@ -192,12 +269,17 @@ export const NotificationsToastStream: React.FC = () => {
 
     // Handle errors
     eventSource.onerror = () => {
+      ready = false;
       console.error("Error connecting to SSE server.");
-      eventSource.close();
     };
 
     // Cleanup on unmount
     return () => {
+      reportPresence(false, false);
+      ready = false;
+      unsubscribeAvo();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
       eventSource.close();
     };
   }, [

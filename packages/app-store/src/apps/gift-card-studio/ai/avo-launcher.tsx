@@ -5,13 +5,11 @@ import type {
   AvoContextAttachment,
   AvoProposal,
 } from "@hacado/ai-avo/contracts";
-import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
+import { useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
   requestUnregisterAvoSurface,
-  type AvoSurfaceBridgeTurnInput,
-  type AvoSurfaceBridgeTurnResult,
 } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
 import { useWebsiteUrl } from "@hacado/ui/context";
@@ -19,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import { Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { generateGiftCardDesignAi } from "../actions";
+import { matchesAvoEditorSnapshot } from "../../../lib/avo-editor-snapshot";
 import { useEditorStore } from "../designer/lib/store";
 import type { Design } from "../designer/lib/types";
 import type { GiftCardAiGenerateAction } from "../models";
@@ -29,21 +27,10 @@ import {
   giftCardStudioAdminNamespace,
 } from "../translations/types";
 import { GIFT_CARD_AI_ACTIONS, getGiftCardAiAction } from "./actions";
-import {
-  GIFT_CARD_AI_SSE_DELTA,
-  GIFT_CARD_AI_SSE_MEDIA,
-  GIFT_CARD_AI_SSE_PROGRESS,
-  type GiftCardAiDeltaPayload,
-  type GiftCardAiProgressPayload,
-} from "./events";
 import { resolveGiftCardProposalImages } from "./resolve-proposal-images";
+import type { GiftCardAiProposal } from "./schema";
 
 const SURFACE = "gift-card-design";
-
-function looksLikeJsonPayload(text: string): boolean {
-  const trimmed = text.trim();
-  return trimmed.startsWith("{") || trimmed.startsWith("```");
-}
 
 export function applyGiftCardAvoProposal(
   proposal: AvoProposal,
@@ -79,7 +66,6 @@ export function GiftCardAvoLauncher(props: {
   );
 
   const tAdmin = useI18n("admin");
-  const tAll = useI18n();
   const websiteUrl = useWebsiteUrl();
   const form = useFormContext<{ name?: string }>();
   const design = useEditorStore((state) => state.design);
@@ -138,156 +124,99 @@ export function GiftCardAvoLauncher(props: {
     };
   }, [design.elements, selectedElements]);
 
-  const runTurn = useCallback(
-    async (
-      input: AvoSurfaceBridgeTurnInput,
-    ): Promise<AvoSurfaceBridgeTurnResult> => {
-      const trimmed = input.message.trim();
+  const currentSnapshot = useCallback(
+    () => ({
+      designId: props.designId ?? null,
+      design: useEditorStore.getState().design,
+      currentName: String(form.getValues("name") ?? ""),
+    }),
+    [form, props.designId],
+  );
 
-      if (!trimmed) {
-        return { status: "error", message: t("designer.ai.emptyInstruction") };
-      }
-
-      const actionId = input.actionId?.trim() || "custom_instruction";
-      const { design: liveDesign, selectedElements: liveSelection } =
-        useEditorStore.getState();
-
+  const prepareBackgroundTurn = useCallback(
+    (input: {
+      message: string;
+      actionId?: string;
+      attachment?: AvoContextAttachment | null;
+    }) => {
+      const snapshot = currentSnapshot();
       const attachmentIds =
         input.attachment?.kind === "gift-card-selection" &&
-        input.attachment.data &&
-        typeof input.attachment.data === "object" &&
         Array.isArray(
-          (input.attachment.data as { selectionIds?: unknown }).selectionIds,
+          (input.attachment.data as { selectionIds?: unknown } | undefined)
+            ?.selectionIds,
         )
           ? (
-              input.attachment.data as { selectionIds: string[] }
-            ).selectionIds.filter((id) => typeof id === "string")
-          : null;
+              input.attachment.data as { selectionIds: unknown[] }
+            ).selectionIds.filter((id): id is string => typeof id === "string")
+          : [];
 
-      const selectionIds = attachmentIds?.length
+      const selectionIds = attachmentIds.length
         ? attachmentIds
-        : liveSelection;
+        : useEditorStore.getState().selectedElements;
 
-      const currentName = String(form.getValues("name") ?? "");
-      const needsDesignName =
-        !props.designId ||
-        !currentName.trim() ||
-        liveDesign.elements.length === 0;
+      return {
+        kind: "app_editor" as const,
+        surface: "gift-card-design" as const,
+        appId: props.appId,
+        request: {
+          actionId: input.actionId?.trim() || "custom_instruction",
+          instruction: input.message.trim(),
+          designId: props.designId,
+          design:
+            snapshot.design as unknown as GiftCardAiGenerateAction["design"],
+          selectionIds,
+          currentName: snapshot.currentName,
+          needsDesignName:
+            !props.designId ||
+            !snapshot.currentName.trim() ||
+            snapshot.design.elements.length === 0,
+        },
+        snapshot,
+      };
+    },
+    [currentSnapshot, props.appId, props.designId],
+  );
 
-      try {
-        const result = await generateGiftCardDesignAi(
-          props.appId,
-          {
-            actionId,
-            instruction: trimmed,
-            designId: props.designId,
-            design: liveDesign as unknown as GiftCardAiGenerateAction["design"],
-            selectionIds,
-            currentName,
-            needsDesignName,
-          },
-          {
-            signal: input.signal,
-            requestId: input.requestId,
-            onEvent: (event, data) => {
-              if (event === GIFT_CARD_AI_SSE_PROGRESS) {
-                const payload = data as GiftCardAiProgressPayload | undefined;
-                if (!payload) return;
-
-                const label = resolveI18nLabel(tAll, payload, "admin");
-
-                if (label) input.onProgress?.(label);
-                return;
-              }
-
-              if (event === GIFT_CARD_AI_SSE_DELTA) {
-                const payload = data as GiftCardAiDeltaPayload | undefined;
-                if (!payload?.text) return;
-                if (looksLikeJsonPayload(payload.text)) return;
-
-                input.onTextDelta?.(payload.text);
-                return;
-              }
-
-              if (event === GIFT_CARD_AI_SSE_MEDIA) {
-                const media = data as {
-                  storageKey?: string;
-                  url?: string;
-                  labelKey?: string;
-                  viewport?: string;
-                };
-
-                if (media.storageKey && media.url && media.labelKey) {
-                  input.onMedia?.(
-                    media as {
-                      storageKey: string;
-                      url: string;
-                      labelKey: string;
-                      viewport?: string;
-                    },
-                  );
-                }
-              }
-            },
-          },
-        );
-
-        if (result.status === "waiting_for_user") {
-          return {
-            status: "waiting_for_user",
-            askUser: result.askUser,
-            text: result.text,
-            proposals: result.relatedProposals,
-          };
-        }
-
-        if (!("proposal" in result)) {
-          return {
-            status: "completed",
-            text: result.summary || t("designer.ai.summaryFallback"),
-            proposals: result.relatedProposals,
-          };
-        }
-
-        const resolved = await resolveGiftCardProposalImages(
-          result.proposal,
-          websiteUrl,
-        );
-
-        replaceDesign(resolved);
-
-        const suggestedName = result.proposal.name?.trim();
-
-        if (suggestedName && !currentName.trim()) {
-          form.setValue("name", suggestedName.slice(0, 64), {
-            shouldDirty: true,
-            shouldValidate: true,
-          });
-        }
-
-        return {
-          status: "completed",
-          text:
-            result.proposal.summary?.trim() || t("designer.ai.summaryFallback"),
-          applied: true,
-          proposals: result.relatedProposals,
-        };
-      } catch (error: any) {
+  const browserAction = useCallback(
+    async (action: Record<string, unknown>, apply: boolean) => {
+      const verify = () => {
         if (
-          (error instanceof DOMException && error.name === "AbortError") ||
-          (error instanceof Error && error.name === "AbortError") ||
-          input.signal?.aborted
+          !matchesAvoEditorSnapshot(action, {
+            appId: props.appId,
+            surface: SURFACE,
+            snapshot: currentSnapshot(),
+          })
         ) {
-          return { status: "error", message: "Aborted" };
+          throw new Error(
+            "The gift card design changed. Restore the original design before applying.",
+          );
         }
+      };
 
-        return {
-          status: "error",
-          message: error?.message || t("designer.ai.errorGeneric"),
-        };
+      verify();
+      if (!apply) return;
+
+      const proposal = action.proposal as GiftCardAiProposal;
+      if (!proposal || typeof proposal !== "object") {
+        throw new Error("Invalid gift card proposal");
+      }
+
+      const resolved = await resolveGiftCardProposalImages(
+        proposal,
+        websiteUrl,
+      );
+
+      verify();
+      replaceDesign(resolved);
+      if (proposal.name?.trim() && !currentSnapshot().currentName.trim()) {
+        form.setValue("name", proposal.name.trim().slice(0, 64), {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
       }
     },
-    [form, props.appId, props.designId, replaceDesign, t, tAll, websiteUrl],
+    [currentSnapshot, form, props.appId, replaceDesign, websiteUrl],
   );
 
   useEffect(() => {
@@ -296,11 +225,12 @@ export function GiftCardAvoLauncher(props: {
       context: buildContext(),
       getContext: buildContext,
       getAttachable,
-      runTurn,
+      prepareBackgroundTurn,
+      browserAction,
     });
 
     return () => requestUnregisterAvoSurface(SURFACE);
-  }, [buildContext, getAttachable, runTurn]);
+  }, [buildContext, getAttachable, prepareBackgroundTurn, browserAction]);
 
   const openAvo = useCallback(
     (input?: { prompt?: string; actionId?: string; autoSubmit?: boolean }) => {

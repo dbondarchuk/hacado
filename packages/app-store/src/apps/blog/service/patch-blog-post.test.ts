@@ -3,7 +3,7 @@ import type { SessionUser } from "@hacado/types/users";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BLOG_POST_UPDATED_EVENT_TYPE } from "../events";
+import { BLOG_POST_UPDATED_EVENT_TYPE } from "../models/events";
 import { BlogConnectedApp } from "./service";
 
 test("blog patch preserves omitted fields and enforces validation and app scope", async () => {

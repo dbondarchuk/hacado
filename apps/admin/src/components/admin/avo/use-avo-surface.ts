@@ -25,7 +25,26 @@ export function useAvoSurface(
           route: context.route || pathname,
         };
       },
-      fillForm: (proposal) => adapterRef.current.fillForm?.(proposal),
+      ...(adapter.fillForm
+        ? {
+            fillForm: (
+              proposal: Parameters<
+                NonNullable<AvoSurfaceAdapter["fillForm"]>
+              >[0],
+            ) => {
+              const fill = adapterRef.current.fillForm;
+              if (!fill) throw new Error("Form is unavailable");
+
+              return fill(proposal);
+            },
+          }
+        : {}),
+      ...(adapter.browserAction
+        ? {
+            browserAction: (action: Record<string, unknown>, apply: boolean) =>
+              adapterRef.current.browserAction!(action, apply),
+          }
+        : {}),
       // Only expose attach APIs when the host surface supports them (builders).
       // Form surfaces use context.summary instead - do not fake getAttachable.
       ...(typeof adapter.getAttachable === "function"

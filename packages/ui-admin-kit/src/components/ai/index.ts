@@ -21,8 +21,6 @@ export {
   subscribeOpenAvo,
   type AvoFormFillDetail,
   type AvoSurfaceBridgeRegistration,
-  type AvoSurfaceBridgeTurnInput,
-  type AvoSurfaceBridgeTurnResult,
   type OpenAvoDetail,
 } from "./avo-bridge";
 

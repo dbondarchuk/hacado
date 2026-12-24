@@ -3,10 +3,18 @@ import {
   getServicesContainer,
   getSession,
 } from "@/app/utils";
+import {
+  refreshAvoPresence,
+  updateAvoPresence,
+} from "@hacado/avo-runtime/presence";
+import { avoTaskChannel } from "@hacado/avo-runtime/task-events";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 
 import { getLoggerFactory } from "@hacado/logger";
-import { getDashboardNotificationRealtimeBroker } from "@hacado/services/bullmq";
+import {
+  getDashboardNotificationRealtimeBroker,
+  getRedisClient,
+} from "@hacado/services/bullmq";
 import {
   DashboardNotification,
   IDashboardNotifierApp,
@@ -209,38 +217,109 @@ export async function GET(request: NextRequest) {
 
   const broker = getDashboardNotificationRealtimeBroker();
 
-  const customReadable = new ReadableStream({
-    start: async (controller) => {
-      logger.debug("Initializing SSE stream");
-      fn((count) => {
-        count.forEach((notification) => {
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(notification)}\n\n`),
-          );
-        });
-      });
+  const tabId = request.nextUrl.searchParams.get("avoTabId");
+  const validTab = tabId && /^[a-zA-Z0-9-]{1,100}$/.test(tabId) ? tabId : null;
+  const owner =
+    session.user.id && session.user.organizationId === organizationId
+      ? { organizationId, userId: session.user.id }
+      : null;
+
+  const subscriber = owner ? getRedisClient().duplicate() : null;
+  let cleanup = () => {};
+  const customReadable = new ReadableStream<Uint8Array>({
+    start(controller) {
+      let closed = false;
+      let heartbeat: ReturnType<typeof setInterval> | undefined;
+      const send = (message: string) => {
+        if (closed) return;
+
+        try {
+          controller.enqueue(encoder.encode(message));
+        } catch {
+          cleanup();
+        }
+      };
 
       const client = {
         id: v4(),
         organizationId,
         memberId: session.user.memberId,
         role: session.user.role,
-        send: (data: DashboardNotification) => {
-          logger.debug({ data }, "Received notification");
-          controller.enqueue(`data: ${JSON.stringify(data)}\n\n`);
-        },
+        send: (data: DashboardNotification) =>
+          send(`data: ${JSON.stringify(data)}\n\n`),
+      };
+
+      cleanup = () => {
+        if (closed) return;
+
+        closed = true;
+        if (heartbeat) clearInterval(heartbeat);
+        request.signal.removeEventListener("abort", cleanup);
+        broker.unregisterClient(organizationId, client);
+        subscriber?.disconnect();
+        try {
+          controller.close();
+        } catch {
+          /* already closed */
+        }
       };
 
       broker.registerClient(organizationId, client);
+      request.signal.addEventListener("abort", cleanup, { once: true });
+      if (request.signal.aborted) {
+        cleanup();
+        return;
+      }
 
-      request.signal.addEventListener("abort", () => {
-        logger.debug("SSE stream aborted by client");
-        broker.unregisterClient(organizationId, client);
-        controller.close();
+      void fn((notifications) =>
+        notifications.forEach((notification) =>
+          send(`data: ${JSON.stringify(notification)}\n\n`),
+        ),
+      ).catch((error) =>
+        logger.warn({ err: error }, "Could not load initial notifications"),
+      );
+
+      void (async () => {
+        if (owner && subscriber) {
+          const channel = avoTaskChannel(owner);
+          subscriber.on("message", (received, message) => {
+            if (received === channel) {
+              send(`event: avo-task-update\ndata: ${message}\n\n`);
+            }
+          });
+
+          subscriber.on("error", cleanup);
+          await subscriber.subscribe(channel);
+          if (closed) return;
+
+          if (validTab) {
+            await updateAvoPresence(
+              owner,
+              validTab,
+              request.nextUrl.searchParams.get("avoVisible") === "1",
+              request.nextUrl.searchParams.get("avoOpen") === "1",
+            );
+          }
+        }
+
+        if (closed) return;
+
+        send("event: avo-ready\ndata: {}\n\n");
+        heartbeat = setInterval(() => {
+          send(": heartbeat\n\n");
+          if (owner && validTab) {
+            void refreshAvoPresence(owner, validTab).catch((error) =>
+              logger.warn({ err: error }, "Could not renew Avo presence"),
+            );
+          }
+        }, 15_000);
+      })().catch((error) => {
+        logger.warn({ err: error }, "Could not start Avo notification stream");
+        cleanup();
       });
     },
-    cancel: () => {
-      logger.debug("SSE stream cancelled");
+    cancel() {
+      cleanup();
     },
   });
 
@@ -250,6 +329,7 @@ export async function GET(request: NextRequest) {
       "Content-Encoding": "none",
       "Cache-Control": "private, no-cache, no-transform",
       "Content-Type": "text/event-stream; charset=utf-8",
+      "X-Accel-Buffering": "no",
     },
   });
 }

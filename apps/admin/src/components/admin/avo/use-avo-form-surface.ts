@@ -46,7 +46,16 @@ export function useAvoFormSurface(
           summary: current.getSummary(),
         };
       },
-      fillForm: (proposal) => inputRef.current.fillForm?.(proposal),
+      ...(input.fillForm
+        ? {
+            fillForm: (proposal: AvoProposal) => {
+              const fill = inputRef.current.fillForm;
+              if (!fill) throw new Error("Form is unavailable");
+
+              return fill(proposal);
+            },
+          }
+        : {}),
     },
     [
       pathname,

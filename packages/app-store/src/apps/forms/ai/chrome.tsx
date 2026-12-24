@@ -1,14 +1,12 @@
 "use client";
 
-import { editorDraftWasPatched, type AvoContext } from "@hacado/ai-avo";
-import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
+import type { AvoContext } from "@hacado/ai-avo";
+import { useI18n } from "@hacado/i18n/client";
 import {
   requestOpenAvo,
   requestRegisterAvoSurface,
   requestUnregisterAvoSurface,
   subscribeAvoFormFill,
-  type AvoSurfaceBridgeTurnInput,
-  type AvoSurfaceBridgeTurnResult,
 } from "@hacado/ui-admin-kit/ai";
 import { Button } from "@hacado/ui/button";
 import { DropdownMenuItem } from "@hacado/ui/dropdown-menu";
@@ -24,7 +22,7 @@ import {
   type ReactNode,
 } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { generateFormAi } from "../actions";
+import { matchesAvoEditorSnapshot } from "../../../lib/avo-editor-snapshot";
 import type { FormUpdateModel } from "../models";
 import {
   FormsAdminKeys,
@@ -40,12 +38,7 @@ import {
   applyFormAvoFormFill,
   applyFormProposalToForm,
 } from "./apply-form-proposal";
-import {
-  FORMS_AI_SSE_DELTA,
-  FORMS_AI_SSE_PROGRESS,
-  type FormsAiDeltaPayload,
-  type FormsAiProgressPayload,
-} from "./events";
+import type { FormAiProposal } from "./schema";
 
 const TOOLBAR_GAP_PX = 4;
 const ASK_AI_BUTTON_CLASS = "h-7 shrink-0 gap-1.5 text-xs";
@@ -55,11 +48,6 @@ type ResolvedAction = {
   id: FormAiActionId;
   label: string;
 };
-
-function looksLikeJsonPayload(text: string): boolean {
-  const trimmed = text.trim();
-  return trimmed.startsWith("{") || trimmed.startsWith("```");
-}
 
 export type FormAiChromeApi = {
   toolbar: ReactNode;
@@ -274,7 +262,6 @@ export function FormAiChrome({
   children: (api: FormAiChromeApi) => ReactNode;
 }) {
   const t = useI18n<FormsAdminNamespace, FormsAdminKeys>(formsAdminNamespace);
-  const tAll = useI18n();
 
   const quickActions = useMemo<ResolvedAction[]>(
     () =>
@@ -323,94 +310,68 @@ export function FormAiChrome({
     isArchived: Boolean(isArchived),
   };
 
-  const runTurn = useCallback(
-    async (
-      input: AvoSurfaceBridgeTurnInput,
-    ): Promise<AvoSurfaceBridgeTurnResult> => {
-      if (isArchived) {
-        return { status: "error", message: t("ai.archived") };
-      }
+  const currentDraft = useCallback(() => {
+    const values = form.getValues();
+    return {
+      name: values.name,
+      notifications: values.notifications,
+      requireCustomerId: values.requireCustomerId,
+      fields: values.fields,
+    };
+  }, [form]);
 
-      const trimmed = input.message.trim();
-      if (!trimmed) {
-        return { status: "error", message: t("ai.errorGeneric") };
-      }
+  const prepareBackgroundTurn = useCallback(
+    (input: { message: string; actionId?: string }) => {
+      if (isArchived) throw new Error(t("ai.archived"));
 
-      const values = form.getValues();
-      const actionId = input.actionId?.trim() || "custom_instruction";
+      const draft = currentDraft();
+      return {
+        kind: "app_editor" as const,
+        surface: "forms" as const,
+        appId,
+        request: {
+          actionId: input.actionId?.trim() || "custom_instruction",
+          instruction: input.message.trim(),
+          formId,
+          ...draft,
+        },
+        snapshot: {
+          formId: formId ?? null,
+          archived: Boolean(isArchived),
+          draft,
+        },
+      };
+    },
+    [appId, currentDraft, formId, isArchived, t],
+  );
 
-      try {
-        const result = await generateFormAi(
+  const browserAction = useCallback(
+    async (action: Record<string, unknown>, apply: boolean) => {
+      if (
+        isArchived ||
+        !matchesAvoEditorSnapshot(action, {
           appId,
-          {
-            actionId,
-            instruction: trimmed,
-            formId,
-            name: values.name,
-            notifications: values.notifications,
-            requireCustomerId: values.requireCustomerId,
-            fields: values.fields,
+          surface: "forms",
+          snapshot: {
+            formId: formId ?? null,
+            archived: Boolean(isArchived),
+            draft: currentDraft(),
           },
-          {
-            signal: input.signal,
-            onEvent: (event, data) => {
-              if (event === FORMS_AI_SSE_PROGRESS) {
-                const payload = data as FormsAiProgressPayload | undefined;
-                if (!payload) return;
-
-                const label = resolveI18nLabel(tAll, payload, "admin");
-
-                if (label) input.onProgress?.(label);
-                return;
-              }
-
-              if (event === FORMS_AI_SSE_DELTA) {
-                const payload = data as FormsAiDeltaPayload | undefined;
-                if (!payload?.text) return;
-                if (looksLikeJsonPayload(payload.text)) return;
-
-                input.onTextDelta?.(payload.text);
-              }
-            },
-          },
+        })
+      ) {
+        throw new Error(
+          "The form changed. Restore the original draft before applying.",
         );
+      }
 
-        if (result.status === "waiting_for_user") {
-          return {
-            status: "waiting_for_user",
-            askUser: result.askUser,
-            text: result.text,
-            proposals: result.relatedProposals,
-          };
-        }
-
-        const patched = editorDraftWasPatched(result.proposal);
-        if (patched) {
-          applyFormProposalToForm(applyInputRef.current, result.proposal);
-        }
-
-        return {
-          status: "completed",
-          text: result.proposal.summary?.trim() || t("ai.summaryFallback"),
-          applied: patched,
-          proposals: result.relatedProposals,
-        };
-      } catch (error: any) {
-        if (
-          (error instanceof DOMException && error.name === "AbortError") ||
-          (error instanceof Error && error.name === "AbortError") ||
-          input.signal?.aborted
-        ) {
-          return { status: "error", message: "Aborted" };
-        }
-
-        return {
-          status: "error",
-          message: error?.message || t("ai.errorGeneric"),
-        };
+      if (apply) {
+        applyFormProposalToForm(
+          applyInputRef.current,
+          action.proposal as FormAiProposal,
+        );
       }
     },
-    [appId, form, formId, isArchived, t, tAll],
+    [appId, currentDraft, formId, isArchived],
   );
 
   const openInAvo = useCallback(
@@ -431,7 +392,8 @@ export function FormAiChrome({
         surface: "forms",
         context: buildAvoContext(),
         getContext: buildAvoContext,
-        runTurn,
+        prepareBackgroundTurn,
+        browserAction,
       });
     };
 
@@ -442,7 +404,7 @@ export function FormAiChrome({
       subscription.unsubscribe();
       requestUnregisterAvoSurface("forms");
     };
-  }, [buildAvoContext, form, runTurn]);
+  }, [buildAvoContext, form, prepareBackgroundTurn, browserAction]);
 
   useEffect(() => {
     return subscribeAvoFormFill((detail) => {

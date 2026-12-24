@@ -1,4 +1,5 @@
 import { appendSharedPoolSuffix, isSmsEnabled } from "@hacado/utils/sms";
+import { countSmsSegments } from "@hacado/utils/sms-segments";
 import { template } from "@hacado/utils/string";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -17,7 +18,6 @@ import {
 } from "./compliance";
 import { createDefaultTextMessageSender, getSmsProvider } from "./factory";
 import { getInboundSmsKeywordReply } from "./messages";
-import { countSmsSegments } from "./segments";
 import { resolveSender } from "./telnyx/sender";
 import {
   buildTollFreeVerificationBody,

@@ -19,6 +19,7 @@ export function AvoProposalCard(props: {
   proposal: AvoProposal;
   onApply: () => void;
   onDiscard: () => void;
+  onContinue?: () => void;
   applying?: boolean;
   outcome?: AvoProposalOutcome | "pending";
   className?: string;
@@ -67,6 +68,18 @@ export function AvoProposalCard(props: {
             >
               {t("avo.apply")}
             </Button>
+            {props.onContinue ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 rounded-full px-3 text-[11px]"
+                disabled={props.applying}
+                onClick={props.onContinue}
+              >
+                {t("avo.continueWithoutApplying")}
+              </Button>
+            ) : null}
             <Button
               type="button"
               size="sm"

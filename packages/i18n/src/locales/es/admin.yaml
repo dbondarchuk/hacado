@@ -4577,6 +4577,15 @@ ai:
   askUserSubmit: Enviar respuesta
 avo:
   title: Avo
+  jumpToLatest: Ir al mensaje más reciente
+  editorChangesReady: Cambios listos para aplicar
+  taskReady: Avo tiene una actualización
+  taskReadyDescription: Abre Avo para continuar tu tarea.
+  actionUncertain: La aplicación anterior puede haber terminado. Revisa el editor antes de continuar sin volver a aplicar.
+  continueWithoutApplying: Continuar sin volver a aplicar
+  unseenUpdates: Hay actualizaciones disponibles
+  skipQuestionAnswer: Omitir esta pregunta y continuar.
+  confirmUrlChange: Esto cambia la URL de la página y puede afectar enlaces existentes. ¿Aplicar el cambio?
   siteLook:
     screenshotLinkQuestion: Cloudflare bloqueó la vista previa. ¿Puedes pegar un enlace público a una captura de la página?
     screenshotLinkReason: El sitio bloquea las vistas previas automáticas.

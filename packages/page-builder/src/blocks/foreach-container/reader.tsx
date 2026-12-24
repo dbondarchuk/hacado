@@ -1,4 +1,3 @@
-import { evaluate } from "@hacado/builder/helpers";
 import { ReaderChildren } from "@hacado/builder/reader";
 import {
   BlockStyle,
@@ -6,6 +5,7 @@ import {
 } from "@hacado/page-builder-base/reader";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
+import { evaluate } from "@hacado/utils/expression";
 import { Fragment } from "react";
 import { ForeachContainerReaderProps } from "./schema";
 import { foreachItemArgs, sliceForeachArray } from "./utils";

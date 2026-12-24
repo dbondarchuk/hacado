@@ -4,6 +4,7 @@ import type {
   AvoContext,
   AvoContextAttachment,
 } from "@hacado/ai-avo/contracts";
+import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import type { AvoSurfaceBridgeRegistration } from "@hacado/ui-admin-kit/ai";
 import {
   subscribeAvoSurfaceBridge,
@@ -19,7 +20,15 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { recoverAvoTask } from "./recover-task";
 import { useAvoStore } from "./store";
+import { createTaskOpenControllers } from "./task-open-controllers";
+import {
+  emitAvoTaskUpdate,
+  subscribeAvoTaskUpdates,
+  subscribeOpenAvoTask,
+} from "./task-updates";
+import { getPersistentAvoTask } from "./task-watch";
 import {
   deriveContextFromPathname,
   type AvoChatMessage,
@@ -80,6 +89,146 @@ function resolveAdapterContext(
 
 export function AvoProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/dashboard";
+  const tAll = useI18n();
+  const resolveProgress = useCallback(
+    (payload: { label: string; labelKey?: string }) =>
+      resolveI18nLabel(tAll, payload, "admin"),
+    [tAll],
+  );
+
+  const resolveProgressRef = useRef(resolveProgress);
+  resolveProgressRef.current = resolveProgress;
+  useEffect(() => {
+    let stopped = false;
+    let running = false;
+    let queued = false;
+    const sync = async () => {
+      if (running) {
+        queued = true;
+        return;
+      }
+
+      running = true;
+      try {
+        const response = await fetch("/api/avo/tasks", { cache: "no-store" });
+        if (!response.ok || stopped) return;
+
+        const payload = (await response.json()) as {
+          unseenCount: number;
+          tasks: Array<{
+            _id: string;
+            status: string;
+            unseenEventId?: string | null;
+          }>;
+        };
+
+        for (const task of payload.tasks) {
+          if (task.status !== "running") {
+            emitAvoTaskUpdate({ taskId: task._id, resync: true });
+          }
+        }
+
+        const state = useAvoStore.getState();
+        const visible = state.open && document.visibilityState === "visible";
+        const unseen = new Set(
+          payload.tasks
+            .filter((task) => task.unseenEventId)
+            .map((task) => `${task._id}:${task.unseenEventId}`),
+        );
+
+        const hasUnlistedUnseen = payload.unseenCount > unseen.size;
+        const viewed =
+          visible && payload.unseenCount > 0
+            ? state.messages
+                .filter(
+                  (message) =>
+                    message.taskId &&
+                    message.taskResultEventId &&
+                    (hasUnlistedUnseen ||
+                      unseen.has(
+                        `${message.taskId}:${message.taskResultEventId}`,
+                      )),
+                )
+                .slice(-30)
+            : [];
+
+        let seen = 0;
+        if (
+          viewed.length &&
+          useAvoStore.getState().open &&
+          document.visibilityState === "visible"
+        ) {
+          const result = await fetch("/api/avo/tasks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              operation: "seen_many",
+              entries: viewed.map((message) => ({
+                id: message.taskId,
+                eventId: message.taskResultEventId,
+              })),
+            }),
+          });
+
+          if (result.ok) {
+            seen = ((await result.json()) as { seen: number }).seen;
+          }
+        }
+
+        if (!stopped) {
+          useAvoStore
+            .getState()
+            .setUnseenCount(Math.max(0, payload.unseenCount - seen));
+        }
+      } catch {
+        // The next update or reconnect retries the badge refresh.
+      } finally {
+        running = false;
+        if (queued && !stopped) {
+          queued = false;
+          void sync();
+        }
+      }
+    };
+
+    void sync();
+    const unsubscribe = subscribeAvoTaskUpdates(
+      (update) => {
+        if (
+          update.refreshBadge ||
+          update.seen ||
+          (update.status && update.status !== "running")
+        ) {
+          void sync();
+        }
+      },
+      () => void sync(),
+    );
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void sync();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    const unsubscribeStore = useAvoStore.subscribe((state, previous) => {
+      const lastResult = state.messages.at(-1)?.taskResultEventId;
+      if (
+        state.open &&
+        (!previous.open ||
+          lastResult !== previous.messages.at(-1)?.taskResultEventId)
+      ) {
+        void sync();
+      }
+    });
+
+    return () => {
+      stopped = true;
+      unsubscribe();
+      unsubscribeStore();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   const open = useAvoStore((state) => state.open);
   const setOpen = useAvoStore((state) => state.setOpen);
   const toggle = useAvoStore((state) => state.toggle);
@@ -136,7 +285,10 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsubOpen = subscribeOpenAvo((detail) => {
       if (detail.context) {
-        setContextOverride(detail.context);
+        setContextOverride({
+          ...detail.context,
+          actionId: detail.actionId ?? detail.context.actionId,
+        });
       }
 
       if (detail.prompt?.trim()) {
@@ -167,6 +319,60 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
 
             return latest.getContext?.() ?? latest.context;
           },
+          ...(registration.fillForm
+            ? {
+                fillForm: (
+                  proposal: Parameters<
+                    NonNullable<AvoSurfaceBridgeRegistration["fillForm"]>
+                  >[0],
+                ) => {
+                  const latest =
+                    bridgeRegistrationsRef.current.get(registration.surface) ??
+                    registration;
+
+                  if (!latest.fillForm) throw new Error("Form is unavailable");
+
+                  return latest.fillForm(proposal);
+                },
+              }
+            : {}),
+          ...(registration.prepareBackgroundTurn
+            ? {
+                prepareBackgroundTurn: (input: {
+                  message: string;
+                  actionId?: string;
+                  attachment?: AvoContextAttachment | null;
+                }) => {
+                  const latest =
+                    bridgeRegistrationsRef.current.get(registration.surface) ??
+                    registration;
+
+                  if (!latest.prepareBackgroundTurn) {
+                    throw new Error("Editor is unavailable");
+                  }
+
+                  return latest.prepareBackgroundTurn(input);
+                },
+              }
+            : {}),
+          ...(registration.browserAction
+            ? {
+                browserAction: (
+                  action: Record<string, unknown>,
+                  apply: boolean,
+                ) => {
+                  const latest =
+                    bridgeRegistrationsRef.current.get(registration.surface) ??
+                    registration;
+
+                  if (!latest.browserAction) {
+                    throw new Error("Editor is unavailable");
+                  }
+
+                  return latest.browserAction(action, apply);
+                },
+              }
+            : {}),
           // Form editors use context.summary. Only builders pass getAttachable.
           ...(typeof registration.getAttachable === "function"
             ? {
@@ -176,28 +382,6 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
                     registration;
 
                   return latest.getAttachable?.() ?? null;
-                },
-              }
-            : {}),
-          ...(registration.runTurn
-            ? {
-                runTurn: (
-                  input: Parameters<
-                    NonNullable<AvoSurfaceBridgeRegistration["runTurn"]>
-                  >[0],
-                ) => {
-                  const latest =
-                    bridgeRegistrationsRef.current.get(registration.surface) ??
-                    registration;
-
-                  if (!latest.runTurn) {
-                    return Promise.resolve({
-                      status: "error" as const,
-                      message: "Surface turn handler unavailable",
-                    });
-                  }
-
-                  return latest.runTurn(input);
                 },
               }
             : {}),
@@ -242,9 +426,97 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
   }, [contextOverride, pathname, surfaceAdapters, timeZone]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controllers = createTaskOpenControllers();
+    const unsubscribe = subscribeOpenAvoTask((taskId) => {
+      setOpenStore(true);
+      const signal = controllers.nextRequest();
+      void (async () => {
+        const initial = useAvoStore.getState();
+        // An active turn owns the current messages and will update them itself.
+        if (initial.loading || initial.recoveryCompletion) return;
 
-    void fetch("/api/avo/conversations")
+        const task = await getPersistentAvoTask(taskId, signal);
+        const response = await fetch(
+          `/api/avo/conversations?id=${encodeURIComponent(task.conversationId)}`,
+          { signal, cache: "no-store" },
+        );
+
+        if (!response.ok) return;
+
+        const payload = (await response.json()) as {
+          conversationId?: string;
+          messages?: AvoChatMessage[];
+        };
+
+        const current = useAvoStore.getState();
+        if (
+          signal.aborted ||
+          !payload.conversationId ||
+          current.loading ||
+          current.recoveryCompletion ||
+          current.conversationId !== initial.conversationId ||
+          current.messages !== initial.messages
+        ) {
+          return;
+        }
+
+        hydrate({
+          conversationId: payload.conversationId,
+          messages: payload.messages ?? [],
+        });
+
+        const recoveryAbort = controllers.startRecovery();
+
+        const recoveryCompletion = recoverAvoTask(
+          payload.conversationId,
+          recoveryAbort.signal,
+          (progress) => resolveProgressRef.current(progress),
+        )
+          .catch(() => undefined)
+          .finally(() => {
+            if (
+              useAvoStore.getState().recoveryCompletion === recoveryCompletion
+            ) {
+              useAvoStore.getState().setRecovery();
+            }
+          });
+
+        useAvoStore.getState().setRecovery(recoveryAbort, recoveryCompletion);
+      })().catch(() => undefined);
+    });
+
+    return () => {
+      unsubscribe();
+      controllers.dispose();
+    };
+  }, [hydrate, setOpenStore]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const linkedTask = new URLSearchParams(window.location.search).get(
+      "avoTask",
+    );
+
+    const loadConversation = async () => {
+      const task = linkedTask
+        ? await getPersistentAvoTask(linkedTask, controller.signal).catch(
+            () => null,
+          )
+        : null;
+
+      const query = task
+        ? `?id=${encodeURIComponent(task.conversationId)}`
+        : "";
+
+      if (task) setOpenStore(true);
+      return fetch(`/api/avo/conversations${query}`, {
+        signal: controller.signal,
+      });
+    };
+
+    void loadConversation()
       .then(async (response) => {
         if (!response.ok) return null;
 
@@ -269,13 +541,42 @@ export function AvoProvider({ children }: { children: React.ReactNode }) {
           conversationId: payload.conversationId,
           messages: payload.messages ?? [],
         });
+
+        if (payload.conversationId) {
+          const recoveryAbort = new AbortController();
+          controller.signal.addEventListener(
+            "abort",
+            () => recoveryAbort.abort(),
+            { once: true },
+          );
+
+          const recoveryCompletion = recoverAvoTask(
+            payload.conversationId,
+            recoveryAbort.signal,
+            (progress) => resolveProgressRef.current(progress),
+          )
+            .catch(() => undefined)
+            .finally(() => {
+              if (
+                useAvoStore.getState().recoveryCompletion === recoveryCompletion
+              ) {
+                useAvoStore.getState().setRecovery();
+              }
+            });
+
+          useAvoStore.getState().setRecovery(recoveryAbort, recoveryCompletion);
+        }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) useAvoStore.getState().setHistoryLoading(false);
+      });
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [hydrate]);
+  }, [hydrate, setOpenStore]);
 
   const setContext = useCallback(
     (next: AvoContext) => {

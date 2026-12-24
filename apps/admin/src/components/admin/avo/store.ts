@@ -21,6 +21,11 @@ type AvoStore = {
   messages: AvoChatMessage[];
   conversationId?: string;
   loading: boolean;
+  historyLoading: boolean;
+  unseenCount: number;
+  recoveredTaskId?: string;
+  recoveryAbort?: AbortController;
+  recoveryCompletion?: Promise<void>;
   draft: string;
   context: AvoContext | null;
   surfaceAdapters: Map<string, AvoSurfaceAdapter>;
@@ -40,6 +45,10 @@ type AvoStore = {
   ) => void;
   setConversationId: (id: string | undefined) => void;
   setLoading: (loading: boolean) => void;
+  setHistoryLoading: (loading: boolean) => void;
+  setUnseenCount: (count: number) => void;
+  setRecoveredTaskId: (id: string | undefined) => void;
+  setRecovery: (abort?: AbortController, completion?: Promise<void>) => void;
   setDraft: (draft: string) => void;
   setProgressSteps: (steps: string[]) => void;
   setAttachment: (attachment: AvoContextAttachment | null) => void;
@@ -59,6 +68,11 @@ export const useAvoStore = create<AvoStore>((set, get) => ({
   messages: [],
   conversationId: undefined,
   loading: false,
+  historyLoading: true,
+  unseenCount: 0,
+  recoveredTaskId: undefined,
+  recoveryAbort: undefined,
+  recoveryCompletion: undefined,
   draft: "",
   context: null,
   surfaceAdapters: new Map(),
@@ -97,6 +111,11 @@ export const useAvoStore = create<AvoStore>((set, get) => ({
   },
   setConversationId: (conversationId) => set({ conversationId }),
   setLoading: (loading) => set({ loading }),
+  setHistoryLoading: (historyLoading) => set({ historyLoading }),
+  setUnseenCount: (unseenCount) => set({ unseenCount }),
+  setRecoveredTaskId: (recoveredTaskId) => set({ recoveredTaskId }),
+  setRecovery: (recoveryAbort, recoveryCompletion) =>
+    set({ recoveryAbort, recoveryCompletion }),
   setDraft: (draft) => set({ draft }),
   setProgressSteps: (progressSteps) => set({ progressSteps }),
   setAttachment: (attachment) => set({ attachment }),

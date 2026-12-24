@@ -23,8 +23,8 @@ import { CustomerProfileContext } from "./customer-profile-context";
 import { MyCabinetBlockReaderProps } from "./schema";
 import { AppointmentsScreen } from "./screens/appointments-screen";
 import { AuthScreen } from "./screens/auth-screen";
-import { BookScreen } from "./screens/book-screen";
-import { ModifyScreen } from "./screens/modify-screen";
+import { CabinetBookScreen } from "./screens/book";
+import { CabinetModifyScreen } from "./screens/modify";
 import { SessionExpiredContext } from "./session-expired-context";
 import { CustomerProfile, HashState } from "./types";
 
@@ -199,14 +199,14 @@ export const MyCabinetBlockComponent = ({
             ) : hashState.screen === "list" ? (
               <AppointmentsScreen appId={appId} waitlistAppId={waitlistAppId} />
             ) : hashState.screen === "book" ? (
-              <BookScreen
+              <CabinetBookScreen
                 waitlistAppId={waitlistAppId}
                 lockCustomerPackageId={hashState.customerPackageId}
                 scrollToTop={scrollToTop ?? true}
                 isEditor={isEditor}
               />
             ) : (
-              <ModifyScreen
+              <CabinetModifyScreen
                 appId={appId}
                 appointmentId={hashState.appointmentId}
                 action={hashState.action}

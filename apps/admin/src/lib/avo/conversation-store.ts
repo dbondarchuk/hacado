@@ -27,12 +27,16 @@ function mediaKeys(messages: StoredAvoMessage[]): Set<string> {
 
 export type StoredAvoMessage = {
   id: string;
+  taskId?: string;
+  taskResultEventId?: string;
+  uncertainProposalIds?: string[];
   role: "user" | "assistant";
   content: string;
   imageAnalysis?: string;
   requestError?: string;
   durationMs?: number;
   deliveryFailed?: boolean;
+  deliveryPending?: boolean;
   segments?: AiChatStreamSegment[];
   askUser?: AskUserRequest | null;
   askUserAnswered?: boolean;
@@ -82,6 +86,36 @@ export async function getActiveConversation(
   }
 }
 
+export async function getConversation(
+  organizationId: string,
+  userId: string,
+  conversationId: string,
+): Promise<ActiveAvoConversation | null> {
+  if (!/^[a-zA-Z0-9-]{1,100}$/.test(conversationId)) return null;
+
+  const redis = getRedisClient();
+  const raw = await redis.get(
+    `avo:conversation:${organizationId}:${userId}:${conversationId}`,
+  );
+
+  if (raw) {
+    try {
+      const conversation = JSON.parse(raw) as ActiveAvoConversation;
+      if (
+        conversation.id === conversationId &&
+        Array.isArray(conversation.messages)
+      ) {
+        return conversation;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  const active = await getActiveConversation(organizationId, userId);
+  return active?.id === conversationId ? active : null;
+}
+
 export async function saveActiveConversation(
   organizationId: string,
   userId: string,
@@ -102,7 +136,16 @@ export async function saveActiveConversation(
 
   const redis = getRedisClient();
   await redis.connect().catch(() => undefined);
-  const previous = await getActiveConversation(organizationId, userId);
+  if (!/^[a-zA-Z0-9-]{1,100}$/.test(conversation.id)) {
+    throw new Error("Invalid conversation ID");
+  }
+
+  const active = await getActiveConversation(organizationId, userId);
+  const previous =
+    active?.id === conversation.id
+      ? active
+      : await getConversation(organizationId, userId, conversation.id);
+
   const messages = pruneAvoMedia(conversation.messages);
 
   const payload: ActiveAvoConversation = {
@@ -112,10 +155,32 @@ export async function saveActiveConversation(
   };
 
   try {
-    await redis.set(
+    const transaction = redis.multi();
+    if (
+      active &&
+      active.id !== conversation.id &&
+      /^[a-zA-Z0-9-]{1,100}$/.test(active.id)
+    ) {
+      transaction.set(
+        `avo:conversation:${organizationId}:${userId}:${active.id}`,
+        JSON.stringify(active),
+      );
+    }
+
+    transaction.set(
       `avo:conversation:${organizationId}:${userId}`,
       JSON.stringify(payload),
     );
+
+    transaction.set(
+      `avo:conversation:${organizationId}:${userId}:${conversation.id}`,
+      JSON.stringify(payload),
+    );
+
+    const results = await transaction.exec();
+    if (!results || results.some(([error]) => error)) {
+      throw new Error("Could not save Avo conversation");
+    }
   } catch (error) {
     logger.error(
       { err: error, conversationId: conversation.id },

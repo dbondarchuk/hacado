@@ -3,6 +3,16 @@
 import { useI18n } from "@hacado/i18n/client";
 import type { AdminKeys } from "@hacado/i18n/keys";
 import type { BookingStep } from "@hacado/types/booking";
+import type {
+  BookingConversionStats,
+  BookingStats,
+  BookingStatsOverTime,
+  BookingStepBreakdown,
+  CustomerDataPoint,
+  FinancialMetrics,
+  RevenueDataPoint,
+  ServiceDataPoint,
+} from "@hacado/types/financials";
 import type { DateRange } from "@hacado/types/general";
 import { HeaderActionButtonsPortal } from "@hacado/ui-admin-kit/page";
 import { cn } from "@hacado/ui/cn";
@@ -37,16 +47,6 @@ import {
   YAxis,
 } from "recharts";
 import { financialOverviewSearchParams } from "./search-params";
-import type {
-  BookingConversionStats,
-  BookingStats,
-  BookingStatsOverTime,
-  BookingStepBreakdown,
-  CustomerDataPoint,
-  FinancialMetrics,
-  RevenueDataPoint,
-  ServiceDataPoint,
-} from "./types";
 
 const getConvertedToLabelKey = (convertedTo: string): AdminKeys => {
   return `financialOverview.view.bookingTracking.convertedTo.${convertedTo}` as AdminKeys;

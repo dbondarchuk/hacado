@@ -4571,6 +4571,15 @@ ai:
   askUserSubmit: Надіслати відповідь
 avo:
   title: Avo
+  jumpToLatest: Перейти до останнього повідомлення
+  editorChangesReady: Зміни готові до застосування
+  taskReady: Avo має оновлення
+  taskReadyDescription: Відкрийте Avo, щоб продовжити завдання.
+  actionUncertain: Попереднє застосування могло завершитися. Перевірте редактор, перш ніж продовжити без повторного застосування.
+  continueWithoutApplying: Продовжити без повторного застосування
+  unseenUpdates: Є нові оновлення
+  skipQuestionAnswer: Пропустити це запитання й продовжити.
+  confirmUrlChange: Це змінить адресу сторінки й може вплинути на наявні посилання. Застосувати зміну?
   siteLook:
     screenshotLinkQuestion: Cloudflare заблокував перегляд сайту. Можете надіслати публічне посилання на знімок сторінки?
     screenshotLinkReason: Сайт блокує автоматичний перегляд.

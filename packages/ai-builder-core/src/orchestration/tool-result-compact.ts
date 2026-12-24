@@ -11,6 +11,7 @@ const UNCOMPACTED_TOOLS = new Set([
   "validateOperations",
   "askUser",
   "platform_askUser",
+  "platform_getPage",
 ]);
 
 function compactBlockSchemasPayload(result: unknown[]): string | null {

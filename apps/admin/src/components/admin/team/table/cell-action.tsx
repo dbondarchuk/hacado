@@ -2,7 +2,7 @@
 
 import { teamsApi } from "@hacado/api-sdk/admin/teams";
 import { useI18n } from "@hacado/i18n/client";
-import type { UserRole } from "@hacado/types/users";
+import type { TeamMemberListModel, UserRole } from "@hacado/types/users";
 import { useAuth } from "@hacado/ui-admin/context";
 import { AlertModal } from "@hacado/ui/alert-modal";
 import { Button } from "@hacado/ui/button";
@@ -28,7 +28,6 @@ import { MoreHorizontal, Pencil, UserCog, UserMinus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { TeamMemberListModel } from "./types";
 
 interface CellActionProps {
   member: TeamMemberListModel;

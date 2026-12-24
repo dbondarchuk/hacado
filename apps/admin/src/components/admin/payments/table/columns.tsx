@@ -7,6 +7,7 @@ import {
   getPaymentDescription,
   getPaymentMethod,
   getPaymentStatusColor,
+  PaymentCellAction,
   PaymentDetailsDialog,
 } from "@hacado/ui-admin-kit/payments";
 import {
@@ -19,7 +20,6 @@ import { Button } from "@hacado/ui/button";
 import { useCurrencyFormat } from "@hacado/ui/context";
 import { Link } from "@hacado/ui/link";
 import { ColumnDef } from "@tanstack/react-table";
-import { CellAction } from "./cell-action";
 
 function PaymentDateCell({ payment }: { payment: PaymentSummary }) {
   const rawDate = payment.paidAt ?? payment.createdAt;
@@ -153,7 +153,7 @@ export const columns: ColumnDef<PaymentSummary>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <CellAction payment={row.original} />,
+    cell: ({ row }) => <PaymentCellAction payment={row.original} />,
     enableSorting: false,
   },
 ];

@@ -145,6 +145,9 @@ export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     name: "get_form",
     description:
       "Load one form by id, including fields, notifications, requireCustomerId, and isArchived (read-only). Restricted forms include access (verification: otp), meaning customers verify with a code and links need no query param.",
+    priority: 7,
+    routingHint:
+      "Before linking a communication to a page containing a form, load the form. Restricted forms use one-time code verification on the page; pass the plain page URL without a customerId query parameter.",
     ui: {
       label: "Loading form…",
       labelKey: "app_forms_admin.ai.tools.loadingForm",

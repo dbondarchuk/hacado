@@ -11,9 +11,9 @@ export type AvoContextSummary = {
   [key: string]: unknown;
 };
 
-/** Optional extra focus the user attaches for one turn (block, selection, …). */
+/** Optional extra focus the user attaches for one turn. */
 export type AvoContextAttachment = {
-  /** Surface-defined kind, e.g. "builder-block" or "gift-card-selection". */
+  /** Surface-defined kind, e.g. "builder-block". */
   kind: string;
   id: string;
   label: string;

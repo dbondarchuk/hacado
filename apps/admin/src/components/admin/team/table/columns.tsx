@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@hacado/i18n/client";
+import type { TeamMemberListModel } from "@hacado/types/users";
 import {
   TableDateTime,
   tableSortHeader,
@@ -9,7 +10,6 @@ import {
 import { Badge } from "@hacado/ui/badge";
 import { ColumnDef } from "@tanstack/react-table";
 import { CellAction } from "./cell-action";
-import type { TeamMemberListModel } from "./types";
 
 export const TeamMembersTableColumnLength = 7;
 

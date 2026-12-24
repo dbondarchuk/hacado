@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  PersistentAvoTaskError,
+  runPersistentAvoChat,
+} from "@/components/admin/avo/persistent-chat";
+
 import { openBuilderAvo } from "@/components/admin/avo/open-avo";
 import type {
   AvoSurfaceTurnInput,
@@ -27,12 +32,12 @@ import {
 } from "react";
 import {
   fetchBuilderAICapabilities,
-  runBuilderAIChat,
   type BuilderAIDocumentAction,
 } from "./api";
+import { builderActionMatches } from "./browser-action";
 import { registerBuilderAIActions, useBuilderAI } from "./context";
 import { useBuilderAIStore } from "./store";
-import type { BuilderAIChatMessage, BuilderAIStreamSegment } from "./types";
+import type { BuilderAIChatMessage } from "./types";
 
 type I18nT = {
   (key: AllKeys, args?: Record<string, any>): string;
@@ -44,82 +49,6 @@ type ResolvedAction = {
   label: string;
   message: string;
 };
-
-const PROGRESS_MAX_VISIBLE = 12;
-const PROGRESS_IDLE_MS = 5_000;
-
-const PROGRESS_FILLER_KEYS = [
-  "drafting",
-  "preparing",
-  "polishing",
-  "mustache",
-  "looseEnds",
-  "stillThinking",
-] as const;
-
-function appendStepSegment(
-  segments: BuilderAIStreamSegment[],
-  label: string,
-): BuilderAIStreamSegment[] {
-  const last = segments[segments.length - 1];
-
-  if (last?.type === "steps") {
-    if (last.steps[last.steps.length - 1] === label) return segments;
-
-    return [
-      ...segments.slice(0, -1),
-      { type: "steps", steps: [...last.steps, label] },
-    ];
-  }
-
-  return [...segments, { type: "steps", steps: [label] }];
-}
-
-function appendTextSegment(
-  segments: BuilderAIStreamSegment[],
-  text: string,
-): BuilderAIStreamSegment[] {
-  if (!text) return segments;
-
-  const last = segments[segments.length - 1];
-
-  if (last?.type === "text") {
-    return [
-      ...segments.slice(0, -1),
-      { type: "text", text: `${last.text}${text}` },
-    ];
-  }
-
-  return [...segments, { type: "text", text }];
-}
-
-function flattenSegmentSteps(segments: BuilderAIStreamSegment[]): string[] {
-  return segments.flatMap((segment) =>
-    segment.type === "steps" ? segment.steps : [],
-  );
-}
-
-function finalizeSegmentsWithSummary(
-  segments: BuilderAIStreamSegment[],
-  summary: string,
-): BuilderAIStreamSegment[] {
-  const withoutTrailingEmptyText = [...segments];
-
-  while (withoutTrailingEmptyText.length) {
-    const last = withoutTrailingEmptyText[withoutTrailingEmptyText.length - 1];
-
-    if (last?.type === "text" && !last.text.trim()) {
-      withoutTrailingEmptyText.pop();
-      continue;
-    }
-
-    break;
-  }
-
-  if (!summary.trim()) return withoutTrailingEmptyText;
-
-  return [...withoutTrailingEmptyText, { type: "text", text: summary }];
-}
 
 function createId() {
   return (
@@ -207,28 +136,14 @@ export type TextMessageAIRuntimeProps = {
 export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   const t = useI18n("builder");
   const tAll = useI18n();
-  const progressStepsRef = useRef<string[]>([]);
-  const liveSegmentsRef = useRef<BuilderAIStreamSegment[]>([]);
-  const progressIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-
-  const progressFillerIndexRef = useRef(0);
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const liveAssistantIdRef = useRef<string | null>(null);
-
   const setConfig = useBuilderAIStore((s) => s.setConfig);
   const registerSurfaceRunTurn = useBuilderAIStore(
     (s) => s.registerSurfaceRunTurn,
   );
 
-  const setLoading = useBuilderAIStore((s) => s.setLoading);
-  const setProgressSteps = useBuilderAIStore((s) => s.setProgressSteps);
   const setMessages = useBuilderAIStore((s) => s.setMessages);
-  const setDraft = useBuilderAIStore((s) => s.setDraft);
   const setApplyError = useBuilderAIStore((s) => s.setApplyError);
   const setConversationId = useBuilderAIStore((s) => s.setConversationId);
-  const openPanel = useBuilderAIStore((s) => s.openPanel);
   const setEditorSelection = useBuilderAIStore((s) => s.setEditorSelection);
 
   useEffect(() => {
@@ -240,86 +155,8 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
   }, [props.documentId, props.documentSettings, setConfig]);
 
   useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
     setEditorSelection({ selectedBlockId: null, selectedBlockType: null });
   }, [setEditorSelection]);
-
-  const clearIdleProgressTimer = useCallback(() => {
-    if (progressIdleTimerRef.current) {
-      clearTimeout(progressIdleTimerRef.current);
-      progressIdleTimerRef.current = null;
-    }
-  }, []);
-
-  const clearProgress = useCallback(() => {
-    clearIdleProgressTimer();
-    progressStepsRef.current = [];
-    liveSegmentsRef.current = [];
-    progressFillerIndexRef.current = 0;
-    setProgressSteps([]);
-  }, [clearIdleProgressTimer, setProgressSteps]);
-
-  const scheduleIdleFiller = useCallback(() => {
-    clearIdleProgressTimer();
-    progressIdleTimerRef.current = setTimeout(() => {
-      const key =
-        PROGRESS_FILLER_KEYS[
-          progressFillerIndexRef.current % PROGRESS_FILLER_KEYS.length
-        ];
-
-      progressFillerIndexRef.current += 1;
-      const label = t(`ai.progress.${key}` as any);
-      progressStepsRef.current = [
-        ...progressStepsRef.current.slice(-(PROGRESS_MAX_VISIBLE - 1)),
-        label,
-      ];
-
-      liveSegmentsRef.current = appendStepSegment(
-        liveSegmentsRef.current,
-        label,
-      );
-
-      setProgressSteps([...progressStepsRef.current]);
-      scheduleIdleFiller();
-    }, PROGRESS_IDLE_MS);
-  }, [clearIdleProgressTimer, setProgressSteps, t]);
-
-  const beginProgress = useCallback(() => {
-    clearProgress();
-    const label = t("ai.progress.understanding");
-    progressStepsRef.current = [label];
-    liveSegmentsRef.current = appendStepSegment([], label);
-    setProgressSteps([label]);
-    scheduleIdleFiller();
-  }, [clearProgress, scheduleIdleFiller, setProgressSteps, t]);
-
-  const noteProgressActivity = useCallback(() => {
-    scheduleIdleFiller();
-  }, [scheduleIdleFiller]);
-
-  const appendProgressStep = useCallback(
-    (label: string) => {
-      progressStepsRef.current = [
-        ...progressStepsRef.current.slice(-(PROGRESS_MAX_VISIBLE - 1)),
-        label,
-      ];
-
-      liveSegmentsRef.current = appendStepSegment(
-        liveSegmentsRef.current,
-        label,
-      );
-
-      setProgressSteps([...progressStepsRef.current]);
-      scheduleIdleFiller();
-    },
-    [scheduleIdleFiller, setProgressSteps],
-  );
 
   const resolveToolStepLabel = useCallback(
     (step: { label: string; labelKey?: string }) =>
@@ -340,195 +177,6 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
       return { applied: immediate };
     },
     [],
-  );
-
-  const run = useCallback(
-    async (
-      message: string,
-      actionId?: string,
-      _attachmentOverride?: unknown,
-      options?: { replyToQuestion?: string },
-    ) => {
-      const trimmed = message.trim();
-
-      if (!trimmed) return;
-
-      openPanel();
-      abortControllerRef.current?.abort();
-      const abortController = new AbortController();
-      abortControllerRef.current = abortController;
-      setLoading(true);
-      setApplyError(null);
-      beginProgress();
-
-      const priorHistory = toConversationHistory(
-        useBuilderAIStore.getState().messages,
-      );
-
-      const conversationId = ensureConversationId();
-      const replyToQuestion = options?.replyToQuestion?.trim() || null;
-      const userMessage: BuilderAIChatMessage = {
-        id: createId(),
-        role: "user",
-        content: trimmed,
-        replyToQuestion,
-        createdAt: Date.now(),
-      };
-
-      const liveAssistantId = createId();
-      liveAssistantIdRef.current = liveAssistantId;
-
-      const liveAssistant: BuilderAIChatMessage = {
-        id: liveAssistantId,
-        role: "assistant",
-        content: "",
-        steps: [...progressStepsRef.current],
-        segments: [...liveSegmentsRef.current],
-        createdAt: Date.now(),
-      };
-
-      setMessages((current) => [...current, userMessage, liveAssistant]);
-      setDraft("");
-
-      try {
-        const document = TEXT_MESSAGE_AI_SENTINEL_DOCUMENT as any;
-        const documentRevision = computeDocumentRevision(document);
-
-        const response = await runBuilderAIChat({
-          builder: "text-message",
-          requestId: liveAssistantId,
-          document,
-          documentRevision,
-          documentId: props.documentId,
-          conversationId,
-          actionId,
-          message: trimmed,
-          messages: priorHistory,
-          args: props.args,
-          documentSettings:
-            useBuilderAIStore.getState().config?.documentSettings,
-          signal: abortController.signal,
-          selection: {
-            builder: "text-message",
-            documentId: props.documentId,
-            documentRevision,
-            selectionType: "document",
-            selectedBlockIds: [],
-            selectedBlockTypes: [],
-            selectedSlot: null,
-          },
-          onStep: (step) => {
-            if (step.phase !== "start") return;
-
-            noteProgressActivity();
-            appendProgressStep(resolveToolStepLabel(step));
-          },
-          onTextDelta: (text) => {
-            noteProgressActivity();
-            liveSegmentsRef.current = appendTextSegment(
-              liveSegmentsRef.current,
-              text,
-            );
-
-            setMessages((current) =>
-              current.map((entry) =>
-                entry.id === liveAssistantId
-                  ? {
-                      ...entry,
-                      segments: [...liveSegmentsRef.current],
-                      steps: flattenSegmentSteps(liveSegmentsRef.current),
-                    }
-                  : entry,
-              ),
-            );
-          },
-        });
-
-        if (abortController.signal.aborted) return;
-
-        if (response.status === "failed") {
-          throw new Error(response.text || t("ai.requestFailed"));
-        }
-
-        const waitingForUser = response.status === "waiting_for_user";
-
-        if (!waitingForUser && response.settingsProposal) {
-          applySettingsProposalSafely(response.settingsProposal);
-        }
-
-        const summary = response.text?.trim() || "";
-        const segments = finalizeSegmentsWithSummary(
-          liveSegmentsRef.current,
-          summary,
-        );
-
-        setMessages((current) =>
-          current.map((entry) =>
-            entry.id === liveAssistantId
-              ? {
-                  ...entry,
-                  content: summary,
-                  steps: flattenSegmentSteps(segments),
-                  segments,
-                  settingsProposal: waitingForUser
-                    ? null
-                    : (response.settingsProposal ?? null),
-                  askUser: response.askUser,
-                  status: response.status,
-                }
-              : entry,
-          ),
-        );
-      } catch (error) {
-        if (isAbortError(error) || abortController.signal.aborted) return;
-
-        const { classifyAvoFailure } = await import("@/lib/avo/request-error");
-
-        setApplyError({
-          message: t("ai.requestFailed"),
-          details: error instanceof Error ? error.message : String(error),
-        });
-
-        setMessages((current) =>
-          current.map((entry) =>
-            entry.id === liveAssistantId
-              ? {
-                  ...entry,
-                  content: entry.content.trim() || t("ai.requestFailed"),
-                  requestError: classifyAvoFailure(error),
-                }
-              : entry,
-          ),
-        );
-      } finally {
-        if (abortControllerRef.current === abortController) {
-          abortControllerRef.current = null;
-        }
-
-        if (liveAssistantIdRef.current === liveAssistantId) {
-          liveAssistantIdRef.current = null;
-        }
-
-        clearProgress();
-        setLoading(false);
-      }
-    },
-    [
-      appendProgressStep,
-      applySettingsProposalSafely,
-      beginProgress,
-      clearProgress,
-      noteProgressActivity,
-      openPanel,
-      props.args,
-      props.documentId,
-      resolveToolStepLabel,
-      setApplyError,
-      setDraft,
-      setLoading,
-      setMessages,
-      t,
-    ],
   );
 
   const surfaceRunTurn = useCallback(
@@ -569,96 +217,58 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
         const document = TEXT_MESSAGE_AI_SENTINEL_DOCUMENT as any;
         const documentRevision = computeDocumentRevision(document);
 
-        const response = await runBuilderAIChat({
-          builder: "text-message",
-          requestId: input.requestId,
-          document,
-          documentRevision,
-          documentId: props.documentId,
-          conversationId,
-          actionId: input.actionId,
+        const response = await runPersistentAvoChat({
+          requestId: input.requestId ?? crypto.randomUUID(),
+          userMessageId: input.userMessageId ?? crypto.randomUUID(),
+          conversationId: input.conversationId,
           message: trimmed,
-          messages: priorHistory,
-          args: props.args,
-          documentSettings:
-            useBuilderAIStore.getState().config?.documentSettings,
+          messages: input.messages,
+          replyToQuestion: input.replyToQuestion,
+          imageKeys: input.imageKeys,
+          context: {
+            route: "",
+            surface: "text-message",
+            mode: props.documentId ? "edit" : "create",
+          },
           signal: input.signal,
-          selection: {
+          handlers: {
+            onTextDelta: input.onTextDelta,
+            onImageAnalysis: input.onImageAnalysis,
+            onBuilderStep: (step) => {
+              if (step.phase === "start") {
+                input.onProgress?.(resolveToolStepLabel(step));
+              }
+            },
+          },
+          builderRequest: {
             builder: "text-message",
-            documentId: props.documentId,
+            document,
             documentRevision,
-            selectionType: "document",
-            selectedBlockIds: [],
-            selectedBlockTypes: [],
-            selectedSlot: null,
-          },
-          onStep: (step) => {
-            if (step.phase !== "start") return;
-
-            input.onProgress?.(resolveToolStepLabel(step));
-          },
-          onTextDelta: (text) => {
-            input.onTextDelta?.(text);
+            documentId: props.documentId,
+            conversationId,
+            actionId: input.actionId,
+            message: trimmed,
+            messages: priorHistory,
+            args: props.args,
+            documentSettings:
+              useBuilderAIStore.getState().config?.documentSettings,
+            selection: {
+              builder: "text-message",
+              documentId: props.documentId,
+              documentRevision,
+              selectionType: "document",
+              selectedBlockIds: [],
+              selectedBlockTypes: [],
+              selectedSlot: null,
+            },
           },
         });
 
-        setConversationId(response.conversationId);
+        if (response.status === "waiting_for_user") return response;
 
-        if (response.status === "failed") {
-          return {
-            status: "error",
-            message: response.text || t("ai.requestFailed"),
-          };
-        }
-
-        if (response.status === "waiting_for_user" && response.askUser) {
-          const askUser = response.askUser;
-
-          setMessages((current) => [
-            ...current,
-            {
-              id: createId(),
-              role: "assistant",
-              content: response.text || askUser.question,
-              askUser,
-              askUserAnswered: false,
-              status: response.status,
-              createdAt: Date.now(),
-            },
-          ]);
-
-          return {
-            status: "waiting_for_user",
-            text: response.text,
-            askUser,
-          };
-        }
-
-        let applied = false;
-
-        if (response.settingsProposal) {
-          applySettingsProposalSafely(response.settingsProposal);
-          applied = true;
-        }
-
-        setMessages((current) => [
-          ...current,
-          {
-            id: createId(),
-            role: "assistant",
-            content: response.text,
-            status: response.status,
-            settingsProposal: response.settingsProposal ?? null,
-            createdAt: Date.now(),
-          },
-        ]);
-
-        return {
-          status: "completed",
-          text: response.text,
-          applied,
-        };
+        return { ...response, status: "completed", text: response.text };
       } catch (error) {
+        if (error instanceof PersistentAvoTaskError) throw error;
         if (isAbortError(error) || input.signal?.aborted) {
           return { status: "error", message: "Aborted" };
         }
@@ -685,12 +295,35 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
     return registerSurfaceRunTurn(surfaceRunTurn);
   }, [registerSurfaceRunTurn, surfaceRunTurn]);
 
-  const stop = useCallback(() => {
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
-    clearProgress();
-    setLoading(false);
-  }, [clearProgress, setLoading]);
+  useEffect(
+    () =>
+      useBuilderAIStore
+        .getState()
+        .registerSurfaceBrowserAction(async (action, apply) => {
+          const config = useBuilderAIStore.getState().config;
+          if (
+            !builderActionMatches(action, {
+              builder: "text-message",
+              documentId: props.documentId,
+              documentRevision: computeDocumentRevision(
+                TEXT_MESSAGE_AI_SENTINEL_DOCUMENT as any,
+              ),
+              documentSettings: config?.documentSettings,
+            })
+          ) {
+            throw new Error(
+              "The message changed. Restore its original settings before applying.",
+            );
+          }
+
+          if (apply && action.settingsProposal) {
+            applySettingsProposalSafely(
+              action.settingsProposal as DocumentSettingsProposal,
+            );
+          }
+        }),
+    [props.documentId, applySettingsProposalSafely],
+  );
 
   const runQuickAction = useCallback(
     async (label: string, actionId: string) => {
@@ -705,44 +338,6 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
     [props.documentId],
   );
 
-  const retryFromMessage = useCallback(
-    async (assistantMessageId: string) => {
-      if (useBuilderAIStore.getState().loading) return;
-
-      const current = useBuilderAIStore.getState().messages;
-      const assistantIndex = current.findIndex(
-        (message) => message.id === assistantMessageId,
-      );
-
-      if (assistantIndex < 0) return;
-
-      let latestAssistantIndex = -1;
-
-      for (let index = current.length - 1; index >= 0; index -= 1) {
-        if (current[index]?.role === "assistant") {
-          latestAssistantIndex = index;
-          break;
-        }
-      }
-
-      if (assistantIndex !== latestAssistantIndex) return;
-
-      let userIndex = assistantIndex - 1;
-
-      while (userIndex >= 0 && current[userIndex]?.role !== "user") {
-        userIndex -= 1;
-      }
-
-      const userMessage = userIndex >= 0 ? current[userIndex] : null;
-
-      if (!userMessage) return;
-
-      setMessages(current.slice(0, userIndex));
-      await run(userMessage.content);
-    },
-    [run, setMessages],
-  );
-
   const openCustomInPanel = useCallback(() => {
     openBuilderAvo({
       builder: "text-message",
@@ -752,10 +347,6 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
 
   useEffect(() => {
     registerBuilderAIActions({
-      run: (message, actionId, attachmentOverride, options) =>
-        run(message, actionId, attachmentOverride, options),
-      stop,
-      retryFromMessage,
       runQuickAction: (label, actionId) => runQuickAction(label, actionId),
       openCustomInPanel,
       applyProposal: () => undefined,
@@ -764,7 +355,7 @@ export function TextMessageAIRuntime(props: TextMessageAIRuntimeProps) {
     });
 
     return () => registerBuilderAIActions(null);
-  }, [openCustomInPanel, retryFromMessage, run, runQuickAction, stop]);
+  }, [openCustomInPanel, runQuickAction]);
 
   return null;
 }

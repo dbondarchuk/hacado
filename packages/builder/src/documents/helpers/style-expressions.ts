@@ -1,4 +1,4 @@
-import { evaluate } from "./evaluate";
+import { evaluate } from "@hacado/utils/expression";
 
 /** Set on resolved variants: field path to raw expression result, applied by the style renderer. */
 export const FIELD_RESULTS_KEY = "fieldResults";

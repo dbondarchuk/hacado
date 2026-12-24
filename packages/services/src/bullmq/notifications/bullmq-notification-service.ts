@@ -510,6 +510,7 @@ export class BullMQNotificationService
         priority: options.priority || 0,
         delay: options.delay || 0,
         ...(options.attempts ? { attempts: options.attempts } : {}),
+        ...(data.idempotencyKey ? { jobId: data.idempotencyKey } : {}),
       },
     );
   }
