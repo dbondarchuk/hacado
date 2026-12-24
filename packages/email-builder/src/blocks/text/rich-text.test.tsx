@@ -197,9 +197,21 @@ test("renders stored email content with substituted variables and valid URLs", a
   });
 
   assert.match(html, /Jane &amp; Sam/);
+  assert.match(html, /\u00a9 \d{4}/);
   assert.match(html, /href="https:\/\/example\.com\/book"/);
   assert.doesNotMatch(html, /\{\{fields\.name\}\}/);
   assert.match(html, /Oil, Mask,/);
+});
+
+test("built-in user emails render the copyright symbol", async () => {
+  (globalThis as any).React = React;
+  const { renderUserEmailTemplate } = await import(
+    "../../static/user-email-template"
+  );
+
+  const html = await renderUserEmailTemplate({ previewText: "", content: [] });
+
+  assert.match(html, /\u00a9 \d{4}/);
 });
 
 test("resolves email colors and safe CSS fallbacks", () => {

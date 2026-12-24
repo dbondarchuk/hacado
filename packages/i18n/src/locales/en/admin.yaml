@@ -2939,6 +2939,8 @@ catalog:
       expiresAt:
         label: Expires at
         tooltip: Date when gift card expires
+        warningUS: "In the US, gift card funds generally must remain valid for at least 5 years. State laws may provide greater protection."
+        warningCA: "In Canada, most gift cards cannot expire. Provincial and territorial rules and exceptions vary."
       paymentMethod:
         label: Payment method
         tooltip: Payment method used to buy the gift card

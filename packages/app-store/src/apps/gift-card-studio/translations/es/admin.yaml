@@ -415,14 +415,21 @@ purchases:
       success: Compra de tarjeta de regalo creada correctamente
       error: No se pudo crear la compra de la tarjeta de regalo
 settings:
+  sections:
+    amounts: Importes de las tarjetas regalo
   notifyOwnerOnPurchase:
     label: Notificar a los administradores de la organización sobre nueva compra
     description: Envíe un correo electrónico a los administradores de la organización cuando un cliente compre una tarjeta de regalo en su sitio web.
+  useCustomPurchaserTemplate: Usar correo personalizado para el comprador
+  useCustomRecipientTemplate: Usar correo personalizado para el destinatario
   emailTemplateToPurchaser: Plantilla de correo electrónico (tarjeta de regalo para el comprador)
   emailTemplateToRecipient: Plantilla de correo electrónico (tarjeta de regalo para el destinatario)
   minAmount: Importe mínimo de la tarjeta regalo
   maxAmount: Importe máximo de la tarjeta regalo
   expirationMonths: Vencimiento
+  noExpiration: "Active esta opción para establecer un vencimiento. Si está desactivada, las nuevas tarjetas regalo no vencen."
+  warningUS: "En EE. UU., los fondos de las tarjetas regalo generalmente deben ser válidos durante al menos 5 años. Las leyes estatales pueden ofrecer mayor protección."
+  warningCA: "En Canadá, la mayoría de las tarjetas regalo no pueden vencer. Las reglas y excepciones varían según la provincia o territorio."
   toasts:
     saved: Configuración guardada
     error: No se pudo guardar la configuración

@@ -890,7 +890,7 @@ export class GiftCardStudioConnectedApp
       notifyOwnerOnPurchase: currentSettings.notifyOwnerOnPurchase ?? false,
       emailTemplateIdToPurchaser: currentSettings.emailTemplateIdToPurchaser,
       emailTemplateIdToRecipient: currentSettings.emailTemplateIdToRecipient,
-      expirationMonths: currentSettings.expirationMonths ?? 12,
+      expirationMonths: currentSettings.expirationMonths,
       minAmount: currentSettings.minAmount ?? DEFAULT_MIN_AMOUNT,
       maxAmount: currentSettings.maxAmount ?? DEFAULT_MAX_AMOUNT,
     };
@@ -1829,10 +1829,12 @@ export class GiftCardStudioConnectedApp
         amount: purchase.amountPurchased,
         customerId: purchase.customerId,
         paymentId: payment._id,
-        expiresAt: DateTime.now()
-          .plus({ months: settings.expirationMonths ?? 12 })
-          .endOf("day")
-          .toJSDate(),
+        expiresAt: settings.expirationMonths
+          ? DateTime.now()
+              .plus({ months: settings.expirationMonths })
+              .endOf("day")
+              .toJSDate()
+          : undefined,
         source: {
           appName: appData.name,
           appId: appData._id,
@@ -2249,12 +2251,14 @@ export class GiftCardStudioConnectedApp
       );
 
     const settings = (appData.data as GiftCardStudioSettings) ?? {};
-    const expirationMonths = settings.expirationMonths ?? 12;
+    const expirationMonths = settings.expirationMonths;
     const locale = await getLocale();
-    const expiresAt = DateTime.now()
-      .plus({ months: expirationMonths })
-      .setZone(timeZone)
-      .setLocale(locale);
+    const expiresAt = expirationMonths
+      ? DateTime.now()
+          .plus({ months: expirationMonths })
+          .setZone(timeZone)
+          .setLocale(locale)
+      : null;
 
     const payload = {
       designId: data.designId,
@@ -2424,10 +2428,12 @@ export class GiftCardStudioConnectedApp
         amount,
         customerId: customer._id,
         paymentId: payment._id,
-        expiresAt: DateTime.now()
-          .plus({ months: settings.expirationMonths ?? 12 })
-          .endOf("day")
-          .toJSDate(),
+        expiresAt: settings.expirationMonths
+          ? DateTime.now()
+              .plus({ months: settings.expirationMonths })
+              .endOf("day")
+              .toJSDate()
+          : undefined,
         source: {
           appName: appData.name,
           appId: appData._id,
@@ -2724,17 +2730,19 @@ export class GiftCardStudioConnectedApp
         );
       }
 
-      const expirationMonths = settings.expirationMonths ?? 12;
+      const expirationMonths = settings.expirationMonths;
       const locale = await getLocale();
       const { timeZone } =
         await this.props.services.configurationService.getConfiguration(
           "general",
         );
 
-      const expiresAt = DateTime.now()
-        .plus({ months: expirationMonths })
-        .setLocale(locale)
-        .setZone(timeZone);
+      const expiresAt = expirationMonths
+        ? DateTime.now()
+            .plus({ months: expirationMonths })
+            .setLocale(locale)
+            .setZone(timeZone)
+        : null;
 
       const payload = {
         designId,
@@ -2774,7 +2782,7 @@ export class GiftCardStudioConnectedApp
       toName: string;
       message: string;
       code: string;
-      expiresAt: DateTime;
+      expiresAt: DateTime | null;
     },
   ): Promise<string> {
     const logger = this.loggerFactory("generatePreviewImage");

@@ -37,7 +37,11 @@ Rules:
 ## Amount and expiry
 
 1. Enter **Amount** - the prepaid balance the customer can spend (currency). Must be greater than zero.
-2. Optionally set **Expires at**. Leave empty for no expiry. After that date the card cannot be used for new payments even if balance remains.
+2. Optionally set **Expires at**. It is empty by default, meaning no expiry. After that date the card cannot be used for new payments even if balance remains.
+
+<Callout type="warning">
+Gift card expiration laws vary by location. In the United States, gift card funds generally must remain valid for at least five years, and state laws may offer greater protection. In Canada, most gift cards cannot expire; provincial and territorial rules and exceptions vary. Check the rules that apply to your business before setting an expiration date. See the [US Consumer Financial Protection Bureau](https://www.consumerfinance.gov/ask-cfpb/if-my-prepaid-card-expires-do-i-lose-my-money-en-423/) and [Canada.ca](https://www.canada.ca/en/financial-consumer-agency/services/payment/gift-cards.html).
+</Callout>
 
 Example: **$100** with expiry **31 Dec 2027** → customer can redeem until that datetime, up to $100 of bookings.
 

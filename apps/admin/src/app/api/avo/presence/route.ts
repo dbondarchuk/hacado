@@ -4,6 +4,47 @@ import { getLoggerFactory } from "@hacado/logger";
 import { unstable_rethrow } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * @openapi
+ * tags:
+ *   - Avo
+ * summary: Update Avo presence for a browser tab
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         required: [tabId, visible]
+ *         properties:
+ *           tabId:
+ *             type: string
+ *             minLength: 1
+ *             maxLength: 100
+ *             pattern: '^[a-zA-Z0-9-]{1,100}$'
+ *           visible:
+ *             type: boolean
+ *           avoOpen:
+ *             type: boolean
+ *             default: false
+ * responses:
+ *   "200":
+ *     description: Presence updated.
+ *     content:
+ *       application/json:
+ *         schema:
+ *           type: object
+ *           properties:
+ *             ok:
+ *               type: boolean
+ *               enum: [true]
+ *   "400":
+ *     description: Invalid presence data.
+ *   "401":
+ *     description: Authentication required or organization mismatch.
+ *   "500":
+ *     description: Failed to update presence.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/presence")("POST");
   try {

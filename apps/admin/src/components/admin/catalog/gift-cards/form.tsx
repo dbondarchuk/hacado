@@ -25,10 +25,11 @@ import {
 } from "@hacado/ui-admin-kit/sms-consent-attest";
 import { CustomerSelector } from "@hacado/ui-admin/customer-selector";
 import { SaveButton } from "@hacado/ui-admin/save-button";
+import { Alert, AlertDescription } from "@hacado/ui/alert";
 import { Button } from "@hacado/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@hacado/ui/card";
 import { cn } from "@hacado/ui/cn";
-import { useCurrencySymbol } from "@hacado/ui/context";
+import { useConfig, useCurrencySymbol } from "@hacado/ui/context";
 import {
   Form,
   FormControl,
@@ -70,7 +71,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
-const expiryDate = DateTime.now().plus({ days: 365 }).endOf("day").toJSDate();
 const minDate = DateTime.now().plus({ days: 1 }).startOf("day").toJSDate();
 
 const generateGiftCardCode = () => {
@@ -98,6 +98,7 @@ export const GiftCardForm: React.FC<{
   const t = useI18n("admin");
   const tRoot = useI18n();
   const currencySymbol = useCurrencySymbol();
+  const { country } = useConfig();
   const uses12HourFormat = use12HourFormat();
   const [paymentLinkApps, setPaymentLinkApps] = useState<PaymentLinkApp[]>([]);
   const [emailDestinations, setEmailDestinations] = useState<string[]>([]);
@@ -175,7 +176,6 @@ export const GiftCardForm: React.FC<{
     defaultValues: initialData || {
       code: defaultCode,
       amount: 50,
-      expiresAt: expiryDate,
       paymentMethod: "cash",
       channel: "copy",
     },
@@ -675,6 +675,17 @@ export const GiftCardForm: React.FC<{
                       {t("catalog.giftCards.form.expiresAt.tooltip")}
                       <span className="block">{t("common.optional")}</span>
                     </FormDescription>
+                    {(country === "US" || country === "CA") && (
+                      <Alert variant="warning">
+                        <AlertDescription>
+                          {t(
+                            country === "US"
+                              ? "catalog.giftCards.form.expiresAt.warningUS"
+                              : "catalog.giftCards.form.expiresAt.warningCA",
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}

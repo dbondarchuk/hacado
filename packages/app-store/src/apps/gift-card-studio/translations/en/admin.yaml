@@ -415,14 +415,21 @@ purchases:
       success: Gift card purchase created successfully
       error: Failed to create gift card purchase
 settings:
+  sections:
+    amounts: Gift card amounts
   notifyOwnerOnPurchase:
     label: Notify organization admins on new purchase
     description: Send organization admins an email when a customer purchases a gift card on your website
+  useCustomPurchaserTemplate: Use custom purchaser email
+  useCustomRecipientTemplate: Use custom recipient email
   emailTemplateToPurchaser: Email template (gift card to purchaser)
   emailTemplateToRecipient: Email template (gift card to recipient)
   minAmount: Minimum gift card amount
   maxAmount: Maximum gift card amount
   expirationMonths: Expiration
+  noExpiration: "Turn on to set an expiration. When off, new gift cards do not expire."
+  warningUS: "In the US, gift card funds generally must remain valid for at least 5 years. State laws may provide greater protection."
+  warningCA: "In Canada, most gift cards cannot expire. Provincial and territorial rules and exceptions vary."
   toasts:
     saved: Settings saved
     error: Failed to save settings

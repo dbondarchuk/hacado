@@ -123,7 +123,7 @@ export function buildCustomerEmailTemplate({
                     align: "center",
                     content: [
                       {
-                        text: `? ${new Date().getFullYear()} `,
+                        text: `\u00a9 ${new Date().getFullYear()} `,
                         marks: {
                           fontSize: "11px",
                           color: "{{colors.mutedForeground}}",

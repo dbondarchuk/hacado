@@ -225,8 +225,9 @@ export type GetSettingsAction = z.infer<typeof getSettingsActionSchema>;
 export const GetSettingsActionType = "gift-card-studio-get-settings" as const;
 
 export const updateSettingsActionSchema = z.object({
-  emailTemplateIdToPurchaser: z.string().optional(),
-  emailTemplateIdToRecipient: z.string().optional(),
+  expirationMonths: z.number().int().min(1).max(120).nullable().optional(),
+  emailTemplateIdToPurchaser: z.string().nullable().optional(),
+  emailTemplateIdToRecipient: z.string().nullable().optional(),
   minAmount: z.coerce.number<number>().optional(),
   maxAmount: z.coerce.number<number>().optional(),
   notifyOwnerOnPurchase: z.coerce.boolean<boolean>().optional(),

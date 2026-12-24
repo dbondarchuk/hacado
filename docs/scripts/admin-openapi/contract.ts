@@ -83,6 +83,7 @@ export function discoverAdminRoutes(root = appRoot): Route[] {
     ) {
       throw new Error(`Missing @openapi documentation in ${file}`);
     }
+
     const exported = routeHttpMethods(source);
     if (!exported.length)
       throw new Error(`No HTTP method exports found: ${file}`);

@@ -63,15 +63,19 @@ Open **Gift Card Studio → Settings**. These rules apply to cards sold on your 
 | Setting                                        | What it does                                                                                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | **Notify organization admins on new purchase** | Emails your admins when a customer buys a card on your website. Off until you turn it on.                       |
-| **Custom email template** (first)              | The email to the person who paid. Leave it empty to use the built-in message.                                   |
-| **Custom email template** (second)             | The email to the person the card is for. Leave it empty to use the built-in message.                            |
-| **Expiration**                                 | How long a new card lasts, in years and months. The default is 12 months. It can be from 1 month to 120 months. |
+| **Use custom purchaser email**                 | Turn on to choose the email to the person who paid. Turn off to use the built-in message.                       |
+| **Use custom recipient email**                 | Turn on to choose the email to the person the card is for. Turn off to use the built-in message.                |
+| **Expiration**                                 | Off by default, so new cards do not expire. Turn it on to set a duration from 1 to 120 months. The initial duration is 5 years. |
 | **Minimum gift card amount**                   | The smallest amount a card can be sold for. It cannot be lower than `5`. The default is `5`.                    |
 | **Maximum gift card amount**                   | The largest amount a card can be sold for. It cannot be higher than `1,000,000`.                                |
 
 The minimum cannot be higher than the maximum. Each template field has a **Preview email** button.
 
-A card expires at the end of the day, that many months after it is sold. A card sold on Dec 3 with a 12-month expiration lasts until Dec 3 of the next year, 11:59 PM.
+<Callout type="warning">
+Gift card expiration laws vary by location. In the United States, gift card funds generally must remain valid for at least five years, and state laws may offer greater protection. In Canada, most gift cards cannot expire; provincial and territorial rules and exceptions vary. Check the rules that apply to your business before setting an expiration. See the [US Consumer Financial Protection Bureau](https://www.consumerfinance.gov/ask-cfpb/if-my-prepaid-card-expires-do-i-lose-my-money-en-423/) and [Canada.ca](https://www.canada.ca/en/financial-consumer-agency/services/payment/gift-cards.html).
+</Callout>
+
+When an expiration is set, a card expires at the end of the day, that many months after it is sold. A card sold on Dec 3 with a 12-month expiration lasts until Dec 3 of the next year, 11:59 PM.
 
 Click **Save** in the bar that appears.
 
@@ -500,9 +504,9 @@ The block starts with sample words, so it looks finished the moment you add it:
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Title             | "Purchase a Gift Card" and "Buy a gift card for yourself or someone else"                                                                                                |
 | Above the preview | "A thoughtful gift" and "Our gift cards can be used across the entire range. The perfect gift, every time."                                                              |
-| Below the preview | Three short promises with icons: "Instant delivery - Sent by email", "Valid for 12 months - Redeem in-store or online", and "Secure & flexible - Safe to spend your way" |
+| Below the preview | Three short promises with icons: "Instant delivery - Sent by email", "Flexible redemption - Redeem in-store or online", and "Secure & flexible - Safe to spend your way" |
 
-Change them to your own words. If your expiration is not 12 months, edit the second promise so it matches your [settings](#settings).
+Change them to your own words. Make sure any expiration information you add matches your [settings](#settings).
 
 #### Shaping the block
 
@@ -680,9 +684,9 @@ It also has three areas of your own content that you edit on the canvas: the **t
 | **Gift card (to recipient)**      | The email to the person the card is for. It includes the code and says the card is attached |
 
 5. Name the template and edit the wording. Click **Save**.
-6. Open Gift Card Studio settings. The first **Custom email template** is the email to the buyer. The second is the email to the recipient. Choose the template you saved.
+6. Open Gift Card Studio settings. Turn on **Use custom purchaser email** or **Use custom recipient email** and choose the template you saved.
 
-Leave the field empty to go back to the built-in message.
+Turn off the custom email switch to go back to the built-in message.
 
 | Value                               | What it becomes                             |
 | ----------------------------------- | ------------------------------------------- |

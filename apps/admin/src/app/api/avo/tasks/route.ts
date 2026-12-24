@@ -50,6 +50,35 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * @openapi
+ * tags: [Avo]
+ * summary: List Avo tasks or get a task
+ * description: Get a task by ID, find one by conversation and user message, or list the current user's tasks and unseen count.
+ * parameters:
+ *   - name: id
+ *     in: query
+ *     schema:
+ *       type: string
+ *   - name: conversationId
+ *     in: query
+ *     schema:
+ *       type: string
+ *     description: Used with userMessageId to find a task for a message.
+ *   - name: userMessageId
+ *     in: query
+ *     schema:
+ *       type: string
+ * responses:
+ *   "200":
+ *     description: Task, matching task or null, or task list with unseen count.
+ *   "401":
+ *     description: Authentication required or organization mismatch.
+ *   "404":
+ *     description: Task not found.
+ *   "500":
+ *     description: Failed to load tasks.
+ */
 export async function GET(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/tasks")("GET");
   try {
@@ -124,6 +153,88 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * @openapi
+ * tags: [Avo]
+ * summary: Start or update an Avo task
+ * description: Start a chat, builder, or editor task; answer or cancel a task; mark events seen; or manage browser actions. Required fields depend on the operation.
+ * requestBody:
+ *   required: true
+ *   content:
+ *     application/json:
+ *       schema:
+ *         type: object
+ *         properties:
+ *           operation:
+ *             type: string
+ *             enum: [start, start_builder, start_editor, answer, cancel, seen, seen_many, claim_browser, ack_browser, dismiss_browser, continue_browser]
+ *           id:
+ *             type: string
+ *             description: Task ID; required except for seen_many.
+ *           conversationId:
+ *             type: string
+ *           userMessageId:
+ *             type: string
+ *           eventId:
+ *             type: string
+ *           revision:
+ *             type: integer
+ *           claimId:
+ *             type: string
+ *           message:
+ *             type: string
+ *           context:
+ *             type: object
+ *             additionalProperties: true
+ *           history:
+ *             type: array
+ *             items: {}
+ *           actionId:
+ *             type: string
+ *           imageKeys:
+ *             type: array
+ *             maxItems: 3
+ *             items:
+ *               type: string
+ *           entries:
+ *             type: array
+ *             maxItems: 30
+ *             items:
+ *               type: object
+ *               required: [id, eventId]
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                 eventId:
+ *                   type: string
+ *           builderRequest:
+ *             x-typescript-schema:
+ *               module: "@hacado/ai-builder-core"
+ *               export: BuilderAIChatRequest
+ *             x-typescript-component: BuilderAIChatInput
+ *           editorRequest:
+ *             type: object
+ *             additionalProperties: true
+ * responses:
+ *   "200":
+ *     description: Task updated or existing task returned.
+ *   "202":
+ *     description: Task started.
+ *   "400":
+ *     description: Invalid request or operation data.
+ *   "401":
+ *     description: Authentication required or organization mismatch.
+ *   "403":
+ *     description: Access to the editor app is forbidden.
+ *   "404":
+ *     description: Task not found.
+ *   "409":
+ *     description: Task state or revision conflicts with the request.
+ *   "429":
+ *     description: Rate limit exceeded.
+ *   "500":
+ *     description: Failed to update the task.
+ */
 export async function POST(request: NextRequest) {
   const logger = getLoggerFactory("AdminAPI/avo/tasks")("POST");
   const schedule = async (job: Parameters<typeof enqueueAvoChat>[0]) => {

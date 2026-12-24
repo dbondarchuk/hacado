@@ -291,7 +291,16 @@ export async function getSettings(appId: string) {
 
 export async function updateSettings(
   appId: string,
-  settings: Partial<GiftCardStudioSettings>,
+  settings: Omit<
+    Partial<GiftCardStudioSettings>,
+    | "expirationMonths"
+    | "emailTemplateIdToPurchaser"
+    | "emailTemplateIdToRecipient"
+  > & {
+    expirationMonths?: number | null;
+    emailTemplateIdToPurchaser?: string | null;
+    emailTemplateIdToRecipient?: string | null;
+  },
 ) {
   const logger = loggerFactory("updateSettings");
   logger.debug({ appId }, "Updating settings");

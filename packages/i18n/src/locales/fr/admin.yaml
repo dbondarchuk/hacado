@@ -2799,6 +2799,8 @@ catalog:
       expiresAt:
         label: Expire à
         tooltip: Date d'expiration de la carte cadeau
+        warningUS: "Aux États-Unis, les fonds des cartes-cadeaux doivent généralement rester valides au moins 5 ans. Les lois des États peuvent offrir une protection supplémentaire."
+        warningCA: "Au Canada, la plupart des cartes-cadeaux ne peuvent pas expirer. Les règles et exceptions varient selon la province ou le territoire."
       paymentMethod:
         label: Mode de paiement
         tooltip: Mode de paiement utilisé pour acheter la carte cadeau

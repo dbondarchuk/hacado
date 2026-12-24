@@ -39,12 +39,16 @@ export function CustomEmailTemplateSelect({
   disabled,
   loading,
   className,
+  allowClear = true,
+  showDescription = true,
 }: {
   value?: string;
   onChange: (value?: string) => void;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
+  allowClear?: boolean;
+  showDescription?: boolean;
 }) {
   const t = useI18n("admin");
 
@@ -57,16 +61,18 @@ export function CustomEmailTemplateSelect({
         ) : (
           <TemplateSelector
             type="email"
-            allowClear
+            allowClear={allowClear}
             disabled={disabled}
             value={value}
             onItemSelect={onChange}
           />
         )}
       </FormControl>
-      <FormDescription>
-        {t("settings.emailMessaging.customTemplate.tooltip")}
-      </FormDescription>
+      {showDescription && (
+        <FormDescription>
+          {t("settings.emailMessaging.customTemplate.tooltip")}
+        </FormDescription>
+      )}
     </FormItem>
   );
 }

@@ -415,14 +415,21 @@ purchases:
       success: Achat de carte cadeau créé avec succès
       error: Échec de la création d'un achat par carte-cadeau
 settings:
+  sections:
+    amounts: Montants des cartes-cadeaux
   notifyOwnerOnPurchase:
     label: Notifier les administrateurs de l'organisation lors d'un nouvel achat
     description: Envoyer un e-mail aux administrateurs de l'organisation lorsqu'un client achète une carte-cadeau sur votre site Web
+  useCustomPurchaserTemplate: Utiliser un e-mail personnalisé pour l'acheteur
+  useCustomRecipientTemplate: Utiliser un e-mail personnalisé pour le destinataire
   emailTemplateToPurchaser: Modèle d'e-mail (carte-cadeau à l'acheteur)
   emailTemplateToRecipient: Modèle d'e-mail (carte-cadeau au destinataire)
   minAmount: Montant minimum de la carte-cadeau
   maxAmount: Montant maximum de la carte cadeau
   expirationMonths: Expiration
+  noExpiration: "Activez cette option pour définir une expiration. Lorsqu'elle est désactivée, les nouvelles cartes-cadeaux n'expirent pas."
+  warningUS: "Aux États-Unis, les fonds des cartes-cadeaux doivent généralement rester valides au moins 5 ans. Les lois des États peuvent offrir une protection supplémentaire."
+  warningCA: "Au Canada, la plupart des cartes-cadeaux ne peuvent pas expirer. Les règles et exceptions varient selon la province ou le territoire."
   toasts:
     saved: Paramètres enregistrés
     error: Échec de l'enregistrement des paramètres

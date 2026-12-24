@@ -2799,6 +2799,8 @@ catalog:
       expiresAt:
         label: Vence en
         tooltip: Fecha de caducidad de la tarjeta regalo
+        warningUS: "En EE. UU., los fondos de las tarjetas regalo generalmente deben ser válidos durante al menos 5 años. Las leyes estatales pueden ofrecer mayor protección."
+        warningCA: "En Canadá, la mayoría de las tarjetas regalo no pueden vencer. Las reglas y excepciones varían según la provincia o territorio."
       paymentMethod:
         label: Método de pago
         tooltip: Método de pago utilizado para comprar la tarjeta regalo
