@@ -4863,7 +4863,7 @@ avoInsights:
     openings: Huecos
     duration: Duración
     customer: Cliente
-    visits: Visitas estimadas
+    visits: Visitas confirmadas hasta la última visita
     days: Días
     count: Cantidad
     total: Total

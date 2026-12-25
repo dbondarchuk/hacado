@@ -508,8 +508,18 @@ export async function findWaitlistDemand(
         id,
       })),
       actions: [
-        { id: "review", kind: "link", href: "/dashboard?activeTab=waitlist" },
-        { id: "calendar", kind: "link", href: "/dashboard?activeTab=calendar" },
+        {
+          id: "review",
+          kind: "link",
+          label: "app_waitlist_admin.notifications.viewWaitlist",
+          href: "/dashboard?activeTab=waitlist",
+        },
+        {
+          id: "calendar",
+          kind: "link",
+          label: "admin.dashboard.overview.openCalendar",
+          href: "/dashboard?activeTab=calendar",
+        },
       ],
     });
   }

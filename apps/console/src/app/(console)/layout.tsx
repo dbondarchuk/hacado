@@ -3,6 +3,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { DM_Mono, Inter, Playfair_Display } from "next/font/google";
 import "./style.css";
 
+export const metadata = {
+  icons: { icon: "/favicon.ico" },
+};
+
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
   variable: "--font-sans",

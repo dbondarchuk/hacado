@@ -260,10 +260,20 @@ describe("waitlist insights", () => {
       }),
     );
 
-    assert.equal(
-      (await findWaitlistDemand(context(), app as never))[0]?.facts.matches
-        ?.value,
-      3,
+    const [demand] = await findWaitlistDemand(context(), app as never);
+    assert.equal(demand?.facts.matches?.value, 3);
+    assert.deepEqual(
+      demand?.actions?.map(({ label, href }) => ({ label, href })),
+      [
+        {
+          label: "app_waitlist_admin.notifications.viewWaitlist",
+          href: "/dashboard?activeTab=waitlist",
+        },
+        {
+          label: "admin.dashboard.overview.openCalendar",
+          href: "/dashboard?activeTab=calendar",
+        },
+      ],
     );
 
     availability = [new Date(+now + 3600000)];

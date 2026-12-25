@@ -220,13 +220,13 @@ validation:
 
 
 insights:
-  demandTitle: "Waitlist demand exceeds availability"
-  demandDescription: "Several customers are waiting, with no matching openings in the next seven days."
+  demandTitle: "Waitlist requests have no matching openings"
+  demandDescription: "At least three waitlist requests for this service have no openings that match their requested team member, dates and times in the next seven days. Review the waitlist or calendar to see whether you can make time available."
   detectedDescription: "An available appointment matches customers on your waitlist. Review the opening."
   availableSlot: An opening matches your waitlist
   facts:
     service: "Service"
-    demand: "Waiting customers"
+    demand: "Waiting requests"
     matches: Matching customers
     date: Available time
     windowEnd: Available until

@@ -220,13 +220,13 @@ validation:
 
 
 insights:
-  demandTitle: "Demande sur la liste d?attente"
-  demandDescription: "Plusieurs clients attendent sans cr?neau correspondant dans les sept prochains jours."
+  demandTitle: "Aucun créneau correspondant aux demandes en attente"
+  demandDescription: "Au moins trois demandes pour ce service n'ont aucun créneau correspondant au membre de l'équipe et aux dates et heures demandés dans les sept prochains jours. Consultez la liste d'attente ou le calendrier pour voir si vous pouvez libérer du temps."
   detectedDescription: "Un créneau disponible correspond à des clients de votre liste d’attente. Consultez-le."
   availableSlot: Un créneau correspond à votre liste d’attente
   facts:
     service: "Service"
-    demand: "Clients en attente"
+    demand: "Demandes en attente"
     matches: Clients correspondants
     date: Créneau disponible
     windowEnd: Disponible jusqu’au

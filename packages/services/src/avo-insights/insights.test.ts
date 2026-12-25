@@ -1670,7 +1670,13 @@ describe("core insight detectors", () => {
   it("offers first-visit follow-up only in its window", async () => {
     data.customers = [row({ _id: "customer", name: "Sam" })];
     data.appointments = [appointment("a", 2)];
-    assert.equal((await detect("first-visit")).length, 1);
+    const candidates = await detect("first-visit");
+    assert.equal(candidates.length, 1);
+    assert.equal(
+      candidates[0]!.materials?.email?.preferredAction,
+      "send-to-target",
+    );
+
     data.appointments.push(appointment("older", 400));
     assert.equal((await detect("first-visit")).length, 0);
   });

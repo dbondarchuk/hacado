@@ -5171,7 +5171,7 @@ avoInsights:
     openings: Openings
     duration: Duration
     customer: Customer
-    visits: Estimated visits
+    visits: Confirmed visits through last visit
     days: Days
     count: Count
     total: Total

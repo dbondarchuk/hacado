@@ -211,10 +211,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
       target: { type: "customer" as const, customerId: customer._id },
       materials: {
         email: {
-          preferredAction:
-            kind === "retention" || kind === "milestone"
-              ? ("send-to-target" as const)
-              : ("create-template" as const),
+          preferredAction: "send-to-target" as const,
         },
       },
       facts: {
@@ -839,8 +836,28 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           ]
         : [];
     }),
-    detector("first-visit", "customers", "daily", () =>
-      customerCandidates("first-visit"),
+    detector(
+      "first-visit",
+      "customers",
+      "daily",
+      () => customerCandidates("first-visit"),
+      async (insight, action, context) => {
+        if (
+          action.asset !== "email" ||
+          action.kind !== "send-to-target" ||
+          insight.target?.type !== "customer"
+        ) {
+          return false;
+        }
+
+        const customerId = insight.target.customerId;
+        const rows = await customerCandidateRows(context, "first-visit");
+        return rows.some(
+          ({ customer, last }) =>
+            customer._id === customerId &&
+            `${customer._id}:${last._id}` === insight.occurrenceKey,
+        );
+      },
     ),
     detector("birthday", "customers", "daily", async () => {
       const now = await local();

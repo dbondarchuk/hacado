@@ -4861,7 +4861,7 @@ avoInsights:
     openings: Вільні вікна
     duration: Тривалість
     customer: Клієнт
-    visits: Оцінка візитів
+    visits: Підтверджені візити до останнього включно
     days: Днів
     count: Кількість
     total: Усього

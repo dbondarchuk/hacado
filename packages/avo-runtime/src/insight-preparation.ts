@@ -296,6 +296,9 @@ export async function runInsightPreparation(
       asset === "email" && insight.detectorId === "unpaid"
         ? "This is a transactional outstanding-balance reminder, not a promotion."
         : "",
+      asset === "email" && insight.detectorId === "first-visit"
+        ? "The customer has already completed their first visit. Thank them for visiting and follow up on their experience. Do not write as if their first visit is still ahead."
+        : "",
       asset === "email" &&
       insight.target?.type === "customer" &&
       insight.target.giftCardId

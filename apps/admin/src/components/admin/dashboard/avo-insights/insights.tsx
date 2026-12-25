@@ -701,7 +701,13 @@ export function AvoInsights({
                   : label(`detectors.${detail.insight.detectorId}`))}
             </ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="text-sm">
-              {label("evidence")}
+              {detail?.insight.notifications?.dashboard?.message
+                ? tAll(
+                    detail.insight.notifications.dashboard.message.key,
+                    detail.insight.notifications.dashboard.message
+                      .args as never,
+                  )
+                : label("evidence")}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
           {detail && (
@@ -765,7 +771,8 @@ export function AvoInsights({
                   .map((a) => (
                     <Button size="sm" variant="outline" asChild key={a.id}>
                       <Link href={a.href!}>
-                        {label("review")} <ArrowUpRight className="size-4" />
+                        {a.label ? tAll(a.label) : label("review")}{" "}
+                        <ArrowUpRight className="size-4" />
                       </Link>
                     </Button>
                   ))}

@@ -4863,7 +4863,7 @@ avoInsights:
     openings: Créneaux
     duration: Durée
     customer: Client
-    visits: Visites estimées
+    visits: Visites confirmées jusqu'à la dernière visite
     days: Jours
     count: Nombre
     total: Total

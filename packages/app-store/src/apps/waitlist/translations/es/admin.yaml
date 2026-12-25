@@ -220,13 +220,13 @@ validation:
 
 
 insights:
-  demandTitle: "Demanda en la lista de espera"
-  demandDescription: "Varios clientes esperan sin horarios compatibles en los pr?ximos siete d?as."
+  demandTitle: "Sin horarios disponibles para solicitudes en espera"
+  demandDescription: "Al menos tres solicitudes para este servicio no tienen horarios que coincidan con el miembro del equipo, las fechas y las horas solicitadas en los próximos siete días. Revisa la lista de espera o el calendario para ver si puedes habilitar tiempo."
   detectedDescription: "Un horario disponible coincide con clientes de tu lista de espera. Revísalo."
   availableSlot: Un horario disponible coincide con tu lista de espera
   facts:
     service: "Servicio"
-    demand: "Clientes en espera"
+    demand: "Solicitudes en espera"
     matches: Clientes que coinciden
     date: Horario disponible
     windowEnd: Disponible hasta
