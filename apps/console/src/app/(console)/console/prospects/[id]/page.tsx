@@ -10,6 +10,7 @@ import { notFound, redirect } from "next/navigation";
 import { BusinessDetailsForm } from "../../business-details-form";
 import { ConsoleShell } from "../../console-shell";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Prospect" };
 
 export default async function ProspectPage({
   params,

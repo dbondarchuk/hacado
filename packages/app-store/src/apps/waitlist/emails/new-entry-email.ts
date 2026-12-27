@@ -101,6 +101,11 @@ export const buildNewWaitlistEntryEmailNotifications = async (
       interpolation,
     );
 
+    const customerId = entry.customerId || entry.customer?._id;
+    const customerName = customerId
+      ? `[${interpolation.customerName.replace(/[\\\[\]]/g, "\\$&")}](${adminUrl}/dashboard/customers/${encodeURIComponent(customerId)})`
+      : interpolation.customerName;
+
     const body = await renderUserEmailTemplate(
       {
         previewText: subject,
@@ -117,7 +122,7 @@ export const buildNewWaitlistEntryEmailNotifications = async (
             type: "text",
             text: t(
               "app_waitlist_admin.emails.newEntry.body" satisfies WaitlistAdminAllKeys,
-              interpolation,
+              { ...interpolation, customerName },
             ),
           },
           {

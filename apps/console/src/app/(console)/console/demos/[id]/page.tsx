@@ -9,6 +9,7 @@ import { notFound, redirect } from "next/navigation";
 import { ConsoleShell } from "../../console-shell";
 import { ProspectForm } from "../../prospect-form";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Edit Demo" };
 
 export default async function EditDemoPage({
   params,

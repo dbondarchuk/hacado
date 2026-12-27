@@ -4,6 +4,7 @@ import { DM_Mono, Inter, Playfair_Display } from "next/font/google";
 import "./style.css";
 
 export const metadata = {
+  title: { default: "Hacado Console", template: "%s | Hacado Console" },
   icons: { icon: "/favicon.ico" },
 };
 

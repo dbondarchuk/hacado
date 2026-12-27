@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ConsoleShell } from "../../console-shell";
 import { ProspectProfileForm } from "../../prospect-profile-form";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "New Prospect" };
 
 export default async function NewProspectPage() {
   const h = await headers();

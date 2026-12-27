@@ -8,6 +8,7 @@ import { ConsoleShell } from "../console-shell";
 import { ProspectList } from "../prospect-list";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Prospects" };
 
 export default async function ProspectsPage() {
   const requestHeaders = await headers();

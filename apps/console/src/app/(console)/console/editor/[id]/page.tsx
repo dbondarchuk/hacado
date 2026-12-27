@@ -8,6 +8,7 @@ import { ConsoleShell } from "../../console-shell";
 import { DemoEditor } from "./ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Demo Editor" };
 
 export default async function EditorPage({
   params,
