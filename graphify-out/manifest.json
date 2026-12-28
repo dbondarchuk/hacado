@@ -4140,8 +4140,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/blocks/form/component.tsx": {
-    "mtime": 1797436896.6930292,
-    "ast_hash": "9e2d5b6a9657ef6ef77102ae79015152",
+    "mtime": 1798490390.1587014,
+    "ast_hash": "fa5bafbc094b26d2941d44a515a718fa",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/blocks/form/configuration.tsx": {
@@ -4470,8 +4470,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/service/service.ts": {
-    "mtime": 1798482641.4017735,
-    "ast_hash": "c0258148dbb8a412819c398824a74752",
+    "mtime": 1798490390.1596787,
+    "ast_hash": "440cc3e569348d539af6b6f74f2bb110",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/index.ts": {

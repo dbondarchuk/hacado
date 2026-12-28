@@ -16,7 +16,7 @@ import { toast } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
 import * as z from "zod";
 import { FormModel } from "../../models";
@@ -64,6 +64,7 @@ export const FormBlockComponent = ({
   isEditor,
 }: FormBlockComponentProps) => {
   const t = useI18n<PublicNamespace, PublicKeys>(publicNamespace);
+  const websiteRef = useRef<HTMLInputElement>(null);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
   >("idle");
@@ -137,6 +138,7 @@ export const FormBlockComponent = ({
 
     const formData = new FormData();
     formData.append("formId", form._id);
+    formData.append("_website", websiteRef.current?.value ?? "");
     if (typeof window !== "undefined" && window.location?.href) {
       formData.append("_url", window.location.href);
     }
@@ -335,6 +337,18 @@ export const FormBlockComponent = ({
             onSubmit={formHook.handleSubmit(onSubmit)}
             className="flex flex-col gap-4 forms-form"
           >
+            <div hidden aria-hidden="true">
+              <label>
+                Website
+                <input
+                  ref={websiteRef}
+                  name="_website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </label>
+            </div>
             {form.fields.map((fieldDef) => {
               const FieldComponent = getPublicFieldComponent(
                 fieldDef.type as FormsFieldType,

@@ -550,6 +550,11 @@ export class FormsConnectedApp
     const logger = this.loggerFactory("processFormDataSubmission");
     logger.debug({ appId: appData._id }, "Parsing form data submission");
     const formData = await request.formData();
+    if (formData.getAll("_website").some((value) => value !== "")) {
+      logger.info({ appId: appData._id }, "Honeypot field filled");
+      return Response.json({ success: true }, { status: 200 });
+    }
+
     const formId = formData.get("formId");
     if (typeof formId !== "string" || !formId.trim()) {
       logger.warn({ formId }, "Form ID not found");
