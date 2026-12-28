@@ -443,6 +443,12 @@ export function createEditorCommands({
         list.style.paddingLeft ||= String(listFormattingStyle.paddingLeft);
       });
 
+      if (name === "insertOrderedList" || name === "insertUnorderedList") {
+        root.querySelectorAll<HTMLElement>("li > p").forEach((paragraph) => {
+          paragraph.style.removeProperty("margin-left");
+        });
+      }
+
       root.querySelectorAll("ol").forEach((element) => {
         const list = element as HTMLElement;
         list.style.listStyleType ||= "decimal";

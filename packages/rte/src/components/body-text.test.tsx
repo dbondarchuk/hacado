@@ -91,6 +91,40 @@ test("renders nested lists and their marker styles", () => {
   assert.match(html, /Nested/);
 });
 
+test("does not add paragraph indentation after list markers", () => {
+  const value = [
+    { type: "paragraph", indent: 1, content: [{ text: "Outside" }] },
+    {
+      type: "list",
+      indent: 1,
+      children: [
+        {
+          type: "listItem",
+          children: [
+            { type: "paragraph", indent: 1, content: [{ text: "Item" }] },
+          ],
+        },
+      ],
+    },
+  ];
+
+  for (const appearance of [undefined, "article", "email"] as const) {
+    const html = renderToStaticMarkup(
+      createElement(BodyTextReader, { value, appearance }),
+    );
+
+    assert.match(html, /<p[^>]*margin-left:1\.5em[^>]*>.*Outside/);
+    assert.match(html, /<ul[^>]*margin-left:1\.5em/);
+    assert.doesNotMatch(html, /<li[^>]*><p[^>]*margin-left:1\.5em/);
+  }
+
+  const editable = renderToStaticMarkup(
+    blockView(value[1] as any, 0, true, false, "article"),
+  );
+
+  assert.doesNotMatch(editable, /<li[^>]*><p[^>]*margin-left:1\.5em/);
+});
+
 test("renders existing inline letter spacing values", () => {
   const html = renderToStaticMarkup(
     createElement(BodyTextReader, {

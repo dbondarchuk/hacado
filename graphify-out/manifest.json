@@ -45935,13 +45935,13 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/body-text-reader.tsx": {
-    "mtime": 1798062751.3010788,
-    "ast_hash": "3aa25d92a0467fa0ba6194961ad3aae5",
+    "mtime": 1798485043.0678225,
+    "ast_hash": "a4534faaa2692d24337fed26f8f1b06f",
     "semantic_hash": ""
   },
   "packages/rte/src/components/body-text.test.tsx": {
-    "mtime": 1798062751.3010788,
-    "ast_hash": "ecb5482b26f3ea2173c4bb165112f8dc",
+    "mtime": 1798485069.0176697,
+    "ast_hash": "2fc7135512be42826f5cdc1743f7a47e",
     "semantic_hash": ""
   },
   "packages/rte/src/components/code-block-actions.tsx": {
@@ -45975,8 +45975,8 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/dom-parser.ts": {
-    "mtime": 1798062751.304028,
-    "ast_hash": "a91d6b71a50765ee60da6f920f44bb2a",
+    "mtime": 1798485043.068822,
+    "ast_hash": "6b9dd8279ea6e1e6bf96566bb7eccd0a",
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/editable-toolbar.tsx": {
@@ -45985,8 +45985,8 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/editor-commands.ts": {
-    "mtime": 1798062751.304028,
-    "ast_hash": "3b5fe9cdfa7a97f4f7619f52292efd52",
+    "mtime": 1798485043.0698233,
+    "ast_hash": "68d5ae7a328b5287abcc225774c3d811",
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/image-actions.tsx": {
@@ -46115,8 +46115,8 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/email-body-view.tsx": {
-    "mtime": 1798062751.3744247,
-    "ast_hash": "50c1f4c471a319d5469d1bbb6810cf7e",
+    "mtime": 1798485047.7109106,
+    "ast_hash": "51c1bce087465cd572d95d408ab5bb6d",
     "semantic_hash": ""
   },
   "packages/rte/src/components/floating-toolbar-surface.tsx": {

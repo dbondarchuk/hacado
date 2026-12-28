@@ -93,18 +93,22 @@ function blockView(
   block: BodyBlock,
   index: number,
   colors: EmailColors,
+  inListItem = false,
 ): React.ReactNode {
   const content = block.content?.map((run, i) =>
     emailInlineView(run, i, colors),
   );
 
   const children = block.children?.map((child, i) =>
-    blockView(child, i, colors),
+    blockView(child, i, colors, block.type === "listItem"),
   );
 
   const style: React.CSSProperties = {
     textAlign: emailStyleValue(block.align) as React.CSSProperties["textAlign"],
-    marginLeft: block.indent ? `${block.indent * 1.5}em` : undefined,
+    marginLeft:
+      block.indent && !(inListItem && block.type === "paragraph")
+        ? `${block.indent * 1.5}em`
+        : undefined,
     lineHeight: emailStyleValue(block.lineHeight),
   };
 

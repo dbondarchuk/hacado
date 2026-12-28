@@ -359,7 +359,8 @@ function parseBlock(element: Element): BodyBlock[] {
     )
       ? { lineHeight: htmlElement.style.lineHeight }
       : {}),
-    ...(htmlElement.style?.marginLeft?.endsWith("em")
+    ...(htmlElement.style?.marginLeft?.endsWith("em") &&
+    !(tag === "p" && element.parentElement?.tagName === "LI")
       ? { indent: Number.parseFloat(htmlElement.style.marginLeft) / 1.5 }
       : {}),
   };

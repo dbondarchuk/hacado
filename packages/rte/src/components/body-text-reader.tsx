@@ -114,6 +114,7 @@ export function blockView(
   inTableCell = false,
   appearance?: RichTextAppearance,
   imageZoom = true,
+  inListItem = false,
 ): React.ReactNode {
   const content = block.content?.map((leaf, i) =>
     inlineView(leaf, i, appearance),
@@ -128,12 +129,16 @@ export function blockView(
       inTableCell || block.type === "tableCell",
       appearance,
       imageZoom,
+      block.type === "listItem",
     ),
   );
 
   const style = {
     textAlign: block.align as React.CSSProperties["textAlign"],
-    marginLeft: block.indent ? `${block.indent * 1.5}em` : undefined,
+    marginLeft:
+      block.indent && !(inListItem && block.type === "paragraph")
+        ? `${block.indent * 1.5}em`
+        : undefined,
     lineHeight: block.lineHeight,
     listStyleType: block.listStyleType as React.CSSProperties["listStyleType"],
   };
