@@ -1,5 +1,12 @@
 /** Home page. */
-import { buildEditorialHome, comparisonTable, pageDoc } from "../blocks";
+import {
+  buildEditorialHome,
+  comparisonTable,
+  pageDoc,
+  relatedLinks,
+  section,
+  sectionIntro,
+} from "../blocks";
 import { BOOKING_SITE_IMAGE } from "../content/assets";
 import {
   audienceCards,
@@ -254,6 +261,21 @@ export function homePage() {
     slug: "home",
     description: `${site.tagline} ${site.heroBody}`,
     keywords: keywords("scheduling software", "booking website"),
-    children: [...editorial.before, ...editorial.after],
+    children: [
+      ...editorial.before,
+      section([
+        sectionIntro({
+          title: "Compare booking software",
+          body: "Review pricing, fees, and which platform fits your business.",
+        }),
+        relatedLinks([
+          { label: "Hacado vs StyleSeat", href: "/compare/styleseat" },
+          { label: "Hacado vs Boulevard", href: "/compare/boulevard" },
+          { label: "Hacado vs SQUIRE", href: "/compare/squire" },
+          { label: "Hacado vs GlossGenius", href: "/compare/glossgenius" },
+        ]),
+      ]),
+      ...editorial.after,
+    ],
   });
 }

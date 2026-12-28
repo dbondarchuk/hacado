@@ -1,5 +1,6 @@
 import { generateStaticParamsFor, importPage } from "nextra/pages";
 import { useMDXComponents as getMDXComponents } from "@/mdx-components";
+import { isSearchIndexableDocsPath } from "@/lib/search-indexing";
 
 export const generateStaticParams = generateStaticParamsFor("mdxPath");
 
@@ -20,7 +21,7 @@ export async function generateMetadata(props: {
       canonical,
     },
     robots: {
-      index: true,
+      index: isSearchIndexableDocsPath(`/docs/${path}`),
       follow: true,
     },
   };

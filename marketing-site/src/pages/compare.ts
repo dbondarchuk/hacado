@@ -1,5 +1,28 @@
 /** Compare hub + vendor pages. */
 import {
+  accordion,
+  C,
+  cardLink,
+  comparePointCard,
+  comparisonTable,
+  creamCard,
+  ctaBand,
+  customHtml,
+  gap,
+  grid,
+  heading,
+  pageDoc,
+  pageHero,
+  redirect,
+  relatedLinks,
+  section,
+  sectionIntro,
+  spacer,
+  sv,
+  text,
+} from "../blocks";
+import { comparePricing } from "../content/compare-pricing";
+import {
   compareAlternativeRedirects,
   compareHub,
   comparePages,
@@ -7,59 +30,6 @@ import {
   competitorRows,
   otherTools,
 } from "../content/site";
-import {
-  accordion,
-  banner,
-  bid,
-  bulletRow,
-  button,
-  C,
-  cardLink,
-  comparePointCard,
-  comparisonTable,
-  container,
-  creamCard,
-  cookieAcknowledgmentBanner,
-  ctaBand,
-  ctaButtonWidth,
-  customHtml,
-  DOCS_URL,
-  featuresShowcase,
-  formsForm,
-  gap,
-  GITHUB_ISSUES_URL,
-  grid,
-  heading,
-  homeHero,
-  icon,
-  image,
-  inlineText,
-  integrationFeatureItem,
-  lightbox,
-  link,
-  marketingFeatureItem,
-  pad,
-  pageDoc,
-  pageHero,
-  planCard,
-  radius,
-  relatedLinks,
-  redirect,
-  scrollingLogos,
-  section,
-  sectionIntro,
-  size,
-  spacer,
-  SIGNUP_URL as START,
-  statCell,
-  step,
-  SUPPORT_EMAIL,
-  sv,
-  templatesBrowseSection,
-  testimonialCard,
-  text,
-  texts,
-} from "../blocks";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function faqJsonLd(faqs: { q: string; a: string }[]) {
@@ -164,6 +134,10 @@ export function compareHubPage() {
 }
 
 export function comparePage(c: (typeof comparePages)[number]) {
+  const pricing = comparePricing[c.slug];
+  const audienceLink = c.slug === "squire" || c.slug === "styleseat"
+    ? { label: "For hair stylists and barbers", href: "/use-cases/hair-stylists" }
+    : { label: "For salons and clinics", href: "/use-cases/salons-clinics" };
   const cta = c.cta ?? {
     title: "See Hacado on your services",
     body: "Start free. Compare with your real week, not a spreadsheet.",
@@ -183,6 +157,34 @@ export function comparePage(c: (typeof comparePages)[number]) {
         image: c.image,
         overlay: true,
       }),
+      ...(pricing
+        ? [
+            section([
+              sectionIntro({
+                title: `Who should switch from ${c.competitor}?`,
+                body: pricing.switchAnswer,
+              }),
+              text(pricing.stayAnswer),
+            ]),
+            section([
+              sectionIntro({
+                title: `Hacado vs ${c.competitor}: 2026 fees`,
+                body: "US pricing checked December 28, 2026. Prices and terms can change; confirm before switching.",
+              }),
+              comparisonTable({
+                cornerHeader: "Cost",
+                columns: ["Hacado", c.competitor],
+                rows: pricing.rows,
+                highlightCol: 0,
+                checkmarks: true,
+              }),
+              text(pricing.note),
+              relatedLinks([
+                { label: "Hacado pricing", href: "/pricing" },
+              ]),
+            ]),
+          ]
+        : []),
       section(
         c.points.map((p) =>
           comparePointCard({
@@ -196,13 +198,30 @@ export function comparePage(c: (typeof comparePages)[number]) {
         ),
         { gap: gap(1.5) },
       ),
+      section([
+        sectionIntro({
+          title: "Explore Hacado",
+          body: "See how the website, booking, and payment tools work for your business.",
+        }),
+        relatedLinks([
+          { label: "Booking website builder", href: "/features/website-builder" },
+          { label: "Scheduling and availability", href: "/features/scheduling" },
+          { label: "Payments and deposits", href: "/features/payments" },
+          { label: "Team management", href: "/features/team" },
+          ...(pricing ? [audienceLink] : []),
+          { label: "Compare all alternatives", href: "/compare" },
+          ...(!pricing ? [{ label: "Hacado pricing", href: "/pricing" }] : []),
+        ]),
+      ]),
       c.related?.length
         ? section([
             sectionIntro({
               title: "If you book clients, not internal meetings",
               body: "Dedicated pages for businesses that outgrew a Calendly link.",
             }),
-            relatedLinks(c.related.map((r) => ({ label: r.label, href: r.href }))),
+            relatedLinks(
+              c.related.map((r) => ({ label: r.label, href: r.href })),
+            ),
           ])
         : spacer(0),
       section([
@@ -230,5 +249,3 @@ export function compareAlternativeRedirectPages() {
     }),
   );
 }
-
-
