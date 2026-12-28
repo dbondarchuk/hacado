@@ -49,6 +49,7 @@ const meta: MetaRecord = {
   "gift-card-studio": "Gift Card Studio",
   "my-cabinet": "My Cabinet",
   instagram: "Instagram",
+  "google-business-profile": "Google Business Profile",
   "automatic-structured-data": "Automatic structured data",
   "automatic-ai-discovery": "Automatic AI discovery",
   "custom-scripts": "Custom scripts",

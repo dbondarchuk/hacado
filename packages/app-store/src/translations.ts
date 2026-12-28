@@ -28,6 +28,8 @@ import { GIFT_CARD_STUDIO_APP_NAME } from "./apps/gift-card-studio/const";
 import { GiftCardStudioTranslations } from "./apps/gift-card-studio/translations";
 import { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
 import { GoogleAnalyticsTranslations } from "./apps/google-analytics/translations";
+import { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "./apps/google-business-profile/const";
+import { GoogleBusinessProfileTranslations } from "./apps/google-business-profile/translations";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { GoogleCalendarTranslations } from "./apps/google-calendar/translations";
 import { ICS_APP_NAME } from "./apps/ics/const";
@@ -97,6 +99,7 @@ export const AppsTranslations: Record<
     MyAppointmentNotificationsTranslations,
   [GOOGLE_CALENDAR_APP_NAME]: GoogleCalendarTranslations,
   [GOOGLE_ANALYTICS_APP_NAME]: GoogleAnalyticsTranslations,
+  [GOOGLE_BUSINESS_PROFILE_APP_NAME]: GoogleBusinessProfileTranslations,
   [ICS_APP_NAME]: IcsTranslations,
   [INSTAGRAM_APP_NAME]: InstagramTranslations,
   [OUTLOOK_APP_NAME]: OutlookTranslations,

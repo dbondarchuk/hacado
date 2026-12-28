@@ -214,9 +214,18 @@ export function buildSiteJsonLd(args: {
   schedule?: ScheduleConfiguration;
   offers: PublicCatalogOffer[];
   members: PublicCatalogMember[];
+  aggregateRating?: { averageRating: number; reviewCount: number };
 }): JsonLdGraph {
-  const { websiteUrl, general, brand, social, schedule, offers, members } =
-    args;
+  const {
+    websiteUrl,
+    general,
+    brand,
+    social,
+    schedule,
+    offers,
+    members,
+    aggregateRating,
+  } = args;
 
   const base = websiteUrl.replace(/\/$/, "");
   const people = personNodes(websiteUrl, members);
@@ -279,6 +288,15 @@ export function buildSiteJsonLd(args: {
   }
 
   if (makesOffer.length) business.makesOffer = makesOffer;
+  if (aggregateRating && aggregateRating.reviewCount > 0) {
+    business.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: aggregateRating.averageRating,
+      reviewCount: aggregateRating.reviewCount,
+      bestRating: 5,
+      worstRating: 1,
+    };
+  }
 
   const website: Record<string, unknown> = {
     "@type": "WebSite",
@@ -364,6 +382,8 @@ export async function loadSiteJsonLd(
     brand.language,
   );
 
+  const aggregateRating = await loadGoogleReviewSummary(services);
+
   return buildSiteJsonLd({
     websiteUrl,
     general,
@@ -372,7 +392,36 @@ export async function loadSiteJsonLd(
     schedule,
     offers: catalog.offers,
     members: catalog.members,
+    aggregateRating,
   });
+}
+
+async function loadGoogleReviewSummary(services: IServicesContainer) {
+  try {
+    const apps = await services.connectedAppsService.getAppsByApp(
+      "google-business-profile",
+    );
+
+    const connected = apps.find((app) => app.status === "connected");
+    if (!connected) return undefined;
+
+    const [appData] = await services.connectedAppsService.getAppsData([
+      connected._id,
+    ]);
+
+    const summary = appData?.data?.reviewSummary as
+      | { averageRating?: number; reviewCount?: number }
+      | undefined;
+
+    if (!summary?.reviewCount) return undefined;
+
+    return {
+      averageRating: summary.averageRating ?? 0,
+      reviewCount: summary.reviewCount,
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 export function jsonLdScriptContent(graph: JsonLdGraph): string {

@@ -8,6 +8,7 @@ import { CaldavAppSetup } from "./apps/caldav/setup";
 import { CalendarWriterAppSetup } from "./apps/calendar-writer/setup";
 import { CarddavAppSetup } from "./apps/carddav/setup";
 import { GoogleAnalyticsAppSetup } from "./apps/google-analytics/setup";
+import { GoogleBusinessProfileAppSetup } from "./apps/google-business-profile/setup";
 import { GoogleAppSetup } from "./apps/google-calendar/setup";
 import { IcsAppSetup } from "./apps/ics/setup";
 import { InstagramAppSetup } from "./apps/instagram/setup";
@@ -36,6 +37,7 @@ import { CALDAV_APP_NAME } from "./apps/caldav/const";
 import { CALENDAR_WRITER_APP_NAME } from "./apps/calendar-writer/const";
 import { CARDDAV_APP_NAME } from "./apps/carddav/const";
 import { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
+import { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "./apps/google-business-profile/const";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { ICS_APP_NAME } from "./apps/ics/const";
 import { INSTAGRAM_APP_NAME } from "./apps/instagram/const";
@@ -63,6 +65,9 @@ export const AppSetups: Record<string, BasicAppSetup> = {
   [GOOGLE_CALENDAR_APP_NAME]: (props) => <GoogleAppSetup {...props} />,
   [GOOGLE_ANALYTICS_APP_NAME]: (props) => (
     <GoogleAnalyticsAppSetup {...props} />
+  ),
+  [GOOGLE_BUSINESS_PROFILE_APP_NAME]: (props) => (
+    <GoogleBusinessProfileAppSetup {...props} />
   ),
   [ICS_APP_NAME]: (props) => <IcsAppSetup {...props} />,
   [OUTLOOK_APP_NAME]: (props) => <OutlookAppSetup {...props} />,

@@ -15,6 +15,10 @@ import {
   GiftCardStudioEditorsDefinition,
 } from "../apps/gift-card-studio/blocks/schema.definition";
 import {
+  GoogleBusinessProfileBlocksDefaultMetadata,
+  GoogleBusinessProfileEditorsDefinition,
+} from "../apps/google-business-profile/blocks/schema.definition";
+import {
   InstagramBlocksDefaultMetadata,
   InstagramEditorsDefinition,
 } from "../apps/instagram/blocks/schema.definition";
@@ -46,6 +50,10 @@ const metadata: Record<
   instagram: {
     editors: InstagramEditorsDefinition,
     defaultMetadata: InstagramBlocksDefaultMetadata,
+  },
+  "google-business-profile": {
+    editors: GoogleBusinessProfileEditorsDefinition,
+    defaultMetadata: GoogleBusinessProfileBlocksDefaultMetadata,
   },
   "my-cabinet": { editors: MyCabinetEditorsDefinition },
   waitlist: {

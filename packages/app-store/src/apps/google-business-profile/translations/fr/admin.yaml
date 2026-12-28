@@ -1,0 +1,91 @@
+title: Fiche d'établissement Google
+app:
+  displayName: Fiche d'établissement Google
+  description: |-
+    **Fiche d'établissement Google** relie votre fiche Google à cet espace. Gardez le nom, l'adresse, le téléphone, les horaires, la description, les catégories et les liens de réservation synchronisés, et affichez les avis Google sur votre site.
+
+    Utilisez-la pour :
+    - Connecter un compte Google qui gère la fiche, puis choisir l'établissement.
+    - Comparer les informations Hacado avec Google, puis importer ou envoyer les champs choisis.
+    - Envoyer les horaires de l'entreprise, y compris les fermetures du Planning hebdomadaire, vers la fiche.
+    - Ajouter un bloc **Avis Google** sur n'importe quelle page.
+
+    Le nom, l'adresse et les catégories sont des champs principaux chez Google. Envoyez-les seulement après avoir vérifié le changement. Les avis n'apparaissent que pour une fiche validée.
+
+    Nécessite l'accès à l'API Fiche d'établissement Google sur le projet Google Cloud de Hacado.
+form:
+  connect: Se connecter avec <app></app>
+  reconnect: Se reconnecter avec <app></app>
+  pendingAuthorization: Autorisation en attente
+  selectLocation:
+    label: Choisir l'établissement
+    searchLabel: Rechercher un établissement
+  primaryCategory:
+    label: Catégorie Google principale
+    searchLabel: Rechercher des catégories
+    hint: Suggestion d'après votre secteur Hacado ({industry}). Cela ne change pas le secteur utilisé sur votre site.
+    useSuggested: Utiliser {category}
+  additionalCategories:
+    label: Catégories supplémentaires
+    searchLabel: Ajouter une catégorie
+  autoPushHours: Envoyer automatiquement les horaires et le téléphone
+  autoPushUrls: Envoyer automatiquement le site et le lien de réservation
+  autoPushDescription: Envoyer automatiquement la description
+  import: Importer depuis Google
+  push: Mettre à jour la fiche Google
+  keepBoth: Conserver les deux
+  confirmPrimary: Confirmer la modification du nom, de l'adresse ou des catégories sur Google
+  weeklyScheduleRequired: Installez Planning hebdomadaire pour enregistrer ces dates Google dans Hacado
+  field: Champ
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Nom
+    phone: Téléphone
+    address: Adresse
+    description: Description
+    website: Site web
+    appointmentUrl: Lien de rendez-vous
+    categories: Catégories
+    regularHours: Horaires habituels
+    specialHours: Horaires exceptionnels
+statusText:
+  successfully_set_up: Connexion réussie à la Fiche d'établissement Google
+  requires_location: Choisissez un établissement pour terminer la configuration
+  redirect_request_does_not_contain_app_id: La redirection ne contient pas l'identifiant de l'app
+  redirect_request_does_not_contain_authorization_code: La redirection ne contient pas le code d'autorisation
+  app_was_not_authorized_properly: L'app n'a pas été autorisée correctement
+  app_was_not_given_required_scopes: L'app n'a pas reçu les autorisations requises
+  failed_to_get_user_email: Impossible d'obtenir l'e-mail de l'utilisateur
+  missing_oauth_config: OAuth Fiche d'établissement Google n'est pas configuré. Définissez GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID et GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Impossible de charger les établissements Google
+  failed_to_sync: Impossible de synchroniser la Fiche d'établissement Google
+  reviews_unverified: Les avis ne sont disponibles que pour une fiche Google validée
+toast:
+  changes_saved: Vos modifications ont été enregistrées.
+  request_error: Un problème est survenu avec votre demande.
+  location_list_error: Impossible de charger les établissements Google
+needsAttention:
+  location:
+    title: Terminez la configuration de la Fiche d'établissement Google
+    description: Choisissez la fiche Google qui correspond à cet espace.
+    action: Configurer
+block:
+  reviewsContainer:
+    displayName: Avis Google
+  gbpAppId:
+    label: Fiche d'établissement Google
+    helperText: Choisissez la Fiche d'établissement Google connectée qui alimente ces avis.
+  take:
+    label: Nombre d'avis
+  sort:
+    label: Tri
+    newest: Plus récents d'abord
+    highest: Mieux notés d'abord
+  itemName:
+    label: Nom de l'élément
+    helperText: Nom de la liste d'avis transmise aux blocs enfants (par exemple review). Les blocs répétables lisent chaque élément sous ce nom.
+  empty:
+    title: Connectez la Fiche d'établissement Google
+    description: Sélectionnez une app Fiche d'établissement Google pour charger les avis.
+  attribution: Avis Google

@@ -1,0 +1,91 @@
+title: Google Business Profile
+app:
+  displayName: Google Business Profile
+  description: |-
+    **Google Business Profile** links your Google listing to this workspace. Keep name, address, phone, hours, description, categories, and booking links in sync, and show Google reviews on your website.
+
+    Use it to:
+    - Connect a Google account that manages the listing, then pick the location.
+    - Compare Hacado details with Google and import or push selected fields.
+    - Push company hours, including Weekly schedule holidays, onto the listing.
+    - Add a **Google reviews** block to any page.
+
+    Name, address, and categories are primary fields on Google. Push those only after you review the change. Reviews appear only for a verified listing.
+
+    Requires Google Business Profile API access on the Hacado Google Cloud project.
+form:
+  connect: Connect with <app></app>
+  reconnect: Reconnect <app></app>
+  pendingAuthorization: Pending authorization
+  selectLocation:
+    label: Select location
+    searchLabel: Search locations
+  primaryCategory:
+    label: Primary Google category
+    searchLabel: Search categories
+    hint: Suggested from your Hacado industry ({industry}). This does not change the industry used on your site.
+    useSuggested: Use {category}
+  additionalCategories:
+    label: Additional categories
+    searchLabel: Add a category
+  autoPushHours: Push hours and phone automatically
+  autoPushUrls: Push website and booking links automatically
+  autoPushDescription: Push the business description automatically
+  import: Import from Google
+  push: Update Google listing
+  keepBoth: Keep both
+  confirmPrimary: Confirm updating name, address, or categories on Google
+  weeklyScheduleRequired: Install Weekly schedule to store these Google dates in Hacado
+  field: Field
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Name
+    phone: Phone
+    address: Address
+    description: Description
+    website: Website
+    appointmentUrl: Appointment link
+    categories: Categories
+    regularHours: Regular hours
+    specialHours: Special hours
+statusText:
+  successfully_set_up: Successfully connected to Google Business Profile
+  requires_location: Select a location to finish setup
+  redirect_request_does_not_contain_app_id: Redirect request does not contain app ID
+  redirect_request_does_not_contain_authorization_code: Redirect request does not contain authorization code
+  app_was_not_authorized_properly: App was not authorized properly
+  app_was_not_given_required_scopes: App was not given required scopes
+  failed_to_get_user_email: Failed to get user email
+  missing_oauth_config: Google Business Profile OAuth is not configured. Set GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID and GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Failed to load Google Business Profile locations
+  failed_to_sync: Failed to sync Google Business Profile
+  reviews_unverified: Reviews are only available for a verified Google listing
+toast:
+  changes_saved: Your changes were saved.
+  request_error: There was a problem with your request.
+  location_list_error: Failed to load Google Business Profile locations
+needsAttention:
+  location:
+    title: Finish Google Business Profile setup
+    description: Select the Google listing that belongs to this workspace.
+    action: Configure
+block:
+  reviewsContainer:
+    displayName: Google reviews
+  gbpAppId:
+    label: Google Business Profile
+    helperText: Choose the connected Google Business Profile that feeds these reviews.
+  take:
+    label: Number of reviews
+  sort:
+    label: Sort
+    newest: Newest first
+    highest: Highest rated first
+  itemName:
+    label: Item name
+    helperText: Name of the reviews array provided to children (for example review). Repeatable children read each item under this name.
+  empty:
+    title: Connect Google Business Profile
+    description: Select a Google Business Profile app to load reviews.
+  attribution: Google reviews

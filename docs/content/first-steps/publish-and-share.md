@@ -50,7 +50,7 @@ When you are ready, follow **[Connect your own domain](/docs/how-to-guides/domai
 Once you are happy with the live site, put your booking link where customers already look for you:
 
 - Instagram, Facebook, or LinkedIn bio and posts
-- Google Business Profile or other directory listings
+- Google Business Profile, including the booking link from [Google Business Profile](/docs/apps/google-business-profile) if that App is connected, or other directory listings
 - Email signature
 - Printed cards or flyers
 - A "Book now" button on an existing website

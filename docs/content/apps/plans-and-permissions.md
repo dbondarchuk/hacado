@@ -95,6 +95,7 @@ Some Apps can only be connected once. When that is the case, the Store button re
 | [Automatic AI Discovery](/docs/apps/automatic-ai-discovery) | Free | Company | Owner, Admin | One |
 | [Custom Scripts](/docs/apps/custom-scripts) | Solo | Company | Owner, Admin | One |
 | [Google Analytics](/docs/apps/google-analytics) | Solo | Company | Owner, Admin | One |
+| [Google Business Profile](/docs/apps/google-business-profile) | Solo | Company | Owner, Admin | One |
 | [Webhooks](/docs/apps/webhooks) | Solo | Company | Owner, Admin | More than one |
 
 Every new workspace starts with **Automatic Structured Data** and **Automatic AI Discovery** already connected. The [setup wizard](/docs/getting-started/workspace-install-wizard) can also connect Apps such as Customer Appointment Updates, Appointment Reminders, Waitlist, Blog, Forms, Gift Card Studio, and My Cabinet, depending on what you choose.

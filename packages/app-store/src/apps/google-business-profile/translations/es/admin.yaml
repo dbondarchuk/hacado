@@ -1,0 +1,91 @@
+title: Perfil de Empresa en Google
+app:
+  displayName: Perfil de Empresa en Google
+  description: |-
+    **Perfil de Empresa en Google** vincula tu ficha de Google a este espacio. Mantén sincronizados el nombre, la dirección, el teléfono, el horario, la descripción, las categorías y los enlaces de reserva, y muestra reseñas de Google en tu sitio.
+
+    Úsalo para:
+    - Conectar una cuenta de Google que gestione la ficha y elegir la ubicación.
+    - Comparar los datos de Hacado con Google e importar o enviar los campos seleccionados.
+    - Enviar a la ficha el horario de la empresa, incluidos los festivos de Horario semanal.
+    - Añadir un bloque de **reseñas de Google** a cualquier página.
+
+    El nombre, la dirección y las categorías son campos principales en Google. Envíalos solo después de revisar el cambio. Las reseñas aparecen solo en una ficha verificada.
+
+    Requiere acceso a la API de Perfil de Empresa en Google en el proyecto de Google Cloud de Hacado.
+form:
+  connect: Conectar con <app></app>
+  reconnect: Volver a conectar <app></app>
+  pendingAuthorization: Autorización pendiente
+  selectLocation:
+    label: Seleccionar ubicación
+    searchLabel: Buscar ubicaciones
+  primaryCategory:
+    label: Categoría principal de Google
+    searchLabel: Buscar categorías
+    hint: Sugerida a partir de tu sector en Hacado ({industry}). Esto no cambia el sector de tu sitio.
+    useSuggested: Usar {category}
+  additionalCategories:
+    label: Categorías adicionales
+    searchLabel: Añadir una categoría
+  autoPushHours: Enviar horario y teléfono automáticamente
+  autoPushUrls: Enviar el sitio web y el enlace de reserva automáticamente
+  autoPushDescription: Enviar la descripción del negocio automáticamente
+  import: Importar desde Google
+  push: Actualizar ficha de Google
+  keepBoth: Conservar ambos
+  confirmPrimary: Confirmar el cambio de nombre, dirección o categorías en Google
+  weeklyScheduleRequired: Instala Horario semanal para guardar estas fechas de Google en Hacado
+  field: Campo
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Nombre
+    phone: Teléfono
+    address: Dirección
+    description: Descripción
+    website: Sitio web
+    appointmentUrl: Enlace de cita
+    categories: Categorías
+    regularHours: Horario habitual
+    specialHours: Horario especial
+statusText:
+  successfully_set_up: Conectado correctamente a Perfil de Empresa en Google
+  requires_location: Selecciona una ubicación para terminar la configuración
+  redirect_request_does_not_contain_app_id: La solicitud de redirección no contiene el ID de la app
+  redirect_request_does_not_contain_authorization_code: La solicitud de redirección no contiene el código de autorización
+  app_was_not_authorized_properly: La app no se autorizó correctamente
+  app_was_not_given_required_scopes: La app no recibió los permisos necesarios
+  failed_to_get_user_email: No se pudo obtener el correo del usuario
+  missing_oauth_config: OAuth de Perfil de Empresa en Google no está configurado. Define GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID y GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: No se pudieron cargar las ubicaciones de Perfil de Empresa en Google
+  failed_to_sync: No se pudo sincronizar Perfil de Empresa en Google
+  reviews_unverified: Las reseñas solo están disponibles para una ficha de Google verificada
+toast:
+  changes_saved: Tus cambios se guardaron.
+  request_error: Hubo un problema con tu solicitud.
+  location_list_error: No se pudieron cargar las ubicaciones de Perfil de Empresa en Google
+needsAttention:
+  location:
+    title: Termina la configuración de Perfil de Empresa en Google
+    description: Selecciona la ficha de Google que pertenece a este espacio.
+    action: Configurar
+block:
+  reviewsContainer:
+    displayName: Reseñas de Google
+  gbpAppId:
+    label: Perfil de Empresa en Google
+    helperText: Elige el Perfil de Empresa en Google conectado que alimenta estas reseñas.
+  take:
+    label: Número de reseñas
+  sort:
+    label: Orden
+    newest: Más recientes primero
+    highest: Mejor valoradas primero
+  itemName:
+    label: Nombre del elemento
+    helperText: Nombre de la lista de reseñas que reciben los bloques hijos (por ejemplo review). Los bloques repetibles leen cada elemento con este nombre.
+  empty:
+    title: Conecta Perfil de Empresa en Google
+    description: Selecciona una app de Perfil de Empresa en Google para cargar las reseñas.
+  attribution: Reseñas de Google

@@ -1,0 +1,91 @@
+title: Профіль компанії в Google
+app:
+  displayName: Профіль компанії в Google
+  description: |-
+    **Профіль компанії в Google** пов'язує вашу картку Google з цим робочим простором. Тримайте назву, адресу, телефон, години, опис, категорії та посилання для запису синхронізованими й показуйте відгуки Google на сайті.
+
+    Використовуйте його, щоб:
+    - Підключити обліковий запис Google, який керує карткою, і вибрати локацію.
+    - Порівняти дані Hacado з Google та імпортувати або надіслати вибрані поля.
+    - Надіслати години компанії, включно зі святами Тижневого розкладу, на картку.
+    - Додати блок **Відгуки Google** на будь-яку сторінку.
+
+    Назва, адреса й категорії — основні поля в Google. Надсилайте їх лише після перевірки зміни. Відгуки з'являються лише для підтвердженої картки.
+
+    Потрібен доступ до API Профілю компанії в Google у проєкті Google Cloud для Hacado.
+form:
+  connect: Підключити через <app></app>
+  reconnect: Підключити знову через <app></app>
+  pendingAuthorization: Очікується авторизація
+  selectLocation:
+    label: Виберіть локацію
+    searchLabel: Пошук локацій
+  primaryCategory:
+    label: Основна категорія Google
+    searchLabel: Пошук категорій
+    hint: Підказка за галуззю Hacado ({industry}). Це не змінює галузь на вашому сайті.
+    useSuggested: Використати {category}
+  additionalCategories:
+    label: Додаткові категорії
+    searchLabel: Додати категорію
+  autoPushHours: Автоматично надсилати години й телефон
+  autoPushUrls: Автоматично надсилати сайт і посилання для запису
+  autoPushDescription: Автоматично надсилати опис компанії
+  import: Імпортувати з Google
+  push: Оновити картку Google
+  keepBoth: Залишити обидва
+  confirmPrimary: Підтвердити зміну назви, адреси або категорій у Google
+  weeklyScheduleRequired: Установіть Тижневий розклад, щоб зберегти ці дати Google в Hacado
+  field: Поле
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Назва
+    phone: Телефон
+    address: Адреса
+    description: Опис
+    website: Сайт
+    appointmentUrl: Посилання для запису
+    categories: Категорії
+    regularHours: Звичайні години
+    specialHours: Особливі години
+statusText:
+  successfully_set_up: Успішно підключено до Профілю компанії в Google
+  requires_location: Виберіть локацію, щоб завершити налаштування
+  redirect_request_does_not_contain_app_id: Запит перенаправлення не містить ID додатка
+  redirect_request_does_not_contain_authorization_code: Запит перенаправлення не містить коду авторизації
+  app_was_not_authorized_properly: Додаток не було авторизовано належним чином
+  app_was_not_given_required_scopes: Додатку не надано потрібних дозволів
+  failed_to_get_user_email: Не вдалося отримати email користувача
+  missing_oauth_config: OAuth Профілю компанії в Google не налаштовано. Задайте GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID і GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Не вдалося завантажити локації Профілю компанії в Google
+  failed_to_sync: Не вдалося синхронізувати Профіль компанії в Google
+  reviews_unverified: Відгуки доступні лише для підтвердженої картки Google
+toast:
+  changes_saved: Зміни збережено.
+  request_error: Сталася помилка під час запиту.
+  location_list_error: Не вдалося завантажити локації Профілю компанії в Google
+needsAttention:
+  location:
+    title: Завершіть налаштування Профілю компанії в Google
+    description: Виберіть картку Google, яка належить цьому робочому простору.
+    action: Налаштувати
+block:
+  reviewsContainer:
+    displayName: Відгуки Google
+  gbpAppId:
+    label: Профіль компанії в Google
+    helperText: Виберіть підключений Профіль компанії в Google, з якого беруться ці відгуки.
+  take:
+    label: Кількість відгуків
+  sort:
+    label: Сортування
+    newest: Спочатку нові
+    highest: Спочатку з найвищою оцінкою
+  itemName:
+    label: Назва елемента
+    helperText: Назва масиву відгуків для дочірніх блоків (наприклад review). Повторювані блоки читають кожен елемент за цією назвою.
+  empty:
+    title: Підключіть Профіль компанії в Google
+    description: Виберіть додаток Профілю компанії в Google, щоб завантажити відгуки.
+  attribution: Відгуки Google
