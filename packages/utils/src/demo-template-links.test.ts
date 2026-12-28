@@ -3,14 +3,14 @@ import { describe, it } from "node:test";
 import { withDemoTemplateLinkArgs } from "./demo-template-links";
 
 describe("withDemoTemplateLinkArgs", () => {
-  it("fills manageLink and bookingUrl from websiteUrl", () => {
+  it("fills manageLink and bookingLink from websiteUrl", () => {
     const next = withDemoTemplateLinkArgs(
       { websiteUrl: "https://salon.hacado.me/" },
       "https://ignored.example",
     );
 
     assert.equal(next.manageLink, "https://salon.hacado.me/my-cabinet");
-    assert.equal(next.bookingUrl, "https://salon.hacado.me/book");
+    assert.equal(next.bookingLink, "https://salon.hacado.me/book");
     assert.equal(next.websiteUrl, "https://salon.hacado.me/");
   });
 
@@ -19,12 +19,12 @@ describe("withDemoTemplateLinkArgs", () => {
       {
         websiteUrl: "https://salon.hacado.me",
         manageLink: "https://salon.hacado.me/custom",
-        bookingUrl: "https://salon.hacado.me/waitlist-book",
+        bookingLink: "https://salon.hacado.me/waitlist-book",
       },
       "https://salon.hacado.me",
     );
 
     assert.equal(next.manageLink, "https://salon.hacado.me/custom");
-    assert.equal(next.bookingUrl, "https://salon.hacado.me/waitlist-book");
+    assert.equal(next.bookingLink, "https://salon.hacado.me/waitlist-book");
   });
 });

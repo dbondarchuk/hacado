@@ -5,6 +5,6 @@ export const waitlistSlotOpenedTextMessageTemplate: TemplatesTemplate = {
   type: "text-message",
   value:
     "Hi {{waitlistEntry.name}}, {{#isMorning}}a morning{{/isMorning}}{{#isAfternoon}}an afternoon{{/isAfternoon}}{{#isEvening}}an evening{{/isEvening}} time opened for {{waitlistEntry.service.name}} with {{waitlistEntry.member.name}}{{#waitlistEntry.member.jobTitle}} ({{waitlistEntry.member.jobTitle}}){{/waitlistEntry.member.jobTitle}} on {{slotDateTime.full}}{{#hasOtherTimes}} (and other times too){{/hasOtherTimes}}.\n\n" +
-    // "Book: {{bookingUrl}}\nLeave the waitlist: {{leaveWaitlistUrl}}\n\n" +
+    // "Book: {{bookingLink}}\nLeave the waitlist: {{leaveWaitlistLink}}\n\n" +
     "Reply {{smsRemoveKeyword}} to leave this waitlist request.",
 };

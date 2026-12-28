@@ -107,6 +107,8 @@ scopes:
   needs-attention-provider: Постачальник «потребує уваги»
   quick-link-provider: Постачальник швидких посилань
   demo-arguments-provider: Постачальник демонстраційних аргументів
+  template-arguments-provider: Постачальник аргументів шаблону
+  template-resource-provider: Постачальник ресурсів шаблону
   communication-templates-provider: Постачальник шаблонів комунікацій
   sitemap-items-provider: Постачальник елементів sitemap
   page-seo-arguments-provider: Постачальник аргументів SEO сторінки

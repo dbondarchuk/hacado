@@ -1592,6 +1592,8 @@ pages:
     keywordValidation: Le mot clé doit comporter au moins 2 caractères
     doNotCombineKeywords: Ne combinez pas de mots-clés
     doNotCombineKeywordsTooltip: Les mots-clés de la page doivent-ils être combinés avec les mots-clés du site Web
+    seoVariablesTooltip: Utilisez les variables du site dans tous les champs et les variables de page dans les autres champs. La variable d’un champ est vide dans ce même champ. Activez l’option correspondante pour ne pas combiner les valeurs si vous ajoutez celles du site vous-même.
+    seoDefaults: Valeurs par défaut
     fullWidthPage: Page pleine largeur
     fullWidthPageTooltip: Si cette option est activée, la page ne sera pas enveloppée dans l'élément Container
     language: Langue
@@ -3637,6 +3639,7 @@ dashboard:
     calendar: Calendrier
     pendingAppointments: Rendez-vous en attente
 communications:
+  paymentResourceUnavailable: "Le lien de paiement est indisponible. Reconnectez l?application de liens de paiement ou retirez les champs de paiement du message."
   status:
     preparing: Préparation
     sending: Envoi
@@ -4823,6 +4826,7 @@ avoInsights:
     operations: Opérations
     growth: Croissance
   assets:
+    emailTemplate: "Modèle de courriel"
     page: Page de campagne
     email: Courriel
     banner: Bannière du site
@@ -4880,6 +4884,30 @@ avoInsights:
     country: Pays
   previewUnavailable: Aperçu indisponible. Vous pouvez enregistrer un brouillon privé et l’examiner dans l’éditeur.
 
+  emailTemplateHint: "Enregistrez le modèle pour l'utiliser dans les courriels que vous enverrez vous-même."
+  discountCodeHint: "Le premier code de la réduction sélectionnée sera utilisé."
+  discountDraftHint: "Laissez la sélection vide et préparez les supports pour qu'Avo propose une réduction selon votre descriptif. Par défaut : 10 % pendant 30 jours, une utilisation par client et un code généré. Vérifiez avant d'enregistrer."
+  discountMaterial: "Réduction"
+  discountDraftTitle: "Réduction proposée"
+  discountDraftNotCreated: "Cette proposition n?est pas encore enregistr?e et sera perdue ? la fermeture de l?analyse. Sa cr?ation la rend disponible selon ses param?tres."
+  discountDraftDisabled: "Cette r?duction sera cr??e d?sactiv?e."
+  discountDraftRestrictions: "Des restrictions suppl?mentaires de r?servation ou de service s?appliquent ; ouvrez Modifier la proposition pour les v?rifier."
+  editDiscountDraft: "Modifier la proposition"
+  saveDiscountDraft: "Enregistrer la proposition"
+  creatingDiscount: "Création de la réduction…"
+  discountCreateFailed: "Impossible de créer la réduction. Vérifiez les détails et réessayez."
+  discountStarts: "Début"
+  discountExpires: "Expiration"
+  discountMaxUsage: "Utilisations maximales"
+  discountMaxPerCustomer: "Utilisations par client"
+  discountCreateHint: "Créez une réduction et partagez son code où vous le souhaitez."
+  discountTemplateHint: "Les variables de réduction du modèle utiliseront cette offre. Le reste du texte ne change pas."
+  selectDiscount: "Sélectionner une réduction (facultatif)"
+  createDiscount: "Créer une réduction"
+  discountEmailHint: "Copiez un code pour le partager. Les courriels générés utilisent le premier code et les détails actuels de la réduction. Vérifiez l'offre avant de la partager."
+  returnDiscountHint: "Le courriel est adressé à ce client. Le code peut aussi être utilisé par d'autres personnes qui le connaissent. Après avoir changé la réduction, régénérez le courriel."
+  discountUnavailable: "Cette réduction est indisponible, inactive ou hors de sa période de validité. Choisissez-en une autre."
+  discountBriefTooLong: "Le descriptif est trop long pour inclure la réduction. Raccourcissez-le et réessayez."
 apiTokens:
   recreateRequired: "Recréez ce jeton pour l’utiliser avec cette organisation."
   revokeConfirmTitle: "Révoquer le jeton API ?"

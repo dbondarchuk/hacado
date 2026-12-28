@@ -2,9 +2,8 @@ import { replaceUndefinedWithNull } from "@hacado/ai-builder-core";
 import { getLoggerFactory } from "@hacado/logger";
 import { DemoArguments, IDemoArgumentsProvider } from "@hacado/types/apps";
 import type { IServicesContainer } from "@hacado/types/services";
-import { withDemoTemplateLinkArgs } from "@hacado/utils/demo-template-links";
 import { demoAppointment, demoOtp } from "@hacado/utils/fixtures";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 
 export async function buildDemoTemplateArguments(
@@ -29,6 +28,7 @@ export async function buildDemoTemplateArguments(
   if (!org) throw new Error("Organization not found");
 
   const websiteUrl = getWebsiteUrl(org);
+
   const includeAppointment = options?.includeAppointment !== false;
 
   logger.debug("Getting demo arguments from connected apps");
@@ -49,18 +49,26 @@ export async function buildDemoTemplateArguments(
   logger.debug("Building arguments via getArguments");
 
   const args = replaceUndefinedWithNull(
-    withDemoTemplateLinkArgs(
-      getArguments({
+    (await getTemplateArguments(
+      servicesContainer,
+      {
         appointment: includeAppointment ? demoAppointment : undefined,
         config,
         customer: demoAppointment.customer,
         locale: config.brand.language,
-        additionalProperties: { otp: demoOtp, ...demoEmailArguments },
+        additionalProperties: {
+          otp: demoOtp,
+          ...Object.fromEntries(
+            Object.entries(demoEmailArguments).filter(
+              ([key]) => key !== "bookingLink" && key !== "manageLink",
+            ),
+          ),
+        },
         adminUrl,
         websiteUrl,
-      }) as Record<string, unknown>,
-      websiteUrl,
-    ),
+      },
+      { mode: "preview" },
+    )) as Record<string, unknown>,
   );
 
   logger.debug("Demo template arguments built successfully");

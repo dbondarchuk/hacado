@@ -323,7 +323,9 @@ const DiscountLimitCard: React.FC<{
 
 export const DiscountForm: React.FC<{
   initialData?: DiscountUpdateModel & Partial<DatabaseId>;
-}> = ({ initialData }) => {
+  onCreated?: (id: string, name: string) => void;
+  onDraftSave?: (draft: DiscountUpdateModel) => void;
+}> = ({ initialData, onCreated, onDraftSave }) => {
   const t = useI18n();
   const timeFormat = t("ui.timePicker.format");
   const uses12HourFormat = use12HourFormat();
@@ -422,13 +424,19 @@ export const DiscountForm: React.FC<{
   );
 
   const onSubmit = async (data: FormValues) => {
+    if (onDraftSave) {
+      onDraftSave(data);
+      return;
+    }
+
     try {
       setLoading(true);
 
       const fn = async () => {
         if (!initialData?._id) {
           const { _id } = await discountsApi.createDiscount(data);
-          router.push(`/dashboard/catalog/discounts/${_id}`);
+          if (onCreated) onCreated(_id, data.name);
+          else router.push(`/dashboard/catalog/discounts/${_id}`);
         } else {
           await discountsApi.updateDiscount(initialData._id, data);
 
@@ -492,7 +500,7 @@ export const DiscountForm: React.FC<{
   return (
     <Form {...form}>
       <div className="flex flex-1 flex-col gap-4">
-        <Breadcrumbs items={breadcrumbItems} />
+        {!onCreated && !onDraftSave && <Breadcrumbs items={breadcrumbItems} />}
         <PageHeader
           text={
             <div className="my-2 w-full min-w-0">
@@ -919,7 +927,15 @@ export const DiscountForm: React.FC<{
               </div>
             </NonSortable>
           </div>
-          <SaveButton form={form} />
+          {onDraftSave ? (
+            <div className="sticky bottom-0 flex justify-end border-t bg-background py-4">
+              <Button type="submit" disabled={loading}>
+                {t("admin.avoInsights.saveDiscountDraft")}
+              </Button>
+            </div>
+          ) : (
+            <SaveButton form={form} />
+          )}
         </form>
       </div>
     </Form>

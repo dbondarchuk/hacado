@@ -41,16 +41,13 @@ export interface IAvoInsightMaterialProvider {
       preparationId: string;
     },
   ): Promise<{ id: string; editHref: string }>;
-  /** Resolve a saved material's customer-facing destination and revalidate it. */
-  resolveInsightDestination?(
+  /** Resolve current JSON-compatible arguments for a saved material and recheck availability. */
+  resolveInsightMaterialBinding?(
     app: ConnectedAppData,
     asset: InsightAsset,
     savedId: string,
     insight: InsightCandidate,
-  ): Promise<{
-    url: string;
-    templateArguments?: Record<string, unknown>;
-  } | null>;
+  ): Promise<{ arguments: Record<string, unknown>; version?: string } | null>;
   previewInsightMaterial?(
     app: ConnectedAppData,
     asset: InsightAsset,

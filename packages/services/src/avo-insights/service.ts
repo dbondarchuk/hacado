@@ -6,10 +6,10 @@ import type {
   InsightAccess,
   InsightAsset,
   InsightCandidate,
-  InsightEmailDestination,
   InsightEvaluationTrigger,
   InsightFeed,
   InsightMaterialDefinition,
+  InsightMaterialReference,
   InsightPreference,
   InsightPreparation,
   InsightPreparationJob,
@@ -41,11 +41,23 @@ import type { AnyBulkWriteOperation, Document } from "mongodb";
 import { createHash, randomUUID } from "node:crypto";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
+import {
+  coreTemplateResourceProvider,
+  coreTemplateResourceProviders,
+  resolveTemplateResourceProvider,
+} from "../template-resources";
 import { insightMaterialCatalog } from "./app-materials";
-import { findInsightDestination } from "./destinations";
 import { createCoreDetectors } from "./detectors";
-import { buildInsightEmailDraft } from "./email-materials";
+import {
+  buildInsightEmailDraft,
+  getInsightEmailAction,
+} from "./email-materials";
 import { InsightPreparationRejectedError } from "./errors";
+import {
+  captureMaterialBindings,
+  collectEmailBindings,
+  mergeBindingArguments,
+} from "./material-bindings";
 
 export const insightCollections = {
   insights: "avo-insights",
@@ -104,10 +116,7 @@ export function canReadInsight(insight: AvoInsight, access: InsightAccess) {
 
   if (
     insight.feature &&
-    !canUseFeature(
-      user.subscriptionPlanTier ?? BillingPlanTier.Free,
-      insight.feature,
-    )
+    !canUseFeature(user.subscriptionPlanTier, insight.feature)
   ) {
     return false;
   }
@@ -216,7 +225,7 @@ export class AvoInsightsService {
     });
 
     const org = await this.services.organizationService.getOrganization();
-    const plan = resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free;
+    const plan = resolvePlanTierFromOrganization(org);
     const subscriptionActive =
       !!org &&
       (org.feesExempt === true ||
@@ -617,7 +626,7 @@ export class AvoInsightsService {
             if (
               candidate.feature &&
               !canUseFeature(
-                resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free,
+                resolvePlanTierFromOrganization(org),
                 candidate.feature,
               )
             ) {
@@ -911,10 +920,7 @@ export class AvoInsightsService {
       },
     ];
 
-    if (
-      (user.subscriptionPlanTier ?? BillingPlanTier.Free) ===
-      BillingPlanTier.Free
-    ) {
+    if (user.subscriptionPlanTier === BillingPlanTier.Free) {
       conditions.push({ feature: { $nin: [...FREE_TIER_DISABLED_FEATURES] } });
     }
 
@@ -1395,6 +1401,7 @@ export class AvoInsightsService {
     access: InsightAccess,
     assets: InsightAsset[],
     brief: string,
+    materialReferences: InsightMaterialReference[] = [],
   ) {
     await this.get(id, access, false, true);
     await (await getDbConnection())
@@ -1410,6 +1417,7 @@ export class AvoInsightsService {
             materialSelection: {
               assets: [...new Set(assets)],
               brief,
+              materialReferences,
               updatedAt: new Date(),
             },
           },
@@ -1438,7 +1446,71 @@ export class AvoInsightsService {
       assets: preference.materialSelection.assets.filter((asset) =>
         allowed.includes(asset),
       ),
+      materialReferences: (
+        preference.materialSelection.materialReferences ?? []
+      ).filter((ref) => allowed.includes(ref.asset as InsightAsset)),
     };
+  }
+  async saveMaterialSelection(
+    id: string,
+    revision: string,
+    assets: InsightAsset[],
+    brief: string,
+    references: InsightMaterialReference[],
+    access: InsightAccess,
+  ) {
+    const logger = getLoggerFactory(
+      "AvoInsights",
+      this.organizationId,
+    )("saveMaterialSelection");
+
+    logger.debug(
+      {
+        insightId: id,
+        assetCount: assets.length,
+        referenceCount: references.length,
+      },
+      "Saving insight material selection",
+    );
+
+    const insight = await this.get(id, access, true);
+    const allowed = await this.allowedAssets(insight, access);
+    if (
+      insight.revision !== revision ||
+      assets.some((asset) => !allowed.includes(asset)) ||
+      references.some((ref) => !assets.includes(ref.asset as InsightAsset))
+    ) {
+      logger.warn(
+        { insightId: id, reason: "revision_or_access_changed" },
+        "Material selection rejected",
+      );
+
+      throw new Error(
+        "Insight or material access changed; refresh and try again",
+      );
+    }
+
+    const now = new Date();
+    const preparation: InsightPreparation = {
+      _id: "",
+      organizationId: this.organizationId,
+      insightId: id,
+      revision,
+      memberId: access.user.memberId,
+      asset: "email",
+      status: "queued",
+      brief,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await captureMaterialBindings(
+      { service: this, access, insight, preparation },
+      references,
+    );
+
+    await this.rememberMaterialSelection(id, access, assets, brief, references);
+    logger.debug({ insightId: id }, "Insight material selection saved");
   }
   async emailDraft(
     preparationId: string,
@@ -1481,56 +1553,30 @@ export class AvoInsightsService {
       preparation,
     );
 
-    const allowed = new Set(await this.allowedAssets(insight, access));
-    const variables = new Set(
-      (await this.materialDefinitions(access, insight))
-        .filter((item) => allowed.has(item.asset) && item.destinationVariable)
-        .map((item) => item.destinationVariable!),
+    const bindings = await collectEmailBindings(
+      {
+        service: this,
+        access,
+        insight,
+        preparation,
+        customerId:
+          insight.target.type === "customer" ||
+          insight.target.type === "appointment"
+            ? insight.target.customerId
+            : undefined,
+      },
+      [draft.message.subject, draft.message.content],
+      true,
     );
 
-    const templateArguments: Record<string, unknown> = {};
-    const destinations: InsightEmailDestination[] = [];
-    for (const variable of variables) {
-      const destination = await findInsightDestination(
-        this.services,
-        insight,
-        this.iteratePreparations(insight._id, access),
-        new Set([variable]),
-      );
-
-      if (destination) {
-        if (Object.hasOwn(templateArguments, variable)) {
-          throw new Error("Material template arguments conflict");
-        }
-
-        for (const key of Object.keys(destination.templateArguments ?? {})) {
-          if (Object.hasOwn(templateArguments, key)) {
-            throw new Error("Material template arguments conflict");
-          }
-        }
-
-        Object.assign(templateArguments, destination.templateArguments, {
-          [variable]: destination.url,
-        });
-
-        destinations.push({
-          appId: destination.appId,
-          asset: destination.asset,
-          savedId: destination.savedId,
-          url: destination.url,
-          variable: destination.variable,
-          ...(destination.templateArguments
-            ? { templateArguments: destination.templateArguments }
-            : {}),
-        });
-      }
-    }
-
+    const templateArguments = mergeBindingArguments(bindings);
     if (Object.keys(templateArguments).length) {
       draft.templateArguments = templateArguments;
     }
 
-    if (destinations.length) draft.destinations = destinations;
+    if (bindings.length) {
+      draft.bindings = bindings.map((entry) => entry.binding);
+    }
 
     logger.debug(
       {
@@ -1543,11 +1589,136 @@ export class AvoInsightsService {
 
     return draft;
   }
+  async selectInsightMaterial(
+    id: string,
+    revision: string,
+    reference: InsightMaterialReference,
+    brief: string,
+    access: InsightAccess,
+    assets: InsightAsset[],
+  ) {
+    const logger = getLoggerFactory(
+      "AvoInsights",
+      this.organizationId,
+    )("selectMaterial");
+
+    logger.debug(
+      { insightId: id, provider: reference.provider, asset: reference.asset },
+      "Selecting insight material",
+    );
+
+    const insight = await this.get(id, access, true);
+    const allowed = await this.allowedAssets(insight, access);
+    if (
+      insight.revision !== revision ||
+      !allowed.includes(reference.asset as InsightAsset) ||
+      assets.some((asset) => !allowed.includes(asset))
+    ) {
+      logger.warn(
+        { insightId: id, reason: "revision_or_access_changed" },
+        "Insight material rejected",
+      );
+
+      throw new Error(
+        "Insight or material access changed; refresh and try again",
+      );
+    }
+
+    const now = new Date();
+    const preparation: InsightPreparation = {
+      _id: randomUUID(),
+      organizationId: this.organizationId,
+      insightId: id,
+      revision,
+      memberId: access.user.memberId,
+      asset: reference.asset as InsightAsset,
+      status: "ready",
+      brief,
+      ownerBrief: brief,
+      createdAt: now,
+      updatedAt: now,
+      result: { id: reference.resourceId },
+    };
+
+    const provider = coreTemplateResourceProvider(
+      reference.provider,
+      reference.asset,
+    );
+
+    if (!provider?.describeInsightMaterial) {
+      logger.warn(
+        {
+          insightId: id,
+          provider: reference.provider,
+          asset: reference.asset,
+          reason: "provider_unavailable",
+        },
+        "Insight material rejected",
+      );
+
+      throw new Error("Insight material provider is unavailable");
+    }
+
+    const context = { services: this.services, user: access.user };
+    const resolved = await resolveTemplateResourceProvider(
+      provider,
+      context,
+      reference.resourceId,
+    );
+
+    const preparations = (
+      await getDbConnection()
+    ).collection<InsightPreparation>(insightCollections.preparations);
+
+    const existing = await preparations.findOne({
+      organizationId: this.organizationId,
+      insightId: id,
+      revision,
+      asset: reference.asset as InsightAsset,
+      status: "ready",
+      ownerBrief: brief,
+      "result.id": reference.resourceId,
+      "result.data.version": resolved.version,
+    });
+
+    if (existing) {
+      logger.debug(
+        { insightId: id, preparationId: existing._id },
+        "Existing insight material reused",
+      );
+
+      return existing;
+    }
+
+    preparation.material = (
+      await this.materialDefinitions(access, insight)
+    ).find((item) => item.asset === reference.asset);
+
+    const description = await provider.describeInsightMaterial(
+      context,
+      reference.resourceId,
+    );
+
+    preparation.result = {
+      ...preparation.result,
+      ...description,
+      data: { ...description.data, version: resolved.version },
+    };
+
+    await preparations.insertOne(preparation);
+    logger.debug(
+      { insightId: id, preparationId: preparation._id },
+      "Insight material selected",
+    );
+
+    return preparation;
+  }
   async prepareEmailFromTemplate(
     id: string,
     revision: string,
     templateId: string,
     access: InsightAccess,
+    materialReferences: InsightMaterialReference[] = [],
   ) {
     const insight = await this.get(id, access, true);
     if (insight.revision !== revision) {
@@ -1590,6 +1761,29 @@ export class AvoInsightsService {
         data: { content, settings: { subject: template.subject } },
       },
     };
+
+    const bindingContext = {
+      service: this,
+      access,
+      insight,
+      preparation,
+      customerId:
+        insight.target.type === "customer" ||
+        insight.target.type === "appointment"
+          ? insight.target.customerId
+          : undefined,
+    };
+
+    preparation.materialBindings = await captureMaterialBindings(
+      bindingContext,
+      materialReferences,
+    );
+
+    await collectEmailBindings(
+      bindingContext,
+      [template.subject, content],
+      true,
+    );
 
     await db
       .collection<InsightPreparation>(insightCollections.preparations)
@@ -1731,6 +1925,20 @@ export class AvoInsightsService {
     );
 
     const materials: InsightMaterialDefinition[] = [
+      ...coreTemplateResourceProviders.flatMap(({ definition }) =>
+        definition.insightLabel
+          ? [
+              {
+                asset: definition.asset as InsightAsset,
+                label:
+                  definition.insightLabel as InsightMaterialDefinition["label"],
+                permissions: definition.permissions,
+                feature: definition.feature,
+                suggestedForDetectors: definition.suggestedForDetectors,
+              },
+            ]
+          : [],
+      ),
       {
         asset: "page",
         label: "admin.avoInsights.assets.page",
@@ -1743,7 +1951,10 @@ export class AvoInsightsService {
       },
       {
         asset: "email",
-        label: "admin.avoInsights.assets.email",
+        label:
+          insight && getInsightEmailAction(insight) === "template"
+            ? "admin.avoInsights.assets.emailTemplate"
+            : "admin.avoInsights.assets.email",
         permissions: [
           { resource: "customer", action: "read" },
           { resource: "communication", action: "send" },
@@ -1763,10 +1974,7 @@ export class AvoInsightsService {
           meetsRequiredPermission(access.user, p),
         ) &&
         (!material.feature ||
-          canUseFeature(
-            access.user.subscriptionPlanTier ?? BillingPlanTier.Free,
-            material.feature,
-          )),
+          canUseFeature(access.user.subscriptionPlanTier, material.feature)),
     );
 
     return { definitions, suggested: appMaterials.suggested };
@@ -1782,6 +1990,11 @@ export class AvoInsightsService {
     const requested = [
       ...insight.actions.flatMap((action) => action.assets ?? []),
       ...catalog.suggested,
+      ...catalog.definitions
+        .filter((material) =>
+          material.suggestedForDetectors?.includes(insight.detectorId),
+        )
+        .map((material) => material.asset),
     ];
 
     const allowed = new Set(

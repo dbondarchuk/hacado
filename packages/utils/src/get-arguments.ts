@@ -97,7 +97,7 @@ const AppointmentStatusTexts: Record<
   },
 };
 
-type Props<
+export type Props<
   TAppointment extends Appointment | null | undefined,
   T extends Record<string | number, any> | undefined,
 > = {

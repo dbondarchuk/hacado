@@ -1,3 +1,5 @@
+import { requireSubscriptionFeature } from "@/lib/billing/subscription-feature-guard";
+import { getLoggerFactory } from "@hacado/logger";
 import { discountSchema } from "@hacado/types/booking";
 
 import {
@@ -77,53 +79,166 @@ function normalizeDiscountPayload(
 export const discountCatalogAdapter: CatalogEntityAdapter = {
   entityType: "discount",
   async apply(ctx, action, payload) {
+    const loggerFactory = getLoggerFactory(
+      "AdminAPI/avo/catalog-adapters/discount",
+    );
+
+    const logger = loggerFactory("apply");
+    logger.debug(
+      { event: "function.enter", action },
+      "Applying discount catalog action",
+    );
+
     const { services, actor } = ctx;
-    const body = normalizeDiscountPayload({ ...payload });
-
-    if (action === "create") {
-      const data = parseCreate(body, discountSchema, "Invalid discount data");
-      const created = await services.catalogService.createDiscount(data, actor);
-
-      return {
-        id: created._id,
-        editHref: `/dashboard/catalog/discounts/${created._id}`,
-      };
-    }
-
-    const id = resolveEntityId(body, ["id", "discountId"]);
-    if (!id) throw new Error("Discount id is required");
-
-    if (action === "update") {
-      const existing = await services.catalogService.getDiscount(id);
-
-      if (!existing) {
-        throw new Error("Discount not found");
-      }
-
-      const patch = omitCatalogRoutingKeys(body);
-
-      if (!Object.keys(patch).length) {
-        throw new Error("No discount changes provided");
-      }
-
-      const data = mergePartialUpdate(
-        existing as unknown as Record<string, unknown>,
-        patch,
-        discountSchema,
-        "Invalid discount data",
+    try {
+      logger.debug(
+        { action, stage: "check_subscription" },
+        "Checking discount feature access",
       );
 
-      await services.catalogService.updateDiscount(id, data, actor);
+      const discountFeature = await requireSubscriptionFeature(
+        "discounts",
+        logger,
+      );
 
-      return { id, editHref: `/dashboard/catalog/discounts/${id}` };
+      if (!discountFeature.ok) {
+        logger.warn(
+          { action, reason: "feature_unavailable" },
+          "Discount catalog action rejected",
+        );
+
+        throw new Error("Discounts feature is not available on this plan");
+      }
+
+      logger.debug(
+        { action, stage: "normalize_payload" },
+        "Normalizing discount catalog fields",
+      );
+
+      const body = normalizeDiscountPayload({ ...payload });
+
+      if (action === "create") {
+        logger.debug(
+          { action, stage: "validate_create" },
+          "Validating discount catalog action",
+        );
+
+        const data = parseCreate(body, discountSchema, "Invalid discount data");
+        logger.debug(
+          { action, stage: "create_discount" },
+          "Creating catalog discount",
+        );
+
+        const created = await services.catalogService.createDiscount(
+          data,
+          actor,
+        );
+
+        logger.debug(
+          { event: "function.return", action, discountId: created._id },
+          "Discount catalog action completed",
+        );
+
+        return {
+          id: created._id,
+          editHref: `/dashboard/catalog/discounts/${created._id}`,
+        };
+      }
+
+      const id = resolveEntityId(body, ["id", "discountId"]);
+      if (!id) {
+        logger.warn(
+          { action, reason: "id_missing" },
+          "Discount catalog action rejected",
+        );
+
+        throw new Error("Discount id is required");
+      }
+
+      if (action === "update") {
+        logger.debug(
+          { action, discountId: id, stage: "load_discount" },
+          "Loading catalog discount",
+        );
+
+        const existing = await services.catalogService.getDiscount(id);
+
+        if (!existing) {
+          logger.warn(
+            { action, discountId: id, reason: "discount_not_found" },
+            "Discount catalog action rejected",
+          );
+
+          throw new Error("Discount not found");
+        }
+
+        const patch = omitCatalogRoutingKeys(body);
+
+        if (!Object.keys(patch).length) {
+          logger.warn(
+            { action, discountId: id, reason: "empty_update" },
+            "Discount catalog action rejected",
+          );
+
+          throw new Error("No discount changes provided");
+        }
+
+        logger.debug(
+          { action, discountId: id, stage: "validate_update" },
+          "Validating catalog discount update",
+        );
+
+        const data = mergePartialUpdate(
+          existing as unknown as Record<string, unknown>,
+          patch,
+          discountSchema,
+          "Invalid discount data",
+        );
+
+        logger.debug(
+          { action, discountId: id, stage: "update_discount" },
+          "Updating catalog discount",
+        );
+
+        await services.catalogService.updateDiscount(id, data, actor);
+
+        logger.debug(
+          { event: "function.return", action, discountId: id },
+          "Discount catalog action completed",
+        );
+
+        return { id, editHref: `/dashboard/catalog/discounts/${id}` };
+      }
+
+      if (action === "delete") {
+        logger.debug(
+          { action, discountId: id, stage: "delete_discount" },
+          "Deleting catalog discount",
+        );
+
+        await services.catalogService.deleteDiscount(id, actor);
+
+        logger.debug(
+          { event: "function.return", action, discountId: id },
+          "Discount catalog action completed",
+        );
+
+        return { editHref: "/dashboard/catalog/discounts" };
+      }
+
+      logger.warn(
+        { action, reason: "unsupported_action" },
+        "Discount catalog action rejected",
+      );
+
+      throw new Error(`Unsupported discount action: ${action}`);
+    } catch (err) {
+      logger.error(
+        { event: "function.error", err, action },
+        "Discount catalog action failed",
+      );
+
+      throw err;
     }
-
-    if (action === "delete") {
-      await services.catalogService.deleteDiscount(id, actor);
-
-      return { editHref: "/dashboard/catalog/discounts" };
-    }
-
-    throw new Error(`Unsupported discount action: ${action}`);
   },
 };

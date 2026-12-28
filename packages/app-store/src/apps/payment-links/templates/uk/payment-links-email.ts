@@ -23,13 +23,13 @@ export const paymentLinksEmailTemplate: TemplatesTemplate =
         type: "button",
         button: {
           text: "Сплатити",
-          url: "{{paymentLinkUrl}}",
+          url: "{{paymentLink}}",
         },
       },
       {
         type: "text",
         text: `Якщо кнопка не працює, скопіюйте та вставте це посилання в браузер:
-{{paymentLinkUrl}}
+{{paymentLink}}
 
 З повагою,
 

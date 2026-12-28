@@ -18,6 +18,7 @@ export interface IPagesService {
 
   getPage(id: string): Promise<Page | null>;
   findManageAppointmentUrl(websiteUrl: string): Promise<string | undefined>;
+  findBookingUrl(websiteUrl: string): Promise<string | undefined>;
   getPageBySlug(slug: string): Promise<Page | null>;
   resolvePage(rawSlug: string): Promise<PageMatchResult | null>;
   getPages(

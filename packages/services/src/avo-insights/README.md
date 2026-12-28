@@ -138,6 +138,13 @@ when results already exist or queueing fails. Reopening restores those choices,
 filtered by current material access. Retrying one material preserves the original
 selection and brief.
 
+Discounts are core materials for revenue and retention insights, gated by the
+discounts feature and discount permissions. An owner can select an existing
+discount or review an Avo suggestion; selecting it records a ready discount
+preparation and saves a material reference in the personal selection. This works
+without an email. When an email is also selected, its queued preparation captures
+the selected discount binding and revision separately from the owner brief.
+
 Preparing materials returns HTTP 202 after persisting `queued` records and
 enqueuing a `prepareInsightMaterials` job on the existing `avo-worker` queue.
 Results stay in the insight's preparation collection. The dialog polls every five
@@ -201,13 +208,24 @@ copyable. Approved unpaid-appointment reminders, individual return-visit
 messages, and milestone celebrations can be sent from the insight review. These messages use the existing
 individual communication flow; email marketing consent and unsubscribe controls
 are not currently available. Waitlist approvals enter the existing configured offer queue.
-An app material may declare `destinationVariable` and optional
-`destinationArgumentRoots`, and implement `resolveInsightDestination` to expose
-and revalidate a saved customer-facing URL and its related template arguments.
-Emails use those variables directly; for example the payment-links app supplies
-`{{paymentLinkUrl}}` and `payment.amountFormatted`. Conditional blocks can hide
-links that do not exist. Approval resolves used variables through the owning app,
-and dispatch validates each used destination again.
+An app material can declare `bindingArgumentRoots` and implement
+`resolveInsightMaterialBinding` to provide current template arguments from a
+saved resource. Optional `bindingGuardRoot` and `bindingLinkRoot` identify a
+conditional root and a customer-facing URL when applicable. A binding does not
+require a URL: discounts and other materials can supply ordinary values. For
+example, payment links provide `{{paymentLink}}` and
+`{{payment.amountFormatted}}`, while discounts provide `{{discountOffer.code}}`
+and `{{discountOffer.valueFormatted}}`. Approval resolves each used binding on
+the server, compares it with the reviewed revision and rejects argument-name
+collisions; dispatch resolves it again before sending.
+Each email draft exposes one merged `templateArguments` object and a list of
+binding references (`provider`, `asset`, `resourceId`, `revision`). The
+reference contains no provider arguments. At approval and delivery, the server
+reloads the resource, rechecks access and compares a deterministic revision of
+its arguments, declared roots and provider version. Core resources register in
+`template-resources`; insight bindings adapt those providers and add insight-specific
+preparation checks. App providers declare roots and implement their resolver without
+adding fields to the email draft or execution schema.
 Payment links remain explicit approval actions and are not created by preparation.
 The email editor submits the edited content with its preparation and revision to
 the insight approval endpoint. Approval reloads the recipient and insight evidence

@@ -5,6 +5,7 @@ export * from "./email-approval";
 export * from "./email-materials";
 export * from "./errors";
 export { runInsightExecution } from "./execution";
+export * from "./material-bindings";
 export * from "./preparation-jobs";
 export { reconcileInsightSchedulers } from "./scheduler";
 export * from "./service";

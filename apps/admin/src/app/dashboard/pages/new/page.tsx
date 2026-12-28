@@ -2,6 +2,7 @@ import { getServicesContainer, getSession, getWebsiteUrl } from "@/app/utils";
 import PageContainer from "@/components/admin/layout/page-container";
 import { PageForm } from "@/components/admin/pages/form";
 import { loadLayoutTemplateServices } from "@/components/admin/pages/layout-template-services";
+import { loadPageSeoDemoArguments } from "@/components/admin/pages/page-seo-demo-arguments";
 import { sessionCanCreateMorePages } from "@/lib/billing/subscription-plan-access";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
@@ -50,6 +51,8 @@ export default async function NewPagesPage(props: Props) {
   const layoutTemplateServices =
     await loadLayoutTemplateServices(servicesContainer);
 
+  const seoDemoArguments = await loadPageSeoDemoArguments(servicesContainer);
+
   logger.debug("Loading new page creation page");
 
   const { styling, general, brand, social } =
@@ -97,6 +100,7 @@ export default async function NewPagesPage(props: Props) {
           apps={apps}
           websiteUrl={websiteUrl}
           layoutTemplateServices={layoutTemplateServices}
+          seoDemoArguments={seoDemoArguments}
           initialData={initialData}
         />
       </div>

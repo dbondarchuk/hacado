@@ -60,7 +60,7 @@ describe("summarizeTemplateArgs", () => {
         name: "Casey",
         offerSlot: formattedDateTime,
       },
-      bookingUrl: "https://example.com/book",
+      bookingLink: "https://example.com/book",
       otp: "123456",
       websiteUrl: "https://example.com",
     });
@@ -69,7 +69,7 @@ describe("summarizeTemplateArgs", () => {
     assert.ok(summary!.roots.includes("fields"));
     assert.ok(summary!.roots.includes("config"));
     assert.ok(summary!.roots.includes("waitlistEntry"));
-    assert.ok(summary!.roots.includes("bookingUrl"));
+    assert.ok(summary!.roots.includes("bookingLink"));
 
     assert.ok(summary!.paths.includes("dateTime"));
     assert.ok(summary!.paths.includes("fields.name"));
@@ -77,7 +77,7 @@ describe("summarizeTemplateArgs", () => {
     assert.ok(summary!.paths.includes("config.phone"));
     assert.ok(summary!.paths.includes("waitlistEntry.name"));
     assert.ok(summary!.paths.includes("waitlistEntry.offerSlot"));
-    assert.ok(summary!.paths.includes("bookingUrl"));
+    assert.ok(summary!.paths.includes("bookingLink"));
 
     assert.equal(summary!.paths.includes("dateTime.sms"), false);
     assert.equal(summary!.paths.includes("dateTime.full"), false);

@@ -1,7 +1,10 @@
 import type { AllKeys } from "@hacado/i18n";
 import type { ConnectedAppData } from "../apps/connected-app.data";
 import type { SubscriptionFeature } from "../billing";
-import type { EmailCommunicationDraft } from "../communication";
+import type {
+  EmailCommunicationDraft,
+  TemplateResourceReference,
+} from "../communication";
 import type { IServicesContainer } from "../services";
 import type { RequiredPermission, SessionUser } from "../users";
 
@@ -14,7 +17,13 @@ export const insightCategories = [
 ] as const;
 
 export type InsightCategory = (typeof insightCategories)[number];
-export type CoreInsightAsset = "page" | "email" | "banner" | "social";
+export type CoreInsightAsset =
+  | "page"
+  | "email"
+  | "banner"
+  | "social"
+  | "discount";
+
 /** App materials are namespaced by installation ID and app-local material ID. */
 export type AppInsightAsset = `app:${string}:${string}`;
 export type InsightAsset = CoreInsightAsset | AppInsightAsset;
@@ -23,10 +32,18 @@ export type InsightMaterialDefinition = {
   label: AllKeys;
   permissions: RequiredPermission[];
   feature?: SubscriptionFeature;
-  /** Template argument populated with this material's validated destination URL. */
-  destinationVariable?: string;
-  /** Additional app-owned argument roots supplied with the destination. */
-  destinationArgumentRoots?: string[];
+  /** Roots supplied by a saved material binding; no URL is required. */
+  bindingArgumentRoots?: string[];
+  /** Optional conditional root that hides this material when unavailable. */
+  bindingGuardRoot?: string;
+  /** Optional declared argument root containing a customer-facing URL. */
+  bindingLinkRoot?: string;
+  /** Optional provider-owned guidance for using this material in generated content. */
+  bindingExamples?: Record<string, unknown>;
+  bindingInstructions?: string;
+  bindingRequiredVariables?: string[];
+  bindingPrivateVariables?: string[];
+  suggestedForDetectors?: string[];
 };
 
 export type AppInsightMaterialDefinition = InsightMaterialDefinition & {
@@ -40,7 +57,7 @@ export type InsightMaterialPresentation =
 
 export function isInsightAsset(value: string): value is InsightAsset {
   return (
-    ["page", "email", "banner", "social"].includes(value) ||
+    ["page", "email", "banner", "social", "discount"].includes(value) ||
     /^app:[a-zA-Z0-9_-]{1,100}:[a-z0-9-]{1,60}$/.test(value)
   );
 }
@@ -122,6 +139,7 @@ export type InsightEvaluationTrigger = "automatic" | "manual" | "revalidation";
 export type InsightMaterialSelection = {
   assets: InsightAsset[];
   brief: string;
+  materialReferences?: InsightMaterialReference[];
   updatedAt: Date;
 };
 
@@ -138,14 +156,12 @@ export type InsightMaterialPreferences = Partial<
   email?: { preferredAction: "send-to-target" | "create-template" };
 };
 
-export type InsightEmailDestination = {
-  asset: InsightAsset;
-  appId: string;
-  savedId: string;
-  url: string;
-  variable: string;
-  templateArguments?: Record<string, unknown>;
-};
+export type InsightMaterialBinding = TemplateResourceReference;
+
+export type InsightMaterialReference = Pick<
+  InsightMaterialBinding,
+  "provider" | "asset" | "resourceId"
+>;
 
 export type InsightEmailDraft = {
   preparationId: string;
@@ -153,7 +169,7 @@ export type InsightEmailDraft = {
   target: { customerId: string } | { appointmentId: string };
   message: EmailCommunicationDraft;
   templateArguments?: Record<string, unknown>;
-  destinations?: InsightEmailDestination[];
+  bindings?: InsightMaterialBinding[];
 };
 
 export type InsightCandidate = {
@@ -272,6 +288,8 @@ export type InsightPreparation = {
   memberId: string;
   asset: InsightAsset;
   source?: { type: "template"; templateId: string };
+  materialBindings?: InsightMaterialBinding[];
+  materialBindingsKey?: string;
   material?: InsightMaterialDefinition;
   status: "queued" | "preparing" | "ready" | "failed";
   brief: string;
@@ -309,6 +327,7 @@ export type InsightPreparationJob = {
   revision: string;
   assets: InsightAsset[];
   brief: string;
+  materialBindings?: InsightMaterialBinding[];
   preparationIds: string[];
   attemptIds: Record<string, string>;
   notifiedAt?: Date;
@@ -322,7 +341,7 @@ export type InsightExecution = {
   organizationId: string;
   insightId: string;
   preparationId?: string;
-  destinations?: InsightEmailDestination[];
+  bindings?: InsightMaterialBinding[];
   revision: string;
   memberId: string;
   status: "executing" | "queued" | "failed" | "unknown";

@@ -1,6 +1,50 @@
-import { SendCommunicationRequest } from "@hacado/types/communication";
+import {
+  SendCommunicationRequest,
+  type TemplateResourceDefinition,
+  type TemplateResourceReference,
+} from "@hacado/types/communication";
 import { okStatus } from "@hacado/types/general";
 import { fetchAdminApi } from "./utils";
+
+export type CommunicationResourceTarget =
+  | { customerId: string }
+  | { appointmentId: string };
+
+export async function getCommunicationResourceDefinitions(
+  target: CommunicationResourceTarget,
+) {
+  const result = await fetchAdminApi("/communications/resources", {
+    method: "POST",
+    body: JSON.stringify(target),
+  });
+
+  return result.json<{ definitions: TemplateResourceDefinition[] }>({
+    parseDates: false,
+  });
+}
+
+export async function listCommunicationResourceOptions(
+  target: CommunicationResourceTarget,
+  provider: string,
+  asset: string,
+  page: number,
+  search?: string,
+) {
+  const result = await fetchAdminApi("/communications/resources", {
+    method: "POST",
+    body: JSON.stringify({ ...target, provider, asset, page, search }),
+  });
+
+  return result.json<{
+    items: Array<{
+      value: string;
+      label: string;
+      binding: TemplateResourceReference;
+      arguments: Record<string, unknown>;
+    }>;
+    hasMore: boolean;
+  }>({ parseDates: false });
+}
 
 export const sendCustomerMessage = async (
   request: SendCommunicationRequest,

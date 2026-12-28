@@ -23,13 +23,13 @@ Use the button below to pay securely.`,
         type: "button",
         button: {
           text: "Pay now",
-          url: "{{paymentLinkUrl}}",
+          url: "{{paymentLink}}",
         },
       },
       {
         type: "text",
         text: `If the button does not work, copy and paste this link into your browser:
-{{paymentLinkUrl}}
+{{paymentLink}}
 
 Best regards,
 

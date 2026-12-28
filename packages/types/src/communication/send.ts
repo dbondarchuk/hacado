@@ -43,6 +43,17 @@ export const sendTextMessageCommunicationRequestSchema = z.object({
 
 export const sendEmailCommunicationRequestSchema = z.object({
   channel: z.literal(emailCommunicationChannel),
+  resourceBindings: z
+    .array(
+      z.object({
+        provider: z.string().min(1).max(200),
+        asset: z.string().min(1).max(200),
+        resourceId: z.string().min(1).max(200),
+        revision: z.string().min(1).max(200),
+      }),
+    )
+    .max(20)
+    .optional(),
   subject: zNonEmptyString("communication.email.subject.required"),
   content: z.looseObject(
     {

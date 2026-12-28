@@ -33,14 +33,14 @@ Book now to claim this time. If you no longer need it, you can leave the waitlis
         type: "button",
         button: {
           text: "Book this time",
-          url: "{{bookingUrl}}",
+          url: "{{bookingLink}}",
         },
       },
       {
         type: "button",
         button: {
           text: "Leave waitlist",
-          url: "{{leaveWaitlistUrl}}",
+          url: "{{leaveWaitlistLink}}",
           backgroundColor: EMAIL_BRAND.destructive,
         },
       },

@@ -102,7 +102,10 @@ import {
   BlogAdminKeys,
   BlogAdminNamespace,
 } from "../translations/types";
-import { provideBlogPageSeoArguments } from "./blog-page-seo-args";
+import {
+  provideBlogPageSeoArguments,
+  provideBlogPageSeoDemoArguments,
+} from "./blog-page-seo-args";
 import { expandBlogPlaceholderPageSitemapItems } from "./blog-sitemap";
 import { blogInsightDetectors } from "./insight-detectors";
 import { getBlogPendingCommentsBadges } from "./pending-comments-badge";
@@ -1959,6 +1962,12 @@ export class BlogConnectedApp
       page,
       appData,
     );
+  }
+
+  public async providePageSeoDemoArguments(
+    appData: ConnectedAppData,
+  ): Promise<PageSeoArguments | undefined> {
+    return provideBlogPageSeoDemoArguments(appData);
   }
 
   public async providePageSeoArguments(

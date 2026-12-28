@@ -53,6 +53,7 @@
     "./synced-payments": "./src/synced-payments.service.ts",
     "./team": "./src/team.service.ts",
     "./templates": "./src/templates.service.ts",
+    "./template-resources": "./src/template-resources/index.ts",
     "./text-message": "./src/text-message/index.ts"
   },
   "devDependencies": {

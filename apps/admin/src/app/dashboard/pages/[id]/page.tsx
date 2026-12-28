@@ -2,6 +2,7 @@ import { getServicesContainer, getWebsiteUrl } from "@/app/utils";
 import PageContainer from "@/components/admin/layout/page-container";
 import { PageForm } from "@/components/admin/pages/form";
 import { loadLayoutTemplateServices } from "@/components/admin/pages/layout-template-services";
+import { loadPageSeoDemoArguments } from "@/components/admin/pages/page-seo-demo-arguments";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
 import { Styling } from "@hacado/page-builder/reader";
@@ -32,6 +33,8 @@ export default async function EditPagesPage(props: Props) {
   const websiteUrl = await getWebsiteUrl();
   const layoutTemplateServices =
     await loadLayoutTemplateServices(servicesContainer);
+
+  const seoDemoArguments = await loadPageSeoDemoArguments(servicesContainer);
 
   logger.debug(
     {
@@ -87,6 +90,7 @@ export default async function EditPagesPage(props: Props) {
           apps={apps}
           websiteUrl={websiteUrl}
           layoutTemplateServices={layoutTemplateServices}
+          seoDemoArguments={seoDemoArguments}
         />
       </div>
     </PageContainer>

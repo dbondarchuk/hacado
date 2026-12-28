@@ -3,14 +3,21 @@ import { requireCanUpdateAppointment } from "@/lib/auth/require-appointment-upda
 import { requirePermission } from "@/lib/auth/require-permission";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory } from "@hacado/logger";
+import {
+  coreTemplateResourceProviders,
+  discoverAppTemplateResources,
+  resolveTemplateResources,
+  TemplateResourceAccessError,
+} from "@hacado/services/template-resources";
 import type { Appointment } from "@hacado/types/booking";
 import {
   resolveCommunicationEntityId,
   sendCommunicationRequestSchema,
 } from "@hacado/types/communication";
 import type { Customer } from "@hacado/types/customers";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { formatArguments } from "@hacado/utils/format-arguments";
 import { template } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl } from "@hacado/utils/website";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -111,6 +118,11 @@ export async function POST(request: NextRequest) {
   }
 
   if (data.channel !== "email") {
+    logger.error(
+      { channel: data.channel },
+      "SMS is not available. Only email communications can be previewed from Avo.",
+    );
+
     return NextResponse.json(
       {
         error: "sms_unavailable",
@@ -126,7 +138,14 @@ export async function POST(request: NextRequest) {
 
   if ("appointmentId" in data) {
     const auth = await requireCanUpdateAppointment(data.appointmentId, logger);
-    if (!auth.ok) return auth.response;
+    if (!auth.ok) {
+      logger.error(
+        { appointmentId: data.appointmentId },
+        "Appointment not found or user cannot update it",
+      );
+
+      return auth.response;
+    }
 
     appointment = auth.appointment;
     customer = appointment.customer;
@@ -136,6 +155,8 @@ export async function POST(request: NextRequest) {
     );
 
     if (!found) {
+      logger.error({ customerId: data.customerId }, "Customer not found");
+
       return NextResponse.json(
         {
           error: "customer_not_found",
@@ -148,6 +169,11 @@ export async function POST(request: NextRequest) {
     customer = found;
   }
 
+  logger.debug(
+    { customerId: customer?._id, appointmentId: appointment?._id },
+    "Customer or appointment found",
+  );
+
   const config = await servicesContainer.configurationService.getConfigurations(
     "booking",
     "general",
@@ -157,27 +183,91 @@ export async function POST(request: NextRequest) {
   );
 
   const locale = config.brand.language;
+  let resourceArguments: Record<string, unknown>;
+  try {
+    const appProviders = await discoverAppTemplateResources(
+      servicesContainer,
+      permission.user,
+      { customerId: customer._id, appointmentId: appointment?._id },
+    );
+
+    resourceArguments = await resolveTemplateResources(
+      {
+        services: servicesContainer,
+        user: permission.user,
+        customerId: customer._id,
+        appointmentId: appointment?._id,
+      },
+      [data.subject, data.content],
+      data.resourceBindings ?? [],
+      [
+        ...coreTemplateResourceProviders,
+        ...appProviders.map((entry) => entry.provider),
+      ],
+    );
+  } catch (error) {
+    logger.warn(
+      { err: error, stage: "resolve_resources" },
+      "Communication preview resources unavailable",
+    );
+
+    return NextResponse.json(
+      {
+        message:
+          error instanceof Error ? error.message : "Resource unavailable",
+      },
+      {
+        status:
+          error instanceof TemplateResourceAccessError ? error.status : 409,
+      },
+    );
+  }
+
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
-  const manageLink =
-    await servicesContainer.pagesService.findManageAppointmentUrl(websiteUrl);
+  const args = await getTemplateArguments(
+    servicesContainer,
+    {
+      appointment,
+      config,
+      customer,
+      locale,
+      adminUrl,
+      websiteUrl,
+      user: member,
+    },
+    { mode: "preview" },
+  );
 
-  const args = getArguments({
-    appointment,
-    config,
-    customer,
+  const formattedResources = formatArguments(
+    resourceArguments,
     locale,
-    adminUrl,
-    websiteUrl,
-    user: member,
-    additionalProperties: { manageLink },
-  });
+    config.general.currency,
+    config.general.country,
+    config.general.timeZone,
+  );
+
+  if (Object.keys(formattedResources).some((key) => Object.hasOwn(args, key))) {
+    logger.warn(
+      { reason: "argument_collision" },
+      "Communication preview resources rejected",
+    );
+
+    return NextResponse.json(
+      { message: "Template resource arguments conflict" },
+      { status: 409 },
+    );
+  }
+
+  Object.assign(args, formattedResources);
 
   try {
     const html = await renderToStaticMarkup({
       args,
       document: data.content,
     });
+
+    logger.debug("Email preview rendered");
 
     return NextResponse.json({
       subject: template(data.subject, args),

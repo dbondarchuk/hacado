@@ -4,25 +4,25 @@ import type {
   InsightExecution,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
+import { BillingPlanTier } from "@hacado/types/billing";
 import type {
   EmailNotificationRequest,
   IServicesContainer,
 } from "@hacado/types/services";
+import type { SessionUser } from "@hacado/types/users";
 import {
   teamRolePermissions,
   type TeamRolePermissions,
 } from "@hacado/types/users";
+import { filterConnectedAppsForUser } from "@hacado/utils/app-access";
 import { canUseFeature } from "@hacado/utils/subscription";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
 import {
-  resolveInsightDestination,
-  sameDestinationArguments,
-} from "./destinations";
-import {
   getInsightEmailAction,
   resolveInsightEmailTarget,
 } from "./email-materials";
+import { matchingBinding, resolveMaterialBinding } from "./material-bindings";
 import { AvoInsightsService, insightCollections } from "./service";
 
 /** Recheck at delivery, and claim before contacting a provider so stalled jobs cannot resend blindly. */
@@ -162,29 +162,82 @@ export async function claimInsightEmailDispatch(
     };
   }
 
-  for (const destination of execution.destinations ?? []) {
-    logger.debug(
-      { executionId, appId: destination.appId },
-      "Rechecking insight destination before delivery",
+  if (!Array.isArray(execution.bindings)) {
+    logger.warn(
+      { executionId, reason: "unsupported_material_approval" },
+      "Insight email dispatch blocked",
     );
 
+    return {
+      shouldSend: false,
+      reason:
+        "The material approval uses an unsupported format; review it again",
+    };
+  }
+
+  const bindingUser = {
+    id: member!.userId,
+    organizationId,
+    memberId: execution.memberId,
+    role: member!.role,
+    memberStatus: member!.status,
+    subscriptionPlanTier:
+      resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free,
+    subscriptionStatus: org!.polarSubscriptionStatus ?? "active",
+    feesExempt: org!.feesExempt === true,
+  } as SessionUser;
+
+  const appBindings = execution.bindings.some((binding) =>
+    binding.provider.startsWith("app:"),
+  );
+
+  const accessibleAppIds = new Set<string>();
+  if (appBindings) {
+    const [apps, members] = await Promise.all([
+      services.connectedAppsService.getApps(),
+      services.teamService.getActiveMembers(),
+    ]);
+
+    const owners = new Set(
+      members.filter((item) => item.role === "owner").map((item) => item._id),
+    );
+
+    const accessible = filterConnectedAppsForUser(
+      bindingUser,
+      apps.map((app) => ({
+        ...app,
+        target:
+          services.connectedAppsService.getAppMetadata(app.name)?.target ??
+          "company",
+      })),
+      owners,
+    );
+
+    for (const app of accessible) accessibleAppIds.add(app._id);
+  }
+
+  const access = { user: bindingUser, accessibleAppIds };
+  for (const binding of execution.bindings) {
     try {
-      const current = await resolveInsightDestination(
-        services,
-        insight,
-        destination,
+      const current = await resolveMaterialBinding(
+        {
+          service: insightService,
+          access,
+          insight,
+          preparation: preparation!,
+          customerId: email.customerId,
+        },
+        binding,
       );
 
-      if (
-        current.url !== destination.url ||
-        current.variable !== destination.variable ||
-        !sameDestinationArguments(
-          current.templateArguments,
-          destination.templateArguments,
-        )
-      ) {
+      if (!matchingBinding(binding, current.binding)) {
         logger.warn(
-          { executionId, reason: "destination_changed" },
+          {
+            executionId,
+            provider: binding.provider,
+            asset: binding.asset,
+            reason: "material_changed",
+          },
           "Insight email dispatch blocked",
         );
 
@@ -195,8 +248,8 @@ export async function claimInsightEmailDispatch(
       }
     } catch (error) {
       logger.error(
-        { err: error, executionId },
-        "Insight destination validation failed before delivery",
+        { err: error, executionId, provider: binding.provider },
+        "Insight material validation failed before delivery",
       );
 
       return {

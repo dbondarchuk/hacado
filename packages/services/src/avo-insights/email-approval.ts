@@ -2,28 +2,28 @@ import type { BaseAllKeys } from "@hacado/i18n/keys";
 import { getLoggerFactory } from "@hacado/logger";
 import type {
   InsightAccess,
-  InsightEmailDestination,
   InsightExecution,
+  InsightMaterialBinding,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
 import { formatArguments } from "@hacado/utils/format-arguments";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getDbConnection } from "../database";
-import {
-  findInsightDestination,
-  requiresInsightTemplateVariable,
-  sameDestinationArguments,
-  usesInsightTemplateVariable,
-} from "./destinations";
 import {
   getInsightEmailAction,
   resolveInsightEmailTarget,
 } from "./email-materials";
 import { runInsightExecution } from "./execution";
+import {
+  collectEmailBindings,
+  matchingBinding,
+  mergeBindingArguments,
+  resolveMaterialBinding,
+} from "./material-bindings";
 import { AvoInsightsService, insightCollections, insightId } from "./service";
 
 /** An edited draft still needs a current, organization-scoped insight approval. */
@@ -34,7 +34,7 @@ export async function queueInsightEmail(
     preparationId: string;
     revision: string;
     message: EmailCommunicationDraft;
-    reviewedDestinations?: InsightEmailDestination[];
+    reviewedBindings?: InsightMaterialBinding[];
   },
 ): Promise<InsightExecution> {
   const logger = getLoggerFactory(
@@ -168,84 +168,50 @@ export async function queueInsightEmail(
   }
 
   const { appointment, customer, customerId } = resolved;
+  const bindingContext = { service, access, insight, preparation, customerId };
+  for (const reviewed of input.reviewedBindings ?? []) {
+    const current = await resolveMaterialBinding(bindingContext, reviewed);
+    if (!matchingBinding(reviewed, current.binding)) {
+      logger.warn(
+        {
+          insightId: insight._id,
+          provider: reviewed.provider,
+          asset: reviewed.asset,
+          reason: "material_changed",
+        },
+        "Insight email approval rejected",
+      );
 
-  logger.debug(
-    { insightId: insight._id, stage: "resolve_destination" },
-    "Checking linked insight material",
-  );
-
-  const allowed = new Set(await service.allowedAssets(insight, access));
-  const variables = new Map<string, Set<string>>();
-  for (const material of await service.materialDefinitions(access, insight)) {
-    if (!allowed.has(material.asset) || !material.destinationVariable) continue;
-
-    const roots = [
-      material.destinationVariable,
-      ...(material.destinationArgumentRoots ?? []),
-    ];
-
-    if (
-      !roots.some((root) =>
-        usesInsightTemplateVariable([message.subject, message.content], root),
-      )
-    ) {
-      continue;
-    }
-
-    const existing =
-      variables.get(material.destinationVariable) ?? new Set<string>();
-
-    roots.forEach((root) => existing.add(root));
-    variables.set(material.destinationVariable, existing);
-  }
-
-  const destinations = [];
-  for (const [variable, roots] of variables) {
-    const destination = await findInsightDestination(
-      services,
-      insight,
-      service.iteratePreparations(insight._id, access),
-      new Set([variable]),
-    );
-
-    if (!destination) {
-      if (
-        [...roots].some((root) =>
-          requiresInsightTemplateVariable(
-            [message.subject, message.content],
-            root,
-            variable,
-          ),
-        )
-      ) {
-        throw new Error(
-          `Create the linked material for {{${variable}}} before sending`,
-        );
-      }
-
-      continue;
-    }
-
-    const reviewed = input.reviewedDestinations?.find(
-      (item) => item.variable === variable,
-    );
-
-    if (
-      !reviewed ||
-      reviewed.appId !== destination.appId ||
-      reviewed.asset !== destination.asset ||
-      reviewed.savedId !== destination.savedId ||
-      reviewed.url !== destination.url ||
-      !sameDestinationArguments(
-        reviewed.templateArguments,
-        destination.templateArguments,
-      )
-    ) {
       throw new Error("The linked material changed; reopen the email draft");
     }
-
-    destinations.push(destination);
   }
+
+  const bindings = await collectEmailBindings(bindingContext, [
+    message.subject,
+    message.content,
+  ]);
+
+  for (const entry of bindings) {
+    if (
+      !input.reviewedBindings?.some((reviewed) =>
+        matchingBinding(reviewed, entry.binding),
+      )
+    ) {
+      logger.warn(
+        {
+          insightId: insight._id,
+          provider: entry.binding.provider,
+          asset: entry.binding.asset,
+          reason: "material_not_reviewed",
+        },
+        "Insight email approval rejected",
+      );
+
+      throw new Error("The linked material changed; reopen the email draft");
+    }
+  }
+
+  const bindingArguments = mergeBindingArguments(bindings);
 
   logger.debug(
     { insightId: insight._id, stage: "load_template_context" },
@@ -274,10 +240,7 @@ export async function queueInsightEmail(
   }
 
   const websiteUrl = getWebsiteUrl(org);
-  const manageLink =
-    await services.pagesService.findManageAppointmentUrl(websiteUrl);
-
-  const args = getArguments({
+  const args = await getTemplateArguments(services, {
     appointment: appointment ?? undefined,
     customer,
     config,
@@ -286,33 +249,32 @@ export async function queueInsightEmail(
     websiteUrl,
     user: member ?? undefined,
     additionalProperties: {
-      manageLink,
       ...("giftCard" in resolved && resolved.giftCard
         ? { giftCard: resolved.giftCard }
         : {}),
     },
   });
 
-  for (const destination of destinations) {
-    const extras = formatArguments(
-      {
-        ...destination.templateArguments,
-        [destination.variable]: destination.url,
-      },
-      config.brand.language,
-      config.general.currency,
-      config.general.country,
-      config.general.timeZone,
+  const extras = formatArguments(
+    bindingArguments,
+    config.brand.language,
+    config.general.currency,
+    config.general.country,
+    config.general.timeZone,
+  );
+
+  if (Object.keys(extras).some((key) => Object.hasOwn(args, key))) {
+    logger.warn(
+      { insightId: insight._id, reason: "argument_collision" },
+      "Insight email approval rejected",
     );
 
-    if (Object.keys(extras).some((key) => Object.hasOwn(args, key))) {
-      throw new Error(
-        "A material template variable conflicts with existing email arguments",
-      );
-    }
-
-    Object.assign(args, extras);
+    throw new Error(
+      "A material template variable conflicts with existing email arguments",
+    );
   }
+
+  Object.assign(args, extras);
 
   const { renderResolvedEmailTemplate } = await import(
     "../templates/resolve-email-template"
@@ -342,20 +304,7 @@ export async function queueInsightEmail(
     organizationId: service.organizationId,
     insightId: insight._id,
     preparationId: preparation._id,
-    ...(destinations.length
-      ? {
-          destinations: destinations.map(
-            ({ appId, asset, savedId, url, variable, templateArguments }) => ({
-              appId,
-              asset,
-              savedId,
-              url,
-              variable,
-              ...(templateArguments ? { templateArguments } : {}),
-            }),
-          ),
-        }
-      : {}),
+    bindings: bindings.map((entry) => entry.binding),
     revision: insight.revision,
     memberId: access.user.memberId,
     status: "executing",

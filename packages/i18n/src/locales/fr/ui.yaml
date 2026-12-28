@@ -1,3 +1,7 @@
+copyButton:
+  copy: Copier
+  copied: Copié
+  failed: Impossible de copier dans le presse-papiers
 elapsed:
   seconds: '{seconds} s'
   minutes: '{minutes} min'

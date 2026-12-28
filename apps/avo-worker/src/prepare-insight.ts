@@ -51,6 +51,7 @@ export const prepareInsightMaterials: AvoWorkerJob<
               revision: job.revision,
               assets: job.assets,
               brief: job.brief,
+              materialBindings: job.materialBindings,
             },
             AbortSignal.any([context.signal, AbortSignal.timeout(15 * 60000)]),
             access,

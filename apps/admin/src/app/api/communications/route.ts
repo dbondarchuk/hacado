@@ -3,6 +3,13 @@ import { requireCanUpdateAppointment } from "@/lib/auth/require-appointment-upda
 import { requirePermission } from "@/lib/auth/require-permission";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
+import {
+  coreTemplateResourceProviders,
+  discoverAppTemplateResources,
+  resolveTemplateResources,
+  TemplateResourceAccessError,
+} from "@hacado/services/template-resources";
+import { formatArguments } from "@hacado/utils/format-arguments";
 
 import { getLoggerFactory } from "@hacado/logger";
 import { Appointment } from "@hacado/types/booking";
@@ -12,8 +19,8 @@ import {
 } from "@hacado/types/communication";
 import { Customer } from "@hacado/types/customers";
 import { okStatus } from "@hacado/types/general";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { template } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl } from "@hacado/utils/website";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -153,12 +160,53 @@ export async function POST(request: NextRequest) {
   );
 
   const locale = config.brand.language;
+  let resourceArguments: Record<string, unknown> = {};
+  if (data.channel === "email") {
+    try {
+      const appProviders = await discoverAppTemplateResources(
+        servicesContainer,
+        permission.user,
+        { customerId: customer._id, appointmentId: appointment?._id },
+      );
+
+      resourceArguments = await resolveTemplateResources(
+        {
+          services: servicesContainer,
+          user: permission.user,
+          customerId: customer._id,
+          appointmentId: appointment?._id,
+        },
+        [data.subject, data.content],
+        data.resourceBindings ?? [],
+        [
+          ...coreTemplateResourceProviders,
+          ...appProviders.map((entry) => entry.provider),
+        ],
+      );
+    } catch (error) {
+      logger.warn(
+        { err: error, stage: "resolve_resources" },
+        "Communication resources unavailable",
+      );
+
+      return NextResponse.json(
+        {
+          message:
+            error instanceof Error ? error.message : "Resource unavailable",
+        },
+        {
+          status:
+            error instanceof TemplateResourceAccessError ? error.status : 409,
+        },
+      );
+    }
+  }
+
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
-  const manageLink =
-    await servicesContainer.pagesService.findManageAppointmentUrl(websiteUrl);
+  logger.debug({ adminUrl, websiteUrl }, "Admin URL and website URL found");
 
-  const args = getArguments({
+  const args = await getTemplateArguments(servicesContainer, {
     appointment,
     config,
     customer,
@@ -166,8 +214,31 @@ export async function POST(request: NextRequest) {
     adminUrl,
     websiteUrl,
     user: member,
-    additionalProperties: { manageLink },
   });
+
+  const formattedResources = formatArguments(
+    resourceArguments,
+    locale,
+    config.general.currency,
+    config.general.country,
+    config.general.timeZone,
+  );
+
+  if (Object.keys(formattedResources).some((key) => Object.hasOwn(args, key))) {
+    logger.warn(
+      { reason: "argument_collision" },
+      "Communication resources rejected",
+    );
+
+    return NextResponse.json(
+      { message: "Template resource arguments conflict" },
+      { status: 409 },
+    );
+  }
+
+  Object.assign(args, formattedResources);
+
+  logger.debug("Communication arguments prepared");
 
   const customerId = "customerId" in data ? data.customerId : undefined;
   const appointmentId =
@@ -178,6 +249,7 @@ export async function POST(request: NextRequest) {
     : ("apps.communications.handledBy.appointment" satisfies BaseAllKeys);
 
   if (data.channel === "text-message") {
+    logger.error("Free-form text messages are not available.");
     return NextResponse.json(
       { message: "Free-form text messages are not available." },
       { status: 405 },
@@ -209,6 +281,7 @@ export async function POST(request: NextRequest) {
     // }
 
     case "email": {
+      logger.debug("Rendering email body");
       const body = await renderToStaticMarkup({
         args: args,
         document: data.content,
@@ -227,17 +300,13 @@ export async function POST(request: NextRequest) {
         memberId: member._id,
       });
 
+      logger.debug("Email sent");
+
       break;
     }
   }
 
-  logger.debug(
-    {
-      success: true,
-      messageId: "Communication sent successfully",
-    },
-    "Communication sent successfully",
-  );
+  logger.info({ success: true }, "Communication sent successfully");
 
   return NextResponse.json(okStatus);
 }

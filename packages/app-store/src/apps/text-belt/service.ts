@@ -16,9 +16,9 @@ import {
   TextMessageReply,
   TextMessageResponse,
 } from "@hacado/types/apps";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { decrypt, encrypt } from "@hacado/utils/server";
 import { maskify } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import {
   getAdminUrl,
   getAppsExternalUrl,
@@ -819,7 +819,7 @@ export default class TextBeltConnectedApp
 
     const adminUrl = getAdminUrl();
     const websiteUrl = getWebsiteUrl(organization);
-    const args = getArguments({
+    const args = await getTemplateArguments(this.props.services, {
       appointment,
       config,
       customer,

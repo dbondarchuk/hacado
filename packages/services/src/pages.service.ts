@@ -49,6 +49,7 @@ import { escapeRegex } from "@hacado/utils/string";
 import { DateTime } from "luxon";
 import { Filter, ObjectId, Sort } from "mongodb";
 import { resolvePlanTierFromOrganization } from "./billing/subscription-entitlements";
+import { findBookingPageUrl } from "./booking-page-url";
 import {
   CONNECTED_APPS_COLLECTION_NAME,
   PAGES_COLLECTION_NAME,
@@ -89,6 +90,17 @@ export class PagesService extends BaseService implements IPagesService {
     if (count >= FREE_TIER_LIMITS.pages) {
       throw new PageLimitReachedError(FREE_TIER_LIMITS.pages);
     }
+  }
+
+  public async findBookingUrl(websiteUrl: string): Promise<string | undefined> {
+    const db = await getDbConnection();
+    const pages = await db
+      .collection<Page>(PAGES_COLLECTION_NAME)
+      .find({ organizationId: this.organizationId, published: true })
+      .project({ slug: 1, content: 1, publishDate: 1 })
+      .toArray();
+
+    return findBookingPageUrl(websiteUrl, pages);
   }
 
   public async findManageAppointmentUrl(

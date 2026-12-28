@@ -7,9 +7,8 @@ import { DemoArguments, IDemoArgumentsProvider } from "@hacado/types/apps";
 import { CommunicationChannel } from "@hacado/types/communication";
 import { Template, TemplatesTemplate } from "@hacado/types/templates";
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
-import { withDemoTemplateLinkArgs } from "@hacado/utils/demo-template-links";
 import { demoAppointment, demoOtp } from "@hacado/utils/fixtures";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl } from "@hacado/utils/website";
 import { notFound } from "next/navigation";
 import React from "react";
@@ -35,6 +34,7 @@ export const TemplateFormPage: React.FC<
   const servicesContainer = await getServicesContainer();
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
+
   const config = await servicesContainer.configurationService.getConfigurations(
     "booking",
     "general",
@@ -58,18 +58,26 @@ export const TemplateFormPage: React.FC<
     }, {});
 
   const demoArguments = replaceUndefinedWithNull(
-    withDemoTemplateLinkArgs(
-      getArguments({
+    (await getTemplateArguments(
+      servicesContainer,
+      {
         appointment: demoAppointment,
         config,
         adminUrl,
         websiteUrl,
         customer: demoAppointment.customer,
         locale: config.brand.language,
-        additionalProperties: { otp: demoOtp, ...demoEmailArguments },
-      }) as Record<string, unknown>,
-      websiteUrl,
-    ),
+        additionalProperties: {
+          otp: demoOtp,
+          ...Object.fromEntries(
+            Object.entries(demoEmailArguments).filter(
+              ([key]) => key !== "bookingLink" && key !== "manageLink",
+            ),
+          ),
+        },
+      },
+      { mode: "preview" },
+    )) as Record<string, unknown>,
   );
 
   let initialData: Template | undefined;

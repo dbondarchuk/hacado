@@ -9,6 +9,8 @@ import {
   insightId,
   InsightPreparationRejectedError,
   isInsightPreparationInfrastructureError,
+  matchingBinding,
+  resolveMaterialBinding,
 } from "@hacado/services/avo-insights";
 import { getDbConnection } from "@hacado/services/database";
 import type {
@@ -17,6 +19,7 @@ import type {
 } from "@hacado/types/apps";
 import type {
   InsightAsset,
+  InsightMaterialBinding,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import {
@@ -24,9 +27,14 @@ import {
   isInsightPreparationRunning,
 } from "@hacado/types/avo-insights";
 import { memberEventSource } from "@hacado/types/events";
+import { templateResourceDefinitions } from "@hacado/utils/template-resources";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { createHash, randomUUID } from "node:crypto";
 import { getInsightAccessForUser } from "./insight-access";
+import {
+  containsLiteralTemplateValue,
+  insightEmailCopy,
+} from "./insight-email-copy";
 import { insightEmailFacts } from "./insight-email-facts";
 import { socialCaptionFacts, socialCaptionPrompt } from "./social-caption";
 import { createAvoAgentToolDeps } from "./specialist-agents";
@@ -37,6 +45,7 @@ export async function runInsightPreparation(
     revision: string;
     assets: InsightAsset[];
     brief: string;
+    materialBindings?: InsightMaterialBinding[];
   },
   signal: AbortSignal | undefined,
   background: Awaited<ReturnType<typeof getInsightAccessForUser>>,
@@ -58,6 +67,11 @@ export async function runInsightPreparation(
     "Preparing insight materials",
   );
 
+  logger.debug(
+    { insightId: input.insightId, stage: "load_organization" },
+    "Loading organization for insight preparation",
+  );
+
   const org = await services.organizationService.getOrganization();
   if (!org) {
     logger.warn(
@@ -69,6 +83,11 @@ export async function runInsightPreparation(
   }
 
   const websiteUrl = getWebsiteUrl(org);
+  logger.debug(
+    { insightId: input.insightId, stage: "revalidate_insight" },
+    "Revalidating insight for material preparation",
+  );
+
   const insight = await service.get(input.insightId, access, true);
   if (insight.revision !== input.revision) {
     logger.warn(
@@ -81,6 +100,11 @@ export async function runInsightPreparation(
     );
   }
 
+  logger.debug(
+    { insightId: input.insightId, stage: "check_material_access" },
+    "Checking insight material access",
+  );
+
   const allowed = await service.allowedAssets(insight, access);
   if (!input.assets.length || input.assets.some((a) => !allowed.includes(a))) {
     logger.warn(
@@ -92,6 +116,115 @@ export async function runInsightPreparation(
   }
 
   const actor = memberEventSource(access.user.memberId);
+  const resolvedResources: Array<{
+    binding: InsightMaterialBinding;
+    arguments: Record<string, unknown>;
+  }> = [];
+
+  for (const resourceBinding of input.materialBindings ?? []) {
+    logger.debug(
+      {
+        insightId: insight._id,
+        provider: resourceBinding.provider,
+        asset: resourceBinding.asset,
+        stage: "resolve_resource_binding",
+      },
+      "Checking selected resource for insight preparation",
+    );
+
+    try {
+      const now = new Date();
+      const preparation: InsightPreparation = {
+        _id: "",
+        organizationId: service.organizationId,
+        insightId: insight._id,
+        revision: insight.revision,
+        memberId: access.user.memberId,
+        asset: "email",
+        status: "queued",
+        brief: input.brief,
+        materialBindings: input.materialBindings,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const customerId =
+        insight.target.type === "customer" ||
+        insight.target.type === "appointment"
+          ? insight.target.customerId
+          : undefined;
+
+      const current = await resolveMaterialBinding(
+        { service, access, insight, preparation, customerId },
+        resourceBinding,
+      );
+
+      if (!matchingBinding(resourceBinding, current.binding)) {
+        logger.warn(
+          {
+            insightId: insight._id,
+            asset: resourceBinding.asset,
+            reason: "binding_changed",
+          },
+          "Insight material preparation rejected",
+        );
+
+        throw new InsightPreparationRejectedError(
+          "The selected resource changed; prepare the email again",
+        );
+      }
+
+      resolvedResources.push(current);
+
+      logger.debug(
+        { insightId: insight._id, asset: resourceBinding.asset },
+        "Selected resource checked for insight preparation",
+      );
+    } catch (err) {
+      logger.error(
+        { err, insightId: insight._id, asset: resourceBinding.asset },
+        "Selected resource validation failed for insight preparation",
+      );
+
+      throw err;
+    }
+  }
+
+  const appResourceDefinitions = resolvedResources.some(({ binding }) =>
+    binding.provider.startsWith("app:"),
+  )
+    ? await service.materialDefinitions(access, insight)
+    : [];
+
+  const resourceDefinitions = resolvedResources.flatMap(({ binding }) => {
+    const core = templateResourceDefinitions.find(
+      (definition) =>
+        definition.provider === binding.provider &&
+        definition.asset === binding.asset,
+    );
+
+    if (core) return [core];
+
+    const material = appResourceDefinitions.find(
+      (item) => item.asset === binding.asset,
+    );
+
+    if (!material?.bindingArgumentRoots?.length) return [];
+
+    return [
+      {
+        provider: binding.provider,
+        asset: binding.asset,
+        roots: material.bindingArgumentRoots,
+        permissions: material.permissions,
+        label: material.label,
+        examples: material.bindingExamples,
+        instructions: material.bindingInstructions,
+        requiredVariables: material.bindingRequiredVariables,
+        privateVariables: material.bindingPrivateVariables,
+      },
+    ];
+  });
 
   const agents = createAvoAgentToolDeps({
     services,
@@ -101,9 +234,19 @@ export async function runInsightPreparation(
     preparationOnly: true,
   });
 
+  logger.debug(
+    { insightId: insight._id, stage: "open_preparations" },
+    "Opening insight material preparations",
+  );
+
   const db = await getDbConnection();
   const collection = db.collection<InsightPreparation>(
     insightCollections.preparations,
+  );
+
+  logger.debug(
+    { insightId: insight._id, stage: "load_configuration" },
+    "Loading insight preparation configuration",
   );
 
   const general =
@@ -120,6 +263,11 @@ export async function runInsightPreparation(
 
   const campaignKey = insight._id;
   if (insight.detectorId === "seasonal") {
+    logger.debug(
+      { insightId: insight._id, stage: "save_campaign" },
+      "Saving seasonal insight campaign selection",
+    );
+
     await db
       .collection<{
         _id: string;
@@ -148,6 +296,11 @@ export async function runInsightPreparation(
 
   const output: InsightPreparation[] = [];
   let destination = "";
+  logger.debug(
+    { insightId: insight._id, stage: "load_destination" },
+    "Checking for an existing insight page destination",
+  );
+
   const page = (await service.allowedAssets(insight, access)).includes("page")
     ? await collection.findOne(
         {
@@ -168,6 +321,11 @@ export async function runInsightPreparation(
 
   const prepareAsset = async (asset: InsightAsset): Promise<void> => {
     const startedAt = Date.now();
+    logger.debug(
+      { insightId: insight._id, asset, stage: "load_attempt" },
+      "Loading insight material attempt",
+    );
+
     const queued = expectedAttempts
       ? await collection
           .find({
@@ -288,7 +446,12 @@ export async function runInsightPreparation(
         : "",
       input.brief
         ? `Owner's brief: ${input.brief}`
-        : "No promotional discount has been approved.",
+        : resolvedResources.length
+          ? ""
+          : "No promotional resource has been approved.",
+      ...(asset === "email"
+        ? resourceDefinitions.map((definition) => definition.instructions ?? "")
+        : []),
       destination,
       asset === "banner"
         ? "Create a compact website announcement section only, for the owner to review and place on their site."
@@ -317,6 +480,9 @@ export async function runInsightPreparation(
       asset,
       brief,
       ownerBrief: input.brief,
+      ...(asset === "email" && input.materialBindings?.length
+        ? { materialBindings: input.materialBindings }
+        : {}),
       attemptId: existing?.attemptId ?? randomUUID(),
       status: "preparing",
       createdAt: now,
@@ -324,6 +490,16 @@ export async function runInsightPreparation(
     };
 
     if (existing) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          preparationId: id,
+          asset,
+          stage: "claim_attempt",
+        },
+        "Claiming insight material attempt",
+      );
+
       const claimed = await collection.updateOne(
         {
           _id: id,
@@ -350,6 +526,16 @@ export async function runInsightPreparation(
       }
     } else {
       try {
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: id,
+            asset,
+            stage: "insert_attempt",
+          },
+          "Creating insight material attempt",
+        );
+
         await collection.insertOne(preparation);
       } catch (error) {
         if ((error as { code?: number }).code !== 11000) {
@@ -379,6 +565,18 @@ export async function runInsightPreparation(
     try {
       if (asset === "social") {
         const model = resolveModelForTask("copywriting");
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: id,
+            asset,
+            stage: "generate_social",
+            provider: model.provider,
+            model: model.model,
+          },
+          "Generating insight social copy",
+        );
+
         const result = await getAIProvider(model.provider).generate({
           task: "copywriting",
           model: model.model,
@@ -392,6 +590,16 @@ export async function runInsightPreparation(
           maxOutputTokens: 1500,
           abortSignal: signal,
         });
+
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: id,
+            asset,
+            stage: "track_usage",
+          },
+          "Recording insight social generation usage",
+        );
 
         await trackUsage({
           organizationId: service.organizationId,
@@ -416,13 +624,23 @@ export async function runInsightPreparation(
           data: { text: result.text },
         };
       } else {
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: id,
+            asset,
+            stage: "discover_providers",
+          },
+          "Loading insight material providers",
+        );
+
         const installed = await services.connectedAppsService.getAppsByScope(
           "avo-insight-material-provider",
         );
 
         let app: (typeof apps)[number] | undefined;
         let result: InsightMaterialPreparationResult | undefined;
-        const destinationVariables = new Set<string>();
+        const bindingLinkRoots = new Set<string>();
         for (const candidate of installed) {
           if (
             candidate.status !== "connected" ||
@@ -441,6 +659,17 @@ export async function runInsightPreparation(
             continue;
           }
 
+          logger.debug(
+            {
+              insightId: insight._id,
+              preparationId: id,
+              asset,
+              appId: candidate._id,
+              stage: "load_provider",
+            },
+            "Loading insight material provider",
+          );
+
           const { service: provider } =
             await services.connectedAppsService.getAppService<IAvoInsightMaterialProvider>(
               candidate._id,
@@ -456,7 +685,7 @@ export async function runInsightPreparation(
 
           const allowed = await service.allowedAssets(insight, access);
           const existingDestination =
-            asset === "email" && provider.resolveInsightDestination
+            asset === "email" && provider.resolveInsightMaterialBinding
               ? await collection.findOne(
                   {
                     organizationId: service.organizationId,
@@ -476,7 +705,7 @@ export async function runInsightPreparation(
 
           if (
             asset === "email" &&
-            provider.resolveInsightDestination &&
+            provider.resolveInsightMaterialBinding &&
             (definitions.some((material) =>
               selected.includes(material.asset),
             ) ||
@@ -489,12 +718,12 @@ export async function runInsightPreparation(
 
             for (const material of definitions) {
               if (
-                material.destinationVariable &&
+                material.bindingLinkRoot &&
                 allowed.includes(material.asset) &&
                 (selected.includes(material.asset) ||
                   existingDestination?.asset === material.asset)
               ) {
-                destinationVariables.add(material.destinationVariable);
+                bindingLinkRoots.add(material.bindingLinkRoot);
               }
             }
           }
@@ -514,6 +743,17 @@ export async function runInsightPreparation(
           }
 
           app = apps.find((a) => a._id === candidate._id);
+          logger.debug(
+            {
+              insightId: insight._id,
+              preparationId: id,
+              asset,
+              appId: candidate._id,
+              stage: "prepare_app_material",
+            },
+            "Preparing insight material with app provider",
+          );
+
           result = await provider.prepareInsightMaterial(
             candidate,
             { asset, brief, websiteUrl, insight },
@@ -529,6 +769,16 @@ export async function runInsightPreparation(
         }
 
         if (!result && !["email", "page", "banner"].includes(asset)) {
+          logger.warn(
+            {
+              insightId: insight._id,
+              preparationId: id,
+              asset,
+              reason: "provider_unavailable",
+            },
+            "Insight material preparation rejected",
+          );
+
           throw new Error("Required content app is unavailable");
         }
 
@@ -542,25 +792,45 @@ export async function runInsightPreparation(
           const agentInput = {
             agentId: asset === "email" ? "platform:email" : "platform:page",
             brief:
-              directCustomerMessage && destinationVariables.size
-                ? `${brief}\nA customer-facing link may be created after review. Include a natural call to action and a Button in the appropriate place using this app-provided template variable as its URL: {{${[...destinationVariables][0]}}}. Wrap the button in a ConditionalContainer whose condition is ${[...destinationVariables][0]} so it is hidden when unavailable. Do not invent a link.`
+              directCustomerMessage && bindingLinkRoots.size
+                ? `${brief}\nA customer-facing link may be created after review. Include a natural call to action and a Button in the appropriate place using this app-provided template variable as its URL: {{${[...bindingLinkRoots][0]}}}. Wrap the button in a ConditionalContainer whose condition is ${[...bindingLinkRoots][0]} so it is hidden when unavailable. Do not invent a link.`
                 : brief,
             input: {
               prepareOnly: true,
               persist: false,
               directCustomerMessage,
               reusableCustomerMessage: directCustomerMessage,
+              templateResourceExamples:
+                asset === "email"
+                  ? Object.assign(
+                      {},
+                      ...resourceDefinitions.map(
+                        (definition) => definition.examples ?? {},
+                      ),
+                    )
+                  : {},
               giftCardMessage:
                 asset === "email" &&
                 insight.target?.type === "customer" &&
                 !!insight.target.giftCardId,
-              destinationVariable: directCustomerMessage
-                ? [...destinationVariables][0]
+              bindingLinkRoot: directCustomerMessage
+                ? [...bindingLinkRoots][0]
                 : undefined,
             },
             language: access.user.language,
             signal,
           };
+
+          logger.debug(
+            {
+              insightId: insight._id,
+              preparationId: id,
+              asset,
+              agentId: agentInput.agentId,
+              stage: "run_builder",
+            },
+            "Running insight material builder",
+          );
 
           result = await agents.runAgent(agentInput);
           if (
@@ -598,6 +868,64 @@ export async function runInsightPreparation(
           throw new Error(
             "The email needs a reusable customer name placeholder; retry preparation",
           );
+        }
+
+        if (asset === "email" && resolvedResources.length) {
+          const body = JSON.stringify(result.data?.content ?? "");
+          const copy = insightEmailCopy({
+            body: result.data?.content,
+            subject: (
+              result.data?.settings as Record<string, unknown> | undefined
+            )?.subject,
+          }).replace(/\{\{[\s\S]*?\}\}/g, "");
+
+          for (const resource of resolvedResources) {
+            const definition = resourceDefinitions.find(
+              (item) =>
+                item.provider === resource.binding.provider &&
+                item.asset === resource.binding.asset,
+            );
+
+            if (!definition) continue;
+
+            const getPath = (value: unknown, path: string): unknown =>
+              path
+                .split(".")
+                .reduce<unknown>(
+                  (item, key) =>
+                    item && typeof item === "object"
+                      ? (item as Record<string, unknown>)[key]
+                      : undefined,
+                  value,
+                );
+
+            const literals = (definition.privateVariables ?? [])
+              .flatMap((path) => [
+                getPath(resource.arguments, path),
+                getPath(definition.examples, path),
+              ])
+              .filter(
+                (value): value is string =>
+                  typeof value === "string" && !!value,
+              );
+
+            if (
+              (definition.requiredVariables ?? []).some(
+                (path) => !body.includes(`{{${path}}}`),
+              ) ||
+              literals.some((value) =>
+                containsLiteralTemplateValue(copy, value),
+              ) ||
+              (resource.binding.resourceId.length >= 16 &&
+                copy.includes(resource.binding.resourceId)) ||
+              (resource.binding.revision.length >= 16 &&
+                copy.includes(resource.binding.revision))
+            ) {
+              throw new Error(
+                "The email needs reusable resource variables; retry preparation",
+              );
+            }
+          }
         }
 
         if (
@@ -657,6 +985,17 @@ export async function runInsightPreparation(
     }
 
     preparation.updatedAt = new Date();
+    logger.debug(
+      {
+        insightId: insight._id,
+        preparationId: id,
+        asset,
+        status: preparation.status,
+        stage: "persist_result",
+      },
+      "Saving insight material result",
+    );
+
     await collection.updateOne(
       {
         _id: id,

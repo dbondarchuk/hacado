@@ -5,6 +5,6 @@ export const waitlistSlotOpenedTextMessageTemplate: TemplatesTemplate = {
   type: "text-message",
   value:
     "Hola {{waitlistEntry.name}}, {{#isMorning}}una mañana{{/isMorning}}{{#isAfternoon}}una tarde{{/isAfternoon}}{{#isEvening}}una tarde{{/isEvening}} horario abierto para {{waitlistEntry.service.name}} con {{waitlistEntry.member.name}}{{#waitlistEntry.member.jobTitle}} ({{waitlistEntry.member.jobTitle}}){{/waitlistEntry.member.jobTitle}} el {{slotDateTime.full}}{{#hasOtherTimes}} (y otros horarios también){{/hasOtherTimes}}.\n\n" +
-    // "Libro: {{bookingUrl}}\nSalir de la lista de espera: {{leaveWaitlistUrl}}\n\n" +
+    // "Libro: {{bookingLink}}\nSalir de la lista de espera: {{leaveWaitlistLink}}\n\n" +
     "Responda {{smsRemoveKeyword}} para abandonar esta solicitud de lista de espera.",
 };

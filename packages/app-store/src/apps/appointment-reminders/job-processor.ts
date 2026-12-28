@@ -8,7 +8,6 @@ import { appointmentSkipsSmsConsent } from "@hacado/services/sms-compliance";
 import { ConnectedAppData, IConnectedAppProps } from "@hacado/types/apps";
 import { Appointment } from "@hacado/types/booking";
 import { AppJobRequest } from "@hacado/types/jobs";
-import { getArguments } from "@hacado/utils/get-arguments";
 import {
   appendSharedPoolSuffix,
   isPlatformSmsCountry,
@@ -16,6 +15,7 @@ import {
 } from "@hacado/utils/sms";
 import { template, templateSafeWithError } from "@hacado/utils/string";
 import { canUseFeature } from "@hacado/utils/subscription";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import pLimit from "p-limit";
@@ -172,7 +172,7 @@ export class AppointmentRemindersJobProcessor {
           websiteUrl,
         );
 
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         appointment,
         config,
         customer: appointment.customer,
@@ -180,9 +180,6 @@ export class AppointmentRemindersJobProcessor {
         locale: config.brand.language,
         adminUrl,
         websiteUrl,
-        additionalProperties: {
-          manageLink,
-        },
       });
 
       const channels = readAppointmentReminderChannels(appointmentReminder);

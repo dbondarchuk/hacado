@@ -40,6 +40,7 @@ export type AppScope = Extandable<
   | "needs-attention-provider"
   | "quick-link-provider"
   | "demo-arguments-provider"
+  | "template-arguments-provider"
   | "sitemap-items-provider"
   | "page-seo-arguments-provider"
   | "script-provider"
@@ -54,6 +55,7 @@ export type AppScope = Extandable<
   | "ai-agent-provider"
   | "avo-insight-action-provider"
   | "avo-insight-material-provider"
+  | "template-resource-provider"
   | "avo-insight-provider"
   | "asset-provider"
 >;

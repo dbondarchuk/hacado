@@ -28,9 +28,9 @@ export function withDemoTemplateLinkArgs<T extends Record<string, unknown>>(
       typeof args.manageLink === "string" && args.manageLink.trim()
         ? args.manageLink
         : `${base}/my-cabinet`,
-    bookingUrl:
-      typeof args.bookingUrl === "string" && args.bookingUrl.trim()
-        ? args.bookingUrl
+    bookingLink:
+      typeof args.bookingLink === "string" && args.bookingLink.trim()
+        ? args.bookingLink
         : `${base}/book`,
   };
 }

@@ -33,4 +33,6 @@ export * from "./schedule";
 export * from "./scheduled";
 export * from "./script-provider";
 export * from "./sitemap-items-provider";
+export * from "./template-arguments-provider";
+export * from "./template-resource-provider";
 export * from "./text-message";

@@ -33,14 +33,14 @@ export const waitlistSlotOpenedEmailTemplate: TemplatesTemplate =
         type: "button",
         button: {
           text: "Забронювати цей час",
-          url: "{{bookingUrl}}",
+          url: "{{bookingLink}}",
         },
       },
       {
         type: "button",
         button: {
           text: "Вийти з листа очікування",
-          url: "{{leaveWaitlistUrl}}",
+          url: "{{leaveWaitlistLink}}",
           backgroundColor: EMAIL_BRAND.destructive,
         },
       },

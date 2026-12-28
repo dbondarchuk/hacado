@@ -15,6 +15,7 @@ import { getDbConnection } from "@hacado/services/database";
 import type {
   InsightAsset,
   InsightExecution,
+  InsightMaterialReference,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
 import { insightFactValue } from "@hacado/types/avo-insights";
@@ -33,11 +34,58 @@ export async function prepareInsight(
     brief: string;
     rememberSelection?: boolean;
     regenerate?: boolean;
+    materialReferences?: InsightMaterialReference[];
+    selectionAssets?: InsightAsset[];
   },
   _signal?: AbortSignal,
 ) {
-  const { service, access } = await getInsightAccess();
-  return queueInsightPreparation(service, access, input);
+  let logger = getLoggerFactory("AvoInsightPreparation")("prepare");
+  logger.debug(
+    {
+      event: "function.enter",
+      insightId: input.insightId,
+      assetCount: input.assets.length,
+      regenerate: !!input.regenerate,
+    },
+    "Insight preparation requested",
+  );
+
+  try {
+    logger.debug(
+      { insightId: input.insightId, stage: "load_access" },
+      "Loading insight preparation access",
+    );
+
+    const { service, access } = await getInsightAccess();
+    logger = getLoggerFactory(
+      "AvoInsightPreparation",
+      service.organizationId,
+    )("prepare");
+
+    logger.debug(
+      { insightId: input.insightId, stage: "queue_materials" },
+      "Queueing insight material preparation",
+    );
+
+    const preparations = await queueInsightPreparation(service, access, input);
+    logger.debug(
+      {
+        event: "function.return",
+        insightId: input.insightId,
+        count: preparations.length,
+      },
+      "Insight preparation accepted",
+    );
+
+    return preparations;
+  } catch (err) {
+    logger.error(
+      { event: "function.error", err, insightId: input.insightId },
+      "Insight preparation request failed",
+    );
+
+    throw err;
+  }
 }
 
 export async function executeInsight(input: {
@@ -192,6 +240,15 @@ export async function executeInsight(input: {
       const settings = (data.settings ?? {}) as Record<string, unknown>;
       const actor = await getActor();
       if (input.action === "app") {
+        logger.debug(
+          {
+            insightId: insight._id,
+            actionId: input.insightActionId,
+            stage: "execute_app_action",
+          },
+          "Executing insight app action",
+        );
+
         const { executeAppInsightAction } = await import(
           "@hacado/services/avo-insights"
         );
@@ -206,7 +263,7 @@ export async function executeInsight(input: {
         preparation!.asset === "banner"
       ) {
         if (!hasPermission(access.user, "page", "update")) {
-          throw new Error("Forbidden");
+          reject("page_permission_denied", "Forbidden");
         }
 
         const title = String(
@@ -227,7 +284,8 @@ export async function executeInsight(input: {
         });
 
         if (!(await services.pagesService.checkUniqueSlug(page.slug))) {
-          throw new Error(
+          reject(
+            "page_slug_in_use",
             "The destination URL is already in use. Prepare a fresh page before saving.",
           );
         }
@@ -249,7 +307,7 @@ export async function executeInsight(input: {
         };
       } else if (preparation!.asset === "email") {
         if (!hasPermission(access.user, "communication", "send")) {
-          throw new Error("Forbidden");
+          reject("communication_permission_denied", "Forbidden");
         }
 
         const template = templateSchema.parse({
@@ -288,6 +346,16 @@ export async function executeInsight(input: {
           editHref: `/dashboard/templates/${saved._id}`,
         };
       } else if (preparation!.asset.startsWith("app:")) {
+        logger.debug(
+          {
+            insightId: insight._id,
+            preparationId: preparation!._id,
+            asset: preparation!.asset,
+            stage: "save_app_material",
+          },
+          "Saving insight app material",
+        );
+
         const { savePreparedAppAsset } = await import(
           "@hacado/services/avo-insights"
         );

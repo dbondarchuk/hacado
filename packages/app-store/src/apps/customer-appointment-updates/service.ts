@@ -28,7 +28,6 @@ import {
   AppointmentStatusToICalMethodMap,
   getEventCalendarContent,
 } from "@hacado/utils/email";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { getPhoneField } from "@hacado/utils/phone";
 import {
   appendSharedPoolSuffix,
@@ -37,6 +36,7 @@ import {
   smsCustomerName,
 } from "@hacado/utils/sms";
 import { template, templateSafeWithError } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getCustomerTextMessageBodies } from "./messages";
 import {
@@ -565,12 +565,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
       }
 
       const websiteUrl = getWebsiteUrl(organization);
-      const manageLink =
-        await this.props.services.pagesService.findManageAppointmentUrl(
-          websiteUrl,
-        );
-
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         appointment,
         config,
         adminUrl: getAdminUrl(),
@@ -580,7 +575,6 @@ export default class CustomerAppointmentUpdatesConnectedApp
         locale: config.brand.language,
         additionalProperties: {
           ...additionalProperties,
-          manageLink,
         },
       });
 
@@ -771,13 +765,16 @@ export default class CustomerAppointmentUpdatesConnectedApp
 
       const adminUrl = getAdminUrl();
       const websiteUrl = getWebsiteUrl(organization);
+      const bookingLink =
+        await this.props.services.pagesService.findBookingUrl(websiteUrl);
+
       const manageLink = isPlatformSmsCountry(phone)
         ? await this.props.services.pagesService.findManageAppointmentUrl(
             websiteUrl,
           )
         : undefined;
 
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         appointment,
         config,
         customer: appointment.customer,
@@ -787,6 +784,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
         websiteUrl,
         additionalProperties: {
           manageLink,
+          bookingLink,
           customerName: smsCustomerName(appointment.fields?.name),
         },
       });

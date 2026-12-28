@@ -154,7 +154,7 @@ test("worker builders expose usable core and app schemas without browser or Next
 test("app material preparation uses the queued regeneration record and passes verified insight context", async () => {
   const stubs = {
     "@hacado/services/avo-insights":
-      'export const insightCollections = {preparations:"preparations",campaigns:"campaigns"}; export const insightId = () => "canonical-original"; export {InsightPreparationRejectedError, isInsightPreparationInfrastructureError} from "./packages/services/src/avo-insights/errors.ts";',
+      'export const insightCollections = {preparations:"preparations",campaigns:"campaigns"}; export const insightId = () => "canonical-original"; export const resolveInsightDiscount = (...args) => globalThis.__avoTestDiscount(...args); export const resolveMaterialBinding = (...args) => globalThis.__avoTestBinding(...args); export const matchingBinding = (a,b) => a.revision === b.revision; export {InsightPreparationRejectedError, isInsightPreparationInfrastructureError} from "./packages/services/src/avo-insights/errors.ts";',
     "@hacado/services/database":
       "export const getDbConnection = async () => globalThis.__avoPreparationTestDb;",
     "@hacado/ai-core":
@@ -341,7 +341,17 @@ test("app material preparation uses the queued regeneration record and passes ve
     };
     insight.materials = { email: { preferredAction: "send-to-target" } };
     background.service.allowedAssets = async () => ["email", asset];
-    provider.resolveInsightDestination = async () => ({ url: "https://example.com/link" });
+    provider.getInsightMaterialAssets = () => [
+      {
+        asset,
+        bindingArgumentRoots: ["paymentLink"],
+        bindingGuardRoot: "paymentLink",
+        bindingLinkRoot: "paymentLink",
+      },
+    ];
+    provider.resolveInsightMaterialBinding = async () => ({
+      arguments: { paymentLink: "https://example.com/link" },
+    });
     const attempts = [];
     globalThis.__avoPreparationTestAgent = async (request) => {
       attempts.push(request);
@@ -356,7 +366,24 @@ test("app material preparation uses the queued regeneration record and passes ve
               content: {
                 id: "root",
                 type: "EmailLayout",
-                data: { children: [] },
+                data: {
+                  children: [
+                    {
+                      id: "greeting",
+                      type: "Text",
+                      data: {
+                        props: {
+                          value: [
+                            {
+                              type: "paragraph",
+                              content: [{ text: "Hello {{customer.name}}" }],
+                            },
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
               },
             },
           };
@@ -370,9 +397,163 @@ test("app material preparation uses the queued regeneration record and passes ve
     assert.equal(email.status, "ready");
     assert.equal(attempts.length, 2);
     assert.equal(attempts[0].input.directCustomerMessage, true);
-    assert.equal(attempts[0].input.hasDestinationSlot, true);
-    assert.match(attempts[0].brief, /\{\{insightDestination\}\}/);
+    assert.equal(attempts[0].input.bindingLinkRoot, "paymentLink");
+    assert.match(attempts[0].brief, /\{\{paymentLink\}\}/);
     assert.match(attempts[1].brief, /document and settings proposal tools/);
+    const discountBinding = {
+      provider: "core:discount",
+      asset: "discount",
+      resourceId: "offer",
+      revision: "reviewed",
+    };
+    globalThis.__avoTestBinding = async () => ({
+      binding: discountBinding,
+      arguments: { discountOffer: { code: "RETURN10", valueFormatted: "10%" } },
+    });
+    globalThis.__avoTestDiscount = async () => ({
+      id: "offer",
+      version: "version",
+      arguments: { code: "RETURN10", valueFormatted: "10%" },
+    });
+    const offerEmail = {
+      ...email,
+      _id: "offer-email",
+      status: "queued",
+      attemptId: "offer-attempt",
+      result: undefined,
+      materialBindings: [discountBinding],
+    };
+    rows.push(offerEmail);
+    globalThis.__avoPreparationTestAgent = async (request) => {
+      assert.equal(
+        request.input.templateResourceExamples.discountOffer.code,
+        "EXAMPLE10",
+      );
+      assert.match(request.brief, /\{\{discountOffer\.code\}\}/);
+      return {
+        status: "completed",
+        data: {
+          content: {
+            id: "root",
+            type: "EmailLayout",
+            data: {
+              children: [
+                {
+                  id: "offer",
+                  type: "Text",
+                  data: {
+                    props: {
+                      value: [
+                        {
+                          type: "paragraph",
+                          content: [
+                            {
+                              text: "Hello {{customer.name}}: {{discountOffer.valueFormatted}} with {{discountOffer.code}}",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      };
+    };
+    await compiled.exports.runInsightPreparation(
+      { ...input, assets: ["email"], materialBindings: [discountBinding] },
+      undefined,
+      background,
+      { "offer-email": "offer-attempt" },
+    );
+    assert.equal(offerEmail.status, "ready");
+    assert.deepEqual(offerEmail.materialBindings, [discountBinding]);
+    globalThis.__avoTestBinding = async () => ({
+      binding: { ...discountBinding, revision: "changed" },
+    });
+    await assert.rejects(
+      compiled.exports.runInsightPreparation(
+        { ...input, assets: ["email"], materialBindings: [discountBinding] },
+        undefined,
+        background,
+        { "offer-email": "offer-attempt" },
+      ),
+      /selected resource changed/i,
+    );
+
+    const loyaltyBinding = {
+      provider: "app:custom",
+      asset,
+      resourceId: "loyalty-id",
+      revision: "loyalty-revision",
+    };
+    globalThis.__avoTestBinding = async () => ({
+      binding: loyaltyBinding,
+      arguments: { loyalty: { points: 50 } },
+    });
+    background.service.materialDefinitions = async () => [
+      {
+        asset,
+        permissions: [],
+        label: "Loyalty",
+        bindingArgumentRoots: ["loyalty"],
+        bindingExamples: { loyalty: { points: 100 } },
+        bindingInstructions: "Include {{loyalty.points}}.",
+        bindingRequiredVariables: ["loyalty.points"],
+      },
+    ];
+    const loyaltyEmail = {
+      ...email,
+      _id: "loyalty-email",
+      status: "queued",
+      attemptId: "loyalty-attempt",
+      result: undefined,
+      materialBindings: [loyaltyBinding],
+    };
+    rows.push(loyaltyEmail);
+    globalThis.__avoPreparationTestAgent = async (request) => {
+      assert.equal(request.input.templateResourceExamples.loyalty.points, 100);
+      return {
+        status: "completed",
+        data: {
+          content: {
+            id: "root",
+            type: "EmailLayout",
+            data: {
+              children: [
+                {
+                  id: "loyalty",
+                  type: "Text",
+                  data: {
+                    props: {
+                      value: [
+                        {
+                          type: "paragraph",
+                          content: [
+                            {
+                              text: "Hello {{customer.name}}, your balance is {{loyalty.points}} points.",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      };
+    };
+    await compiled.exports.runInsightPreparation(
+      { ...input, assets: ["email"], materialBindings: [loyaltyBinding] },
+      undefined,
+      background,
+      { "loyalty-email": "loyalty-attempt" },
+    );
+    assert.equal(loyaltyEmail.status, "ready");
     background.service.allowedAssets = async () => [asset];
     regenerated.status = "queued";
     provider.prepareInsightMaterial = async () => {
@@ -392,5 +573,7 @@ test("app material preparation uses the queued regeneration record and passes ve
   } finally {
     delete globalThis.__avoPreparationTestDb;
     delete globalThis.__avoPreparationTestAgent;
+    delete globalThis.__avoTestBinding;
+    delete globalThis.__avoTestDiscount;
   }
 });

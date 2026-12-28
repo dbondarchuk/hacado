@@ -1,32 +1,21 @@
 "use client";
 import { openAvo } from "@/components/admin/avo/open-avo";
 import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
-import { templatesApi } from "@hacado/api-sdk/admin/templates";
-import { AppInsightMaterialViews } from "@hacado/app-store/insight-materials";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import type {
   InsightAsset,
-  InsightEmailAction,
-  InsightEmailDraft,
   InsightFact,
-  InsightMaterialPreferences,
-  InsightPreparation,
-  InsightTarget,
+  InsightMaterialReference,
   InsightView,
 } from "@hacado/types/avo-insights";
 import {
   insightCategories,
-  isInsightPreparationRunning,
   visibleInsightFacts,
 } from "@hacado/types/avo-insights";
-import { SendCommunicationDialog } from "@hacado/ui-admin-kit/communications";
 import { ResponsiveFilterBar } from "@hacado/ui-admin-kit/data-table";
 import { TabEmptyState } from "@hacado/ui-admin-kit/page";
-import { useDataTableFilterPresentation } from "@hacado/ui-admin/data-table";
-import { SwitchCard } from "@hacado/ui-admin/switch-card";
 import { Badge } from "@hacado/ui/badge";
 import { Button } from "@hacado/ui/button";
-import { ComboboxAsync } from "@hacado/ui/combobox-async";
 import { useCurrencyFormat, useTimeZone } from "@hacado/ui/context";
 import {
   Dialog,
@@ -37,14 +26,6 @@ import {
   DialogTitle,
 } from "@hacado/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@hacado/ui/dropdown-menu";
-import { Markdown } from "@hacado/ui/markdown";
-import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
@@ -52,46 +33,34 @@ import {
   ResponsiveDialogTitle,
 } from "@hacado/ui/responsive-dialog";
 import { toast } from "@hacado/ui/sonner";
-import { Textarea } from "@hacado/ui/textarea";
 import { formatInsightTimeList } from "@hacado/utils/insight-facts";
 import { durationToTime } from "@hacado/utils/time";
 import {
   ArrowUpRight,
-  ChevronDown,
   LoaderCircle,
   RefreshCw,
   Sparkles,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
-import { InsightEmailPreview } from "./email-preview";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { emailPreviewRevision } from "./email-preview-revision";
 import { insightFactHref } from "./fact-link";
 import { InsightCard } from "./insight-card";
-import { InsightPagePreview } from "./page-preview";
+import { InsightFilter } from "./insight-filter";
+import { MaterialPicker } from "./material-picker";
+import {
+  useInsightMaterialProviders,
+  type PendingMaterialPreparation,
+} from "./material-providers";
+import { planInsightMaterialReferences } from "./material-selection";
+import { PreparationReview } from "./preparation-review";
 import { AvoInsightsSkeleton } from "./skeleton";
 import { InsightStatusBadge } from "./status-badge";
 
 type Feed = Awaited<ReturnType<typeof avoInsights.list>>;
 type Detail = Awaited<ReturnType<typeof avoInsights.get>>;
-
-async function fetchEmailTemplates(page: number, search?: string) {
-  const limit = 25;
-  const result = await templatesApi.getTemplates({
-    type: ["email"],
-    page,
-    limit,
-    search,
-  });
-
-  return {
-    items: result.items.map((item) => ({ value: item._id, label: item.name })),
-    hasMore: page * limit < result.total,
-  };
-}
 
 export function AvoInsights({
   compact = false,
@@ -187,6 +156,20 @@ export function AvoInsights({
   const [brief, setBrief] = useState("");
   const [notice, setNotice] = useState("");
   const [resolveAfterAction, setResolveAfterAction] = useState(false);
+  const resumePreparation = useRef<
+    (
+      pending: PendingMaterialPreparation,
+      reference: InsightMaterialReference,
+    ) => void
+  >(() => {});
+
+  const materialProviders = useInsightMaterialProviders((pending, reference) =>
+    resumePreparation.current(pending, reference),
+  );
+
+  const materialProvidersRef = useRef(materialProviders);
+  materialProvidersRef.current = materialProviders;
+
   const load = useCallback(async () => {
     try {
       setFeed(
@@ -229,6 +212,10 @@ export function AvoInsights({
         setDetail(next);
         setHistoryPage(0);
         setEmailTemplateId(undefined);
+        for (const provider of materialProvidersRef.current) {
+          provider.restore(next.materialSelection?.materialReferences ?? []);
+        }
+
         setSummaryBrief(next.materialSelection?.brief ?? "");
         setSelected(next.materialSelection?.assets ?? []);
         setBrief(next.materialSelection?.brief ?? "");
@@ -356,10 +343,48 @@ export function AvoInsights({
     ownerBrief: string,
     rememberSelection = true,
     regenerate = false,
+    override?: InsightMaterialReference,
+    forceNewAsset?: InsightAsset,
   ) => {
     if (!detail) return;
 
     return perform(async () => {
+      const planned = planInsightMaterialReferences(
+        materialProviders,
+        assets,
+        selected,
+        override,
+        forceNewAsset,
+      );
+
+      if (planned.missing) {
+        const provider = materialProviders.find(
+          (item) =>
+            item.asset === planned.missing!.asset &&
+            item.provider === planned.missing!.provider,
+        )!;
+
+        await provider.startDraft(detail, ownerBrief, {
+          assets,
+          brief: ownerBrief,
+          rememberSelection,
+          regenerate,
+        });
+
+        return;
+      }
+
+      const materialReferences = planned.references;
+      for (const reference of materialReferences) {
+        await avoInsights.selectMaterial(
+          detail.insight._id,
+          detail.insight.revision,
+          reference,
+          ownerBrief,
+          [...new Set([...selected, ...assets])],
+        );
+      }
+
       const useTemplate =
         rememberSelection &&
         !regenerate &&
@@ -367,14 +392,22 @@ export function AvoInsights({
         !!emailTemplateId;
 
       const assetsToGenerate = useTemplate
-        ? assets.filter((asset) => asset !== "email")
-        : assets;
+        ? assets.filter(
+            (asset) =>
+              asset !== "email" &&
+              !materialProviders.some((provider) => provider.asset === asset),
+          )
+        : assets.filter(
+            (asset) =>
+              !materialProviders.some((provider) => provider.asset === asset),
+          );
 
       if (useTemplate) {
         await avoInsights.useEmailTemplate(
           detail.insight._id,
           detail.insight.revision,
           emailTemplateId,
+          materialReferences,
         );
 
         setEmailTemplateId(undefined);
@@ -382,6 +415,16 @@ export function AvoInsights({
       }
 
       if (!assetsToGenerate.length) {
+        if (rememberSelection) {
+          await avoInsights.saveMaterialSelection(
+            detail.insight._id,
+            detail.insight.revision,
+            [...new Set([...selected, ...assets])],
+            ownerBrief,
+            materialReferences,
+          );
+        }
+
         toast.success(label("ready"));
         return;
       }
@@ -393,6 +436,8 @@ export function AvoInsights({
         ownerBrief,
         rememberSelection,
         regenerate,
+        materialReferences,
+        [...new Set([...selected, ...assets])],
       );
 
       if (
@@ -406,6 +451,16 @@ export function AvoInsights({
         });
       } else toast.success(label("ready"));
     });
+  };
+
+  resumePreparation.current = (pending, reference) => {
+    void prepareMaterials(
+      pending.assets,
+      pending.brief,
+      pending.rememberSelection,
+      pending.regenerate,
+      reference,
+    );
   };
 
   const preference = async (
@@ -847,95 +902,21 @@ export function AvoInsights({
                 </p>
               )}
               {actionable && !!detail.assets.length && (
-                <div className="space-y-3 rounded-xl border p-4">
-                  <h3 className="font-medium">{label("materials")}</h3>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {detail.assets.map((asset) => (
-                      <SwitchCard
-                        key={asset}
-                        label={tAll(
-                          detail.materials.find(
-                            (material) => material.asset === asset,
-                          )?.label ?? asset,
-                        )}
-                        checked={
-                          selected.includes(asset) || hasPreparedMaterial(asset)
-                        }
-                        disabled={
-                          busy || preparing || hasPreparedMaterial(asset)
-                        }
-                        onCheckedChange={(checked) => {
-                          if (asset === "email" && !checked) {
-                            setEmailTemplateId(undefined);
-                          }
-
-                          setSelected((prev) =>
-                            checked
-                              ? [...new Set([...prev, asset])]
-                              : prev.filter((a) => a !== asset),
-                          );
-                        }}
-                      >
-                        {asset === "email" &&
-                          (selected.includes(asset) ||
-                            hasPreparedMaterial(asset)) && (
-                            <div className="space-y-2">
-                              <p className="text-sm font-medium">
-                                {label("useExistingEmailTemplate")}
-                              </p>
-                              <ComboboxAsync
-                                fetchItems={fetchEmailTemplates}
-                                value={emailTemplateId}
-                                onChange={setEmailTemplateId}
-                                allowClear
-                                placeholder={t("communications.selectTemplate")}
-                                disabled={busy || preparing}
-                                className="w-full min-w-0"
-                              />
-                            </div>
-                          )}
-                      </SwitchCard>
-                    ))}
-                  </div>
-                  <label className="block text-sm" htmlFor="avo-campaign-brief">
-                    {label("brief")}
-                  </label>
-                  <Textarea
-                    id="avo-campaign-brief"
-                    disabled={busy || preparing}
-                    value={brief}
-                    maxLength={2000}
-                    onChange={(e) => setBrief(e.target.value)}
-                    placeholder={label("briefHint")}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {label("draftNote")} {label("preserveMaterials")}
-                  </p>
-                  <Button
-                    size="sm"
-                    disabled={
-                      busy ||
-                      preparing ||
-                      (!emailTemplateId &&
-                        !selected.some((asset) => !hasPreparedMaterial(asset)))
-                    }
-                    onClick={() =>
-                      void prepareMaterials(
-                        emailTemplateId
-                          ? [...new Set<InsightAsset>([...selected, "email"])]
-                          : selected,
-                        brief,
-                      )
-                    }
-                  >
-                    {busy || preparing ? (
-                      <LoaderCircle className="size-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="size-4" />
-                    )}
-                    {label(busy || preparing ? "preparing" : "prepareSelected")}
-                  </Button>
-                </div>
+                <MaterialPicker
+                  detail={detail}
+                  materialProviders={materialProviders}
+                  selected={selected}
+                  setSelected={setSelected}
+                  emailTemplateId={emailTemplateId}
+                  setEmailTemplateId={setEmailTemplateId}
+                  busy={busy}
+                  preparing={preparing}
+                  brief={brief}
+                  setBrief={setBrief}
+                  hasPreparedMaterial={hasPreparedMaterial}
+                  prepareMaterials={prepareMaterials}
+                  label={label}
+                />
               )}
               {preparing && (
                 <p role="status" className="text-sm text-muted-foreground">
@@ -958,7 +939,18 @@ export function AvoInsights({
                   allowActions={actionable}
                   label={label}
                   onRegenerate={() =>
-                    void prepareMaterials([prep.asset], brief, false, true)
+                    void prepareMaterials(
+                      [prep.asset],
+                      brief,
+                      true,
+                      true,
+                      undefined,
+                      materialProviders.some(
+                        (provider) => provider.asset === prep.asset,
+                      )
+                        ? prep.asset
+                        : undefined,
+                    )
                   }
                   onRetry={() =>
                     void prepareMaterials(
@@ -1046,6 +1038,9 @@ export function AvoInsights({
           )}
         </ResponsiveDialogContent>
       </ResponsiveDialog>
+      {materialProviders.map((provider) => (
+        <Fragment key={provider.asset}>{provider.dialog}</Fragment>
+      ))}
       <Dialog
         open={resolveAfterAction && !!detail}
         onOpenChange={setResolveAfterAction}
@@ -1078,338 +1073,5 @@ export function AvoInsights({
         </DialogContent>
       </Dialog>
     </section>
-  );
-}
-
-function PreparationReview({
-  preparation: p,
-  previewVersion,
-  emailAction,
-  target,
-  materialPreferences,
-  preparing,
-  onEmailSent,
-  busy,
-  allowActions,
-  label,
-  onExecute,
-  onRetry,
-  onRegenerate,
-}: {
-  preparation: InsightPreparation;
-  previewVersion: string;
-  emailAction: InsightEmailAction;
-  target?: InsightTarget;
-  materialPreferences?: InsightMaterialPreferences;
-  preparing: boolean;
-  onEmailSent: () => void;
-  busy: boolean;
-  allowActions: boolean;
-  label: (key: string) => string;
-  onExecute: (action: "save") => void;
-  onRetry: () => void;
-  onRegenerate: () => void;
-}) {
-  const tAll = useI18n();
-  const [emailDraft, setEmailDraft] = useState<InsightEmailDraft>();
-  const [emailArguments, setEmailArguments] =
-    useState<Record<string, unknown>>();
-
-  const [openingEmail, setOpeningEmail] = useState(false);
-  const locale = useLocale();
-  const timeZone = useTimeZone();
-  const customerEmail =
-    p.asset === "email" && emailAction === "customer-message";
-
-  const openEmail = async () => {
-    setOpeningEmail(true);
-    try {
-      const draft = await avoInsights.emailDraft(p._id);
-      const needsPreview =
-        !!Object.keys(draft.templateArguments ?? {}).length ||
-        (target?.type === "customer" && !!target.giftCardId);
-
-      const preview = needsPreview
-        ? await avoInsights.previewEmail(p._id)
-        : undefined;
-
-      setEmailArguments({
-        ...Object.fromEntries(
-          Object.keys(draft.templateArguments ?? {}).map((key) => [
-            key,
-            preview?.args?.[key] ?? draft.templateArguments?.[key],
-          ]),
-        ),
-        ...(preview?.args?.giftCard ? { giftCard: preview.args.giftCard } : {}),
-      });
-
-      setEmailDraft(draft);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : label("error"));
-    } finally {
-      setOpeningEmail(false);
-    }
-  };
-
-  const data = p.result?.data ?? {};
-  const appPresentation =
-    p.result?.presentation?.kind === "app" ? p.result.presentation : undefined;
-
-  const AppMaterial = appPresentation
-    ? AppInsightMaterialViews[appPresentation.appName]
-    : undefined;
-
-  return (
-    <article className="space-y-3 rounded-xl border p-4">
-      <p className="text-xs text-muted-foreground">
-        <time dateTime={new Date(p.createdAt).toISOString()}>
-          {new Intl.DateTimeFormat(locale, {
-            dateStyle: "medium",
-            timeStyle: "medium",
-            timeZone,
-          }).format(new Date(p.createdAt))}
-        </time>
-      </p>
-      <div className="flex items-center gap-2 justify-between">
-        <h3 className="font-medium">
-          {p.material ? tAll(p.material.label) : label(`assets.${p.asset}`)}{" "}
-        </h3>
-        <Badge
-          size="xs"
-          className="px-2 py-1"
-          variant={
-            p.status === "ready"
-              ? "success"
-              : p.status === "failed"
-                ? "error"
-                : p.status === "preparing"
-                  ? "warning"
-                  : "secondary"
-          }
-          aria-live="polite"
-        >
-          {p.status === "preparing" && (
-            <LoaderCircle className="size-3 animate-spin" />
-          )}
-          {label(
-            p.status === "ready"
-              ? "ready"
-              : p.status === "failed"
-                ? "failed"
-                : p.status === "queued"
-                  ? "preparationQueued"
-                  : "preparing",
-          )}
-        </Badge>
-      </div>
-      {p.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {p.error}
-        </p>
-      )}
-      {(p.status === "failed" ||
-        (["queued", "preparing"].includes(p.status) &&
-          !isInsightPreparationRunning(p))) && (
-        <Button
-          size="sm"
-          disabled={busy || preparing || !allowActions}
-          variant="outline"
-          onClick={onRetry}
-        >
-          {label("retry")}
-        </Button>
-      )}
-      {p.status === "ready" && AppMaterial && (
-        <AppMaterial
-          preparation={p}
-          target={target}
-          preferredAction={materialPreferences?.[p.asset]?.preferredAction}
-          busy={busy}
-          allowActions={allowActions}
-          onSave={() => onExecute("save")}
-        />
-      )}
-      {p.status === "ready" && (
-        <>
-          {(p.asset === "page" || p.asset === "banner") && (
-            <InsightPagePreview
-              document={data.content}
-              preparationId={p._id}
-              title={label("preview")}
-            />
-          )}
-          {p.asset === "email" && (
-            <InsightEmailPreview
-              preparationId={p._id}
-              refreshKey={previewVersion}
-            />
-          )}
-          {/* The same authenticated endpoint renders a private design; no public asset is created. */}
-          {p.result?.presentation?.kind === "image" && (
-            <Image
-              className="w-full rounded-lg border"
-              width={800}
-              height={500}
-              unoptimized
-              style={{ height: "auto" }}
-              alt={p.material ? tAll(p.material.label) : label("preview")}
-              src={`/api/avo/insights/preview?id=${encodeURIComponent(p._id)}`}
-            />
-          )}
-          {p.result?.presentation?.kind === "markdown" && (
-            <div className="max-h-[32rem] space-y-4 overflow-auto">
-              <h4 className="font-display text-xl font-medium">
-                {p.result.presentation.title}
-              </h4>
-              <Markdown
-                markdown={p.result.presentation.markdown}
-                prose="simple"
-              />
-            </div>
-          )}
-          {p.asset === "social" && (
-            <div className="whitespace-pre-wrap text-sm">
-              {String(data.text ?? "")}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy || preparing || !allowActions}
-              onClick={onRegenerate}
-            >
-              {label("regenerate")}
-            </Button>
-            {!appPresentation &&
-              (p.result?.editHref ? (
-                <Button size="sm" variant="outline" asChild>
-                  <Link href={p.result.editHref}>{label("openEditor")}</Link>
-                </Button>
-              ) : (
-                p.asset !== "social" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || !allowActions}
-                    onClick={() => onExecute("save")}
-                  >
-                    {label(p.asset === "email" ? "createTemplate" : "save")}
-                  </Button>
-                )
-              ))}
-            {p.asset === "social" && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  void navigator.clipboard.writeText(String(data.text ?? ""))
-                }
-              >
-                {label("copy")}
-              </Button>
-            )}
-            {customerEmail && (
-              <Button
-                size="sm"
-                disabled={busy || !allowActions || openingEmail}
-                onClick={() => void openEmail()}
-              >
-                {openingEmail && (
-                  <LoaderCircle className="size-4 animate-spin" />
-                )}
-                {label("editAndSend")}
-              </Button>
-            )}
-            {emailDraft && (
-              <SendCommunicationDialog
-                {...emailDraft.target}
-                initialMessage={emailDraft.message}
-                additionalArguments={emailArguments}
-                onSend={async (message) => {
-                  if (message.channel !== "email") {
-                    throw new Error("Only email is available for this insight");
-                  }
-
-                  return avoInsights.sendEmail(
-                    emailDraft.preparationId,
-                    emailDraft.revision,
-                    message,
-                    emailDraft.destinations ?? [],
-                  );
-                }}
-                open
-                onOpenChange={(open) => {
-                  if (!open) setEmailDraft(undefined);
-                }}
-                onSuccess={onEmailSent}
-              />
-            )}
-          </div>
-        </>
-      )}
-    </article>
-  );
-}
-
-function InsightFilter({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  const presentation = useDataTableFilterPresentation();
-  const name = useId();
-  if (presentation === "inline") {
-    return (
-      <fieldset className="space-y-2">
-        <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {label}
-        </legend>
-        <div className="flex flex-col gap-1 rounded-md border p-2">
-          {options.map((option) => (
-            <label
-              key={option.value}
-              className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-            >
-              <input
-                type="radio"
-                name={name}
-                value={option.value}
-                checked={value === option.value}
-                onChange={() => onChange(option.value)}
-                className="accent-primary"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    );
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={label}>
-          {options.find((option) => option.value === value)?.label ?? label}
-          <ChevronDown className="size-4 text-muted-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-          {options.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

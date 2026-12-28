@@ -66,6 +66,7 @@ const SAMPLE_ROOT_PRIORITY = [
   "logoUrl",
   "adminUrl",
   "manageLink",
+  "bookingLink",
   "package",
   "totalPrice",
   "totalPriceFormatted",

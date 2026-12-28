@@ -24,6 +24,7 @@ export const PaymentLinksApp: App<
   scope: [
     "payment-link",
     "avo-insight-material-provider",
+    "template-resource-provider",
     "public-page-provider",
     "communication-templates-provider",
     "demo-arguments-provider",

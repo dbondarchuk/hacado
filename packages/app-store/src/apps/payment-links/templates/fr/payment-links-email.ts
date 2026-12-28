@@ -23,13 +23,13 @@ Utilisez le bouton ci-dessous pour payer en toute sécurité.`,
         type: "button",
         button: {
           text: "Payez maintenant",
-          url: "{{paymentLinkUrl}}",
+          url: "{{paymentLink}}",
         },
       },
       {
         type: "text",
         text: `Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :
-{{paymentLinkUrl}}
+{{paymentLink}}
 
 Cordialement,
 

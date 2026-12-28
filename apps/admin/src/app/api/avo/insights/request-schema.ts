@@ -12,7 +12,35 @@ const asset = z
     return value;
   });
 
+const materialReference = z.object({
+  provider: z.string().min(1).max(200),
+  asset: z.string().min(1).max(200),
+  resourceId: z.string().min(1).max(200),
+});
+
 export const requestSchema = z.discriminatedUnion("operation", [
+  z.object({
+    operation: z.literal("saveMaterialSelection"),
+    insightId: z.string().min(1),
+    revision: z.string().min(1),
+    assets: z.array(asset).max(20),
+    brief: z.string().max(2000).default(""),
+    materialReferences: z.array(materialReference).max(20).default([]),
+  }),
+  z.object({
+    operation: z.literal("selectMaterial"),
+    insightId: z.string().min(1),
+    revision: z.string().min(1),
+    reference: materialReference,
+    brief: z.string().max(2000).default(""),
+    assets: z.array(asset).max(20),
+  }),
+  z.object({
+    operation: z.literal("draftDiscount"),
+    insightId: z.string().min(1),
+    revision: z.string().min(1),
+    brief: z.string().max(2000).default(""),
+  }),
   z.object({
     operation: z.literal("preference"),
     insightId: z.string().min(1),
@@ -39,6 +67,8 @@ export const requestSchema = z.discriminatedUnion("operation", [
     brief: z.string().max(2000).default(""),
     rememberSelection: z.boolean().default(true),
     regenerate: z.boolean().default(false),
+    materialReferences: z.array(materialReference).max(20).default([]),
+    selectionAssets: z.array(asset).max(20).optional(),
   }),
   z.object({
     operation: z.literal("execute"),
@@ -64,21 +94,20 @@ export const requestSchema = z.discriminatedUnion("operation", [
     insightId: z.string().min(1),
     revision: z.string().min(1),
     templateId: z.string().min(1),
+    materialReferences: z.array(materialReference).max(20).default([]),
   }),
   z.object({
     operation: z.literal("sendEmail"),
     preparationId: z.string().min(1),
     revision: z.string().min(1),
     message: sendEmailCommunicationRequestSchema,
-    reviewedDestinations: z
+    reviewedBindings: z
       .array(
         z.object({
-          appId: z.string().min(1),
-          asset,
-          savedId: z.string().min(1),
-          url: z.string().url(),
-          variable: z.string().min(1),
-          templateArguments: z.record(z.string(), z.unknown()).optional(),
+          provider: z.string().min(1).max(200),
+          asset: z.string().min(1).max(200),
+          resourceId: z.string().min(1).max(200),
+          revision: z.string().regex(/^[a-f0-9]{64}$/),
         }),
       )
       .max(20),

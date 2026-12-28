@@ -102,13 +102,13 @@ describe("Payment Links insight materials", () => {
 
     assert.equal(paymentLinkInsightMaterials(app)[0]!.feature, "payments");
     assert.equal(
-      paymentLinkInsightMaterials(app)[0]!.destinationVariable,
-      "paymentLinkUrl",
+      paymentLinkInsightMaterials(app)[0]!.bindingLinkRoot,
+      "paymentLink",
     );
 
     assert.deepEqual(
-      paymentLinkInsightMaterials(app)[0]!.destinationArgumentRoots,
-      ["payment"],
+      paymentLinkInsightMaterials(app)[0]!.bindingArgumentRoots,
+      ["paymentLink", "payment"],
     );
 
     assert.ok(

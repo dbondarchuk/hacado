@@ -35,14 +35,14 @@ Réservez maintenant pour réclamer cette fois. Si vous n’en avez plus besoin,
         type: "button",
         button: {
           text: "Réservez cette fois",
-          url: "{{bookingUrl}}",
+          url: "{{bookingLink}}",
         },
       },
       {
         type: "button",
         button: {
           text: "Quitter la liste d'attente",
-          url: "{{leaveWaitlistUrl}}",
+          url: "{{leaveWaitlistLink}}",
           backgroundColor: EMAIL_BRAND.destructive,
         },
       },

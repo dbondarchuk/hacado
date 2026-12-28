@@ -325,8 +325,9 @@ export const PageSettingsPanel = memo(
                   <FormLabel>{t("pages.form.doNotCombineTitle")}</FormLabel>
                   <FormDescription className="flex flex-col gap-2">
                     {t("pages.form.doNotCombineTitleTooltip")}
+                    <span>{t("pages.form.seoDefaults")}</span>
                     <code className="text-sm inline-flex text-left items-center space-x-4 bg-gray-800 text-white rounded-lg p-2">
-                      {"{page title} | {website title}"}
+                      {"{{title}} | {{websiteTitle}}"}
                     </code>
                   </FormDescription>
                 </div>
@@ -352,10 +353,11 @@ export const PageSettingsPanel = memo(
                   </FormLabel>
                   <FormDescription className="flex flex-col gap-2">
                     {t("pages.form.doNotCombineDescriptionTooltip")}
+                    <span>{t("pages.form.seoDefaults")}</span>
                     <code className="text-sm inline-flex text-left items-center space-x-4 bg-gray-800 text-white rounded-lg p-2">
-                      {"{website description}"}
+                      {"{{description}}"}
                       <br />
-                      {"{page description}"}
+                      {"{{websiteDescription}}"}
                     </code>
                   </FormDescription>
                 </div>
@@ -379,8 +381,9 @@ export const PageSettingsPanel = memo(
                   <FormLabel>{t("pages.form.doNotCombineKeywords")}</FormLabel>
                   <FormDescription className="flex flex-col gap-2">
                     {t("pages.form.doNotCombineKeywordsTooltip")}
+                    <span>{t("pages.form.seoDefaults")}</span>
                     <code className="text-sm inline-flex text-left items-center space-x-4 bg-gray-800 text-white rounded-lg p-2">
-                      {"{website keywords}, {page keywords}"}
+                      {"{{websiteKeywords}}, {{keywords}}"}
                     </code>
                   </FormDescription>
                 </div>
@@ -388,6 +391,7 @@ export const PageSettingsPanel = memo(
             </FormItem>
           )}
         />
+        <FormDescription>{t("pages.form.seoVariablesTooltip")}</FormDescription>
       </BaseSidebarPanel>
     );
   },

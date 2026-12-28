@@ -22,6 +22,7 @@ export * from "./combobox";
 export * from "./combobox-async";
 export * from "./command";
 export * from "./context-menu";
+export * from "./copy-button";
 export * from "./currency-percentage-input";
 export * from "./customer-otp-form";
 export * from "./data-table-component";

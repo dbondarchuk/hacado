@@ -42,6 +42,7 @@ import type {
 import { PageProvider } from "@hacado/ui/context";
 import { formatArguments } from "@hacado/utils/format-arguments";
 import { setPageData } from "@hacado/utils/page-data-cache";
+import { websiteSeoArguments } from "@hacado/utils/page-seo-arguments";
 import { DateTime } from "luxon";
 import { Metadata, ResolvingMetadata } from "next";
 import { cookies, headers } from "next/headers";
@@ -570,6 +571,7 @@ export default async function Page(props: Props) {
       params,
       searchParams: searchParams || {},
       ...rest,
+      ...websiteSeoArguments(brand),
     };
 
     const cookieStore = await cookies();

@@ -34,9 +34,9 @@ import { fileNameToMimeType } from "@hacado/utils/assets";
 import { getClientIp as resolveClientIp } from "@hacado/utils/client-ip";
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { buildAssetUrl } from "@hacado/utils/file";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { v4 as uuidv4 } from "uuid";
 import { matchAppAdminRoute } from "../../../lib/admin-route";
@@ -1885,7 +1885,7 @@ export class FormsConnectedApp
         })),
       );
 
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         additionalProperties: {
           form: { name: form.name, _id: form._id },
           response: {

@@ -66,6 +66,9 @@ These come from **Settings**, then **Brand**. See **[Brand](/docs/settings/brand
 | `{{brand.title}}` | The site title from the **Brand** tab. |
 | `{{brand.description}}` | The site description. |
 | `{{brand.keywords}}` | The site keywords. |
+| `{{websiteTitle}}` | The website SEO title from Brand settings. |
+| `{{websiteDescription}}` | The website SEO description from Brand settings. |
+| `{{websiteKeywords}}` | The website SEO keywords from Brand settings. |
 | `{{brand.language}}` | The site language. |
 | `{{social.links}}` | Your social links, as a list. Each one has a `type`, such as `instagram`, and a `url`. |
 
@@ -99,6 +102,7 @@ On a page, you also get the page's own details.
 | --- | --- |
 | `{{title}}` | The page title. |
 | `{{description}}` | The page description. |
+| `{{keywords}}` | The page keywords. |
 | `{{slug}}` | The page address as saved. |
 | `{{path}}` | The address the visitor opened, without the first slash. It is empty on the home page of your live site. |
 | `{{language}}` | The page language, when you set one. |

@@ -131,6 +131,10 @@ export const PLATFORM_AI_TOOL_DEFINITIONS: AIToolDefinition[] = [
       label: "Searching discounts…",
       labelKey: "builder.ai.tools.searchingDiscounts",
     },
+    auth: {
+      requiredPermission: { resource: "discount", action: "read" },
+      subscriptionFeature: "discounts",
+    },
     inputSchema: {
       type: "object",
       properties: {

@@ -37,7 +37,7 @@ import {
 } from "@hacado/types/events";
 import { AppJobRequest, JobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { demoPackageEmailArguments } from "./demo-arguments";
@@ -599,7 +599,7 @@ export default class CustomerPackageEmailNotificationConnectedApp
         return;
       }
 
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         config,
         adminUrl: getAdminUrl(),
         websiteUrl: getWebsiteUrl(organization),

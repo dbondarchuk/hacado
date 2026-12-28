@@ -15,7 +15,6 @@ import type {
   ScheduleChangedPayload,
 } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { canUseMemberCalendarSources } from "@hacado/utils/permissions";
 import {
   appendSharedPoolSuffix,
@@ -24,6 +23,7 @@ import {
   smsCustomerName,
 } from "@hacado/utils/sms";
 import { template, templateSafeWithError } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import pLimit from "p-limit";
 import { WAITLIST_APP_NAME } from "../waitlist/const";
@@ -888,7 +888,7 @@ export class CustomerWaitlistNotificationsJobProcessor {
       );
 
     const websiteUrl = getWebsiteUrl(organization);
-    const { bookingUrl, leaveWaitlistUrl } = await this.buildCustomerUrls(
+    const { bookingLink, leaveWaitlistLink } = await this.buildCustomerUrls(
       appData,
       config,
       websiteUrl,
@@ -897,11 +897,16 @@ export class CustomerWaitlistNotificationsJobProcessor {
     );
 
     logger.debug(
-      { appId: appData._id, entryId: entry._id, bookingUrl, leaveWaitlistUrl },
+      {
+        appId: appData._id,
+        entryId: entry._id,
+        bookingLink,
+        leaveWaitlistLink,
+      },
       "Built customer URLs",
     );
 
-    return getArguments({
+    return await getTemplateArguments(this.props.services, {
       appointment: null,
       config: brandConfig,
       customer: entry.customer,
@@ -909,8 +914,8 @@ export class CustomerWaitlistNotificationsJobProcessor {
       locale: brandConfig.brand.language,
       additionalProperties: {
         waitlistEntry: getWaitlistEntryArgs(entry),
-        bookingUrl,
-        leaveWaitlistUrl,
+        bookingLink,
+        leaveWaitlistLink,
         slotDateTime: slotStart,
         dateTime: slotStart,
         smsRemoveKeyword: config.smsRemoveKeyword || "REMOVE",
@@ -933,7 +938,7 @@ export class CustomerWaitlistNotificationsJobProcessor {
     websiteUrl: string,
     entryId: string,
     slotStart: Date,
-  ): Promise<{ bookingUrl: string; leaveWaitlistUrl: string; slug: string }> {
+  ): Promise<{ bookingLink: string; leaveWaitlistLink: string; slug: string }> {
     const token = createWaitlistOfferToken(entryId, slotStart);
     let slug = "";
     if (config.bookingPageId) {
@@ -947,8 +952,8 @@ export class CustomerWaitlistNotificationsJobProcessor {
     const bookPath = slug ? `/${slug}` : "/";
     return {
       slug,
-      bookingUrl: `${websiteUrl}${bookPath}?w=${encodeURIComponent(token)}`,
-      leaveWaitlistUrl: `${websiteUrl}/api/apps/${appData._id}/leave-waitlist?w=${encodeURIComponent(token)}`,
+      bookingLink: `${websiteUrl}${bookPath}?w=${encodeURIComponent(token)}`,
+      leaveWaitlistLink: `${websiteUrl}/api/apps/${appData._id}/leave-waitlist?w=${encodeURIComponent(token)}`,
     };
   }
 

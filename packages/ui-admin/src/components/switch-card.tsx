@@ -81,10 +81,10 @@ export const SwitchCard: React.FC<SwitchCardProps> = ({
       </div>
       {extra.length > 0 ? (
         <>
-          <div className="flex-1" />
           <div className="flex min-w-0 w-full flex-col gap-2 [&>*]:min-w-0 [&>*]:max-w-full">
             {children}
           </div>
+          <div className="flex-1" />
         </>
       ) : null}
     </div>

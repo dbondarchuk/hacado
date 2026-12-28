@@ -105,6 +105,8 @@ scopes:
   needs-attention-provider: Necesita proveedor de atención
   quick-link-provider: Proveedor de enlace rápido
   demo-arguments-provider: Proveedor de argumentos de demostración
+  template-arguments-provider: Proveedor de argumentos de plantilla
+  template-resource-provider: Proveedor de recursos de plantilla
   communication-templates-provider: Proveedor de plantillas de comunicación
   sitemap-items-provider: Proveedor de elementos del mapa del sitio
   page-seo-arguments-provider: Proveedor de argumentos SEO de página

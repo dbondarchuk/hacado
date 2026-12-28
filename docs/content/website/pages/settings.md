@@ -42,11 +42,13 @@ Three checkboxes control whether this page is combined with the website-wide sea
 
 | Checkbox                       | If you leave it off                                                       |
 | ------------------------------ | ------------------------------------------------------------------------- |
-| **Do not combine title**       | The tab title is `{page title} \| {website title}`.                       |
-| **Do not combine description** | The description is the website description, then this page's description. |
-| **Do not combine keywords**    | Keywords are `{website keywords}, {page keywords}`.                       |
+| **Do not combine title**       | The tab title is `{{title}} \| {{websiteTitle}}`.                       |
+| **Do not combine description** | The description is this page's description, then the website description. |
+| **Do not combine keywords**    | Keywords are `{{websiteKeywords}}, {{keywords}}`.                       |
 
 Turn a box on to use only this page's value.
+
+In the title, description, and keywords fields, use `{{websiteTitle}}`, `{{websiteDescription}}`, and `{{websiteKeywords}}` to insert your website's Brand settings. You can also use `{{title}}`, `{{description}}`, and `{{keywords}}` to insert another page field. A field's own variable is empty within that field, and circular references are empty where the cycle closes. If you add a website value yourself, turn on the corresponding **Do not combine** checkbox to avoid adding it twice.
 
 ## Related
 

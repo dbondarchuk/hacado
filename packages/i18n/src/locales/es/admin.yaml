@@ -1592,6 +1592,8 @@ pages:
     keywordValidation: La palabra clave debe tener al menos 2 caracteres
     doNotCombineKeywords: No combine palabras clave
     doNotCombineKeywordsTooltip: ¿Deben combinarse las palabras clave de la página con las palabras clave del sitio web?
+    seoVariablesTooltip: Usa las variables del sitio web en cualquier campo y las variables de página en otros campos. La variable de un campo en ese mismo campo está vacía. Activa la opción correspondiente de no combinar si incluyes los valores del sitio web manualmente.
+    seoDefaults: Valores predeterminados
     fullWidthPage: Página de ancho completo
     fullWidthPageTooltip: Si está habilitado, la página no se incluirá en el elemento Contenedor
     language: Idioma
@@ -3637,6 +3639,7 @@ dashboard:
     calendar: Calendario
     pendingAppointments: Citas Pendientes
 communications:
+  paymentResourceUnavailable: "El enlace de pago no est? disponible. Vuelve a conectar la aplicaci?n de enlaces de pago o elimina los campos de pago del mensaje."
   status:
     preparing: Preparando
     sending: Enviando
@@ -4823,6 +4826,7 @@ avoInsights:
     operations: Operaciones
     growth: Crecimiento
   assets:
+    emailTemplate: "Plantilla de correo"
     page: Página de campaña
     email: Correo
     banner: Banner del sitio
@@ -4880,6 +4884,30 @@ avoInsights:
     country: País
   previewUnavailable: Vista previa no disponible. Puede guardar un borrador privado y revisarlo en el editor.
 
+  emailTemplateHint: "Guarda la plantilla para usarla en los correos que envíes personalmente."
+  discountCodeHint: "Se usará el primer código del descuento seleccionado."
+  discountDraftHint: "Deja la selección vacía y prepara los materiales para que Avo proponga un descuento según tu descripción. Por defecto: 10 % durante 30 días, un uso por cliente y un código generado. Revísalo antes de guardar."
+  discountMaterial: "Descuento"
+  discountDraftTitle: "Descuento propuesto"
+  discountDraftNotCreated: "La propuesta a?n no est? guardada y se perder? al cerrar la informaci?n. Al crearla, estar? disponible seg?n su configuraci?n."
+  discountDraftDisabled: "Este descuento se crear? desactivado."
+  discountDraftRestrictions: "Se aplican restricciones adicionales de reserva o servicio; abre Editar propuesta para revisarlas."
+  editDiscountDraft: "Editar propuesta"
+  saveDiscountDraft: "Guardar propuesta"
+  creatingDiscount: "Creando descuento…"
+  discountCreateFailed: "No se pudo crear el descuento. Revisa los detalles e inténtalo de nuevo."
+  discountStarts: "Comienza"
+  discountExpires: "Caduca"
+  discountMaxUsage: "Usos máximos"
+  discountMaxPerCustomer: "Usos por cliente"
+  discountCreateHint: "Crea un descuento y comparte su código donde quieras."
+  discountTemplateHint: "Las variables de descuento de la plantilla usarán esta oferta. El resto del texto no cambia."
+  selectDiscount: "Seleccionar descuento (opcional)"
+  createDiscount: "Crear descuento"
+  discountEmailHint: "Copia un código para compartirlo. Los correos generados usan el primer código y los detalles actuales del descuento. Revisa la oferta antes de compartirla."
+  returnDiscountHint: "El correo está dirigido a este cliente. Otras personas que tengan el código también pueden usarlo. Tras cambiar el descuento, vuelve a generar el correo."
+  discountUnavailable: "Este descuento no está disponible, está inactivo o está fuera de sus fechas de validez. Selecciona otro."
+  discountBriefTooLong: "El texto es demasiado largo para incluir el descuento. Acórtalo e inténtalo de nuevo."
 apiTokens:
   recreateRequired: "Vuelve a crear este token para usarlo con esta organización."
   revokeConfirmTitle: "¿Revocar el token de API?"

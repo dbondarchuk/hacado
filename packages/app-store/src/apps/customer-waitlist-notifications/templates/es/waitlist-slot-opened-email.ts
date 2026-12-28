@@ -35,14 +35,14 @@ Reserva ahora para reclamar este tiempo. Si ya no lo necesitas, puedes abandonar
         type: "button",
         button: {
           text: "Reserva esta vez",
-          url: "{{bookingUrl}}",
+          url: "{{bookingLink}}",
         },
       },
       {
         type: "button",
         button: {
           text: "Dejar lista de espera",
-          url: "{{leaveWaitlistUrl}}",
+          url: "{{leaveWaitlistLink}}",
           backgroundColor: EMAIL_BRAND.destructive,
         },
       },

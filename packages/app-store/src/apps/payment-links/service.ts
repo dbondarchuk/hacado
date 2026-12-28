@@ -8,6 +8,7 @@ import {
 import type {
   IAvoInsightMaterialProvider,
   InsightMaterialPreparationResult,
+  ITemplateResourceProvider,
 } from "@hacado/types/apps";
 import {
   ApiRequest,
@@ -56,7 +57,6 @@ import { resolvePageHeaderPosition } from "@hacado/types/pages";
 import { TemplateTemplatesList } from "@hacado/types/templates";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";
 import { demoAppointment } from "@hacado/utils/fixtures";
-import { getArguments } from "@hacado/utils/get-arguments";
 import {
   appendSharedPoolSuffix,
   isPlatformSmsCountry,
@@ -65,6 +65,7 @@ import {
 } from "@hacado/utils/sms";
 import { template, templateSafeWithError } from "@hacado/utils/string";
 import { canUseFeature } from "@hacado/utils/subscription";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { randomBytes } from "crypto";
 import { DateTime } from "luxon";
@@ -83,6 +84,7 @@ import {
   PAYMENT_LINKS_PAYMENT_PAID_EVENT_TYPE,
   type PaymentLinksPaymentPaidPayload,
 } from "./models/events";
+import { paymentLinkTemplateResourceProvider } from "./template-resources";
 import { getPaymentLinksEmail, PaymentLinksTemplates } from "./templates";
 import {
   PaymentLinksAdminAllKeys,
@@ -113,6 +115,7 @@ export class PaymentLinksConnectedApp
     IConnectedApp,
     IPaymentLinkProvider,
     IAvoInsightMaterialProvider,
+    ITemplateResourceProvider,
     IPublicPageProvider,
     ICommunicationTemplatesProvider,
     IDemoArgumentsProvider,
@@ -128,52 +131,216 @@ export class PaymentLinksConnectedApp
   }
 
   public getInsightMaterialAssets: IAvoInsightMaterialProvider["getInsightMaterialAssets"] =
-    (app) => paymentLinkInsightMaterials(app);
+    (app) => {
+      const logger = this.loggerFactory("getInsightMaterialAssets");
+      const materials = paymentLinkInsightMaterials(app);
+      logger.debug(
+        { appId: app._id, count: materials.length },
+        "Payment link insight materials loaded",
+      );
+
+      return materials;
+    };
+
+  public getTemplateResourceDefinitions: ITemplateResourceProvider["getTemplateResourceDefinitions"] =
+    (app, target) =>
+      paymentLinkTemplateResourceProvider(
+        this.props.services,
+      ).getTemplateResourceDefinitions(app, target);
+  public listTemplateResourceOptions: ITemplateResourceProvider["listTemplateResourceOptions"] =
+    (app, asset, target, query) =>
+      paymentLinkTemplateResourceProvider(
+        this.props.services,
+      ).listTemplateResourceOptions(app, asset, target, query);
+  public resolveTemplateResource: ITemplateResourceProvider["resolveTemplateResource"] =
+    (app, asset, id, target) =>
+      paymentLinkTemplateResourceProvider(
+        this.props.services,
+      ).resolveTemplateResource(app, asset, id, target);
+
   public getInsightMaterialAssetsForInsight(
     app: ConnectedAppData,
     insight: InsightCandidate,
   ) {
-    return supportsPaymentLinkInsight(insight)
-      ? paymentLinkInsightMaterials(app)
-      : [];
+    const logger = this.loggerFactory("getInsightMaterialAssetsForInsight");
+    const supported = supportsPaymentLinkInsight(insight);
+    logger.debug(
+      { appId: app._id, detectorId: insight.detectorId, supported },
+      "Payment link insight eligibility checked",
+    );
+
+    return supported ? paymentLinkInsightMaterials(app) : [];
   }
+
   public prepareInsightMaterial: IAvoInsightMaterialProvider["prepareInsightMaterial"] =
     async (app, input): Promise<InsightMaterialPreparationResult> => {
+      const logger = this.loggerFactory("prepareInsightMaterial");
+      logger.debug(
+        { event: "function.enter", appId: app._id, asset: input.asset },
+        "Preparing payment link insight material",
+      );
+
       if (input.asset !== `app:${app._id}:payment-link` || !input.insight) {
+        logger.warn(
+          {
+            appId: app._id,
+            asset: input.asset,
+            reason: "unsupported_material_or_insight",
+          },
+          "Payment link insight material rejected",
+        );
+
         throw new Error("Unsupported material");
       }
 
-      const data = await paymentLinkDraft(this.props.services, input.insight);
-      return {
-        status: "completed",
-        presentation: { kind: "app", appName: app.name },
-        data,
-      };
+      try {
+        logger.debug(
+          { appId: app._id, asset: input.asset, stage: "build_draft" },
+          "Building payment link insight draft",
+        );
+
+        const data = await paymentLinkDraft(this.props.services, input.insight);
+        logger.debug(
+          { event: "function.return", appId: app._id, asset: input.asset },
+          "Payment link insight material prepared",
+        );
+
+        return {
+          status: "completed",
+          presentation: { kind: "app", appName: app.name },
+          data,
+        };
+      } catch (err) {
+        logger.error(
+          { event: "function.error", err, appId: app._id, asset: input.asset },
+          "Payment link insight material preparation failed",
+        );
+
+        throw err;
+      }
     };
+
   public saveInsightMaterial: IAvoInsightMaterialProvider["saveInsightMaterial"] =
     async (app, asset, data, context) => {
+      const logger = this.loggerFactory("saveInsightMaterial");
+      logger.debug(
+        {
+          event: "function.enter",
+          appId: app._id,
+          asset,
+          preparationId: context?.preparationId,
+        },
+        "Saving payment link insight material",
+      );
+
       if (asset !== `app:${app._id}:payment-link`) {
+        logger.warn(
+          { appId: app._id, asset, reason: "unsupported_material" },
+          "Payment link insight material rejected",
+        );
+
         throw new Error("Unsupported material");
       }
 
-      return savePaymentLinkInsight(
-        this.props.services,
-        this,
-        app,
-        data,
-        context,
-      );
+      try {
+        logger.debug(
+          {
+            appId: app._id,
+            asset,
+            preparationId: context?.preparationId,
+            stage: "save_payment_link",
+          },
+          "Saving payment link from insight draft",
+        );
+
+        const result = await savePaymentLinkInsight(
+          this.props.services,
+          this,
+          app,
+          data,
+          context,
+        );
+
+        logger.debug(
+          {
+            event: "function.return",
+            appId: app._id,
+            asset,
+            preparationId: context?.preparationId,
+          },
+          "Payment link insight material saved",
+        );
+
+        return result;
+      } catch (err) {
+        logger.error(
+          {
+            event: "function.error",
+            err,
+            appId: app._id,
+            asset,
+            preparationId: context?.preparationId,
+          },
+          "Payment link insight material save failed",
+        );
+
+        throw err;
+      }
     };
-  public resolveInsightDestination: NonNullable<
-    IAvoInsightMaterialProvider["resolveInsightDestination"]
-  > = (app, asset, savedId, insight) =>
-    resolvePaymentLinkInsightDestination(
-      this.props.services,
-      app,
-      asset,
-      savedId,
-      insight,
+
+  public resolveInsightMaterialBinding: NonNullable<
+    IAvoInsightMaterialProvider["resolveInsightMaterialBinding"]
+  > = async (app, asset, savedId, insight) => {
+    const logger = this.loggerFactory("resolveInsightMaterialBinding");
+    logger.debug(
+      { event: "function.enter", appId: app._id, asset, savedId },
+      "Resolving payment link insight binding",
     );
+
+    try {
+      logger.debug(
+        { appId: app._id, asset, savedId, stage: "resolve_destination" },
+        "Checking saved payment link for insight binding",
+      );
+
+      const destination = await resolvePaymentLinkInsightDestination(
+        this.props.services,
+        app,
+        asset,
+        savedId,
+        insight,
+      );
+
+      logger.debug(
+        {
+          event: "function.return",
+          appId: app._id,
+          asset,
+          savedId,
+          resolved: !!destination,
+          ...(!destination ? { reason: "destination_unavailable" } : {}),
+        },
+        "Payment link insight binding checked",
+      );
+
+      return destination
+        ? {
+            arguments: {
+              ...destination.templateArguments,
+              paymentLink: destination.url,
+            },
+          }
+        : null;
+    } catch (err) {
+      logger.error(
+        { event: "function.error", err, appId: app._id, asset, savedId },
+        "Payment link insight binding resolution failed",
+      );
+
+      throw err;
+    }
+  };
+
   public async getDemoArguments(): Promise<DemoArguments> {
     const organization =
       await this.props.services.organizationService.getOrganization();
@@ -199,7 +366,7 @@ export class PaymentLinksConnectedApp
         ...demoPaymentLink,
         amountFormatted,
       },
-      paymentLinkUrl: `${websiteUrl}/payment?id=${demoPaymentLink.publicId}`,
+      paymentLink: `${websiteUrl}/payment?id=${demoPaymentLink.publicId}`,
       customerName: smsCustomerName(demoAppointment.customer?.name),
     };
   }
@@ -516,7 +683,7 @@ export class PaymentLinksConnectedApp
     }
 
     const websiteUrl = getWebsiteUrl(organization);
-    const paymentLinkUrl = `${websiteUrl}/payment?id=${payment.publicId}`;
+    const paymentLink = `${websiteUrl}/payment?id=${payment.publicId}`;
 
     const { brand, general, booking, social, styling } =
       await this.props.services.configurationService.getConfigurations(
@@ -545,7 +712,7 @@ export class PaymentLinksConnectedApp
         ? tPublic(descriptionKey)
         : payment.description;
 
-    const args = getArguments({
+    const args = await getTemplateArguments(this.props.services, {
       appointment: null,
       customer,
       config: { brand, general, booking, social, styling },
@@ -557,7 +724,7 @@ export class PaymentLinksConnectedApp
           amountFormatted,
           description,
         },
-        paymentLinkUrl,
+        paymentLink,
         customerName: smsCustomerName(customer?.name),
       },
     });

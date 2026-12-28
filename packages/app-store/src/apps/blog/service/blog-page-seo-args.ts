@@ -7,6 +7,7 @@ import type {
 } from "@hacado/types/apps";
 import type { Page } from "@hacado/types/pages";
 import { getWebsiteUrl } from "@hacado/utils/website";
+import { blogPostsListFixtures } from "../blocks/fixtures";
 import { BlogPost } from "../models/blog-post";
 import { pageUsesBlogApp } from "./blog-sitemap";
 import { BlogRepositoryService } from "./repository-service";
@@ -21,6 +22,18 @@ export function blogPostContentDescription(value: unknown, max = 3): string {
     .filter(Boolean)
     .slice(0, Math.max(0, max))
     .join(" ");
+}
+
+/** Limit the post description to 150 characters, preferring a word boundary. */
+export function blogPostMetaDescription(description: string): string {
+  const characters = Array.from(description.trim());
+  if (characters.length <= 150) return characters.join("");
+
+  const prefix = characters.slice(0, 150).join("");
+  if (/\s/u.test(characters[150])) return prefix.trimEnd();
+
+  const boundary = prefix.search(/\s+\S*$/u);
+  return boundary > 0 ? prefix.slice(0, boundary) : prefix;
 }
 
 function toAbsoluteWebsiteUrl(websiteUrl: string, pathOrUrl: string): string {
@@ -45,6 +58,28 @@ async function getPostAuthorName(
   }
 
   return post.author.name.trim();
+}
+
+export function provideBlogPageSeoDemoArguments(
+  appData: ConnectedAppData,
+): PageSeoArguments | undefined {
+  if (appData.status !== "connected") return undefined;
+
+  const post = blogPostsListFixtures[0];
+  const postDescription =
+    blogPostContentDescription(post.content) ||
+    "Practical tips for managing your time and reaching your goals.";
+
+  return {
+    postTitle: post.title,
+    postSlug: post.slug,
+    postTags: (post.tags ?? []).join(", "),
+    postAuthor: post.author.type === "custom" ? post.author.name : "",
+    postDescription,
+    postMetaDescription: blogPostMetaDescription(postDescription),
+    postFeaturedImage: post.featuredImage ?? "",
+    featuredImage: post.featuredImage,
+  };
 }
 
 export async function provideBlogPageSeoArguments(
@@ -92,6 +127,7 @@ export async function provideBlogPageSeoArguments(
     postTags: (post.tags ?? []).join(", "),
     postAuthor: postAuthor ?? "",
     postDescription: postDescription ?? "",
+    postMetaDescription: blogPostMetaDescription(postDescription),
     postFeaturedImage: postFeaturedImage ?? "",
     featuredImage: postFeaturedImage,
   };

@@ -43,10 +43,93 @@ it("sends edited email through insight approval with its preparation and revisio
         preparationId: "preparation",
         revision: "revision",
         message,
-        reviewedDestinations: [],
+        reviewedBindings: [],
       },
     },
   ]);
+});
+
+it("passes generic material references when using a saved email template", async (context) => {
+  const reference = {
+    provider: "core:discount",
+    asset: "discount",
+    resourceId: "discount-id",
+  };
+
+  let body: any;
+  context.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: RequestInfo | URL, options?: RequestInit) => {
+      body = JSON.parse(String(options?.body));
+      return Response.json({});
+    },
+  );
+
+  await avoInsights.useEmailTemplate("insight", "revision", "template", [
+    reference,
+  ]);
+
+  assert.deepEqual(body.materialReferences, [reference]);
+  assert.equal("discountId" in body, false);
+});
+
+it("passes selected material references separately from the email brief", async (context) => {
+  const reference = {
+    provider: "core:discount",
+    asset: "discount",
+    resourceId: "offer",
+  };
+
+  let body: any;
+  context.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: RequestInfo | URL, options?: RequestInit) => {
+      body = JSON.parse(String(options?.body));
+      return Response.json({ preparations: [] });
+    },
+  );
+
+  await avoInsights.prepare(
+    "insight",
+    "revision",
+    ["email"],
+    "Welcome back",
+    true,
+    false,
+    [reference],
+    ["discount", "email"],
+  );
+
+  assert.equal(body.brief, "Welcome back");
+  assert.deepEqual(body.materialReferences, [reference]);
+  assert.deepEqual(body.selectionAssets, ["discount", "email"]);
+});
+
+it("selects an insight material through the generic resource reference", async (context) => {
+  const reference = {
+    provider: "core:loyalty",
+    asset: "loyalty",
+    resourceId: "one",
+  };
+
+  let body: any;
+  context.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: RequestInfo | URL, options?: RequestInit) => {
+      body = JSON.parse(String(options?.body));
+      return Response.json({});
+    },
+  );
+
+  await avoInsights.selectMaterial("insight", "revision", reference, "brief", [
+    "email",
+  ]);
+
+  assert.equal(body.operation, "selectMaterial");
+  assert.deepEqual(body.reference, reference);
 });
 
 for (const status of ["executing", "unknown"]) {

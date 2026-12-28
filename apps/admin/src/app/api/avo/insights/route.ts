@@ -1,4 +1,5 @@
 import { getInsightAccess } from "@/lib/avo/insight-access";
+import { draftInsightDiscount } from "@/lib/avo/insight-discount";
 import { executeInsight, prepareInsight } from "@/lib/avo/insight-preparation";
 import { checkRateLimit } from "@hacado/ai-core";
 import { getLoggerFactory } from "@hacado/logger";
@@ -282,7 +283,7 @@ export async function POST(request: NextRequest) {
 
     const rate = checkRateLimit({
       key: `avo-insights:${service.organizationId}:${access.user.id}:${input.operation}`,
-      limit: input.operation === "prepare" ? 6 : 60,
+      limit: ["prepare", "draftDiscount"].includes(input.operation) ? 6 : 60,
       windowMs: 60_000,
     });
 
@@ -337,6 +338,38 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
+    if (input.operation === "draftDiscount") {
+      return NextResponse.json(
+        await draftInsightDiscount(input, request.signal),
+      );
+    }
+
+    if (input.operation === "selectMaterial") {
+      const preparation = await service.selectInsightMaterial(
+        input.insightId,
+        input.revision,
+        input.reference,
+        input.brief,
+        access,
+        input.assets,
+      );
+
+      return NextResponse.json(preparation);
+    }
+
+    if (input.operation === "saveMaterialSelection") {
+      await service.saveMaterialSelection(
+        input.insightId,
+        input.revision,
+        input.assets,
+        input.brief,
+        input.materialReferences,
+        access,
+      );
+
+      return NextResponse.json({ ok: true });
+    }
+
     if (input.operation === "prepare") {
       return NextResponse.json(
         {
@@ -360,6 +393,7 @@ export async function POST(request: NextRequest) {
           input.revision,
           input.templateId,
           access,
+          input.materialReferences,
         ),
       );
     }

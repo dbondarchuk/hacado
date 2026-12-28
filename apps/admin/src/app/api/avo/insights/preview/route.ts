@@ -4,14 +4,17 @@ import { getInsightAccess } from "@/lib/avo/insight-access";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import { getLoggerFactory } from "@hacado/logger";
 import {
+  collectEmailBindings,
   getInsightEmailAction,
   insightCollections,
   insightGiftCardArguments,
+  mergeBindingArguments,
 } from "@hacado/services/avo-insights";
 import { getDbConnection } from "@hacado/services/database";
 import type { InsightPreparation } from "@hacado/types/avo-insights";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { formatArguments } from "@hacado/utils/format-arguments";
 import { templateSafeWithError } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl } from "@hacado/utils/website";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -50,8 +53,19 @@ export const dynamic = "force-dynamic";
  *     description: Preview cannot be rendered.
  */
 export async function GET(request: NextRequest) {
+  let logger = getLoggerFactory("AvoInsightPreview")("render");
+  logger.debug(
+    { event: "function.enter" },
+    "Insight material preview requested",
+  );
+
   try {
     const { service, access, services } = await getInsightAccess();
+    logger = getLoggerFactory(
+      "AvoInsightPreview",
+      service.organizationId,
+    )("render");
+
     const preparation = await (await getDbConnection())
       .collection<InsightPreparation>(insightCollections.preparations)
       .findOne({
@@ -60,7 +74,23 @@ export async function GET(request: NextRequest) {
         status: "ready",
       });
 
-    if (!preparation) return new NextResponse(null, { status: 404 });
+    if (!preparation) {
+      logger.debug(
+        { reason: "preparation_unavailable" },
+        "Insight preview rejected",
+      );
+
+      return new NextResponse(null, { status: 404 });
+    }
+
+    logger.debug(
+      {
+        insightId: preparation.insightId,
+        preparationId: preparation._id,
+        asset: preparation.asset,
+      },
+      "Loading insight preview",
+    );
 
     const insight = await service.get(
       preparation.insightId,
@@ -74,6 +104,15 @@ export async function GET(request: NextRequest) {
         preparation.asset,
       )
     ) {
+      logger.debug(
+        {
+          insightId: insight._id,
+          asset: preparation.asset,
+          reason: "access_denied",
+        },
+        "Insight preview rejected",
+      );
+
       return new NextResponse(null, { status: 403 });
     }
 
@@ -116,6 +155,24 @@ export async function GET(request: NextRequest) {
           : undefined;
 
       const content = draft?.message.content ?? data.content;
+      const settings = data.settings as { subject?: string } | undefined;
+      const bindings = await collectEmailBindings(
+        {
+          service,
+          access,
+          insight,
+          preparation,
+          customerId:
+            insight.target.type === "customer" ||
+            insight.target.type === "appointment"
+              ? insight.target.customerId
+              : undefined,
+        },
+        [settings?.subject, content],
+        true,
+      );
+
+      const bindingArguments = mergeBindingArguments(bindings);
 
       const appointment =
         insight.target?.type === "appointment"
@@ -145,6 +202,11 @@ export async function GET(request: NextRequest) {
         insight.target.giftCardId &&
         (!giftCard || giftCard.customerId !== insight.target.customerId)
       ) {
+        logger.debug(
+          { insightId: insight._id, reason: "gift_card_changed" },
+          "Insight preview rejected",
+        );
+
         return new NextResponse(null, { status: 409 });
       }
 
@@ -157,34 +219,49 @@ export async function GET(request: NextRequest) {
       );
 
       const websiteUrl = customer ? await getWebsiteUrl() : undefined;
-      const manageLink = customer
-        ? await services.pagesService.findManageAppointmentUrl(websiteUrl!)
-        : undefined;
-
       const args = customer
-        ? getArguments({
-            appointment,
-            customer,
-            config,
-            locale: config.brand.language,
-            websiteUrl: websiteUrl!,
-            adminUrl: getAdminUrl(),
-            additionalProperties: {
-              manageLink,
-              ...(giftCard
-                ? { giftCard: insightGiftCardArguments(giftCard) }
-                : {}),
-              ...draft?.templateArguments,
+        ? await getTemplateArguments(
+            services,
+            {
+              appointment,
+              customer,
+              config,
+              locale: config.brand.language,
+              websiteUrl: websiteUrl!,
+              adminUrl: getAdminUrl(),
+              additionalProperties: {
+                ...(giftCard
+                  ? { giftCard: insightGiftCardArguments(giftCard) }
+                  : {}),
+              },
             },
-          })
+            { mode: "preview" },
+          )
         : await buildDemoTemplateArguments();
+
+      const formattedBindings = formatArguments(
+        bindingArguments,
+        config.brand.language,
+        config.general.currency,
+        config.general.country,
+        config.general.timeZone,
+      );
+
+      if (
+        Object.keys(formattedBindings).some((key) => Object.hasOwn(args, key))
+      ) {
+        throw new Error(
+          "A material template variable conflicts with existing email arguments",
+        );
+      }
+
+      Object.assign(args, formattedBindings);
 
       const html = await renderToStaticMarkup({
         document: content as never,
         args,
       });
 
-      const settings = data.settings as { subject?: string } | undefined;
       return NextResponse.json(
         {
           html,
@@ -195,12 +272,18 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    logger.debug(
+      {
+        insightId: insight._id,
+        asset: preparation.asset,
+        reason: "unsupported_asset",
+      },
+      "Insight preview unavailable",
+    );
+
     return new NextResponse(null, { status: 404 });
   } catch (error) {
-    getLoggerFactory("AvoInsightPreview")("render").error(
-      { error },
-      "Unable to render prepared material",
-    );
+    logger.error({ err: error }, "Unable to render prepared material");
 
     return new NextResponse(null, { status: 409 });
   }

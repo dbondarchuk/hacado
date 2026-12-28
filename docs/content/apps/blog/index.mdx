@@ -127,7 +127,7 @@ The canvas in the editor uses a sample article, not your posts. **View page** sh
 
 ## Values the post gives the page
 
-On the post page, Blog fills placeholders from the published post the visitor opened. Write them in **Title**, **Description**, or **Keywords**. The post page already uses two of them.
+On the post page, Blog fills placeholders from the published post the visitor opened. Write them in **Title**, **Description**, or **Keywords**. New post pages already use the title and meta description placeholders; existing pages may still use `{{postDescription}}`.
 
 ![The post page title set to the post title placeholder](/img/apps/blog-page-title.png)
 
@@ -138,10 +138,11 @@ On the post page, Blog fills placeholders from the published post the visitor op
 | `{{postTags}}` | The tags, separated by commas. |
 | `{{postAuthor}}` | The author's name. |
 | `{{postDescription}}` | Plain text from the first part of the body. |
+| `{{postMetaDescription}}` | The same text shortened to at most 150 characters, ending at a word boundary when possible. |
 | `{{postFeaturedImage}}` | The featured image address, when the post has one. |
 | `{{featuredImage}}` | The same image, used when the page is shared. |
 
-The browser tab is the page title, then your website name, unless **Do not combine title** is on. The description and keywords combine the same way. See [Page settings](/docs/website/pages/settings).
+The browser tab is the page title, then your website name, unless **Do not combine title** is on. New post pages have **Do not combine description** enabled, so the post's meta description stands alone. Keywords combine with the website defaults unless you turn that off. See [Page settings](/docs/website/pages/settings).
 
 A featured image set on the page itself wins over the post image when the page is shared.
 
@@ -163,7 +164,7 @@ A loop of `post.tags` gives each tag. The list loops `posts` and names each one 
 
 Start from the two pages the App created. Then shape them.
 
-1. On the post page, keep `{{postTitle}}` in **Title** and `{{postDescription}}` in **Description**.
+1. On the post page, keep `{{postTitle}}` in **Title** and `{{postMetaDescription}}` in **Description**.
 2. On the list, select **Blog Post Content** and leave **Show Short Content** on, with **Max paragraphs** at the length you want for a card. On the post page, turn **Show Short Content** off so the whole article shows.
 3. Set **Post URL** on the **Blog Post Container** to `/blog/[slug]`. It is required, and it must contain `[slug]`.
 4. Open **Templates** and add **Blog Post Featured Image** and **Blog Post Meta** on the post, if you want the picture, the author, the reading time, and the comment count.

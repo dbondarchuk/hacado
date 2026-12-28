@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth/require-permission";
 import { getLoggerFactory } from "@hacado/logger";
 import { Appointment } from "@hacado/types/booking";
 import { Customer } from "@hacado/types/customers";
-import { getArguments } from "@hacado/utils/get-arguments";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl } from "@hacado/utils/website";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -169,18 +169,18 @@ export async function GET(request: NextRequest) {
 
   const adminUrl = getAdminUrl();
   const websiteUrl = await getWebsiteUrl();
-  const manageLink =
-    await servicesContainer.pagesService.findManageAppointmentUrl(websiteUrl);
-
-  const args = getArguments({
-    appointment,
-    config,
-    customer,
-    locale: config.brand.language,
-    adminUrl,
-    websiteUrl,
-    additionalProperties: { manageLink },
-  });
+  const args = await getTemplateArguments(
+    servicesContainer,
+    {
+      appointment,
+      config,
+      customer,
+      locale: config.brand.language,
+      adminUrl,
+      websiteUrl,
+    },
+    { mode: "preview" },
+  );
 
   logger.debug(
     {

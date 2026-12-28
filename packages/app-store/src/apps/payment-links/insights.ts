@@ -21,8 +21,9 @@ export function paymentLinkInsightMaterials(
   return [
     {
       asset: `app:${app._id}:payment-link`,
-      destinationVariable: "paymentLinkUrl",
-      destinationArgumentRoots: ["payment"],
+      bindingArgumentRoots: ["paymentLink", "payment"],
+      bindingGuardRoot: "paymentLink",
+      bindingLinkRoot: "paymentLink",
       label: "app_payment-links_admin.insights.material",
       feature: "payments",
       permissions: [

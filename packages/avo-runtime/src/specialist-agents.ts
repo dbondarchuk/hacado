@@ -1,7 +1,6 @@
 import { getAppBlockCatalog } from "@hacado/app-store/blocks/ai-catalog";
 import type { IAvoInsightMaterialProvider } from "@hacado/types/apps";
 import {
-  BillingPlanTier,
   getMinimumPlanTierForApp,
   meetsMinimumPlanTier,
 } from "@hacado/types/billing";
@@ -1000,7 +999,7 @@ async function runPlatformBuilderAgent(input: {
         ? [
             buildEmailSystemPrompt(language),
             hints.reusableCustomerMessage === true
-              ? `This customer message must also be reusable as a template. Use the verified placeholder paths in the brief, including {{customer.name}} in the body; never hardcode customer-specific details. A concise, simple email layout is appropriate. Do not invent a URL or add an unrelated button. ${typeof hints.destinationVariable === "string" ? `Use {{${hints.destinationVariable}}} as the button URL and conditionally hide it when unavailable.` : "A verified link can be added after it is created."} Create the email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings.`
+              ? `This customer message must also be reusable as a template. Use the verified placeholder paths in the brief, including {{customer.name}} in the body; never hardcode customer-specific details. A concise, simple email layout is appropriate. Do not invent a URL or add an unrelated button. ${typeof hints.bindingLinkRoot === "string" ? `Use {{${hints.bindingLinkRoot}}} as the button URL and conditionally hide it when unavailable.` : "A verified link can be added after it is created."} Create the email body with proposeDocumentOperations and set its name and subject with proposeDocumentSettings.`
               : "",
           ]
             .filter(Boolean)
@@ -1032,6 +1031,23 @@ async function runPlatformBuilderAgent(input: {
       createdAt: { date: "January 1, 2026" },
       expiresAt: { date: "December 31, 2026" },
     };
+  }
+
+  if (
+    templateArgs &&
+    hints.templateResourceExamples &&
+    typeof hints.templateResourceExamples === "object" &&
+    !Array.isArray(hints.templateResourceExamples)
+  ) {
+    for (const [key, value] of Object.entries(hints.templateResourceExamples)) {
+      if (
+        /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) &&
+        !["__proto__", "constructor", "prototype"].includes(key) &&
+        !Object.hasOwn(templateArgs, key)
+      ) {
+        templateArgs[key] = value;
+      }
+    }
   }
 
   const response = await runBuilderAIOrchestrator(
@@ -1714,10 +1730,7 @@ export function createAvoAgentToolDeps(input: {
                     meetsRequiredPermission(user, permission),
                   ) &&
                   (!material.feature ||
-                    canUseFeature(
-                      user.subscriptionPlanTier ?? BillingPlanTier.Free,
-                      material.feature,
-                    )),
+                    canUseFeature(user.subscriptionPlanTier, material.feature)),
               )
           ) {
             return { status: "error", message: "Forbidden" };

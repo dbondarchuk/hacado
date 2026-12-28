@@ -30,7 +30,6 @@ import {
   AppointmentStatusToICalMethodMap,
   getEventCalendarContent,
 } from "@hacado/utils/email";
-import { getArguments } from "@hacado/utils/get-arguments";
 import {
   resolveProcessOtherMembersAppointmentsConfig,
   roleCanProcessOtherMembersAppointments,
@@ -38,6 +37,7 @@ import {
   subscriptionAllowsMultipleUsers,
 } from "@hacado/utils/permissions";
 import { template } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { getEmailTemplate } from "./emails/utils";
 import { getMyAppointmentNotificationsMessages } from "./messages";
@@ -650,7 +650,7 @@ export class MyAppointmentNotificationsConnectedApp
           return null;
         }
 
-        const args = getArguments({
+        const args = await getTemplateArguments(this.props.services, {
           appointment,
           config,
           locale: config.brand.language,
@@ -878,7 +878,7 @@ export class MyAppointmentNotificationsConnectedApp
     additionalProperties?: Record<string, unknown>;
   }) {
     const logger = this.loggerFactory("sendEmailNotification");
-    const args = getArguments({
+    const args = await getTemplateArguments(this.props.services, {
       appointment,
       config,
       adminUrl: getAdminUrl(),
@@ -999,7 +999,7 @@ export class MyAppointmentNotificationsConnectedApp
       return;
     }
 
-    const args = getArguments({
+    const args = await getTemplateArguments(this.props.services, {
       appointment,
       config,
       customer: appointment.customer,
@@ -1109,7 +1109,7 @@ export class MyAppointmentNotificationsConnectedApp
         return null;
       }
 
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         appointment,
         config,
         locale: config.brand.language,

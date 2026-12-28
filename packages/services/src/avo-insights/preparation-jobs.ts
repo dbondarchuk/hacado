@@ -2,6 +2,7 @@ import { getLoggerFactory } from "@hacado/logger";
 import type {
   InsightAccess,
   InsightAsset,
+  InsightMaterialReference,
   InsightPreparation,
   InsightPreparationJob,
 } from "@hacado/types/avo-insights";
@@ -17,6 +18,7 @@ import type { IServicesContainer } from "@hacado/types/services";
 import { createHash, randomUUID } from "node:crypto";
 import { getDbConnection } from "../database";
 import { InsightPreparationRejectedError } from "./errors";
+import { captureMaterialBindings } from "./material-bindings";
 import { AvoInsightsService, insightCollections, insightId } from "./service";
 
 export async function notifyInsightPreparationOutcome(
@@ -102,6 +104,8 @@ export async function queueInsightPreparation(
     brief: string;
     rememberSelection?: boolean;
     regenerate?: boolean;
+    materialReferences?: InsightMaterialReference[];
+    selectionAssets?: InsightAsset[];
   },
 ) {
   const logger = getLoggerFactory(
@@ -140,7 +144,7 @@ export async function queueInsightPreparation(
   );
 
   const allowed = await service.allowedAssets(insight, access);
-  const materials = await service.materialDefinitions(access);
+  const materials = await service.materialDefinitions(access, insight);
   if (
     !input.assets.length ||
     input.assets.some((asset) => !allowed.includes(asset))
@@ -153,12 +157,81 @@ export async function queueInsightPreparation(
     throw new Error("Preparation is not available");
   }
 
+  if (input.assets.includes("discount")) {
+    logger.warn(
+      { insightId: insight._id, reason: "discount_requires_selection" },
+      "Insight preparation rejected",
+    );
+
+    throw new Error(
+      "Select or create the discount before preparing other materials",
+    );
+  }
+
+  const selectionAssets = input.selectionAssets ?? [
+    ...new Set([
+      ...input.assets,
+      ...(input.materialReferences ?? []).map(
+        (ref) => ref.asset as InsightAsset,
+      ),
+    ]),
+  ];
+
+  if (
+    selectionAssets.some((asset) => !allowed.includes(asset)) ||
+    (input.materialReferences ?? []).some(
+      (ref) => !selectionAssets.includes(ref.asset as InsightAsset),
+    )
+  ) {
+    logger.warn(
+      { insightId: insight._id, reason: "selection_assets_unavailable" },
+      "Insight preparation rejected",
+    );
+
+    throw new Error("Preparation is not available");
+  }
+
+  const now = new Date();
+  const bindingPreparation: InsightPreparation = {
+    _id: "",
+    organizationId: service.organizationId,
+    insightId: insight._id,
+    revision: insight.revision,
+    memberId: access.user.memberId,
+    asset: "email",
+    status: "queued",
+    brief: input.brief,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const bindings = await captureMaterialBindings(
+    {
+      service,
+      access,
+      insight,
+      preparation: bindingPreparation,
+      customerId:
+        input.assets.includes("email") &&
+        (insight.target?.type === "customer" ||
+          insight.target?.type === "appointment")
+          ? insight.target.customerId
+          : undefined,
+    },
+    input.materialReferences ?? [],
+  );
+
+  const bindingsKey = bindings.length
+    ? createHash("sha256").update(JSON.stringify(bindings)).digest("hex")
+    : undefined;
+
   if (input.rememberSelection !== false) {
     await service.rememberMaterialSelection(
       insight._id,
       access,
-      input.assets,
+      selectionAssets,
       input.brief,
+      input.materialReferences,
     );
   }
 
@@ -170,7 +243,7 @@ export async function queueInsightPreparation(
   const output: InsightPreparation[] = [];
   const created: InsightPreparation[] = [];
   const briefHash = createHash("sha256")
-    .update(input.brief)
+    .update(input.brief + (bindingsKey ?? ""))
     .digest("hex")
     .slice(0, 12);
 
@@ -186,6 +259,9 @@ export async function queueInsightPreparation(
       insightId: insight._id,
       revision: insight.revision,
       asset,
+      ...(asset === "email"
+        ? { materialBindingsKey: bindingsKey ?? { $exists: false } }
+        : {}),
     };
 
     const newest = { createdAt: -1 as const, updatedAt: -1 as const };
@@ -297,6 +373,9 @@ export async function queueInsightPreparation(
       material: materials.find((material) => material.asset === asset),
       brief: input.brief,
       ownerBrief: input.brief,
+      ...(asset === "email" && bindings.length
+        ? { materialBindings: bindings, materialBindingsKey: bindingsKey }
+        : {}),
       attemptId: randomUUID(),
       status: "queued",
       createdAt: existing?.createdAt ?? now,
@@ -387,6 +466,7 @@ export async function queueInsightPreparation(
     revision: insight.revision,
     assets: created.map((p) => p.asset),
     brief: input.brief,
+    materialBindings: created.some((p) => p.asset === "email") ? bindings : [],
     preparationIds: created.map((p) => p._id),
     attemptIds: Object.fromEntries(created.map((p) => [p._id, p.attemptId!])),
     status: "queued",

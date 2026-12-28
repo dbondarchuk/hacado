@@ -47,8 +47,8 @@ import {
 } from "@hacado/types/events";
 import { AppJobRequest } from "@hacado/types/jobs";
 import { TemplateTemplatesList } from "@hacado/types/templates";
-import { getArguments } from "@hacado/utils/get-arguments";
 import { isSmsEnabled } from "@hacado/utils/sms";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { ObjectId } from "mongodb";
@@ -518,7 +518,7 @@ export class CustomerWaitlistNotificationsConnectedApp
       .set({ hour: 14, minute: 0, second: 0, millisecond: 0 })
       .toJSDate();
 
-    const { bookingUrl, leaveWaitlistUrl } =
+    const { bookingLink, leaveWaitlistLink } =
       await this.jobProcessor.buildCustomerUrls(
         appData,
         config,
@@ -529,8 +529,8 @@ export class CustomerWaitlistNotificationsConnectedApp
 
     return {
       waitlistEntry: demoWaitlistEntry,
-      bookingUrl,
-      leaveWaitlistUrl,
+      bookingLink,
+      leaveWaitlistLink,
       slotDateTime,
       dateTime: slotDateTime,
       smsRemoveKeyword: config.smsRemoveKeyword || DEFAULT_SMS_REMOVE_KEYWORD,
@@ -820,7 +820,7 @@ export class CustomerWaitlistNotificationsConnectedApp
 
       const adminUrl = getAdminUrl();
       const websiteUrl = getWebsiteUrl(organization);
-      const args = getArguments({
+      const args = await getTemplateArguments(this.props.services, {
         appointment: null,
         config,
         customer: entry.customer,

@@ -3,15 +3,17 @@ import type {
   InsightAction,
   InsightAsset,
   InsightEmailAction,
-  InsightEmailDestination,
   InsightEmailDraft,
   InsightExecution,
+  InsightMaterialBinding,
   InsightMaterialDefinition,
+  InsightMaterialReference,
   InsightMaterialSelection,
   InsightPreparation,
   InsightSettings,
   InsightView,
 } from "@hacado/types/avo-insights";
+import type { DiscountUpdateModel } from "@hacado/types/booking";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
 import type { StylingConfiguration } from "@hacado/types/configuration/styling";
 
@@ -34,6 +36,43 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export const avoInsights = {
+  saveMaterialSelection: (
+    insightId: string,
+    revision: string,
+    assets: InsightAsset[],
+    brief: string,
+    materialReferences: InsightMaterialReference[],
+  ) =>
+    request("/api/avo/insights", {
+      operation: "saveMaterialSelection",
+      insightId,
+      revision,
+      assets,
+      brief,
+      materialReferences,
+    }),
+  selectMaterial: (
+    insightId: string,
+    revision: string,
+    reference: InsightMaterialReference,
+    brief: string,
+    assets: InsightAsset[],
+  ) =>
+    request<InsightPreparation>("/api/avo/insights", {
+      operation: "selectMaterial",
+      insightId,
+      revision,
+      reference,
+      brief,
+      assets,
+    }),
+  draftDiscount: (insightId: string, revision: string, brief: string) =>
+    request<DiscountUpdateModel>("/api/avo/insights", {
+      operation: "draftDiscount",
+      insightId,
+      revision,
+      brief,
+    }),
   previewPageStyling: (preparationId: string) =>
     request<StylingConfiguration>(
       `/api/avo/insights/preview?id=${encodeURIComponent(preparationId)}`,
@@ -75,18 +114,24 @@ export const avoInsights = {
       operation: "emailDraft",
       preparationId,
     }),
-  useEmailTemplate: (insightId: string, revision: string, templateId: string) =>
+  useEmailTemplate: (
+    insightId: string,
+    revision: string,
+    templateId: string,
+    materialReferences: InsightMaterialReference[] = [],
+  ) =>
     request<InsightPreparation>("/api/avo/insights", {
       operation: "useEmailTemplate",
       insightId,
       revision,
       templateId,
+      materialReferences,
     }),
   sendEmail: async (
     preparationId: string,
     revision: string,
     message: EmailCommunicationDraft,
-    reviewedDestinations: InsightEmailDestination[] = [],
+    reviewedBindings: InsightMaterialBinding[] = [],
   ) => {
     const result = await request<{ execution: InsightExecution }>(
       "/api/avo/insights",
@@ -95,7 +140,7 @@ export const avoInsights = {
         preparationId,
         revision,
         message,
-        reviewedDestinations,
+        reviewedBindings,
       },
     );
 
@@ -142,6 +187,8 @@ export const avoInsights = {
     brief: string,
     rememberSelection = true,
     regenerate = false,
+    materialReferences: InsightMaterialReference[] = [],
+    selectionAssets?: InsightAsset[],
   ) =>
     request<{ preparations: InsightPreparation[] }>("/api/avo/insights", {
       operation: "prepare",
@@ -151,6 +198,8 @@ export const avoInsights = {
       brief,
       rememberSelection,
       regenerate,
+      materialReferences,
+      selectionAssets,
     }),
   execute: async (
     insightId: string,

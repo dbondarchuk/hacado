@@ -11,6 +11,7 @@ import type {
 } from "@hacado/types/booking";
 import { effectiveStaffDuration } from "@hacado/types/booking";
 import { fact, hiddenFact } from "@hacado/utils/insight-facts";
+import { parseTime } from "@hacado/utils/time";
 import { DateTime } from "luxon";
 import { getDbConnection } from "../database";
 import { createFinancialOverviewQueries } from "../financials";
@@ -257,7 +258,14 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           kind: "link" as const,
           href: `/dashboard/customers/${customer._id}/details`,
         },
-        { id: "prepare", kind: "prepare" as const, assets: ["email" as const] },
+        {
+          id: "prepare",
+          kind: "prepare" as const,
+          assets:
+            kind === "retention"
+              ? ["discount" as const, "email" as const]
+              : ["email" as const],
+        },
       ],
     }));
   };
@@ -804,7 +812,18 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         "late-cancellation",
       );
 
-      if (total < 10) return [];
+      if (total < 10) {
+        logger.debug(
+          {
+            detectorId: "late-cancellation",
+            total,
+            reason: "insufficient_appointments",
+          },
+          "Insight skipped",
+        );
+
+        return [];
+      }
 
       return count >= 3
         ? [
@@ -847,6 +866,14 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
           action.kind !== "send-to-target" ||
           insight.target?.type !== "customer"
         ) {
+          logger.debug(
+            {
+              detectorId: "first-visit",
+              reason: "unsupported_action_or_target",
+            },
+            "Insight action rejected",
+          );
+
           return false;
         }
 
@@ -1112,6 +1139,106 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
     ),
     detector("revenue", "growth", "weekly", async () => {
       const end = (await local()).startOf("week");
+      // Compare scheduled staff time as well as payments. A week with materially
+      // less capacity (including recorded holidays and time off) is not a
+      // reliable like-for-like revenue comparison.
+      const start = end.minus({ weeks: 5 });
+      const allMembers = await ctx.services.teamService.getMembers({
+        includeInactive: true,
+      });
+
+      // A current membership record cannot reconstruct all historical shifts.
+      // Do not compare revenue across known changes to the team.
+      if (
+        allMembers.some((member) => {
+          const createdAt = +new Date(member.createdAt);
+          const inactivatedAt = member.inactivatedAt
+            ? +new Date(member.inactivatedAt)
+            : undefined;
+
+          return (
+            (Number.isFinite(createdAt) &&
+              createdAt >= +start &&
+              createdAt < +end) ||
+            (member.status === "inactive" &&
+              (!Number.isFinite(inactivatedAt) || inactivatedAt! >= +start) &&
+              (!Number.isFinite(createdAt) || createdAt < +end))
+          );
+        })
+      ) {
+        logger.debug(
+          { detectorId: "revenue", reason: "team_changed" },
+          "Revenue insight skipped",
+        );
+
+        return [];
+      }
+
+      const members = allMembers.filter((member) => member.status === "active");
+      if (members.length) {
+        const schedules = await Promise.all(
+          members.map((member) =>
+            ctx.services.scheduleService.getSchedule(
+              start.plus({ hours: 12 }).toJSDate(),
+              end.minus({ days: 1 }).plus({ hours: 12 }).toJSDate(),
+              member._id,
+            ),
+          ),
+        );
+
+        let recentMinutes = 0;
+        let baselineMinutes = 0;
+        for (const schedule of schedules) {
+          for (const [date, shifts] of Object.entries(schedule)) {
+            if (date < start.toISODate()! || date >= end.toISODate()!) continue;
+
+            const minutes = shifts.reduce((sum, shift) => {
+              const start = parseTime(shift.start);
+              const end = parseTime(shift.end);
+
+              return (
+                sum +
+                Math.max(
+                  0,
+                  end.hour * 60 + end.minute - start.hour * 60 - start.minute,
+                )
+              );
+            }, 0);
+
+            if (date >= end.minus({ weeks: 1 }).toISODate()!) {
+              recentMinutes += minutes;
+            } else baselineMinutes += minutes;
+          }
+        }
+
+        if (
+          baselineMinutes > 0 &&
+          recentMinutes <= (baselineMinutes / 4) * 0.8
+        ) {
+          logger.debug(
+            {
+              detectorId: "revenue",
+              reason: "reduced_capacity",
+              recentMinutes,
+              baselineMinutes,
+            },
+            "Revenue insight skipped",
+          );
+
+          return [];
+        }
+
+        logger.debug(
+          { detectorId: "revenue", recentMinutes, baselineMinutes },
+          "Revenue capacity comparison completed",
+        );
+      } else {
+        logger.debug(
+          { detectorId: "revenue", reason: "no_active_members" },
+          "Revenue capacity comparison unavailable",
+        );
+      }
+
       const financials = createFinancialOverviewQueries(ctx.organizationId);
       const [current, baseline] = await Promise.all([
         financials.getFinancialMetrics({
@@ -1136,6 +1263,18 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
         });
 
       const average = baseline.netPayments / 4;
+      logger.debug(
+        {
+          detectorId: "revenue",
+          paidCount,
+          eligible:
+            paidCount >= 20 &&
+            average > 0 &&
+            current.netPayments <= average * 0.8,
+        },
+        "Revenue comparison completed",
+      );
+
       return paidCount >= 20 &&
         average > 0 &&
         current.netPayments <= average * 0.8
@@ -1183,6 +1322,11 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                   id: "review",
                   kind: "link",
                   href: "/dashboard/financials/overview",
+                },
+                {
+                  id: "prepare",
+                  kind: "prepare",
+                  assets: ["discount", "email"],
                 },
               ],
             },

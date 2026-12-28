@@ -40,6 +40,7 @@ import { toastPromise } from "@hacado/ui/sonner";
 import { ToolbarButton } from "@hacado/ui/toolbar";
 import { formatArguments } from "@hacado/utils/format-arguments";
 import { generateSlugPreview } from "@hacado/utils/page";
+import { websiteSeoArguments } from "@hacado/utils/page-seo-arguments";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink, Settings as SettingsIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -77,7 +78,15 @@ export const PageForm: React.FC<{
   apps?: { appId: string; appName: string }[];
   websiteUrl: string;
   layoutTemplateServices: LayoutTemplateService[];
-}> = ({ initialData, config, apps, websiteUrl, layoutTemplateServices }) => {
+  seoDemoArguments: Record<string, unknown>;
+}> = ({
+  initialData,
+  config,
+  apps,
+  websiteUrl,
+  layoutTemplateServices,
+  seoDemoArguments,
+}) => {
   const t = useI18n("admin");
 
   const cachedUniqueSlugCheck = useDebounceCacheFn(
@@ -292,10 +301,13 @@ export const PageForm: React.FC<{
     () =>
       formatArguments(
         {
+          ...seoDemoArguments,
+          ...websiteSeoArguments(config.brand),
           title,
           slug,
           language,
           description,
+          keywords,
           published,
           publishDate,
           tags,
@@ -315,9 +327,11 @@ export const PageForm: React.FC<{
       ),
     [
       title,
+      seoDemoArguments,
       slug,
       language,
       description,
+      keywords,
       published,
       publishDate,
       tags,

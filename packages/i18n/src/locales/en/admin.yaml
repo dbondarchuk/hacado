@@ -1151,8 +1151,7 @@ appointments:
     payments: Payments
     communications: Communications
     noCommunications: No communications
-    noCommunicationsDescription:
-      Messages for this appointment will show up here.
+    noCommunicationsDescription: Messages for this appointment will show up here.
     history: History
     details: Details
   detail:
@@ -1464,8 +1463,7 @@ customers:
   noFilesDescription: Uploaded files for this customer will show up here.
   communications: Communications
   noCommunications: No communications
-  noCommunicationsDescription:
-    Messages sent to or received from this customer will show up here.
+  noCommunicationsDescription: Messages sent to or received from this customer will show up here.
   smsConsent:
     title: Text messages
     inactive: This customer has not agreed to receive text messages.
@@ -1658,6 +1656,8 @@ pages:
     doNotCombineKeywordsTooltip:
       Should the page keywords be combined with website
       keywords
+    seoVariablesTooltip: Use website variables in any field and page variables in other fields. A field's own variable is empty. Turn on the corresponding “Do not combine” option when including website values yourself.
+    seoDefaults: Defaults
     fullWidthPage: Full width page
     fullWidthPageTooltip: If enabled, page will not be wrapped in Container element
     language: Language
@@ -3892,6 +3892,7 @@ dashboard:
     calendar: Calendar
     pendingAppointments: Pending Appointments
 communications:
+  paymentResourceUnavailable: "The payment link is unavailable. Reconnect the Payment Links app or remove the payment fields from this message."
   status:
     preparing: Preparing
     sending: Sending
@@ -4982,7 +4983,7 @@ avo:
     sendFailed: Request failed. Your draft has been restored.
     message: Avo could not complete this request. Please try again.
     contactSupport: If the problem continues, contact support and provide ID {id}.
-    messageId: 'ID: {id}'
+    messageId: "ID: {id}"
     rateLimit: Too many requests were made. Please wait a moment.
     timeout: The request took too long to complete.
     blocked: The website blocked the request.
@@ -5001,6 +5002,30 @@ avo:
   appliedUpdateCustomer: Customer updated.
 
 avoInsights:
+  emailTemplateHint: "Save the template to use in emails you send yourself."
+  discountCodeHint: "The first code on the selected discount will be used."
+  discountDraftHint: "Leave the selection empty and prepare materials to let Avo draft a discount from your brief. Defaults: 10% off for 30 days, one use per customer, with a generated code. Review before saving."
+  discountMaterial: "Discount"
+  discountDraftTitle: "Proposed discount"
+  discountDraftNotCreated: "This proposal is not saved yet and will be lost when you close the insight. Creating it makes it available according to its settings."
+  discountDraftDisabled: "This discount will be created disabled."
+  discountDraftRestrictions: "Additional booking or service restrictions apply; open Edit proposal to review them."
+  editDiscountDraft: "Edit proposal"
+  saveDiscountDraft: "Save proposal"
+  creatingDiscount: "Creating discount…"
+  discountCreateFailed: "Couldn't create the discount. Check its details and try again."
+  discountStarts: "Starts"
+  discountExpires: "Expires"
+  discountMaxUsage: "Maximum uses"
+  discountMaxPerCustomer: "Uses per customer"
+  discountCreateHint: "Create a discount and use its code wherever you choose."
+  discountTemplateHint: "Discount variables in the selected template will use this offer. Other template text stays unchanged."
+  selectDiscount: "Select a discount (optional)"
+  createDiscount: "Create discount"
+  discountEmailHint: "Copy a code to share it yourself. Generated emails use the first code and current discount details. Review the offer before sharing."
+  returnDiscountHint: "The email is addressed to this customer. Discount codes can also be used by others who have the code. After changing the discount, regenerate the email."
+  discountUnavailable: "This discount is unavailable, inactive, or outside its valid dates. Select another discount."
+  discountBriefTooLong: "The brief is too long to include the discount details. Shorten it and try again."
   useExistingEmailTemplate: "Use an existing email template"
   allStatuses: "All statuses"
   allCategories: "All categories"
@@ -5133,6 +5158,7 @@ avoInsights:
   assets:
     page: Landing page
     email: Email
+    emailTemplate: Email template
     banner: Website banner
     social: Social captions
   occasions:

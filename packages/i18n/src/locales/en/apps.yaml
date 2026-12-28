@@ -107,6 +107,8 @@ scopes:
   needs-attention-provider: Needs attention provider
   quick-link-provider: Quick link provider
   demo-arguments-provider: Demo arguments provider
+  template-arguments-provider: Template arguments provider
+  template-resource-provider: Template resource provider
   communication-templates-provider: Communication templates provider
   sitemap-items-provider: Sitemap items provider
   page-seo-arguments-provider: Page SEO arguments provider

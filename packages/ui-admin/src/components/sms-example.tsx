@@ -48,8 +48,8 @@ function loadSmsPreviewArgs() {
           ...record,
           customerName,
           manageLink: `${websiteUrl}/my-cabinet`,
-          bookingUrl: `${websiteUrl}/book`,
-          paymentLinkUrl: `${websiteUrl}/pay`,
+          bookingLink: record.bookingLink || `${websiteUrl}/book`,
+          paymentLink: `${websiteUrl}/pay`,
           waitlistEntry: {
             name: customerName,
             service: { name: optionName },

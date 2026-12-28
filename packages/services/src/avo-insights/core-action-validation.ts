@@ -9,6 +9,16 @@ import { getDbConnection } from "../database";
 export const validateGiftBalanceAction: NonNullable<
   AvoInsightDetector["validateAction"]
 > = async (insight, action, context) => {
+  const logger = getLoggerFactory(
+    "AvoInsightsValidation",
+    context.organizationId,
+  )("validateGiftBalance");
+
+  logger.debug(
+    { detectorId: insight.detectorId },
+    "Checking gift balance action",
+  );
+
   const target = insight.target;
   if (
     action.asset !== "email" ||
@@ -16,6 +26,14 @@ export const validateGiftBalanceAction: NonNullable<
     target?.type !== "customer" ||
     !target.giftCardId
   ) {
+    logger.debug(
+      {
+        detectorId: insight.detectorId,
+        reason: "unsupported_action_or_target",
+      },
+      "Gift balance action rejected",
+    );
+
     return false;
   }
 
@@ -36,30 +54,59 @@ export const validateGiftBalanceAction: NonNullable<
     +new Date(card.createdAt) > +context.now - 60 * 86400000 ||
     (card.expiresAt && +new Date(card.expiresAt) <= +context.now)
   ) {
+    logger.debug(
+      {
+        detectorId: insight.detectorId,
+        reason: "card_or_customer_unavailable",
+      },
+      "Gift balance action rejected",
+    );
+
     return false;
   }
 
   const expiryDate = card.expiresAt ? new Date(card.expiresAt) : undefined;
   const createdDate = new Date(card.createdAt);
   if (Number.isNaN(+createdDate) || (expiryDate && Number.isNaN(+expiryDate))) {
+    logger.debug(
+      { detectorId: insight.detectorId, reason: "invalid_dates" },
+      "Gift balance action rejected",
+    );
+
     return false;
   }
 
   const expiry = expiryDate?.toISOString() ?? "";
-  return (
+  const valid =
     card.amountLeft === insightFactValue(insight.facts.balance) &&
     (card.code ?? "") === insightFactValue(insight.facts.code) &&
     expiry === (insightFactValue(insight.facts.expiresAt) ?? "") &&
     createdDate.toISOString() === insightFactValue(insight.facts.issuedAt) &&
     (insight.facts.amount === undefined ||
-      card.amount === insightFactValue(insight.facts.amount))
+      card.amount === insightFactValue(insight.facts.amount));
+
+  logger.debug(
+    {
+      detectorId: insight.detectorId,
+      valid,
+      reason: valid ? "eligible" : "card_changed",
+    },
+    "Gift balance action checked",
   );
+
+  return valid;
 };
 
 /** Check that the same completed visit still represents the customer's milestone. */
 export const validateMilestoneAction: NonNullable<
   AvoInsightDetector["validateAction"]
 > = async (insight, action, context) => {
+  const logger = getLoggerFactory(
+    "AvoInsightsValidation",
+    context.organizationId,
+  )("validateMilestone");
+
+  logger.debug({ detectorId: insight.detectorId }, "Checking milestone action");
   const { target } = insight;
   const lastVisit = new Date(String(insightFactValue(insight.facts.lastVisit)));
   const visits = insightFactValue(insight.facts.visits);
@@ -72,6 +119,14 @@ export const validateMilestoneAction: NonNullable<
     visits <= 0 ||
     visits % 10 !== 0
   ) {
+    logger.debug(
+      {
+        detectorId: insight.detectorId,
+        reason: "unsupported_action_or_target",
+      },
+      "Milestone action rejected",
+    );
+
     return false;
   }
 
@@ -80,6 +135,11 @@ export const validateMilestoneAction: NonNullable<
   );
 
   if (!customer || customer.isDeleted || customer.dontAllowBookings) {
+    logger.debug(
+      { detectorId: insight.detectorId, reason: "customer_unavailable" },
+      "Milestone action rejected",
+    );
+
     return false;
   }
 
@@ -87,7 +147,14 @@ export const validateMilestoneAction: NonNullable<
     "appointments",
   );
 
-  if (+lastVisit < +context.now - 366 * 86400000) return false;
+  if (+lastVisit < +context.now - 366 * 86400000) {
+    logger.debug(
+      { detectorId: insight.detectorId, reason: "visit_too_old" },
+      "Milestone action rejected",
+    );
+
+    return false;
+  }
 
   const [latest] = await appointments
     .find(
@@ -117,17 +184,32 @@ export const validateMilestoneAction: NonNullable<
     +new Date(latest.dateTime) !== +lastVisit ||
     +context.now - (+lastVisit + latest.totalDuration * 60000) > 7 * 86400000
   ) {
+    logger.debug(
+      { detectorId: insight.detectorId, reason: "visit_changed_or_expired" },
+      "Milestone action rejected",
+    );
+
     return false;
   }
 
-  return (
+  const valid =
     (await appointments.countDocuments({
       organizationId: context.organizationId,
       customerId: target.customerId,
       status: "confirmed",
       dateTime: { $lte: lastVisit },
-    })) === visits
+    })) === visits;
+
+  logger.debug(
+    {
+      detectorId: insight.detectorId,
+      valid,
+      reason: valid ? "eligible" : "visit_count_changed",
+    },
+    "Milestone action checked",
   );
+
+  return valid;
 };
 
 export const validateReturnAction: NonNullable<

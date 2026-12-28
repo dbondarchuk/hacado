@@ -8,8 +8,9 @@ import { AppJobRequest } from "@hacado/types/jobs";
 import { IServicesContainer } from "@hacado/types/services";
 import { formatPostalAddress, hasPostalAddress } from "@hacado/types/utils";
 import { formatAmountWithCurrency } from "@hacado/utils/currency";
-import { Args, getArguments } from "@hacado/utils/get-arguments";
+import { Args } from "@hacado/utils/get-arguments";
 import { templateSafeWithError } from "@hacado/utils/string";
+import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { DateTime } from "luxon";
 import { Readable } from "stream";
@@ -935,7 +936,7 @@ export class GiftCardStudioJobProcessor {
 
     const { customer, ...giftCard } = purchasedGiftCard;
 
-    const result = getArguments({
+    const result = await getTemplateArguments(this.services, {
       appointment: null,
       customer,
       config,

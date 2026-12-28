@@ -127,6 +127,7 @@
     "./combobox-async": "./src/components/combobox-async.tsx",
     "./command": "./src/components/command.tsx",
     "./context-menu": "./src/components/context-menu.tsx",
+    "./copy-button": "./src/components/copy-button.tsx",
     "./currency-percentage-input": "./src/components/currency-percentage-input.tsx",
     "./customer-otp-form": "./src/components/customer-otp-form.tsx",
     "./data-table-component": "./src/components/data-table-component.tsx",
