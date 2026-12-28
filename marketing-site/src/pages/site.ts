@@ -53,6 +53,7 @@ import {
   plans,
   pricingFaqs,
 } from "../content/site";
+import { faqJsonLd } from "./json-ld";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function pricingPage() {
@@ -105,7 +106,11 @@ export function pricingPage() {
           variant: "plans",
         }),
       ]),
-      section([sectionIntro({ title: "Billing FAQ" }), accordion(pricingFaqs)]),
+      section([
+        sectionIntro({ title: "Billing FAQ" }),
+        accordion(pricingFaqs),
+        faqJsonLd(pricingFaqs),
+      ]),
       ctaBand(
         "You can cancel at any time",
         "There's no contract. Card fees go to Stripe, Square or PayPal, and Hacado has no commission.",

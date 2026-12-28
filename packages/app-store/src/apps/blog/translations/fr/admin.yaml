@@ -271,6 +271,9 @@ statusText:
 block:
   postContainer:
     displayName: Conteneur d'articles de blog
+    generateJsonLd:
+      label: Générer les données JSON-LD
+      helperText: Ajoute des données structurées pour les moteurs de recherche. Activez cette option sur la page de l'article.
     postUrl:
       label: URL de la publication
       helperText: L'URL de l'article de blog. Utilisez [slug] comme espace réservé pour le post slug.

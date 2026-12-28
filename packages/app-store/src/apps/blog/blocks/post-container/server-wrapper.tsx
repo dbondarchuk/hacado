@@ -1,7 +1,13 @@
 import { BlogCommentsContext, BlogPost } from "../../models";
 import { BlogPublicAllKeys } from "../../translations/types";
 import { getBlogConfiguration } from "../get-blog-config";
+import { resolveAuthorNameFromPostAsync } from "../post-author/resolve-author";
 import { BlogPostContainerComponent } from "./component";
+import {
+  blogPostJsonLd,
+  serializeBlogPostJsonLd,
+  shouldGeneratePostJsonLd,
+} from "./json-ld";
 import { publicBlogPost } from "./public-blog-post";
 import { BlogPostContainerReaderProps } from "./schema";
 
@@ -15,6 +21,9 @@ type BlogPostContainerServerWrapperProps = {
     post?: BlogPost;
     _item?: BlogPost;
     slug?: string;
+    path?: string;
+    searchParams?: { preview?: unknown };
+    general?: { name?: string };
     params?: {
       slug?: string;
     };
@@ -183,6 +192,47 @@ export const BlogPostContainerServerWrapper = async ({
   }
 
   const postLink = generatePostLink(fetchedPost?.slug);
+  let jsonLd: string | undefined;
+  if (
+    shouldGeneratePostJsonLd({
+      enabled: props?.generateJsonLd,
+      post: fetchedPost,
+      postLink,
+      path: args?.path,
+      slug,
+      preview: args?.searchParams?.preview,
+    }) &&
+    fetchedPost &&
+    postLink
+  ) {
+    try {
+      const { getWebsiteUrl } = await import("@hacado/utils/website");
+      const organization =
+        await servicesContainer.organizationService.getOrganization();
+
+      if (organization) {
+        const authorName = await resolveAuthorNameFromPostAsync(
+          fetchedPost,
+          organizationId,
+        ).catch((error) => {
+          logger.warn({ error }, "Failed to resolve blog post JSON-LD author");
+          return null;
+        });
+
+        jsonLd = serializeBlogPostJsonLd(
+          blogPostJsonLd({
+            post: fetchedPost,
+            postLink,
+            websiteUrl: getWebsiteUrl(organization),
+            authorName,
+            publisherName: args?.general?.name,
+          }),
+        );
+      }
+    } catch (error) {
+      logger.error({ error }, "Failed to generate blog post JSON-LD");
+    }
+  }
 
   if (!args?.blogCommentsConfig) {
     logger.info({ organizationId, appId }, "Getting blog comments config");
@@ -205,17 +255,25 @@ export const BlogPostContainerServerWrapper = async ({
   );
 
   return (
-    <BlogPostContainerComponent
-      args={containerArgs}
-      post={fetchedPost}
-      error={error}
-      postLink={postLink}
-      children={children}
-      style={style}
-      blockBase={blockBase}
-      restProps={restProps}
-      isEditor={false}
-      appId={appId}
-    />
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+      )}
+      <BlogPostContainerComponent
+        args={containerArgs}
+        post={fetchedPost}
+        error={error}
+        postLink={postLink}
+        children={children}
+        style={style}
+        blockBase={blockBase}
+        restProps={restProps}
+        isEditor={false}
+        appId={appId}
+      />
+    </>
   );
 };

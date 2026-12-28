@@ -753,6 +753,8 @@ export const BlogTemplates: (
         data: {
           ...BlogPostContainerPropsDefaults,
           props: {
+            ...BlogPostContainerPropsDefaults.props,
+            generateJsonLd: true,
             children: [
               {
                 type: "Heading",

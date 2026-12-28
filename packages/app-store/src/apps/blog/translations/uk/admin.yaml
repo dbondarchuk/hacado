@@ -271,6 +271,9 @@ statusText:
 block:
   postContainer:
     displayName: Контейнер запису блогу
+    generateJsonLd:
+      label: Створювати JSON-LD
+      helperText: Додає структуровані дані для пошукових систем. Увімкніть на сторінці окремого запису.
     postUrl:
       label: URL запису
       helperText: Шаблон URL для записів блогу. Використовуйте [slug] як заповнювач для слагу запису.

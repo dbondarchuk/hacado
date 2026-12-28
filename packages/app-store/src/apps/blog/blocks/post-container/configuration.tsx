@@ -1,6 +1,10 @@
 "use client";
 
-import { AppSelectorInput, PageInput } from "@hacado/builder/inputs";
+import {
+  AppSelectorInput,
+  BooleanInput,
+  PageInput,
+} from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
@@ -78,6 +82,18 @@ export const BlogPostContainerConfiguration = deepMemo(
             "block.postContainer.postUrl.helperText" satisfies BlogAdminKeys,
           )}
         />
+        <div className="flex flex-col gap-1">
+          <BooleanInput
+            label={t("block.postContainer.generateJsonLd.label")}
+            defaultValue={data.props?.generateJsonLd ?? false}
+            onChange={(value) =>
+              updateProps({ ...data.props, generateJsonLd: value })
+            }
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("block.postContainer.generateJsonLd.helperText")}
+          </p>
+        </div>
       </StylesConfigurationPanel>
     );
   },

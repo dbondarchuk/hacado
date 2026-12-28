@@ -24,6 +24,7 @@ import {
   TEMPLATE_PREVIEWS_URL,
   testimonial,
 } from "../content/site";
+import { faqJsonLd, siteJsonLd, softwareApplicationJsonLd } from "./json-ld";
 import { keywords } from "./shared";
 
 const trustNames = [
@@ -262,6 +263,9 @@ export function homePage() {
     description: `${site.tagline} ${site.heroBody}`,
     keywords: keywords("scheduling software", "booking website"),
     children: [
+      siteJsonLd(),
+      softwareApplicationJsonLd(),
+      faqJsonLd(homeFaqs),
       ...editorial.before,
       section([
         sectionIntro({

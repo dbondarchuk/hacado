@@ -1,0 +1,70 @@
+import { toAbsoluteWebsiteUrl } from "@hacado/utils/website";
+import type { BlogPost } from "../../models/blog-post";
+
+export function shouldGeneratePostJsonLd(args: {
+  enabled?: boolean;
+  post: BlogPost | null;
+  postLink: string | null;
+  path?: string;
+  slug?: string;
+  preview?: unknown;
+}) {
+  if (
+    !args.enabled ||
+    !args.post?.isPublished ||
+    !args.postLink ||
+    args.preview
+  ) {
+    return false;
+  }
+
+  if (!args.slug || args.slug !== args.post.slug || !args.path) return false;
+
+  return (
+    args.postLink.replace(/^\/+|\/+$/g, "") ===
+    args.path.replace(/^\/+|\/+$/g, "")
+  );
+}
+
+export function blogPostJsonLd(args: {
+  post: BlogPost;
+  websiteUrl: string;
+  postLink: string;
+  authorName?: string | null;
+  publisherName?: string | null;
+}) {
+  const { post, websiteUrl, postLink, authorName, publisherName } = args;
+  const url = toAbsoluteWebsiteUrl(websiteUrl, postLink);
+  const date = new Date(post.publicationDate);
+  const image = post.featuredImage?.trim();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: post.title,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    ...(Number.isNaN(date.getTime())
+      ? {}
+      : { datePublished: date.toISOString() }),
+    ...(authorName?.trim()
+      ? { author: { "@type": "Person", name: authorName.trim() } }
+      : {}),
+    ...(publisherName?.trim()
+      ? {
+          publisher: {
+            "@type": "Organization",
+            name: publisherName.trim(),
+            url: websiteUrl,
+          },
+        }
+      : {}),
+    ...(image ? { image: toAbsoluteWebsiteUrl(websiteUrl, image) } : {}),
+  };
+}
+
+export function serializeBlogPostJsonLd(
+  data: ReturnType<typeof blogPostJsonLd>,
+) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

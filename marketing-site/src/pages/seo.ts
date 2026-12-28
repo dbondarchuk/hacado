@@ -1,63 +1,29 @@
 /** Topic landing pages + redirects. */
 import {
-  allSeoLandingPages,
-  seoLandingAlternativeRedirects,
-  type SeoLandingPage,
-} from "../content/seoPages";
-import {
   accordion,
-  banner,
-  bid,
   bulletRow,
-  button,
   C,
-  cardLink,
-  comparePointCard,
-  comparisonTable,
   container,
-  cookieAcknowledgmentBanner,
   ctaBand,
-  ctaButtonWidth,
-  customHtml,
-  DOCS_URL,
-  featuresShowcase,
-  formsForm,
   gap,
-  GITHUB_ISSUES_URL,
-  grid,
   heading,
-  homeHero,
-  icon,
-  image,
-  inlineText,
-  integrationFeatureItem,
-  lightbox,
-  link,
-  marketingFeatureItem,
-  pad,
   pageDoc,
   pageHero,
-  planCard,
-  radius,
-  relatedLinks,
   redirect,
-  scrollingLogos,
+  relatedLinks,
   section,
   sectionIntro,
   size,
   spacer,
-  SIGNUP_URL as START,
-  statCell,
-  step,
-  SUPPORT_EMAIL,
   sv,
-  templatesBrowseSection,
-  testimonialCard,
   text,
-  texts,
 } from "../blocks";
+import {
+  seoLandingAlternativeRedirects,
+  type SeoLandingPage,
+} from "../content/seoPages";
+import { faqJsonLd } from "./json-ld";
 import { HERO_HEADER_NAME, keywords } from "./shared";
-import { faqJsonLd } from "./compare";
 
 export function seoLandingPage(p: SeoLandingPage) {
   const cta = p.cta ?? {
@@ -135,5 +101,3 @@ export function seoLandingRedirectPages() {
     }),
   );
 }
-
-

@@ -7,7 +7,6 @@ import {
   comparisonTable,
   creamCard,
   ctaBand,
-  customHtml,
   gap,
   grid,
   heading,
@@ -30,22 +29,8 @@ import {
   competitorRows,
   otherTools,
 } from "../content/site";
+import { faqJsonLd } from "./json-ld";
 import { HERO_HEADER_NAME, keywords } from "./shared";
-
-export function faqJsonLd(faqs: { q: string; a: string }[]) {
-  const payload = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-  return customHtml(
-    `<script type="application/ld+json">${JSON.stringify(payload).replace(/</g, "\\u003c")}</script>`,
-  );
-}
 
 export function compareHubPage() {
   return pageDoc({
@@ -135,9 +120,13 @@ export function compareHubPage() {
 
 export function comparePage(c: (typeof comparePages)[number]) {
   const pricing = comparePricing[c.slug];
-  const audienceLink = c.slug === "squire" || c.slug === "styleseat"
-    ? { label: "For hair stylists and barbers", href: "/use-cases/hair-stylists" }
-    : { label: "For salons and clinics", href: "/use-cases/salons-clinics" };
+  const audienceLink =
+    c.slug === "squire" || c.slug === "styleseat"
+      ? {
+          label: "For hair stylists and barbers",
+          href: "/use-cases/hair-stylists",
+        }
+      : { label: "For salons and clinics", href: "/use-cases/salons-clinics" };
   const cta = c.cta ?? {
     title: "See Hacado on your services",
     body: "Start free. Compare with your real week, not a spreadsheet.",
@@ -179,9 +168,7 @@ export function comparePage(c: (typeof comparePages)[number]) {
                 checkmarks: true,
               }),
               text(pricing.note),
-              relatedLinks([
-                { label: "Hacado pricing", href: "/pricing" },
-              ]),
+              relatedLinks([{ label: "Hacado pricing", href: "/pricing" }]),
             ]),
           ]
         : []),
@@ -204,8 +191,14 @@ export function comparePage(c: (typeof comparePages)[number]) {
           body: "See how the website, booking, and payment tools work for your business.",
         }),
         relatedLinks([
-          { label: "Booking website builder", href: "/features/website-builder" },
-          { label: "Scheduling and availability", href: "/features/scheduling" },
+          {
+            label: "Booking website builder",
+            href: "/features/website-builder",
+          },
+          {
+            label: "Scheduling and availability",
+            href: "/features/scheduling",
+          },
           { label: "Payments and deposits", href: "/features/payments" },
           { label: "Team management", href: "/features/team" },
           ...(pricing ? [audienceLink] : []),

@@ -271,6 +271,9 @@ statusText:
 block:
   postContainer:
     displayName: Blog Post Container
+    generateJsonLd:
+      label: Generate JSON-LD
+      helperText: Add structured data for search engines. Enable this on the individual post page.
     postUrl:
       label: Post URL
       helperText: The URL of the blog post. Use [slug] as a placeholder for the post slug.

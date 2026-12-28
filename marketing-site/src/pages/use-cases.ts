@@ -1,58 +1,28 @@
 /** Use-case hub + detail pages. */
-import { useCases } from "../content/useCases";
 import {
   accordion,
-  banner,
-  bid,
   bulletRow,
-  button,
   C,
   cardLink,
-  comparePointCard,
-  comparisonTable,
   container,
   creamCard,
-  cookieAcknowledgmentBanner,
   ctaBand,
-  ctaButtonWidth,
-  customHtml,
-  DOCS_URL,
-  featuresShowcase,
-  formsForm,
-  gap,
-  GITHUB_ISSUES_URL,
   grid,
   heading,
-  homeHero,
-  icon,
-  image,
-  inlineText,
-  integrationFeatureItem,
   lightbox,
-  link,
-  marketingFeatureItem,
-  pad,
   pageDoc,
   pageHero,
-  planCard,
-  radius,
   relatedLinks,
-  redirect,
-  scrollingLogos,
   section,
   sectionIntro,
   size,
   spacer,
-  SIGNUP_URL as START,
-  statCell,
   step,
-  SUPPORT_EMAIL,
   sv,
-  templatesBrowseSection,
-  testimonialCard,
   text,
-  texts,
 } from "../blocks";
+import { useCases } from "../content/useCases";
+import { faqJsonLd } from "./json-ld";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function useCasesHubPage() {
@@ -187,11 +157,17 @@ export function useCasePage(u: (typeof useCases)[number]) {
           "repeat(3, minmax(0, 1fr))",
         ),
       ]),
-      section([sectionIntro({ title: "FAQ" }), accordion(u.faqs)]),
+      section([
+        sectionIntro({ title: "FAQ" }),
+        accordion(u.faqs),
+        faqJsonLd(u.faqs),
+      ]),
       u.related.length
         ? section([
             sectionIntro({ title: "Related" }),
-            relatedLinks(u.related.map((r) => ({ label: r.label, href: r.href }))),
+            relatedLinks(
+              u.related.map((r) => ({ label: r.label, href: r.href })),
+            ),
           ])
         : spacer(0),
       ctaBand(
@@ -201,5 +177,3 @@ export function useCasePage(u: (typeof useCases)[number]) {
     ],
   });
 }
-
-

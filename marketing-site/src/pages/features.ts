@@ -30,6 +30,7 @@ import {
   SIGNUP_URL,
   TEMPLATE_PREVIEWS_URL,
 } from "../content/site";
+import { faqJsonLd } from "./json-ld";
 import { HERO_HEADER_NAME, keywords } from "./shared";
 
 export function featuresHubPage() {
@@ -241,9 +242,12 @@ export function featurePage(f: (typeof features)[number]) {
           "repeat(3, minmax(0, 1fr))",
         ),
       ]),
-      section([sectionIntro({ title: "FAQ" }), accordion(f.faqs)], {
-        maxWidth: size(72, "rem"),
-      }),
+      section(
+        [sectionIntro({ title: "FAQ" }), accordion(f.faqs), faqJsonLd(f.faqs)],
+        {
+          maxWidth: size(72, "rem"),
+        },
+      ),
       ctaBand(f.cta.title, f.cta.body),
     ],
   });

@@ -27,6 +27,12 @@ export const BlogPostContainerPropsSchema = z.object({
         .describe(
           "Post detail URL template; must include the [slug] placeholder.",
         ),
+      generateJsonLd: z
+        .boolean()
+        .optional()
+        .describe(
+          "Generate structured data for the published post on its detail page.",
+        ),
     })
     .describe("Block configuration props"),
 });
@@ -77,5 +83,6 @@ export const BlogPostContainerPropsDefaults = {
   props: {
     children: [],
     postUrl: "/blog/[slug]",
+    generateJsonLd: false,
   },
 } as const satisfies BlogPostContainerProps;

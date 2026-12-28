@@ -271,6 +271,9 @@ statusText:
 block:
   postContainer:
     displayName: Contenedor de publicaciones de blog
+    generateJsonLd:
+      label: Generar JSON-LD
+      helperText: Añade datos estructurados para buscadores. Activa esta opción en la página de la entrada.
     postUrl:
       label: URL de publicación
       helperText: La URL de la publicación del blog. Utilice [slug] como marcador de posición para el slug de publicación.
