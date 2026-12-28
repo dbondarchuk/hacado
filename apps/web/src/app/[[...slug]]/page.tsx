@@ -9,6 +9,7 @@ import {
   mergeBaseAndAppMetadata,
 } from "@/utils/page-metadata";
 import {
+  canonicalPageUrl,
   collectPageSeoArgs,
   resolvePageSeoFields,
   resolvePublicPageSeoFields,
@@ -243,6 +244,7 @@ export async function generateMetadata(
 
     const slugPath = params.slug?.join("/") || "home";
     const websiteUrl = await getWebsiteUrl();
+    const canonical = canonicalPageUrl(websiteUrl, params.slug);
 
     const takeover = await resolvePublicPageTakeover(
       slugPath,
@@ -269,6 +271,7 @@ export async function generateMetadata(
         title,
         description,
         keywords,
+        alternates: canonical ? { canonical } : undefined,
         robots: takeover.claim.noIndex
           ? { index: false, follow: false }
           : undefined,
@@ -329,6 +332,7 @@ export async function generateMetadata(
         title,
         description,
         keywords,
+        alternates: canonical ? { canonical } : undefined,
         icons: await buildSiteIconsMetadata(),
         openGraph: {
           title,

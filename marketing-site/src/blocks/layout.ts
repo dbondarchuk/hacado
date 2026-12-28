@@ -181,6 +181,10 @@ export function pageDoc(opts: {
     keywords?: boolean;
   };
 }) {
+  if (!opts.description.trim()) {
+    throw new Error(`Marketing page "${opts.slug}" requires a description.`);
+  }
+
   return {
     title: opts.title,
     slug: opts.slug,
@@ -189,7 +193,7 @@ export function pageDoc(opts: {
     published: true,
     fullWidth: true,
     ...(opts.headerName ? { headerName: opts.headerName } : {}),
-    ...(opts.doNotCombine ? { doNotCombine: opts.doNotCombine } : {}),
+    doNotCombine: { ...opts.doNotCombine, description: true },
     content: pageContent(opts.children),
   };
 }

@@ -258,10 +258,13 @@ export function homePage() {
   });
 
   return pageDoc({
-    title: "Home",
+    title: "Hacado - Booking Website Builder for Salons & Studios",
     slug: "home",
     description: `${site.tagline} ${site.heroBody}`,
     keywords: keywords("scheduling software", "booking website"),
+    doNotCombine: {
+      title: true,
+    },
     children: [
       siteJsonLd(),
       softwareApplicationJsonLd(),

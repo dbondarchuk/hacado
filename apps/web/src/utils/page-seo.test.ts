@@ -3,9 +3,33 @@ import type { Page } from "@hacado/types/pages";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canonicalPageUrl,
   resolvePageSeoFields,
   resolvePublicPageSeoFields,
 } from "./page-seo-fields";
+
+test("builds canonical URLs from the site and resolved path without query parameters", () => {
+  const site = "https://hacado.com?utm_source=test";
+  assert.equal(canonicalPageUrl(site), "https://hacado.com/");
+  assert.equal(canonicalPageUrl(site, ["home"]), "https://hacado.com/");
+  assert.equal(
+    canonicalPageUrl(site, ["pricing"]),
+    "https://hacado.com/pricing",
+  );
+
+  assert.equal(canonicalPageUrl(site, ["blog"]), "https://hacado.com/blog");
+  assert.equal(
+    canonicalPageUrl(site, ["blog", "a post"]),
+    "https://hacado.com/blog/a%20post",
+  );
+
+  assert.equal(
+    canonicalPageUrl("https://salon.example", ["pricing"]),
+    "https://salon.example/pricing",
+  );
+
+  assert.equal(canonicalPageUrl("https://undefined", ["pricing"]), undefined);
+});
 
 const brand = {
   title: "Website",

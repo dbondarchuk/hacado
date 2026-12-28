@@ -2,6 +2,12 @@ import type { PageSeoArguments } from "@hacado/types/apps";
 import type { BrandConfiguration } from "@hacado/types/configuration/brand";
 import type { Page } from "@hacado/types/pages";
 import { resolvePageSeoArguments } from "@hacado/utils/page-seo-arguments";
+import { customerPageUrl } from "@hacado/utils/website";
+
+export function canonicalPageUrl(websiteUrl: string, segments?: string[]) {
+  const path = segments?.map(encodeURIComponent).join("/");
+  return customerPageUrl(websiteUrl, path);
+}
 
 export function seoArgString(
   seoArgs: PageSeoArguments,
