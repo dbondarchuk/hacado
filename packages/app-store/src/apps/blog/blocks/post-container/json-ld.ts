@@ -36,6 +36,12 @@ export function blogPostJsonLd(args: {
   const { post, websiteUrl, postLink, authorName, publisherName } = args;
   const url = toAbsoluteWebsiteUrl(websiteUrl, postLink);
   const date = new Date(post.publicationDate);
+  const modified = post.updatedAt ? new Date(post.updatedAt) : null;
+  const validModified =
+    modified &&
+    !Number.isNaN(modified.getTime()) &&
+    (Number.isNaN(date.getTime()) || modified >= date);
+
   const image = post.featuredImage?.trim();
   return {
     "@context": "https://schema.org",
@@ -47,6 +53,7 @@ export function blogPostJsonLd(args: {
     ...(Number.isNaN(date.getTime())
       ? {}
       : { datePublished: date.toISOString() }),
+    ...(validModified ? { dateModified: modified.toISOString() } : {}),
     ...(authorName?.trim()
       ? { author: { "@type": "Person", name: authorName.trim() } }
       : {}),

@@ -16,45 +16,77 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 3,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Managing your time effectively is one of the most important skills you can develop. Whether you're juggling work, family, or personal projects, good time management can help you achieve more and reduce stress.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Here are some key strategies that can help you get started:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Plan your day the night before" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Set clear priorities for your tasks" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Break large projects into smaller steps" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "blockquote",
         children: [
           {
-            type: "p",
+            type: "listItem",
             children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Plan your day the night before",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Set clear priorities for your tasks",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Break large projects into smaller steps",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "quote",
+        children: [
+          {
+            type: "paragraph",
+            content: [
               {
                 text: "The key is not to prioritize what's on your schedule, but to schedule your priorities.",
               },
@@ -63,36 +95,66 @@ export const blogPostsListFixtures: BlogPost[] = [
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "To implement these strategies effectively, follow these steps:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Start by identifying your most important goals" }],
-        indent: 1,
+        type: "list",
+        ordered: true,
         listStyleType: "decimal",
-      },
-      {
-        type: "p",
+        indent: 1,
         children: [
-          { text: "Create a daily schedule that reflects your priorities" },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Start by identifying your most important goals",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Create a daily schedule that reflects your priorities",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Review and adjust your plan regularly",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
         ],
-        indent: 1,
-        listStyleType: "decimal",
       },
       {
-        type: "p",
-        children: [{ text: "Review and adjust your plan regularly" }],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Remember, the journey of a thousand miles begins with a single step. Start implementing these tips today!",
           },
@@ -116,58 +178,90 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 2,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Starting your day with a solid routine can set the tone for everything that follows. A good morning routine doesn't have to be complicated-it just needs to work for you.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Here are some simple principles that can transform your mornings:",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Wake up at the same time every day, even on weekends. This helps regulate your body's internal clock and makes waking up easier over time.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "There are several key elements that make a morning routine effective:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Hydration first thing in the morning" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Light exercise or stretching" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "A few minutes of quiet reflection or meditation" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
         children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Hydration first thing in the morning",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Light exercise or stretching",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "A few minutes of quiet reflection or meditation",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
           {
             text: "Remember, the best routine is one you can stick to consistently. Start small and build from there.",
           },
@@ -191,35 +285,35 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 1,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "A well-organized home can reduce stress and make daily life more enjoyable. You don't need a complete overhaul-small, consistent changes can make a big difference.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "The key to successful organization is having a system that works for your lifestyle:",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Start with one room or area at a time. Trying to organize everything at once can be overwhelming and lead to giving up.",
           },
         ],
       },
       {
-        type: "blockquote",
+        type: "quote",
         children: [
           {
-            type: "p",
-            children: [
+            type: "paragraph",
+            content: [
               {
                 text: "A place for everything, and everything in its place. This simple principle can transform your home.",
               },
@@ -228,8 +322,8 @@ export const blogPostsListFixtures: BlogPost[] = [
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Key benefits of an organized space include less time spent looking for things, reduced stress, and a more peaceful environment.",
           },
@@ -253,70 +347,132 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 0,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Meal planning is one of the best ways to save money and eat healthier. With a little preparation, you can reduce food waste and avoid expensive last-minute takeout.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Break down your meal planning into manageable steps:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Plan meals around what's on sale" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Cook in batches for multiple meals" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
         children: [
-          { text: "Use versatile ingredients that work in multiple dishes" },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Plan meals around what's on sale",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Cook in batches for multiple meals",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Use versatile ingredients that work in multiple dishes",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
         ],
-        indent: 1,
-        listStyleType: "disc",
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "To get started with meal planning, follow these steps:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Choose recipes for the week ahead" }],
-        indent: 1,
+        type: "list",
+        ordered: true,
         listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Make a shopping list based on your meal plan" }],
         indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Prep ingredients in advance when possible" }],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
         children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Choose recipes for the week ahead",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Make a shopping list based on your meal plan",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Prep ingredients in advance when possible",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
           {
             text: "Remember: meal planning gets easier with practice. Start with planning just a few days at a time!",
           },
@@ -340,27 +496,27 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 5,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Reading regularly can expand your knowledge, reduce stress, and improve your focus. If you want to read more but struggle to find the time, these tips can help you build a sustainable reading habit.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Start with books that genuinely interest you. Don't feel pressured to read what others think you should-choose topics and genres that excite you.",
           },
         ],
       },
       {
-        type: "blockquote",
+        type: "quote",
         children: [
           {
-            type: "p",
-            children: [
+            type: "paragraph",
+            content: [
               {
                 text: "The more that you read, the more things you will know. The more that you learn, the more places you'll go.",
               },
@@ -369,8 +525,8 @@ export const blogPostsListFixtures: BlogPost[] = [
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Key strategies for building a reading habit include setting aside dedicated time each day, carrying a book with you, and joining a book club or reading community for accountability.",
           },
@@ -394,42 +550,74 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 4,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "You don't need a gym membership or expensive equipment to stay active. There are plenty of effective exercises you can do right at home with minimal or no equipment.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Start with simple bodyweight exercises that you can do anywhere:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Bodyweight squats and lunges" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Push-ups and planks" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Yoga or stretching routines" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
         children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Bodyweight squats and lunges",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Push-ups and planks",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Yoga or stretching routines",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
           {
             text: "The key is consistency. Even 15-20 minutes of daily movement can make a significant difference in your health and energy levels.",
           },
@@ -453,57 +641,85 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 3,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Traveling doesn't have to break the bank. With careful planning and some smart strategies, you can explore new places without spending a fortune.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Start by researching your destination thoroughly. Look for free activities, local markets, and affordable dining options.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "To plan a budget-friendly trip, follow these steps:",
           },
         ],
       },
       {
-        type: "p",
-        children: [
-          { text: "Set a realistic budget before you start planning" },
-        ],
-        indent: 1,
+        type: "list",
+        ordered: true,
         listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Book flights and accommodations in advance" }],
         indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [
-          { text: "Look for package deals and travel during off-peak seasons" },
-        ],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "blockquote",
         children: [
           {
-            type: "p",
+            type: "listItem",
             children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Set a realistic budget before you start planning",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Book flights and accommodations in advance",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Look for package deals and travel during off-peak seasons",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "quote",
+        children: [
+          {
+            type: "paragraph",
+            content: [
               {
                 text: "Travel is the only thing you buy that makes you richer. Plan wisely and you can see the world without emptying your wallet.",
               },
@@ -529,42 +745,74 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 2,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Strong relationships are the foundation of a happy and fulfilling life. Whether with family, friends, or colleagues, investing in relationships pays dividends in the long run.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Here are some fundamental principles for building better connections:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Practice active listening" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Show genuine interest in others" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Be reliable and keep your commitments" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
         children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Practice active listening",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Show genuine interest in others",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Be reliable and keep your commitments",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
           {
             text: "Remember that good relationships require effort from both sides. Communication, respect, and understanding are key to maintaining strong bonds.",
           },
@@ -588,49 +836,77 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 11,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "In our fast-paced world, stress has become a common part of daily life. Learning to manage stress effectively is crucial for both mental and physical health.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Mindfulness practices can help you stay grounded and reduce anxiety. Here are some effective techniques:",
           },
         ],
       },
       {
-        type: "p",
-        children: [
-          { text: "Start with just five minutes of daily meditation" },
-        ],
-        indent: 1,
+        type: "list",
+        ordered: true,
         listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [
-          { text: "Practice deep breathing exercises throughout the day" },
-        ],
         indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Take regular breaks to check in with yourself" }],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "blockquote",
         children: [
           {
-            type: "p",
+            type: "listItem",
             children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Start with just five minutes of daily meditation",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Practice deep breathing exercises throughout the day",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Take regular breaks to check in with yourself",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "quote",
+        children: [
+          {
+            type: "paragraph",
+            content: [
               {
                 text: "The present moment is the only time over which we have dominion. Practice being fully present.",
               },
@@ -639,8 +915,8 @@ export const blogPostsListFixtures: BlogPost[] = [
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Remember that stress management is a skill that improves with practice. Be patient with yourself as you develop these habits.",
           },
@@ -664,44 +940,74 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 10,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Starting a garden can be a rewarding hobby that brings beauty to your space and fresh produce to your table. You don't need a green thumb to get started-just some basic knowledge and patience.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Here are essential practices for successful gardening:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Start with easy-to-grow plants" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
+        indent: 1,
         children: [
-          { text: "Choose the right location with adequate sunlight" },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Start with easy-to-grow plants",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Choose the right location with adequate sunlight",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Water consistently but don't overwater",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
         ],
-        indent: 1,
-        listStyleType: "disc",
       },
       {
-        type: "p",
-        children: [{ text: "Water consistently but don't overwater" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Remember that every gardener learns through experience. Don't be discouraged by setbacks-they're part of the learning process.",
           },
@@ -725,77 +1031,149 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 7,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Exploring creative hobbies can bring joy, reduce stress, and help you discover new talents. Whether you're looking for a new pastime or want to rekindle an old interest, there's something for everyone.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Creative activities provide numerous benefits:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Improved mental well-being and stress relief" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Enhanced problem-solving skills" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "A sense of accomplishment and pride" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
         children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Improved mental well-being and stress relief",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Enhanced problem-solving skills",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "A sense of accomplishment and pride",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [
           {
             text: "To get started with a new hobby, follow these steps:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Choose something that genuinely interests you" }],
-        indent: 1,
+        type: "list",
+        ordered: true,
         listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Start with basic supplies and simple projects" }],
         indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Set aside regular time to practice" }],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "p",
-        children: [{ text: "Don't be afraid to make mistakes and learn" }],
-        indent: 1,
-        listStyleType: "decimal",
-      },
-      {
-        type: "blockquote",
         children: [
           {
-            type: "p",
+            type: "listItem",
             children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Choose something that genuinely interests you",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Start with basic supplies and simple projects",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Set aside regular time to practice",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Don't be afraid to make mistakes and learn",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "quote",
+        children: [
+          {
+            type: "paragraph",
+            content: [
               {
                 text: "Creativity is intelligence having fun. Find what brings you joy and make time for it regularly.",
               },
@@ -821,53 +1199,85 @@ export const blogPostsListFixtures: BlogPost[] = [
     commentsCount: 6,
     content: [
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Living sustainably doesn't have to be complicated or expensive. Small changes in your daily habits can make a significant impact on the environment and often save you money too.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Sustainable living means making choices that reduce your environmental footprint while maintaining a good quality of life.",
           },
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Here are some key benefits of sustainable practices:",
           },
         ],
       },
       {
-        type: "p",
-        children: [{ text: "Reduced waste and lower costs" }],
-        indent: 1,
+        type: "list",
+        ordered: false,
         listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "Better health through cleaner choices" }],
         indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "p",
-        children: [{ text: "A sense of contribution to something larger" }],
-        indent: 1,
-        listStyleType: "disc",
-      },
-      {
-        type: "blockquote",
         children: [
           {
-            type: "p",
+            type: "listItem",
             children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Reduced waste and lower costs",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "Better health through cleaner choices",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    text: "A sense of contribution to something larger",
+                  },
+                ],
+                indent: 1,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "quote",
+        children: [
+          {
+            type: "paragraph",
+            content: [
               {
                 text: "We don't need a handful of people doing zero waste perfectly. We need millions of people doing it imperfectly.",
               },
@@ -876,8 +1286,8 @@ export const blogPostsListFixtures: BlogPost[] = [
         ],
       },
       {
-        type: "p",
-        children: [
+        type: "paragraph",
+        content: [
           {
             text: "Start with simple swaps like using reusable bags, reducing single-use plastics, and being mindful of energy consumption. Every small action counts.",
           },
