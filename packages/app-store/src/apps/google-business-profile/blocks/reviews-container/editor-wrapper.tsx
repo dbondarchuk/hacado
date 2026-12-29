@@ -4,6 +4,7 @@ import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { I18nText } from "@hacado/i18n/components";
 import { useEffect, useState } from "react";
 import type { GbpReviewSummary } from "../../models";
+import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
 import { GoogleBusinessProfileAdminAllKeys } from "../../translations/types";
 import {
   GoogleReviewBlockItem,
@@ -30,9 +31,10 @@ export const GoogleReviewsContainerEditorWrapper = ({
   args,
 }: Props) => {
   const children = props?.children ?? [];
-  const itemName = props?.itemName || "review";
+  const arrayName = props?.arrayName || GOOGLE_REVIEWS_ARG;
   const [items, setItems] = useState<GoogleReviewBlockItem[]>([]);
   const [summary, setSummary] = useState<GbpReviewSummary | undefined>();
+  const [mapsUri, setMapsUri] = useState<string | undefined>();
   const [loading, setLoading] = useState(!!appId);
 
   useEffect(() => {
@@ -49,17 +51,21 @@ export const GoogleReviewsContainerEditorWrapper = ({
         const result = await appsApi.callAdminApp<{
           items?: GoogleReviewBlockItem[];
           summary?: GbpReviewSummary;
+          mapsUri?: string;
         }>(appId, "reviews", {
           method: "GET",
           query: {
             take: props?.take ?? 6,
             sort: props?.sort ?? "newest",
+            fiveStarOnly: props?.fiveStarOnly ? "1" : "0",
+            withTextOnly: props?.withTextOnly ? "1" : "0",
           },
         });
 
         if (!cancelled) {
           setItems(result?.items ?? []);
           setSummary(result?.summary);
+          setMapsUri(result?.mapsUri);
         }
       } catch {
         if (!cancelled) setItems([]);
@@ -72,7 +78,13 @@ export const GoogleReviewsContainerEditorWrapper = ({
     return () => {
       cancelled = true;
     };
-  }, [appId, props?.take, props?.sort]);
+  }, [
+    appId,
+    props?.take,
+    props?.sort,
+    props?.fiveStarOnly,
+    props?.withTextOnly,
+  ]);
 
   if (!appId) {
     return (
@@ -101,12 +113,14 @@ export const GoogleReviewsContainerEditorWrapper = ({
         take={props?.take}
         children={children}
         style={style}
-        itemName={itemName}
+        arrayName={arrayName}
         blockBase={blockBase}
         restProps={restProps}
         isEditor={true}
         appId={appId}
         args={args}
+        mapsUri={mapsUri}
+        summary={summary}
       />
     );
   }
@@ -116,12 +130,13 @@ export const GoogleReviewsContainerEditorWrapper = ({
       items={items}
       children={children}
       style={style}
-      itemName={itemName}
+      arrayName={arrayName}
       blockBase={blockBase}
       restProps={restProps}
       isEditor={true}
       appId={appId}
       args={args}
+      mapsUri={mapsUri}
       summary={summary}
     />
   );

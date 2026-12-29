@@ -130,6 +130,10 @@ const Items = React.memo(
       [props, loaded],
     );
 
+    React.useEffect(() => {
+      setLoaded(toLoad);
+    }, [props.values.length, props.values[0]?.value]);
+
     const fetchMore = () => {
       setLoaded(loaded + toLoad);
     };
@@ -180,7 +184,7 @@ const Items = React.memo(
             ))}
           </CommandList>
         ) : (
-          props.values.map((item) => (
+          values.map((item) => (
             <ItemComponent
               key={item.value}
               item={item}

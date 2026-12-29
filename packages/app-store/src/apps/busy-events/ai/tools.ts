@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import { getWeekIdentifier } from "@hacado/utils/time";
 
+import { withAppAiToolsAuth } from "../../../lib/app-ai-tool-auth";
 import { BUSY_EVENTS_APP_NAME } from "../const";
 import { SetBusyEventsActionType } from "../models";
 
@@ -27,7 +28,7 @@ function genericProposal(
   };
 }
 
-export const BUSY_EVENTS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const busyEventsAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "get_busy_events",
     description:
@@ -81,6 +82,11 @@ export const BUSY_EVENTS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const BUSY_EVENTS_AI_TOOL_DEFINITIONS = withAppAiToolsAuth(
+  busyEventsAiToolDefinitions,
+  { resource: "app", action: "useUser" },
+);
 
 export async function executeBusyEventsAiTool(
   name: string,

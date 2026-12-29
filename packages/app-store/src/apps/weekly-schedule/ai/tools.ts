@@ -4,6 +4,7 @@ import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import type { IConfigurationService } from "@hacado/types/services";
 import { getWeekIdentifier } from "@hacado/utils/time";
 
+import { withAppAiToolsAuth } from "../../../lib/app-ai-tool-auth";
 import { WEEKLY_SCHEDULE_APP_NAME } from "../const";
 import { SetSchedulesActionType } from "../models";
 
@@ -28,7 +29,7 @@ function genericProposal(
   };
 }
 
-export const WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const weeklyScheduleAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "get_weekly_schedule",
     description:
@@ -66,6 +67,11 @@ export const WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS = withAppAiToolsAuth(
+  weeklyScheduleAiToolDefinitions,
+  { resource: "schedule", action: "update" },
+);
 
 export async function executeWeeklyScheduleAiTool(
   name: string,

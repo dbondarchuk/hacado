@@ -4,7 +4,7 @@ description: Heading block. A title, from H1 to H6.
 
 # Heading
 
-**Heading** is a title. Use it for the name of the page and for the titles of its sections. It can hold inline content, such as **Inline text** and **Icon**.
+**Heading** is a title. Use it for the name of the page and for the titles of its sections. It can hold inline content, such as **Inline text**, **Icon**, and **Rating Stars**.
 
 ## Where it goes
 
@@ -57,6 +57,8 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [Text](/docs/website/blocks/text)
 - [Inline text](/docs/website/blocks/inline-text)
+- [Icon](/docs/website/blocks/icon)
+- [Rating Stars](/docs/website/blocks/rating-stars)
 - [Typewriter text](/docs/website/blocks/typewriter-text)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

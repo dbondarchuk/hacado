@@ -33,6 +33,7 @@ import {
   SquareMousePointer,
   SquareSquare,
   Star,
+  Stars,
   Table as TableIcon,
   Text,
   Type,
@@ -247,6 +248,12 @@ import {
   PopupToolbar,
 } from "./popup";
 import {
+  RatingStarsConfiguration,
+  RatingStarsEditor,
+  RatingStarsPropsDefaults,
+  RatingStarsToolbar,
+} from "./rating-stars";
+import {
   RedirectConfiguration,
   RedirectEditor,
   RedirectPropsDefaults,
@@ -390,6 +397,24 @@ export const EditorBlocks: EditorDocumentBlocksDictionary<
       "builder.pageBuilder.blocks.categories.objects" satisfies BaseAllKeys,
     capabilities: ["icon", "inline"],
     tags: ["icon"],
+  },
+  RatingStars: {
+    displayName:
+      "builder.pageBuilder.blocks.ratingStars.displayName" satisfies BaseAllKeys,
+    icon: <Stars />,
+    Editor: RatingStarsEditor,
+    Configuration: RatingStarsConfiguration,
+    Toolbar: RatingStarsToolbar,
+    defaultValue: RatingStarsPropsDefaults,
+    category:
+      "builder.pageBuilder.blocks.categories.objects" satisfies BaseAllKeys,
+    capabilities: ["icon", "inline"],
+    tags: ["rating", "stars", "icon"],
+    aiDescription: [
+      "Star rating display. Styles (size, color, fill) apply to each star, not the row.",
+      "props.rating is the filled value (number or {{ review.rating }}). props.totalStars is the scale (default 5, max 10).",
+      "props.showUnfilledStars (default true) also renders empty outline stars; set false to show only filled stars, including a partial last star.",
+    ].join(" "),
   },
   // Divider: {
   //   displayName: "Divider",

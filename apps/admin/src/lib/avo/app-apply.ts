@@ -69,6 +69,16 @@ export async function applyConnectedAppRequest(
       "dismiss-waitlist-entries": ["entries/dismissals", "POST"],
       "create-waitlist-entry": ["entries", "POST"],
     },
+    "google-business-profile": {
+      push: ["push", "POST"],
+      import: ["import", "POST"],
+      "set-settings": ["settings", "PUT"],
+      "add-photo": ["media", "POST"],
+      "delete-photo": ["media-delete", "POST"],
+      "create-post": ["posts", "POST"],
+      "update-post": ["posts", "PUT"],
+      "delete-post": ["posts-delete", "POST"],
+    },
   };
 
   let [route, method] = specialRoutes[app.name]?.[action] ?? [

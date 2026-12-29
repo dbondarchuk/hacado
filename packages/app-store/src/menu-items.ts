@@ -17,6 +17,8 @@ import { FORMS_APP_NAME } from "./apps/forms/const";
 import { FormsMenuItems } from "./apps/forms/menu-items";
 import { GIFT_CARD_STUDIO_APP_NAME } from "./apps/gift-card-studio/const";
 import { GiftCardStudioMenuItems } from "./apps/gift-card-studio/menu-items";
+import { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "./apps/google-business-profile/const";
+import { GoogleBusinessProfileMenuItems } from "./apps/google-business-profile/menu-items";
 import { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "./apps/my-appointment-notifications/const";
 import { MyAppointmentNotificationsMenuItems } from "./apps/my-appointment-notifications/menu-items";
 import { WAITLIST_APP_NAME } from "./apps/waitlist/const";
@@ -39,4 +41,5 @@ export const AppMenuItems: Record<string, AppMenuItem[]> = {
   [APPOINTMENT_REMINDERS_APP_NAME]: AppointmentRemindersMenuItems,
   [FORMS_APP_NAME]: FormsMenuItems,
   [GIFT_CARD_STUDIO_APP_NAME]: GiftCardStudioMenuItems,
+  [GOOGLE_BUSINESS_PROFILE_APP_NAME]: GoogleBusinessProfileMenuItems,
 };

@@ -2,7 +2,13 @@
 
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "../utils";
 import { ScrollArea, ScrollBar } from "./scroll-area";
 
@@ -90,32 +96,65 @@ const TabsRoot = React.forwardRef<
 
 TabsRoot.displayName = TabsPrimitive.Tabs.displayName;
 
+function ActiveTabFromUrl({
+  current,
+  onTab,
+}: {
+  current: string | undefined;
+  onTab: (value: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const urlTab = searchParams.get("activeTab") ?? undefined;
+
+  useEffect(() => {
+    if (urlTab && urlTab !== current) {
+      onTab(urlTab);
+    }
+  }, [current, onTab, urlTab]);
+
+  return null;
+}
+
 const TabsViaUrl = React.forwardRef<
   React.ElementRef<typeof TabsRoot>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Tabs> & {
     usePath?: string;
   }
->(({ defaultValue, usePath, onValueChange, ...props }, ref) => {
-  const searchParams = useSearchParams();
-  const activeTab = searchParams.get("activeTab") || defaultValue;
+>(({ defaultValue, usePath, onValueChange, children, ...props }, ref) => {
+  const [tab, setTab] = useState(defaultValue ?? "");
   const router = useRouter();
 
   const onChange = useCallback(
     (value: string) => {
       onValueChange?.(value);
+      setTab(value);
+
       if (usePath) {
         router.push(`${usePath}/${encodeURIComponent(value)}`);
-      } else {
-        const next = new URLSearchParams(searchParams.toString());
-        next.set("activeTab", value);
-        router.push(`?${next.toString()}`);
+        return;
       }
+
+      const next = new URLSearchParams(
+        typeof window === "undefined" ? "" : window.location.search,
+      );
+
+      if (next.get("activeTab") === value) {
+        return;
+      }
+
+      next.set("activeTab", value);
+      router.push(`?${next.toString()}`);
     },
-    [usePath, onValueChange, router, searchParams],
+    [usePath, onValueChange, router],
   );
 
   return (
-    <TabsRoot ref={ref} value={activeTab} onValueChange={onChange} {...props} />
+    <TabsRoot ref={ref} value={tab} onValueChange={onChange} {...props}>
+      <Suspense fallback={null}>
+        <ActiveTabFromUrl current={tab} onTab={setTab} />
+      </Suspense>
+      {children}
+    </TabsRoot>
   );
 });
 
@@ -388,7 +427,6 @@ function TabsContentMotion({
       return;
     }
 
-    // Becoming active while staying mounted: remount to restart the animation.
     setMotionKey((key) => key + 1);
   }, [isActive]);
 
@@ -398,8 +436,8 @@ function TabsContentMotion({
 
   return (
     <div
-      key={motionKey}
       className="animate-panel flex h-full min-h-0 min-w-0 flex-1 flex-col gap-4"
+      data-motion={motionKey}
     >
       {children}
     </div>

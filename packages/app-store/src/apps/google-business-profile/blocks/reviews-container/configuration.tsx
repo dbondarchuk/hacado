@@ -1,12 +1,14 @@
 "use client";
 
-import { AppSelectorInput } from "@hacado/builder/inputs";
+import { AppSelectorInput, BooleanInput } from "@hacado/builder/inputs";
 import { ConfigurationProps } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { StylesConfigurationPanel } from "@hacado/page-builder-base/configuration-panel";
 import { ALL_STYLES as styles } from "@hacado/page-builder-base/style";
 import { RawNumberInput } from "@hacado/page-builder-base/style-inputs";
+import { Checkbox } from "@hacado/ui/checkbox";
 import { Input } from "@hacado/ui/input";
+import { Label } from "@hacado/ui/label";
 import {
   Select,
   SelectContent,
@@ -89,6 +91,9 @@ export const GoogleReviewsContainerConfiguration = deepMemo(
             options={[3, 6, 9, 12]}
             nullable
           />
+          <p className="text-xs text-muted-foreground">
+            {t("block.take.helperText")}
+          </p>
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted-foreground">
@@ -111,19 +116,54 @@ export const GoogleReviewsContainerConfiguration = deepMemo(
               <SelectItem value="highest">{t("block.sort.highest")}</SelectItem>
             </SelectContent>
           </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("block.sort.helperText")}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="fiveStarOnly"
+            checked={!!data.props?.fiveStarOnly}
+            onCheckedChange={(checked) =>
+              updateProps({ ...data.props, fiveStarOnly: checked === true })
+            }
+          />
+          <Label htmlFor="fiveStarOnly">{t("block.fiveStarOnly.label")}</Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="withTextOnly"
+            checked={!!data.props?.withTextOnly}
+            onCheckedChange={(checked) =>
+              updateProps({ ...data.props, withTextOnly: checked === true })
+            }
+          />
+          <Label htmlFor="withTextOnly">{t("block.withTextOnly.label")}</Label>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
-            {t("block.itemName.label")}
-          </label>
-          <Input
-            value={data.props?.itemName ?? "review"}
-            onChange={(e) =>
-              updateProps({ ...data.props, itemName: e.target.value })
+          <BooleanInput
+            label={t("block.generateJsonLd.label")}
+            defaultValue={data.props?.generateJsonLd !== false}
+            onChange={(value) =>
+              updateProps({ ...data.props, generateJsonLd: value })
             }
           />
           <p className="text-xs text-muted-foreground">
-            {t("block.itemName.helperText")}
+            {t("block.generateJsonLd.helperText")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-muted-foreground">
+            {t("block.arrayName.label")}
+          </label>
+          <Input
+            value={data.props?.arrayName ?? "reviews"}
+            onChange={(e) =>
+              updateProps({ ...data.props, arrayName: e.target.value })
+            }
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("block.arrayName.helperText")}
           </p>
         </div>
       </StylesConfigurationPanel>

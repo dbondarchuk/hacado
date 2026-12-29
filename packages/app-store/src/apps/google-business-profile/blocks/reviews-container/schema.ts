@@ -30,15 +30,31 @@ export const GoogleReviewsContainerPropsSchema = z.object({
       sort: z
         .enum(["newest", "highest"])
         .optional()
-        .describe("Sort order for reviews. Do not hide lower ratings."),
-      itemName: asOptionalField(
+        .describe("Sort order for reviews."),
+      fiveStarOnly: z
+        .boolean()
+        .optional()
+        .describe("When true, only include 5-star reviews."),
+      withTextOnly: z
+        .boolean()
+        .optional()
+        .describe("When true, only include reviews that have comment text."),
+      generateJsonLd: z
+        .boolean()
+        .optional()
+        .describe(
+          "When true, emit LocalBusiness JSON-LD with Google aggregate rating and the reviews shown on the page.",
+        ),
+      arrayName: asOptionalField(
         z
           .string()
           .regex(
             /^[a-zA-Z_$][a-zA-Z_$0-9]*$/,
-            "app_google-business-profile_admin.block.itemName.label",
+            "app_google-business-profile_admin.block.arrayName.label",
           ),
-      ).describe("Variable name for each review item inside the loop body"),
+      ).describe(
+        "Name of the reviews array on args (for example reviews). Repeatable value matches this; each item is still review.",
+      ),
     })
     .describe("Block configuration props"),
 });
@@ -61,6 +77,9 @@ export const GoogleReviewsContainerPropsDefaults = {
     children: [],
     take: 6,
     sort: "newest" as const,
-    itemName: "review",
+    fiveStarOnly: false,
+    withTextOnly: false,
+    generateJsonLd: true,
+    arrayName: "reviews",
   },
 } as const satisfies GoogleReviewsContainerProps;

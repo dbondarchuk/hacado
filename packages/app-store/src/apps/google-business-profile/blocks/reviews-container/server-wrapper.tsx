@@ -1,11 +1,17 @@
 import { I18nText } from "@hacado/i18n/components";
 import { getLoggerFactory } from "@hacado/logger";
 import type { GbpReviewSummary } from "../../models";
+import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
 import { GoogleBusinessProfileAdminAllKeys } from "../../translations/types";
 import {
   GoogleReviewBlockItem,
   GoogleReviewsContainerComponent,
 } from "./component";
+import {
+  googleReviewsJsonLd,
+  serializeGoogleReviewsJsonLd,
+  shouldGenerateReviewsJsonLd,
+} from "./json-ld";
 import { GoogleReviewsContainerReaderProps } from "./schema";
 
 type Props = {
@@ -26,7 +32,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
   args,
 }: Props) => {
   const children = props?.children ?? [];
-  const itemName = props?.itemName || "review";
+  const arrayName = props?.arrayName || GOOGLE_REVIEWS_ARG;
 
   if (!appId) {
     return (
@@ -56,6 +62,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
   let items: GoogleReviewBlockItem[] = [];
   let mapsUri: string | undefined;
   let summary: GbpReviewSummary | undefined;
+  let jsonLd: string | undefined;
 
   if (organizationId) {
     try {
@@ -68,6 +75,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
           ) => Promise<{
             items?: GoogleReviewBlockItem[];
             summary?: GbpReviewSummary;
+            mapsUri?: string;
           }>;
         }>(appId);
 
@@ -76,11 +84,42 @@ export const GoogleReviewsContainerServerWrapper = async ({
         ? await service.listReviews(app, {
             take: props?.take ?? 6,
             sort: props?.sort ?? "newest",
+            fiveStarOnly: props?.fiveStarOnly,
+            withTextOnly: props?.withTextOnly,
           })
         : { items: [] };
 
-      items = result?.items ?? [];
-      summary = result && "summary" in result ? result.summary : undefined;
+      items = result.items ?? [];
+      summary = "summary" in result ? result.summary : undefined;
+      mapsUri = ("mapsUri" in result && result.mapsUri) || mapsUri;
+
+      if (
+        shouldGenerateReviewsJsonLd({
+          enabled: props?.generateJsonLd,
+          preview: args?.preview,
+          summary,
+          items,
+        })
+      ) {
+        const organization =
+          await services.organizationService.getOrganization();
+
+        const businessName = args?.general?.name?.trim();
+
+        if (organization && businessName) {
+          const { getWebsiteUrl } = await import("@hacado/utils/website");
+          jsonLd = serializeGoogleReviewsJsonLd(
+            googleReviewsJsonLd({
+              websiteUrl: getWebsiteUrl(organization),
+              businessName,
+              industry: args?.general?.industry,
+              mapsUri,
+              summary,
+              items,
+            }),
+          );
+        }
+      }
     } catch (error) {
       getLoggerFactory("GoogleReviewsContainer")("render").error(
         { appId, error },
@@ -90,18 +129,26 @@ export const GoogleReviewsContainerServerWrapper = async ({
   }
 
   return (
-    <GoogleReviewsContainerComponent
-      items={items}
-      children={children}
-      style={style}
-      itemName={itemName}
-      blockBase={blockBase}
-      restProps={restProps}
-      isEditor={false}
-      appId={appId}
-      args={args}
-      mapsUri={mapsUri}
-      summary={summary}
-    />
+    <>
+      {jsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+      ) : null}
+      <GoogleReviewsContainerComponent
+        items={items}
+        children={children}
+        style={style}
+        arrayName={arrayName}
+        blockBase={blockBase}
+        restProps={restProps}
+        isEditor={false}
+        appId={appId}
+        args={args}
+        mapsUri={mapsUri}
+        summary={summary}
+      />
+    </>
   );
 };

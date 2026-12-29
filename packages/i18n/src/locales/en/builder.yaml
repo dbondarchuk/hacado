@@ -5273,6 +5273,21 @@ pageBuilder:
       height: Height
       icon: Icon
       sizes:
+        xsmall: Extra Small
+        small: Small
+        medium: Medium
+        large: Large
+        xlarge: Extra Large
+        xxlarge: 2X Large
+    ratingStars:
+      displayName: Rating Stars
+      rating: Rating
+      ratingHelperText: Number or a template expression such as '{{ review.rating }}'.
+      totalStars: Total stars
+      showUnfilledStars: Show unfilled stars
+      size: Size
+      sizes:
+        xsmall: Extra Small
         small: Small
         medium: Medium
         large: Large

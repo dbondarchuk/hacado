@@ -2869,6 +2869,9 @@ export class GiftCardStudioConnectedApp
           "For small field patches prefer propose_update_gift_card_design.",
           "Returns an edit link after save.",
         ].join(" "),
+        auth: {
+          requiredPermission: { resource: "giftCard", action: "update" },
+        },
         inputSchema: {
           type: "object",
           properties: {

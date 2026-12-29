@@ -26,7 +26,7 @@ The short list at the top of **Inspect**.
 
 | Setting | Choices |
 | --- | --- |
-| **Size** | **Small**, **Medium**, **Large**, **Extra Large**, or **2X Large**. |
+| **Size** | **Extra Small**, **Small**, **Medium**, **Large**, **Extra Large**, or **2X Large**. |
 | **Fill** | The fill color of the icon. |
 
 ## What a new block looks like
@@ -54,6 +54,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 ## Related
 
+- [Rating Stars](/docs/website/blocks/rating-stars)
 - [Button](/docs/website/blocks/button)
 - [Heading](/docs/website/blocks/heading)
 - [Feature item](/docs/website/blocks/feature-item)

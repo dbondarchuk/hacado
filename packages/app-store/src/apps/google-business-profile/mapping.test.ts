@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  gbpCategoriesCacheKey,
+  mergeGbpCategories,
+  parseGbpCategoriesCache,
+} from "./categories-cache";
+import {
   postalAddressToStorefront,
   regularHoursToSchedule,
   sanitizeGbpDescription,
@@ -160,4 +165,34 @@ test("expands recurring company exceptions across the look-ahead dates", () => {
 
   assert.equal(special.specialHourPeriods?.length, 2);
   assert.equal(special.specialHourPeriods?.[1]?.startDate?.month, 1);
+});
+
+test("parses and merges cached Google categories", () => {
+  assert.equal(
+    gbpCategoriesCacheKey("us", "EN"),
+    "google-business-profile:categories:US:en",
+  );
+
+  assert.equal(parseGbpCategoriesCache(null), undefined);
+  assert.equal(parseGbpCategoriesCache("{"), undefined);
+  assert.deepEqual(
+    parseGbpCategoriesCache(
+      JSON.stringify([
+        { name: "categories/gcid:nail_salon", displayName: "Nail salon" },
+        { displayName: "Missing name" },
+      ]),
+    ),
+    [{ name: "categories/gcid:nail_salon", displayName: "Nail salon" }],
+  );
+
+  const merged = mergeGbpCategories(
+    [{ name: "categories/gcid:spa", displayName: "Spa" }],
+    { name: "categories/gcid:nail_salon", displayName: "Nail salon" },
+    [{ name: "categories/gcid:spa", displayName: "Day spa" }],
+  );
+
+  assert.deepEqual(merged, [
+    { name: "categories/gcid:spa", displayName: "Spa" },
+    { name: "categories/gcid:nail_salon", displayName: "Nail salon" },
+  ]);
 });

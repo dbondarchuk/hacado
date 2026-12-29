@@ -33,6 +33,7 @@ import { PageHeroReader } from "./page-hero/reader";
 import { PageLayoutReader } from "./page-layout/reader";
 import { PhraseCycleReader } from "./phrase-cycle/reader";
 import { PopupReader } from "./popup/reader";
+import { RatingStarsReader } from "./rating-stars/reader";
 import { RedirectReader } from "./redirect/reader";
 import { EditorBlocksSchema } from "./schema";
 import { SpacerReader } from "./spacer/reader";
@@ -60,6 +61,9 @@ export const ReaderBlocks: ReaderDocumentBlocksDictionary<
   },
   Icon: {
     Reader: Icon,
+  },
+  RatingStars: {
+    Reader: RatingStarsReader,
   },
   Spacer: {
     Reader: SpacerReader,

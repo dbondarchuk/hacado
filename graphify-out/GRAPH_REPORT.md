@@ -1,16 +1,16 @@
-# Graph Report - hacado  (2026-12-28)
+# Graph Report - hacado  (2026-12-29)
 
 ## Corpus Check
-- 5834 files · ~11,963,181 words
+- 5886 files · ~11,994,151 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 33426 nodes · 64031 edges · 2059 communities (1620 shown, 439 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 5982 edges (avg confidence: 0.8)
+- 33746 nodes · 64901 edges · 2081 communities (1628 shown, 453 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 6063 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `307e7d3b`
+- Built from commit: `b0d904b8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1716,6 +1716,7 @@
 - [[_COMMUNITY_Community 1879|Community 1879]]
 - [[_COMMUNITY_Community 1880|Community 1880]]
 - [[_COMMUNITY_Community 1881|Community 1881]]
+- [[_COMMUNITY_Community 1882|Community 1882]]
 - [[_COMMUNITY_Community 1883|Community 1883]]
 - [[_COMMUNITY_Community 1884|Community 1884]]
 - [[_COMMUNITY_Community 1885|Community 1885]]
@@ -1814,25 +1815,46 @@
 - [[_COMMUNITY_Community 2034|Community 2034]]
 - [[_COMMUNITY_Community 2044|Community 2044]]
 - [[_COMMUNITY_Community 2045|Community 2045]]
+- [[_COMMUNITY_Community 2046|Community 2046]]
+- [[_COMMUNITY_Community 2047|Community 2047]]
 - [[_COMMUNITY_Community 2048|Community 2048]]
+- [[_COMMUNITY_Community 2049|Community 2049]]
+- [[_COMMUNITY_Community 2050|Community 2050]]
 - [[_COMMUNITY_Community 2051|Community 2051]]
+- [[_COMMUNITY_Community 2052|Community 2052]]
+- [[_COMMUNITY_Community 2053|Community 2053]]
 - [[_COMMUNITY_Community 2054|Community 2054]]
 - [[_COMMUNITY_Community 2055|Community 2055]]
 - [[_COMMUNITY_Community 2056|Community 2056]]
 - [[_COMMUNITY_Community 2057|Community 2057]]
 - [[_COMMUNITY_Community 2058|Community 2058]]
+- [[_COMMUNITY_Community 2059|Community 2059]]
+- [[_COMMUNITY_Community 2060|Community 2060]]
+- [[_COMMUNITY_Community 2061|Community 2061]]
+- [[_COMMUNITY_Community 2062|Community 2062]]
+- [[_COMMUNITY_Community 2063|Community 2063]]
+- [[_COMMUNITY_Community 2064|Community 2064]]
 - [[_COMMUNITY_Community 2065|Community 2065]]
+- [[_COMMUNITY_Community 2066|Community 2066]]
+- [[_COMMUNITY_Community 2067|Community 2067]]
+- [[_COMMUNITY_Community 2068|Community 2068]]
+- [[_COMMUNITY_Community 2069|Community 2069]]
+- [[_COMMUNITY_Community 2070|Community 2070]]
+- [[_COMMUNITY_Community 2071|Community 2071]]
 - [[_COMMUNITY_Community 2072|Community 2072]]
+- [[_COMMUNITY_Community 2073|Community 2073]]
+- [[_COMMUNITY_Community 2077|Community 2077]]
 - [[_COMMUNITY_Community 2078|Community 2078]]
 - [[_COMMUNITY_Community 2079|Community 2079]]
 - [[_COMMUNITY_Community 2085|Community 2085]]
+- [[_COMMUNITY_Community 2088|Community 2088]]
 - [[_COMMUNITY_Community 2092|Community 2092]]
 - [[_COMMUNITY_Community 2094|Community 2094]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `t()` - 988 edges
-2. `useI18n()` - 881 edges
-3. `cn()` - 523 edges
+1. `t()` - 1009 edges
+2. `useI18n()` - 898 edges
+3. `cn()` - 534 edges
 4. `getDbConnection()` - 367 edges
 5. `getServicesContainer` - 233 edges
 6. `requirePermission()` - 218 edges
@@ -1868,14 +1890,14 @@
 - 3-file cycle: `packages/page-builder-base/src/style/definitions.ts -> packages/page-builder-base/src/style/schema-utils.ts -> packages/page-builder-base/src/style/types.ts -> packages/page-builder-base/src/style/definitions.ts`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/option-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/addons-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/addons-card.tsx`
+- 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/specialist-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
+- 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/review-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/calendar-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/calendar-card.tsx`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/form-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/payment-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
-- 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/review-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
-- 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/specialist-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
 - 3-file cycle: `packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/steps.ts -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/waitlist-form-card.tsx -> packages/app-store/src/apps/my-cabinet/blocks/my-cabinet/screens/book/context.ts`
 
-## Communities (2059 total, 439 thin omitted)
+## Communities (2081 total, 453 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.02
@@ -1886,20 +1908,20 @@ Cohesion: 0.02
 Nodes (121): _array(), _base64(), base642(), _base64url(), base64url2(), _bigint(), bigint2(), bigint3() (+113 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.06
-Nodes (34): AppointmentUpdateEventConfiguration, AppointmentUpdateEventKey, appointmentUpdateEventKeys, AppointmentUpdateEvents, appointmentUpdateEventSchema, appointmentUpdateEventsSchema, CalendarEventConfiguration, calendarEventSchema (+26 more)
+Cohesion: 0.05
+Nodes (72): InstalledAppsClient(), CarddavAppSetup(), withCn(), withProps(), withVariants(), BookingPaymentTipsProps, ColorPickerInput(), ColorPickerInputProps (+64 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.03
-Nodes (82): pageContentSchema, PageFooter, PageFooterListModel, pageFooterListResponseSchema, pageFooterResponseSchema, pageFooterSchema, PageFooterUpdateModel, getPageHeaderSchemaWithUniqueNameCheck() (+74 more)
+Nodes (81): pageContentSchema, PageFooter, PageFooterListModel, pageFooterListResponseSchema, pageFooterResponseSchema, pageFooterSchema, PageFooterUpdateModel, PageHeader (+73 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.06
 Nodes (49): customHtml(), Feature, featureBySlug(), featuredFeatures, FeatureGroupId, featureGroups, FeatureIcon, features (+41 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.02
-Nodes (83): AppointmentRemindersApp, AutomaticStructuredDataApp, AutomaticStructuredDataLogo(), AppBlockSchemas, BlogApp, BusyEventsApp, CustomerAppointmentUpdatesApp, CustomerAppointmentUpdatesMenuItems (+75 more)
+Cohesion: 0.07
+Nodes (41): shouldSkipLockedMemberStep(), shouldSkipLockedServiceStep(), getActiveStaffAcrossAssignments(), FlowType, getBookingSteps(), getSteps(), FlowOrder, getAppointmentBasePrice() (+33 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.15
@@ -1910,40 +1932,40 @@ Cohesion: 0.02
 Nodes (173): ALL_CORE_EVENT_TYPES, AddonCreatedPayload, AddonDeletedPayload, AddonUpdatedPayload, AppConnectedPayload, AppFailedPayload, AppInstalledPayload, AppointmentCreatedPayload (+165 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.04
-Nodes (60): IAssetsStorage, SaveFileOptions, CustomerAuthOptions, RequestOtpPayload, RequestOtpResult, VerifyOtpPayload, VerifyOtpResult, CustomerOtpChannels (+52 more)
+Cohesion: 0.08
+Nodes (35): BlocksPanel, BlocksPanelContent, BlocksPanelProps, DraggableBlockItem, DraggableBlockItemProps, BlocksSidebar, BlocksSidebarProps, SidebarAccordion (+27 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.05
-Nodes (42): ActivityActorDisplay, ActivityEntry, ActivityListItem, ActivityActorFilter, ActivityListQuery, ActivityRecord, ActivityTextField, ActivitySeverity (+34 more)
+Cohesion: 0.04
+Nodes (64): getOrganizationFullDomain, GET(), filterNavItemsForPermission(), NavItemWithPermission, collectNavPermissions(), EXTRA_PATH_PERMISSIONS, NavNode, resolveRequiredPermissionForPath() (+56 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.04
-Nodes (63): CustomerTabInjectorApp, DashboardQuickLinkInjectorApp, DashboardQuickLinkInjectorItem, DashboardTabInjectorApp, Asset, AssetUpdate, assetUpdateSchema, UploadedFile (+55 more)
+Nodes (70): applyInstallPackStyling(), Props, InstallLayoutPreviewPage(), isPageLayoutKind(), isWebsitePackId(), LAYOUT_KINDS, loadLayoutServices(), metadata (+62 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.08
 Nodes (22): initialDate, CANCELLATIION_STEPS, RESCHEDULE_STEPS, ModifyAppointmentFields, ModifyAppointmentType, ModifyAppointmentFormContext, ModifyAppointmentFormContextProps, Step (+14 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.03
-Nodes (93): GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS, createAppProcessStream(), FormValues, manualPurchaseSchema, noDestinations, PaymentLinkApp, AdminRecipient, buildNewPurchaseEmailNotifications() (+85 more)
+Cohesion: 0.01
+Nodes (238): AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, alertVariants, AlertModal() (+230 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.07
-Nodes (28): DOMAIN_EVENT_DEFINITIONS, addAppRequestSourceMetadata(), Context, getAppRequestSource(), runWithAppRequestSource(), storage, source, BullMQEventService (+20 more)
+Cohesion: 0.04
+Nodes (37): BuiltInApps, getBuiltInAppData(), BaseBullMQClient, QueueJobData, startBullMQJobProcessorApp(), startBullMQNotificationSenderApp(), getRedisClient(), BullMQConfig (+29 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.02
-Nodes (141): AIAgentDescriptor, AIAgentRunContext, AIAgentRunResult, IAIAgentProvider, AppAIToolDefinition, AppAIToolUiMeta, IAIToolsProvider, App (+133 more)
+Nodes (117): FooterItem, MainNavItem, NavItem, NavItemGroup, NavItemWithChildren, NavItemWithOptionalChildren, SidebarNavItem, AIAgentDescriptor (+109 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.05
-Nodes (59): useGiftCardAvoFormFill(), AlignmentGuide, AlignmentGuides(), AlignmentGuidesProps, calculateSnappedPosition(), CARDINAL_ROTATIONS, snapRotationToCardinals(), CanvasElement() (+51 more)
+Cohesion: 0.04
+Nodes (70): GiftCardAvoLauncher(), useGiftCardAvoFormFill(), useWebsiteUrl(), AlignmentGuide, AlignmentGuides(), AlignmentGuidesProps, calculateSnappedPosition(), CARDINAL_ROTATIONS (+62 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.04
-Nodes (80): backgroundColorShortcut, colorShortcut, fontSizeShortcut, TEXT_SIZE_PRESETS, textAlignmentShortcut, AssetSelectorShortcut(), ButtonGroupShortcut(), ColorShortcut() (+72 more)
+Nodes (79): backgroundColorShortcut, colorShortcut, fontFamilyShortcut, fontSizeShortcut, TEXT_SIZE_PRESETS, textAlignmentShortcut, AssetSelectorShortcut(), ButtonGroupShortcut() (+71 more)
 
 ### Community 17 - "Community 17"
 Cohesion: 0.04
@@ -1951,47 +1973,47 @@ Nodes (50): exports, ./addon-selector, ./address-autocomplete, ./ai-ask-user-fie
 
 ### Community 18 - "Community 18"
 Cohesion: 0.05
-Nodes (43): GET(), responseFromSizedResult(), streamFile(), GET(), responseFromSizedResult(), streamFile(), bufferFromStream(), clearImageVariantCache() (+35 more)
+Nodes (49): GET(), responseFromSizedResult(), streamFile(), GET(), Props, responseFromSizedResult(), streamFile(), bufferFromStream() (+41 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.01
 Nodes (50): accordionItem(), base64ToUint8Array(), base64urlToUint8Array(), _cidrv6(), cidrv62(), config(), _cuid(), cuid3() (+42 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.09
-Nodes (38): getOrganizationIdAndSlug(), dispatch(), DELETE(), GET(), GET(), PATCH(), POST(), POST() (+30 more)
+Cohesion: 0.06
+Nodes (50): getFluidLayoutAncestorId(), isDragSourceOutsideFluid(), resolvePreferNestedDrop(), shouldSkipFluidDropAdjustment(), useFluidDropCollisionPriority(), useFluidLayoutAncestorId(), usePreferNestedDrop(), useDragHandle() (+42 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.09
-Nodes (34): createRegistryAdapter(), ToolResultCache, withToolCache(), buildDocumentSectionPatterns(), buildDocumentStructure(), cloneBlockForInsert(), cloneBlockWithNewIds(), DocumentSectionPattern (+26 more)
+Cohesion: 0.07
+Nodes (46): getInstallScheduleSnapshot(), addonsInputSchema, createAddons(), getFlexibleDurationBounds(), getInstallServiceOptionSnapshot(), getInstallServicesSnapshot(), replaceAddonsForOption(), replaceServices() (+38 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.06
-Nodes (13): StepConnector(), StepperProps, StepperStep, ShiftDisplay(), useAttributeObserver(), MousePosition, UseMouseOptions, PointerPosition (+5 more)
+Cohesion: 0.04
+Nodes (65): AppointmentActionButton, changeStatus(), AppointmentCalendar(), AppointmentCardProps, AppointmentDialog(), AppointmentDialogProps, appointmentFromSchema, AppointmentScheduleFormFrom (+57 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.03
-Nodes (76): BookingProviderScope, CalendarSourceScope, DefaultAppsConfiguration, defaultAppsConfigurationSchema, DefaultAppScope, DefaultAppToInstallScope, defaultAppToInstallScopes, MeetingUrlProviderScope (+68 more)
+Cohesion: 0.05
+Nodes (108): composeCoachA(), image(), composeFitnessB(), composeFitnessC(), photo(), composeHomeServicesC(), photo(), composeNailsA() (+100 more)
 
 ### Community 24 - "Community 24"
 Cohesion: 0.04
 Nodes (82): u(), getPlaceholder(), $(), _a(), aa(), addEventListener(), Ae(), attributeChangedCallback() (+74 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.08
-Nodes (51): blockView(), BodyTextReader(), EditableText, MarkdownEditor, MarkdownEditorProps, positionInPortalHost(), clipboardBlocks(), clipboardInline() (+43 more)
+Cohesion: 0.09
+Nodes (36): blockView(), BodyTextReader(), CodeBlockActions(), blockView(), emailBlockViews(), emailInlineView(), CodeBlockControl, applyArticleStyles() (+28 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.02
-Nodes (107): fetchWaitlistOffer(), useWaitlistSmsText(), WaitlistSmsConsent(), AddonsCard(), DayButton(), formatDate(), timeZones, FlowOrder (+99 more)
+Cohesion: 0.11
+Nodes (23): BlogPostAuthor, blogPostAuthorCustomSchema, blogPostAuthorMemberSchema, blogPostAuthorSchema, BlogPostListResponse, blogPostPatchSchema, BlogPostResponse, blogPostTagSchema (+15 more)
 
 ### Community 27 - "Community 27"
 Cohesion: 0.18
 Nodes (26): assetUrl(), bid(), block(), C, emptyPad, entranceAnimation(), EntranceBlock, heroHeadingFontSize (+18 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.03
-Nodes (103): approveBlogComment(), approveSelectedBlogComments(), checkBlogPostSlugUnique(), createBlogPost(), deleteBlogComment(), deleteBlogPost(), deleteSelectedBlogComments(), deleteSelectedBlogPosts() (+95 more)
+Cohesion: 0.02
+Nodes (138): Availability, AvailabilityByMember, BookingLocks, BOOKING_TRACKING_STEP_EVENT_TYPE, BOOKING_UI_STEP_TRACKING, BookingProgressAnalyticsDaily, BookingProgressAnalyticsMetrics, BookingProgressMetricsDelta (+130 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.03
@@ -2002,16 +2024,16 @@ Cohesion: 0.03
 Nodes (59): exports, ./app-access, ./appointment-event-dispatch, ./assets, ./cancellation-policy, ./client-ip, ./colors, ./csv (+51 more)
 
 ### Community 31 - "Community 31"
-Cohesion: 0.05
-Nodes (89): DocumentOutlineItem, DocumentOutlineItemProps, OutlinePanel(), BuilderAIRuntime(), BuilderFullScreenProvider(), DragIntoNestedModifierTracker(), readNestedModifier(), syncDragIntoNestedModifier() (+81 more)
+Cohesion: 0.27
+Nodes (9): allowedKeysForBuilder(), asOptionalString(), buildDocumentSettingsProposal(), EMAIL_KEYS, FOOTER_KEYS, normalizeDocumentSettingsPatch(), PAGE_KEYS, TEXT_MESSAGE_KEYS (+1 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.04
-Nodes (61): FooterItem, MainNavItem, NavItem, NavItemGroup, NavItemWithChildren, NavItemWithOptionalChildren, SidebarNavItem, INeedsAttentionApp (+53 more)
+Cohesion: 0.03
+Nodes (76): ITemplateResourceProvider, TemplateResourceTarget, AppInsightAsset, AvoInsight, AvoInsightDetector, CoreInsightAsset, InsightAccess, InsightAction (+68 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.03
-Nodes (80): AppointmentDiscount, AppointmentEventAddon, AppointmentEventRequest, appointmentEventSchema, AppointmentEventService, AppointmentFields, AppointmentRequest, appointmentRequestSchema (+72 more)
+Cohesion: 0.04
+Nodes (50): BackgroundClipSchema, backgroundClipStyleDefinition, options, BackgroundRepeatSchema, backgroundRepeatStyleDefinition, options, optionsMap, BackgroundSizeSchema (+42 more)
 
 ### Community 34 - "Community 34"
 Cohesion: 0.14
@@ -2022,76 +2044,76 @@ Cohesion: 0.03
 Nodes (71): dependencies, class-variance-authority, clsx, cmdk, countries-phone-masks, @dnd-kit/core, @dnd-kit/react, @dnd-kit/sortable (+63 more)
 
 ### Community 36 - "Community 36"
-Cohesion: 0.04
-Nodes (92): AddStyleButton(), AddStyleButtonProps, AddVariantButton(), AddVariantButtonProps, BreakpointSelectorProps, CSSPreview(), CSSPreviewProps, SearchBar() (+84 more)
+Cohesion: 0.09
+Nodes (41): FieldRow(), formatLeaf(), Outcome, StyleFieldExpressions(), useFieldLabel(), useHintText(), renderDirectStylesToCSS(), applyFieldResults() (+33 more)
 
 ### Community 37 - "Community 37"
 Cohesion: 0.07
-Nodes (43): isImageGenerationEnabled(), getModel(), BuilderAIError, normalizeProviderError(), BuilderAIProviderKind, getImageGenerationProvider(), providers, registerImageGenerationProvider() (+35 more)
+Nodes (46): isImageGenerationEnabled(), getModel(), BuilderAIError, normalizeProviderError(), BuilderAIProviderKind, createDefaultAIProvider(), getImageGenerationProvider(), providers (+38 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.10
-Nodes (26): backgroundColorPlugin, boldPlugin, renderBold(), colorPlugin, RTEContextValue, fontFamilyPlugin, fontSizePlugin, fontWeightPlugin (+18 more)
+Cohesion: 0.09
+Nodes (27): backgroundColorPlugin, boldPlugin, renderBold(), colorPlugin, RTEContextValue, SelectionPosition, fontFamilyPlugin, fontSizePlugin (+19 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.19
-Nodes (14): MarketingBrowserCarouselConfiguration, MarketingBrowserCarouselClient, MarketingBrowserCarouselClientProps, MarketingBrowserCarouselReader(), MarketingBrowserCarouselProps, MarketingBrowserCarouselPropsDefaults(), MarketingBrowserCarouselPropsSchema, MarketingBrowserCarouselReaderProps (+6 more)
+Nodes (14): MarketingBrowserCarouselConfiguration, SortableSlideRow(), MarketingBrowserCarouselClient, MarketingBrowserCarouselClientProps, MarketingBrowserCarouselReader(), MarketingBrowserCarouselProps, MarketingBrowserCarouselPropsSchema, MarketingBrowserCarouselReaderProps (+6 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.06
-Nodes (35): StaticText, StaticTextProps, VariableAutocomplete(), VariableAutocompleteProps, RTEProvider(), RTEProviderProps, SelectionPosition, SelectionRange (+27 more)
+Cohesion: 0.08
+Nodes (42): NewServicePage(), Props, catalogCategoryLabelKey(), catalogProfessionLabelKey(), catalogServiceDescriptionKey(), catalogServiceNameKey(), catalogTagLabelKey(), getCatalogProfession() (+34 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.38
-Nodes (8): appointmentSelectionDuration(), POST(), PUT(), buildEnrichedAppointmentEvent(), effectiveStaffDuration(), effectiveStaffPrice(), getUnassignedMemberIssues(), isMemberAssignedToOption()
+Cohesion: 0.03
+Nodes (111): InboundReplyEmailTemplates, getInboundReplyEmailTemplate(), getHelpSms(), getInboundSmsKeywordReply(), getStartSms(), getStopSms(), helpMessages, readMessage() (+103 more)
 
 ### Community 42 - "Community 42"
-Cohesion: 0.12
-Nodes (25): buildDefaultHeaderMenu(), buildOverlayHeaderMenu(), CompleteInstallPagesInput, createInstallDefaultPages(), enableInstallSms(), generateSlug(), getInstallPageDefaultsLabels(), getTemplateServices() (+17 more)
+Cohesion: 0.10
+Nodes (33): buildDefaultHeaderMenu(), buildOverlayHeaderMenu(), CompleteInstallPagesInput, createInstallDefaultPages(), enableInstallSms(), generateSlug(), getInstallPageDefaultsLabels(), getTemplateServices() (+25 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.11
-Nodes (18): ButtonReaderProps, ButtonType, zStyles, zStyles, InlineContainerConfiguration, InlineContainerReader(), InlineContainerProps, InlineContainerPropsSchema (+10 more)
+Cohesion: 0.07
+Nodes (48): BuilderInternal(), BuilderProps, BuilderSidebarListener(), BuilderSidebarProvider(), RepeatableBlockProps(), ConfigurationPanel(), renderMessage(), EditorDocumentBlocksDictionary (+40 more)
 
 ### Community 44 - "Community 44"
 Cohesion: 0.05
 Nodes (98): __dirname, assignUniqueIds(), buildFooter(), buildHeader(), buildOverlayHeader(), buildPackPages(), buttonBlock(), COLLECTIONS (+90 more)
 
 ### Community 45 - "Community 45"
-Cohesion: 0.04
-Nodes (54): CommunicationChannel, communicationChannels, CommunicationDirection, communicationDirectionSchema, CommunicationLog, CommunicationLogContentPayload, CommunicationLogCreateInput, CommunicationLogEntity (+46 more)
+Cohesion: 0.09
+Nodes (22): CommunicationParticipantType, ActionType, Alarm, Attendee, classificationType, DateArray, DurationObject, EventAttributes (+14 more)
 
 ### Community 46 - "Community 46"
-Cohesion: 0.02
-Nodes (101): BackgroundColorOpacitySchema, backgroundColorOpacityStyleDefinition, HideSchema, hideStyleDefinition, OpacitySchema, opacityStyleDefinition, ZoomSchema, zoomStyleDefinition (+93 more)
+Cohesion: 0.03
+Nodes (87): RawNumberInput(), RawNumberInputProps, ZIndexSchema, zIndexStyleDefinition, alignContentKeys, AlignContentSchema, alignContentStyleDefinition, alignItemsKeys (+79 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.05
-Nodes (37): AppSelectorInput, Props, Props, BRAND_SWATCHES, ColorInput(), Props, readBrandColors(), FileInput() (+29 more)
+Cohesion: 0.15
+Nodes (11): AppSelectorInput, Props, MemberInput(), Props, PageInput(), Props, Props, ResetButton() (+3 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.08
-Nodes (26): ResendApp, base64url(), exchangeAuthorizationCode(), generatePkcePair(), getBasicAuthHeader(), getResendOAuthCredentials(), loadConnectedApp(), refreshResendTokens() (+18 more)
+Cohesion: 0.12
+Nodes (16): base64url(), exchangeAuthorizationCode(), generatePkcePair(), getBasicAuthHeader(), getResendOAuthCredentials(), loadConnectedApp(), refreshResendTokens(), ResendOAuthClient (+8 more)
 
 ### Community 49 - "Community 49"
-Cohesion: 0.06
-Nodes (46): Badge(), BadgeProps, badgeVariants, BaseComboboAsyncProps, ClearableComboboAsyncProps, ComboboAsyncProps, NonClearableComboboAsyncProps, BaseComboboxProps (+38 more)
+Cohesion: 0.07
+Nodes (65): DocumentOutlineItem, DocumentOutlineItemProps, OutlinePanel(), BuilderFullScreenProvider(), BlocksSidebarTab, EditorBlockIndexes, EditorState, EditorStateContext (+57 more)
 
 ### Community 50 - "Community 50"
-Cohesion: 0.02
-Nodes (153): AddonsPage(), generateMetadata(), Params, Forbidden(), generatePlaceholderImage(), GET(), generateMetadata(), Props (+145 more)
+Cohesion: 0.01
+Nodes (241): generateMetadata(), ActivityPage(), generateMetadata(), AddonForm(), generateMetadata(), StaffOverrides(), Forbidden(), AppsStorePage() (+233 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.14
-Nodes (5): attendeeStatusToResponseStatusMap, OutlookConnectedApp, readableToBase64(), requiredScopes, scopes
+Cohesion: 0.12
+Nodes (8): attendeeStatusToResponseStatusMap, OutlookConnectedApp, readableToBase64(), requiredScopes, scopes, decrypt(), encrypt(), getKey()
 
 ### Community 52 - "Community 52"
-Cohesion: 0.09
-Nodes (29): BaseZodDictionary, BlockFilterRuleResult, BuilderSchema, EditorRepeatableBlock(), EditorRepeatableBlockProps, EditorArgsContext, useEnableRepeatable(), EditorReaderBlock (+21 more)
+Cohesion: 0.06
+Nodes (36): AddonsPage(), Params, getUser, GET(), InstalledApps(), AppsPage(), Params, createAppSchema (+28 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.06
-Nodes (30): WAITLIST_AI_TOOL_DEFINITIONS, CreateWaitlistEntryAction, createWaitlistEntryActionSchema, CreateWaitlistEntryActionType, DismissWaitlistEntriesAction, dismissWaitlistEntriesActionSchema, DismissWaitlistEntriesActionType, GetWaitlistEntriesAction (+22 more)
+Cohesion: 0.11
+Nodes (24): BaseRawNumberInputWithUnitsAndKeywordsProps, customKeyword, nullKeyword, RawNumberInputWithUnitsAndKeywords(), RawNumberInputWithUnitsAndKeywordsProps, RawNumberInputWithUnitsAndKeywordsPropsWithKeywords, RawNumberInputWithUnitsAndKeywordsPropsWithoutKeywords, RawNumberInputWithUnitsProps (+16 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.03
@@ -2102,36 +2124,36 @@ Cohesion: 0.11
 Nodes (55): bentoGrid(), boxShadowValue(), buildAccordion(), buildBeforeAfter(), buildBeforeAfterSection(), buildBento(), buildCarousel(), buildComparison() (+47 more)
 
 ### Community 56 - "Community 56"
-Cohesion: 0.04
-Nodes (57): GiftCardStudioAskUserInputs, GiftCardAiRunResult, DesignSelectorProps, DesignEditor(), DesignEditorProps, getDefaultDesign, getDesignFromStore(), useIsValidDesign() (+49 more)
+Cohesion: 0.02
+Nodes (155): Asset, AssetUpdate, assetUpdateSchema, UploadedFile, AssetEntity, AssetVariants, Appointment, appointmentStatuses (+147 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.05
-Nodes (43): saveInstallSchedule(), addonsInputSchema, createAddons(), getFlexibleDurationBounds(), getInstallServiceOptionSnapshot(), replaceAddonsForOption(), replaceServices(), ReplaceServicesInput (+35 more)
+Cohesion: 0.09
+Nodes (3): getBuiltInAppsForScope(), runWithAppRequestSource(), ConnectedAppsService
 
 ### Community 58 - "Community 58"
-Cohesion: 0.24
-Nodes (7): MarketingFeaturesShowcaseConfiguration, allowFeature, MarketingFeaturesShowcaseProps, MarketingFeaturesShowcasePropsSchema, marketingFeaturesShowcaseShortcuts, styles, MarketingFeaturesShowcaseToolbar()
+Cohesion: 0.10
+Nodes (25): collectFromFontFamilyField(), extractCatalogFamily(), maybeAdd(), DocumentFonts(), DocumentFontsProps, ensureFontsLoaded(), getLoadedSet(), loadedByDocument (+17 more)
 
 ### Community 59 - "Community 59"
 Cohesion: 0.06
-Nodes (23): FormAiRunResult, FormAnswer, formAnswerSchema, formAnswerValueSchema, FormListResponse, FormModel, FormResponseListModel, FormResponseModel (+15 more)
+Nodes (25): FormAiRunResult, FormAnswer, formAnswerSchema, formAnswerValueSchema, FormListModel, FormListResponse, FormModel, FormResponseListModel (+17 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.04
-Nodes (56): PaymentRefundCard(), SmsConsentAttest(), SmsConsentAttestStatus, useCustomerPhoneSmsConsent(), flattenFilters(), ResponsiveFilterBar(), AddUpdatePaymentDialog(), AddUpdatePaymentDialogProps (+48 more)
+Cohesion: 0.03
+Nodes (74): PaymentRefundCard(), AddOrUpdateAppButton(), ConnectedAppRow(), ConnectedAppRowProps, hasConnectedAppAccount(), STATUS_BADGE_VARIANT, DeleteAppButton(), DeleteAppButtonProps (+66 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.08
-Nodes (43): GiftCardStudioBlocksAllowedInFooter, GiftCardStudioBlocksSchema, GiftCardStudioReaders, GiftCardStudioBlocksDefaultMetadata(), GiftCardStudioBlocks, GiftCardStudioBlocksType, GiftCardStudioEditors, GiftCardPurchaseBlockConfiguration (+35 more)
+Cohesion: 0.06
+Nodes (23): getWeeklyEvents(), setEvents(), AddressAutocomplete(), AddressAutocompleteProps, formatSuggestionPrimary(), ComboboxAsync, BusyEventsForm(), BusyEventsFormProps (+15 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.07
-Nodes (25): enrichSession(), proxy, getApiKeyOrganization(), isApiKeyOrganizationAuthorized(), enforceApiKeyOrganization(), ApiKeyRateLimitError, getApiKeyRateLimitError(), buildApiKeySession() (+17 more)
+Cohesion: 0.03
+Nodes (62): generateMetadata(), Props, SocialLinkCard(), SocialLinkCardProps, SocialLinkDragData, SocialLinkDragType, socialTypeValues, FieldSelectCard() (+54 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.10
-Nodes (14): GoogleCalendarApp, GoogleCalendarLogo(), CalendarListItem, calendarListItemSchema, GoogleCalendarConfiguration, googleCalendarConfigurationSchema, SetCalendarRequest, setCalendarRequestSchema (+6 more)
+Cohesion: 0.09
+Nodes (15): GoogleCalendarApp, GoogleCalendarLogo(), CalendarListItem, calendarListItemSchema, GoogleCalendarConfiguration, googleCalendarConfigurationSchema, SetCalendarRequest, setCalendarRequestSchema (+7 more)
 
 ### Community 64 - "Community 64"
 Cohesion: 0.10
@@ -2142,56 +2164,56 @@ Cohesion: 0.04
 Nodes (51): js, js, js, js, js, js, js, js (+43 more)
 
 ### Community 66 - "Community 66"
-Cohesion: 0.09
-Nodes (26): fontFamilyShortcut, collectFromFontFamilyField(), extractCatalogFamily(), maybeAdd(), DocumentFonts(), DocumentFontsProps, ensureFontsLoaded(), getLoadedSet() (+18 more)
+Cohesion: 0.06
+Nodes (54): inlineView(), EditableText, MarkdownEditor, MarkdownEditorProps, positionInPortalHost(), clipboardBlocks(), clipboardInline(), clipboardMarkdownCell() (+46 more)
 
 ### Community 67 - "Community 67"
-Cohesion: 0.08
-Nodes (29): aiLegacyOnly(), InlineTextConfiguration, InlineTextProps, InlineTextPropsSchema, InlineTextReaderProps, inlineTextShortcuts, styles, zStyles (+21 more)
+Cohesion: 0.06
+Nodes (43): aiLegacyOnly(), InlineTextConfiguration, InlineTextProps, InlineTextPropsSchema, InlineTextReaderProps, inlineTextShortcuts, styles, zStyles (+35 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.04
-Nodes (55): AppointmentActionButton, changeStatus(), AppointmentCalendar(), AppointmentCardProps, AppointmentDeclineDialog(), AppointmentDialogProps, appointmentFromSchema, AppointmentScheduleFormFrom (+47 more)
+Cohesion: 0.07
+Nodes (25): enrichSession(), proxy, getApiKeyOrganization(), isApiKeyOrganizationAuthorized(), enforceApiKeyOrganization(), ApiKeyRateLimitError, getApiKeyRateLimitError(), buildApiKeySession() (+17 more)
 
 ### Community 69 - "Community 69"
 Cohesion: 0.02
-Nodes (18): sumRemainingCredits(), getPaymentProcessorRefundTarget(), getDbConnection(), CatalogService, CustomersService, enrichEventSourceWithCustomerId(), GiftCardsService, StaticOrganizationService (+10 more)
+Nodes (30): canInviteWithAvailableUsers(), hasUnlimitedUserSlots(), membershipLimitFromAvailableUsers(), OrganizationSeatFields, resolveAvailableUsers(), getPaymentProcessorRefundTarget(), getClient(), getDbClient() (+22 more)
 
 ### Community 70 - "Community 70"
 Cohesion: 0.07
 Nodes (36): aborted(), add(), $constructor(), convertBaseSchema(), convertSchema(), datetime(), describe(), detectVersion() (+28 more)
 
 ### Community 71 - "Community 71"
-Cohesion: 0.10
-Nodes (18): Checkbox(), invalidControlClass, invalidGroupedClass, invalidShellClass, RadioGroup, RadioGroupItem, Slider, policyLink() (+10 more)
+Cohesion: 0.03
+Nodes (87): fetchWaitlistOffer(), useWaitlistSmsText(), WaitlistSmsConsent(), AddonsCard(), DayButton(), formatDate(), timeZones, FlowOrder (+79 more)
 
 ### Community 72 - "Community 72"
 Cohesion: 0.08
-Nodes (34): callAppApi(), CallAppApiParams, checkDuplicateAppointments(), createAppointment(), getBookingOptions(), getModifyAppointmentInformation(), getSmsConsent(), modifyAppointment() (+26 more)
+Nodes (35): callAppApi(), CallAppApiParams, checkDuplicateAppointments(), createAppointment(), getBookingOptions(), getModifyAppointmentInformation(), getSmsConsent(), modifyAppointment() (+27 more)
 
 ### Community 73 - "Community 73"
-Cohesion: 0.05
-Nodes (23): BuiltInApps, getBuiltInAppData(), BaseBullMQClient, QueueJobData, startBullMQJobProcessorApp(), startBullMQNotificationSenderApp(), BullMQConfig, getBullMQBaseConfig() (+15 more)
+Cohesion: 0.03
+Nodes (54): AddonLabel(), AddonSelector, AddonSelectorProps, AskUserTextInput(), freeTextPlaceholder(), AssetFileCard(), AssetPreview(), AssetPreviewProps (+46 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.05
-Nodes (42): isCloudflareChallenge(), closeAvoChatQueue(), createChatWorker(), chatWorker, concurrency, connection, controller, exitAfterShutdown() (+34 more)
+Cohesion: 0.17
+Nodes (14): isCloudflareChallenge(), assertNotCancelled(), captureOwnPage(), capturePage(), Context, extractPage(), InspectPayload, inspectSite() (+6 more)
 
 ### Community 75 - "Community 75"
-Cohesion: 0.03
-Nodes (79): Page(), Props, getSession, AppsStorePage(), generateMetadata(), Params, dispatch(), GET() (+71 more)
+Cohesion: 0.02
+Nodes (64): InfoTooltipProps, SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle (+56 more)
 
 ### Community 76 - "Community 76"
-Cohesion: 0.04
-Nodes (50): InfoTooltipProps, Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent (+42 more)
+Cohesion: 0.10
+Nodes (30): checkUniqueName(), create(), deleteAppointmentReminder(), deleteSelectedAppointmentReminders(), getAppointmentReminder(), getAppointmentReminders(), getAppointmentRemindersAppData(), logger() (+22 more)
 
 ### Community 77 - "Community 77"
 Cohesion: 0.14
 Nodes (29): addonCatalogAdapter, collectEnsureServiceIds(), ensureAddonLinkedToServices(), unlinkAddonFromServices(), discountCatalogAdapter, normalizeDiscountPayload(), fieldCatalogAdapter, generateGiftCardCode() (+21 more)
 
 ### Community 78 - "Community 78"
-Cohesion: 0.22
-Nodes (6): columns, customerSortOptions, DeleteSelectedCustomersButton(), MergeSelectedCustomersButton(), CustomersTableAction(), useCustomersTableFilters()
+Cohesion: 0.06
+Nodes (33): ApplyInstallPackStylingResult, installHexColor, InstallPersonalizationInput, installPersonalizationInputSchema, saveInstallSchedule(), auth, createSmsTopupCheckoutSession(), createTopupInput (+25 more)
 
 ### Community 79 - "Community 79"
 Cohesion: 0.08
@@ -2202,36 +2224,40 @@ Cohesion: 0.04
 Nodes (47): dependencies, bullmq, @hacado/ai-avo, @hacado/ai-builder-core, @hacado/ai-builder-email, @hacado/ai-builder-page, @hacado/ai-builder-text-message, @hacado/ai-core (+39 more)
 
 ### Community 81 - "Community 81"
-Cohesion: 0.11
-Nodes (20): ADDON_EVENT_DEFINITIONS, APPOINTMENT_OPTION_EVENT_DEFINITIONS, ASSET_EVENT_DEFINITIONS, AUTH_EVENT_DEFINITIONS, CUSTOMER_EVENT_DEFINITIONS, dashboardUrls, DISCOUNT_EVENT_DEFINITIONS, FIELD_EVENT_DEFINITIONS (+12 more)
+Cohesion: 0.05
+Nodes (24): GoogleAnalyticsApp, GoogleAnalyticsLogo(), canConfigureStream(), GoogleAnalyticsAppSetup(), isAuthorizing(), isAwaitingDataStream(), statusTextKey(), AutomaticAiDiscoveryImages (+16 more)
 
 ### Community 82 - "Community 82"
 Cohesion: 0.06
-Nodes (101): AccordionEditor(), AccordionItemEditor(), AvatarEditor(), BeforeAfterEditor(), CarouselEditor(), CatalogValueEditor(), ColumnsContainerEditor(), BlogCommentAuthorEditor() (+93 more)
+Nodes (41): AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay, AlertDialogTitle (+33 more)
 
 ### Community 83 - "Community 83"
 Cohesion: 0.04
 Nodes (57): dependencies, better-auth, @better-auth/api-key, class-variance-authority, copy-text-to-clipboard, dotenv, esbuild, geoip-lite (+49 more)
 
 ### Community 84 - "Community 84"
-Cohesion: 0.09
-Nodes (22): typographyStyles, overflowWrapKeys, OverflowWrapSchema, overflowWrapStyleDefinition, overflowWrapKeyMap, textAlignKeys, TextAlignSchema, textAlignStyleDefinition (+14 more)
+Cohesion: 0.07
+Nodes (23): Textarea, TextareaProps, a, dropdownArrowVariants, Toolbar, ToolbarButton, toolbarButtonVariants, ToolbarGroup (+15 more)
 
 ### Community 85 - "Community 85"
 Cohesion: 0.05
 Nodes (41): exports, ./activity, ./admin, ./ai, ./apps, ./assets, ./auth/sensitive-action, ./avo-insights (+33 more)
 
 ### Community 86 - "Community 86"
-Cohesion: 0.08
-Nodes (26): generateMetadata(), Props, generateMetadata(), Props, CellActionProps, sessionCanCreateMorePages(), EditPagesPage(), getPage (+18 more)
+Cohesion: 0.07
+Nodes (42): WAITLIST_AI_TOOL_DEFINITIONS, waitlistAiToolDefinitions, CreateWaitlistEntryAction, createWaitlistEntryActionSchema, CreateWaitlistEntryActionType, CreateWaitlistEntryRequest, createWaitlistEntryRequestSchema, DismissWaitlistEntriesAction (+34 more)
 
 ### Community 87 - "Community 87"
 Cohesion: 0.12
 Nodes (32): importProviderPage(), getImportProvider(), ImportProvider, providers, BusinessImport, booksyProvider, arr(), decodeNuxt() (+24 more)
 
 ### Community 88 - "Community 88"
-Cohesion: 0.10
-Nodes (20): BackgroundBlendModeSchema, backgroundBlendModeStyleDefinition, options, BackgroundClipSchema, backgroundClipStyleDefinition, options, BackgroundPositionValue, BackgroundPositionSchema (+12 more)
+Cohesion: 0.06
+Nodes (39): deleteDesigns(), getDesignById(), getPurchasedGiftCards(), setDesignsArchived(), BreadcrumbItem, designsBreadcrumbs, GiftCardStudioMenuItems, mainBreadcrumb (+31 more)
+
+### Community 89 - "Community 89"
+Cohesion: 0.07
+Nodes (54): CheckFormNameUniqueAction, checkFormNameUniqueActionSchema, CheckFormNameUniqueActionType, CreateFormAction, createFormActionSchema, CreateFormActionType, CreateFormResponseAction, createFormResponseActionSchema (+46 more)
 
 ### Community 90 - "Community 90"
 Cohesion: 0.18
@@ -2242,20 +2268,20 @@ Cohesion: 0.07
 Nodes (29): 🚀 Advanced Features, App Store Modules (Built-in), Available Scripts, 💼 Business Management, Calendar Sync, Common Use Cases, Communication Channels, Contributing (+21 more)
 
 ### Community 92 - "Community 92"
-Cohesion: 0.05
-Nodes (40): ChatMessage, messageContentToString(), POST(), RATE_LIMIT, RATE_WINDOW_MS, toAIMessages(), DEFAULT_MODELS, ECONOMY_MODEL (+32 more)
+Cohesion: 0.09
+Nodes (22): BreakpointSelector(), BreakpointSelectorProps, parentLevels, StateSelector(), StateSelectorProps, StateManager(), StateManagerProps, ParentStateManager (+14 more)
 
 ### Community 93 - "Community 93"
 Cohesion: 0.08
 Nodes (28): OutreachMessageField(), OutreachRequest, outreachRequestSchema, outreachResultSchema, prospectServiceInputSchema, prospectServiceRecordSchema, prospectServiceSchema, asset (+20 more)
 
 ### Community 94 - "Community 94"
-Cohesion: 0.08
-Nodes (26): BackgroundColorToolbarButton(), BoldToolbarButton(), ColorToolbarButton(), RTEContext, useRTEContext(), COMMON_FONT_SIZES, FontSizeToolbarButton(), FONT_WEIGHT_KEYS (+18 more)
+Cohesion: 0.02
+Nodes (221): AiMessageBubble(), AppointmentCard(), AppointmentDeclineDialog(), AppointmentScheduleForm(), AppointmentPendingRow(), AppointmentIdentityHeader(), AppointmentViewButtons(), GeneralTab() (+213 more)
 
 ### Community 95 - "Community 95"
-Cohesion: 0.05
-Nodes (46): dismissWaitlistEntry(), getWaitlistEntry(), WaitlistCardProps, OFFER_SKELETON_WIDTHS, WaitlistOfferButtonsSkeleton(), WaitlistTabRowProps, CreateWaitlistEntryRequest, createWaitlistEntryRequestSchema (+38 more)
+Cohesion: 0.09
+Nodes (28): BuilderSchema, EditorRepeatableBlock(), EditorRepeatableBlockProps, EditorArgsContext, useEnableRepeatable(), EditorReaderBlock, EditorReaderChildrenBlock, EditorReaderRepeatableBlock (+20 more)
 
 ### Community 96 - "Community 96"
 Cohesion: 0.11
@@ -2263,34 +2289,34 @@ Nodes (18): dependencies, @hacado/ai-avo, @hacado/api-sdk, @hacado/builder, @hac
 
 ### Community 97 - "Community 97"
 Cohesion: 0.06
-Nodes (41): DialogContent, DialogDescription, DialogFooter(), DialogHeader(), DialogOverlay, DialogTitle, Drawer(), DrawerContent (+33 more)
+Nodes (36): GoogleBusinessProfileApp, GoogleBusinessProfileLocationGate(), LocationSettings, GoogleBusinessProfileLogo(), GBP_PERMISSION, gbpBreadcrumb, GoogleBusinessProfileMenuItems, GbpMediaCategory (+28 more)
 
 ### Community 98 - "Community 98"
 Cohesion: 0.12
 Nodes (17): dependencies, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, @hacado/api-sdk, @hacado/builder, @hacado/i18n, @hacado/page-builder-base (+9 more)
 
 ### Community 99 - "Community 99"
-Cohesion: 0.09
-Nodes (27): BookingPaymentTipsProps, CurrencyPercentageInputProps, DurationInputProps, sizes, HintInput, HintInputProps, translateFieldError(), FloatingInputProps (+19 more)
+Cohesion: 0.05
+Nodes (55): createAppProcessStream(), ApproveBlogCommentAction, approveBlogCommentActionSchema, ApproveBlogCommentActionType, ApproveSelectedBlogCommentsAction, approveSelectedBlogCommentsActionSchema, ApproveSelectedBlogCommentsActionType, BlogAiGenerateAction (+47 more)
 
 ### Community 100 - "Community 100"
-Cohesion: 0.05
-Nodes (45): BLOG_AI_ACTIONS, BlogAiAction, BlogAiActionId, getBlogAiAction(), applyBlogAvoFormFill(), ApplyBlogProposalInput, applyBlogProposalToForm(), asBlogFields() (+37 more)
+Cohesion: 0.06
+Nodes (38): BLOG_AI_ACTIONS, BlogAiAction, BlogAiActionId, getBlogAiAction(), applyBlogAvoFormFill(), ApplyBlogProposalInput, applyBlogProposalToForm(), asBlogFields() (+30 more)
 
 ### Community 101 - "Community 101"
-Cohesion: 0.09
-Nodes (30): addonsSelectedBlock(), buildBusinessFooterBlock(), buildEmailContentBlock(), BuildEmailContentBlockOptions, buildEmailContentBlocks(), businessFooterBlock, EmailContentBlock, EmailContentBlockType (+22 more)
+Cohesion: 0.08
+Nodes (34): TextReader(), addonsSelectedBlock(), buildBusinessFooterBlock(), buildEmailContentBlock(), BuildEmailContentBlockOptions, buildEmailContentBlocks(), businessFooterBlock, EmailContentBlock (+26 more)
 
 ### Community 102 - "Community 102"
 Cohesion: 0.08
 Nodes (25): escapeRegex(), exchangeAuthorizationCode(), fetchConnectedInstagramAccount(), firstCaptionLine(), flattenInstagramMedia(), getInstagramOAuthCredentials(), graphFetch(), hashCaptionQuery() (+17 more)
 
 ### Community 103 - "Community 103"
-Cohesion: 0.10
-Nodes (31): AppointmentDialog(), EventsByDate, formatDateLabel(), SWITCHABLE_VIEWS, EventItemContent(), EventItemContentProps, customerInitials(), EventPopover() (+23 more)
+Cohesion: 0.04
+Nodes (83): GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS, giftCardStudioAiToolDefinitions, DesignSelectorProps, FormValues, manualPurchaseSchema, noDestinations, PaymentLinkApp, createPurchasedGiftCard() (+75 more)
 
 ### Community 104 - "Community 104"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (14): CarddavApp, CarddavConfiguration, CarddavRequestGetConfigurationActionResponse, CarddavRequestInstallActionResponse, CarddavRequestResetPasswordActionResponse, CarddavConnectedApp, customerToVCard(), escapeVCardText() (+6 more)
 
 ### Community 105 - "Community 105"
@@ -2302,12 +2328,16 @@ Cohesion: 0.10
 Nodes (30): AccordionClient(), AccordionConfiguration, AccordionContext, AccordionContextValue, AccordionProvider(), useAccordion(), allowOnly, AccordionItemInternal() (+22 more)
 
 ### Community 107 - "Community 107"
-Cohesion: 0.08
-Nodes (25): checkUniqueName(), create(), deleteAppointmentReminder(), deleteSelectedAppointmentReminders(), getAppointmentReminder(), getAppointmentReminders(), getAppointmentRemindersAppData(), logger() (+17 more)
+Cohesion: 0.17
+Nodes (10): BlogAiCorpusEntry, formatBlogPostsForAiCorpus(), renderBlogAiCorpusMarkdown(), blogAiToolDefinitions, blogPostToolSchema, {
+  $schema: _schema,
+  $defs: richTextDefs,
+  ...richTextJsonSchema
+}, withAppAiToolsAuth(), CreateBlogPostActionType (+2 more)
 
 ### Community 108 - "Community 108"
-Cohesion: 0.04
-Nodes (51): AppointmentPackage, AppointmentPackageItem, AppointmentPackageItemInput, appointmentPackageItemSchema, AppointmentPackageListModel, appointmentPackageSchema, AppointmentPackageStatus, appointmentPackageStatuses (+43 more)
+Cohesion: 0.07
+Nodes (33): AppointmentPackage, AppointmentPackageItem, AppointmentPackageItemInput, appointmentPackageItemSchema, AppointmentPackageListModel, appointmentPackageSchema, AppointmentPackageStatus, appointmentPackageStatuses (+25 more)
 
 ### Community 109 - "Community 109"
 Cohesion: 0.09
@@ -2315,27 +2345,27 @@ Nodes (30): appointmentBundles(), appointmentReassignSchema, appointmentReschedu
 
 ### Community 110 - "Community 110"
 Cohesion: 0.09
-Nodes (9): buildAppointmentLimitReachedEmails(), EMAIL_KEY_PREFIX, getOpenAppointmentsCreatedInBillingCycleCount(), writeAppointmentHistory(), BookingService, enrichEventSourceWithCustomerId(), historyActorFields(), getAppointmentBucket() (+1 more)
+Nodes (30): buildInstallPaymentsConfiguration(), callInstalledApp(), ensureDefaultInstallSchedule(), ensureInstallAppointmentReminderDefaults(), ensureInstallBookingPaymentsDefaultAppsAndCancellations(), ensureInstallCustomerNotificationTemplates(), ensureInstallCustomerOtpTemplates(), ensureInstallDefaultApps() (+22 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.11
 Nodes (19): exports, ./configuration-panel, ./context, ./header, ./helpers, ./icon-names, ./plain-text, ./reader (+11 more)
 
 ### Community 112 - "Community 112"
-Cohesion: 0.08
-Nodes (37): AiActionLink(), AdminAiAskUserCard(), StructuredInputField, AskUserInputChange, AskUserInputRenderer, composeAskUserInputRenderer(), AVO_FORM_FILL_EVENT, AVO_OPEN_EVENT (+29 more)
+Cohesion: 0.10
+Nodes (26): AiActionLink(), AdminAiAskUserCard(), AiAskUserCard(), StructuredInputField, AskUserInputChange, AskUserInputRenderer, composeAskUserInputRenderer(), AVO_FORM_FILL_EVENT (+18 more)
 
 ### Community 113 - "Community 113"
-Cohesion: 0.12
-Nodes (7): canInviteWithAvailableUsers(), hasUnlimitedUserSlots(), membershipLimitFromAvailableUsers(), OrganizationSeatFields, resolveAvailableUsers(), normalizeMemberId(), TeamService
+Cohesion: 0.08
+Nodes (41): gbpCategoriesCacheKey(), mergeGbpCategories(), parseGbpCategoriesCache(), buildListingDiff(), defaultShiftsForWeekDay(), eachIsoDate(), formatCategoryList(), formatGoogleClock() (+33 more)
 
 ### Community 114 - "Community 114"
-Cohesion: 0.05
-Nodes (53): AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay, AlertDialogTitle (+45 more)
+Cohesion: 0.04
+Nodes (42): MemberOverrideCard(), MemberOverrideCardProps, StaffOverridesProps, PaymentsTab(), GeneralTab(), PaymentsTab(), FeatureUpgradeHint(), AppointmentSmsConsent() (+34 more)
 
 ### Community 115 - "Community 115"
-Cohesion: 0.05
-Nodes (47): passthroughT, ButtonPropsDefaults(), HeadingPropsDefaults(), EditorBlockDefaults, EditorBlockDefaults, PageHeroConfiguration, allowOnly, disable (+39 more)
+Cohesion: 0.10
+Nodes (19): cursorKeys, CursorSchema, cursorStyleDefinition, HideSchema, hideStyleDefinition, effectsStyles, overflowKeys, OverflowSchema (+11 more)
 
 ### Community 116 - "Community 116"
 Cohesion: 0.05
@@ -2359,11 +2389,11 @@ Nodes (9): AppAssetProvider, appAssetProviderId(), parseAppAssetProviderId(), As
 
 ### Community 121 - "Community 121"
 Cohesion: 0.06
-Nodes (48): runSiteLook(), SiteLookInput, assembleAIContext(), contentLanguageInstruction(), POST(), generateOutreach(), resolveModelForTask(), EDIT_TASKS (+40 more)
+Nodes (48): runSiteLook(), SiteLookInput, contentLanguageInstruction(), resolveContentLanguage(), POST(), generateOutreach(), resolveModelForTask(), buildCatalogSummary() (+40 more)
 
 ### Community 122 - "Community 122"
-Cohesion: 0.09
-Nodes (16): APP_EVENT_CONFIGS, BUILT_IN_APP_EVENT_IDS, BUILT_IN_APP_EVENT_SUBSCRIPTIONS, getAppNamesSubscribedToEventType(), BLOG_APP_EVENTS, FORMS_APP_EVENTS, FORMS_TOAST_AUDIENCE, GIFT_CARD_STUDIO_APP_EVENTS (+8 more)
+Cohesion: 0.12
+Nodes (23): INeedsAttentionApp, NeedsAttentionAction, NeedsAttentionI18n, NeedsAttentionItem, NeedsAttentionLevel, CalendarSourceConfiguration, calendarSourceConfigurationSchema, CalendarSourcesConfiguration (+15 more)
 
 ### Community 123 - "Community 123"
 Cohesion: 0.05
@@ -2378,28 +2408,28 @@ Cohesion: 0.06
 Nodes (33): options, admonitions, beforeDefaultRehypePlugins, beforeDefaultRemarkPlugins, breadcrumbs, disableVersioning, docCategoryGeneratedIndexComponent, docItemComponent (+25 more)
 
 ### Community 126 - "Community 126"
-Cohesion: 0.18
-Nodes (9): out, CalendarWriterApp, CalendarWriterConfiguration, calendarWriterConfigurationSchema, CalendarWriterStoredConfiguration, ProcessOtherMembersAppointmentsField(), ProcessOtherMembersAppointmentsFieldProps, AvailableApps (+1 more)
+Cohesion: 0.12
+Nodes (3): getWaitlistEntry(), GetWaitlistEntryAction, WaitlistConnectedApp
 
 ### Community 127 - "Community 127"
 Cohesion: 0.05
 Nodes (43): dependencies, @aws-sdk/client-s3, @azure/msal-node, google-auth-library, @google-pay/button-react, @googleapis/analyticsadmin, @googleapis/calendar, @googleapis/meet (+35 more)
 
 ### Community 128 - "Community 128"
-Cohesion: 0.13
-Nodes (32): isEditorBlockLike(), isEmbeddedSlot(), isSlotLikeObject(), buildIndexes(), createEditorStateStore(), deepMerge(), editorHistoryReducer(), mergeEmbeddedSlotCellArrays() (+24 more)
+Cohesion: 0.06
+Nodes (38): DesignForm(), DesignEditor(), DesignEditorProps, getDefaultDesign, getDesignFromStore(), useIsValidDesign(), checkDesignNameUnique(), createDesign() (+30 more)
 
 ### Community 129 - "Community 129"
 Cohesion: 0.08
 Nodes (34): appsDir, args, cache, cachePath, currentGoogleClient(), __dirname, english, ensureAppLocaleFile() (+26 more)
 
 ### Community 130 - "Community 130"
-Cohesion: 0.07
-Nodes (34): getApplePayDomainAssociation(), getSquareOrder(), getSquarePayment(), SquarePaymentRequestOptions, squarePrimaryPayButtonCss, SquareTokenizeResult, extractOrderSplit(), isCompletedSquarePayment() (+26 more)
+Cohesion: 0.06
+Nodes (36): getApplePayDomainAssociation(), getSquareOrder(), getSquarePayment(), SquarePaymentRequestOptions, squarePrimaryPayButtonCss, SquareTokenizeResult, extractOrderSplit(), isCompletedSquarePayment() (+28 more)
 
 ### Community 131 - "Community 131"
-Cohesion: 0.06
-Nodes (32): FormFieldCardProps, FormFieldDragData, FormFieldType, fileTypes, FormFieldEditor(), AnswerFieldProps, FormFieldDef, getOptions() (+24 more)
+Cohesion: 0.09
+Nodes (21): ActivityActorDisplayView(), MarkAsReadEffect(), Params, columns, ActivityFeedHeaderButton(), ActivityPreviewRow(), ActivityUnreadDot(), severityDotBg() (+13 more)
 
 ### Community 132 - "Community 132"
 Cohesion: 0.06
@@ -2419,7 +2449,7 @@ Nodes (16): Communication logs, Failed, Filter, Good to know, How Hacado sets th
 
 ### Community 136 - "Community 136"
 Cohesion: 0.04
-Nodes (53): APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS, executeAppointmentRemindersAiTool(), readReminder(), REMINDER_SHAPE_HINT, appointmentReminderAppointmentCountSchema, appointmentReminderAppointmentCountTypeEnum, appointmentReminderAtTimeSchema, appointmentReminderChannelSchema (+45 more)
+Nodes (48): APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS, appointmentRemindersAiToolDefinitions, executeAppointmentRemindersAiTool(), readReminder(), REMINDER_SHAPE_HINT, appointmentReminderAppointmentCountSchema, appointmentReminderAppointmentCountTypeEnum, appointmentReminderAtTimeSchema (+40 more)
 
 ### Community 137 - "Community 137"
 Cohesion: 0.10
@@ -2434,116 +2464,116 @@ Cohesion: 0.19
 Nodes (59): gap(), sv(), builderAiSection(), ctaBand(), ctaButtons(), ctaButtonWidth, homeHero(), pageHero() (+51 more)
 
 ### Community 140 - "Community 140"
-Cohesion: 0.04
-Nodes (41): withCn(), withProps(), withVariants(), ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, DropdownMenuCheckboxItem (+33 more)
+Cohesion: 0.07
+Nodes (27): DEFAULT_MODELS, ECONOMY_MODEL, getModelsByTier(), modelRegistry, modelsByTier, PREMIUM_MODEL, STANDARD_MODEL, assertCapabilities() (+19 more)
 
 ### Community 141 - "Community 141"
-Cohesion: 0.05
-Nodes (27): Product, maybeEmitSmsCreditThresholdEvent(), resolveSmsCreditThresholdKind(), RedisDashboardNotificationPublisher, getBullMQEventConfig(), getS3Configuration(), BaseService, AvoWorkerService (+19 more)
+Cohesion: 0.03
+Nodes (35): buildAppointmentLimitReachedEmails(), EMAIL_KEY_PREFIX, getOpenAppointmentsCreatedInBillingCycleCount(), getPolarClient(), getPolarConfig(), RedisDashboardNotificationPublisher, S3Configuration, buildPublicObjectUrl() (+27 more)
 
 ### Community 142 - "Community 142"
-Cohesion: 0.33
-Nodes (5): POST(), isClientTrackableBookingStep(), parseClientTrackingMetadata(), POST(), trackBookingStep()
+Cohesion: 0.17
+Nodes (5): WebhookEventType, WebhooksConfiguration, webhooksConfigurationSchema, getWebhookSelectableEventTypes(), WebhooksConnectedApp
 
 ### Community 143 - "Community 143"
-Cohesion: 0.15
-Nodes (8): blogInsightDetectors(), CandidateInput, app, context, detector(), now, defineInsightDetector(), formatInsightTimeList()
+Cohesion: 0.09
+Nodes (30): insightFactValues(), assertCanAccessConnectedApp(), getAccessibleConnectedApps(), owners(), withAppTarget(), buildDemoTemplateArguments(), containsLiteralTemplateValue(), insightEmailCopy() (+22 more)
 
 ### Community 144 - "Community 144"
 Cohesion: 0.07
 Nodes (30): plugin, /docs-006, __comp, __context, /__docusaurus/debug-5ff, __comp, __context, /__docusaurus/debug/config-5ba (+22 more)
 
 ### Community 145 - "Community 145"
-Cohesion: 0.06
-Nodes (74): constructor(), debouncedSearch(), decompress(), dequeueNextFetch(), destroy(), enterPlaygroundMode(), filters(), findIndex() (+66 more)
+Cohesion: 0.12
+Nodes (38): constructor(), debouncedSearch(), decompress(), dequeueNextFetch(), destroy(), enterPlaygroundMode(), filters(), findIndex() (+30 more)
 
 ### Community 146 - "Community 146"
-Cohesion: 0.15
-Nodes (20): BlogPostAuthorComponent(), BlogPostAuthorComponentProps, BlogPostAuthorConfiguration, BlogPostAuthorEditorWrapper(), BlogPostAuthorEditorWrapperProps, AUTHOR_FORMAT_KEYS, AuthorFormatKey, AuthorFormatOption (+12 more)
+Cohesion: 0.06
+Nodes (28): GiftCardAiRunResult, designSchema, DesignListModel, DesignModel, designSchemaBase, DesignUpdateModel, getDesignSchemaWithUniqueCheck(), GetDesignsQuery (+20 more)
 
 ### Community 147 - "Community 147"
-Cohesion: 0.11
-Nodes (15): BUSY_EVENTS_AI_TOOL_DEFINITIONS, executeBusyEventsAiTool(), BusyEventsSchedule, BusyEventsStatusResponse, defaultRequestSchema, DefaultRequestType, GetWeeklyBusyEventsRequest, getWeeklyBusyEventsRequestSchema (+7 more)
+Cohesion: 0.10
+Nodes (16): BUSY_EVENTS_AI_TOOL_DEFINITIONS, busyEventsAiToolDefinitions, executeBusyEventsAiTool(), BusyEventsSchedule, BusyEventsStatusResponse, defaultRequestSchema, DefaultRequestType, GetWeeklyBusyEventsRequest (+8 more)
 
 ### Community 148 - "Community 148"
-Cohesion: 0.14
-Nodes (31): assertPhoneVerified(), consumePhoneVerifiedProof(), generateCode(), localizedSmsBody(), MemberPhoneOtpContext, MemberPhoneOtpError, MemberPhoneOtpErrorCode, otpKey() (+23 more)
+Cohesion: 0.10
+Nodes (40): assertPhoneVerified(), consumePhoneVerifiedProof(), generateCode(), localizedSmsBody(), MemberPhoneOtpContext, MemberPhoneOtpError, MemberPhoneOtpErrorCode, otpKey() (+32 more)
 
 ### Community 149 - "Community 149"
-Cohesion: 0.11
-Nodes (16): getMyAppointmentNotificationsMessages(), MyAppointmentNotificationsApp, MyAppointmentNotificationsMenuItems, defaultMyAppointmentNotificationEvent(), defaultMyAppointmentNotificationsEvents(), MyAppointmentNotificationEvent, MyAppointmentNotificationEventKey, myAppointmentNotificationEventKeys (+8 more)
+Cohesion: 0.09
+Nodes (22): COMPLETE_PROFILE_STEP_IDS, COMPLETE_PROFILE_STEP_LABELS, CompleteProfileForm(), CompleteProfileStep, CompleteProfilePhoneStep(), CompleteProfilePhoneValues, phoneSchema, CompleteProfileProfileStep() (+14 more)
 
 ### Community 150 - "Community 150"
 Cohesion: 0.06
 Nodes (34): dependencies, ai, @ai-sdk/gateway, @ai-sdk/openai, @hacado/i18n, @hacado/logger, @hacado/types, zod (+26 more)
 
 ### Community 151 - "Community 151"
-Cohesion: 0.06
-Nodes (51): CheckFormNameUniqueAction, checkFormNameUniqueActionSchema, CheckFormNameUniqueActionType, CreateFormAction, createFormActionSchema, CreateFormResponseAction, createFormResponseActionSchema, DeleteFormAction (+43 more)
+Cohesion: 0.14
+Nodes (29): createEditorStateStore(), deepMerge(), editorHistoryReducer(), mergeEmbeddedSlotCellArrays(), createFreshRootDocument(), generateId(), cloneBlock(), cloneBlockInLevel() (+21 more)
 
 ### Community 152 - "Community 152"
-Cohesion: 0.07
-Nodes (60): splitTableCellSlotStyles(), TABLE_CELL_INNER_STYLE_KEYS, tableCellInnerClassName(), tableCellSlotStylesForSurface(), TableConfiguration, EMPTY_TABLE_PROPS, fillRowHeightsToRemaining(), measureTbodyAvailableHeightPx() (+52 more)
+Cohesion: 0.06
+Nodes (63): splitTableCellSlotStyles(), TABLE_CELL_INNER_STYLE_KEYS, tableCellInnerClassName(), tableCellSlotStylesForSurface(), TableConfiguration, EMPTY_TABLE_PROPS, fillRowHeightsToRemaining(), measureTbodyAvailableHeightPx() (+55 more)
 
 ### Community 153 - "Community 153"
-Cohesion: 0.06
-Nodes (40): hasOwnHeight(), PendingSkeleton, StyleVariants, ImageLightbox, ImagePositionEditorProps, ImageReaderProps, styleDefinitions, zStyles (+32 more)
+Cohesion: 0.05
+Nodes (51): hasOwnHeight(), PendingSkeleton, StyleVariants, ImageLightbox, ImagePositionEditor, ImagePositionEditorProps, ImageReaderProps, styleDefinitions (+43 more)
 
 ### Community 154 - "Community 154"
-Cohesion: 0.06
-Nodes (114): BeforeAfterPropsDefaults(), composeFitnessB(), composePhotographyC(), composePhotographyD(), buildAnnouncementSplitHero(), buildBeforeAfterSection(), buildBento(), buildCarousel() (+106 more)
+Cohesion: 0.17
+Nodes (16): Block, DayScheduleSelectorProps, DragState, gridColsClasses, scheduleSourceBlockActiveClass, scheduleSourceBlockClass, Scheduler(), SimpleScheduler() (+8 more)
 
 ### Community 155 - "Community 155"
-Cohesion: 0.22
-Nodes (11): BlogPostContentConfiguration, getShortPostContent(), ShortPostContentOptions, BlogPostContentReader(), resolveBlogPostDisplayContent(), BlogPostContentProps, BlogPostContentPropsSchema, BlogPostContentReaderProps (+3 more)
+Cohesion: 0.04
+Nodes (41): BillingConsumeSmsInput, BillingRecordSmsUsageInput, OrganizationBillingSmsBenefit, SmsCreditsExhaustedError, SmsCreditsState, BillingInterval, BillingPeriod, BillingSubscriptionPrice (+33 more)
 
 ### Community 156 - "Community 156"
-Cohesion: 0.15
-Nodes (19): buildDiscountSuggestion(), date, parseDiscountSuggestion(), proposalSchema, now, getInsightAccess(), draftInsightDiscount(), executeInsight() (+11 more)
+Cohesion: 0.05
+Nodes (39): IAvailabilityProvider, DateTime, HourNumbers, MinuteNumbers, SecondNumbers, Time, Period, AvailablePeriod (+31 more)
 
 ### Community 157 - "Community 157"
-Cohesion: 0.05
-Nodes (72): A(), add(), announce(), announceRaw(), attributeChangedCallback(), b(), Be(), Ce() (+64 more)
+Cohesion: 0.11
+Nodes (23): Context, handle(), proxy(), isAuthorized(), resolveDemoHostname(), prospectDemoSlugSchema, reservedProspectSlugs, demoPaymentSchema (+15 more)
 
 ### Community 158 - "Community 158"
-Cohesion: 0.13
-Nodes (8): CaldavApp, CaldavLogo(), CaldavCalendarSource, caldavCalendarSourceSchema, attendeeStatusToPartStatusMap, CaldavConnectedApp, evetStatusToIcsEventStatus, CaldavAdminNamespace
+Cohesion: 0.04
+Nodes (59): approveBlogComment(), approveSelectedBlogComments(), checkBlogPostSlugUnique(), createBlogPost(), deleteBlogComment(), deleteBlogPost(), deleteSelectedBlogComments(), deleteSelectedBlogPosts() (+51 more)
 
 ### Community 159 - "Community 159"
 Cohesion: 0.13
 Nodes (32): buildAnnouncementSplitHero(), buildCenteredHero(), buildLeftOverlayHero(), buildMinimalHero(), buildOverlayHero(), buildPackHero(), buildSplitHero(), buildVideoHero() (+24 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.09
-Nodes (11): getPolarClient(), BillingEnsureTeamCustomerInput, BillingSyncTeamCustomerFromGeneralInput, PolarClientWrapper, PolarCustomerMeterRow, Product, Subscription, wrapperLogger (+3 more)
+Cohesion: 0.06
+Nodes (57): AddStyleButton(), AddStyleButtonProps, AddVariantButton(), AddVariantButtonProps, CSSPreview(), CSSPreviewProps, SearchBar(), SearchBarProps (+49 more)
 
 ### Community 161 - "Community 161"
 Cohesion: 0.11
 Nodes (24): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+16 more)
 
 ### Community 162 - "Community 162"
-Cohesion: 0.09
-Nodes (11): buildNewWaitlistEntryEmailNotifications(), formatDuration(), formatWhen(), MemberRecipient, WAITLIST_ENTRIES_DISMISSED_EVENT_TYPE, WaitlistEntriesDismissedEvent, WaitlistEntryCreatedEvent, WaitlistRequest (+3 more)
+Cohesion: 0.04
+Nodes (40): CaldavApp, CaldavLogo(), CaldavCalendarSource, caldavCalendarSourceSchema, attendeeStatusToPartStatusMap, CaldavConnectedApp, evetStatusToIcsEventStatus, CaldavAppSetup() (+32 more)
 
 ### Community 163 - "Community 163"
 Cohesion: 0.18
 Nodes (3): round2(), computeRemainingBalance(), SyncedPaymentsService
 
 ### Community 164 - "Community 164"
-Cohesion: 0.16
-Nodes (18): BlogPostCommentCountComponent(), BlogPostCommentCountComponentProps, BlogPostCommentCountConfiguration, BlogPostCommentCountEditorWrapper(), BlogPostCommentCountEditorWrapperProps, COMMENT_COUNT_FORMAT_KEYS, CommentCountFormatKey, CommentCountTranslateFn (+10 more)
+Cohesion: 0.04
+Nodes (41): OFFER_SKELETON_WIDTHS, WaitlistOfferButtonsSkeleton(), WaitlistTabRowProps, DashboardTabInjectorApps, WAITLIST_ENTRIES_DISMISSED_EVENT_TYPE, WaitlistEntriesDismissedEvent, WaitlistEntryCreatedEvent, WaitlistEntry (+33 more)
 
 ### Community 165 - "Community 165"
 Cohesion: 0.17
 Nodes (19): crypto, decrypt(), down(), getPayPalClientForApp(), isAlreadyMigrated(), isPayPalProduction(), logInfo(), logMigrationComplete() (+11 more)
 
 ### Community 166 - "Community 166"
-Cohesion: 0.16
-Nodes (27): FormControl(), FormDescription(), FormField(), FormFieldContext, FormFieldContextValue, FormItem(), FormItemContext, FormItemContextValue (+19 more)
+Cohesion: 0.13
+Nodes (19): buildDiscountSuggestion(), date, parseDiscountSuggestion(), proposalSchema, now, getInsightAccess(), draftInsightDiscount(), executeInsight() (+11 more)
 
 ### Community 167 - "Community 167"
-Cohesion: 0.04
-Nodes (61): BackgroundColorSchema, backgroundColorStyleDefinition, BackgroundImageSchema, backgroundImageStyleDefinition, gradientDirectionOptions, GradientDirection, gradientDirectionOptionsLabels, BackgroundVideoValue (+53 more)
+Cohesion: 0.10
+Nodes (23): BackgroundColorSchema, backgroundColorStyleDefinition, BackgroundImageSchema, backgroundImageStyleDefinition, gradientDirectionOptions, GradientDirection, gradientDirectionOptionsLabels, ColorExtendedInput() (+15 more)
 
 ### Community 168 - "Community 168"
 Cohesion: 0.08
@@ -2554,20 +2584,20 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 170 - "Community 170"
-Cohesion: 0.16
-Nodes (29): runAvoChatTask(), avoTaskChannel(), AvoTaskUpdate, publishAvoTaskUpdate(), acknowledgeAvoBrowserAction(), appendAvoTaskEvent(), AvoTask, AvoTaskEvent (+21 more)
+Cohesion: 0.06
+Nodes (58): appAvoEditorSurfaces, editorApps, isAvoEditorForApp(), runBackgroundBuilderTurn(), AvoChatJob, enqueueAvoChat(), AvoBuilderTaskInput, AvoChatTaskInput (+50 more)
 
 ### Community 171 - "Community 171"
-Cohesion: 0.08
-Nodes (40): getInstallScheduleSnapshot(), getInstallServicesSnapshot(), getInstallCalendarAppsSnapshot(), getInstallPaymentAppsSnapshot(), getInstallPreferencesSnapshot(), getInstallWorkspaceSnapshot(), INSTALL_CALENDAR_APP_NAMES, INSTALL_PAYMENT_APP_NAMES (+32 more)
+Cohesion: 0.09
+Nodes (26): DragIntoNestedModifierTracker(), readNestedModifier(), syncDragIntoNestedModifier(), getActiveOverBlockContext(), useActiveOverBlock(), useBlockDepth(), useSetActiveDragBlockId(), useSetActiveOverBlockContextId() (+18 more)
 
 ### Community 172 - "Community 172"
 Cohesion: 0.08
 Nodes (25): dependencies, bullmq, dotenv, @hacado/logger, @hacado/services, @hacado/types, ioredis, devDependencies (+17 more)
 
 ### Community 173 - "Community 173"
-Cohesion: 0.10
-Nodes (21): FloatingToolbarSurface, Position, TableFloatingToolbar(), tableGrid(), replaceTableInHistory(), activeResizes, resizeTable(), startTableResize() (+13 more)
+Cohesion: 0.15
+Nodes (22): buildAppointmentReminderAiSystemPrompt(), buildAppointmentReminderAiUserPrompt(), formatDraft(), runAppointmentReminderAiGenerate(), AppointmentReminderAiDraftContext, appointmentReminderAiProposalSchema, AppointmentReminderAiRunResult, formatAppointmentReminderSchemaIssues() (+14 more)
 
 ### Community 174 - "Community 174"
 Cohesion: 0.08
@@ -2578,8 +2608,8 @@ Cohesion: 0.08
 Nodes (25): Architecture, BullMQ Notification Sender App, Common Issues, Configuration, Crash Mode (Default), Deployment, Development, Docker (+17 more)
 
 ### Community 176 - "Community 176"
-Cohesion: 0.03
-Nodes (100): InboundReplyEmailTemplates, getInboundReplyEmailTemplate(), getHelpSms(), getInboundSmsKeywordReply(), getStartSms(), getStopSms(), helpMessages, readMessage() (+92 more)
+Cohesion: 0.06
+Nodes (55): executeBlogAiTool(), executeGiftCardStudioAiTool(), executeWaitlistAiTool(), PLATFORM_AI_TOOL_DEFINITIONS, DocsIndexEntry, ENTRIES, searchDocs(), tokenize() (+47 more)
 
 ### Community 177 - "Community 177"
 Cohesion: 0.20
@@ -2587,11 +2617,11 @@ Nodes (10): devDependencies, @hacado/eslint-config, @hacado/tailwind-config, @ha
 
 ### Community 178 - "Community 178"
 Cohesion: 0.10
-Nodes (17): SmartScheduleApp, SmartScheduleLogo(), SmartScheduleConfiguration, smartScheduleConfigurationSchema, SmartScheduleSetupConfiguration, smartScheduleSetupSchema, SmartScheduleConnectedApp, appData (+9 more)
+Nodes (18): SmartScheduleApp, SmartScheduleLogo(), SmartScheduleConfiguration, smartScheduleConfigurationSchema, SmartScheduleSetupConfiguration, smartScheduleSetupSchema, SmartScheduleConnectedApp, appData (+10 more)
 
 ### Community 179 - "Community 179"
-Cohesion: 0.07
-Nodes (25): cursorKeys, CursorSchema, cursorStyleDefinition, effectsStyles, overflowKeys, OverflowSchema, overflowStyleDefinition, pointerEventsKeys (+17 more)
+Cohesion: 0.09
+Nodes (23): InsetSchema, insetStyleDefinition, ObjectPositionSchema, objectPositionStyleDefinition, spacingStyles, MarginSchema, marginStyleDefinition, PaddingSchema (+15 more)
 
 ### Community 180 - "Community 180"
 Cohesion: 0.08
@@ -2602,12 +2632,12 @@ Cohesion: 0.14
 Nodes (13): Addresses, Dates, Good to know, If an expression is not replaced, In a sentence, Logic inside braces, Prices and amounts, Related (+5 more)
 
 ### Community 182 - "Community 182"
-Cohesion: 0.10
-Nodes (15): ResendService, ResendConfiguration, getResendConfiguration(), deliveryFailureTypes, EmitCommunicationFailed, failureDetail(), ResendWebhookService, CommunicationLogDeliveryFailedResult (+7 more)
+Cohesion: 0.07
+Nodes (42): saveInstallPreferences(), setInstallPreferencesInOrg(), createWorkspace(), CreateWorkspaceInput, workspaceInputSchema, checkOrganizationSlug(), discardInstallImport(), getImportBackup() (+34 more)
 
 ### Community 183 - "Community 183"
-Cohesion: 0.09
-Nodes (26): DataTableProps, ScrollArea, ScrollAreaProps, ScrollBar, Table, TableBody, TableCaption, TableCell (+18 more)
+Cohesion: 0.17
+Nodes (21): GiftCardPurchaseShowcaseBlockConfiguration, SLOT_KEYS, GiftCardPurchaseShowcaseBlockEditor(), DEFAULT_AMOUNT_PRESETS, defaultPurchaseAmount(), nextPresetAmount(), normalizeAmountPresets(), visibleAmountPresets() (+13 more)
 
 ### Community 184 - "Community 184"
 Cohesion: 0.08
@@ -2622,20 +2652,20 @@ Cohesion: 0.09
 Nodes (26): BodyBlock, BodyInline, bodyTextToString(), convert(), convertSequence(), empty(), isBodyTextValue(), leaves() (+18 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.02
-Nodes (104): columns, columns, columns, columns, columns, AddressAutocomplete(), AddressAutocompleteProps, formatSuggestionPrimary() (+96 more)
+Cohesion: 0.09
+Nodes (30): add(), announce(), announceRaw(), attributeChangedCallback(), checkForTemplates(), createOption(), ensureId(), escapeHtml() (+22 more)
 
 ### Community 188 - "Community 188"
-Cohesion: 0.04
-Nodes (71): addFiles(), changeStatus(), createAppointment(), getAppointment(), getAppointmentHistory(), getAppointmentPayments(), getAppointments(), getSuggestedTimes() (+63 more)
+Cohesion: 0.05
+Nodes (57): ListAssetProvidersParams, listProviders(), search(), SearchAssetProviderParams, trackSelection(), checkAssetUniqueFileName(), createAsset(), deleteAsset() (+49 more)
 
 ### Community 189 - "Community 189"
-Cohesion: 0.16
-Nodes (20): AvoContextValue, AvoProvider(), AvoReactContext, resolveAdapterContext(), useAvo(), AvoHeaderButton(), builderKindToAvoSurface(), openAvo() (+12 more)
+Cohesion: 0.03
+Nodes (78): ActivityActorDisplay, ActivityEntry, ActivityListItem, ActivityActorFilter, ActivityListQuery, ActivityRecord, ActivityTextField, ActivitySeverity (+70 more)
 
 ### Community 190 - "Community 190"
 Cohesion: 0.03
-Nodes (151): Action, ACTIONS, POST(), REQUIRES_APPOINTMENT, GET(), POST(), POST(), AuthSession (+143 more)
+Nodes (150): Action, ACTIONS, POST(), REQUIRES_APPOINTMENT, GET(), POST(), POST(), AuthSession (+142 more)
 
 ### Community 191 - "Community 191"
 Cohesion: 0.08
@@ -2650,36 +2680,36 @@ Cohesion: 0.22
 Nodes (8): Good to know, Related, Reminder, Sign-in code, Confirmation, How to write excellent text message templates, What the text has to do, What you do not type
 
 ### Community 194 - "Community 194"
-Cohesion: 0.03
-Nodes (102): baseUnitConfigs, formatUnitLabel(), NumberValueForUnit, RawNumberInputWithUnit(), selectValueToUnit(), unitAllowsDecimals(), UnitConfigMap, unitToSelectValue() (+94 more)
+Cohesion: 0.04
+Nodes (81): BorderColorSchema, borderColorStyleDefinition, defaultBorderRadius, BorderRadiusSchema, borderRadiusStyleDefinition, turn, defaultBorderStyle, BorderStyleItemSchema (+73 more)
 
 ### Community 195 - "Community 195"
-Cohesion: 0.11
-Nodes (32): buildListingDiff(), defaultShiftsForWeekDay(), eachIsoDate(), formatCategoryList(), formatHours(), formatSpecialHours(), GBP_DAY_OF_WEEK, GoogleBusinessHours (+24 more)
+Cohesion: 0.10
+Nodes (18): resolveCustomerPackageStatus(), CustomerPackageEmailNotificationApp, demoCustomerPackage, demoPackageEmailArguments, now, customerPackageEmailChannelKeys, CustomerPackageEmailNotificationConfiguration, customerPackageEmailNotificationConfigurationSchema (+10 more)
 
 ### Community 196 - "Community 196"
-Cohesion: 0.08
-Nodes (42): backdropFilterStyleDefinition, renderFilterFunctionValue(), blurOptions, FilterConfigurationKind, getNumberOptions(), filterStyleDefinition, renderFilterFunctionValue(), FilterFunctionKey (+34 more)
+Cohesion: 0.14
+Nodes (22): clearConflictingCodeMarks(), clearDefaultHeadingStyles(), clearInlineFontSize(), liftCodeBlock(), normalizeListParagraphTypes(), rangeAtTextOffsets(), selectedBlockOffsets(), selectionIsOnlyQuote() (+14 more)
 
 ### Community 197 - "Community 197"
-Cohesion: 0.10
-Nodes (18): resolveCustomerPackageStatus(), demoCustomerPackage, demoPackageEmailArguments, now, customerPackageEmailChannelKeys, CustomerPackageEmailNotificationConfiguration, customerPackageEmailNotificationConfigurationSchema, CustomerPackageEmailNotificationJobPayload (+10 more)
+Cohesion: 0.02
+Nodes (100): Page(), Props, getSession, Params, Page(), GET(), GET(), GET() (+92 more)
 
 ### Community 198 - "Community 198"
 Cohesion: 0.09
 Nodes (22): aliases, components, hooks, lib, ui, utils, iconLibrary, aliases (+14 more)
 
 ### Community 199 - "Community 199"
-Cohesion: 0.10
-Nodes (18): CreateOrderRequestBody, CreateOrderResponse, ExperienceContext, Link, ListTransactionsResponse, ListTransactionsResult, PaymentSource, PaypalCartInfo (+10 more)
+Cohesion: 0.14
+Nodes (31): constructor(), debouncedSearch(), decompress(), dequeueNextFetch(), enterPlaygroundMode(), filters(), findIndex(), fullUrl() (+23 more)
 
 ### Community 200 - "Community 200"
-Cohesion: 0.06
-Nodes (36): BookingProgressAnalyticsRepository, isDuplicateKeyError(), BuiltInBookingTrackingApp, ALL_BOOKING_STEPS, getAbandonedBookingsJobId(), getCountedEnteredKey(), getCountedStartedKey(), getRedisKey() (+28 more)
+Cohesion: 0.05
+Nodes (39): BookingProgressAnalyticsRepository, isDuplicateKeyError(), BuiltInBookingTrackingApp, ALL_BOOKING_STEPS, getAbandonedBookingsJobId(), getCountedEnteredKey(), getCountedStartedKey(), getRedisKey() (+31 more)
 
 ### Community 201 - "Community 201"
-Cohesion: 0.09
-Nodes (20): RawNumberInput(), RawNumberInputProps, ZIndexSchema, zIndexStyleDefinition, FlexGrowSchema, flexGrowStyleDefinition, FlexShrinkSchema, flexShrinkStyleDefinition (+12 more)
+Cohesion: 0.14
+Nodes (21): createOrUpdateIntent(), fetchPreview(), getInitOptions(), purchaseGiftCard(), GiftCardPurchaseState, STEPS, FetchPreviewPayload, fetchPreviewPayloadSchema (+13 more)
 
 ### Community 202 - "Community 202"
 Cohesion: 0.09
@@ -2878,20 +2908,16 @@ Cohesion: 0.09
 Nodes (22): description, draft, frontMatter, description, sidebar_position, id, next, permalink (+14 more)
 
 ### Community 251 - "Community 251"
-Cohesion: 0.04
-Nodes (67): RequireSensitiveAction, SensitiveActionContext, SensitiveActionContextValue, SensitiveActionDialog(), SensitiveActionDialogProps, SensitiveActionRequest, useSensitiveAction(), useSensitiveActionGate() (+59 more)
+Cohesion: 0.12
+Nodes (10): CustomerAuthConfiguration, customerAuthConfigurationSchema, customerOtpAllowsEmail(), customerOtpAllowsPhone(), CustomerOtpChannels, normalizeCustomerAuthConfiguration(), resolveCustomerOtpChannels(), getCustomerOtpSms() (+2 more)
 
 ### Community 252 - "Community 252"
 Cohesion: 0.18
 Nodes (15): YouTubeVideoConfiguration, YouTubeVideoReader(), YouTubeVideoProps, YouTubeVideoPropsSchema, YouTubeVideoReaderProps, youtubeVideoShortcuts, getDefaults(), styles (+7 more)
 
 ### Community 253 - "Community 253"
-Cohesion: 0.05
-Nodes (43): queueWaitlistInsightOffer(), CustomerWaitlistNotificationsJobProcessor, CustomerWaitlistNotificationsConfiguration, customerWaitlistNotificationsConfigurationSchema, CustomerWaitlistNotificationsJobPayload, isWaitlistEmailEnabled(), OFFER_OPENED_SLOT_JOB_TYPE, OfferOpenedSlotJobPayload (+35 more)
-
-### Community 254 - "Community 254"
-Cohesion: 0.17
-Nodes (16): buildFormatting(), buildSample(), collectPaths(), DATE_TIME_FORMAT_KEYS, DATE_TIME_LEAF_KEYS, isFormattedDateTime(), isPlainObject(), orderRootEntries() (+8 more)
+Cohesion: 0.08
+Nodes (34): queueWaitlistInsightOffer(), CustomerWaitlistNotificationsJobProcessor, CustomerWaitlistNotificationsConfiguration, customerWaitlistNotificationsConfigurationSchema, CustomerWaitlistNotificationsJobPayload, isWaitlistEmailEnabled(), OFFER_OPENED_SLOT_JOB_TYPE, OfferOpenedSlotJobPayload (+26 more)
 
 ### Community 255 - "Community 255"
 Cohesion: 0.25
@@ -2902,16 +2928,16 @@ Cohesion: 0.09
 Nodes (22): aliases, components, hooks, lib, ui, utils, iconLibrary, aliases (+14 more)
 
 ### Community 257 - "Community 257"
-Cohesion: 0.07
-Nodes (4): GiftCardStudioJobPayload, PurchasedGiftCardModel, GiftCardStudioRepositoryService, GiftCardStudioConnectedApp
+Cohesion: 0.05
+Nodes (18): CheckDesignNameUniqueAction, CreatePurchasedGiftCardAction, DeleteDesignAction, DeleteDesignsAction, GetDesignByIdAction, GetDesignsAction, GetPurchasedGiftCardByIdAction, GetPurchasedGiftCardsAction (+10 more)
 
 ### Community 258 - "Community 258"
-Cohesion: 0.11
-Nodes (21): BlogCommentContainerComponent(), BlogCommentContainerComponentProps, BlogCommentContainerConfiguration, BlogCommentContainerReader(), BlogCommentContainerProps, BlogCommentContainerPropsSchema, BlogCommentContainerReaderProps, styles (+13 more)
+Cohesion: 0.08
+Nodes (29): assertBookingCustomerAccess(), applyGiftCardsToPaymentAmount(), getModifyAppointmentInformationRequestResult(), resolveAppointmentForModify(), getAppointmentEventAndIsPaymentRequired(), getCustomerCompletedAppointments(), GetIsPaymentRequiredReturnType, processAppCall() (+21 more)
 
 ### Community 259 - "Community 259"
-Cohesion: 0.19
-Nodes (6): SmtpApp, SmtpLogo(), SmtpConfiguration, smtpConfigurationSchema, SmtpConnectedApp, SmtpAdminNamespace
+Cohesion: 0.04
+Nodes (54): CustomEmailTemplateSelect(), EmailClientPreview(), EmailMessagePreview(), EmailPreviewDocument, previewParticipant(), CustomTextTemplateSelect(), previewLanguages, renderBuiltInSms() (+46 more)
 
 ### Community 260 - "Community 260"
 Cohesion: 0.08
@@ -2922,44 +2948,44 @@ Cohesion: 0.09
 Nodes (22): services, tags, services, tags, services, tags, services, tags (+14 more)
 
 ### Community 262 - "Community 262"
-Cohesion: 0.17
-Nodes (16): useCommentsPagination(), requestBlogCommentsRefetch(), BlogPostCommentFormComponent(), BlogPostCommentFormComponentProps, BlogPostCommentFormConfiguration, BlogPostCommentFormEditorWrapper(), BlogPostCommentFormEditorWrapperProps, resolveCommentFormDisplay() (+8 more)
+Cohesion: 0.10
+Nodes (21): createDynamicCollisionDetector(), useDisableAnimation(), useIsActiveDragBlock(), useSetDisableAnimation(), BlockGeometry, BlockMeta, CURSORS, outlineGeometry() (+13 more)
 
 ### Community 263 - "Community 263"
-Cohesion: 0.07
-Nodes (36): assertBookingCustomerAccess(), getAppointmentEventFromRequest(), applyGiftCardsToPaymentAmount(), getModifyAppointmentInformationRequestResult(), resolveAppointmentForModify(), getAppointmentEventAndIsPaymentRequired(), getCustomerCompletedAppointments(), GetIsPaymentRequiredReturnType (+28 more)
+Cohesion: 0.36
+Nodes (6): BackgroundPositionValue, BackgroundPositionSchema, backgroundPositionStyleDefinition, CustomPositionSchema, predefinedOptions, optionsMap
 
 ### Community 264 - "Community 264"
-Cohesion: 0.19
-Nodes (14): PaypalApp, CaptureOrderRequest, captureOrderRequestSchema, CreateOrderRequest, createOrderRequestSchema, paypalButtonColor, paypalButtonLabel, paypalButtonLayout (+6 more)
+Cohesion: 0.14
+Nodes (17): GiftCardStudioBlocksAllowedInFooter, GiftCardStudioBlocksSchema, GiftCardStudioReaders, GiftCardStudioBlocksDefaultMetadata(), GiftCardStudioBlocks, GiftCardStudioBlocksType, GiftCardStudioEditors, GiftCardPurchaseBlockConfiguration (+9 more)
 
 ### Community 265 - "Community 265"
 Cohesion: 0.08
-Nodes (45): CatalogValueClient(), CatalogValueClientProps, fetchCatalogRecord(), loadEntity, CatalogValueComponent(), CatalogValueComponentProps, CatalogValueConfiguration(), ItemFieldProps (+37 more)
+Nodes (47): CatalogValueClient(), CatalogValueClientProps, fetchCatalogRecord(), loadEntity, CatalogValueComponent(), CatalogValueComponentProps, CatalogValueConfiguration(), ItemFieldProps (+39 more)
 
 ### Community 266 - "Community 266"
 Cohesion: 0.07
 Nodes (26): Add a block, Add one, Before you start, Change a block, Choose when it shows, Click it on the canvas, Copy, clone, and delete, Edit and delete (+18 more)
 
 ### Community 267 - "Community 267"
-Cohesion: 0.10
-Nodes (22): InsetSchema, insetStyleDefinition, ObjectPositionSchema, objectPositionStyleDefinition, spacingStyles, MarginSchema, marginStyleDefinition, PaddingSchema (+14 more)
+Cohesion: 0.07
+Nodes (24): disable, buttonShortcuts, getButtonSizePadding(), getDefaults(), getRoundedCorners(), styles, HeadingReaderProps, headingShortcuts (+16 more)
 
 ### Community 268 - "Community 268"
 Cohesion: 0.09
-Nodes (26): FormsBlocksAllowedInFooter, FormsBlocksSchema, AppsBlocksDefaults, FormsBlockDefaults, FormsReaders, FormsBlocksDefaultMetadata(), FormsBlocks, FormsBlocksType (+18 more)
+Nodes (28): FormsBlocksAllowedInFooter, FormsBlocksSchema, AppsBlocksDefaults, FormsBlockDefaults, FormsReaders, FormsBlocksDefaultMetadata(), FormsBlocks, FormsBlocksType (+20 more)
 
 ### Community 269 - "Community 269"
 Cohesion: 0.07
 Nodes (28): express_spray_tan-addon-beauty-1, full_body_spray_tan-addon-beauty-1, full_body_spray_tan-addon-tan-2, touch_up-addon-beauty-1, spray_tan_technician, description, name, addons (+20 more)
 
 ### Community 270 - "Community 270"
-Cohesion: 0.13
-Nodes (22): GoogleBusinessProfileBlocksAllowedInFooter, GoogleBusinessProfileBlocksSchema, GoogleBusinessProfileReaders, GoogleBusinessProfileBlocks, GoogleBusinessProfileEditors, GbpReviewSummary, createPendingGoogleReviews(), GoogleReviewBlockItem (+14 more)
+Cohesion: 0.09
+Nodes (32): GoogleBusinessProfileBlocksAllowedInFooter, GoogleBusinessProfileBlocksSchema, GoogleBusinessProfileReaders, GoogleBusinessProfileBlocksDefaultMetadata(), GoogleBusinessProfileBlocks, GoogleBusinessProfileEditors, GbpReviewItem, GbpReviewSummary (+24 more)
 
 ### Community 271 - "Community 271"
-Cohesion: 0.11
-Nodes (16): axisTick, bookingStepLabels, chart, ChartPanel(), DateRangeOption, dateRangeOptions, FinancialsTabProps, legendStyle (+8 more)
+Cohesion: 0.10
+Nodes (17): axisTick, bookingStepLabels, chart, ChartPanel(), DateRangeOption, dateRangeOptions, FinancialsTabProps, legendStyle (+9 more)
 
 ### Community 272 - "Community 272"
 Cohesion: 0.14
@@ -2982,36 +3008,36 @@ Cohesion: 0.20
 Nodes (9): Avo, Blocks panel, Canvas, Email builder, Good to know, Inspector, Name and subject, Related (+1 more)
 
 ### Community 277 - "Community 277"
-Cohesion: 0.12
-Nodes (20): AssertCriticalInput, AssertElevatedInput, CRITICAL_ACTIONS, CriticalAction, CriticalGrant, ELEVATED_SCOPES, ElevatedGrant, ElevatedScope (+12 more)
+Cohesion: 0.09
+Nodes (18): ApiKeyEventSource, EventEnvelope, EventSourceActorMeta, EventSourceContext, PublicEventContextByApp, systemEventSource, IEventSubscriber, AppJobRequest (+10 more)
 
 ### Community 278 - "Community 278"
-Cohesion: 0.14
-Nodes (20): CodeBlockActions(), clearCodeBlockStyles(), codeBlockToParagraph(), exitCodeBlock(), exitCodeBlockAtEnd(), highlightEditableCodeBlock(), isAtCodeBlockEnd(), normalizeTrailingCodeBreak() (+12 more)
+Cohesion: 0.15
+Nodes (18): DELETE(), bodySchema, POST(), RouteContext, RouteContext, GET(), GET(), inviteSchema (+10 more)
 
 ### Community 279 - "Community 279"
-Cohesion: 0.03
-Nodes (95): BlogBlocksAllowedInFooter, BlogBlocksSchema, blogCommentFixtures, BlogReaders, BlogBlocks, BlogBlocksType, BlogEditors, BlogBlocksDefaultMetadata() (+87 more)
+Cohesion: 0.02
+Nodes (134): BlogBlocksAllowedInFooter, BlogBlocksSchema, blogCommentFixtures, BlogReaders, BlogBlocksType, BlogEditors, BlogPostFeaturedImagePropsDefaults(), createPostMetaInlineContainer() (+126 more)
 
 ### Community 280 - "Community 280"
 Cohesion: 0.10
 Nodes (19): description, draft, frontMatter, description, sidebar_position, id, permalink, previous (+11 more)
 
 ### Community 281 - "Community 281"
-Cohesion: 0.12
-Nodes (26): buildAppointmentReminderAiSystemPrompt(), buildAppointmentReminderAiUserPrompt(), formatDraft(), runAppointmentReminderAiGenerate(), AppointmentReminderAiDraftContext, appointmentReminderAiProposalSchema, AppointmentReminderAiRunResult, formatAppointmentReminderSchemaIssues() (+18 more)
+Cohesion: 0.14
+Nodes (21): BlogPostAuthorComponent(), BlogPostAuthorComponentProps, BlogPostAuthorConfiguration, BlogPostAuthorEditorWrapper(), BlogPostAuthorEditorWrapperProps, AUTHOR_FORMAT_KEYS, AuthorFormatKey, AuthorFormatOption (+13 more)
 
 ### Community 282 - "Community 282"
 Cohesion: 0.09
 Nodes (21): devDependencies, eslint, eslint-config-next, eslint-config-prettier, eslint-config-turbo, eslint-plugin-only-warn, eslint-plugin-prettier, @next/eslint-plugin-next (+13 more)
 
 ### Community 283 - "Community 283"
-Cohesion: 0.12
-Nodes (20): APPOINTMENT_REMINDER_AI_ACTIONS, AppointmentReminderAiAction, AppointmentReminderAiActionId, applyAppointmentReminderAvoFormFill(), applyAppointmentReminderProposalToForm(), asReminderFields(), isAvoProposal(), ReminderForm (+12 more)
+Cohesion: 0.10
+Nodes (6): getAppointmentReminderAiAction(), AppointmentRemindersAiGenerateAction, AppointmentRemindersAiGenerateActionType, AppointmentRemindersConnectedApp, reminderAdminRoutes, AppointmentRemindersTemplates
 
 ### Community 284 - "Community 284"
-Cohesion: 0.11
-Nodes (23): Context, handle(), proxy(), isAuthorized(), resolveDemoHostname(), prospectDemoSlugSchema, reservedProspectSlugs, demoPaymentSchema (+15 more)
+Cohesion: 0.21
+Nodes (5): ProspectInput, ProspectPatch, prospectRecordSchema, ProspectRecordsService, prospectSiteFields()
 
 ### Community 285 - "Community 285"
 Cohesion: 0.07
@@ -3022,12 +3048,12 @@ Cohesion: 0.14
 Nodes (9): SpacerConfiguration, SpacerProps, SpacerPropsSchema, Spacer, SpacerReaderProps, spacerShortcuts, getDefaults(), styles (+1 more)
 
 ### Community 287 - "Community 287"
-Cohesion: 0.06
-Nodes (40): PersistentAvoTaskError, AvoSurfaceTurnResult, BuilderAIDocumentAction, fetchBuilderAICapabilities(), BuilderAIApplyError, builderActionMatches(), actionsBridge, BuilderAIActions (+32 more)
+Cohesion: 0.05
+Nodes (45): builderKindToAvoSurface(), openAvo(), openBuilderAvo(), PersistentAvoTaskError, AvoSurfaceTurnResult, BuilderAIDocumentAction, fetchBuilderAICapabilities(), BuilderAIApplyError (+37 more)
 
 ### Community 288 - "Community 288"
-Cohesion: 0.11
-Nodes (18): AvoAgentToolDeps, AvoApplyMode, AvoApplyRequest, AvoApplyResult, AvoApplySuccessResponse, AvoAppointmentProposal, AvoCatalogProposal, AvoChatApiRequest (+10 more)
+Cohesion: 0.06
+Nodes (56): A(), b(), Be(), buildTemplateData(), cacheOptions(), Ce(), close(), connectedCallback() (+48 more)
 
 ### Community 289 - "Community 289"
 Cohesion: 0.08
@@ -3038,32 +3064,28 @@ Cohesion: 0.18
 Nodes (13): calculateExpiresAt(), fallbackRetentionDaysForOrg(), getBillingPlanProductIdMap(), isPermanentActivityType(), LEGACY_PLAN_SLUG_ALIASES, MISSING_EXPIRES_AT, MISSING_ORG_RETENTION, PERMANENT_PREFIXES (+5 more)
 
 ### Community 291 - "Community 291"
-Cohesion: 0.11
-Nodes (21): BeforeAfterSlider(), BeforeAfterSliderProps, ComparisonHandle(), ComparisonItem(), containerAllowOnly, disable, inlineAllowOnly, NoImagesMessage() (+13 more)
+Cohesion: 0.07
+Nodes (28): DOMAIN_EVENT_DEFINITIONS, addAppRequestSourceMetadata(), Context, getAppRequestSource(), storage, source, BullMQEventService, BullMQEventConfig (+20 more)
 
 ### Community 292 - "Community 292"
 Cohesion: 0.24
 Nodes (7): GeoapifyAutocompleteParams, GeoapifyAutocompleteResponse, GeoapifyAutocompleteResult, GeoapifyService, mapResult(), toSupportedCountry(), trimOrUndefined()
 
-### Community 293 - "Community 293"
-Cohesion: 0.13
-Nodes (26): inlineView(), blockView(), emailBlockViews(), emailInlineView(), RichTextImage(), applyArticleStyles(), articleCodeStyle, articleLinkStyle (+18 more)
-
 ### Community 294 - "Community 294"
-Cohesion: 0.14
-Nodes (24): buildInstallPaymentsConfiguration(), callInstalledApp(), ensureDefaultInstallSchedule(), ensureInstallAppointmentReminderDefaults(), ensureInstallBookingPaymentsDefaultAppsAndCancellations(), ensureInstallCustomerNotificationTemplates(), ensureInstallCustomerOtpTemplates(), ensureInstallDefaultApps() (+16 more)
+Cohesion: 0.20
+Nodes (7): TextBeltConfiguration, textBeltConfigurationSchema, scrambleKey(), SmsRequest, SmsResponse, TextBeltConnectedApp, TextbeltWebhookData
 
 ### Community 295 - "Community 295"
-Cohesion: 0.06
-Nodes (37): GiftCardAiDesign, giftCardAiProposalSchema, hydratePendingImageSrcs(), imageQuerySchema, normalizeGiftCardAiProposal(), parseGiftCardAiProposalText(), parseJsonPayload(), prepareProposalPayload() (+29 more)
+Cohesion: 0.12
+Nodes (18): getStripeApplePayDomainAssociation(), isStripePlatformTestMode(), extractTipFromStripeCharge(), feesFromStripeCharge(), mapStripeChargeToIngestInput(), StripeChargeWithTip, StripeInStoreChargeInput, stripeAccountDataSchema (+10 more)
 
 ### Community 296 - "Community 296"
-Cohesion: 0.16
-Nodes (6): assetContentType(), ProspectAssetsService, storage(), png, importFile(), importPublicFile()
+Cohesion: 0.05
+Nodes (47): blogPostFixtureAuthor, blogPostsListFixtures, getBlogConfiguration(), containerShortcuts, useCommentsPagination(), requestBlogCommentsRefetch(), BlogCommentsContext, BlogPostCommentFormComponent() (+39 more)
 
 ### Community 297 - "Community 297"
-Cohesion: 0.18
-Nodes (4): categoriesFromLocation(), GbpLocationListItem, GoogleBusinessProfileConfiguration, GoogleBusinessProfileConnectedApp
+Cohesion: 0.12
+Nodes (6): categoriesFromLocation(), GbpLocationListItem, GoogleBusinessProfileConfiguration, GoogleBusinessProfileConnectedApp, googleCallToAction(), statusTextKey()
 
 ### Community 298 - "Community 298"
 Cohesion: 0.12
@@ -3074,16 +3096,16 @@ Cohesion: 0.15
 Nodes (17): carouselChildrenAlignToJustifyItemsMap, carouselChildrenAlignKeys, CarouselChildrenAlignSchema, carouselChildrenAlignStyle, CarouselChildrenItemsPerSlideSchema, carouselChildrenItemsPerSlideStyle, CarouselConfiguration, CarouselItemWrapper (+9 more)
 
 ### Community 300 - "Community 300"
-Cohesion: 0.20
-Nodes (6): AppSidebar(), AppSidebarTrigger(), SidebarNavLabel(), SidebarProps, roleLabelKey, UserNav()
+Cohesion: 0.11
+Nodes (18): GET(), GET(), getMyAppointmentNotificationsMessages(), MyAppointmentNotificationsConfiguration, MyAppointmentNotificationsConnectedApp, getArguments(), getPhoneCountry(), getPhoneField() (+10 more)
 
 ### Community 301 - "Community 301"
 Cohesion: 0.09
-Nodes (26): executeWeeklyScheduleAiTool(), WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS, genericProposal(), GetWeeklyScheduleRequest, getWeeklyScheduleRequestSchema, GetWeeklyScheduleRequestType, RemoveAllSchedulesAction, removeAllSchedulesActionSchema (+18 more)
+Nodes (27): executeWeeklyScheduleAiTool(), WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS, weeklyScheduleAiToolDefinitions, genericProposal(), GetWeeklyScheduleRequest, getWeeklyScheduleRequestSchema, GetWeeklyScheduleRequestType, RemoveAllSchedulesAction (+19 more)
 
 ### Community 302 - "Community 302"
-Cohesion: 0.33
-Nodes (7): OnlineMeetingReader(), OnlineMeetingProps, getLogoUrl(), getStyles(), meetingLogoPath(), resolveAdminBase(), EMAIL_BRAND
+Cohesion: 0.12
+Nodes (18): ColumnsContainerToolbar(), TextAlign, ButtonToolbar(), HeadingToolbar(), ImageToolbar(), TextToolbar(), ContentAlignmentDropdownMenu(), PropsType (+10 more)
 
 ### Community 303 - "Community 303"
 Cohesion: 0.07
@@ -3099,11 +3121,11 @@ Nodes (24): galleryDirection(), galleryDirectionPrompt(), GalleryLayout, generat
 
 ### Community 306 - "Community 306"
 Cohesion: 0.09
-Nodes (20): waitlistEntryCreatedEmailTemplate, waitlistLeaveConfirmTextMessageTemplate, waitlistSlotOpenedEmailTemplate, waitlistSlotOpenedTextMessageTemplate, waitlistEntryCreatedEmailTemplate, waitlistLeaveConfirmTextMessageTemplate, waitlistSlotOpenedEmailTemplate, waitlistSlotOpenedTextMessageTemplate (+12 more)
+Nodes (19): waitlistEntryCreatedEmailTemplate, waitlistLeaveConfirmTextMessageTemplate, waitlistSlotOpenedEmailTemplate, waitlistSlotOpenedTextMessageTemplate, waitlistEntryCreatedEmailTemplate, waitlistLeaveConfirmTextMessageTemplate, waitlistSlotOpenedEmailTemplate, waitlistSlotOpenedTextMessageTemplate (+11 more)
 
 ### Community 307 - "Community 307"
-Cohesion: 0.13
-Nodes (22): APPS_DIR, collectLeafKeys(), __dirname, emitLoaderModules(), generateForTranslationTree(), getAppNames(), getStemsForLocaleBase(), getStemsInLocaleDir() (+14 more)
+Cohesion: 0.14
+Nodes (21): APPS_DIR, collectLeafKeys(), __dirname, emitLoaderModules(), generateForTranslationTree(), getAppNames(), getStemsForLocaleBase(), getStemsInLocaleDir() (+13 more)
 
 ### Community 308 - "Community 308"
 Cohesion: 0.15
@@ -3118,8 +3140,8 @@ Cohesion: 0.07
 Nodes (29): dependencies, @aws-sdk/client-s3, better-auth, bullmq, @hacado/ai-builder-core, @hacado/ai-builder-page, @hacado/builder, @hacado/i18n (+21 more)
 
 ### Community 311 - "Community 311"
-Cohesion: 0.17
-Nodes (16): Block, DayScheduleSelectorProps, DragState, gridColsClasses, scheduleSourceBlockActiveClass, scheduleSourceBlockClass, Scheduler(), SimpleScheduler() (+8 more)
+Cohesion: 0.06
+Nodes (15): assertNonNegInt(), meterCreditUnitsForMeter(), PolarBillingService, Product, getPolarClient(), BillingEnsureTeamCustomerInput, BillingSyncTeamCustomerFromGeneralInput, PolarClientWrapper (+7 more)
 
 ### Community 312 - "Community 312"
 Cohesion: 0.11
@@ -3127,7 +3149,7 @@ Nodes (21): args, concurrency, currentGoogleClient(), __dirname, escapeLiteral()
 
 ### Community 313 - "Community 313"
 Cohesion: 0.12
-Nodes (16): Actions(), DemoLinks(), DemoManager(), ManagedDemo, Status(), demoUrl(), hasUnpublishedDraft(), normalize() (+8 more)
+Nodes (20): FORM_AI_ACTIONS, FormAiAction, FormAiActionId, getFormAiAction(), applyFormAvoFormFill(), ApplyFormProposalInput, applyFormProposalToForm(), asFormFields() (+12 more)
 
 ### Community 314 - "Community 314"
 Cohesion: 0.07
@@ -3138,16 +3160,16 @@ Cohesion: 0.06
 Nodes (31): bikini_wax-addon-beauty-1, bikini_wax-addon-waxing-2, full_body_wax-addon-beauty-1, full_body_wax-addon-waxing-2, underarm_wax-addon-beauty-1, waxing_specialist, description, name (+23 more)
 
 ### Community 316 - "Community 316"
-Cohesion: 0.05
-Nodes (51): getOrganizationId, CookieValues, DashboardEventsCalendarView, DashboardKpiSection(), generateMetadata(), Params, DashboardGreeting(), greetingKey() (+43 more)
+Cohesion: 0.06
+Nodes (46): getOrganizationId, CookieValues, DashboardEventsCalendarView, EventsCalendar(), Params, DashboardGreeting(), greetingKey(), changeDetail() (+38 more)
 
 ### Community 317 - "Community 317"
-Cohesion: 0.17
-Nodes (18): getRedisClient(), Client, getDashboardNotificationRealtimeBroker(), AvoChatJob, enqueueAvoChat(), getAvoPresence(), hasVisibleAvoDashboard(), openAvoKey() (+10 more)
+Cohesion: 0.14
+Nodes (11): AppointmentRemindersJobProcessor, getJobKey(), AppointmentRemindersJobPayload, AppointmentReminderTiming, calculateAppointmentReminderTime(), compareAppointmentCount(), getAppointmentReminderHandledBy(), isFollowUpAppointmentReminderType() (+3 more)
 
 ### Community 318 - "Community 318"
-Cohesion: 0.09
-Nodes (17): zColorNullable, zStyles, zStylesBase, zTextAlign, ButtonProps, ButtonPropsSchema, ContainerProps, ContainerPropsSchema (+9 more)
+Cohesion: 0.10
+Nodes (19): FontFamily, FontWeight, Padding, Styles, zColorNullable, zFontFamily, zFontSize, zFontWeight (+11 more)
 
 ### Community 319 - "Community 319"
 Cohesion: 0.09
@@ -3162,8 +3184,8 @@ Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
 ### Community 322 - "Community 322"
-Cohesion: 0.03
-Nodes (69): appointmentPattern(), capacityHistory(), packageCandidateRows(), packageOpportunityRows(), repeatCancellationRows(), unpaidAppointmentRows(), Avo Insights, Before you start (+61 more)
+Cohesion: 0.06
+Nodes (31): ActionProps, CoreMaterialPreview(), coreMaterialViews, MaterialView, PreviewProps, EmailMaterialActions(), InsightEmailPreview(), emailPreviewRevision() (+23 more)
 
 ### Community 323 - "Community 323"
 Cohesion: 0.11
@@ -3174,20 +3196,20 @@ Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 325 - "Community 325"
-Cohesion: 0.12
-Nodes (14): UrlBusyEventsAdminNamespace, UrlBusyEventsApp, UrlBusyEventsLogo(), UrlBusyEventsConfiguration, urlBusyEventsConfigurationSchema, UrlBusyEventsConnectedApp, applyHeaderPlaceholders(), applyUrlPlaceholders() (+6 more)
+Cohesion: 0.14
+Nodes (6): ZoomApiClient, ZoomConnectedApp, ZoomCreateMeetingResponse, ZoomMeeting, ZoomMeetingsResponse, ZoomUserSettings
 
 ### Community 326 - "Community 326"
-Cohesion: 0.15
-Nodes (22): isPlatformAgentId(), parseAppAgentId(), buildDemoTemplateArguments(), asString(), emptyEmailDocument(), emptyPageDocument(), formatZodIssues(), loggerFactory (+14 more)
+Cohesion: 0.13
+Nodes (16): isAbsoluteHttpUrl(), toAbsoluteImageUrl(), absolutizePaint(), resolveGiftCardProposalImages(), resolveStockPhotoUrl(), resolveStockUrl(), GiftCardAiProposal, demoPurchasedGiftCard (+8 more)
 
 ### Community 327 - "Community 327"
-Cohesion: 0.15
-Nodes (18): DELETE(), bodySchema, POST(), RouteContext, RouteContext, GET(), GET(), inviteSchema (+10 more)
+Cohesion: 0.08
+Nodes (31): BackgroundColorOpacitySchema, backgroundColorOpacityStyleDefinition, baseUnitConfigs, formatUnitLabel(), NumberValueForUnit, RawNumberInputWithUnit(), selectValueToUnit(), unitAllowsDecimals() (+23 more)
 
 ### Community 328 - "Community 328"
-Cohesion: 0.12
-Nodes (9): stripMarkdown(), stripMarkdownBlocks(), stripMarkdownInline(), ZoomApiClient, ZoomConnectedApp, ZoomCreateMeetingResponse, ZoomMeeting, ZoomMeetingsResponse (+1 more)
+Cohesion: 0.17
+Nodes (13): getAppointmentEventFromRequest(), POST(), GET(), POST(), POST(), availabilitySearchParamsLoader, parseClientTrackingMetadata(), POST() (+5 more)
 
 ### Community 329 - "Community 329"
 Cohesion: 0.12
@@ -3198,40 +3220,40 @@ Cohesion: 0.12
 Nodes (15): description, draft, frontMatter, description, sidebar_position, id, permalink, sidebarPosition (+7 more)
 
 ### Community 331 - "Community 331"
-Cohesion: 0.07
-Nodes (24): StripeApp, getStripeApplePayDomainAssociation(), isStripePlatformTestMode(), StripeLogo(), extractTipFromStripeCharge(), feesFromStripeCharge(), isHacadoCheckoutPaymentIntent(), mapStripeChargeToIngestInput() (+16 more)
+Cohesion: 0.17
+Nodes (4): isHacadoCheckoutPaymentIntent(), StripeAccountData, getHacadoIntentIdFromStripeMetadata(), StripeConnectedApp
 
 ### Community 332 - "Community 332"
 Cohesion: 0.07
-Nodes (21): packageCancelledEmailTemplate, packageExhaustedEmailTemplate, packageExpiredEmailTemplate, packageExpiringSoonEmailTemplate, packagePurchasedEmailTemplate, packageCancelledEmailTemplate, packageExhaustedEmailTemplate, packageExpiredEmailTemplate (+13 more)
+Nodes (22): packageCancelledEmailTemplate, packageExhaustedEmailTemplate, packageExpiredEmailTemplate, packageExpiringSoonEmailTemplate, packagePurchasedEmailTemplate, packageCancelledEmailTemplate, packageExhaustedEmailTemplate, packageExpiredEmailTemplate (+14 more)
 
 ### Community 333 - "Community 333"
-Cohesion: 0.17
-Nodes (20): createOrUpdateIntent(), fetchPreview(), getInitOptions(), purchaseGiftCard(), GiftCardPurchaseState, STEPS, FetchPreviewPayload, fetchPreviewPayloadSchema (+12 more)
+Cohesion: 0.12
+Nodes (20): AssertCriticalInput, AssertElevatedInput, CRITICAL_ACTIONS, CriticalAction, CriticalGrant, ELEVATED_SCOPES, ElevatedGrant, ElevatedScope (+12 more)
 
 ### Community 334 - "Community 334"
-Cohesion: 0.15
-Nodes (20): clearConflictingCodeMarks(), clearDefaultHeadingStyles(), clearInlineFontSize(), liftCodeBlock(), normalizeListParagraphTypes(), rangeAtTextOffsets(), selectedBlockOffsets(), selectionIsOnlyQuote() (+12 more)
+Cohesion: 0.07
+Nodes (29): addInstore(), cancelPaymentLink(), createPaymentLink(), deleteInstore(), exportPayments(), getPayment(), getPaymentLinkUrl(), listPaymentLinkApps() (+21 more)
 
 ### Community 335 - "Community 335"
-Cohesion: 0.18
-Nodes (14): TypewriterTextConfiguration, TypewriterTextPropsDefaults(), TypewriterTextReader(), TypewriterPhrase, typewriterPhraseSchema, TypewriterTextProps, TypewriterTextPropsSchema, TypewriterTextReaderProps (+6 more)
+Cohesion: 0.24
+Nodes (7): RedirectConfiguration, EditorRedirect, RedirectReader(), RedirectProps, RedirectPropsDefaults(), RedirectPropsSchema, RedirectReaderProps
 
 ### Community 336 - "Community 336"
-Cohesion: 0.11
-Nodes (27): applyFormAvoFormFill(), ApplyFormProposalInput, applyFormProposalToForm(), asFormFields(), isAvoProposal(), SKIPPED_FORM_FILL_ACTIONS, formatFormSchemaIssues(), executeFormsAiTool() (+19 more)
+Cohesion: 0.14
+Nodes (20): blogContentToPlainText(), BlogPostReadTimeComponent(), BlogPostReadTimeComponentProps, BlogPostReadTimeConfiguration, getFormatI18nKey(), getFormatPreview(), getReadingTimeLabel(), READ_TIME_FORMAT_KEYS (+12 more)
+
+### Community 337 - "Community 337"
+Cohesion: 0.14
+Nodes (19): RatingStarsConfiguration, RatingStarsView(), RatingStarsViewProps, StarGlyph(), parseStarCount(), resolveRatingStars(), starFill(), RatingStarsProps (+11 more)
 
 ### Community 338 - "Community 338"
-Cohesion: 0.07
-Nodes (43): GetInvitationResult, withAuthRouteLogging(), memberProfileAdditionalFields, Session, socialProviders, trustedSocialProviders, User, GET() (+35 more)
+Cohesion: 0.12
+Nodes (23): clear(), clearAll(), clearAnnouncements(), destroy(), dispatchFilterChange(), getSelectedText(), handleFiltersUpdate(), handleMenuKeydown() (+15 more)
 
 ### Community 339 - "Community 339"
 Cohesion: 0.13
 Nodes (14): currentLocale, defaultLocale, baseUrl, calendar, direction, htmlLang, label, path (+6 more)
-
-### Community 340 - "Community 340"
-Cohesion: 0.13
-Nodes (17): appAvoEditorSurfaces, editorApps, isAvoEditorForApp(), assertCanAccessConnectedApp(), getAccessibleConnectedApps(), owners(), withAppTarget(), AvoBuilderTaskInput (+9 more)
 
 ### Community 341 - "Community 341"
 Cohesion: 0.19
@@ -3254,52 +3276,52 @@ Cohesion: 0.14
 Nodes (13): dependsOn, outputs, cache, persistent, extends, dependsOn, dependsOn, $schema (+5 more)
 
 ### Community 346 - "Community 346"
-Cohesion: 0.21
-Nodes (11): blogPostContentDescription(), blogPostMetaDescription(), getPostAuthorName(), provideBlogPageSeoArguments(), provideBlogPageSeoDemoArguments(), toAbsoluteWebsiteUrl(), blogPathPrefixFromPageSlug(), expandBlogPlaceholderPageSitemapItems() (+3 more)
+Cohesion: 0.26
+Nodes (9): OnlineMeetingReader(), OnlineMeetingProps, getLogoUrl(), getStyles(), meetingLogoPath(), resolveAdminBase(), ButtonProps, ButtonPropsSchema (+1 more)
 
 ### Community 347 - "Community 347"
-Cohesion: 0.14
-Nodes (10): GoogleBusinessProfileClient, GoogleClientDeps, googleFetch(), GoogleReviewPayload, mapGoogleReview(), STAR_RATING, GoogleLocation, GoogleSpecialHours (+2 more)
+Cohesion: 0.08
+Nodes (25): clampPageSize(), GBP_POST_CTA_BY_NUMBER, GoogleAuthorizationExpiredError, GoogleBusinessProfileClient, GoogleClientDeps, googleFetch(), GoogleReviewPayload, isGooglePlaceActionsUnavailable() (+17 more)
 
 ### Community 348 - "Community 348"
 Cohesion: 0.18
 Nodes (3): hashOtp(), resourcePart(), SensitiveActionService
 
 ### Community 349 - "Community 349"
-Cohesion: 0.05
-Nodes (42): GeneralTab(), saveSiteSettingsAction(), SaveSiteSettingsResult, SiteSettingsForm(), siteSettingsFormSchema, SiteSettingsFormValues, SocialLinkCard(), SocialLinkCardProps (+34 more)
+Cohesion: 0.20
+Nodes (13): applyInstallPersonalization(), assetPathFromFavicon(), loadFaviconBuffer(), validateFaviconValue(), FaviconConstraintErrorCode, FaviconValidationResult, isSvgFaviconSource(), parseSvgViewBoxSize() (+5 more)
 
 ### Community 350 - "Community 350"
 Cohesion: 0.07
-Nodes (43): InstagramBlocksAllowedInFooter, InstagramBlocksSchema, InstagramReaders, InstagramBlocksDefaultMetadata(), InstagramBlocks, InstagramEditors, AppsBlocksTemplates, buildInstagramCarouselBlock() (+35 more)
+Nodes (41): InstagramBlocksAllowedInFooter, InstagramBlocksSchema, InstagramReaders, InstagramBlocksDefaultMetadata(), InstagramEditors, buildInstagramCarouselBlock(), buildInstagramCarouselDefaults(), buildInstagramGalleryBlock() (+33 more)
 
 ### Community 351 - "Community 351"
 Cohesion: 0.29
 Nodes (6): LabelTranslator, resolveI18nLabel(), deepCloneValue(), isPlainObject(), mergeObjects(), MergeOptions
 
 ### Community 352 - "Community 352"
-Cohesion: 0.06
-Nodes (31): forcedOffer, lightThemeStyle, sampleFields, SmsOptInPreview(), SmsOptInFormField, SmsOptInPreviewProps, SmsOptInPreviewService, SmsConsentLookupContext (+23 more)
+Cohesion: 0.05
+Nodes (76): CARDINAL_ROTATIONS, computeFluidAlignmentGuides(), FluidAlignmentGuide, placementEdges(), placementSize(), pushGuide(), snapFluidPlacement(), snapRotationToCardinals() (+68 more)
 
 ### Community 353 - "Community 353"
-Cohesion: 0.01
-Nodes (416): AiAskUserCard(), GiftCardDesignAskUserField(), AppointmentReminderAiChrome(), BlogPostAiChrome(), FormAiChrome(), AiComposer(), AiMessageBubble(), CopyMessageButton() (+408 more)
+Cohesion: 0.11
+Nodes (19): BeforeAfterSlider(), BeforeAfterSliderProps, ComparisonHandle(), ComparisonItem(), BeforeAfterConfiguration(), containerAllowOnly, disable, inlineAllowOnly (+11 more)
 
 ### Community 354 - "Community 354"
 Cohesion: 0.08
 Nodes (23): dependencies, dotenv, @hacado/logger, @hacado/services, @hacado/utils, devDependencies, esbuild, eslint (+15 more)
 
 ### Community 355 - "Community 355"
-Cohesion: 0.19
-Nodes (20): disableBrowserPush(), enableBrowserPush(), getCurrentPushSubscription(), getServerPushStatus(), getVapidPublicKey(), isBrowserPushSupported(), isIosDevice(), isIosSafari() (+12 more)
+Cohesion: 0.18
+Nodes (21): disableBrowserPush(), enableBrowserPush(), getCurrentPushSubscription(), getServerPushStatus(), getVapidPublicKey(), isBrowserPushSupported(), isIosDevice(), isIosSafari() (+13 more)
 
 ### Community 356 - "Community 356"
-Cohesion: 0.07
-Nodes (39): EditorBlockSource, mergeBlockCatalogs(), RegistryAdapterOptions, RegistryBuilderAIAdapter, BlockCatalogEntry, BuilderAIAdapter, StyleCatalogEntry, getBlockAICapabilitiesFromEntry() (+31 more)
+Cohesion: 0.04
+Nodes (78): createAdapterFromCatalog(), EditorBlockSource, mergeBlockCatalogs(), createRegistryAdapter(), RegistryAdapterOptions, RegistryBuilderAIAdapter, BlockCatalogEntry, BuilderAIAdapter (+70 more)
 
 ### Community 357 - "Community 357"
-Cohesion: 0.20
-Nodes (12): AssetCatalogSearchInput, AssetMediaType, AssetProviderCredits, AssetProviderDescribe, AssetProviderItem, AssetProviderSearchInput, AssetProviderSearchResult, AssetResolveResult (+4 more)
+Cohesion: 0.12
+Nodes (37): EDITOR_FORM_FILL_SURFACES, matchesFormFillSurface(), POST(), appointmentSelectionDuration(), POST(), PUT(), applyConnectedAppRequest(), applyAppointmentProposal() (+29 more)
 
 ### Community 358 - "Community 358"
 Cohesion: 0.14
@@ -3334,8 +3356,8 @@ Cohesion: 0.09
 Nodes (5): ProspectDemoJob, ProspectDemoSettings, ProspectDemoSite, ProspectsService, withCurrentDraftPayment()
 
 ### Community 366 - "Community 366"
-Cohesion: 0.11
-Nodes (18): FontFamily, FontWeight, Padding, Styles, TextAlign, zFontFamily, zFontSize, zFontWeight (+10 more)
+Cohesion: 0.10
+Nodes (21): BusyEventsMenuItems, BusyEventsAppSetup(), CustomScriptsMenuItems, CustomerPackageEmailNotificationMenuItems, CustomerPackageEmailNotificationAppSetup(), MyAppointmentNotificationsApp, MyAppointmentNotificationsMenuItems, defaultMyAppointmentNotificationEvent() (+13 more)
 
 ### Community 367 - "Community 367"
 Cohesion: 0.12
@@ -3354,8 +3376,8 @@ Cohesion: 0.14
 Nodes (13): dependsOn, outputs, cache, persistent, extends, dependsOn, dependsOn, $schema (+5 more)
 
 ### Community 372 - "Community 372"
-Cohesion: 0.05
-Nodes (62): CabinetBookScreen(), DayButton(), formatDate(), timeZones, ConfirmationCard(), CabinetModifyContext, CabinetModifyContextProps, Step (+54 more)
+Cohesion: 0.04
+Nodes (65): DayButton(), formatDate(), timeZones, ConfirmationCard(), CabinetModifyContext, CabinetModifyContextProps, Step, StepDirectionButton (+57 more)
 
 ### Community 373 - "Community 373"
 Cohesion: 0.06
@@ -3402,16 +3424,16 @@ Cohesion: 0.33
 Nodes (5): Before you begin, First steps, Two sides of Hacado, What to do next, Your checklist
 
 ### Community 385 - "Community 385"
-Cohesion: 0.02
-Nodes (92): AddonForm(), MemberOverrideCard(), MemberOverrideCardProps, StaffOverrides(), StaffOverridesProps, PaymentsTab(), GeneralTab(), PaymentsTab() (+84 more)
+Cohesion: 0.15
+Nodes (9): isAppProcessStream(), AppAdminRoute, matchAppAdminRoute(), fetchWithJson(), FetchWithJsonResponse, JsonParseOptions, parseJSON(), responseWithJsonBody() (+1 more)
 
 ### Community 386 - "Community 386"
 Cohesion: 0.07
 Nodes (26): Adding the App, At a glance, Changing settings, Close one person for a day, Confirm it's you, Connection failed, Error fetching schedule from URL, Follow a rota kept in another system (+18 more)
 
 ### Community 387 - "Community 387"
-Cohesion: 0.06
-Nodes (37): GoogleAnalyticsApp, buildGtagScripts(), GoogleAnalyticsLogo(), Ga4Item, Ga4MappedEvent, Ga4PublicContext, gaPublicContextFromSource(), isPublicActor() (+29 more)
+Cohesion: 0.07
+Nodes (29): buildGtagScripts(), Ga4Item, Ga4MappedEvent, Ga4PublicContext, gaPublicContextFromSource(), isPublicActor(), mapGa4Event(), stableGaClientId() (+21 more)
 
 ### Community 388 - "Community 388"
 Cohesion: 0.09
@@ -3426,40 +3448,40 @@ Cohesion: 0.21
 Nodes (14): action(), assignSyncedPayment(), confirmAllMatchedSyncedPayments(), confirmSyncedPayment(), getSyncedPayment(), ignoreSyncedPayment(), listSyncedPayments(), reassignSyncedPayment() (+6 more)
 
 ### Community 391 - "Community 391"
-Cohesion: 0.12
-Nodes (11): eslintPluginPrettierRecommended, paddingLines, prettierConfig, project, { resolve }, tsParser, turboConfig, { describe, it } (+3 more)
+Cohesion: 0.16
+Nodes (20): buildPageJsonLd(), buildSiteJsonLd(), businessId(), DAY_NAMES, JsonLdGraph, jsonLdScriptContent(), loadGoogleReviewSummary(), loadSiteJsonLd() (+12 more)
 
 ### Community 392 - "Community 392"
-Cohesion: 0.10
-Nodes (15): PexelsMedia, PexelsSearchResult, IStockMediaProvider, StockImageItem, StockImageSearchResult, StockMediaProviderFilter, StockMediaProviderName, StockMediaProviderSearchResult (+7 more)
+Cohesion: 0.04
+Nodes (55): AppScope, AppScopeUsage, getAppScopeUsage(), isCompanyUsageScope(), isMemberUsageScope(), MappedAppScope, BookingProviderScope, CalendarSourceScope (+47 more)
 
 ### Community 393 - "Community 393"
 Cohesion: 0.17
 Nodes (11): /docs-514, __comp, /docs/first-steps/set-up-your-services-1f1, __comp, content, /docs/getting-started/sign-up-e5e, __comp, content (+3 more)
 
 ### Community 394 - "Community 394"
-Cohesion: 0.18
-Nodes (16): CoreEditorBlock, templatePropsFromContext(), hasStyleExpressions(), mapVariants(), resolveStyleExpressions(), stripStyleExpressions(), Variant, getPendingScopeRegex() (+8 more)
+Cohesion: 0.13
+Nodes (16): BLOG_COMMENT_TOAST_AUDIENCE, AdminRecipient, truncateBody(), BLOG_COMMENT_CREATED_EVENT_TYPE, BLOG_COMMENT_DELETED_EVENT_TYPE, BLOG_COMMENT_STATUS_CHANGED_EVENT_TYPE, BLOG_POST_CREATED_EVENT_TYPE, BLOG_POST_DELETED_EVENT_TYPE (+8 more)
 
 ### Community 395 - "Community 395"
 Cohesion: 0.22
 Nodes (8): Appointments, Customers, Dashboard home, Hand off to everyday reference, Incoming bookings, Inquiries and waitlist, Manage bookings and customers, Work with a single appointment
 
 ### Community 396 - "Community 396"
-Cohesion: 0.14
-Nodes (9): isAppProcessStream(), AppAdminRoute, matchAppAdminRoute(), fetchWithJson(), FetchWithJsonResponse, JsonParseOptions, parseJSON(), responseWithJsonBody() (+1 more)
+Cohesion: 0.11
+Nodes (19): ButtonPropsDefaults(), ButtonReaderProps, ButtonType, zStyles, ButtonProps, ButtonPropsSchema, PopupConfiguration, PopupPropsDefaults() (+11 more)
 
 ### Community 397 - "Community 397"
-Cohesion: 0.21
-Nodes (8): BlockProvider, BlockProviderRegistry, resolveProviders(), EditorPageTemplateScope(), PageBaseBlockPropsSchema, PageBuilder, PageBuilderProps, pageBuilderEditorTemplates
+Cohesion: 0.18
+Nodes (16): CoreEditorBlock, templatePropsFromContext(), hasStyleExpressions(), mapVariants(), resolveStyleExpressions(), stripStyleExpressions(), Variant, getPendingScopeRegex() (+8 more)
 
 ### Community 398 - "Community 398"
-Cohesion: 0.05
-Nodes (76): CARDINAL_ROTATIONS, computeFluidAlignmentGuides(), FluidAlignmentGuide, placementEdges(), placementSize(), pushGuide(), snapFluidPlacement(), snapRotationToCardinals() (+68 more)
+Cohesion: 0.25
+Nodes (14): Contract, handlerDeclarations(), ImportSpec, importValidator(), load, loadShared(), methods, NamedImport (+6 more)
 
 ### Community 399 - "Community 399"
-Cohesion: 0.18
-Nodes (8): EmailLayoutReader(), EmailLayoutProps, EmailLayoutPropsSchema, EmailLayoutReaderProps, getFontSize(), getStyles(), getPadding(), fontFamilyItems
+Cohesion: 0.06
+Nodes (30): forcedOffer, lightThemeStyle, sampleFields, SmsOptInFormField, SmsOptInPreviewProps, SmsOptInPreviewService, SmsConsentLookupContext, BookingProps (+22 more)
 
 ### Community 400 - "Community 400"
 Cohesion: 0.07
@@ -3471,11 +3493,11 @@ Nodes (11): docsSidebar, version, badge, banner, className, docsSidebars, isLast
 
 ### Community 402 - "Community 402"
 Cohesion: 0.12
-Nodes (18): checkGiftCardCodeUnique(), createGiftCard(), deleteGiftCard(), deleteGiftCards(), getGiftCard(), getGiftCardPayments(), getGiftCards(), setGiftCardsStatus() (+10 more)
+Nodes (22): compareCoveringExceptions(), dateSpanDays(), exceptionCoversDate(), findExceptionDay(), findExceptionHoliday(), getExceptionDayShifts(), isRecurringException(), mondayOfDate() (+14 more)
 
 ### Community 403 - "Community 403"
-Cohesion: 0.15
-Nodes (12): MyCabinetBlocksAllowedInFooter, MyCabinetBlocksSchema, MyCabinetReaders, MyCabinetBlocks, MyCabinetEditors, MyCabinetBlockConfiguration, MyCabinetBlockReader(), MyCabinetBlockProps (+4 more)
+Cohesion: 0.16
+Nodes (18): BlogPostCommentCountComponent(), BlogPostCommentCountComponentProps, BlogPostCommentCountConfiguration, BlogPostCommentCountEditorWrapper(), BlogPostCommentCountEditorWrapperProps, COMMENT_COUNT_FORMAT_KEYS, CommentCountFormatKey, CommentCountTranslateFn (+10 more)
 
 ### Community 404 - "Community 404"
 Cohesion: 0.25
@@ -3494,16 +3516,16 @@ Cohesion: 0.18
 Nodes (11): devDependencies, @hacado/eslint-config, @hacado/tailwind-config, @hacado/typescript-config, @microsoft/microsoft-graph-types, tsx, @types/applepayjs, @types/nodemailer (+3 more)
 
 ### Community 409 - "Community 409"
-Cohesion: 0.20
-Nodes (14): BlogPostReadTimeComponentProps, BlogPostReadTimeConfiguration, getFormatI18nKey(), getFormatPreview(), getReadingTimeLabel(), READ_TIME_FORMAT_KEYS, ReadTimeFormatKey, ReadTimeFormatOption (+6 more)
+Cohesion: 0.06
+Nodes (43): applyGbpPostProposal(), asGbpPostFields(), isAvoProposal(), GoogleBusinessProfilePostAiChrome(), GBP_POST_AI_SSE_ASK_USER, GBP_POST_AI_SSE_DELTA, GBP_POST_AI_SSE_PROGRESS, GbpPostAiAskUserPayload (+35 more)
 
 ### Community 410 - "Community 410"
-Cohesion: 0.26
-Nodes (13): compareCoveringExceptions(), coveringExceptions(), dateSpanDays(), exceptionCoversDate(), findExceptionDay(), findExceptionHoliday(), getExceptionDayShifts(), isRecurringException() (+5 more)
+Cohesion: 0.20
+Nodes (8): buildWeekException(), scheduleToExceptionDays(), weekToDateRange(), coveringExceptions(), getDateFromWeekIdentifier(), scopeFromMemberId(), singleWeekExceptionFilter(), WeeklyScheduleConnectedApp
 
 ### Community 411 - "Community 411"
-Cohesion: 0.28
-Nodes (3): S3AssetsStorageService, S3Configuration, buildPublicObjectUrl()
+Cohesion: 0.19
+Nodes (15): ACTION_ALIASES, aliasKey(), isAssignablePaymentType(), isoField(), isStandalonePaymentType(), NormalizedSyncedPaymentProposal, normalizeSyncedPaymentAction(), numberField() (+7 more)
 
 ### Community 412 - "Community 412"
 Cohesion: 0.14
@@ -3526,28 +3548,28 @@ Cohesion: 0.08
 Nodes (25): Adding the App, At a glance, Changing settings, Confirm it's you, Connection failed, Error fetching busy times from URL, Give each person their own address, Good to know (+17 more)
 
 ### Community 417 - "Community 417"
-Cohesion: 0.05
-Nodes (30): createDefaultEmailService(), EmailProvider, getEmailProvider(), emitCommunicationFailed(), BullMQNotificationService, BullMQSystemNotificationService, EmailJobData, isDuplicateJobError() (+22 more)
+Cohesion: 0.12
+Nodes (12): AnswerPreviewFields, AnswerPreviewProps, FilePreview(), formatMultiSelectValue(), MultiSelectPreview(), FileField(), getFormResponses(), fileNameToMimeType() (+4 more)
 
 ### Community 418 - "Community 418"
-Cohesion: 0.20
-Nodes (16): activeAssignmentsForOption(), buildPackage(), buildService(), formatDurationMinutes(), formatOfferSummary(), formatPackageIncludedLabel(), formatPackagePriceLabel(), formatPackageSummary() (+8 more)
+Cohesion: 0.06
+Nodes (29): ArgumentsAutocomplete, ArgumentsAutocompleteProps, ContentEditableMentions, ContentEditableTagNames, getCaretPosition(), getCurrentWord(), getCurrentWordPos(), Props (+21 more)
 
 ### Community 419 - "Community 419"
 Cohesion: 0.09
 Nodes (21): dependencies, @hacado/ai-builder-core, @hacado/email-builder, devDependencies, @hacado/eslint-config, @hacado/typescript-config, tsx, @types/node (+13 more)
 
 ### Community 420 - "Community 420"
-Cohesion: 0.20
-Nodes (14): PublicCatalogMember, PublicCatalogService, buildHeader(), buildLlmsFullTxt(), buildLlmsTxt(), formatContactProse(), formatHoursProse(), formatIndustryProse() (+6 more)
+Cohesion: 0.16
+Nodes (21): renderRawNumberWithUnitCss(), renderRawNumberWithUnitOrKeywordCss(), TransformConfiguration(), translateOptions, transformStyleDefinition, renderTransformFunctionValue(), getDefaultFunctionValues(), getFixedFunctionUnit() (+13 more)
 
 ### Community 421 - "Community 421"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (10): services, tags, event, dj, event_planner, photobooth_operator, services, tags (+2 more)
 
 ### Community 423 - "Community 423"
-Cohesion: 0.08
-Nodes (18): CustomHtmlMount(), CustomHtmlMountProps, getDefaults(), styles, zStyles, generateClassName(), BookingWithWaitlistReader(), WaitlistReader() (+10 more)
+Cohesion: 0.13
+Nodes (16): useOpenState(), ConfigurationProps, ToolbarColorMenu(), ToolbarColorProps, ToolbarColorPropsValues, ToolbarColorMenu(), DropdownToolbar(), resolveProperty() (+8 more)
 
 ### Community 424 - "Community 424"
 Cohesion: 0.18
@@ -3558,28 +3580,28 @@ Cohesion: 0.10
 Nodes (20): dependencies, @hacado/ai-builder-core, @hacado/utils, devDependencies, @hacado/eslint-config, @hacado/typescript-config, tsx, @types/node (+12 more)
 
 ### Community 426 - "Community 426"
-Cohesion: 0.06
-Nodes (61): executeBlogAiTool(), executeGiftCardStudioAiTool(), executeWaitlistAiTool(), genericProposal(), PLATFORM_AI_TOOL_DEFINITIONS, DocsIndexEntry, ENTRIES, searchDocs() (+53 more)
+Cohesion: 0.13
+Nodes (17): ADDON_EVENT_DEFINITIONS, APPOINTMENT_OPTION_EVENT_DEFINITIONS, ASSET_EVENT_DEFINITIONS, CUSTOMER_EVENT_DEFINITIONS, dashboardUrls, DISCOUNT_EVENT_DEFINITIONS, FIELD_EVENT_DEFINITIONS, GIFT_CARD_EVENT_DEFINITIONS (+9 more)
 
 ### Community 427 - "Community 427"
-Cohesion: 0.11
-Nodes (18): giftCardStudioInvoiceTranslationsEn, giftCardStudioInvoiceTranslationsEs, giftCardStudioInvoiceTranslationsFr, getPurchasedGiftCards(), PurchasedGiftCardListModel, columns, GiftCardStudioJobProcessor, getFileName() (+10 more)
+Cohesion: 0.17
+Nodes (19): GbpPerformanceSnapshot, addMetric(), buildPerformanceSnapshot(), EMPTY_PERFORMANCE_TOTALS, emptyDay(), emptyPerformanceReport(), formatGoogleDate(), formatGoogleMonth() (+11 more)
 
 ### Community 428 - "Community 428"
-Cohesion: 0.14
-Nodes (11): paymentLinksEmailTemplate, paymentLinksSmsTemplate, paymentLinksEmailTemplate, paymentLinksSmsTemplate, paymentLinksEmailTemplate, paymentLinksSmsTemplate, BuiltInEmailTemplate, getPaymentLinksEmail() (+3 more)
+Cohesion: 0.11
+Nodes (21): APPOINTMENT_REMINDER_AI_ACTIONS, AppointmentReminderAiAction, AppointmentReminderAiActionId, applyAppointmentReminderAvoFormFill(), applyAppointmentReminderProposalToForm(), asReminderFields(), isAvoProposal(), ReminderForm (+13 more)
 
 ### Community 429 - "Community 429"
-Cohesion: 0.19
-Nodes (4): assertNonNegInt(), meterCreditUnitsForMeter(), PolarBillingService, parseOrganizationSubscriptionStatus()
+Cohesion: 0.10
+Nodes (34): AvoProposal, absorbEditorToolProposals(), buildEditorHandoffPrompt(), editorHandoffIfNoDraft(), editorHandoffSummary(), PROPOSAL_PRIMARY_SURFACE, proposalFillsOpenEditor(), readRelatedProposals() (+26 more)
 
 ### Community 430 - "Community 430"
 Cohesion: 0.04
 Nodes (47): dependencies, color, @hacado/i18n, @hacado/types, @hacado/ui, @hacado/ui-admin, @hacado/utils, highlight.js (+39 more)
 
 ### Community 431 - "Community 431"
-Cohesion: 0.13
-Nodes (18): ArgumentsAutocomplete, ArgumentsAutocompleteProps, ContentEditableMentions, ContentEditableTagNames, getCaretPosition(), getCurrentWord(), getCurrentWordPos(), Props (+10 more)
+Cohesion: 0.11
+Nodes (17): addFiles(), changeStatus(), createAppointment(), getAppointment(), getAppointmentHistory(), getAppointmentPayments(), getAppointments(), getSuggestedTimes() (+9 more)
 
 ### Community 432 - "Community 432"
 Cohesion: 0.18
@@ -3598,24 +3620,24 @@ Cohesion: 0.20
 Nodes (9): compilerOptions, composite, declaration, declarationMap, paths, exclude, extends, include (+1 more)
 
 ### Community 436 - "Community 436"
-Cohesion: 0.18
-Nodes (16): decodeAiAnswerValue(), ACTION_ALIASES, aliasKey(), isAssignablePaymentType(), isoField(), isStandalonePaymentType(), NormalizedSyncedPaymentProposal, normalizeSyncedPaymentAction() (+8 more)
+Cohesion: 0.11
+Nodes (15): BaseFooterSelectorProps, ClearableFooterSelectorProps, FooterSelector, FooterSelectorProps, FooterShortLabel(), NonClearableFooterSelectorProps, BaseHeaderSelectorProps, ClearableHeaderSelectorProps (+7 more)
 
 ### Community 437 - "Community 437"
 Cohesion: 0.12
 Nodes (16): content, data, id, type, children, fontFamily, fullWidth, description (+8 more)
 
 ### Community 438 - "Community 438"
-Cohesion: 0.22
-Nodes (15): BuilderAvoSurface(), useBuilderAIHostLifecycle(), adapters, SendCommunicationEmailBuilder(), SendCommunicationTextMessageBuilder(), SendCommunicationBuilderAIProvider(), useBuilderAIStore, TextMessageAIChrome() (+7 more)
+Cohesion: 0.18
+Nodes (18): BuilderAvoSurface(), useBuilderAIHostLifecycle(), adapters, SendCommunicationEmailBuilder(), SendCommunicationTextMessageBuilder(), SendCommunicationBuilderAIProvider(), useBuilderAIStore, TextMessageAIChrome() (+10 more)
 
 ### Community 439 - "Community 439"
-Cohesion: 0.23
-Nodes (10): LinkConfiguration, Link(), LinkProps, LinkPropsSchema, LinkReaderProps, linkShortcuts, getDefaults(), styles (+2 more)
+Cohesion: 0.06
+Nodes (26): PaidEmailContext, PaidEmailRecipient, customerEventSource(), PAYMENT_LINKS_PAYMENT_PAID_EVENT_TYPE, PaymentLinksPaymentPaidEvent, PaymentLinksPaymentPaidPayload, COORDINATOR_AND_ABOVE, PAYMENT_LINKS_APP_EVENTS (+18 more)
 
 ### Community 440 - "Community 440"
-Cohesion: 0.21
-Nodes (7): buildWeekException(), scheduleToExceptionDays(), weekToDateRange(), getDateFromWeekIdentifier(), scopeFromMemberId(), singleWeekExceptionFilter(), WeeklyScheduleConnectedApp
+Cohesion: 0.12
+Nodes (16): adjustCustomerPackage(), checkPackageUniqueName(), createPackage(), deletePackage(), getCustomerPackages(), getEligibleCustomerPackages(), getPackage(), getPackages() (+8 more)
 
 ### Community 441 - "Community 441"
 Cohesion: 0.14
@@ -3630,12 +3652,12 @@ Cohesion: 0.10
 Nodes (20): Add the account to an Android phone, Add the account to your iPhone, Adding the App, At a glance, CardDAV contacts, Change the password, Cut off a lost phone, Find and call a customer from your phone (+12 more)
 
 ### Community 444 - "Community 444"
-Cohesion: 0.14
-Nodes (18): clear(), clearAll(), clearAnnouncements(), destroy(), dispatchFilterChange(), getSelectedText(), handleFiltersUpdate(), hasStructureChanged() (+10 more)
+Cohesion: 0.12
+Nodes (11): getAvailability(), ClientApiError, BookingSubmitErrorKind, BookingSubmitErrorMessages, BookingSubmitErrorResult, getBookingSubmitErrorKind(), handleBookingSubmitError(), AvailabilitySearchParams (+3 more)
 
 ### Community 445 - "Community 445"
-Cohesion: 0.23
-Nodes (8): PageLayoutConfiguration, PageLayoutProps, PageLayoutPropsSchema, PageLayoutReaderProps, PageTemplateScope(), Menu(), pageChromeTemplateStyling(), templateStylingVariables()
+Cohesion: 0.11
+Nodes (17): BlockProvider, BlockProviderRegistry, resolveProviders(), ensureCatalogFontLoaded(), Styling(), PageLayoutConfiguration, PageLayoutReader(), PageLayoutProps (+9 more)
 
 ### Community 446 - "Community 446"
 Cohesion: 0.08
@@ -3645,13 +3667,9 @@ Nodes (23): Adding the App, Ask Avo, At a glance, Block a vacation or a day off,
 Cohesion: 0.08
 Nodes (23): Adding the App, At a glance, Changing settings, Customers see fewer times than before, Fill the day with fewer awkward gaps, Good to know, How it picks times, I cannot open Update app, or the App is missing from the Store (+15 more)
 
-### Community 448 - "Community 448"
-Cohesion: 0.16
-Nodes (11): CancellationPolicyCard(), CancellationPolicyCardContent(), getPath(), ReschedulePolicyCard(), ReschedulePolicyCardContent(), formatTimeBeforeAppointmentRuleHeader(), toWeeksDaysHoursMinutes(), HeaderActionButtonsContainer() (+3 more)
-
 ### Community 449 - "Community 449"
-Cohesion: 0.12
-Nodes (26): GET(), Props, generateMetadata(), Page(), Props, collectUsedCatalogFonts(), getSource, isNextControlFlowError() (+18 more)
+Cohesion: 0.14
+Nodes (16): GET(), Props, GET(), GET(), generateSiteMap(), GET(), getSitemapProviderService(), SITEMAP_ITEMS_PROVIDER_SCOPE (+8 more)
 
 ### Community 450 - "Community 450"
 Cohesion: 0.09
@@ -3670,8 +3688,8 @@ Cohesion: 0.14
 Nodes (13): Adding the App, At a glance, Changing settings, Give a customer a Zoom link, Good to know, Move or cancel the Zoom meeting with the appointment, Removing the App, Stop offering times when you are already in a Zoom meeting (+5 more)
 
 ### Community 454 - "Community 454"
-Cohesion: 0.17
-Nodes (11): resolvePageSeoArguments(), brand, websiteSeoArguments(), capitalize(), ExpressionContext, isObject(), primitiveHasOwn(), template() (+3 more)
+Cohesion: 0.05
+Nodes (37): getAppBlockCatalog(), metadata, MyCabinetBlocksAllowedInFooter, MyCabinetBlocksSchema, WaitlistBlocksAllowedInFooter, WaitlistBlocksSchema, AppsBlocksEditors, blogTemplatePreviewPath() (+29 more)
 
 ### Community 455 - "Community 455"
 Cohesion: 0.15
@@ -3682,28 +3700,28 @@ Cohesion: 0.13
 Nodes (25): _checkPrimitiveValue(), _checkSearchParameters(), _checkTimeZone(), _computeBoundaries(), DateTimePeriod, _filterPeriods(), _getAvailableTimeSlotsForShift(), getAvailableTimeSlotsInCalendar() (+17 more)
 
 ### Community 457 - "Community 457"
-Cohesion: 0.36
-Nodes (4): ZoomAdminNamespace, ZoomApp, ZoomLogo(), ZoomAppSetup()
+Cohesion: 0.19
+Nodes (8): markFormResponsesRead(), FormsCustomerTabInjector, FormsCustomerTab(), CustomerTabInjectorApps, FormsResponsesPage(), ResponsesTable(), WaitlistCustomerTabInjector, WaitlistCustomerTab()
 
 ### Community 458 - "Community 458"
-Cohesion: 0.04
-Nodes (135): AccordionItemPropsDefaults(), CarouselPropsDefaults(), composeClinicA(), image(), TFn, TFn, TFn, TFn (+127 more)
+Cohesion: 0.06
+Nodes (105): AccordionItemPropsDefaults(), CarouselPropsDefaults(), composeClinicA(), image(), TFn, TFn, TFn, TFn (+97 more)
 
 ### Community 459 - "Community 459"
-Cohesion: 0.19
-Nodes (8): getTextMessageForwardingMessages(), TextMessageForwardingMessages, TextMessageForwardingMessage, TextMessageForwardingMessages, EnTextMessageForwardingMessages, EsTextMessageForwardingMessages, FrTextMessageForwardingMessages, UkTextMessageForwardingMessages
+Cohesion: 0.24
+Nodes (14): buildGoogleReviewsBlock(), createHeading(), inlineContainerStyle, SectionContainerPropsDefaults, buildGoogleReviewCell(), buildGoogleReviewsAttribution(), compactTextPadding, GoogleReviewsContainerDefaultValue() (+6 more)
 
 ### Community 460 - "Community 460"
 Cohesion: 0.12
 Nodes (15): CatalogMarketingFooter(), CatalogMarketingHeader(), footerColumns, MARKETING_URL, marketingHref(), nav, NavChild, NavItem (+7 more)
 
 ### Community 461 - "Community 461"
-Cohesion: 0.21
-Nodes (5): ProspectInput, ProspectPatch, prospectRecordSchema, ProspectRecordsService, prospectSiteFields()
+Cohesion: 0.07
+Nodes (37): FloatingToolbarSurface, EditableToolbar(), ImageActions(), ImagePicker(), MoreOptions(), Position, TableFloatingToolbar(), tableGrid() (+29 more)
 
 ### Community 462 - "Community 462"
-Cohesion: 0.25
-Nodes (5): TextMessageForwardingApp, TextMessageForwardingConfiguration, textMessageForwardingConfigurationSchema, TextMessageForwardingConnectedApp, TextMessageForwardingAdminNamespace
+Cohesion: 0.11
+Nodes (17): Address, AuthorizationStatus, AuthorizationWithAdditionalData, CheckoutPaymentIntent, Money, Name, OrdersCapture, OrderStatus (+9 more)
 
 ### Community 465 - "Community 465"
 Cohesion: 0.09
@@ -3724,12 +3742,12 @@ Cohesion: 0.09
 Nodes (21): Adding the App, At a glance, Cancel link says "There was a problem with your request", Cancelled and expired links, Changing settings, Collect a payment with a link, Create a link from an Avo insight, Customer verifies and pays (+13 more)
 
 ### Community 469 - "Community 469"
-Cohesion: 0.08
-Nodes (24): follow_up_coaching-addon-coaching-1, follow_up_coaching-addon-health-2, initial_health_assessment-addon-coaching-1, initial_health_assessment-addon-health-2, health_coach, description, name, description (+16 more)
+Cohesion: 0.13
+Nodes (11): ChatMessage, messageContentToString(), POST(), RATE_LIMIT, RATE_WINDOW_MS, toAIMessages(), Bucket, buckets (+3 more)
 
 ### Community 470 - "Community 470"
-Cohesion: 0.13
-Nodes (15): checkCustomerUniqueEmailAndPhone(), createCustomer(), deleteCustomer(), deleteCustomers(), getCustomer(), getCustomers(), getCustomerSmsConsent(), mergeCustomers() (+7 more)
+Cohesion: 0.19
+Nodes (12): BaseBlockProps, BlockRepeatable, EditorBlockContext, EditorBlockProps, useSetAllowedRule(), useSetBlockDisableOptions(), BlockDisableOptions, TEditorBlock (+4 more)
 
 ### Community 471 - "Community 471"
 Cohesion: 0.11
@@ -3737,11 +3755,11 @@ Nodes (18): content, data, id, type, children, fontFamily, fullWidth, descriptio
 
 ### Community 472 - "Community 472"
 Cohesion: 0.09
-Nodes (39): BooleanSelectProps, Label, labelVariants, SelectContent, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton (+31 more)
+Nodes (41): BooleanSelect(), BooleanSelectProps, Label, labelVariants, SelectContent, SelectItem, SelectLabel, SelectScrollDownButton (+33 more)
 
 ### Community 473 - "Community 473"
-Cohesion: 0.15
-Nodes (9): FormsCustomerTabInjector, FormsCustomerTab(), CustomerTabInjectorApps, DashboardTabInjectorApps, WaitlistTabSkeleton(), WaitlistTab(), WaitlistCustomerTabInjector, WaitlistCustomerTab() (+1 more)
+Cohesion: 0.13
+Nodes (15): checkCustomerUniqueEmailAndPhone(), createCustomer(), deleteCustomer(), deleteCustomers(), getCustomer(), getCustomers(), getCustomerSmsConsent(), mergeCustomers() (+7 more)
 
 ### Community 474 - "Community 474"
 Cohesion: 0.13
@@ -3760,16 +3778,16 @@ Cohesion: 0.09
 Nodes (34): resetIds(), checkTextBlocks(), visit(), allSeoLandingPages, categoryHubPages, featurePersonaPages, integrationLandingPages, migrationGuidePages (+26 more)
 
 ### Community 478 - "Community 478"
-Cohesion: 0.16
-Nodes (11): authoringSchema(), blockSchemaForAi(), extractPropsDefinitions(), extractSupportedStyleProperties(), getZodObjectShape(), schemaCache, STYLE_STUB, unwrapZod() (+3 more)
+Cohesion: 0.15
+Nodes (10): paymentLinksEmailTemplate, paymentLinksSmsTemplate, paymentLinksEmailTemplate, paymentLinksSmsTemplate, paymentLinksEmailTemplate, paymentLinksSmsTemplate, BuiltInEmailTemplate, PaymentLinksTemplates (+2 more)
 
 ### Community 479 - "Community 479"
 Cohesion: 0.22
 Nodes (8): compilerOptions, outDir, paths, rootDir, exclude, extends, include, @/*
 
 ### Community 480 - "Community 480"
-Cohesion: 0.18
-Nodes (12): AvatarReader(), BaseColumnsContainer, getPaddingAfter(), getPaddingBefore(), Props, TableCell(), TColumn, ColumnsContainerReader() (+4 more)
+Cohesion: 0.12
+Nodes (18): AvatarReader(), BaseColumnsContainer, getPaddingAfter(), getPaddingBefore(), Props, TableCell(), TColumn, ColumnsLayoutInputProps (+10 more)
 
 ### Community 481 - "Community 481"
 Cohesion: 0.33
@@ -3804,8 +3822,8 @@ Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 489 - "Community 489"
-Cohesion: 0.23
-Nodes (22): collectProposalBlockTypes(), emailHasBlockingQualityIssue(), emailNeedsQualityFix(), emailQualityDiagnostics(), EmailQualityInput, emailQualityIssue(), emailQualityIssues(), hasHeadingOnlyEmailCopy() (+14 more)
+Cohesion: 0.19
+Nodes (25): catalogFromEditorBlocks(), catalogFromSchemas(), createEmailBuilderAIAdapter(), collectProposalBlockTypes(), emailHasBlockingQualityIssue(), emailNeedsQualityFix(), emailQualityDiagnostics(), EmailQualityInput (+17 more)
 
 ### Community 490 - "Community 490"
 Cohesion: 0.15
@@ -3836,8 +3854,8 @@ Cohesion: 0.10
 Nodes (19): Adding the App, At a glance, Calendar storage is empty or the Add button stays disabled, Calendar Writer, Changing settings, Good to know, How it works, Keep a CalDAV or iCloud calendar updated (+11 more)
 
 ### Community 497 - "Community 497"
-Cohesion: 0.10
-Nodes (20): ColorType, contrastInk(), EMAIL_BRAND_COLOR_FALLBACK, EmailBrandColors, isLightHex(), readColorMap(), resolveEmailBrandColors(), stylingColorToHex() (+12 more)
+Cohesion: 0.09
+Nodes (14): getActivities(), getActivityEventTypes(), markActivityFeedRead(), getBillingPortalUrl(), ListPaymentsParams, PaymentsExportError, searchCommands(), ActivitiesSearchParams (+6 more)
 
 ### Community 498 - "Community 498"
 Cohesion: 0.22
@@ -3852,36 +3870,36 @@ Cohesion: 0.20
 Nodes (9): compilerOptions, jsx, outDir, paths, rootDir, exclude, extends, include (+1 more)
 
 ### Community 501 - "Community 501"
-Cohesion: 0.15
-Nodes (18): footerDefaultPage(), buildPreviewChromeArgs(), parsePreviewHeaderParam(), PreviewChromeProps, PreviewHeaderVariant, blockNavigation(), InstallLayoutPreviewClient(), isNavigatingControl() (+10 more)
+Cohesion: 0.13
+Nodes (9): CalendarWriterApp, CalendarWriterConfiguration, calendarWriterConfigurationSchema, CalendarWriterStoredConfiguration, CalendarWriterConnectedApp, CalendarWriterAppSetup(), ProcessOtherMembersAppointmentsField(), ProcessOtherMembersAppointmentsFieldProps (+1 more)
 
 ### Community 502 - "Community 502"
-Cohesion: 0.14
-Nodes (14): checkAssetUniqueFileName(), createAsset(), deleteAsset(), deleteAssets(), getAsset(), getAssets(), updateAsset(), AssetsPage() (+6 more)
+Cohesion: 0.17
+Nodes (10): CustomHtmlMount(), CustomHtmlMountProps, getDefaults(), styles, zStyles, CustomHTMLConfiguration, CustomHTML(), CustomHTMLProps (+2 more)
 
 ### Community 503 - "Community 503"
-Cohesion: 0.15
-Nodes (14): GBP_LOCATION_READ_MASK, gbpCategorySchema, gbpLocationListItemSchema, gbpReviewItemSchema, gbpReviewSummarySchema, googleBusinessProfileConfigurationSchema, listingActionRequestSchema, listingFieldSchema (+6 more)
+Cohesion: 0.06
+Nodes (38): executeGoogleBusinessProfileAiTool(), GOOGLE_BUSINESS_PROFILE_AI_TOOL_DEFINITIONS, googleBusinessProfileAiToolDefinitions, context, GBP_LOCATION_READ_MASK, addMediaRequestSchema, deleteMediaRequestSchema, deletePostRequestSchema (+30 more)
 
 ### Community 504 - "Community 504"
-Cohesion: 0.05
-Nodes (58): asProgressLabel(), AvoAgentListItem, AvoAgentRunInput, AvoAgentRunResult, forwardSpecialistAgentEvent(), isDeltaEventName(), isProgressEventName(), PLATFORM_AGENT_IDS (+50 more)
+Cohesion: 0.25
+Nodes (13): buildFormatting(), buildSample(), collectPaths(), DATE_TIME_FORMAT_KEYS, DATE_TIME_LEAF_KEYS, isFormattedDateTime(), isPlainObject(), orderRootEntries() (+5 more)
 
 ### Community 505 - "Community 505"
-Cohesion: 0.08
-Nodes (34): AnswerFields, FormSelector, FormFieldDef, ResponseForm(), checkFormNameUnique(), createForm(), createFormResponse(), deleteForm() (+26 more)
+Cohesion: 0.04
+Nodes (55): AnswerFields, FormEditForm(), FormSelector, FormFieldDef, ResponseForm(), SelectFormDialog(), checkFormNameUnique(), createForm() (+47 more)
 
 ### Community 506 - "Community 506"
-Cohesion: 0.25
-Nodes (3): AutomaticStructuredDataConnectedApp, jsonLdScriptContent(), AutomaticStructuredDataAdminNamespace
+Cohesion: 0.16
+Nodes (6): assetContentType(), ProspectAssetsService, storage(), png, importFile(), importPublicFile()
 
 ### Community 507 - "Community 507"
 Cohesion: 0.27
 Nodes (11): FlowOrder, getAppointmentBasePrice(), getAppointmentDiscountAmount(), getAppointmentDuration(), getAppointmentPrice(), ScheduleContext, ScheduleContextProps, Step (+3 more)
 
 ### Community 508 - "Community 508"
-Cohesion: 0.12
-Nodes (24): BaseRawNumberInputWithUnitsAndKeywordsProps, customKeyword, nullKeyword, RawNumberInputWithUnitsAndKeywordsProps, RawNumberInputWithUnitsAndKeywordsPropsWithKeywords, RawNumberInputWithUnitsAndKeywordsPropsWithoutKeywords, RawNumberInputWithUnitsProps, CSSValueOption (+16 more)
+Cohesion: 0.15
+Nodes (24): backdropFilterStyleDefinition, renderFilterFunctionValue(), blurOptions, FilterConfiguration(), FilterConfigurationKind, getNumberOptions(), filterStyleDefinition, renderFilterFunctionValue() (+16 more)
 
 ### Community 509 - "Community 509"
 Cohesion: 0.22
@@ -3892,8 +3910,8 @@ Cohesion: 0.11
 Nodes (19): Adding things to the card, Ask Avo, Canvas Settings, Checking the design, Dynamic fields, Icon, Image, Keyboard shortcuts (+11 more)
 
 ### Community 511 - "Community 511"
-Cohesion: 0.28
-Nodes (6): getCalendar(), CalendarSearchParams, calendarSearchParamsCache, calendarSearchParamsLoader, calendarSearchParamsSchema, serializeCalendarSearchParams
+Cohesion: 0.10
+Nodes (14): getTextMessageForwardingMessages(), TextMessageForwardingMessages, TextMessageForwardingMessage, TextMessageForwardingMessages, TextMessageForwardingApp, TextMessageForwardingConfiguration, textMessageForwardingConfigurationSchema, TextMessageForwardingConnectedApp (+6 more)
 
 ### Community 512 - "Community 512"
 Cohesion: 0.40
@@ -4000,12 +4018,12 @@ Cohesion: 0.20
 Nodes (10): source.fixAll.eslint, source.organizeImports, [javascript], editor.codeActionsOnSave, [javascriptreact], editor.codeActionsOnSave, [typescript], editor.codeActionsOnSave (+2 more)
 
 ### Community 540 - "Community 540"
-Cohesion: 0.15
-Nodes (10): DocumentApplyErrorBoundary, Props, State, DocumentApplyFailure, FailureListener, hasPendingDocumentApply(), listeners, reportDocumentApplyFailure() (+2 more)
+Cohesion: 0.10
+Nodes (18): CreateOrderRequestBody, CreateOrderResponse, ExperienceContext, Link, ListTransactionsResponse, ListTransactionsResult, PaymentSource, PaypalCartInfo (+10 more)
 
 ### Community 541 - "Community 541"
-Cohesion: 0.30
-Nodes (6): Avatar, AvatarProps, AvatarShape, shape, getBorderRadius(), getStyles()
+Cohesion: 0.25
+Nodes (7): Avatar, AvatarProps, AvatarShape, shape, getBorderRadius(), getStyles(), EditorBlockDefaults
 
 ### Community 542 - "Community 542"
 Cohesion: 0.25
@@ -4028,8 +4046,8 @@ Cohesion: 0.18
 Nodes (16): buildConfig, dev(), nextIntlServerPlugin, require, startApp(), watch(), backfillFromRenamedSource(), collectionExists() (+8 more)
 
 ### Community 548 - "Community 548"
-Cohesion: 0.12
-Nodes (17): parentLevels, StateSelectorProps, StateManager(), StateManagerProps, ParentStateManager, useParentStateManager(), generateViewStateDataAttribute(), getStateCssSelector() (+9 more)
+Cohesion: 0.10
+Nodes (27): rememberPreferredWebsitePack(), buildPreviewChromeArgs(), parsePreviewHeaderParam(), PreviewChrome(), PreviewChromeProps, PreviewHeaderVariant, blockNavigation(), InstallLayoutPreviewClient() (+19 more)
 
 ### Community 549 - "Community 549"
 Cohesion: 0.21
@@ -4076,28 +4094,28 @@ Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, exclude, extends, include
 
 ### Community 560 - "Community 560"
-Cohesion: 0.24
-Nodes (9): MarketingScrollingLogosConfiguration, MarketingScrollingLogosReader(), MarketingScrollingLogosProps, MarketingScrollingLogosPropsSchema, MarketingScrollingLogosReaderProps, marketingScrollingLogosShortcuts, styles, zStyles (+1 more)
+Cohesion: 0.17
+Nodes (9): createAvoAgentJobTools(), createAvoJobTools(), dateArg(), editorAgentJobTools(), jobTool(), stringArg(), agentDepsStorage, currentAvoAgentDeps() (+1 more)
 
 ### Community 561 - "Community 561"
-Cohesion: 0.05
-Nodes (35): readCookieValue(), CustomerAuthError, buildPaymentPaidEmailNotifications(), PaidEmailContext, PaidEmailRecipient, customerEventSource(), PAYMENT_LINKS_PAYMENT_PAID_EVENT_TYPE, PaymentLinksPaymentPaidEvent (+27 more)
+Cohesion: 0.08
+Nodes (27): generateMetadata(), Props, Props, CellAction(), CellActionProps, sessionCanCreateMorePages(), EditPagesPage(), getPage (+19 more)
 
 ### Community 562 - "Community 562"
 Cohesion: 0.43
 Nodes (5): down(), isFlattenedSyncedPayment(), { ObjectId }, round2(), up()
 
 ### Community 563 - "Community 563"
-Cohesion: 0.16
-Nodes (10): columns, useCustomTextTemplatesAllowed(), templateSortOptions, DeleteSelectedTemplatesButton(), TemplatesTableAction(), TemplateMobileCardSkeleton(), useTemplatesTableFilters(), AddNewTemplateButton() (+2 more)
+Cohesion: 0.14
+Nodes (13): checkServiceUniqueName(), createService(), deleteService(), deleteServices(), getService(), getServices(), updateService(), ServicesSearchParams (+5 more)
 
 ### Community 564 - "Community 564"
 Cohesion: 0.22
 Nodes (10): accordionDefault, accordionDefaults, emailBlocks, findExportEnd(), order, pageBlocks, pageMap, processFile() (+2 more)
 
 ### Community 565 - "Community 565"
-Cohesion: 0.21
-Nodes (9): insightFactValues(), containsLiteralTemplateValue(), insightEmailCopy(), insightEmailFacts(), runInsightPreparation(), socialCaptionFacts(), socialCaptionPrompt(), socialCaptionSystemPrompt (+1 more)
+Cohesion: 0.07
+Nodes (66): buildMinimalHero(), buildVideoHero(), splitOverrides(), PackHeroKind, PackThumbnail(), TemplatePreviewPage(), bookingSectionEditorTemplates, contentEditorTemplates (+58 more)
 
 ### Community 566 - "Community 566"
 Cohesion: 0.25
@@ -4146,15 +4164,15 @@ Nodes (11): main, name, private, scripts, lint, lint:fix, test, type-check (+3 m
 
 ### Community 576 - "Community 576"
 Cohesion: 0.06
-Nodes (36): CellAction(), AdjustPackageCreditsDialog(), AdjustPackageCreditsDialogProps, canAdjustCustomerPackageCredits(), CancelCustomerPackageDialog(), CancelCustomerPackageDialogProps, CustomerPackageActions(), CustomerPackageActionsProps (+28 more)
+Nodes (33): CellAction(), AdjustPackageCreditsDialog(), AdjustPackageCreditsDialogProps, canAdjustCustomerPackageCredits(), CancelCustomerPackageDialog(), CancelCustomerPackageDialogProps, CustomerPackageActions(), CustomerPackageActionsProps (+25 more)
 
 ### Community 577 - "Community 577"
 Cohesion: 0.33
 Nodes (5): outputs, extends, $schema, tasks, build
 
 ### Community 578 - "Community 578"
-Cohesion: 0.17
-Nodes (12): Button(), ModalContext, ModalContextType, ModalProvider(), useCurrentModal(), Overlay, ReaderContext, ReaderContextType (+4 more)
+Cohesion: 0.21
+Nodes (9): isExternalChatLink(), finalizeMessageSegments(), AssistantMarkdown(), CopyMessageButton(), MessageIdTooltip(), UserMessageBody(), AiThinkingSteps(), AiChatMessage (+1 more)
 
 ### Community 579 - "Community 579"
 Cohesion: 0.13
@@ -4185,8 +4203,8 @@ Cohesion: 0.33
 Nodes (5): outputs, extends, $schema, tasks, build
 
 ### Community 586 - "Community 586"
-Cohesion: 0.19
-Nodes (14): IconConfiguration, Icon(), IconProps, IconPropsSchema, IconReaderProps, iconsEnum, styleDefinitions, zStyles (+6 more)
+Cohesion: 0.04
+Nodes (42): APP_EVENT_CONFIGS, BUILT_IN_APP_EVENT_IDS, BUILT_IN_APP_EVENT_SUBSCRIPTIONS, getAppNamesSubscribedToEventType(), out, AppointmentRemindersApp, AutomaticStructuredDataLogo(), AutomaticStructuredDataConnectedApp (+34 more)
 
 ### Community 587 - "Community 587"
 Cohesion: 0.13
@@ -4225,8 +4243,8 @@ Cohesion: 0.24
 Nodes (12): BLOCK_VIEWPORT, __dirname, LAYOUT_VIEWPORT, loadManifest(), loadPackHeroes(), main(), manifestPaths, OVERLAY_HEROES (+4 more)
 
 ### Community 596 - "Community 596"
-Cohesion: 0.13
-Nodes (25): copyWeeklySchedule(), getWeeklySchedule(), removeRecurringWeeklySchedule(), repeatWeeklySchedule(), resetAllWeeklySchedule(), resetWeeklySchedule(), setCompanyHolidays(), updateWeeklySchedule() (+17 more)
+Cohesion: 0.11
+Nodes (27): copyWeeklySchedule(), getWeeklySchedule(), removeRecurringWeeklySchedule(), repeatWeeklySchedule(), resetAllWeeklySchedule(), resetWeeklySchedule(), setCompanyHolidays(), updateWeeklySchedule() (+19 more)
 
 ### Community 598 - "Community 598"
 Cohesion: 0.33
@@ -4237,12 +4255,12 @@ Cohesion: 0.33
 Nodes (5): outputs, extends, $schema, tasks, build
 
 ### Community 600 - "Community 600"
-Cohesion: 0.15
-Nodes (13): GET(), checkAddonUniqueName(), createAddon(), deleteAddon(), deleteAddons(), getAddon(), getAddons(), updateAddon() (+5 more)
+Cohesion: 0.14
+Nodes (14): closeAvoChatQueue(), createChatWorker(), chatWorker, concurrency, connection, controller, exitAfterShutdown(), health (+6 more)
 
 ### Community 601 - "Community 601"
-Cohesion: 0.03
-Nodes (54): IAvailabilityProvider, Availability, AvailabilityByMember, BookingLocks, BOOKING_TRACKING_STEP_EVENT_TYPE, BOOKING_UI_STEP_TRACKING, BookingProgressAnalyticsDaily, BookingProgressAnalyticsMetrics (+46 more)
+Cohesion: 0.12
+Nodes (11): eslintPluginPrettierRecommended, paddingLines, prettierConfig, project, { resolve }, tsParser, turboConfig, { describe, it } (+3 more)
 
 ### Community 602 - "Community 602"
 Cohesion: 0.33
@@ -4525,8 +4543,8 @@ Cohesion: 0.40
 Nodes (5): cachePath, getLogMethod(), isNoisyNextError(), nextLogger, NOISY_ERROR_PATTERNS
 
 ### Community 674 - "Community 674"
-Cohesion: 0.05
-Nodes (57): BlocksPanel, BlocksPanelContent, BlocksPanelProps, DraggableBlockItem, DraggableBlockItemProps, BlocksSidebar, BlocksSidebarProps, SidebarAccordion (+49 more)
+Cohesion: 0.29
+Nodes (11): pruneAvoMedia(), storeAvoTurn(), ActiveAvoConversation, getActiveConversation(), getConversation(), mediaKeys(), saveActiveConversation(), StoredAvoMessage (+3 more)
 
 ### Community 675 - "Community 675"
 Cohesion: 0.12
@@ -4557,8 +4575,8 @@ Cohesion: 0.50
 Nodes (3): After setup, Get started with Hacado, How this site is organized
 
 ### Community 690 - "Community 690"
-Cohesion: 0.27
-Nodes (11): useBuilderAI(), useBuilderAIContext(), BuilderAIBlockMenu(), BuilderAIMenu(), I18nT, mapCapability(), mapDocumentAction(), resolveActionLabel() (+3 more)
+Cohesion: 0.20
+Nodes (12): ToolbarLayoutOptions, layouts, ToolbarFeatureKey, toolbarFeatureKeys, ToolbarFeatureLayout, toolbarLayoutGroups(), ToolbarMode, avoidFixedToolbar() (+4 more)
 
 ### Community 691 - "Community 691"
 Cohesion: 0.50
@@ -4605,8 +4623,8 @@ Cohesion: 0.50
 Nodes (3): ConditionalContainerProps, ConditionalContainerPropsSchema, ConditionalContainerReaderProps
 
 ### Community 704 - "Community 704"
-Cohesion: 0.07
-Nodes (22): IcsApp, IcsLogo(), IcsLinkCalendarSource, icsLinkCalendarSourceSchema, IcsConnectedApp, readProcessStringField(), requireAppUrlChangeGrant(), IcsAdminNamespace (+14 more)
+Cohesion: 0.14
+Nodes (9): columns, Params, ClearAllCommunicationLogsButton(), ClearSelectedCommunicationLogsButton(), communicationLogSortOptions, CommunicationLogMobileCardSkeleton(), statusesWithReason, CommunicationLogsTable() (+1 more)
 
 ### Community 705 - "Community 705"
 Cohesion: 0.50
@@ -4617,8 +4635,8 @@ Cohesion: 0.12
 Nodes (14): Carousel, CarouselApi, CarouselContent, CarouselContext, CarouselContextProps, CarouselItem, CarouselNext, CarouselOptions (+6 more)
 
 ### Community 708 - "Community 708"
-Cohesion: 0.06
-Nodes (49): isAbsoluteHttpUrl(), toAbsoluteImageUrl(), getGiftCardAiAction(), GIFT_CARD_AI_ACTIONS, GiftCardAiAction, GiftCardAiActionId, resolveGiftCardContentLanguage(), GIFT_CARD_AI_SSE_ASK_USER (+41 more)
+Cohesion: 0.07
+Nodes (49): getGiftCardAiAction(), GIFT_CARD_AI_ACTIONS, GiftCardAiAction, GiftCardAiActionId, resolveGiftCardContentLanguage(), GIFT_CARD_AI_SSE_ASK_USER, GIFT_CARD_AI_SSE_DELTA, GIFT_CARD_AI_SSE_MEDIA (+41 more)
 
 ### Community 709 - "Community 709"
 Cohesion: 0.11
@@ -4629,8 +4647,8 @@ Cohesion: 0.50
 Nodes (4): consoleMethods, getLogMethod(), isNoisyConsoleError(), NOISY_ERROR_PATTERNS
 
 ### Community 711 - "Community 711"
-Cohesion: 0.12
-Nodes (23): run(), ALLOWED_NODE_TYPES, ARRAY_METHODS, astCache, binary(), BLOCKED_KEYS, callMethod(), countNodes() (+15 more)
+Cohesion: 0.05
+Nodes (42): run(), ConditionalContainerReader(), ForeachContainerReader(), ConditionalContainerReader(), ALLOWED_NODE_TYPES, ARRAY_METHODS, astCache, binary() (+34 more)
 
 ### Community 714 - "Community 714"
 Cohesion: 0.12
@@ -4645,8 +4663,8 @@ Cohesion: 0.17
 Nodes (12): exports, ./ai, ./appointments, ./communications, ./data-table, ./event-calendar, ./modification, ./packages (+4 more)
 
 ### Community 726 - "Community 726"
-Cohesion: 0.18
-Nodes (13): GoogleBusinessProfileApp, GoogleBusinessProfileLogo(), ListingDiffRow, ListingField, AppSettings, canConfigure(), categoryLabel(), GoogleBusinessProfileAppSetup() (+5 more)
+Cohesion: 0.07
+Nodes (42): GET(), generateMetadata(), Page(), Props, AppScriptRenderer(), NavigationScriptExecutor(), PendingScriptRemoval, pendingScriptRemovals (+34 more)
 
 ### Community 727 - "Community 727"
 Cohesion: 0.67
@@ -4849,19 +4867,19 @@ Cohesion: 0.67
 Nodes (3): /docs/getting-started/what-is-timelish-4d7, __comp, content
 
 ### Community 777 - "Community 777"
-Cohesion: 0.11
-Nodes (13): bulkDeleteSchema, setGiftCardsStatusSchema, setGiftCardStatusSchema, OrganizationDomainInput, organizationDomainSchema, CreatePaymentLinkBody, createPaymentLinkSchema, RefundPayment (+5 more)
+Cohesion: 0.32
+Nodes (8): directionalCollision(), getDirection(), getMidpointImpact(), Interval, intervalCache, trackMovementInterval(), Direction, DragAxis
 
 ### Community 806 - "Community 806"
-Cohesion: 0.08
-Nodes (15): MyCabinetApp, isMyCabinetPublicPageEnabled(), MyCabinetSettings, myCabinetSettingsSchema, MyCabinetPublicPage(), MyCabinetConnectedApp, DEFAULT_INSTALL_SETTINGS, LoadResponse (+7 more)
+Cohesion: 0.06
+Nodes (18): readCookieValue(), CustomerAuthError, MyCabinetApp, isMyCabinetPublicPageEnabled(), MyCabinetSettings, myCabinetSettingsSchema, MyCabinetPublicPage(), MyCabinetConnectedApp (+10 more)
 
 ### Community 807 - "Community 807"
 Cohesion: 0.13
 Nodes (14): A grid that fits itself, A layout that stacks on phones, A row of cards that wraps, A sticky header, Center a column of content, Fix: nothing moves, Full-height hero, Good to know (+6 more)
 
 ### Community 808 - "Community 808"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (10): misc, photography_consult, translation_service, virtual_assistant, services, tags, services, tags (+2 more)
 
 ### Community 816 - "Community 816"
@@ -4885,28 +4903,28 @@ Cohesion: 0.60
 Nodes (4): collectionExists(), down(), NESTED_APPOINTMENT_COLLECTIONS, up()
 
 ### Community 829 - "Community 829"
-Cohesion: 0.20
-Nodes (10): GoogleBusinessProfileBlocksDefaultMetadata(), buildGoogleReviewsBlock(), statusTextKey(), createHeading(), inlineContainerStyle, SectionContainerPropsDefaults, buildGoogleReviewCell(), GoogleReviewsContainerDefaultValue() (+2 more)
+Cohesion: 0.22
+Nodes (9): BILLING_EVENT_DEFINITIONS, BILLING_READ_AUDIENCE, buildSmsCreditThresholdActivity(), getSmsCreditsThresholdToast(), smsCreditsActivityKeyPrefix(), SmsCreditsDashboardToast, smsCreditsEmailKeyPrefix(), smsCreditsNotificationKeyPrefix() (+1 more)
 
 ### Community 830 - "Community 830"
 Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 839 - "Community 839"
-Cohesion: 0.11
-Nodes (17): Params, ScheduleAppointmentButton(), generateMetadata(), CustomerSmsConsent(), AddPaymentButton(), AddPayment(), CustomerFilesTableAction(), CustomerPackagesList() (+9 more)
+Cohesion: 0.33
+Nodes (5): CalendarEventColorStatus, CalendarEventColorStyles, getCalendarEventColorStyles(), PREBUILT_COLORS, softEventTint()
 
 ### Community 840 - "Community 840"
-Cohesion: 0.15
-Nodes (9): getAppBlockCatalog(), metadata, WaitlistBlocksAllowedInFooter, WaitlistBlocksSchema, WaitlistReaders, WaitlistBlocksDefaultMetadata(), WaitlistBlocks, WaitlistEditors (+1 more)
+Cohesion: 0.02
+Nodes (142): AppointmentsPage(), Params, GET(), ScheduleAppointmentButton(), dispatch(), GET(), GET(), CellAction() (+134 more)
 
 ### Community 841 - "Community 841"
-Cohesion: 0.24
-Nodes (13): animationStyleDefinition, animationDirectionKeyMap, animationDirectionKeys, animationFillModeKeyMap, animationFillModeKeys, animationIterationCountKeyMap, animationIterationCountKeys, animationNameKeyMap (+5 more)
+Cohesion: 0.26
+Nodes (8): MarketingScrollingLogosConfiguration, MarketingScrollingLogosProps, MarketingScrollingLogosPropsSchema, MarketingScrollingLogosReaderProps, marketingScrollingLogosShortcuts, styles, zStyles, MarketingScrollingLogosToolbar()
 
 ### Community 843 - "Community 843"
-Cohesion: 0.21
-Nodes (7): BlogQuickLinkInjector, FormsQuickLinkInjector, GiftCardStudioQuickLinkInjector, GiftCardStudioManualPurchaseQuickLink(), DashboardQuickLinkInjectorApps, WaitlistQuickLinkInjector, WeeklyScheduleQuickLinkInjector
+Cohesion: 0.13
+Nodes (10): BookingConfiguration, BookingProps, BookingPropsSchema, BookingReaderProps, FlowOrder, flowOrderSchema, SummaryPosition, summaryPositionSchema (+2 more)
 
 ### Community 844 - "Community 844"
 Cohesion: 0.15
@@ -4921,84 +4939,80 @@ Cohesion: 0.22
 Nodes (9): files.exclude, **/build, **/coverage, **/dist, **/.next/cache, **/.next/server, **/.next/static, **/node_modules (+1 more)
 
 ### Community 847 - "Community 847"
-Cohesion: 0.32
-Nodes (7): bookDefaultPage(), giftCardsDefaultPage(), homeDefaultPage(), TemplateServiceArg, modifyDefaultPage(), pageDefault(), serviceDefaultPage()
+Cohesion: 0.23
+Nodes (13): loadBookingTrackingOverview(), loadFinancialOverview(), organizationContext(), parsePeriod(), parseTimeGrouping(), parseTopServicesLimit(), ResolvedFinancialOverviewQuery, resolveFinancialOverviewQuery() (+5 more)
 
 ### Community 848 - "Community 848"
-Cohesion: 0.25
-Nodes (14): Contract, handlerDeclarations(), ImportSpec, importValidator(), load, loadShared(), methods, NamedImport (+6 more)
+Cohesion: 0.11
+Nodes (18): AvoAgentToolDeps, AvoApplyMode, AvoApplyRequest, AvoApplyResult, AvoApplySuccessResponse, AvoAppointmentProposal, AvoCatalogProposal, AvoChatApiRequest (+10 more)
 
 ### Community 849 - "Community 849"
 Cohesion: 0.13
 Nodes (14): A page is missing from the summary, Adding the App, At a glance, Automatic AI discovery, Good to know, Let an assistant answer from your site, `/llms.txt` does not load, Related (+6 more)
 
-### Community 850 - "Community 850"
-Cohesion: 0.13
-Nodes (10): findWaitlistDemand(), apps, availability, data, db, detect(), now, Row (+2 more)
-
 ### Community 851 - "Community 851"
-Cohesion: 0.15
-Nodes (17): AppScriptRenderer(), NavigationScriptExecutor(), PendingScriptRemoval, pendingScriptRemovals, scriptContentKey(), StaticAppScript(), RootLayout(), ToastFromQuery() (+9 more)
+Cohesion: 0.14
+Nodes (16): saveSiteSettingsAction(), SaveSiteSettingsResult, SiteSettingsForm(), siteSettingsFormSchema, SiteSettingsFormValues, ResourceCardProps, ResourceDragData, resourceSourceTypeValues (+8 more)
 
 ### Community 852 - "Community 852"
-Cohesion: 0.15
-Nodes (5): logger, handlePlatformTextbeltWebhook(), Route, RouteHandler, routes
+Cohesion: 0.23
+Nodes (14): AnimationConfiguration(), animationStyleDefinition, animationDirectionKeyMap, animationDirectionKeys, animationFillModeKeyMap, animationFillModeKeys, animationIterationCountKeyMap, animationIterationCountKeys (+6 more)
 
 ### Community 853 - "Community 853"
-Cohesion: 0.18
-Nodes (7): FormFieldDef, getOptions(), MultiSelectField(), PublicFieldComponents, PublicFieldProps, RadioField(), SelectField()
+Cohesion: 0.21
+Nodes (7): MyAppointmentNotificationsMessages, MyAppointmentNotificationsMessage, MyAppointmentNotificationsMessages, EnMyAppointmentNotificationsMessages, EsMyAppointmentNotificationsMessages, FrMyAppointmentNotificationsMessages, UkMyAppointmentNotificationsMessages
 
 ### Community 854 - "Community 854"
 Cohesion: 0.17
 Nodes (11): Confirm, Confirm overlap, Date & Time, Do not notify customer, Duration, Good to know, Reschedule one, Rescheduling an appointment (+3 more)
 
 ### Community 855 - "Community 855"
-Cohesion: 0.06
-Nodes (34): event_photography_per_hour-addon-creative-1, event_photography_per_hour-addon-photo-2, portrait_session-addon-creative-1, portrait_session-addon-photo-2, product_shoot-addon-creative-1, product_shoot-addon-photo-2, photographer, description (+26 more)
+Cohesion: 0.17
+Nodes (7): SmtpApp, SmtpLogo(), SmtpConfiguration, smtpConfigurationSchema, SmtpConnectedApp, SmtpAppSetup(), SmtpAdminNamespace
 
 ### Community 856 - "Community 856"
 Cohesion: 0.20
 Nodes (9): Blocks from apps, Booking, Buttons, Content & navigation, Layout, Marketing, Objects, Page blocks (+1 more)
 
 ### Community 857 - "Community 857"
-Cohesion: 0.09
-Nodes (25): GET(), GET(), getWaitlistSmsBodies(), getArguments(), getPhoneCountry(), appendSharedPoolSuffix(), isPlatformSmsCountry(), isSmsEnabled() (+17 more)
+Cohesion: 0.07
+Nodes (31): CustomerAppointmentUpdatesApp, CustomerAppointmentUpdatesMenuItems, AppointmentUpdateEventConfiguration, AppointmentUpdateEventKey, appointmentUpdateEventKeys, AppointmentUpdateEvents, appointmentUpdateEventSchema, appointmentUpdateEventsSchema (+23 more)
 
 ### Community 858 - "Community 858"
-Cohesion: 0.23
-Nodes (7): HeadingReaderProps, headingShortcuts, getDefaults(), getFontSize(), styles, HeadingConfiguration, Heading()
+Cohesion: 0.20
+Nodes (11): PaypalApp, captureOrderRequestSchema, createOrderRequestSchema, paypalButtonColor, paypalButtonLabel, paypalButtonLayout, paypalButtonsShape, paypalConfigurationSchema (+3 more)
 
 ### Community 859 - "Community 859"
-Cohesion: 0.08
-Nodes (31): appsRoot, loadNamespace(), messageCache, messagesFor(), root, I18nRichText(), dateFnsLocaleKeys, deepMergeMessages() (+23 more)
+Cohesion: 0.11
+Nodes (20): appsRoot, loadNamespace(), messageCache, messagesFor(), root, dateFnsLocaleKeys, deepMergeMessages(), getLocaleChain() (+12 more)
 
 ### Community 860 - "Community 860"
-Cohesion: 0.29
-Nodes (11): pruneAvoMedia(), storeAvoTurn(), ActiveAvoConversation, getActiveConversation(), getConversation(), mediaKeys(), saveActiveConversation(), StoredAvoMessage (+3 more)
+Cohesion: 0.15
+Nodes (14): asProgressLabel(), AvoAgentListItem, AvoAgentRunInput, AvoAgentRunResult, forwardSpecialistAgentEvent(), isDeltaEventName(), isPlatformAgentId(), isProgressEventName() (+6 more)
 
 ### Community 863 - "Community 863"
-Cohesion: 0.21
-Nodes (12): buildDocumentHtml(), buildIndexHtml(), collectMarkdownFiles(), defaultOutputPath(), escapeHtml(), IGNORE_DIR_NAMES, inputPath, { positional, options } (+4 more)
+Cohesion: 0.15
+Nodes (13): AvatarConfiguration(), AvatarToolbar(), ColumnsContainerConfiguration(), DividerConfiguration(), DividerToolbar(), EmailLayoutConfiguration(), EmailLayoutProps, EmailLayoutPropsSchema (+5 more)
 
 ### Community 864 - "Community 864"
-Cohesion: 0.32
-Nodes (9): BlockStyle, createEmptySlot(), embeddedSlotSchema(), migrateContainerSlot(), migratePropsSlots(), migrateSlotValue(), ReaderBlockProps, ReaderEmbeddedSlotChildren() (+1 more)
+Cohesion: 0.13
+Nodes (10): findWaitlistDemand(), apps, availability, data, db, detect(), now, Row (+2 more)
 
 ### Community 865 - "Community 865"
-Cohesion: 0.21
-Nodes (7): MyAppointmentNotificationsMessages, MyAppointmentNotificationsMessage, MyAppointmentNotificationsMessages, EnMyAppointmentNotificationsMessages, EsMyAppointmentNotificationsMessages, FrMyAppointmentNotificationsMessages, UkMyAppointmentNotificationsMessages
+Cohesion: 0.14
+Nodes (10): AskUserInput, AskUserInputKind, AskUserKind, AskUserOption, AskUserRequest, aiInstructionSchema, AIStreamEvent, AITextDeltaEvent (+2 more)
 
 ### Community 866 - "Community 866"
 Cohesion: 0.20
 Nodes (9): getApiSections(), methods, planApiReferencePages(), syncApiReferencePages(), document, output, check, docs (+1 more)
 
 ### Community 867 - "Community 867"
-Cohesion: 0.33
-Nodes (6): proxy, responseWhenOrganizationNotFound(), responseWhenSubscriptionInactive(), rewriteToOrganizationNotFoundPage(), withOrganizationId(), withStaticFallthroughGuard()
+Cohesion: 0.17
+Nodes (18): activeAssignmentsForOption(), buildPackage(), buildService(), formatDurationMinutes(), formatOfferSummary(), formatPackageIncludedLabel(), formatPackagePriceLabel(), formatPackageSummary() (+10 more)
 
 ### Community 868 - "Community 868"
-Cohesion: 0.07
-Nodes (16): getAppointmentReminderAiAction(), AppointmentRemindersJobProcessor, getJobKey(), AppointmentRemindersAiGenerateAction, AppointmentRemindersAiGenerateActionType, AppointmentRemindersJobPayload, AppointmentRemindersConnectedApp, reminderAdminRoutes (+8 more)
+Cohesion: 0.13
+Nodes (22): isAvoNotificationSoundEvent(), playAvoNotificationSound(), prepareAvoNotificationSound(), recentEvents, play(), runPersistentAvoChat(), recoverAvoTask(), replaySegments() (+14 more)
 
 ### Community 869 - "Community 869"
 Cohesion: 0.18
@@ -5009,8 +5023,8 @@ Cohesion: 0.18
 Nodes (10): Check Duration and Price before you save, Confirm appointment, Confirm overlap, Do not notify customer, Edit one, Editing an appointment, Good to know, On a phone (+2 more)
 
 ### Community 871 - "Community 871"
-Cohesion: 0.20
-Nodes (9): clearAllCommunicationLogs(), clearSelectedCommunicationLogs(), getCommunicationLogContent(), getCommunicationLogs(), CommunicationLogsSearchParams, communicationLogsSearchParamsCache, communicationLogsSearchParamsLoader, communicationLogsSearchParamsSchema (+1 more)
+Cohesion: 0.23
+Nodes (12): AdminRecipient, GIFT_CARD_STUDIO_TOAST_AUDIENCE, GIFT_CARD_STUDIO_DESIGN_CREATED_EVENT_TYPE, GIFT_CARD_STUDIO_DESIGN_DELETED_EVENT_TYPE, GIFT_CARD_STUDIO_DESIGN_UPDATED_EVENT_TYPE, GIFT_CARD_STUDIO_PURCHASE_CREATED_EVENT_TYPE, GIFT_CARD_STUDIO_PURCHASE_DELETED_EVENT_TYPE, GiftCardStudioDesignCreatedPayload (+4 more)
 
 ### Community 875 - "Community 875"
 Cohesion: 0.25
@@ -5025,28 +5039,28 @@ Cohesion: 0.25
 Nodes (8): resolutions, date-fns, react, react-dom, sharp, @types/react, @types/react-dom, zod
 
 ### Community 883 - "Community 883"
-Cohesion: 0.18
-Nodes (6): dmMono, inter, playfair, metadata, RootLayout(), AuthProvider()
+Cohesion: 0.15
+Nodes (10): DocumentApplyErrorBoundary, Props, State, DocumentApplyFailure, FailureListener, hasPendingDocumentApply(), listeners, reportDocumentApplyFailure() (+2 more)
 
 ### Community 887 - "Community 887"
 Cohesion: 0.22
 Nodes (9): search.exclude, **/build, **/coverage, **/dist, **/.next/cache, **/.next/server, **/.next/static, **/node_modules (+1 more)
 
 ### Community 889 - "Community 889"
-Cohesion: 0.15
-Nodes (17): ApplyInstallPackStylingResult, applyInstallPersonalization(), installHexColor, InstallPersonalizationInput, installPersonalizationInputSchema, assetPathFromFavicon(), loadFaviconBuffer(), validateFaviconValue() (+9 more)
+Cohesion: 0.27
+Nodes (11): FlowOrder, getAppointmentBasePrice(), getAppointmentDiscountAmount(), getAppointmentDuration(), getAppointmentPrice(), ScheduleContext, ScheduleContextProps, Step (+3 more)
 
 ### Community 891 - "Community 891"
-Cohesion: 0.17
-Nodes (11): Adding the App, At a glance, Changing settings, Good to know, Google Business Profile, Keep the listing close to Hacado, Removing the App, Show Google reviews on a page (+3 more)
+Cohesion: 0.13
+Nodes (14): Adding the App, Ask Avo to manage the listing, At a glance, Changing the location, Good to know, Google Business Profile, Keep the listing close to Hacado, Managing the listing (+6 more)
 
 ### Community 892 - "Community 892"
-Cohesion: 0.15
-Nodes (3): getPaypalTransactionSyncSchedulerId(), PaypalConfiguration, PaypalConnectedApp
+Cohesion: 0.25
+Nodes (13): buildHeader(), buildLlmsFullTxt(), buildLlmsTxt(), formatContactProse(), formatHoursProse(), formatIndustryProse(), formatSocialProse(), formatTeamProse() (+5 more)
 
 ### Community 893 - "Community 893"
-Cohesion: 0.24
-Nodes (7): Props, disable, ButtonReader(), getButtonSizePadding(), getDefaults(), getRoundedCorners(), styles
+Cohesion: 0.21
+Nodes (11): PaypalTransactionDetail, computeSyncWindow(), extractCartSplit(), extractOrderIdFromCapture(), getTransactionCaptureId(), InStoreCaptureIngestResult, InStoreCaptureInput, mapVerifiedCaptureToIngestInput() (+3 more)
 
 ### Community 894 - "Community 894"
 Cohesion: 0.17
@@ -5061,28 +5075,28 @@ Cohesion: 0.17
 Nodes (12): dependencies, @hacado/api-sdk, @hacado/i18n, @hacado/types, @hacado/ui, @hacado/utils, lucide-react, @monaco-editor/react (+4 more)
 
 ### Community 897 - "Community 897"
-Cohesion: 0.16
-Nodes (11): ActivityPage(), getActivities(), getActivityEventTypes(), markActivityFeedRead(), ActivitiesSearchParams, activitiesSearchParamsCache, activitiesSearchParamsLoader, activitiesSearchParamsSchema (+3 more)
+Cohesion: 0.28
+Nodes (6): getCalendar(), CalendarSearchParams, calendarSearchParamsCache, calendarSearchParamsLoader, calendarSearchParamsSchema, serializeCalendarSearchParams
 
 ### Community 898 - "Community 898"
-Cohesion: 0.05
-Nodes (29): mimeTypeToExtension(), findApplicablePolicy(), getPolicyForRequest(), CLIENT_IP_HEADERS, ClientIpHeaders, EDGE_CLIENT_IP_HEADERS, firstForwardedIp(), getClientIp() (+21 more)
+Cohesion: 0.16
+Nodes (11): AppSelector, AppSelectorProps, BaseAppSelectorProps, ClearableAppSelectorProps, NonClearableAppSelectorProps, SearchProps, AppName(), ConnectedAppAccount() (+3 more)
 
 ### Community 899 - "Community 899"
-Cohesion: 0.19
-Nodes (17): findBlockById(), findChildren(), assertAllowedChild(), assertAllowedInParent(), extractZodValidationIssues(), formatValidationIssue(), formatZodIssueMessage(), formatZodPath() (+9 more)
+Cohesion: 0.27
+Nodes (11): TransitionConfiguration(), transitionStyleDefinition, TransitionDurationSchema, transitionKeyMap, transitionKeys, transitionPropertyKeyMap, transitionPropertyKeys, TransitionSchema (+3 more)
 
 ### Community 900 - "Community 900"
 Cohesion: 0.14
 Nodes (13): Adding the App, At a glance, Automatic structured data, Good to know, Related, Removing the App, Search results do not show the extra details, Show up more clearly in search (+5 more)
 
 ### Community 903 - "Community 903"
-Cohesion: 0.07
-Nodes (41): shouldSkipLockedMemberStep(), shouldSkipLockedServiceStep(), getActiveStaffAcrossAssignments(), FlowType, getBookingSteps(), getSteps(), FlowOrder, getAppointmentBasePrice() (+33 more)
+Cohesion: 0.06
+Nodes (34): bridal_makeup-addon-beauty-1, bridal_makeup-addon-makeup-2, event_glam-addon-beauty-1, event_glam-addon-makeup-2, natural_day_makeup-addon-beauty-1, natural_day_makeup-addon-makeup-2, makeup_artist, description (+26 more)
 
 ### Community 904 - "Community 904"
-Cohesion: 0.24
-Nodes (6): columns, ClearAllCommunicationLogsButton(), ClearSelectedCommunicationLogsButton(), communicationLogSortOptions, CommunicationLogsTableAction(), useCommunicationLogsTableFilters()
+Cohesion: 0.07
+Nodes (29): BlockProvider, BlockProviderRegistry, resolveProviders(), getShowLabel(), ModalRow, ModalsPanel, PageModalOption, EditorPageTemplateScope() (+21 more)
 
 ### Community 905 - "Community 905"
 Cohesion: 0.18
@@ -5105,20 +5119,24 @@ Cohesion: 0.14
 Nodes (13): App docs for the Hacado Nextra site, App page, Catalog section, Depth, Docs account, Links, Page file, Quality bar (+5 more)
 
 ### Community 913 - "Community 913"
-Cohesion: 0.24
-Nodes (11): PaypalTransactionDetail, computeSyncWindow(), extractCartSplit(), extractOrderIdFromCapture(), getTransactionCaptureId(), InStoreCaptureIngestResult, InStoreCaptureInput, mapVerifiedCaptureToIngestInput() (+3 more)
+Cohesion: 0.20
+Nodes (3): AppointmentReminderUpdateModel, GetAppointmentRemindersAction, AppointmentRemindersRepository
 
 ### Community 914 - "Community 914"
 Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 919 - "Community 919"
-Cohesion: 0.27
-Nodes (9): allowedKeysForBuilder(), asOptionalString(), buildDocumentSettingsProposal(), EMAIL_KEYS, FOOTER_KEYS, normalizeDocumentSettingsPatch(), PAGE_KEYS, TEXT_MESSAGE_KEYS (+1 more)
+Cohesion: 0.24
+Nodes (12): useBuilderAI(), useBuilderAIContext(), BuilderAIBlockMenu(), BuilderAIMenu(), I18nT, mapCapability(), mapDocumentAction(), resolveActionLabel() (+4 more)
 
 ### Community 927 - "Community 927"
-Cohesion: 0.23
-Nodes (3): CachedPagesService, TestPagesService, PageRouteEntry
+Cohesion: 0.04
+Nodes (52): GeneralConfiguration, generalConfigurationSchema, SmsEntityType, smsEntityTypes, SmsRegistrationInput, smsRegistrationInputSchema, SmsRegistrationSaveResponse, SmsRegistrationStatus (+44 more)
+
+### Community 939 - "Community 939"
+Cohesion: 0.06
+Nodes (35): authClient, dmMono, inter, playfair, AddOrUpdateAppButtonProps, metadata, RootLayout(), isSocialAuthProvider() (+27 more)
 
 ### Community 946 - "Community 946"
 Cohesion: 0.14
@@ -5129,32 +5147,32 @@ Cohesion: 0.40
 Nodes (5): scripts, lint, lint:fix, type-check, type-check:ci
 
 ### Community 971 - "Community 971"
-Cohesion: 0.18
-Nodes (6): enTemplates, esTemplates, frTemplates, BuiltInTemplateTemplates, languageTemplates, ukTemplates
+Cohesion: 0.04
+Nodes (52): BeforeAfterReader(), ButtonReader(), generateClassName(), IconConfiguration, Icon(), IconProps, IconReaderProps, iconsEnum (+44 more)
 
 ### Community 975 - "Community 975"
-Cohesion: 0.20
-Nodes (7): ConditionalContainerReader(), ForeachContainerReader(), ConditionalContainerReader(), evaluate(), args, blocked(), passes()
+Cohesion: 0.07
+Nodes (28): logo_design_basic-addon-creative-1, logo_design_basic-addon-design-2, social_media_graphics_pack-addon-creative-1, social_media_graphics_pack-addon-design-2, creative, graphic_designer, videographer, label (+20 more)
 
 ### Community 976 - "Community 976"
 Cohesion: 0.15
 Nodes (13): exports, ./blocks, ./blocks/ai-catalog-meta, ./blocks/child-allow, ./blocks/defaults, ./blocks/schema, ./booking/modern, ./booking/simulation (+5 more)
 
 ### Community 978 - "Community 978"
-Cohesion: 0.03
-Nodes (107): getPublicInvitation(), AcceptInvitationPage(), generateMetadata(), AcceptInvitationForm(), AcceptInvitationFormProps, AUTH_ERROR_MESSAGE_KEYS, authErrorMessageKey(), AuthErrorContent() (+99 more)
+Cohesion: 0.22
+Nodes (15): assertAllowedChild(), assertAllowedInParent(), extractZodValidationIssues(), formatValidationIssue(), formatZodIssueMessage(), formatZodPath(), joinValidationPath(), KNOWN_ERROR_MESSAGE_HINTS (+7 more)
 
 ### Community 990 - "Community 990"
-Cohesion: 0.16
-Nodes (18): resolveContentLanguage(), runBackgroundBuilderTurn(), createTextMessageBuilderAIAdapter(), buildTextMessageMechanicsPrompt(), buildTextMessageSystemPrompt(), countSmsSegments(), gsmSeptets(), isGsmSmsCharset() (+10 more)
+Cohesion: 0.19
+Nodes (16): createTextMessageBuilderAIAdapter(), buildTextMessageMechanicsPrompt(), buildTextMessageSystemPrompt(), countSmsSegments(), gsmSeptets(), isGsmSmsCharset(), EDIT_TASKS, hasAvoidableNonGsmPunctuation() (+8 more)
 
 ### Community 991 - "Community 991"
 Cohesion: 0.22
 Nodes (8): compilerOptions, outDir, paths, rootDir, exclude, extends, include, @/*
 
 ### Community 992 - "Community 992"
-Cohesion: 0.24
-Nodes (6): BookingConfirmationConfiguration, ConfirmationCard, BookingConfirmationReader(), BookingConfirmationProps, BookingConfirmationPropsSchema, BookingConfirmationReaderProps
+Cohesion: 0.07
+Nodes (28): brow_lamination-addon-beauty-1, brow_lamination-addon-brows-2, brow_shaping-addon-beauty-1, brow_shaping-addon-brows-2, beauty, brow_artist, esthetician, label (+20 more)
 
 ### Community 993 - "Community 993"
 Cohesion: 0.09
@@ -5162,15 +5180,15 @@ Nodes (22): Add DNS records at your registrar, Buy a domain (if you do not have 
 
 ### Community 1000 - "Community 1000"
 Cohesion: 0.07
-Nodes (26): getMinimumPlanTierForApp(), loadPageLabels(), ScriptCardProps, ScriptWithId, CustomScriptsApp, CustomScriptsLogo(), CustomScriptsMenuItems, customInlineScriptSchema (+18 more)
+Nodes (26): getMinimumPlanTierForApp(), loadPageLabels(), ScriptCard(), ScriptCardProps, ScriptWithId, CustomScriptsApp, CustomScriptsLogo(), customInlineScriptSchema (+18 more)
 
 ### Community 1001 - "Community 1001"
-Cohesion: 0.22
-Nodes (10): BusinessIndustry, BusinessIndustryCategory, businessIndustryCategoryOptions, BusinessIndustryDefinition, businessIndustryOptions, catalogCategoryForIndustry(), getBusinessIndustryDefinition(), industryById (+2 more)
+Cohesion: 0.14
+Nodes (6): getPaypalTransactionSyncSchedulerId(), CaptureOrderRequest, CreateOrderRequest, PaypalConfiguration, PaypalJobPayload, PaypalConnectedApp
 
 ### Community 1002 - "Community 1002"
-Cohesion: 0.20
-Nodes (10): tint_shape-addon-beauty-1, tint_shape-addon-brows-2, tint_shape, description, name, description, name, addons (+2 more)
+Cohesion: 0.26
+Nodes (10): ColorPickerButtonProps, COLORS, ColorSwatch(), FIXED_PRESET_COLORS, RecentColorPlaceholder(), isBrowser(), isCustomHexColor(), normalizeHexColor() (+2 more)
 
 ### Community 1003 - "Community 1003"
 Cohesion: 0.36
@@ -5181,36 +5199,36 @@ Cohesion: 0.17
 Nodes (11): Assign to an appointment, Before you start, Good to know, How matching works, Limitations, Matched payments, Open the inbox, Record or ignore instead (+3 more)
 
 ### Community 1005 - "Community 1005"
-Cohesion: 0.31
-Nodes (5): generateMetadata(), Props, AppointmentDeclineDialogWrapper(), AppointmentViewWrapper(), getAppointment
+Cohesion: 0.17
+Nodes (6): eachOfInterval(), hasSame(), is12hourUserTimeFormat(), REFERENCE_DATE, resolveIanaTimeZone(), weeks
 
 ### Community 1006 - "Community 1006"
-Cohesion: 0.03
-Nodes (104): applyInstallPackStyling(), Props, InstallLayoutPreviewPage(), isPageLayoutKind(), isWebsitePackId(), LAYOUT_KINDS, loadLayoutServices(), metadata (+96 more)
+Cohesion: 0.11
+Nodes (29): buildFormAiSystemPrompt(), buildFormAiUserPrompt(), formatDraftFields(), runFormAiGenerate(), FormAiDraftContext, formAiProposalSchema, formatFormSchemaIssues(), mergeFormAiProposal() (+21 more)
 
 ### Community 1007 - "Community 1007"
 Cohesion: 0.22
 Nodes (8): Apps that point at a URL or run scripts, Confirm it's you, Good to know, How it works, Payments and money, Where you may see it, Why we ask, Your web address
 
 ### Community 1021 - "Community 1021"
-Cohesion: 0.06
-Nodes (34): executive_coaching-addon-business-2, executive_coaching-addon-coaching-1, strategy_audit-addon-business-2, strategy_audit-addon-coaching-1, team_workshop-addon-business-2, team_workshop-addon-coaching-1, label, services (+26 more)
+Cohesion: 0.08
+Nodes (28): BackgroundColorToolbarButton(), BoldToolbarButton(), ColorToolbarButton(), RTEContext, RTEProvider(), useRTEContext(), SelectionRange, COMMON_FONT_SIZES (+20 more)
 
 ### Community 1026 - "Community 1026"
-Cohesion: 0.22
-Nodes (6): fixture(), destructAndReplace(), NullishRecord, OmitResult, PickResult, resolve()
+Cohesion: 0.03
+Nodes (41): CUSTOMER_PACKAGE_EMAIL_NOTIFICATION_APP_NAME, PreinstalledApps, AppsTranslations, AppointmentRemindersTranslations, AutomaticAiDiscoveryTranslations, AutomaticStructuredDataTranslations, BusyEventsTranslations, CaldavTranslations (+33 more)
 
 ### Community 1075 - "Community 1075"
-Cohesion: 0.11
-Nodes (17): Address, AuthorizationStatus, AuthorizationWithAdditionalData, CheckoutPaymentIntent, Money, Name, OrdersCapture, OrderStatus (+9 more)
+Cohesion: 0.10
+Nodes (27): StaticText, StaticTextProps, VariableAutocomplete(), VariableAutocompleteProps, RTEProviderProps, clearCodeBlockStyles(), codeBlockToParagraph(), exitCodeBlock() (+19 more)
 
 ### Community 1079 - "Community 1079"
-Cohesion: 0.22
-Nodes (3): closedStatuses, createFinancialOverviewQueries(), FinancialsOverview()
+Cohesion: 0.05
+Nodes (39): coaching_session-addon-coaching-1, coaching_session-addon-personal-2, discovery_session-addon-coaching-1, discovery_session-addon-personal-2, initial_health_assessment-addon-coaching-1, initial_health_assessment-addon-health-2, coaching, health_coach (+31 more)
 
 ### Community 1091 - "Community 1091"
-Cohesion: 0.08
-Nodes (32): FORM_AI_ACTIONS, FormAiAction, FormAiActionId, getFormAiAction(), FormAiChromeApi, FORMS_AI_SSE_ASK_USER, FORMS_AI_SSE_DELTA, FORMS_AI_SSE_PROGRESS (+24 more)
+Cohesion: 0.22
+Nodes (7): searchConsoleStockImages(), untilAborted(), prospectsGenerationQueue(), prospectsRedisConnection(), logger, seedDocument(), worker
 
 ### Community 1095 - "Community 1095"
 Cohesion: 0.11
@@ -5241,8 +5259,8 @@ Cohesion: 0.13
 Nodes (14): Accepted files, Checkbox, Email, Field types, File, Good to know, Good to know, Max file size (+6 more)
 
 ### Community 1104 - "Community 1104"
-Cohesion: 0.29
-Nodes (9): directionalCollision(), getDirection(), getMidpointImpact(), createDynamicCollisionDetector(), Interval, intervalCache, trackMovementInterval(), Direction (+1 more)
+Cohesion: 0.17
+Nodes (9): useSidebar(), AppSidebar(), AppSidebarTrigger(), SidebarNavIcon(), SidebarNavLabel(), SidebarProps, roleLabelKey, UserNav() (+1 more)
 
 ### Community 1107 - "Community 1107"
 Cohesion: 0.11
@@ -5253,40 +5271,40 @@ Cohesion: 0.36
 Nodes (6): collectionExists(), { ObjectId }, scheduleToExceptionFields(), up(), WEEK_EPOCH_MS, weekToDateRange()
 
 ### Community 1118 - "Community 1118"
-Cohesion: 0.06
-Nodes (35): GET(), addressesSearchParamsCache, addressesSearchParamsSchema, AppointmentHistorySearchParams, appointmentHistorySearchParamsCache, appointmentHistorySearchParamsLoader, appointmentHistorySearchParamsSchema, AppointmentsSearchParams (+27 more)
+Cohesion: 0.05
+Nodes (39): GET(), getAddressSuggestions(), GET(), addonsSearchParamsCache, addonsSearchParamsLoader, addonsSearchParamsSchema, AddressesSearchParams, addressesSearchParamsCache (+31 more)
 
 ### Community 1121 - "Community 1121"
 Cohesion: 0.22
 Nodes (8): Automated and other send paths, Avo generation, Current behavior and limitations, Email template resource bindings: follow-up work, Required work, Template editor and previews, Terminology, Verification
 
 ### Community 1122 - "Community 1122"
-Cohesion: 0.25
-Nodes (5): columns, discountSortOptions, DeleteSelectedDiscountsButton(), DiscountsTableAction(), useDiscountsTableFilters()
+Cohesion: 0.40
+Nodes (4): HeaderActionButtonsContainer(), HeaderActionButtonsContext, HeaderActionButtonsPortal(), useContainerRef()
 
 ### Community 1123 - "Community 1123"
 Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 1124 - "Community 1124"
-Cohesion: 0.11
-Nodes (13): getAvailability(), ClientApiError, GET(), BookingSubmitErrorKind, BookingSubmitErrorMessages, BookingSubmitErrorResult, getBookingSubmitErrorKind(), handleBookingSubmitError() (+5 more)
+Cohesion: 0.18
+Nodes (7): columns, Params, pageFooterSortOptions, DeleteSelectedPageFootersButton(), PageFooterMobileCardSkeleton(), PageFootersTableAction(), usePageFootersTableFilters()
 
 ### Community 1125 - "Community 1125"
 Cohesion: 0.17
 Nodes (11): Adding the App, At a glance, Changing settings, Good to know, Removing the App, Send from your own address, Send through a host you already pay for, SMTP (+3 more)
 
 ### Community 1126 - "Community 1126"
-Cohesion: 0.02
-Nodes (130): AppointmentCancellationRescheduleConfiguration, appointmentCancellationRescheduleSchema, AppointmentRescheduleConfiguration, appointmentReschedulePolicyActionType, AppointmentReschedulePolicyList, appointmentReschedulePolicyListSchema, AppointmentReschedulePolicyRow, appointmentReschedulePolicyRowSchema (+122 more)
+Cohesion: 0.10
+Nodes (5): BookingService, enrichEventSourceWithCustomerId(), historyActorFields(), getAppointmentBucket(), canUseMemberCalendarSources()
 
 ### Community 1127 - "Community 1127"
-Cohesion: 0.21
-Nodes (10): BILLING_EVENT_DEFINITIONS, BILLING_READ_AUDIENCE, buildSmsCreditThresholdActivity(), buildSmsCreditThresholdEmails(), getSmsCreditsThresholdToast(), smsCreditsActivityKeyPrefix(), SmsCreditsDashboardToast, smsCreditsEmailKeyPrefix() (+2 more)
+Cohesion: 0.20
+Nodes (12): AssetCatalogSearchInput, AssetMediaType, AssetProviderCredits, AssetProviderDescribe, AssetProviderItem, AssetProviderSearchInput, AssetProviderSearchResult, AssetResolveResult (+4 more)
 
 ### Community 1130 - "Community 1130"
-Cohesion: 0.22
-Nodes (7): searchConsoleStockImages(), untilAborted(), prospectsGenerationQueue(), prospectsRedisConnection(), logger, seedDocument(), worker
+Cohesion: 0.24
+Nodes (5): Props, Props, TPaddingValue, RawSliderInput(), SliderInputProps
 
 ### Community 1131 - "Community 1131"
 Cohesion: 0.18
@@ -5297,16 +5315,16 @@ Cohesion: 0.22
 Nodes (8): compilerOptions, outDir, paths, rootDir, exclude, extends, include, @/*
 
 ### Community 1134 - "Community 1134"
-Cohesion: 0.28
-Nodes (6): CustomersPage(), generateMetadata(), Params, CustomerMobileCardSkeleton(), formatAppointmentDateTime(), CustomersTable()
+Cohesion: 0.12
+Nodes (16): Actions(), DemoLinks(), DemoManager(), ManagedDemo, Status(), demoUrl(), hasUnpublishedDraft(), normalize() (+8 more)
 
 ### Community 1136 - "Community 1136"
 Cohesion: 0.17
 Nodes (11): Examples, Good to know, If a placeholder does not work, In a footer, Placeholders, Related, See what is available, The page (+3 more)
 
 ### Community 1140 - "Community 1140"
-Cohesion: 0.07
-Nodes (28): brow_lamination-addon-beauty-1, brow_lamination-addon-brows-2, brow_shaping-addon-beauty-1, brow_shaping-addon-brows-2, beauty, brow_artist, esthetician, label (+20 more)
+Cohesion: 0.15
+Nodes (5): logger, handlePlatformTextbeltWebhook(), Route, RouteHandler, routes
 
 ### Community 1141 - "Community 1141"
 Cohesion: 0.11
@@ -5320,25 +5338,29 @@ Nodes (9): Customers: messages about their booking, Good to know, How an appoint
 Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
+### Community 1147 - "Community 1147"
+Cohesion: 0.73
+Nodes (3): signInErrorMessage(), signInRedirectUrl(), SignIn()
+
 ### Community 1148 - "Community 1148"
 Cohesion: 0.06
-Nodes (34): brand_kit-addon-creative-1, brand_kit-addon-design-2, logo_design_basic-addon-creative-1, logo_design_basic-addon-design-2, social_media_graphics_pack-addon-creative-1, social_media_graphics_pack-addon-design-2, description, name (+26 more)
+Nodes (34): description, name, description, name, addons, description, name, acrylic_full_set-addon-beauty-1 (+26 more)
 
 ### Community 1149 - "Community 1149"
 Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 1150 - "Community 1150"
-Cohesion: 0.33
-Nodes (11): getOrganizationHostnames(), getRedisKey(), invalidateOrganizationHostnameCache(), invalidateOrganizationHostnameCacheForOrganization(), loggerFactory, lookupFromDatabase(), normalizeHostname(), OrganizationHostnameResolution (+3 more)
+Cohesion: 0.28
+Nodes (3): CachedPagesService, TestPagesService, PageRouteEntry
 
 ### Community 1151 - "Community 1151"
 Cohesion: 0.20
 Nodes (9): Events, Events Apps listen for, Good to know, Scopes, Scopes and events, Scopes that add something to the admin, Scopes that add something to your website, Scopes that take over a role (+1 more)
 
 ### Community 1153 - "Community 1153"
-Cohesion: 0.29
-Nodes (3): ModifyAppointmentFormConfiguration, ModifyAppointmentFormProps, modifyAppointmentFormShortcuts
+Cohesion: 0.20
+Nodes (4): APPOINTMENT_EVENT_DEFINITIONS, AppointmentDashboardToast, AppointmentPushAction, getAppointmentCreatedToast()
 
 ### Community 1155 - "Community 1155"
 Cohesion: 0.11
@@ -5349,8 +5371,8 @@ Cohesion: 0.18
 Nodes (10): Add a customer, Columns, Delete selected customers, Good to know, Listing customers, Merge selected customers, Open a customer, Row menu (+2 more)
 
 ### Community 1157 - "Community 1157"
-Cohesion: 0.31
-Nodes (9): blocksToPlainText(), coerceArray(), EditorBlockLike, extractBlockText(), findChildBlocks(), SKIP_BLOCK_TYPES, stringifyInlineText(), stripHtml() (+1 more)
+Cohesion: 0.06
+Nodes (34): event_photography_per_hour-addon-creative-1, event_photography_per_hour-addon-photo-2, portrait_session-addon-creative-1, portrait_session-addon-photo-2, product_shoot-addon-creative-1, product_shoot-addon-photo-2, photographer, description (+26 more)
 
 ### Community 1158 - "Community 1158"
 Cohesion: 0.18
@@ -5393,8 +5415,8 @@ Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 1170 - "Community 1170"
-Cohesion: 0.13
-Nodes (17): formatServicePriceLabel(), formatAmountWithCurrency(), getDiscountAmount(), AmountFormatted, DateTimeFormatted, FormattedArguments, isDate(), isLuxonDateTime() (+9 more)
+Cohesion: 0.26
+Nodes (10): authoringSchema(), blockSchemaForAi(), extractPropsDefinitions(), extractSupportedStyleProperties(), getZodObjectShape(), schemaCache, STYLE_STUB, unwrapZod() (+2 more)
 
 ### Community 1171 - "Community 1171"
 Cohesion: 0.11
@@ -5410,7 +5432,7 @@ Nodes (18): content, data, id, type, children, fontFamily, fullWidth, descriptio
 
 ### Community 1177 - "Community 1177"
 Cohesion: 0.05
-Nodes (69): getOrganizationFullDomain, EDITOR_FORM_FILL_SURFACES, matchesFormFillSurface(), POST(), Page(), generateMetadata(), filterNavItemsForPermission(), NavItemWithPermission (+61 more)
+Nodes (29): createDefaultEmailService(), EmailProvider, getEmailProvider(), emitCommunicationFailed(), BullMQNotificationService, BullMQSystemNotificationService, EmailJobData, isDuplicateJobError() (+21 more)
 
 ### Community 1178 - "Community 1178"
 Cohesion: 0.11
@@ -5421,12 +5443,12 @@ Cohesion: 0.11
 Nodes (18): content, data, id, type, children, fontFamily, fullWidth, description (+10 more)
 
 ### Community 1180 - "Community 1180"
-Cohesion: 0.11
-Nodes (18): ActivityActorDisplayView(), MarkAsReadEffect(), generateMetadata(), Params, columns, ActivityFeedHeaderButton(), ActivityPreviewRow(), ActivityUnreadDot() (+10 more)
+Cohesion: 0.33
+Nodes (9): decodeAiAnswerValue(), encodeAiAnswerValue(), AskUserDisplayPart, decodePart(), formatIsoValue(), formatLabeledAskUserValue(), formatStructuredAiAnswer(), formatUserFacingAiAnswer() (+1 more)
 
 ### Community 1181 - "Community 1181"
-Cohesion: 0.27
-Nodes (3): containerShortcuts, ForeachContainerToolbar(), ForeachContainerConfiguration
+Cohesion: 0.09
+Nodes (14): styles, zStyles, containerShortcuts, styles, styles, ForeachContainerToolbar(), foreachItemArgs(), ContainerConfiguration (+6 more)
 
 ### Community 1182 - "Community 1182"
 Cohesion: 0.11
@@ -5473,8 +5495,8 @@ Cohesion: 0.11
 Nodes (17): content, data, id, type, children, fontFamily, fullWidth, description (+9 more)
 
 ### Community 1195 - "Community 1195"
-Cohesion: 0.09
-Nodes (16): afternoon, closed, companyEmptyTuesday, companyHoliday, companyReducedTuesday, evening, memberEveningTuesday, memberOpenOnHoliday (+8 more)
+Cohesion: 0.06
+Nodes (34): classic_lash_extensions-addon-beauty-1, classic_lash_extensions-addon-lashes-2, lash_fill-addon-beauty-1, lash_fill-addon-lashes-2, volume_lash_extensions-addon-beauty-1, volume_lash_extensions-addon-lashes-2, lash_technician, description (+26 more)
 
 ### Community 1196 - "Community 1196"
 Cohesion: 0.11
@@ -5485,20 +5507,20 @@ Cohesion: 0.11
 Nodes (17): content, data, id, type, children, fontFamily, fullWidth, description (+9 more)
 
 ### Community 1200 - "Community 1200"
-Cohesion: 0.25
-Nodes (6): Image, ImageReader(), ResizableImage, ResizableImageProps, getImageStyles(), getWrapperStyles()
+Cohesion: 0.36
+Nodes (8): handler, addHighlightStyles(), constructor(), createMarkInstance(), getHighlightParams(), highlight(), markText(), "node_modules/mark.js/dist/mark.js"()
 
 ### Community 1201 - "Community 1201"
 Cohesion: 0.06
-Nodes (34): description, name, description, name, addons, description, name, acrylic_full_set-addon-beauty-1 (+26 more)
+Nodes (54): GetInvitationResult, getPublicInvitation(), AcceptInvitationPage(), withAuthRouteLogging(), memberProfileAdditionalFields, Session, socialProviders, trustedSocialProviders (+46 more)
 
 ### Community 1202 - "Community 1202"
-Cohesion: 0.39
-Nodes (6): NEEDS_REVIEW, getSyncedPaymentSortPresetId(), syncedPaymentsInboxSearchParams, syncedPaymentSortOptions, SyncedPaymentSortPresetId, syncedPaymentSortPresets
+Cohesion: 0.16
+Nodes (14): checkDiscountNameAndCode(), createDiscount(), deleteDiscount(), deleteDiscounts(), getDiscounts(), updateDiscount(), checkDiscountNameAndCodeParamsLoader, checkDiscountNameAndCodeParamsSerializer (+6 more)
 
 ### Community 1204 - "Community 1204"
-Cohesion: 0.25
-Nodes (7): Styling(), CalendarEventColorStatus, CalendarEventColorStyles, getCalendarEventColorStyles(), getColorsCss(), PREBUILT_COLORS, softEventTint()
+Cohesion: 0.23
+Nodes (6): CustomerTextMessageBodies, messages, EnCustomerTextMessageBodies, EsCustomerTextMessageBodies, FrCustomerTextMessageBodies, UkCustomerTextMessageBodies
 
 ### Community 1205 - "Community 1205"
 Cohesion: 0.11
@@ -5649,8 +5671,8 @@ Cohesion: 0.11
 Nodes (17): content, data, id, type, children, fontFamily, fullWidth, description (+9 more)
 
 ### Community 1242 - "Community 1242"
-Cohesion: 0.33
-Nodes (4): columns, packageSortOptions, PackagesTableAction(), usePackagesTableFilters()
+Cohesion: 0.22
+Nodes (5): AppointmentsSettingsForm(), CatalogNodeCard(), CatalogNodeHeader(), GroupChildrenList(), MainTab()
 
 ### Community 1243 - "Community 1243"
 Cohesion: 0.12
@@ -5666,7 +5688,7 @@ Nodes (9): compilerOptions, jsx, outDir, paths, rootDir, exclude, extends, inclu
 
 ### Community 1246 - "Community 1246"
 Cohesion: 0.03
-Nodes (57): AppointmentSelectorProps, BaseAppointmentSelectorProps, ClearableAppointmentSelectorProps, NonClearableAppointmentSelectorProps, AddNewCustomerItem(), BaseCustomerSelectorProps, ClearableCustomerSelectorProps, CustomerSelector (+49 more)
+Nodes (55): AppointmentSelectorProps, BaseAppointmentSelectorProps, ClearableAppointmentSelectorProps, NonClearableAppointmentSelectorProps, EmptyState(), EmptyStateProps, bar, flattenActionElements() (+47 more)
 
 ### Community 1247 - "Community 1247"
 Cohesion: 0.12
@@ -5769,12 +5791,12 @@ Cohesion: 0.18
 Nodes (11): devDependencies, eslint, @hacado/eslint-config, @hacado/typescript-config, tailwindcss, tsx, @types/node, @types/react (+3 more)
 
 ### Community 1272 - "Community 1272"
-Cohesion: 0.27
+Cohesion: 0.24
 Nodes (3): pageSlugHasPlaceholder(), AutomaticAiDiscoveryConnectedApp, buildPageMarkdown()
 
 ### Community 1273 - "Community 1273"
-Cohesion: 0.18
-Nodes (6): WaitlistSmsBodies, messages, EnWaitlistSms, EsWaitlistSms, FrWaitlistSms, UkWaitlistSms
+Cohesion: 0.36
+Nodes (7): GET(), customerConsentPhone(), ensureCustomerSmsConsent(), POST(), POST(), customerResponse(), POST()
 
 ### Community 1274 - "Community 1274"
 Cohesion: 0.22
@@ -5841,20 +5863,20 @@ Cohesion: 0.22
 Nodes (14): clone(), cloneDef(), extend(), isObject(), isPlainObject(), merge(), mergeDefs(), omit() (+6 more)
 
 ### Community 1292 - "Community 1292"
-Cohesion: 0.33
-Nodes (4): search(), StockMediaSearchParams, StockMediaTrackDownloadParams, trackDownload()
+Cohesion: 0.22
+Nodes (7): columns, AddPaymentButton(), AddPayment(), paymentSortOptions, ExportPaymentsButton(), PaymentsTableAction(), usePaymentsTableFilters()
 
 ### Community 1293 - "Community 1293"
 Cohesion: 0.14
 Nodes (13): backdropBlur, backgroundColor, customLogoText, logoSize, menu, name, position, scrolled (+5 more)
 
 ### Community 1294 - "Community 1294"
-Cohesion: 0.36
-Nodes (8): COLUMN_KEYS, ColumnKey, formatDate(), getFeesDetail(), getFeesTotal(), getLastRefundDate(), getTotalRefunded(), paymentToRow()
+Cohesion: 0.25
+Nodes (7): blockedV4, blockedV6, isPublicIp(), resolvePublicDestination(), validatePublicUrl(), createAvoProxy(), proxyRequestId()
 
 ### Community 1295 - "Community 1295"
-Cohesion: 0.09
-Nodes (20): getMemberLanguageForUser(), ACTION_LABELS, assertSignInAttemptAllowed(), consumeCounter(), maybeNotifyExistingUserOfAttack(), sendEmail(), BuiltInEmailTemplate, CustomerOtpEmailTemplates (+12 more)
+Cohesion: 0.22
+Nodes (6): AvoWorkerJob, JobEnvelope, JobRegistry, execute(), validate(), prepareInsightMaterials
 
 ### Community 1298 - "Community 1298"
 Cohesion: 0.20
@@ -5865,16 +5887,16 @@ Cohesion: 0.39
 Nodes (6): down(), dropIndexByKeys(), ensureCollection(), ensureIndex(), hasIndex(), up()
 
 ### Community 1300 - "Community 1300"
-Cohesion: 0.25
-Nodes (5): columns, pageHeaderSortOptions, DeleteSelectedPageHeadersButton(), PageHeadersTableAction(), usePageHeadersTableFilters()
+Cohesion: 0.16
+Nodes (8): BookingConfiguration, BookingProps, BookingPropsSchema, BookingReaderProps, FlowOrder, flowOrderSchema, bookingShortcuts, BookingToolbar()
 
 ### Community 1301 - "Community 1301"
 Cohesion: 0.22
 Nodes (8): Every App at a glance, Good to know, How many copies you can add, Plans, Plans and permissions, What happens next, What you see in the Store, Who can add and remove Apps
 
 ### Community 1302 - "Community 1302"
-Cohesion: 0.04
-Nodes (53): GeneralConfiguration, generalConfigurationSchema, streetLine(), SmsEntityType, smsEntityTypes, SmsRegistrationInput, smsRegistrationInputSchema, SmsRegistrationSaveResponse (+45 more)
+Cohesion: 0.18
+Nodes (7): FormFieldDef, getOptions(), MultiSelectField(), PublicFieldComponents, PublicFieldProps, RadioField(), SelectField()
 
 ### Community 1305 - "Community 1305"
 Cohesion: 0.20
@@ -5897,8 +5919,8 @@ Cohesion: 0.25
 Nodes (7): Booking completion tracking, Charts, Financial overview, Good to know, Metric cards, Open the overview, Related
 
 ### Community 1318 - "Community 1318"
-Cohesion: 0.08
-Nodes (24): coaching_session-addon-coaching-1, coaching_session-addon-personal-2, discovery_session-addon-coaching-1, discovery_session-addon-personal-2, life_coach, description, name, description (+16 more)
+Cohesion: 0.20
+Nodes (10): follow_up_coaching-addon-coaching-1, follow_up_coaching-addon-health-2, description, name, description, name, addons, description (+2 more)
 
 ### Community 1319 - "Community 1319"
 Cohesion: 0.25
@@ -5921,16 +5943,16 @@ Cohesion: 0.20
 Nodes (10): devDependencies, @hacado/eslint-config, @hacado/typescript-config, tsx, @types/content-type, @types/html-to-text, @types/node, @types/react (+2 more)
 
 ### Community 1333 - "Community 1333"
-Cohesion: 0.16
-Nodes (14): checkDiscountNameAndCode(), createDiscount(), deleteDiscount(), deleteDiscounts(), getDiscounts(), updateDiscount(), checkDiscountNameAndCodeParamsLoader, checkDiscountNameAndCodeParamsSerializer (+6 more)
+Cohesion: 0.22
+Nodes (10): BusinessIndustry, BusinessIndustryCategory, businessIndustryCategoryOptions, BusinessIndustryDefinition, businessIndustryOptions, catalogCategoryForIndustry(), getBusinessIndustryDefinition(), industryById (+2 more)
 
 ### Community 1334 - "Community 1334"
-Cohesion: 0.10
-Nodes (25): runPersistentAvoChat(), recoverAvoTask(), replaySegments(), emitAvoTaskReconnect(), emitAvoTaskUpdate(), eventTarget(), openAvoTask(), subscribeAvoTaskUpdates() (+17 more)
+Cohesion: 0.24
+Nodes (6): dismissWaitlistEntry(), WaitlistDismissPage(), serialize, WaitlistNewAppointmentPage(), waitlistBreadcrumb, WaitlistMenuItems
 
 ### Community 1335 - "Community 1335"
 Cohesion: 0.12
-Nodes (29): BREAKPOINT_ALIASES, coerceStringList(), extractInlineLabelText(), hydrateEditorBlock(), hydrateEditorOperations(), hydrateNestedValue(), INLINE_CHILD_PARENTS, isBlockLike() (+21 more)
+Nodes (30): BREAKPOINT_ALIASES, coerceStringList(), extractInlineLabelText(), hydrateEditorBlock(), hydrateEditorOperations(), hydrateNestedValue(), INLINE_CHILD_PARENTS, isBlockLike() (+22 more)
 
 ### Community 1338 - "Community 1338"
 Cohesion: 0.20
@@ -5941,8 +5963,8 @@ Cohesion: 0.13
 Nodes (14): Anatomy of one limit card, Before you start, Build a limit card, Create the discount, Creating a new discount, Dates, Details, Examples (+6 more)
 
 ### Community 1340 - "Community 1340"
-Cohesion: 0.03
-Nodes (50): AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, alertVariants, AlertModalProps (+42 more)
+Cohesion: 0.22
+Nodes (6): PaypalApplePayConfig, PaypalGooglePayConfig, PayPalNamespace, SubmitPayment(), PaypalLogo(), PaypalPublicNamespace
 
 ### Community 1342 - "Community 1342"
 Cohesion: 0.25
@@ -5953,16 +5975,16 @@ Cohesion: 0.20
 Nodes (9): Choose the header for a page, Clone a header, Create a header, Delete a header, Edit a header, Find your headers, Good to know, Headers (+1 more)
 
 ### Community 1344 - "Community 1344"
-Cohesion: 0.24
-Nodes (6): BookingConfirmationConfiguration, ConfirmationCard, BookingConfirmationReader(), BookingConfirmationProps, BookingConfirmationPropsSchema, BookingConfirmationReaderProps
+Cohesion: 0.20
+Nodes (10): brand_kit-addon-creative-1, brand_kit-addon-design-2, description, name, description, name, addons, description (+2 more)
 
 ### Community 1345 - "Community 1345"
 Cohesion: 0.29
 Nodes (6): footer, footerName, header, headerName, headers, pages
 
 ### Community 1346 - "Community 1346"
-Cohesion: 0.33
-Nodes (5): columns, paymentSortOptions, ExportPaymentsButton(), PaymentsTableAction(), usePaymentsTableFilters()
+Cohesion: 0.23
+Nodes (7): BuiltInEmailTemplate, CustomerOtpEmailTemplates, getCustomerOtpEmail(), customerOtpEmailTemplate, customerOtpEmailTemplate, customerOtpEmailTemplate, customerOtpEmailTemplate
 
 ### Community 1347 - "Community 1347"
 Cohesion: 0.33
@@ -5971,6 +5993,10 @@ Nodes (5): Blocks used (exist today), Gaps (NEW or compose), Image credits, Page
 ### Community 1350 - "Community 1350"
 Cohesion: 0.67
 Nodes (3): cache, dependsOn, check-translations
+
+### Community 1351 - "Community 1351"
+Cohesion: 0.29
+Nodes (5): giftCardStudioInvoiceTranslationsEn, giftCardStudioInvoiceTranslationsEs, giftCardStudioInvoiceTranslationsFr, GiftCardStudioInvoiceTranslations, giftCardStudioInvoiceTranslationsUk
 
 ### Community 1353 - "Community 1353"
 Cohesion: 0.50
@@ -5981,12 +6007,12 @@ Cohesion: 0.20
 Nodes (9): Example: a button that changes color on hover, Generated CSS, Good to know, How to use it, Related, Transition, What you can set, When to use it (+1 more)
 
 ### Community 1356 - "Community 1356"
-Cohesion: 0.29
-Nodes (5): AppointmentChoiceCardProps, AppointmentsCardProps, CatalogCardsProps, CatalogItemCard(), CatalogItemCardProps
+Cohesion: 0.20
+Nodes (9): basicCSS, basicNestedStyles, deepCSS, deepNested, emptyChildren, emptyCSS, mockStyleDefinitions, nestedWithVariants (+1 more)
 
 ### Community 1366 - "Community 1366"
-Cohesion: 0.39
-Nodes (7): ResolvedMemberProfileFields, resolveMemberProfileFields(), takePendingMemberProfile(), takePendingMemberProfileByFilter(), ensureBillingOrganizationForUser(), ensureOwnerMemberForOrganization(), setActiveOrganizationIfNeeded()
+Cohesion: 0.25
+Nodes (6): appointmentReminderTypes, searchParams, serialize, DeleteSelectedAppointmentRemindersButton(), AppointmentRemindersTableAction(), useAppointmentRemindersTableFilters()
 
 ### Community 1367 - "Community 1367"
 Cohesion: 0.39
@@ -5998,7 +6024,7 @@ Nodes (7): faviconPngs, faviconSizes, rasterize(), rasterizeWhiteBgIcon(), root,
 
 ### Community 1374 - "Community 1374"
 Cohesion: 0.22
-Nodes (8): Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CardTitleProps, cardTitleVariants
+Nodes (6): fixture(), destructAndReplace(), NullishRecord, OmitResult, PickResult, resolve()
 
 ### Community 1375 - "Community 1375"
 Cohesion: 0.06
@@ -6009,28 +6035,28 @@ Cohesion: 0.13
 Nodes (14): Before you start, Change a role, Deactivate a member, Edit a profile, Find a member, Good to know, Invite a member, Open Team (+6 more)
 
 ### Community 1377 - "Community 1377"
-Cohesion: 0.27
-Nodes (9): CustomDomainDnsResolver, defaultResolver, normalizeDnsHostname(), resolveSafe(), mockResolver(), validateCustomDomainDns(), ValidateCustomDomainDnsOptions, ValidateCustomDomainDnsResult (+1 more)
+Cohesion: 0.25
+Nodes (5): columns, discountSortOptions, DeleteSelectedDiscountsButton(), DiscountsTableAction(), useDiscountsTableFilters()
 
 ### Community 1378 - "Community 1378"
 Cohesion: 0.18
 Nodes (10): Answer Avo's questions, Ask a question, Attach image references, Attach what you are working on, Good to know, Open Avo, Related, Start over (+2 more)
 
 ### Community 1379 - "Community 1379"
-Cohesion: 0.03
-Nodes (77): CarouselPropsSchema, CatalogValueReader(), CatalogValuePropsSchema, CatalogValueReaderProps, GridContainerConfiguration, GridContainerReader(), GridContainerProps, GridContainerPropsSchema (+69 more)
+Cohesion: 0.09
+Nodes (31): cancelActiveAvoWork(), AvoContextValue, AvoProvider(), AvoReactContext, resolveAdapterContext(), useAvo(), formActionMatches(), AvoHeaderButton() (+23 more)
 
 ### Community 1385 - "Community 1385"
-Cohesion: 0.31
-Nodes (4): SquareApp, SquareLogo(), SquareAdminNamespace, SquarePublicNamespace
+Cohesion: 0.06
+Nodes (46): AUTH_ERROR_MESSAGE_KEYS, authErrorMessageKey(), AuthErrorContent(), normalizeAuthErrorCode(), AuthFormProgress(), buildCompleteProfileCallbackUrl(), autoSendCompleted, autoSendInFlight (+38 more)
 
 ### Community 1391 - "Community 1391"
-Cohesion: 0.70
-Nodes (4): getGiftCardsFromAppointment(), getPaymentAmount(), isPaymentBranch(), ConfirmationCard()
+Cohesion: 0.39
+Nodes (5): SliderInput(), SliderInputProps, Props, TextInput(), useDebouncedParentCommit()
 
 ### Community 1392 - "Community 1392"
 Cohesion: 0.28
-Nodes (6): delayByKey, getTemplatePreviewDelayMs(), TEMPLATE_PREVIEW_MANIFEST, Props, metadata, Props
+Nodes (11): AvoScopeHistoryMessage, AvoScopeInstalledContext, classifyAvoScope(), formatHistoryForClassifier(), heuristicScopeGate(), isShortConversationContinuation(), lastNonEmptyHistoryRole(), messageMatchesInstalledApps() (+3 more)
 
 ### Community 1394 - "Community 1394"
 Cohesion: 0.39
@@ -6109,8 +6135,8 @@ Cohesion: 0.25
 Nodes (7): hash, page_count, wasm, include_characters, languages, en, version
 
 ### Community 1424 - "Community 1424"
-Cohesion: 0.12
-Nodes (11): BookingConfiguration, BookingReader(), BookingProps, BookingPropsSchema, BookingReaderProps, FlowOrder, flowOrderSchema, SummaryPosition (+3 more)
+Cohesion: 0.25
+Nodes (5): columns, pageHeaderSortOptions, DeleteSelectedPageHeadersButton(), PageHeadersTableAction(), usePageHeadersTableFilters()
 
 ### Community 1427 - "Community 1427"
 Cohesion: 0.22
@@ -6126,11 +6152,11 @@ Nodes (12): getDocsRoutes, sitemap(), BetaAccess(), BetaAccessProps, Plan, PlanR
 
 ### Community 1430 - "Community 1430"
 Cohesion: 0.25
-Nodes (5): AdminApiError, adminApiGetCache, adminApiGetCacheKey(), adminApiGetInFlight, GetCacheEntry
+Nodes (5): columns, pageSortOptions, DeleteSelectedPagesButton(), PagesTableAction(), usePagesTableFilters()
 
 ### Community 1431 - "Community 1431"
-Cohesion: 0.36
-Nodes (3): AutomaticAiDiscoveryApp, AutomaticAiDiscoveryLogo(), AutomaticAiDiscoveryAdminNamespace
+Cohesion: 0.22
+Nodes (8): Fields, Good to know, Quick Settings, Rating Stars, Related, Styles, What a new block looks like, Where it goes
 
 ### Community 1433 - "Community 1433"
 Cohesion: 0.25
@@ -6153,8 +6179,8 @@ Cohesion: 0.20
 Nodes (10): devDependencies, @hacado/eslint-config, @hacado/tailwind-config, @hacado/typescript-config, @types/node, @types/react, @types/react-dom, @types/react-window (+2 more)
 
 ### Community 1440 - "Community 1440"
-Cohesion: 0.39
-Nodes (5): isAvoNotificationSoundEvent(), playAvoNotificationSound(), prepareAvoNotificationSound(), recentEvents, play()
+Cohesion: 0.27
+Nodes (9): CustomDomainDnsResolver, defaultResolver, normalizeDnsHostname(), resolveSafe(), mockResolver(), validateCustomDomainDns(), ValidateCustomDomainDnsOptions, ValidateCustomDomainDnsResult (+1 more)
 
 ### Community 1442 - "Community 1442"
 Cohesion: 0.40
@@ -6165,8 +6191,8 @@ Cohesion: 0.22
 Nodes (8): Fields, Good to know, Quick Settings, Styles, What a new block looks like, Where it goes, Button, Related
 
 ### Community 1450 - "Community 1450"
-Cohesion: 0.19
-Nodes (12): catalogFromEditorBlocks(), catalogFromSchemas(), createAdapterFromCatalog(), ConnectedAppRef, describeConnectedApps(), createEmailBuilderAIAdapter(), createPageBuilderAIAdapter(), searchLiveDesignPatterns() (+4 more)
+Cohesion: 0.18
+Nodes (5): ModifyAppointmentFormConfiguration, ModifyAppointmentFormProps, ModifyAppointmentFormPropsSchema, ModifyAppointmentFormReaderProps, modifyAppointmentFormShortcuts
 
 ### Community 1454 - "Community 1454"
 Cohesion: 0.07
@@ -6265,8 +6291,8 @@ Cohesion: 0.33
 Nodes (5): Good to know, Listing sold packages, Open actions, Search and filters, Sell another package
 
 ### Community 1481 - "Community 1481"
-Cohesion: 0.43
-Nodes (4): styles, styles, ContainerConfiguration, ContainerReader()
+Cohesion: 0.20
+Nodes (9): checkAddonUniqueName(), createAddon(), deleteAddon(), deleteAddons(), getAddon(), getAddons(), updateAddon(), AddonsSearchParams (+1 more)
 
 ### Community 1482 - "Community 1482"
 Cohesion: 0.25
@@ -6281,12 +6307,12 @@ Cohesion: 0.50
 Nodes (3): Customers overview, Good to know, What you can do here
 
 ### Community 1486 - "Community 1486"
-Cohesion: 0.31
-Nodes (4): BookingConfiguration, BookingProps, bookingShortcuts, BookingToolbar()
+Cohesion: 0.28
+Nodes (6): bar, collectFieldErrors(), SaveButton(), SaveButtonProps, skippedErrorKeys, translateFieldError()
 
 ### Community 1487 - "Community 1487"
-Cohesion: 0.27
-Nodes (11): FlowOrder, getAppointmentBasePrice(), getAppointmentDiscountAmount(), getAppointmentDuration(), getAppointmentPrice(), ScheduleContext, ScheduleContextProps, Step (+3 more)
+Cohesion: 0.36
+Nodes (8): CLIENT_IP_HEADERS, ClientIpHeaders, EDGE_CLIENT_IP_HEADERS, firstForwardedIp(), getClientIp(), getClientIpFromNodeRequest(), readHeader(), stripIpv6Mapped()
 
 ### Community 1488 - "Community 1488"
 Cohesion: 0.29
@@ -6385,8 +6411,8 @@ Cohesion: 0.33
 Nodes (5): Change hours, Default schedule, How this interacts with other settings, Related, What you are editing
 
 ### Community 1528 - "Community 1528"
-Cohesion: 0.03
-Nodes (118): getUser, AppointmentsPage(), GET(), GET(), GET(), InstalledApps(), AppsPage(), generateMetadata() (+110 more)
+Cohesion: 0.39
+Nodes (3): Props, AppointmentDeclineDialogWrapper(), getAppointment
 
 ### Community 1536 - "Community 1536"
 Cohesion: 0.22
@@ -6433,8 +6459,8 @@ Cohesion: 0.22
 Nodes (8): Fields, Good to know, Quick Settings, Styles, What a new block looks like, Where it goes, Related, Text
 
 ### Community 1560 - "Community 1560"
-Cohesion: 0.10
-Nodes (16): AnswerPreviewFields, AnswerPreviewProps, FilePreview(), formatMultiSelectValue(), MultiSelectPreview(), FileField(), columns, fileNameToMimeType() (+8 more)
+Cohesion: 0.29
+Nodes (4): columns, customerSortOptions, DeleteSelectedCustomersButton(), MergeSelectedCustomersButton()
 
 ### Community 1562 - "Community 1562"
 Cohesion: 0.29
@@ -6449,28 +6475,28 @@ Cohesion: 0.22
 Nodes (8): Fields, Good to know, Quick Settings, Related, Styles, Video, What a new block looks like, Where it goes
 
 ### Community 1566 - "Community 1566"
-Cohesion: 0.25
-Nodes (5): reviewQueueBadges(), SYNCED_PAYMENT_EVENT_DEFINITIONS, SYNCED_PAYMENT_READ_AUDIENCE, SyncedPaymentPushAction, syncedPaymentsReviewBadges()
+Cohesion: 0.31
+Nodes (9): blocksToPlainText(), coerceArray(), EditorBlockLike, extractBlockText(), findChildBlocks(), SKIP_BLOCK_TYPES, stringifyInlineText(), stripHtml() (+1 more)
 
 ### Community 1572 - "Community 1572"
-Cohesion: 0.18
-Nodes (6): buttonShortcuts, getShowLabel(), ModalRow, ModalsPanel, PageModalOption, ButtonConfiguration
+Cohesion: 0.64
+Nodes (7): createShowcaseSlots(), featureItem(), headingBlock(), iconBlock(), padding(), rem(), textBlock()
 
 ### Community 1573 - "Community 1573"
 Cohesion: 0.22
 Nodes (8): Fields, Good to know, Quick Settings, Related, Styles, What a new block looks like, Where it goes, YouTube Video
 
 ### Community 1574 - "Community 1574"
-Cohesion: 0.04
-Nodes (47): BlogAiRunResult, getBlogPostReadMoreLinkBlock(), getLinkStyleDefaults(), InlineContainerPropsDefaults, getOrganizationAuthorMembers(), OrganizationAuthorMember, BlogComment, BlogCommentEntity (+39 more)
+Cohesion: 0.06
+Nodes (25): BlogAiRunResult, getBlogPostReadMoreLinkBlock(), getLinkStyleDefaults(), InlineContainerPropsDefaults, BlogComment, BlogCommentEntity, BlogCommentListItem, BlogCommentPublic (+17 more)
 
 ### Community 1575 - "Community 1575"
-Cohesion: 0.06
-Nodes (31): event_videography-addon-creative-1, event_videography-addon-video-2, interview_recording-addon-creative-1, interview_recording-addon-video-2, promo_video_up_to_2_min-addon-creative-1, promo_video_up_to_2_min-addon-video-2, description, name (+23 more)
+Cohesion: 0.32
+Nodes (5): GoogleBusinessProfilePageControls(), CATEGORY_ORDER, categoryLabel(), GoogleBusinessProfilePhotosList(), PhotoCard()
 
 ### Community 1577 - "Community 1577"
-Cohesion: 0.13
-Nodes (11): appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, BuiltInEmailTemplate, AppointmentRemindersTemplates (+3 more)
+Cohesion: 0.15
+Nodes (10): appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, appointmentReminderEmailTemplate, appointmentReminderTextMessageTemplate, BuiltInEmailTemplate, getAppointmentReminderEmail() (+2 more)
 
 ### Community 1582 - "Community 1582"
 Cohesion: 0.29
@@ -6481,12 +6507,12 @@ Cohesion: 0.22
 Nodes (7): ASK_AI_CAPABILITY, MEDIA_AI_CAPABILITIES, PAGE_BLOCK_AI_CATALOG_META, PageBlockAICatalogMeta, IMAGE_AI_CAPABILITIES, LAYOUT_AI_CAPABILITIES, TEXT_AI_CAPABILITIES
 
 ### Community 1587 - "Community 1587"
-Cohesion: 0.08
-Nodes (24): addNewApp(), AppProcessStreamError, callAdminApp(), callAdminAppStream(), callAdminAppStreamAt(), callStaticAdminApp(), deleteApp(), getApp() (+16 more)
+Cohesion: 0.06
+Nodes (29): addNewApp(), AppProcessStreamError, callAdminApp(), callAdminAppStream(), callAdminAppStreamAt(), callStaticAdminApp(), deleteApp(), getApp() (+21 more)
 
 ### Community 1588 - "Community 1588"
-Cohesion: 0.28
-Nodes (6): getSchedule(), ScheduleSearchParams, scheduleSearchParamsCache, scheduleSearchParamsLoader, scheduleSearchParamsSchema, serializeScheduleSearchParams
+Cohesion: 0.38
+Nodes (5): AvoProposalCard(), isSendCommunicationProposal(), PreviewState, SendCommunicationPreviewDialog(), AvoProposalOutcome
 
 ### Community 1589 - "Community 1589"
 Cohesion: 0.22
@@ -6497,8 +6523,8 @@ Cohesion: 0.22
 Nodes (8): Fields, Good to know, Media, Related, Styles, Use it in a loop, What a new block looks like, Where it goes
 
 ### Community 1609 - "Community 1609"
-Cohesion: 0.36
-Nodes (8): handler, addHighlightStyles(), constructor(), createMarkInstance(), getHighlightParams(), highlight(), markText(), "node_modules/mark.js/dist/mark.js"()
+Cohesion: 0.29
+Nodes (5): BaseGiftCardSelectorProps, ClearableGiftCardSelectorProps, GiftCardSelector, GiftCardSelectorProps, NonClearableGiftCardSelectorProps
 
 ### Community 1610 - "Community 1610"
 Cohesion: 0.50
@@ -6512,9 +6538,13 @@ Nodes (5): Fees and Hacado's price, How money shows up, Payments, Related, What 
 Cohesion: 0.20
 Nodes (9): Add a style, Expressions, Generated CSS, How styles work, Related, States, Variants, What rem means (+1 more)
 
+### Community 1627 - "Community 1627"
+Cohesion: 0.29
+Nodes (5): AppointmentChoiceCardProps, AppointmentsCardProps, CatalogCardsProps, CatalogItemCard(), CatalogItemCardProps
+
 ### Community 1628 - "Community 1628"
-Cohesion: 0.25
-Nodes (5): PaypalApplePayConfig, PaypalGooglePayConfig, PayPalNamespace, PaypalLogo(), PaypalPublicNamespace
+Cohesion: 0.20
+Nodes (10): tint_shape-addon-beauty-1, tint_shape-addon-brows-2, tint_shape, description, name, description, name, addons (+2 more)
 
 ### Community 1629 - "Community 1629"
 Cohesion: 0.22
@@ -6533,20 +6563,20 @@ Cohesion: 0.22
 Nodes (8): Align Self, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1633 - "Community 1633"
-Cohesion: 0.54
-Nodes (4): TextReader(), coerceEmailTextValue(), getEmailStyles(), getStyles()
+Cohesion: 0.05
+Nodes (30): CommunicationBuilderAIAdapters, CommunicationBuilderAIContext, CommunicationEmailBuilderAIProps, CommunicationTextMessageBuilderAIProps, useCommunicationBuilderAI(), CommunicationLogPayloadDialog(), CommunicationLogPayloadDialogProps, ViewMode (+22 more)
 
 ### Community 1634 - "Community 1634"
-Cohesion: 0.31
-Nodes (6): WaitlistConfirmationCard(), goToStepAfterSpecialist(), goToStepBeforeAddons(), goToStepBeforeSpecialist(), resolveMemberIdForFetch(), ScheduleSteps
+Cohesion: 0.29
+Nodes (3): DayButton(), formatDate(), timeZones
 
 ### Community 1635 - "Community 1635"
 Cohesion: 0.33
 Nodes (5): Browsing payments, Good to know, Open the list, Related, Row actions
 
 ### Community 1636 - "Community 1636"
-Cohesion: 0.06
-Nodes (54): BuilderInternal(), BuilderProps, BuilderSidebarListener(), BuilderSidebarProvider(), RepeatableBlockProps(), useSidebar(), ConfigurationPanel(), renderMessage() (+46 more)
+Cohesion: 0.33
+Nodes (4): columns, packageSortOptions, PackagesTableAction(), usePackagesTableFilters()
 
 ### Community 1637 - "Community 1637"
 Cohesion: 0.22
@@ -6569,8 +6599,8 @@ Cohesion: 0.22
 Nodes (8): Background Clip, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1643 - "Community 1643"
-Cohesion: 0.33
-Nodes (4): BusyEventsMenuItems, BusyEventsAppSetup(), BusyEventsAdminNamespace, BusyEventsPublicNamespace
+Cohesion: 0.25
+Nodes (6): Image, ImageReader(), ResizableImage, ResizableImageProps, getImageStyles(), getWrapperStyles()
 
 ### Community 1644 - "Community 1644"
 Cohesion: 0.22
@@ -6578,15 +6608,15 @@ Nodes (8): Background Color, Generated CSS, Good to know, How to use it, Related
 
 ### Community 1645 - "Community 1645"
 Cohesion: 0.05
-Nodes (37): checkUniquePageFooterName(), createPageFooter(), deletePageFooter(), deletePageFooters(), getPageFooter(), getPageFooters(), updatePageFooter(), checkUniquePageHeaderName() (+29 more)
+Nodes (35): checkUniquePageFooterName(), createPageFooter(), deletePageFooter(), deletePageFooters(), getPageFooter(), getPageFooters(), updatePageFooter(), checkUniquePageHeaderName() (+27 more)
 
 ### Community 1646 - "Community 1646"
 Cohesion: 0.22
 Nodes (8): Background Color Opacity, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1647 - "Community 1647"
-Cohesion: 0.01
-Nodes (116): GiftCardAvoLauncher(), CellAction(), CellActionProps, CellAction(), AppsScope, InstalledAppsClient(), InstalledAppsClientProps, CarddavAppSetup() (+108 more)
+Cohesion: 0.29
+Nodes (5): AppointmentChoiceCardProps, AppointmentsCardProps, CatalogCardsProps, CatalogItemCard(), CatalogItemCardProps
 
 ### Community 1648 - "Community 1648"
 Cohesion: 0.22
@@ -6637,8 +6667,8 @@ Cohesion: 0.22
 Nodes (8): Content, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1661 - "Community 1661"
-Cohesion: 0.29
-Nodes (4): BreadcrumbItemProp, BreadcrumbItemProps, BreadcrumbsContext, BreadcrumbsContextProps
+Cohesion: 0.25
+Nodes (5): buildShortLinkUrl(), getShortLinkBaseUrl(), httpUrlPattern(), previewShortCode(), previewShortenUrlsInText()
 
 ### Community 1662 - "Community 1662"
 Cohesion: 0.22
@@ -6653,8 +6683,12 @@ Cohesion: 0.22
 Nodes (8): Display, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1666 - "Community 1666"
-Cohesion: 0.38
-Nodes (5): ensureCatalogFontLoaded(), PageLayoutReader(), fnv1a32(), getWebfontPreviewFilename(), buildGoogleFontsUrl()
+Cohesion: 0.24
+Nodes (9): ConnectedAppRef, describeConnectedApps(), createPageBuilderAIAdapter(), searchLiveDesignPatterns(), buildPageMechanicsPrompt(), buildPageSystemPrompt(), designTokensFromPageBuilder(), styleCatalogFromPageBuilder() (+1 more)
+
+### Community 1667 - "Community 1667"
+Cohesion: 0.29
+Nodes (3): DayButton(), formatDate(), timeZones
 
 ### Community 1668 - "Community 1668"
 Cohesion: 0.22
@@ -6669,8 +6703,8 @@ Cohesion: 0.22
 Nodes (8): Flex Basis, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1672 - "Community 1672"
-Cohesion: 0.25
-Nodes (7): Breadcrumb, BreadcrumbEllipsis(), BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator()
+Cohesion: 0.38
+Nodes (3): NotAllowedCard(), SuccessCard(), CancelOrRescheduleSteps
 
 ### Community 1673 - "Community 1673"
 Cohesion: 0.22
@@ -6701,8 +6735,8 @@ Cohesion: 0.22
 Nodes (8): Font Style, Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1680 - "Community 1680"
-Cohesion: 0.13
-Nodes (24): EditableToolbar(), MoreOptions(), createToolbarPluginContext(), selectionContext(), ToolbarGroupSpec, ToolbarPluginContext, activeCustomFamily(), activeIsCustom() (+16 more)
+Cohesion: 0.60
+Nodes (5): generateMetadata(), Page(), Props, getAppPage, getSlug
 
 ### Community 1681 - "Community 1681"
 Cohesion: 0.22
@@ -6721,8 +6755,8 @@ Cohesion: 0.22
 Nodes (8): Generated CSS, Good to know, Grid Column End, How to use it, Related, What you can set, When to use it, Works on
 
 ### Community 1685 - "Community 1685"
-Cohesion: 0.33
-Nodes (6): ViewportSize, IframePortal(), IframePortalProps, VIEWPORT_SIZES, ViewportEmulator, ViewportEmulatorProps
+Cohesion: 0.17
+Nodes (12): Avo Insights, Before you start, Filter and refresh the feed, Good to know, Open your insights, Openings tomorrow (paused), Other scheduling and cancellation insights, Postpone, dismiss, or resolve (+4 more)
 
 ### Community 1686 - "Community 1686"
 Cohesion: 0.22
@@ -6893,8 +6927,8 @@ Cohesion: 0.22
 Nodes (8): Generated CSS, Good to know, How to use it, Related, What you can set, When to use it, Works on, Zoom
 
 ### Community 1728 - "Community 1728"
-Cohesion: 0.06
-Nodes (31): full_color-addon-beauty-1, full_color-addon-hair-2, men_s_haircut-addon-beauty-1, women_s_haircut_style-addon-beauty-1, women_s_haircut_style-addon-hair-2, hair_stylist, description, name (+23 more)
+Cohesion: 0.40
+Nodes (3): AvoModalDock, findAvoModalDock(), sizeAvoDockHost()
 
 ### Community 1729 - "Community 1729"
 Cohesion: 0.22
@@ -7001,24 +7035,28 @@ Cohesion: 0.22
 Nodes (8): Examples, If an expression fails, Limits, Missing data, Related, Using logic expressions, Varied values, What an expression can use
 
 ### Community 1755 - "Community 1755"
-Cohesion: 0.12
-Nodes (11): encodeAiAnswerValue(), AskUserInput, AskUserInputKind, AskUserKind, AskUserOption, AskUserRequest, aiInstructionSchema, AIStreamEvent (+3 more)
+Cohesion: 0.32
+Nodes (9): extractIcuArgNames(), missingI18nArgsAsEmpty(), withFilledArgs(), wrapI18nFn(), GetI18nAsyncArgsFn, LanguageOptions, Options, I18nFn (+1 more)
 
 ### Community 1756 - "Community 1756"
 Cohesion: 0.33
-Nodes (3): styles, foreachItemArgs(), ForeachContainerReader()
+Nodes (6): proxy, responseWhenOrganizationNotFound(), responseWhenSubscriptionInactive(), rewriteToOrganizationNotFoundPage(), withOrganizationId(), withStaticFallthroughGuard()
 
 ### Community 1757 - "Community 1757"
-Cohesion: 0.29
-Nodes (5): AppointmentChoiceCardProps, AppointmentsCardProps, CatalogCardsProps, CatalogItemCard(), CatalogItemCardProps
+Cohesion: 0.15
+Nodes (20): formatClock(), formatDate(), formatDateRange(), formatShift(), GOOGLE_WEEKDAYS, HoursDisplayLine, regularHoursDisplayLines(), specialHoursDisplayLines() (+12 more)
 
 ### Community 1758 - "Community 1758"
-Cohesion: 0.06
-Nodes (38): blogPostFixtureAuthor, blogPostsListFixtures, getBlogConfiguration(), containerShortcuts, BlogCommentsContext, BlogPostContainerComponent(), BlogPostContainerComponentProps, BlogPostContainerConfiguration (+30 more)
+Cohesion: 0.21
+Nodes (11): blogPostContentDescription(), blogPostMetaDescription(), getPostAuthorName(), provideBlogPageSeoArguments(), provideBlogPageSeoDemoArguments(), toAbsoluteWebsiteUrl(), blogPathPrefixFromPageSlug(), expandBlogPlaceholderPageSitemapItems() (+3 more)
+
+### Community 1759 - "Community 1759"
+Cohesion: 0.60
+Nodes (5): buildFieldValueSchema(), FormsField, zOptionalOrRequiredString(), zPossiblyOptional(), zErrorMessageWithParams()
 
 ### Community 1760 - "Community 1760"
-Cohesion: 0.33
-Nodes (4): PACKAGE_EVENT_DEFINITIONS, PACKAGE_READ_AUDIENCE, buildCustomerPackagePurchasedOwnerEmails(), EMAIL_KEY_PREFIX
+Cohesion: 0.53
+Nodes (4): getFormResponsesLastReadAt(), getFormsUnreadResponsesBadges(), lastReadRedisKey(), markFormResponsesRead()
 
 ### Community 1761 - "Community 1761"
 Cohesion: 0.33
@@ -7041,8 +7079,8 @@ Cohesion: 0.22
 Nodes (8): Check the sitemap, Good to know, How search engines find it, Related, Search engines and sitemap.xml, What it lists, When it updates, Where to find it
 
 ### Community 1766 - "Community 1766"
-Cohesion: 0.31
-Nodes (10): focus(), focusInputAndDelete(), focusInputAndType(), focusNextResults(), focusPreviousInput(), getInputs(), getResults(), Kt() (+2 more)
+Cohesion: 0.15
+Nodes (8): blogInsightDetectors(), CandidateInput, app, context, detector(), now, defineInsightDetector(), formatInsightTimeList()
 
 ### Community 1767 - "Community 1767"
 Cohesion: 0.33
@@ -7057,24 +7095,24 @@ Cohesion: 0.33
 Nodes (5): Blocks from apps, How they work like other blocks, Related, What is different, Where they appear
 
 ### Community 1770 - "Community 1770"
-Cohesion: 0.47
-Nodes (3): BlockProvider, BlockProviderRegistry, resolveProviders()
+Cohesion: 0.27
+Nodes (5): BookingConfirmationConfiguration, ConfirmationCard, BookingConfirmationProps, BookingConfirmationPropsSchema, BookingConfirmationReaderProps
 
 ### Community 1771 - "Community 1771"
-Cohesion: 0.33
-Nodes (5): ColumnsLayoutInputProps, DEFAULT_2_COLUMNS, DEFAULT_3_COLUMNS, FixedWidths, TWidthValue
+Cohesion: 0.38
+Nodes (4): I18nRichText(), I18nText(), richTextArgs, I18nKey
 
 ### Community 1772 - "Community 1772"
 Cohesion: 0.33
 Nodes (5): Header, footer, and publishing, Page settings, Related, Tags, search, and sharing, Title and URL
 
 ### Community 1773 - "Community 1773"
-Cohesion: 0.40
-Nodes (4): getWeeklyEvents(), setEvents(), BusyEventsFormProps, WeeklySchedule
+Cohesion: 0.27
+Nodes (5): BookingConfirmationConfiguration, ConfirmationCard, BookingConfirmationProps, BookingConfirmationPropsSchema, BookingConfirmationReaderProps
 
 ### Community 1774 - "Community 1774"
-Cohesion: 0.25
-Nodes (4): useArguments(), useDemoArguments(), ResolvedI18nText(), useResolvedI18nText()
+Cohesion: 0.29
+Nodes (5): zStyles, HeadingProps, HeadingPropsSchema, TextProps, TextPropsSchema
 
 ### Community 1775 - "Community 1775"
 Cohesion: 0.40
@@ -7093,140 +7131,152 @@ Cohesion: 0.50
 Nodes (3): Basic properties, Open and close a popup with its ID, Related
 
 ### Community 1781 - "Community 1781"
-Cohesion: 0.20
-Nodes (12): GET(), Props, GET(), GET(), collectPageBodies(), collectSiteBodies(), deepMergeMetadata(), isPlainObject() (+4 more)
+Cohesion: 0.33
+Nodes (4): RadioGroupInputItem(), RadioGroupInputItemProps, RadioGroupInput(), Props
 
 ### Community 1782 - "Community 1782"
 Cohesion: 0.50
 Nodes (3): Good to know, Website, What to read first
 
 ### Community 1783 - "Community 1783"
-Cohesion: 0.32
-Nodes (6): logger, startServer(), getAdminBaseUrl(), renderNotFoundHtml(), SHORT_CODE_PATTERN, shortLinksService
+Cohesion: 0.31
+Nodes (6): WaitlistConfirmationCard(), goToStepAfterSpecialist(), goToStepBeforeAddons(), goToStepBeforeSpecialist(), resolveMemberIdForFetch(), ScheduleSteps
 
 ### Community 1784 - "Community 1784"
 Cohesion: 0.40
 Nodes (4): Good to know, Open Profile, Profile, What you can change
+
+### Community 1785 - "Community 1785"
+Cohesion: 0.04
+Nodes (63): BeforeAfterPropsDefaults(), BeforeAfterPropsSchema, passthroughT, CarouselPropsSchema, CatalogValuePropsSchema, FluidLayoutPropsSchema, GridContainerConfiguration, GridContainerReader() (+55 more)
 
 ### Community 1786 - "Community 1786"
 Cohesion: 0.50
 Nodes (3): archMap, defaultAction, syscalls
 
 ### Community 1787 - "Community 1787"
-Cohesion: 0.08
-Nodes (22): cancelActiveAvoWork(), formActionMatches(), AvoModalDock, findAvoModalDock(), sizeAvoDockHost(), isSendCommunicationProposal(), PreviewState, appliedConfirmationText() (+14 more)
+Cohesion: 0.60
+Nodes (4): generateMetadata(), Props, EditPageFooterPage(), getPageFooter
+
+### Community 1788 - "Community 1788"
+Cohesion: 0.70
+Nodes (3): BackgroundBlendModeSchema, backgroundBlendModeStyleDefinition, options
 
 ### Community 1789 - "Community 1789"
-Cohesion: 0.25
-Nodes (5): buildShortLinkUrl(), getShortLinkBaseUrl(), httpUrlPattern(), previewShortCode(), previewShortenUrlsInText()
+Cohesion: 0.21
+Nodes (4): APP_EVENT_DEFINITIONS, COMPANY_APP_FAILED_AUDIENCE, PACKAGE_EVENT_DEFINITIONS, PACKAGE_READ_AUDIENCE
 
 ### Community 1790 - "Community 1790"
-Cohesion: 0.40
-Nodes (3): TextBeltApp, TextBeltLogo(), TextBeltAdminNamespace
-
-### Community 1801 - "Community 1801"
-Cohesion: 0.05
-Nodes (42): AppSession, GET(), searchCoreRecords(), ALIASES, APP_SCOPES, COMMAND_SEARCH_SCOPES, CommandSearchScope, CORE_SCOPES (+34 more)
+Cohesion: 0.70
+Nodes (4): getGiftCardsFromAppointment(), getPaymentAmount(), isPaymentBranch(), ConfirmationCard()
 
 ### Community 1802 - "Community 1802"
-Cohesion: 0.53
-Nodes (4): getGiftCardStudioPurchasesLastReadAt(), getGiftCardStudioUnreadPurchasesBadges(), lastReadRedisKey(), markGiftCardStudioPurchasesRead()
+Cohesion: 0.16
+Nodes (13): MarketingFeaturesShowcaseConfiguration, allowFeature, chunk(), MarketingFeaturesShowcaseClient(), MarketingFeaturesShowcaseClientFeature, MarketingFeaturesShowcaseClientProps, MarketingFeaturesShowcaseProps, MarketingFeaturesShowcasePropsSchema (+5 more)
 
 ### Community 1808 - "Community 1808"
-Cohesion: 0.40
-Nodes (5): BILLING_READ_AUDIENCE, CONCERNING_SUBSCRIPTION_STATUSES, getSubscriptionStatusChangedToast(), isConcerningSubscriptionStatus(), SUBSCRIPTION_EVENT_DEFINITIONS
+Cohesion: 0.32
+Nodes (6): GiftCardDesignAskUserField(), GiftCardStudioAskUserInputs, DesignSelector, AppAskUserInputs, createAppAskUserInputRenderer(), getAppAskUserInputRenderers()
 
 ### Community 1816 - "Community 1816"
-Cohesion: 0.47
-Nodes (4): generateSiteMap(), GET(), getSitemapProviderService(), SITEMAP_ITEMS_PROVIDER_SCOPE
+Cohesion: 0.40
+Nodes (3): AppointmentProximity, availablePreferredSlots(), selectSuggestedSlots()
 
 ### Community 1817 - "Community 1817"
-Cohesion: 0.33
-Nodes (4): admin, appData, coordinator, staff
+Cohesion: 0.40
+Nodes (5): embeddedSlotSchema(), getStylesSchema(), object(), _string(), string2()
 
 ### Community 1818 - "Community 1818"
-Cohesion: 0.33
-Nodes (3): adminEmails(), SETTINGS_UPDATE_AUDIENCE, SMS_VERIFICATION_EVENT_DEFINITIONS
+Cohesion: 0.70
+Nodes (3): prepareAvoImage(), prepareAvoScreenshot(), readScreenshot()
 
 ### Community 1819 - "Community 1819"
-Cohesion: 0.20
-Nodes (4): APPOINTMENT_EVENT_DEFINITIONS, AppointmentDashboardToast, AppointmentPushAction, getAppointmentCreatedToast()
+Cohesion: 0.06
+Nodes (34): executive_coaching-addon-business-2, executive_coaching-addon-coaching-1, strategy_audit-addon-business-2, strategy_audit-addon-coaching-1, team_workshop-addon-business-2, team_workshop-addon-coaching-1, label, services (+26 more)
 
 ### Community 1820 - "Community 1820"
 Cohesion: 0.29
 Nodes (6): Country, region, and time zone, Insight settings, Open insight settings, Plan seasonal work, Turn proactive insights on or off, What these settings affect
 
-### Community 1821 - "Community 1821"
-Cohesion: 0.36
-Nodes (4): OutlookApp, OutlookLogo(), OutlookAppSetup(), OutlookAdminNamespace
-
 ### Community 1822 - "Community 1822"
-Cohesion: 0.20
-Nodes (9): ContextMenuCheckboxItem, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut(), ContextMenuSubContent (+1 more)
+Cohesion: 0.25
+Nodes (4): columns, assetSortOptions, DeleteSelectedAssetsButton(), useAssetsTableFilters()
 
 ### Community 1823 - "Community 1823"
-Cohesion: 0.40
-Nodes (3): columns, addonSortOptions, AddonsTableAction()
+Cohesion: 0.36
+Nodes (8): COLUMN_KEYS, ColumnKey, formatDate(), getFeesDetail(), getFeesTotal(), getLastRefundDate(), getTotalRefunded(), paymentToRow()
 
 ### Community 1824 - "Community 1824"
-Cohesion: 0.08
-Nodes (24): custom_illustration_single-addon-creative-1, custom_illustration_single-addon-illustration-2, series_of_illustrations-addon-creative-1, coaching, creative, illustrator, videographer, description (+16 more)
+Cohesion: 0.11
+Nodes (19): custom_illustration_single-addon-creative-1, custom_illustration_single-addon-illustration-2, series_of_illustrations-addon-creative-1, illustrator, description, name, description, name (+11 more)
 
 ### Community 1825 - "Community 1825"
-Cohesion: 0.08
-Nodes (24): getWebsiteUrl, generateMetadata(), Props, isNextControlFlowError(), onRequestError(), register(), replaceUndefinedWithNull(), generateMetadata() (+16 more)
+Cohesion: 0.14
+Nodes (10): additionalModules, cache, config, load, normalizeSchema(), appsRoot, check, publicDir (+2 more)
 
 ### Community 1826 - "Community 1826"
-Cohesion: 0.70
-Nodes (3): prepareAvoImage(), prepareAvoScreenshot(), readScreenshot()
-
-### Community 1827 - "Community 1827"
-Cohesion: 0.40
-Nodes (3): columns, serviceSortOptions, ServicesTableAction()
+Cohesion: 0.22
+Nodes (6): columns, giftCardSortOptions, DeleteSelectedGiftCardsButton(), SetStatusSelectedGiftCardsButton(), GiftCardsTableAction(), useGiftCardsTableFilters()
 
 ### Community 1828 - "Community 1828"
-Cohesion: 0.40
-Nodes (4): zStyles, ContainerProps, ContainerPropsSchema, ContainerReaderProps
+Cohesion: 0.32
+Nodes (6): logger, startServer(), getAdminBaseUrl(), renderNotFoundHtml(), SHORT_CODE_PATTERN, shortLinksService
 
 ### Community 1829 - "Community 1829"
 Cohesion: 0.33
 Nodes (4): dmMono, inter, metadata, playfair
 
 ### Community 1830 - "Community 1830"
-Cohesion: 0.22
-Nodes (9): buildTemplateData(), cacheOptions(), constructor(), createRegions(), detectBundlePath(), getDisplaySubResults(), rerenderLoadedResults(), setupObserver() (+1 more)
+Cohesion: 0.60
+Nodes (4): getPageData(), getStore, PageDataStore, setPageData()
+
+### Community 1832 - "Community 1832"
+Cohesion: 0.08
+Nodes (24): copy(), composeClinicB(), photo(), composeClinicC(), photo(), composeClinicD(), photo(), composeLashB() (+16 more)
 
 ### Community 1836 - "Community 1836"
-Cohesion: 0.28
-Nodes (11): AvoScopeHistoryMessage, AvoScopeInstalledContext, classifyAvoScope(), formatHistoryForClassifier(), heuristicScopeGate(), isShortConversationContinuation(), lastNonEmptyHistoryRole(), messageMatchesInstalledApps() (+3 more)
+Cohesion: 0.05
+Nodes (37): AutomaticAiDiscoveryApp, AutomaticAiDiscoveryLogo(), AutomaticAiDiscoveryAppSetup(), AutomaticStructuredDataApp, AutomaticStructuredDataAppSetup(), BlogAppSetup(), useConnectedAppSetup(), UseConnectedAppSetupProps (+29 more)
+
+### Community 1837 - "Community 1837"
+Cohesion: 0.33
+Nodes (7): NEEDS_REVIEW, SyncedPaymentsReview(), getSyncedPaymentSortPresetId(), syncedPaymentsInboxSearchParams, syncedPaymentSortOptions, SyncedPaymentSortPresetId, syncedPaymentSortPresets
+
+### Community 1841 - "Community 1841"
+Cohesion: 0.24
+Nodes (4): Props, Props, Props, SelectInput()
 
 ### Community 1842 - "Community 1842"
-Cohesion: 0.73
-Nodes (3): signInErrorMessage(), signInRedirectUrl(), SignIn()
-
-### Community 1843 - "Community 1843"
-Cohesion: 0.40
-Nodes (5): embeddedSlotSchema(), getStylesSchema(), object(), _string(), string2()
+Cohesion: 0.06
+Nodes (42): appointmentCancellationRescheduleSchema, AllowPromoCodeType, BookingCatalogGroup, BookingCatalogNode, bookingCatalogNodeSchema, BookingCatalogPackage, bookingCatalogPackageSchema, BookingCatalogService (+34 more)
 
 ### Community 1844 - "Community 1844"
-Cohesion: 0.23
-Nodes (3): MultiStylePropertyPanel(), MultiStylePropertyPanelProps, StylePropertyPanelProps
+Cohesion: 0.16
+Nodes (8): ButtonConfiguration(), HeadingConfiguration(), ImageConfiguration(), SpacerConfiguration(), MultiStylePropertyPanel(), MultiStylePropertyPanelProps, SingleStylePropertyPanel(), StylePropertyPanelProps
+
+### Community 1845 - "Community 1845"
+Cohesion: 0.33
+Nodes (4): admin, appData, coordinator, staff
 
 ### Community 1846 - "Community 1846"
-Cohesion: 0.50
-Nodes (3): groupAppointments(), { ObjectId }, up()
+Cohesion: 0.04
+Nodes (41): rowsToCsv(), AppointmentStatusToICalMethodMap, ColorType, contrastInk(), EMAIL_BRAND_COLOR_FALLBACK, EmailBrandColors, isLightHex(), readColorMap() (+33 more)
 
 ### Community 1847 - "Community 1847"
 Cohesion: 0.32
 Nodes (6): buildConfig, dev(), nextIntlServerPlugin, require, startApp(), watch()
 
+### Community 1848 - "Community 1848"
+Cohesion: 0.38
+Nodes (3): TextDoubleNumberInputProps, RawDoubleNumberInput(), RawDoubleNumberInputProps
+
 ### Community 1849 - "Community 1849"
-Cohesion: 0.06
-Nodes (34): classic_lash_extensions-addon-beauty-1, classic_lash_extensions-addon-lashes-2, lash_fill-addon-beauty-1, lash_fill-addon-lashes-2, volume_lash_extensions-addon-beauty-1, volume_lash_extensions-addon-lashes-2, lash_technician, description (+26 more)
+Cohesion: 0.67
+Nodes (3): generatePlaceholderImage(), GET(), Props
 
 ### Community 1850 - "Community 1850"
-Cohesion: 0.11
-Nodes (9): getAddressSuggestions(), getBillingPortalUrl(), getConfiguration(), setConfiguration(), ListPaymentsParams, PaymentsExportError, searchCommands(), AddressesSearchParams (+1 more)
+Cohesion: 0.20
+Nodes (9): clearAllCommunicationLogs(), clearSelectedCommunicationLogs(), getCommunicationLogContent(), getCommunicationLogs(), CommunicationLogsSearchParams, communicationLogsSearchParamsCache, communicationLogsSearchParamsLoader, communicationLogsSearchParamsSchema (+1 more)
 
 ### Community 1853 - "Community 1853"
 Cohesion: 0.33
@@ -7237,20 +7287,20 @@ Cohesion: 0.36
 Nodes (5): CommunicationResourceTarget, getCommunicationResourceDefinitions(), listCommunicationResourceOptions(), previewCustomerMessage(), sendCustomerMessage()
 
 ### Community 1855 - "Community 1855"
-Cohesion: 0.06
-Nodes (34): bridal_makeup-addon-beauty-1, bridal_makeup-addon-makeup-2, event_glam-addon-beauty-1, event_glam-addon-makeup-2, natural_day_makeup-addon-beauty-1, natural_day_makeup-addon-makeup-2, makeup_artist, description (+26 more)
+Cohesion: 0.50
+Nodes (4): hash(), hex2(), hostname2(), _stringFormat()
 
 ### Community 1856 - "Community 1856"
-Cohesion: 0.67
-Nodes (3): dependsOn, outputs, build
+Cohesion: 0.40
+Nodes (5): BILLING_READ_AUDIENCE, CONCERNING_SUBSCRIPTION_STATUSES, getSubscriptionStatusChangedToast(), isConcerningSubscriptionStatus(), SUBSCRIPTION_EVENT_DEFINITIONS
 
 ### Community 1858 - "Community 1858"
 Cohesion: 0.33
 Nodes (6): createEmptySlot(), createEmptyTableCell(), createHeaderTableCell(), migrateContainerSlot(), migratePropsSlots(), migrateSlotValue()
 
 ### Community 1860 - "Community 1860"
-Cohesion: 0.05
-Nodes (59): getFluidLayoutAncestorId(), isDragSourceOutsideFluid(), resolvePreferNestedDrop(), shouldSkipFluidDropAdjustment(), useFluidDropCollisionPriority(), useFluidLayoutAncestorId(), usePreferNestedDrop(), useDragHandle() (+51 more)
+Cohesion: 0.36
+Nodes (8): AvoContext, buildAvoContextMessage(), buildAvoSystemPrompt(), buildSharedUntrustedProtocol(), contentLanguageInstruction(), formatInstalledToolPreferences(), isoDate(), resolveAvoClock()
 
 ### Community 1861 - "Community 1861"
 Cohesion: 0.40
@@ -7277,20 +7327,20 @@ Cohesion: 0.40
 Nodes (4): { builtinRules }, { describe, it }, { RuleTester }, tester
 
 ### Community 1868 - "Community 1868"
-Cohesion: 0.50
-Nodes (3): SpecialistCard(), SpecialistListOption, SpecialistListProps
+Cohesion: 0.28
+Nodes (6): getSchedule(), ScheduleSearchParams, scheduleSearchParamsCache, scheduleSearchParamsLoader, scheduleSearchParamsSchema, serializeScheduleSearchParams
 
 ### Community 1869 - "Community 1869"
 Cohesion: 0.50
-Nodes (3): SpecialistCard(), SpecialistListOption, SpecialistListProps
+Nodes (3): avoInsights, request(), message
 
 ### Community 1871 - "Community 1871"
 Cohesion: 0.50
 Nodes (3): API reference, Get started, OpenAPI schema
 
-### Community 1873 - "Community 1873"
-Cohesion: 0.50
-Nodes (4): hash(), hex2(), hostname2(), _stringFormat()
+### Community 1872 - "Community 1872"
+Cohesion: 0.25
+Nodes (5): reviewQueueBadges(), SYNCED_PAYMENT_EVENT_DEFINITIONS, SYNCED_PAYMENT_READ_AUDIENCE, SyncedPaymentPushAction, syncedPaymentsReviewBadges()
 
 ### Community 1874 - "Community 1874"
 Cohesion: 0.50
@@ -7308,13 +7358,29 @@ Nodes (3): Editable text, Email appearance, Markdown
 Cohesion: 0.50
 Nodes (4): Blocks, Gift Card Purchase, Gift Card Purchase (Showcase), Good to know
 
+### Community 1878 - "Community 1878"
+Cohesion: 0.50
+Nodes (4): BRAND_SWATCHES, ColorInput(), Props, readBrandColors()
+
+### Community 1879 - "Community 1879"
+Cohesion: 0.06
+Nodes (35): FormFieldCardProps, FormFieldDragData, FormFieldType, FileTypePickerTag(), fileTypes, FormFieldEditor(), AnswerFieldProps, FormFieldDef (+27 more)
+
 ### Community 1881 - "Community 1881"
 Cohesion: 0.50
 Nodes (3): docs, output, sharedSchema
 
+### Community 1882 - "Community 1882"
+Cohesion: 0.06
+Nodes (31): full_color-addon-beauty-1, full_color-addon-hair-2, men_s_haircut-addon-beauty-1, women_s_haircut_style-addon-beauty-1, women_s_haircut_style-addon-hair-2, hair_stylist, description, name (+23 more)
+
 ### Community 1885 - "Community 1885"
-Cohesion: 0.03
-Nodes (93): availableInsightMaterialAssets(), eligibleInsightApps(), executeAppInsightAction(), getInsightMaterialProvider(), insightMaterialCatalog(), previewPreparedAppAsset(), savePreparedAppAsset(), createCoreDetectors() (+85 more)
+Cohesion: 0.02
+Nodes (131): availableAppInsightActions(), availableInsightMaterialAssets(), eligibleInsightApps(), executeAppInsightAction(), getInsightMaterialProvider(), insightMaterialCatalog(), previewPreparedAppAsset(), savePreparedAppAsset() (+123 more)
+
+### Community 1888 - "Community 1888"
+Cohesion: 0.05
+Nodes (125): AccordionEditor(), AccordionItemEditor(), AvatarEditor(), BeforeAfterEditor(), BuilderAIRuntime(), CarouselEditor(), CatalogValueEditor(), ColumnsContainerEditor() (+117 more)
 
 ### Community 1889 - "Community 1889"
 Cohesion: 0.67
@@ -7333,72 +7399,64 @@ Cohesion: 0.67
 Nodes (3): cache, dependsOn, generate-locales
 
 ### Community 1927 - "Community 1927"
-Cohesion: 0.08
-Nodes (31): FontSelectProps, EDITOR_FONTS, FontEntry, fontFamilyCss(), getFamilyFromStoredFont(), SERVER_FONT_WEIGHTS, FieldKeyValues, cacheKey() (+23 more)
+Cohesion: 0.13
+Nodes (23): CanvasElement(), getFamilyFromStoredFont(), FieldKeyValues, cacheKey(), knownFonts, loadGoogleFont(), loadGoogleFontForSatori(), SatoriFont (+15 more)
 
-### Community 2044 - "Community 2044"
-Cohesion: 0.36
-Nodes (7): canonicalSmsAddressRegion(), caRegions, regionsFor(), smsAddressRegionOptions(), usStates, captureOptInPreview(), entityTypes
+### Community 2046 - "Community 2046"
+Cohesion: 0.18
+Nodes (10): Button(), getButtonSizePadding(), getLinkStyles(), getRoundedCorners(), getWrapperStyles(), EmailLayoutReader(), EmailLayoutReaderProps, getFontSize() (+2 more)
 
-### Community 2045 - "Community 2045"
-Cohesion: 0.22
-Nodes (8): checkServiceUniqueName(), createService(), deleteService(), deleteServices(), getService(), getServices(), updateService(), servicesSearchParamsSerializer
+### Community 2047 - "Community 2047"
+Cohesion: 0.05
+Nodes (45): BackgroundVideoValue, BackgroundVideoSchema, backgroundVideoStyleDefinition, Button(), Props, ModalContext, ModalContextType, ModalProvider() (+37 more)
 
 ### Community 2048 - "Community 2048"
-Cohesion: 0.08
-Nodes (24): copy(), composeClinicB(), photo(), composeClinicC(), photo(), composeClinicD(), photo(), composeLashB() (+16 more)
+Cohesion: 0.06
+Nodes (31): event_videography-addon-creative-1, event_videography-addon-video-2, interview_recording-addon-creative-1, interview_recording-addon-video-2, promo_video_up_to_2_min-addon-creative-1, promo_video_up_to_2_min-addon-video-2, description, name (+23 more)
 
 ### Community 2051 - "Community 2051"
-Cohesion: 0.14
-Nodes (10): additionalModules, cache, config, load, normalizeSchema(), appsRoot, check, publicDir (+2 more)
-
-### Community 2054 - "Community 2054"
-Cohesion: 0.09
-Nodes (25): AppsBlocksEditors, blogTemplatePreviewPath(), BlogTemplatePreviewProvider, blogTemplates, AppsBlocksReaders, BlogPostFeaturedImagePropsDefaults(), BlogTemplates(), createPostMetaInlineContainer() (+17 more)
-
-### Community 2055 - "Community 2055"
-Cohesion: 0.38
-Nodes (3): NotAllowedCard(), SuccessCard(), CancelOrRescheduleSteps
-
-### Community 2056 - "Community 2056"
-Cohesion: 0.46
-Nodes (5): Button(), getButtonSizePadding(), getLinkStyles(), getRoundedCorners(), getWrapperStyles()
-
-### Community 2057 - "Community 2057"
 Cohesion: 0.18
-Nodes (20): buildPageJsonLd(), buildSiteJsonLd(), businessId(), DAY_NAMES, JsonLdGraph, loadGoogleReviewSummary(), loadSiteJsonLd(), offerForCatalogOffer() (+12 more)
+Nodes (9): columns, useCustomTextTemplatesAllowed(), templateSortOptions, DeleteSelectedTemplatesButton(), TemplatesTableAction(), TemplateMobileCardSkeleton(), useTemplatesTableFilters(), AddNewTemplateButton() (+1 more)
 
-### Community 2065 - "Community 2065"
+### Community 2052 - "Community 2052"
+Cohesion: 0.60
+Nodes (3): PaymentLinkInsightMaterial(), AppInsightMaterialViewProps, AppInsightMaterialViews
+
+### Community 2061 - "Community 2061"
+Cohesion: 0.08
+Nodes (41): AppSession, getOrganizationIdAndSlug(), dispatch(), DELETE(), GET(), GET(), PATCH(), POST() (+33 more)
+
+### Community 2068 - "Community 2068"
 Cohesion: 0.67
 Nodes (3): /__docusaurus/debug/registry-88c, __comp, __context
 
-### Community 2072 - "Community 2072"
-Cohesion: 0.03
-Nodes (107): saveInstallPreferences(), createWorkspace(), CreateWorkspaceInput, authClient, AddOrUpdateAppButton(), AddOrUpdateAppButtonProps, generateMetadata(), NewServicePage() (+99 more)
+### Community 2071 - "Community 2071"
+Cohesion: 0.13
+Nodes (15): getWebsiteUrl, Props, isNextControlFlowError(), onRequestError(), register(), replaceUndefinedWithNull(), GET(), POST() (+7 more)
 
-### Community 2079 - "Community 2079"
-Cohesion: 0.50
-Nodes (3): avoInsights, request(), message
+### Community 2077 - "Community 2077"
+Cohesion: 0.67
+Nodes (3): dependsOn, outputs, build
 
 ## Knowledge Gaps
-- **12443 isolated node(s):** `husky.sh script`, `recommendations`, `version`, `configurations`, `editor.formatOnSave` (+12438 more)
+- **12505 isolated node(s):** `husky.sh script`, `recommendations`, `version`, `configurations`, `editor.formatOnSave` (+12500 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **439 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **453 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `t()` connect `Community 353` to `Community 2048`, `Community 2054`, `Community 12`, `Community 15`, `Community 16`, `Community 19`, `Community 22`, `Community 2072`, `Community 25`, `Community 26`, `Community 24`, `Community 28`, `Community 1560`, `Community 31`, `Community 36`, `Community 1572`, `Community 39`, `Community 40`, `Community 42`, `Community 44`, `Community 47`, `Community 48`, `Community 561`, `Community 50`, `Community 563`, `Community 55`, `Community 57`, `Community 60`, `Community 61`, `Community 576`, `Community 68`, `Community 75`, `Community 78`, `Community 82`, `Community 596`, `Community 86`, `Community 94`, `Community 95`, `Community 1634`, `Community 99`, `Community 1636`, `Community 1122`, `Community 103`, `Community 1127`, `Community 1645`, `Community 110`, `Community 1647`, `Community 1134`, `Community 115`, `Community 121`, `Community 131`, `Community 1672`, `Community 1680`, `Community 146`, `Community 1170`, `Community 148`, `Community 1177`, `Community 154`, `Community 1180`, `Community 159`, `Community 162`, `Community 164`, `Community 167`, `Community 170`, `Community 171`, `Community 173`, `Community 690`, `Community 187`, `Community 188`, `Community 189`, `Community 190`, `Community 194`, `Community 726`, `Community 1242`, `Community 1246`, `Community 1760`, `Community 1774`, `Community 1778`, `Community 1787`, `Community 251`, `Community 253`, `Community 262`, `Community 265`, `Community 1801`, `Community 267`, `Community 1300`, `Community 278`, `Community 279`, `Community 1818`, `Community 287`, `Community 1825`, `Community 291`, `Community 293`, `Community 806`, `Community 1832`, `Community 300`, `Community 311`, `Community 316`, `Community 322`, `Community 1346`, `Community 839`, `Community 853`, `Community 341`, `Community 349`, `Community 352`, `Community 1379`, `Community 355`, `Community 366`, `Community 372`, `Community 385`, `Community 897`, `Community 387`, `Community 904`, `Community 398`, `Community 409`, `Community 427`, `Community 438`, `Community 448`, `Community 458`, `Community 978`, `Community 473`, `Community 1005`, `Community 1006`, `Community 502`, `Community 1528`, `Community 505`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Why does `useI18n()` connect `Community 353` to `Community 2`, `Community 2055`, `Community 15`, `Community 16`, `Community 22`, `Community 2072`, `Community 25`, `Community 26`, `Community 1560`, `Community 28`, `Community 31`, `Community 36`, `Community 46`, `Community 47`, `Community 48`, `Community 50`, `Community 563`, `Community 56`, `Community 57`, `Community 60`, `Community 576`, `Community 67`, `Community 68`, `Community 75`, `Community 78`, `Community 82`, `Community 596`, `Community 94`, `Community 95`, `Community 1634`, `Community 1122`, `Community 1636`, `Community 103`, `Community 106`, `Community 107`, `Community 1647`, `Community 131`, `Community 1672`, `Community 146`, `Community 1177`, `Community 1180`, `Community 674`, `Community 164`, `Community 166`, `Community 167`, `Community 690`, `Community 187`, `Community 189`, `Community 194`, `Community 726`, `Community 1242`, `Community 1246`, `Community 1774`, `Community 1778`, `Community 251`, `Community 262`, `Community 265`, `Community 1801`, `Community 267`, `Community 1300`, `Community 278`, `Community 1821`, `Community 287`, `Community 291`, `Community 293`, `Community 1832`, `Community 300`, `Community 1845`, `Community 311`, `Community 313`, `Community 1340`, `Community 316`, `Community 319`, `Community 322`, `Community 1346`, `Community 839`, `Community 1868`, `Community 1869`, `Community 851`, `Community 853`, `Community 859`, `Community 349`, `Community 352`, `Community 1379`, `Community 355`, `Community 366`, `Community 1391`, `Community 372`, `Community 385`, `Community 387`, `Community 904`, `Community 398`, `Community 427`, `Community 438`, `Community 439`, `Community 448`, `Community 457`, `Community 978`, `Community 501`, `Community 505`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
-- **Why does `cn()` connect `Community 353` to `Community 15`, `Community 22`, `Community 2072`, `Community 26`, `Community 31`, `Community 36`, `Community 39`, `Community 43`, `Community 47`, `Community 560`, `Community 49`, `Community 50`, `Community 57`, `Community 60`, `Community 61`, `Community 576`, `Community 67`, `Community 68`, `Community 71`, `Community 583`, `Community 586`, `Community 76`, `Community 82`, `Community 94`, `Community 95`, `Community 97`, `Community 99`, `Community 1636`, `Community 103`, `Community 106`, `Community 1134`, `Community 1647`, `Community 112`, `Community 114`, `Community 115`, `Community 1666`, `Community 1672`, `Community 140`, `Community 146`, `Community 152`, `Community 1177`, `Community 153`, `Community 155`, `Community 1180`, `Community 161`, `Community 674`, `Community 164`, `Community 166`, `Community 167`, `Community 183`, `Community 187`, `Community 189`, `Community 707`, `Community 201`, `Community 1756`, `Community 1757`, `Community 1246`, `Community 1758`, `Community 251`, `Community 252`, `Community 258`, `Community 262`, `Community 265`, `Community 270`, `Community 271`, `Community 279`, `Community 1822`, `Community 291`, `Community 299`, `Community 300`, `Community 1334`, `Community 1340`, `Community 316`, `Community 1344`, `Community 1346`, `Community 1860`, `Community 1356`, `Community 335`, `Community 858`, `Community 349`, `Community 1374`, `Community 350`, `Community 352`, `Community 1379`, `Community 372`, `Community 893`, `Community 385`, `Community 904`, `Community 398`, `Community 1424`, `Community 423`, `Community 438`, `Community 439`, `Community 448`, `Community 1481`, `Community 460`, `Community 978`, `Community 472`, `Community 992`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Are the 987 inferred relationships involving `t()` (e.g. with `AcceptInvitationPage()` and `generateMetadata()`) actually correct?**
-  _`t()` has 987 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 874 inferred relationships involving `useI18n()` (e.g. with `AcceptInvitationPage()` and `AccordionItemToolbar()`) actually correct?**
-  _`useI18n()` has 874 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 386 inferred relationships involving `cn()` (e.g. with `AccordionClient()` and `AccordionEditor()`) actually correct?**
-  _`cn()` has 386 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `t()` connect `Community 50` to `Community 2`, `Community 2051`, `Community 2052`, `Community 2053`, `Community 2055`, `Community 2057`, `Community 2058`, `Community 9`, `Community 12`, `Community 10`, `Community 2062`, `Community 15`, `Community 2063`, `Community 2064`, `Community 18`, `Community 16`, `Community 2066`, `Community 2069`, `Community 22`, `Community 23`, `Community 2072`, `Community 25`, `Community 24`, `Community 19`, `Community 1560`, `Community 2071`, `Community 36`, `Community 548`, `Community 1575`, `Community 40`, `Community 39`, `Community 42`, `Community 43`, `Community 44`, `Community 561`, `Community 49`, `Community 2045`, `Community 52`, `Community 1588`, `Community 1075`, `Community 55`, `Community 565`, `Community 58`, `Community 60`, `Community 61`, `Community 62`, `Community 63`, `Community 576`, `Community 578`, `Community 66`, `Community 67`, `Community 71`, `Community 73`, `Community 1609`, `Community 76`, `Community 78`, `Community 1104`, `Community 81`, `Community 596`, `Community 88`, `Community 92`, `Community 94`, `Community 1633`, `Community 97`, `Community 1634`, `Community 100`, `Community 1124`, `Community 1636`, `Community 103`, `Community 112`, `Community 114`, `Community 121`, `Community 128`, `Community 131`, `Community 1667`, `Community 141`, `Community 146`, `Community 148`, `Community 149`, `Community 152`, `Community 153`, `Community 154`, `Community 158`, `Community 159`, `Community 160`, `Community 162`, `Community 164`, `Community 167`, `Community 170`, `Community 1201`, `Community 178`, `Community 179`, `Community 182`, `Community 183`, `Community 190`, `Community 704`, `Community 194`, `Community 197`, `Community 201`, `Community 1242`, `Community 1757`, `Community 1246`, `Community 1771`, `Community 1783`, `Community 1785`, `Community 1787`, `Community 253`, `Community 259`, `Community 265`, `Community 1801`, `Community 267`, `Community 268`, `Community 1292`, `Community 1808`, `Community 1302`, `Community 279`, `Community 281`, `Community 1821`, `Community 1822`, `Community 287`, `Community 1826`, `Community 806`, `Community 1832`, `Community 296`, `Community 1836`, `Community 1837`, `Community 302`, `Community 1842`, `Community 1844`, `Community 313`, `Community 316`, `Community 1340`, `Community 322`, `Community 326`, `Community 327`, `Community 840`, `Community 336`, `Community 851`, `Community 852`, `Community 341`, `Community 1878`, `Community 1879`, `Community 1366`, `Community 350`, `Community 863`, `Community 1888`, `Community 353`, `Community 352`, `Community 1379`, `Community 355`, `Community 1377`, `Community 1385`, `Community 366`, `Community 372`, `Community 898`, `Community 899`, `Community 904`, `Community 399`, `Community 1424`, `Community 403`, `Community 1430`, `Community 919`, `Community 409`, `Community 417`, `Community 420`, `Community 423`, `Community 939`, `Community 428`, `Community 436`, `Community 438`, `Community 458`, `Community 461`, `Community 1486`, `Community 472`, `Community 480`, `Community 1000`, `Community 1002`, `Community 508`, `Community 501`, `Community 505`, `Community 2044`, `Community 1021`, `Community 2047`?**
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+- **Why does `useI18n()` connect `Community 94` to `Community 2`, `Community 2051`, `Community 2052`, `Community 2053`, `Community 2055`, `Community 2056`, `Community 2057`, `Community 2058`, `Community 8`, `Community 12`, `Community 9`, `Community 2062`, `Community 15`, `Community 2063`, `Community 2064`, `Community 18`, `Community 16`, `Community 2066`, `Community 2069`, `Community 22`, `Community 2072`, `Community 25`, `Community 1560`, `Community 36`, `Community 548`, `Community 1575`, `Community 39`, `Community 40`, `Community 43`, `Community 46`, `Community 561`, `Community 50`, `Community 49`, `Community 1588`, `Community 53`, `Community 2045`, `Community 52`, `Community 511`, `Community 58`, `Community 60`, `Community 61`, `Community 62`, `Community 63`, `Community 576`, `Community 578`, `Community 66`, `Community 67`, `Community 71`, `Community 73`, `Community 1609`, `Community 586`, `Community 76`, `Community 78`, `Community 1104`, `Community 81`, `Community 596`, `Community 88`, `Community 92`, `Community 1633`, `Community 97`, `Community 1634`, `Community 100`, `Community 1124`, `Community 1636`, `Community 103`, `Community 106`, `Community 1134`, `Community 112`, `Community 114`, `Community 128`, `Community 131`, `Community 1667`, `Community 1672`, `Community 146`, `Community 148`, `Community 149`, `Community 152`, `Community 153`, `Community 154`, `Community 158`, `Community 160`, `Community 162`, `Community 164`, `Community 166`, `Community 167`, `Community 1201`, `Community 178`, `Community 179`, `Community 182`, `Community 183`, `Community 704`, `Community 194`, `Community 197`, `Community 201`, `Community 726`, `Community 1242`, `Community 1755`, `Community 1757`, `Community 1246`, `Community 1771`, `Community 1783`, `Community 1790`, `Community 259`, `Community 265`, `Community 1801`, `Community 267`, `Community 268`, `Community 1802`, `Community 1292`, `Community 1808`, `Community 1302`, `Community 279`, `Community 281`, `Community 1821`, `Community 1822`, `Community 287`, `Community 1826`, `Community 806`, `Community 296`, `Community 1836`, `Community 1837`, `Community 302`, `Community 1842`, `Community 1844`, `Community 313`, `Community 316`, `Community 1340`, `Community 319`, `Community 322`, `Community 327`, `Community 840`, `Community 336`, `Community 851`, `Community 852`, `Community 1878`, `Community 1879`, `Community 855`, `Community 857`, `Community 1366`, `Community 350`, `Community 863`, `Community 1888`, `Community 353`, `Community 352`, `Community 1379`, `Community 355`, `Community 1377`, `Community 1385`, `Community 366`, `Community 372`, `Community 898`, `Community 899`, `Community 399`, `Community 1424`, `Community 403`, `Community 1430`, `Community 919`, `Community 409`, `Community 417`, `Community 420`, `Community 423`, `Community 939`, `Community 428`, `Community 436`, `Community 438`, `Community 457`, `Community 461`, `Community 1486`, `Community 472`, `Community 480`, `Community 1000`, `Community 1002`, `Community 508`, `Community 501`, `Community 505`, `Community 2044`, `Community 1021`, `Community 2047`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `cn()` connect `Community 1888` to `Community 2`, `Community 9`, `Community 12`, `Community 15`, `Community 16`, `Community 20`, `Community 22`, `Community 36`, `Community 548`, `Community 39`, `Community 40`, `Community 43`, `Community 46`, `Community 47`, `Community 49`, `Community 50`, `Community 561`, `Community 1588`, `Community 53`, `Community 52`, `Community 60`, `Community 61`, `Community 62`, `Community 576`, `Community 578`, `Community 67`, `Community 71`, `Community 583`, `Community 73`, `Community 1609`, `Community 75`, `Community 78`, `Community 1104`, `Community 82`, `Community 84`, `Community 1627`, `Community 94`, `Community 1633`, `Community 97`, `Community 1122`, `Community 106`, `Community 1130`, `Community 1647`, `Community 112`, `Community 114`, `Community 128`, `Community 131`, `Community 152`, `Community 153`, `Community 1181`, `Community 160`, `Community 161`, `Community 164`, `Community 182`, `Community 183`, `Community 707`, `Community 1242`, `Community 1757`, `Community 1246`, `Community 1778`, `Community 1785`, `Community 252`, `Community 259`, `Community 264`, `Community 265`, `Community 1801`, `Community 1802`, `Community 268`, `Community 267`, `Community 270`, `Community 271`, `Community 1808`, `Community 1292`, `Community 279`, `Community 281`, `Community 287`, `Community 296`, `Community 299`, `Community 1848`, `Community 316`, `Community 327`, `Community 840`, `Community 336`, `Community 337`, `Community 1879`, `Community 350`, `Community 352`, `Community 353`, `Community 1379`, `Community 1385`, `Community 1391`, `Community 372`, `Community 898`, `Community 1927`, `Community 904`, `Community 399`, `Community 403`, `Community 409`, `Community 418`, `Community 423`, `Community 436`, `Community 438`, `Community 445`, `Community 971`, `Community 460`, `Community 472`, `Community 1000`, `Community 1002`, `Community 502`, `Community 2047`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Are the 1008 inferred relationships involving `t()` (e.g. with `AcceptInvitationPage()` and `generateMetadata()`) actually correct?**
+  _`t()` has 1008 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 891 inferred relationships involving `useI18n()` (e.g. with `AcceptInvitationPage()` and `AccordionItemToolbar()`) actually correct?**
+  _`useI18n()` has 891 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 397 inferred relationships involving `cn()` (e.g. with `AccordionClient()` and `AccordionEditor()`) actually correct?**
+  _`cn()` has 397 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 33 inferred relationships involving `getDbConnection()` (e.g. with `getPublicInvitation()` and `AcceptInvitationPage()`) actually correct?**
   _`getDbConnection()` has 33 INFERRED edges - model-reasoned connections that need verification._

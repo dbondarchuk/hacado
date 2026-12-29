@@ -9,4 +9,8 @@ test("editor surfaces are matched to the owning app", () => {
   assert.equal(isAvoEditorForApp("constructor", "constructor"), false);
   assert.equal(isAvoEditorForApp("unknown", "unknown"), false);
   assert.ok(appAvoEditorSurfaces.includes("forms"));
+  assert.equal(
+    isAvoEditorForApp("google-business-profile", "google-business-profile"),
+    true,
+  );
 });

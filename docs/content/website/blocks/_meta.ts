@@ -19,6 +19,7 @@ const meta: MetaRecord = {
   "--objects": separator("Objects"),
   image: "Image",
   icon: "Icon",
+  "rating-stars": "Rating Stars",
   video: "Video",
   media: "Media",
   "youtube-video": "YouTube Video",

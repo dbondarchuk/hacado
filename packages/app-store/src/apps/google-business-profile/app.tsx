@@ -23,6 +23,7 @@ export const GoogleBusinessProfileApp: App<
     "needs-attention-provider",
     "ui-components",
     "scheduled",
+    "ai-tools-provider",
   ],
   subscribeTo: [
     SETTINGS_UPDATED_EVENT_TYPE,

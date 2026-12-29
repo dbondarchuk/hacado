@@ -36,6 +36,7 @@ Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footer
 | --- | --- |
 | [Image](/docs/website/blocks/image) | A picture. |
 | [Icon](/docs/website/blocks/icon) | A small symbol. |
+| [Rating Stars](/docs/website/blocks/rating-stars) | A star rating, with filled and optional empty stars. |
 | [Video](/docs/website/blocks/video) | A video file from your assets. |
 | [Media](/docs/website/blocks/media) | A picture or a video in one block, chosen by type. |
 | [YouTube Video](/docs/website/blocks/youtube-video) | A YouTube video. |

@@ -39,7 +39,7 @@ Avo is included on **Free**, **Solo**, and **Studio**. On Free it helps with pag
 - **Catalog:** explain or change services, packages, add-ons, discounts, and gift cards.
 - **Money:** explain payments, payment links, and the financial overview.
 - **Team and settings:** check schedules, roles, and business settings.
-- **Apps:** ask about apps you have installed.
+- **Apps:** ask about apps you have installed. Some apps support their operations via Avo. Check docs for each app to know what is supported
 - **How-to questions:** ask how to do something in Hacado, and Avo will walk you through it.
 
 ## What Avo cannot do

@@ -25,7 +25,7 @@ test("Google Business Profile admin routes validate location and listing actions
     new Request("http://localhost"),
   );
 
-  assert.deepEqual(await selected?.json(), {
+  assert.deepEqual(await (selected as Response).json(), {
     accountName: "accounts/1",
     locationName: "locations/2",
     title: "Studio",
@@ -62,6 +62,72 @@ test("Google Business Profile admin routes validate location and listing actions
       new Request("http://localhost", {
         method: "PUT",
         body: JSON.stringify({ autoPushHours: "yes" }),
+      }),
+    ),
+    (error: any) => error.status === 400,
+  );
+
+  const performance = await app.processAdminCall(
+    {
+      ...appData,
+      data: { title: "Studio" },
+    } as ConnectedAppData,
+    ["performance"],
+    new Request("http://localhost?days=7"),
+  );
+
+  const performanceBody = (await (performance as Response).json()) as {
+    available?: boolean;
+    reason?: string;
+    days?: number;
+  };
+
+  assert.equal(performanceBody.available, false);
+  assert.equal(performanceBody.reason, "no-location");
+  assert.equal(performanceBody.days, 7);
+
+  const photos = await app.processAdminCall(
+    {
+      ...appData,
+      data: { title: "Studio" },
+    } as ConnectedAppData,
+    ["media"],
+    new Request("http://localhost"),
+  );
+
+  assert.deepEqual(await (photos as Response).json(), { items: [] });
+
+  await assert.rejects(
+    app.processAdminCall(
+      appData,
+      ["media"],
+      new Request("http://localhost", {
+        method: "POST",
+        body: JSON.stringify({ category: "COVER" }),
+      }),
+    ),
+    (error: any) => error.status === 400,
+  );
+
+  await assert.rejects(
+    app.processAdminCall(
+      appData,
+      ["posts"],
+      new Request("http://localhost", {
+        method: "POST",
+        body: JSON.stringify({ summary: "" }),
+      }),
+    ),
+    (error: any) => error.status === 400,
+  );
+
+  await assert.rejects(
+    app.processAdminCall(
+      appData,
+      ["ai", "generate"],
+      new Request("http://localhost", {
+        method: "POST",
+        body: JSON.stringify({}),
       }),
     ),
     (error: any) => error.status === 400,

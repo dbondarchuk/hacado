@@ -454,11 +454,22 @@ export function categoriesFromLocation(location: GoogleLocation): {
   };
 }
 
+function formatGoogleClock(time: GoogleTimeOfDay | undefined): string {
+  if (time?.hours === 24) return "24:00";
+
+  return googleTimeToHacado(time);
+}
+
 function formatHours(hours: GoogleBusinessHours | undefined): string {
   return (hours?.periods ?? [])
     .map((period) => {
       const day = period.openDay ?? "";
-      return `${day} ${googleTimeToHacado(period.openTime)}-${googleTimeToHacado(period.closeTime)}`;
+      const closeDay =
+        period.closeDay && period.closeDay !== period.openDay
+          ? `${period.closeDay} `
+          : "";
+
+      return `${day} ${formatGoogleClock(period.openTime)}-${closeDay}${formatGoogleClock(period.closeTime)}`;
     })
     .join("; ");
 }
@@ -466,10 +477,12 @@ function formatHours(hours: GoogleBusinessHours | undefined): string {
 function formatSpecialHours(hours: GoogleSpecialHours | undefined): string {
   return (hours?.specialHourPeriods ?? [])
     .map((period) => {
-      const date = googleDateToIso(period.startDate) ?? "";
+      const start = googleDateToIso(period.startDate) ?? "";
+      const end = googleDateToIso(period.endDate);
+      const date = end && end !== start ? `${start}/${end}` : start;
       if (period.closed) return `${date} closed`;
 
-      return `${date} ${googleTimeToHacado(period.openTime)}-${googleTimeToHacado(period.closeTime)}`;
+      return `${date} ${formatGoogleClock(period.openTime)}-${formatGoogleClock(period.closeTime)}`;
     })
     .join("; ");
 }

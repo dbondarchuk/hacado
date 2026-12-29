@@ -630,6 +630,9 @@ export default class AppointmentRemindersConnectedApp
           "Do not invent template ids. Omit them to keep the built-in message.",
           "Returns an edit link after save.",
         ].join(" "),
+        auth: {
+          requiredPermission: { resource: "app", action: "useCompany" },
+        },
         inputSchema: {
           type: "object",
           properties: {

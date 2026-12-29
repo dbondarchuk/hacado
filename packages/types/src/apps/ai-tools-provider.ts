@@ -1,4 +1,5 @@
 import type { AllKeys } from "@hacado/i18n";
+import type { RequiredPermission } from "../users/permissions";
 import type { ConnectedAppData } from "./connected-app.data";
 
 /** Host UI progress metadata — not sent to the model. */
@@ -23,6 +24,14 @@ export type AppAIToolDefinition = {
   routingHint?: string;
   /** Optional tags for scope-gate / listing, e.g. ["giftCard.sale"]. */
   topics?: string[];
+  /**
+   * Same host gate as platform tools. When omitted, the session defaults to
+   * `app:useCompany` for company apps and `app:useUser` for member apps.
+   */
+  auth?: {
+    requiredPermission?: RequiredPermission;
+    subscriptionFeature?: string;
+  };
 };
 
 /**

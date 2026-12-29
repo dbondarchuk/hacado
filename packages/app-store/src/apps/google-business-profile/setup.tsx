@@ -8,20 +8,13 @@ import {
   ConnectedAppStatusMessage,
 } from "@hacado/ui-admin/connected-app-properties";
 import { Button } from "@hacado/ui/button";
-import { Checkbox } from "@hacado/ui/checkbox";
 import { Combobox } from "@hacado/ui/combobox";
 import { Label } from "@hacado/ui/label";
 import { toast, toastPromise } from "@hacado/ui/sonner";
 import { Spinner } from "@hacado/ui/spinner";
-import { Switch } from "@hacado/ui/switch";
 import React from "react";
 import { GoogleBusinessProfileApp } from "./app";
-import type {
-  GbpCategory,
-  GbpLocationListItem,
-  ListingDiffRow,
-  ListingField,
-} from "./models";
+import type { GbpLocationListItem } from "./models";
 import {
   GoogleBusinessProfileAdminAllKeys,
   GoogleBusinessProfileAdminKeys,
@@ -32,21 +25,10 @@ import {
 const REQUIRES_LOCATION =
   "app_google-business-profile_admin.statusText.requires_location" satisfies GoogleBusinessProfileAdminAllKeys;
 
-const PRIMARY_FIELDS: ListingField[] = ["name", "address", "categories"];
-
 type LocationSettings = {
   accountName?: string;
   locationName?: string;
   title?: string;
-};
-
-type AppSettings = {
-  autoPushHours?: boolean;
-  autoPushUrls?: boolean;
-  autoPushDescription?: boolean;
-  primaryCategory?: GbpCategory;
-  additionalCategories?: GbpCategory[];
-  suggestedCategoryQuery?: string;
 };
 
 function statusTextKey(
@@ -75,10 +57,6 @@ function canConfigure(app: ConnectedApp): boolean {
   return !isAuthorizing(app);
 }
 
-function categoryLabel(category: GbpCategory): string {
-  return category.displayName || category.name;
-}
-
 export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
   onSuccess,
   onError,
@@ -95,39 +73,9 @@ export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
   const [timer, setTimer] = React.useState<NodeJS.Timeout>();
   const [locations, setLocations] = React.useState<GbpLocationListItem[]>([]);
   const [selectedLocation, setSelectedLocation] = React.useState("");
-  const [categories, setCategories] = React.useState<GbpCategory[]>([]);
-  const [primaryCategory, setPrimaryCategory] = React.useState("");
-  const [additionalCategories, setAdditionalCategories] = React.useState<
-    GbpCategory[]
-  >([]);
-
-  const [suggestedCategoryQuery, setSuggestedCategoryQuery] =
-    React.useState("");
-
-  const [diff, setDiff] = React.useState<ListingDiffRow[]>([]);
-  const [selectedFields, setSelectedFields] = React.useState<ListingField[]>(
-    [],
-  );
-
-  const [confirmPrimary, setConfirmPrimary] = React.useState(false);
-  const [autoPushHours, setAutoPushHours] = React.useState(true);
-  const [autoPushUrls, setAutoPushUrls] = React.useState(true);
-  const [autoPushDescription, setAutoPushDescription] = React.useState(false);
 
   const showConfig = !!app && canConfigure(app);
   const appId = showConfig ? (app._id ?? existingAppId) : undefined;
-
-  const fieldLabels: Record<ListingField, string> = {
-    name: t("form.fields.name"),
-    phone: t("form.fields.phone"),
-    address: t("form.fields.address"),
-    description: t("form.fields.description"),
-    website: t("form.fields.website"),
-    appointmentUrl: t("form.fields.appointmentUrl"),
-    categories: t("form.fields.categories"),
-    regularHours: t("form.fields.regularHours"),
-    specialHours: t("form.fields.specialHours"),
-  };
 
   React.useEffect(() => {
     if (!appId) return;
@@ -135,40 +83,16 @@ export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
     const load = async () => {
       setIsBusy(true);
       try {
-        const [locationList, selected, categoryList, listingDiff, settings] =
-          await Promise.all([
-            appsApi.callAdminApp<GbpLocationListItem[]>(appId, "locations", {
-              method: "GET",
-            }),
-            appsApi.callAdminApp<LocationSettings>(appId, "location", {
-              method: "GET",
-            }),
-            appsApi.callAdminApp<GbpCategory[]>(appId, "categories", {
-              method: "GET",
-            }),
-            appsApi.callAdminApp<ListingDiffRow[]>(appId, "diff", {
-              method: "GET",
-            }),
-            appsApi.callAdminApp<AppSettings>(appId, "settings", {
-              method: "GET",
-            }),
-          ]);
+        const [locationList, selected] = await Promise.all([
+          appsApi.callAdminApp<GbpLocationListItem[]>(appId, "locations", {
+            method: "GET",
+          }),
+          appsApi.callAdminApp<LocationSettings>(appId, "location", {
+            method: "GET",
+          }),
+        ]);
 
         setLocations(locationList ?? []);
-        setCategories(categoryList ?? []);
-        setDiff(listingDiff ?? []);
-        setSelectedFields(
-          (listingDiff ?? [])
-            .filter((row) => !row.same)
-            .map((row) => row.field),
-        );
-
-        setAutoPushHours(settings?.autoPushHours ?? true);
-        setAutoPushUrls(settings?.autoPushUrls ?? true);
-        setAutoPushDescription(settings?.autoPushDescription ?? false);
-        setPrimaryCategory(settings?.primaryCategory?.name ?? "");
-        setAdditionalCategories(settings?.additionalCategories ?? []);
-        setSuggestedCategoryQuery(settings?.suggestedCategoryQuery ?? "");
 
         if (selected?.locationName) {
           setSelectedLocation(selected.locationName);
@@ -197,11 +121,6 @@ export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
     }
 
     setIsConnecting(false);
-    if (status.status === "failed") {
-      onSuccess(id, true);
-      return;
-    }
-
     onSuccess(id, true);
   };
 
@@ -265,98 +184,11 @@ export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
 
       const status = await appsApi.getAppStatus(appId);
       setApp(status);
-      const [listingDiff, settings] = await Promise.all([
-        appsApi.callAdminApp<ListingDiffRow[]>(appId, "diff", {
-          method: "GET",
-        }),
-        appsApi.callAdminApp<AppSettings>(appId, "settings", {
-          method: "GET",
-        }),
-      ]);
-
-      setDiff(listingDiff ?? []);
-      setPrimaryCategory(settings?.primaryCategory?.name ?? "");
-      setAdditionalCategories(settings?.additionalCategories ?? []);
       onSuccess(appId, true);
     } finally {
       setIsBusy(false);
     }
   };
-
-  const saveCategories = async (
-    primaryName: string,
-    additional: GbpCategory[],
-  ) => {
-    if (!appId) return;
-
-    const category = categories.find((item) => item.name === primaryName);
-    if (!category) return;
-
-    setPrimaryCategory(primaryName);
-    setAdditionalCategories(additional);
-    await appsApi.callAdminApp(appId, "categories", {
-      method: "PUT",
-      data: { primaryCategory: category, additionalCategories: additional },
-    });
-  };
-
-  const runAction = async (path: "import" | "push") => {
-    if (!appId || selectedFields.length === 0) return;
-
-    const needsConfirm = selectedFields.some((field) =>
-      PRIMARY_FIELDS.includes(field),
-    );
-
-    if (path === "push" && needsConfirm && !confirmPrimary) {
-      toast.error(t("form.confirmPrimary"));
-      return;
-    }
-
-    setIsBusy(true);
-    try {
-      await toastPromise(
-        appsApi.callAdminApp(appId, path, {
-          method: "POST",
-          data: { fields: selectedFields, confirmPrimary },
-        }),
-        {
-          success: t("toast.changes_saved"),
-          error: t("toast.request_error"),
-        },
-      );
-
-      const listingDiff = await appsApi.callAdminApp<ListingDiffRow[]>(
-        appId,
-        "diff",
-        { method: "GET" },
-      );
-
-      setDiff(listingDiff ?? []);
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const saveSettings = async (next: {
-    autoPushHours?: boolean;
-    autoPushUrls?: boolean;
-    autoPushDescription?: boolean;
-  }) => {
-    if (!appId) return;
-
-    await appsApi.callAdminApp(appId, "settings", {
-      method: "PUT",
-      data: next,
-    });
-  };
-
-  const suggestedCategories = suggestedCategoryQuery
-    ? categories.filter((category) =>
-        categoryLabel(category)
-          .toLowerCase()
-          .includes(suggestedCategoryQuery.toLowerCase()),
-      )
-    : [];
 
   return (
     <>
@@ -404,197 +236,9 @@ export const GoogleBusinessProfileAppSetup: React.FC<AppSetupProps> = ({
                 void saveLocation(value);
               }}
             />
-          </div>
-          {categories.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <Label>{t("form.primaryCategory.label")}</Label>
-              {suggestedCategoryQuery ? (
-                <p className="text-xs text-muted-foreground">
-                  {t("form.primaryCategory.hint", {
-                    industry: suggestedCategoryQuery,
-                  })}
-                </p>
-              ) : null}
-              <Combobox
-                values={categories.map((category) => ({
-                  value: category.name,
-                  label: categoryLabel(category),
-                }))}
-                disabled={isBusy}
-                className="flex w-full font-normal text-base"
-                searchLabel={t("form.primaryCategory.searchLabel")}
-                value={primaryCategory}
-                onItemSelect={(value) => {
-                  void saveCategories(value, additionalCategories);
-                }}
-              />
-              {suggestedCategories[0] && !primaryCategory ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isBusy}
-                  onClick={() =>
-                    void saveCategories(
-                      suggestedCategories[0]!.name,
-                      additionalCategories,
-                    )
-                  }
-                >
-                  {t("form.primaryCategory.useSuggested", {
-                    category: categoryLabel(suggestedCategories[0]!),
-                  })}
-                </Button>
-              ) : null}
-              <Label>{t("form.additionalCategories.label")}</Label>
-              <Combobox
-                values={categories
-                  .filter(
-                    (category) =>
-                      category.name !== primaryCategory &&
-                      !additionalCategories.some(
-                        (item) => item.name === category.name,
-                      ),
-                  )
-                  .map((category) => ({
-                    value: category.name,
-                    label: categoryLabel(category),
-                  }))}
-                disabled={isBusy || !primaryCategory}
-                className="flex w-full font-normal text-base"
-                searchLabel={t("form.additionalCategories.searchLabel")}
-                value=""
-                onItemSelect={(value) => {
-                  const category = categories.find(
-                    (item) => item.name === value,
-                  );
-
-                  if (!category) return;
-
-                  void saveCategories(primaryCategory, [
-                    ...additionalCategories,
-                    category,
-                  ]);
-                }}
-              />
-              {additionalCategories.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {additionalCategories.map((category) => (
-                    <Button
-                      key={category.name}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        void saveCategories(
-                          primaryCategory,
-                          additionalCategories.filter(
-                            (item) => item.name !== category.name,
-                          ),
-                        )
-                      }
-                    >
-                      {categoryLabel(category)} ×
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {diff.length > 0 && (
-            <div className="flex flex-col gap-2">
-              {diff.map((row) => (
-                <label
-                  key={row.field}
-                  className="flex items-start gap-2 text-sm"
-                >
-                  <Checkbox
-                    checked={selectedFields.includes(row.field)}
-                    onCheckedChange={(checked) => {
-                      setSelectedFields((current) =>
-                        checked
-                          ? [...current, row.field]
-                          : current.filter((field) => field !== row.field),
-                      );
-                    }}
-                  />
-                  <span>
-                    <strong>{fieldLabels[row.field]}</strong>
-                    {": "}
-                    {row.hacado || "—"} → {row.google || "—"}
-                    {row.same ? " ✓" : ""}
-                    {row.blocked
-                      ? ` · ${t("form.weeklyScheduleRequired")}`
-                      : ""}
-                  </span>
-                </label>
-              ))}
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={confirmPrimary}
-                  onCheckedChange={(checked) =>
-                    setConfirmPrimary(checked === true)
-                  }
-                />
-                {t("form.confirmPrimary")}
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isBusy}
-                  onClick={() => void runAction("import")}
-                >
-                  {t("form.import")}
-                </Button>
-                <Button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => void runAction("push")}
-                >
-                  {t("form.push")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={isBusy}
-                  onClick={() => setSelectedFields([])}
-                >
-                  {t("form.keepBoth")}
-                </Button>
-              </div>
-            </div>
-          )}
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center justify-between gap-2 text-sm">
-              {t("form.autoPushHours")}
-              <Switch
-                checked={autoPushHours}
-                onCheckedChange={(checked) => {
-                  setAutoPushHours(checked);
-                  void saveSettings({ autoPushHours: checked });
-                }}
-              />
-            </label>
-            <label className="flex items-center justify-between gap-2 text-sm">
-              {t("form.autoPushUrls")}
-              <Switch
-                checked={autoPushUrls}
-                onCheckedChange={(checked) => {
-                  setAutoPushUrls(checked);
-                  void saveSettings({ autoPushUrls: checked });
-                }}
-              />
-            </label>
-            <label className="flex items-center justify-between gap-2 text-sm">
-              {t("form.autoPushDescription")}
-              <Switch
-                checked={autoPushDescription}
-                onCheckedChange={(checked) => {
-                  setAutoPushDescription(checked);
-                  void saveSettings({ autoPushDescription: checked });
-                }}
-              />
-            </label>
+            <p className="text-xs text-muted-foreground">
+              {t("form.selectLocation.hint")}
+            </p>
           </div>
         </div>
       )}

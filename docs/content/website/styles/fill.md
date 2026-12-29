@@ -4,7 +4,7 @@ description: "What Fill does on a page block, when to use it, its values, and th
 
 # Fill
 
-**Fill** sets the color of an icon.
+**Fill** sets the color of an icon or of each filled star in **Rating Stars**.
 
 **Fill** is in the **Layout** group in **Inspect**.
 
@@ -18,7 +18,7 @@ description: "What Fill does on a page block, when to use it, its values, and th
 
 1. Select the block and open **Inspect**.
 2. Open the **Layout** group and click **+** to add **Fill**.
-3. Select an **Icon** block.
+3. Select an **Icon** or **Rating Stars** block.
 4. Click the color swatch and pick a color.
 
 To change it only at a screen size or in a state such as **Hover**, add a variant. **[How styles work](/docs/website/pages/styles)** explains variants, breakpoints, and states.
@@ -42,10 +42,12 @@ fill: hsl(220 90% 56%);
 
 ## Works on
 
-**[Icon](/docs/website/blocks/icon)** only.
+**[Icon](/docs/website/blocks/icon)** and **[Rating Stars](/docs/website/blocks/rating-stars)** only.
 
 ## Related
 
+- [Icon](/docs/website/blocks/icon)
+- [Rating Stars](/docs/website/blocks/rating-stars)
 - [Text Color](/docs/website/styles/color)
 - [Background Color](/docs/website/styles/background-color)
 - [Opacity](/docs/website/styles/opacity)

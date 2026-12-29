@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
 import { GoogleReviewsContainerSkeleton } from "./component";
 import { GoogleReviewsContainerEditorWrapper } from "./editor-wrapper";
 import { GoogleReviewsContainerReaderProps } from "./schema";
@@ -37,7 +38,7 @@ export const GoogleReviewsContainerReader = ({
           take={props?.take}
           children={props?.children ?? []}
           style={style}
-          itemName={props?.itemName || "review"}
+          arrayName={props?.arrayName || GOOGLE_REVIEWS_ARG}
           blockBase={block.base}
           restProps={rest}
           isEditor={false}

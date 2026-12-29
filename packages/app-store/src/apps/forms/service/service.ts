@@ -2019,6 +2019,9 @@ export class FormsConnectedApp
           "For small field patches prefer propose_update_form.",
           "Returns an edit link after save.",
         ].join(" "),
+        auth: {
+          requiredPermission: { resource: "page", action: "update" },
+        },
         inputSchema: {
           type: "object",
           properties: {

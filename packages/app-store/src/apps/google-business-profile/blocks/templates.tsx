@@ -10,6 +10,7 @@ import {
 } from "../translations/types";
 import {
   buildGoogleReviewCell,
+  buildGoogleReviewsAttribution,
   googleReviewsGridStyle,
 } from "./reviews-container/defaults";
 import { GoogleReviewsContainerPropsDefaults } from "./reviews-container/schema";
@@ -108,7 +109,10 @@ const buildGoogleReviewsBlock = (
             style: googleReviewsGridStyle,
             props: {
               ...GoogleReviewsContainerPropsDefaults.props,
-              children: [buildGoogleReviewCell()],
+              children: [
+                buildGoogleReviewCell(),
+                buildGoogleReviewsAttribution(),
+              ],
             },
           },
         },

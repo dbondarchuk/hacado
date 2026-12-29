@@ -8,11 +8,40 @@ app:
     - Conectar una cuenta de Google que gestione la ficha y elegir la ubicación.
     - Comparar los datos de Hacado con Google e importar o enviar los campos seleccionados.
     - Enviar a la ficha el horario de la empresa, incluidos los festivos de Horario semanal.
+    - Desactivar las actualizaciones automáticas de horario si Google debe conservar el horario actual.
+    - Añadir fotos de la ficha desde Recursos públicos y publicar entradas de Google.
+    - Ver vistas, llamadas, clics al sitio, indicaciones y palabras de búsqueda de Google.
+    - Pedir a Avo que actualice la ficha, el horario, las fotos o las entradas, o que lea el rendimiento.
     - Añadir un bloque de **reseñas de Google** a cualquier página.
 
     El nombre, la dirección y las categorías son campos principales en Google. Envíalos solo después de revisar el cambio. Las reseñas aparecen solo en una ficha verificada.
 
     Requiere acceso a la API de Perfil de Empresa en Google en el proyecto de Google Cloud de Hacado.
+  pages:
+    main:
+      label: Perfil de Empresa en Google
+      title: Perfil de Empresa en Google
+      description: Consulta el rendimiento, acerca la ficha a Hacado y gestiona fotos y entradas.
+    listing:
+      label: Ficha
+      title: Ficha
+      description: Compara los datos de Hacado con Google e importa o envía los campos seleccionados.
+    photos:
+      label: Fotos
+      title: Fotos
+      description: Añade fotos de la ficha desde Recursos públicos.
+    posts:
+      label: Entradas
+      title: Entradas
+      description: Publica y edita entradas de Google.
+    performance:
+      label: Rendimiento
+      title: Rendimiento
+      description: Consulta vistas, llamadas, clics al sitio, indicaciones y palabras de búsqueda de Google.
+    settings:
+      label: Ajustes
+      title: Ajustes
+      description: Elige qué campos de la ficha actualizan Google automáticamente.
 form:
   connect: Conectar con <app></app>
   reconnect: Volver a conectar <app></app>
@@ -20,6 +49,8 @@ form:
   selectLocation:
     label: Seleccionar ubicación
     searchLabel: Buscar ubicaciones
+    hint: Después de elegir una ubicación, gestiona la ficha, las fotos, las entradas y el rendimiento desde Perfil de Empresa en Google en la barra lateral.
+  locationRequired: Selecciona una ubicación de Google en Aplicaciones, luego Actualizar aplicación, antes de usar esta página.
   primaryCategory:
     label: Categoría principal de Google
     searchLabel: Buscar categorías
@@ -28,14 +59,118 @@ form:
   additionalCategories:
     label: Categorías adicionales
     searchLabel: Añadir una categoría
-  autoPushHours: Enviar horario y teléfono automáticamente
+  primaryFieldsDisclaimer: El nombre, la dirección y las categorías de Google nunca se actualizan automáticamente. Cambiarlos en Hacado no modifica Google hasta que selecciones esos campos, confirmes y pulses Actualizar ficha de Google.
+  autoPushHours: Actualizar el horario de Google automáticamente
+  autoPushHoursHint: Si está activado, el horario de la empresa, las excepciones de Horario semanal y el teléfono se envían a Google después de que un miembro del equipo los edite. Desactívalo si quieres que Google conserve su horario. Aún puedes enviar el horario manualmente.
   autoPushUrls: Enviar el sitio web y el enlace de reserva automáticamente
   autoPushDescription: Enviar la descripción del negocio automáticamente
+  photos:
+    title: Fotos
+    hint: Elige una foto pública de Recursos. Google solo puede obtener archivos públicos, y la foto debe estar disponible en tu sitio.
+    pick: Elegir una foto pública
+    category: Tipo de foto
+    add: Añadir foto a Google
+    delete: Quitar
+    deleteConfirm: ¿Quitar esta foto de la ficha de Google?
+    empty: Esta ficha de Google aún no tiene fotos.
+    columns:
+      photo: Foto
+    categories:
+      ADDITIONAL: Adicional
+      COVER: Portada
+      PROFILE: Perfil
+      EXTERIOR: Exterior
+      INTERIOR: Interior
+      PRODUCT: Producto
+      AT_WORK: En el trabajo
+      TEAMS: Equipo
+  performance:
+    title: Rendimiento
+    hint: Actividad diaria de Búsqueda y Maps de Google para esta ficha. Las impresiones cuentan a una persona una vez al día. Los datos pueden retrasarse unos días.
+    last7: Últimos 7 días
+    last30: Últimos 30 días
+    refresh: Actualizar
+    range: "{start} a {end}"
+    stale: Se muestra el último informe guardado porque no se pudo contactar con Google.
+    unavailable: El rendimiento aún no está disponible. Selecciona una ubicación y asegúrate de que el acceso a la API de Perfil de Empresa en Google esté aprobado.
+    keywords: Palabras de búsqueda
+    keywordsRange: "{start} a {end}"
+    keywordsEmpty: No hay palabras de búsqueda en este periodo.
+    belowThreshold: Por debajo de {threshold}
+    searchMapsSplit: "{search} Búsqueda · {maps} Maps"
+    ofImpressions: "{percent}% de las vistas"
+    charts:
+      impressions: Vistas en el tiempo
+      actions: Acciones de clientes
+    metrics:
+      impressions: Impresiones
+      impressionsSearch: Impresiones en Búsqueda
+      impressionsMaps: Impresiones en Maps
+      websiteClicks: Clics al sitio
+      callClicks: Llamadas
+      directionRequests: Indicaciones
+      messagingClicks: Mensajes
+      bookings: Reservas
+      foodMenuClicks: Clics del menú
+  posts:
+    title: Entradas
+    hint: Publica una entrada de Google desde Hacado. Las fotos opcionales deben ser Recursos públicos.
+    summary: ¿Qué debe decir la entrada?
+    characterCount: "{count} / {max}"
+    create: Publicar entrada
+    edit: Editar entrada
+    update: Actualizar entrada
+    delete: Eliminar entrada
+    deleteConfirm: ¿Eliminar esta entrada de Google?
+    empty: Aún no hay entradas de Google.
+    columns:
+      summary: Entrada
+      topic: Tipo
+      state: Estado
+    photo: Foto
+    removePhoto: Quitar foto
+    ctaType: Botón
+    ctaUrl: Enlace opcional del botón
+    cta:
+      BOOK: Reservar
+      ORDER: Pedir
+      SHOP: Comprar
+      LEARN_MORE: Más información
+      SIGN_UP: Registrarse
+      CALL: Llamar
+    eventTitle: Título del evento
+    topics:
+      STANDARD: Novedad
+      EVENT: Evento
+      OFFER: Oferta
+  save: Guardar
+  cancel: Cancelar
   import: Importar desde Google
   push: Actualizar ficha de Google
   keepBoth: Conservar ambos
   confirmPrimary: Confirmar el cambio de nombre, dirección o categorías en Google
   weeklyScheduleRequired: Instala Horario semanal para guardar estas fechas de Google en Hacado
+  listing:
+    categoriesTitle: Categorías de Google
+    categoriesHint: Aparecen en Búsqueda y Maps. No son el sector que usa tu sitio.
+    comparisonTitle: Hacado y Google
+    comparisonHint: Activa los campos que difieren y cópialos en un sentido. Los que coinciden no cambian.
+    statusMatch: Coinciden
+    statusDifferent: Distintos
+    statusBlocked: No se puede importar
+    primaryBadge: Requiere confirmación
+    differCount: "{count} distintos"
+    allMatch: Todo coincide
+    selectDifferent: Activar los distintos
+    clearSelection: Borrar selección
+    importTitle: Usar Google en Hacado
+    importDescription: Copia en este espacio de trabajo los valores de Google que estén activados.
+    pushTitle: Usar Hacado en Google
+    pushDescription: Copia en la ficha de Google los valores de Hacado que estén activados.
+    missing: Sin definir
+    closed: Cerrado
+    noSelection: Activa al menos un campo que difiera.
+    removeCategory: Quitar {category}
   field: Campo
   hacado: Hacado
   google: Google
@@ -55,6 +190,7 @@ statusText:
   redirect_request_does_not_contain_app_id: La solicitud de redirección no contiene el ID de la app
   redirect_request_does_not_contain_authorization_code: La solicitud de redirección no contiene el código de autorización
   app_was_not_authorized_properly: La app no se autorizó correctamente
+  authorization_expired: La sesión de Google caducó. Vuelve a conectar para gestionar esta ficha.
   app_was_not_given_required_scopes: La app no recibió los permisos necesarios
   failed_to_get_user_email: No se pudo obtener el correo del usuario
   missing_oauth_config: OAuth de Perfil de Empresa en Google no está configurado. Define GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID y GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
@@ -64,28 +200,62 @@ statusText:
 toast:
   changes_saved: Tus cambios se guardaron.
   request_error: Hubo un problema con tu solicitud.
+  reconnect_required: La sesión de Google caducó. Vuelve a conectar la app para continuar.
   location_list_error: No se pudieron cargar las ubicaciones de Perfil de Empresa en Google
 needsAttention:
   location:
     title: Termina la configuración de Perfil de Empresa en Google
     description: Selecciona la ficha de Google que pertenece a este espacio.
     action: Configurar
+  reconnect:
+    title: Vuelve a conectar Perfil de Empresa en Google
+    description: La sesión de Google caducó. Conecta de nuevo para gestionar la ficha, las fotos y las entradas.
+    action: Reconectar
 block:
   reviewsContainer:
     displayName: Reseñas de Google
   gbpAppId:
-    label: Perfil de Empresa en Google
-    helperText: Elige el Perfil de Empresa en Google conectado que alimenta estas reseñas.
+    label: Ficha de Google
+    helperText: Elige de qué Perfil de Empresa en Google salen estas reseñas.
   take:
-    label: Número de reseñas
+    label: Cuántas mostrar
+    helperText: El número máximo de reseñas que se muestran.
   sort:
-    label: Orden
-    newest: Más recientes primero
-    highest: Mejor valoradas primero
-  itemName:
-    label: Nombre del elemento
-    helperText: Nombre de la lista de reseñas que reciben los bloques hijos (por ejemplo review). Los bloques repetibles leen cada elemento con este nombre.
+    label: Mostrar primero
+    helperText: Elige si aparecen primero las reseñas más nuevas o las mejor valoradas.
+    newest: Reseñas más recientes
+    highest: Mejores valoraciones
+  fiveStarOnly:
+    label: Solo reseñas de 5 estrellas
+  withTextOnly:
+    label: Solo reseñas con comentario escrito
+  generateJsonLd:
+    label: Incluir para buscadores
+    helperText: Añade información oculta para que los buscadores vean tu valoración de Google y las reseñas de esta página. Déjalo activado salvo que te pidan desactivarlo.
+  arrayName:
+    label: Nombre de la lista
+    helperText: Solo hace falta si esta página tiene más de una lista de reseñas de Google. En general puedes dejar reviews.
   empty:
     title: Conecta Perfil de Empresa en Google
     description: Selecciona una app de Perfil de Empresa en Google para cargar las reseñas.
   attribution: Reseñas de Google
+ai:
+  open: Preguntar a Avo…
+  actions:
+    writePost: Escribir entrada
+    shortenPost: Acortar entrada
+    customInstruction: Instrucción personalizada
+  tools:
+    loadingListing: Cargando ficha de Google…
+    loadingPerformance: Cargando rendimiento de Google…
+    loadingPhotos: Cargando fotos de Google…
+    loadingPosts: Cargando entradas de Google…
+    loadingPublicPhotos: Cargando fotos públicas…
+    proposingListingUpdate: Preparando actualización de la ficha de Google…
+    proposingHoursPush: Preparando actualización del horario de Google…
+    proposingHoursAutoUpdate: Preparando el ajuste de horario automático…
+    proposingAddPhoto: Preparando la subida de la foto a Google…
+    proposingDeletePhoto: Preparando la eliminación de la foto de Google…
+    proposingCreatePost: Preparando la entrada de Google…
+    proposingUpdatePost: Preparando la actualización de la entrada de Google…
+    proposingDeletePost: Preparando la eliminación de la entrada de Google…

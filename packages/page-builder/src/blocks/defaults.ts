@@ -44,6 +44,7 @@ import { PageHeroPropsDefaults } from "./page-hero/schema";
 import { PageLayoutDefaultProps } from "./page-layout/defaults";
 import { PhraseCyclePropsDefaults } from "./phrase-cycle/defaults";
 import { PopupPropsDefaults } from "./popup/defaults";
+import { RatingStarsPropsDefaults } from "./rating-stars/defaults";
 import { RedirectPropsDefaults } from "./redirect/schema";
 import { SpacerPropsDefaults } from "./spacer/defaults";
 import { StickyBannerPropsDefaults } from "./sticky-banner/defaults";
@@ -101,6 +102,7 @@ export const EditorBlockDefaults: Record<string, unknown> = {
   PageLayout: PageLayoutDefaultProps,
   PhraseCycle: PhraseCyclePropsDefaults,
   Popup: PopupPropsDefaults,
+  RatingStars: RatingStarsPropsDefaults,
   Redirect: RedirectPropsDefaults,
   Spacer: SpacerPropsDefaults,
   StickyBanner: StickyBannerPropsDefaults,
@@ -147,6 +149,7 @@ export {
   PageLayoutDefaultProps,
   PhraseCyclePropsDefaults,
   PopupPropsDefaults,
+  RatingStarsPropsDefaults,
   RedirectPropsDefaults,
   SpacerPropsDefaults,
   StickyBannerPropsDefaults,

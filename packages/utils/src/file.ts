@@ -84,9 +84,14 @@ export const isLibraryPublicCandidate = (asset: {
 
 export const buildAssetUrl = (websiteUrl: string, filename: string) => {
   const base = websiteUrl.replace(/\/$/, "");
-  const path = `/assets/${filename.replace(/^\//, "")}`;
+  const encodedPath = filename
+    .replace(/^\//, "")
+    .split("/")
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join("/");
 
-  return `${base}${path}`;
+  return `${base}/assets/${encodedPath}`;
 };
 
 /**

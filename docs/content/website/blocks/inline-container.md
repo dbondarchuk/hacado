@@ -8,7 +8,7 @@ description: Inline Container block. Inline content, such as text and icons, kep
 
 ## Where it goes
 
-Anywhere inline content is allowed: inside a **Heading**, **Button**, **Link**, or another **Inline Container**. It accepts **Inline text**, **Icon**, and other inline blocks.
+Anywhere inline content is allowed: inside a **Heading**, **Button**, **Link**, or another **Inline Container**. It accepts **Inline text**, **Icon**, **Rating Stars**, and other inline blocks.
 
 ## Fields
 
@@ -60,6 +60,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 
 - [Inline text](/docs/website/blocks/inline-text)
 - [Icon](/docs/website/blocks/icon)
+- [Rating Stars](/docs/website/blocks/rating-stars)
 - [Button](/docs/website/blocks/button)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

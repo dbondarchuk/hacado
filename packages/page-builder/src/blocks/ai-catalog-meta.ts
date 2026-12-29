@@ -86,6 +86,16 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
   Accordion: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
   AccordionItem: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
   InlineContainer: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
+  RatingStars: {
+    aiCapabilities: [],
+    tags: ["rating", "stars", "icon"],
+    capabilities: ["icon", "inline"],
+    aiDescription: [
+      "Star rating display. Styles (size, color, fill) apply to each star, not the row.",
+      "props.rating is the filled value (number or {{ review.rating }}). props.totalStars is the scale (default 5, max 10).",
+      "props.showUnfilledStars (default true) also renders empty outline stars; set false to show only filled stars, including a partial last star.",
+    ].join(" "),
+  },
   MarketingScrollingLogos: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
   MarketingFeaturesShowcase: { aiCapabilities: LAYOUT_AI_CAPABILITIES },
   Table: { aiCapabilities: LAYOUT_AI_CAPABILITIES },

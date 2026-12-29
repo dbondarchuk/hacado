@@ -37,7 +37,7 @@ const getAppPage = cache(async (path: string) => {
     }))
     .find(
       ({ app, menuItems }) =>
-        app.type === "complex" &&
+        (app.type === "complex" || app.type === "oauth") &&
         menuItems?.some(({ href }) => href.toLocaleLowerCase() === path),
     );
 

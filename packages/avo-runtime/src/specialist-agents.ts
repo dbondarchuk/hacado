@@ -50,11 +50,17 @@ import {
   textMessageNeedsQualityFix,
 } from "@hacado/ai-builder-text-message";
 import { getAIProvider, resolveModelForTask } from "@hacado/ai-core";
+import {
+  canAccessAppAiInstance,
+  loadOwnerMemberIds,
+  resolveAppAiCapabilityAuth,
+  resolveConnectedAppTarget,
+} from "@hacado/ai-tools";
 import { editorHistoryReducer } from "@hacado/builder/editor-reducer";
 import { EmailLayoutDefaultProps } from "@hacado/email-builder/blocks/defaults";
 import { getLoggerFactory } from "@hacado/logger";
 import { PageLayoutDefaultProps } from "@hacado/page-builder/blocks/defaults";
-import type { IAIAgentProvider } from "@hacado/types/apps";
+import type { AIAgentDescriptor, IAIAgentProvider } from "@hacado/types/apps";
 import { colors, themeColorPresets } from "@hacado/types/configuration/styling";
 import type { EventSource } from "@hacado/types/events";
 import type {
@@ -1499,10 +1505,45 @@ async function runPlatformBuilderAgent(input: {
   }
 }
 
+async function canUseAppAgent(
+  services: IServicesContainer,
+  user: SessionUser,
+  appData: { _id: unknown; name: string; memberId: string },
+  agent: AIAgentDescriptor,
+  ownerMemberIds: ReadonlySet<string>,
+): Promise<boolean> {
+  const target = resolveConnectedAppTarget(services, appData.name);
+  if (!canAccessAppAiInstance(user, appData, target, ownerMemberIds)) {
+    return false;
+  }
+
+  const auth = resolveAppAiCapabilityAuth(target, agent.auth);
+  if (
+    auth.requiredPermission &&
+    !meetsRequiredPermission(user, auth.requiredPermission)
+  ) {
+    return false;
+  }
+
+  if (
+    auth.subscriptionFeature &&
+    !canUseFeature(
+      user.subscriptionPlanTier,
+      auth.subscriptionFeature as Parameters<typeof canUseFeature>[1],
+    )
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 async function listAppAgents(
   services: IServicesContainer,
+  user: SessionUser,
 ): Promise<AvoAgentListItem[]> {
   const agents: AvoAgentListItem[] = [];
+  const ownerMemberIds = await loadOwnerMemberIds(services);
 
   await services.connectedAppsService.invokeAppsByScope<IAIAgentProvider, void>(
     "ai-agent-provider",
@@ -1512,6 +1553,18 @@ async function listAppAgents(
       const listed = await service.listAgents(appData);
 
       for (const agent of listed) {
+        if (
+          !(await canUseAppAgent(
+            services,
+            user,
+            appData,
+            agent,
+            ownerMemberIds,
+          ))
+        ) {
+          continue;
+        }
+
         agents.push({
           id: formatAppAgentId(String(appData._id), agent.id),
           label: agent.label,
@@ -1549,6 +1602,7 @@ async function runAppAgent(input: {
   }
 
   let result: AvoAgentRunResult | null = null;
+  const ownerMemberIds = await loadOwnerMemberIds(input.services);
 
   await input.services.connectedAppsService.invokeAppsByScope<
     IAIAgentProvider,
@@ -1558,6 +1612,23 @@ async function runAppAgent(input: {
     async (appData, service) => {
       if (String(appData._id) !== parsed.appId) return;
       if (typeof service.runAgent !== "function") return;
+      if (typeof service.listAgents !== "function") return;
+
+      const listed = await service.listAgents(appData);
+      const agent = listed.find((entry) => entry.id === parsed.localAgentId);
+      if (
+        !agent ||
+        !(await canUseAppAgent(
+          input.services,
+          input.user,
+          appData,
+          agent,
+          ownerMemberIds,
+        ))
+      ) {
+        result = { status: "error", message: "Forbidden" };
+        return;
+      }
 
       result = await service.runAgent(
         appData,
@@ -1618,7 +1689,7 @@ export function createAvoAgentToolDeps(input: {
         organizationId,
       )("listAgents");
 
-      const appAgents = await listAppAgents(services);
+      const appAgents = await listAppAgents(services, user);
 
       logger.debug(
         {
