@@ -1029,7 +1029,13 @@ describe("holiday calendar", () => {
         ...base,
         settings: {
           ...defaultInsightSettings,
-          disabledOccasions: ["new-year"],
+          insights: {
+            ...defaultInsightSettings.insights,
+            seasonal: {
+              ...defaultInsightSettings.insights.seasonal,
+              disabledOccasions: ["new-year"],
+            },
+          },
         },
       }).length,
       0,
@@ -1040,6 +1046,46 @@ describe("holiday calendar", () => {
 });
 
 describe("core insight detectors", () => {
+  it("keeps disabled core and app detectors in the settings registry only", async () => {
+    apps = [
+      row({
+        _id: "registry-install",
+        name: "waitlist",
+        status: "connected",
+        scopes: ["avo-insight-provider"],
+        provider: {
+          getInsightDetectors: () => [
+            {
+              id: "waitlist",
+              cadence: "daily",
+              events: [],
+              detect: async () => [],
+            },
+          ],
+        },
+      }),
+    ];
+
+    const service = new AvoInsightsService(organizationId, services);
+    service.settings = async () => ({
+      ...defaultInsightSettings,
+      insights: {
+        seasonal: {
+          ...defaultInsightSettings.insights.seasonal,
+          disable: true,
+        },
+        "app:registry-install:waitlist": { disable: true },
+      },
+    });
+
+    const enabled = await service.detectors(now);
+    const registry = await service.detectors(now, true);
+    for (const id of ["seasonal", "app:registry-install:waitlist"]) {
+      assert.ok(!enabled.some((detector) => detector.id === id));
+      assert.ok(registry.some((detector) => detector.id === id));
+    }
+  });
+
   it("pauses capacity insights without disabling waitlist providers", async () => {
     apps = [
       row({
@@ -1142,6 +1188,30 @@ describe("core insight detectors", () => {
       );
 
       assert.ok(!detectors.some((d) => d.feature));
+    }
+  });
+
+  it("only exposes team comparison when the subscription allows multiple users", async () => {
+    for (const availableUsers of [1, 5]) {
+      const service = new AvoInsightsService(organizationId, {
+        ...services,
+        organizationService: {
+          getOrganization: async () => ({
+            feesExempt: false,
+            polarSubscriptionStatus: "active",
+            polarSubscriptionProductId: "test-free",
+            availableUsers,
+          }),
+        },
+      } as unknown as IServicesContainer);
+
+      for (const includeDisabled of [false, true]) {
+        const detectors = await service.detectors(now, includeDisabled);
+        assert.equal(
+          detectors.some((detector) => detector.id === "staff-capacity"),
+          availableUsers > 1,
+        );
+      }
     }
   });
 
@@ -2149,6 +2219,43 @@ describe("access and insight lifecycle", () => {
       (await service.preparationSummary(record, access, "another brief"))
         .readyAssets,
       [],
+    );
+  });
+
+  it("hides existing insights when team seats or core features are unavailable", () => {
+    const access = {
+      user: {
+        ...user,
+        availableUsers: 1,
+        subscriptionPlanTier: "solo" as const,
+      },
+      accessibleAppIds: new Set<string>(),
+    };
+
+    const teamInsight = { ...insight(), detectorId: "staff-capacity" };
+    assert.equal(canReadInsight(teamInsight, access), false);
+    assert.equal(
+      canReadInsight(teamInsight, {
+        ...access,
+        user: { ...access.user, availableUsers: 5 },
+      }),
+      true,
+    );
+
+    assert.equal(
+      canReadInsight(teamInsight, {
+        ...access,
+        user: { ...access.user, feesExempt: true },
+      }),
+      true,
+    );
+
+    assert.equal(
+      canReadInsight(
+        { ...insight(), detectorId: "revenue", feature: undefined },
+        { ...access, user: { ...access.user, subscriptionPlanTier: "free" } },
+      ),
+      false,
     );
   });
 

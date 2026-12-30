@@ -1,4 +1,8 @@
-import { getServicesContainer, getSession } from "@/app/utils";
+import {
+  getOrganizationId,
+  getServicesContainer,
+  getSession,
+} from "@/app/utils";
 import { ScheduleAppointmentButton } from "@/components/admin/appointments/schedule-appointment-button";
 import { AppointmentsTable } from "@/components/admin/appointments/table/table";
 import { AppointmentsTableAction } from "@/components/admin/appointments/table/table-action";
@@ -12,6 +16,7 @@ import { AvoInsights } from "@/components/admin/dashboard/avo-insights/insights"
 import PageContainer from "@/components/admin/layout/page-container";
 import { PaymentsTable } from "@/components/admin/payments/table/table";
 import { PaymentsTableAction } from "@/components/admin/payments/table/table-action";
+import { avoInsightsUiEnabled } from "@/lib/avo/insight-access";
 import { sessionCanUseFeature } from "@/lib/billing/subscription-plan-access";
 import {
   appointmentsSearchParamsCache,
@@ -45,7 +50,7 @@ import {
   TabsTrigger,
   TabsViaUrl,
 } from "@hacado/ui/tabs";
-import { canUseAvoInsights, hasPermission } from "@hacado/utils/permissions";
+import { hasPermission } from "@hacado/utils/permissions";
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -107,10 +112,17 @@ export default async function CustomerPage(props: Props) {
   const logger = getLoggerFactory("AdminPages")("customer-detail");
   const t = await getI18nAsync("admin");
   const tAll = await getI18nAsync();
-  const [servicesContainer, session] = await Promise.all([
+  const [servicesContainer, session, organizationId] = await Promise.all([
     getServicesContainer(),
     getSession(),
+    getOrganizationId(),
   ]);
+
+  const showInsights = await avoInsightsUiEnabled(
+    session.user,
+    organizationId,
+    servicesContainer,
+  );
 
   const canUpdateCustomer = hasPermission(session.user, "customer", "update");
   const canUsePackages = sessionCanUseFeature(session, "packages");
@@ -139,7 +151,7 @@ export default async function CustomerPage(props: Props) {
     (tab) =>
       (tab !== packagesTab || canUsePackages) &&
       (tab !== paymentsTab || canUsePayments) &&
-      (tab !== insightsTab || canUseAvoInsights(session.user)),
+      (tab !== insightsTab || showInsights),
   );
 
   const allTabValues = [...visibleStaticTabs, ...dynamicTabHrefs];
@@ -156,6 +168,10 @@ export default async function CustomerPage(props: Props) {
   }
 
   if (activeTab === paymentsTab && !canUsePayments) {
+    redirect(`/dashboard/customers/${params.id}/${detailsTab}`);
+  }
+
+  if (activeTab === insightsTab && !showInsights) {
     redirect(`/dashboard/customers/${params.id}/${detailsTab}`);
   }
 
@@ -296,7 +312,7 @@ export default async function CustomerPage(props: Props) {
               />
             )}
           </TabsContent>
-          {activeTab === insightsTab && canUseAvoInsights(session.user) && (
+          {activeTab === insightsTab && showInsights && (
             <TabsContent value={insightsTab} className="mt-0">
               <AvoInsights entityId={customer._id} entityType="customer" />
             </TabsContent>

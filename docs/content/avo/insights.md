@@ -12,7 +12,7 @@ Finding an insight does not send a message or publish content. You choose the ne
 
 You must be the workspace **owner** or an **admin**. Coordinators and staff do not have access to insights. The insights and materials you see also depend on your plan, permissions, and connected apps.
 
-Insights are enabled by default. Owners and admins can change this under **Settings → Avo Insights**. See **[Insight settings](/docs/settings/avo-insights)**.
+Insights are enabled by default. Owners and admins can change this under **Settings → Avo Insights**. Turning insights off hides this tab until they are turned back on. See **[Insight settings](/docs/settings/avo-insights)**.
 
 ## Open your insights
 
@@ -123,5 +123,5 @@ You can still review prepared materials after an opportunity resolves. New prepa
 ## Related
 
 - **[Preparing insight materials](./preparing-insight-materials)** — create drafts, review them, and approve a next step.
-- **[Insight settings](/docs/settings/avo-insights)** — enable insights and choose seasonal occasions.
+- **[Insight settings](/docs/settings/avo-insights)** — enable insights, choose types, and plan seasonal occasions.
 - **[Using Avo](./using-avo)** — ask questions and attach what you are working on.

@@ -81,9 +81,20 @@ export const requestSchema = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("settings"),
     enabled: z.boolean(),
-    leadDays: z.number().int().min(7).max(60),
-    disabledOccasions: z.array(z.string().max(100)).max(100),
-    regionalOccasions: z.array(z.string().max(200)).max(100),
+    insights: z
+      .object({
+        seasonal: z
+          .object({
+            disable: z.boolean().optional(),
+            leadDays: z.number().int().min(7).max(60),
+            disabledOccasions: z.array(z.string().max(100)).max(100),
+            regionalOccasions: z.array(z.string().max(200)).max(100),
+          })
+          .catchall(z.unknown()),
+      })
+      .catchall(
+        z.object({ disable: z.boolean().optional() }).catchall(z.unknown()),
+      ),
   }),
   z.object({
     operation: z.literal("emailDraft"),

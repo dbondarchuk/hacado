@@ -72,7 +72,7 @@ const detectorEvents: Record<string, string[]> = {
   seasonal: ["settings.updated", "app.*"],
 };
 
-const detectorFeatures: Record<
+export const detectorFeatures: Record<
   string,
   NonNullable<InsightCandidate["feature"]>
 > = {
@@ -147,6 +147,8 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
   ): AvoInsightDetector {
     return {
       id,
+      label: `admin.avoInsights.detectors.${id}` as AvoInsightDetector["label"],
+      category,
       cadence,
       feature: detectorFeatures[id],
       events: detectorEvents[id] ?? [],
@@ -188,6 +190,7 @@ export function createCoreDetectors(ctx: Context): AvoInsightDetector[] {
                 ? 8 * 86400000
                 : 36 * 3600000,
           category,
+          feature: detectorFeatures[id],
           priority: "normal",
           entityRefs: [],
           memberIds: [],

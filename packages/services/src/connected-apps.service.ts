@@ -69,10 +69,17 @@ export class ConnectedAppsService
 {
   public getAppMetadata(
     appName: string,
-  ): Pick<App, "target" | "minimumPlanTier"> | undefined {
+  ):
+    | (Pick<App, "target" | "minimumPlanTier"> &
+        Partial<Pick<App, "displayName">>)
+    | undefined {
     const app = ServiceAvailableApps[appName];
     return app
-      ? { target: app.target, minimumPlanTier: app.minimumPlanTier }
+      ? {
+          target: app.target,
+          minimumPlanTier: app.minimumPlanTier,
+          displayName: app.displayName,
+        }
       : undefined;
   }
 

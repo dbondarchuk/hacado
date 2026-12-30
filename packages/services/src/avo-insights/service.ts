@@ -34,12 +34,14 @@ import {
   canUseAvoInsights,
   hasPermission,
   meetsRequiredPermission,
+  subscriptionAllowsMultipleUsers,
 } from "@hacado/utils/permissions";
 import { canUseFeature } from "@hacado/utils/subscription";
 import { DateTime } from "luxon";
 import type { AnyBulkWriteOperation, Document } from "mongodb";
 import { createHash, randomUUID } from "node:crypto";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
+import { resolveAvailableUsers } from "../billing/user-slots";
 import { getDbConnection } from "../database";
 import {
   coreTemplateResourceProvider,
@@ -47,7 +49,7 @@ import {
   resolveTemplateResourceProvider,
 } from "../template-resources";
 import { insightMaterialCatalog } from "./app-materials";
-import { createCoreDetectors } from "./detectors";
+import { createCoreDetectors, detectorFeatures } from "./detectors";
 import {
   buildInsightEmailDraft,
   getInsightEmailAction,
@@ -72,9 +74,9 @@ export const insightCollections = {
 
 export const defaultInsightSettings: InsightSettings = {
   enabled: true,
-  leadDays: 21,
-  disabledOccasions: [],
-  regionalOccasions: [],
+  insights: {
+    seasonal: { leadDays: 21, disabledOccasions: [], regionalOccasions: [] },
+  },
 };
 
 export function insightId(
@@ -114,9 +116,14 @@ export function canReadInsight(insight: AvoInsight, access: InsightAccess) {
     return false;
   }
 
+  const feature = insight.feature ?? detectorFeatures[insight.detectorId];
+  if (feature && !canUseFeature(user.subscriptionPlanTier, feature)) {
+    return false;
+  }
+
   if (
-    insight.feature &&
-    !canUseFeature(user.subscriptionPlanTier, insight.feature)
+    insight.detectorId === "staff-capacity" &&
+    !subscriptionAllowsMultipleUsers(user.availableUsers, user.feesExempt)
   ) {
     return false;
   }
@@ -175,27 +182,41 @@ export class AvoInsightsService {
         .map((s) => s.trim())
         .includes(this.organizationId);
 
-    return {
-      ...defaultInsightSettings,
-      enabled: env,
-      ...(stored
-        ? {
-            enabled: stored.enabled,
-            leadDays: stored.leadDays,
-            disabledOccasions: stored.disabledOccasions,
-            regionalOccasions: stored.regionalOccasions,
-          }
-        : {}),
-    };
+    return stored
+      ? { enabled: stored.enabled, insights: stored.insights }
+      : { ...defaultInsightSettings, enabled: env };
   }
   async setSettings(settings: InsightSettings) {
     await (await getDbConnection())
       .collection(insightCollections.settings)
       .updateOne(
         { organizationId: this.organizationId },
-        { $set: { ...settings, organizationId: this.organizationId } },
+        {
+          $set: {
+            enabled: settings.enabled,
+            insights: settings.insights,
+            organizationId: this.organizationId,
+          },
+        },
         { upsert: true },
       );
+
+    const disabledIds = Object.entries(settings.insights ?? {})
+      .filter(([, value]) => value.disable)
+      .map(([id]) => id);
+
+    if (disabledIds.length) {
+      await (await getDbConnection())
+        .collection(insightCollections.insights)
+        .updateMany(
+          {
+            organizationId: this.organizationId,
+            status: "active",
+            detectorId: { $in: disabledIds },
+          },
+          { $set: { status: "invalidated", updatedAt: new Date() } },
+        );
+    }
 
     if (settings.enabled) await this.ensureScheduler();
     else {
@@ -210,7 +231,7 @@ export class AvoInsightsService {
       { id: `avo-insights-${this.organizationId}`, every: 30 * 60_000 },
     );
   }
-  async detectors(now: Date) {
+  async detectors(now: Date, includeDisabled = false) {
     const logger = getLoggerFactory(
       "AvoInsights",
       this.organizationId,
@@ -238,7 +259,15 @@ export class AvoInsightsService {
     // Keep the implementations available, but pause these low-value insights.
     const pausedCoreDetectors = new Set(["tomorrow", "upcoming-capacity"]);
     const detectors = coreDetectors.filter(
-      (detector) => eligible(detector) && !pausedCoreDetectors.has(detector.id),
+      (detector) =>
+        eligible(detector) &&
+        (detector.id !== "staff-capacity" ||
+          subscriptionAllowsMultipleUsers(
+            resolveAvailableUsers(org),
+            org?.feesExempt,
+          )) &&
+        !pausedCoreDetectors.has(detector.id) &&
+        (includeDisabled || !settings.insights?.[detector.id]?.disable),
     );
 
     const eligibleCoreCount = detectors.length;
@@ -290,13 +319,20 @@ export class AvoInsightsService {
         }
 
         const id = `app:${app._id}:${detector.id}`;
+        if (!includeDisabled && settings.insights?.[id]?.disable) continue;
+
         detectors.push({
           ...detector,
           id,
+          appName: app.name,
+          appDisplayName: this.services.connectedAppsService.getAppMetadata(
+            app.name,
+          )?.displayName,
           async detect(context) {
             return (await detector.detect(context)).map((candidate) => ({
               ...candidate,
               detectorId: id,
+              feature: candidate.feature ?? detector.feature,
               appIds: [...new Set([...candidate.appIds, app._id])],
             }));
           },
@@ -922,6 +958,19 @@ export class AvoInsightsService {
 
     if (user.subscriptionPlanTier === BillingPlanTier.Free) {
       conditions.push({ feature: { $nin: [...FREE_TIER_DISABLED_FEATURES] } });
+      conditions.push({
+        detectorId: {
+          $nin: Object.entries(detectorFeatures)
+            .filter(([, feature]) => FREE_TIER_DISABLED_FEATURES.has(feature))
+            .map(([id]) => id),
+        },
+      });
+    }
+
+    if (
+      !subscriptionAllowsMultipleUsers(user.availableUsers, user.feesExempt)
+    ) {
+      conditions.push({ detectorId: { $ne: "staff-capacity" } });
     }
 
     if (!hasPermission(user, "appointment", "readAll")) {

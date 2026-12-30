@@ -19,6 +19,7 @@ import {
 import { UpcomingAppointments } from "@/components/admin/dashboard/upcoming-appointments/upcoming-appointments";
 import { WeekSnapshot } from "@/components/admin/dashboard/week-snapshot/week-snapshot";
 import PageContainer from "@/components/admin/layout/page-container";
+import { avoInsightsUiEnabled } from "@/lib/avo/insight-access";
 import { sessionCanUseFeature } from "@/lib/billing/subscription-plan-access";
 import { DashboardTabInjectorApps } from "@hacado/app-store/injectors/dashboard-tab";
 import { getI18nAsync } from "@hacado/i18n/server";
@@ -34,7 +35,6 @@ import {
 import {
   canSeeAllCalendarMembers,
   canUpdateAppointments,
-  canUseAvoInsights,
   canViewFinancials,
   resolveCalendarMemberId,
 } from "@hacado/utils/permissions";
@@ -85,7 +85,13 @@ export default async function Page(params: Params) {
   const tAdmin = await getI18nAsync("admin");
   const t = await getI18nAsync();
   const session = await getSession();
-  const showInsights = canUseAvoInsights(session?.user);
+  const organizationId = await getOrganizationId();
+  const showInsights = await avoInsightsUiEnabled(
+    session?.user,
+    organizationId,
+    servicesContainer,
+  );
+
   if (activeTab === "avo-insights" && !showInsights) redirect("/dashboard");
   const showFinancialKpis =
     sessionCanUseFeature(session, "financials") &&

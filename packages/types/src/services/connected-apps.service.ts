@@ -21,7 +21,10 @@ export interface IConnectedAppsService {
   /** Catalog metadata without importing app registrations into consumers. */
   getAppMetadata(
     appName: string,
-  ): Pick<App, "target" | "minimumPlanTier"> | undefined;
+  ):
+    | (Pick<App, "target" | "minimumPlanTier"> &
+        Partial<Pick<App, "displayName">>)
+    | undefined;
   createNewApp(
     name: string,
     memberId: string,

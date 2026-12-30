@@ -273,11 +273,20 @@ export type Occasion = {
   region?: string;
 };
 
+export type InsightConfiguration = {
+  disable?: boolean;
+  [key: string]: unknown;
+};
+
 export type InsightSettings = {
   enabled: boolean;
-  leadDays: number;
-  disabledOccasions: string[];
-  regionalOccasions: string[];
+  insights: Record<string, InsightConfiguration> & {
+    seasonal: InsightConfiguration & {
+      leadDays: number;
+      disabledOccasions: string[];
+      regionalOccasions: string[];
+    };
+  };
 };
 
 export type InsightPreparation = {
@@ -358,6 +367,10 @@ export type InsightDetectorContext = {
 
 export interface AvoInsightDetector {
   id: string;
+  label?: AllKeys;
+  appName?: string;
+  appDisplayName?: AllKeys;
+  category?: InsightCategory;
   cadence: "interval" | "daily" | "weekly";
   feature?: SubscriptionFeature;
   events: string[];

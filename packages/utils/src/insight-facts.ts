@@ -73,6 +73,8 @@ export function defineInsightDetector(input: {
 }): AvoInsightDetector {
   return {
     id: input.id,
+    label: input.label,
+    category: input.category,
     cadence: input.cadence,
     feature: input.feature,
     events: input.events,
@@ -89,6 +91,7 @@ export function defineInsightDetector(input: {
               : 36 * 3600000,
         detectorLabel: input.label,
         category: input.category,
+        feature: input.feature,
         priority: "normal",
         entityRefs: [],
         memberIds: [],

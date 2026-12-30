@@ -120,7 +120,7 @@ export function upcomingOccasions(input: {
         const id = `regional:${holiday.rule}`;
         if (
           !holiday.substitute &&
-          input.settings.regionalOccasions.includes(id)
+          input.settings.insights.seasonal.regionalOccasions.includes(id)
         ) {
           entries.push({
             id,
@@ -139,8 +139,8 @@ export function upcomingOccasions(input: {
 
       if (
         days < 0 ||
-        days > input.settings.leadDays ||
-        input.settings.disabledOccasions.includes(entry.id)
+        days > input.settings.insights.seasonal.leadDays ||
+        input.settings.insights.seasonal.disabledOccasions.includes(entry.id)
       ) {
         continue;
       }

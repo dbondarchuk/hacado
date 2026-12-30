@@ -20,9 +20,10 @@ export default async function Page() {
   if (!canUseAvoInsights(session?.user)) redirect("/dashboard");
   const { service, services } = await getInsightAccess();
   const t = await getI18nAsync("admin");
-  const [settings, general] = await Promise.all([
+  const [settings, general, detectors] = await Promise.all([
     service.settings(),
     services.configurationService.getConfiguration("general"),
+    service.detectors(new Date(), true),
   ]);
 
   return (
@@ -41,6 +42,15 @@ export default async function Page() {
         <PageHeader text={t("avoInsights.settingsDescription")} />
         <AvoInsightsSettingsForm
           initial={settings}
+          detectors={detectors.map(
+            ({ id, label, appName, appDisplayName, category }) => ({
+              id,
+              label,
+              appName,
+              appDisplayName,
+              category,
+            }),
+          )}
           regional={regionalOccasionOptions(
             general.address?.addressCountry ?? general.country,
             general.address?.addressRegion,
