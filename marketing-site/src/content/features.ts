@@ -355,7 +355,7 @@ export const features: Feature[] = [
       "Ready for ChatGPT and clearer Google results - without hiring a developer",
       "Your colors, fonts, logo, and design",
       "Free yourbusiness.hacado.me address or your own domain on Solo and Studio",
-      "Service menus, galleries, FAQ, blog, and gift cards",
+      "Service menus, galleries, FAQ, blog, gift cards, and live Google reviews when Google Business Profile is connected",
     ],
     detailHeadline: "Look like a studio, not a booking widget",
     sections: [
@@ -369,7 +369,7 @@ export const features: Feature[] = [
       },
       {
         title: "Your site is more than a booking link",
-        body: "Most schedulers give you a link. Hacado gives you pages: about, portfolio, pricing, policies, a blog if you want one, and a book button that stays on-brand. That is why people replace Calendly, Squarespace, or Fresha with a Hacado website, and why a new business can launch without buying a separate host.",
+        body: "Most schedulers give you a link. Hacado gives you pages: about, portfolio, pricing, policies, a blog if you want one, and a book button that stays on-brand. Connect Google Business Profile on Solo to drop a live Google reviews block on a page - the same stars as Maps, with Google attribution. That is why people replace Calendly, Squarespace, or Fresha with a Hacado website, and why a new business can launch without buying a separate host.",
       },
       {
         title: "Publish, then keep editing",
@@ -430,6 +430,10 @@ export const features: Feature[] = [
       {
         q: "Can I show a portfolio?",
         a: "Add gallery blocks and extra pages. Nail, tattoo, hair, and coaching sites all use the same builder.",
+      },
+      {
+        q: "Can I show Google reviews on a page?",
+        a: "Yes on Solo and Studio. Connect Google Business Profile, pick your listing, then in Templates search for Google and drag Google reviews onto the canvas. Unverified listings return no reviews from Google.",
       },
       {
         q: "What about a blog or announcements?",

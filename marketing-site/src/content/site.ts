@@ -278,6 +278,7 @@ export const plans: Plan[] = [
       "Waitlist that offers opened slots, intake forms, blog",
       "Booking funnel tracking",
       "Google Analytics 4 (page views + conversions)",
+      "Google Business Profile (listing, reviews, posts)",
       "Client self-service portal",
       "100 SMS credits every month",
       "90 days of activity history (instead of 30)",
@@ -344,6 +345,12 @@ export const planComparisonRows: {
   { feature: "Waitlist & forms", free: "-", solo: "Yes", studio: "Yes" },
   { feature: "Booking tracking", free: "-", solo: "Yes", studio: "Yes" },
   { feature: "Google Analytics 4", free: "-", solo: "Yes", studio: "Yes" },
+  {
+    feature: "Google Business Profile",
+    free: "-",
+    solo: "Yes",
+    studio: "Yes",
+  },
   {
     feature: "Activity history",
     free: "30 days",

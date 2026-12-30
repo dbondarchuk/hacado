@@ -162,7 +162,7 @@ export const integrationGroups: IntegrationGroup[] = [
   {
     title: "Marketing & analytics",
     intro:
-      "Show your Instagram posts on your site, and send page views and public conversions into Google Analytics 4 - without pasting embed codes or a gtag snippet by hand.",
+      "Show Instagram posts and Google reviews on your site, keep one Google listing in sync with Hacado, and send page views and public conversions into Google Analytics 4 - without pasting embed codes or a gtag snippet by hand.",
     items: [
       {
         name: "Instagram",
@@ -173,6 +173,14 @@ export const integrationGroups: IntegrationGroup[] = [
         docsPath: "/docs/apps/instagram",
       },
       {
+        name: "Google Business Profile",
+        src: "/assets/logos/google_business_profile.svg",
+        what: "Connect one Google listing so Hacado can compare name, hours, and booking links with Google, reply to reviews, manage photos and posts, read Search and Maps performance, and show live Google reviews on a page.",
+        why: "Clients already find you on Maps. The listing should match the site, unanswered reviews should not sit in another tab, and the same stars can live on your booking pages.",
+        how: "Apps → Store → Google Business Profile (Solo and Studio). Sign in with a Google account that can manage the listing, approve every permission, then pick the location. Until a location is saved, Needs attention asks you to finish setup. In the page builder, search Templates for Google and drag Google reviews onto a page.",
+        docsPath: "/docs/apps/google-business-profile",
+      },
+      {
         name: "Google Analytics",
         src: "/assets/logos/google_analytics.svg",
         what: "Connect a GA4 property so your public Hacado site loads the tag automatically, and bookings, waitlist joins, gift card purchases, package sales, and form submissions are recorded as conversions (visitor-originated actions only).",
@@ -181,7 +189,7 @@ export const integrationGroups: IntegrationGroup[] = [
         docsPath: "/docs/apps/google-analytics",
       },
     ],
-    maxColumns: 2,
+    maxColumns: 3,
   },
   {
     title: "Contacts",
@@ -215,5 +223,9 @@ export const integrations = [
   { name: "Square", src: "/assets/logos/square.svg" },
   { name: "Resend", src: "/assets/logos/resend.svg" },
   { name: "Google Analytics", src: "/assets/logos/google_analytics.svg" },
+  {
+    name: "Google Business Profile",
+    src: "/assets/logos/google_business_profile.svg",
+  },
   { name: "Instagram", src: "/assets/logos/instagram.svg" },
 ];

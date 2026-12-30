@@ -151,7 +151,7 @@ export const privacySections: LegalSection[] = [
       "Payments you enable: Stripe, Square, PayPal (and similar processors you connect).",
       "Communications: email delivery (including SMTP you configure) and vendors who provide text messaging (including Telnyx for platform texts, and TextBelt when a workspace uses that app). The same business information collected for text message sending and registration may be shared with those vendors as needed to send texts from a platform or dedicated number.",
       "AI providers that process prompts and related content so we can return drafts and edits in the product.",
-      "Integrations you connect: Google, Microsoft, Zoom, and other calendar or video providers.",
+      "Integrations you connect: Google (including Calendar, Analytics, and Business Profile), Microsoft, Zoom, and other calendar, video, listing, or analytics providers.",
       "Infrastructure, monitoring, and analytics providers (including Google Analytics on our marketing site where cookies are allowed).",
       "Professional advisers and authorities when required by law.",
     ],
@@ -311,7 +311,7 @@ export const termsSections: LegalSection[] = [
   {
     title: "Third-party services",
     paragraphs: [
-      "Calendar, video, SMS, email, and payment integrations are provided by third parties under their own terms. You authorize us to exchange data with providers you connect. We are not responsible for those providers’ availability, fees, or data practices beyond our own processing described in the Privacy Policy.",
+      "Calendar, video, SMS, email, payment, listing, and analytics integrations are provided by third parties under their own terms. You authorize us to exchange data with providers you connect. We are not responsible for those providers’ availability, fees, or data practices beyond our own processing described in the Privacy Policy.",
     ],
   },
   {
