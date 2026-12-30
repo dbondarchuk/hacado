@@ -1,3 +1,4 @@
+import type { AppLogger } from "@hacado/logger";
 import { IPaymentLinkProvider } from "@hacado/types/apps";
 import {
   GiftCard,
@@ -968,7 +969,7 @@ export class GiftCardsService extends BaseService implements IGiftCardsService {
   private async canSetGiftCardStatus(
     giftCard: GiftCardListModel,
     status: GiftCardStatus,
-    logger: ReturnType<GiftCardsService["loggerFactory"]>,
+    logger: AppLogger,
   ): Promise<boolean> {
     if (status !== "active") {
       return true;

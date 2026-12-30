@@ -73,8 +73,15 @@ export const timeToDuration = (
   return time.hours * 60 + time.minutes;
 };
 
+export type WeeksDuration = {
+  weeks: number;
+  days: number;
+  hours: number;
+  minutes: number;
+};
+
 export const weeks = {
-  durationToTime: (minutes: number) => {
+  durationToTime: (minutes: number): WeeksDuration => {
     const duration = Duration.fromObject({ minutes }).shiftTo(
       "weeks",
       "days",

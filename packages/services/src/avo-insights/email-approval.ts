@@ -8,6 +8,7 @@ import type {
 } from "@hacado/types/avo-insights";
 import type { EmailCommunicationDraft } from "@hacado/types/communication";
 import { sendEmailCommunicationRequestSchema } from "@hacado/types/communication";
+import type { IAvoInsightsService } from "@hacado/types/services";
 import { formatArguments } from "@hacado/utils/format-arguments";
 import { hasPermission } from "@hacado/utils/permissions";
 import { getTemplateArguments } from "@hacado/utils/template-arguments";
@@ -24,11 +25,11 @@ import {
   mergeBindingArguments,
   resolveMaterialBinding,
 } from "./material-bindings";
-import { AvoInsightsService, insightCollections, insightId } from "./service";
+import { insightCollections, insightId } from "./service";
 
 /** An edited draft still needs a current, organization-scoped insight approval. */
 export async function queueInsightEmail(
-  service: AvoInsightsService,
+  service: IAvoInsightsService,
   access: InsightAccess,
   input: {
     preparationId: string;

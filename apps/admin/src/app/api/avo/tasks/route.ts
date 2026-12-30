@@ -39,6 +39,7 @@ import {
   markAvoTaskSeen,
   markAvoTasksSeen,
   transitionAvoTask,
+  type AvoTask,
 } from "@hacado/avo-runtime/tasks";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
@@ -635,9 +636,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const respondToExisting = async (
-        existing: NonNullable<Awaited<ReturnType<typeof getAvoTask>>>,
-      ) => {
+      const respondToExisting = async (existing: AvoTask) => {
         if (
           existing.conversationId !== body.conversationId ||
           existing.userMessageId !== body.userMessageId

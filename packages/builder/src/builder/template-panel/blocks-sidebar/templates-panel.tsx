@@ -25,6 +25,8 @@ import {
   useEditorArgs,
   useTemplates,
 } from "../../../documents/editor/context";
+import type { TEditorConfiguration } from "../../../documents/editor/core";
+import type { EditorHistoryEntry } from "../../../documents/editor/history";
 import {
   isLayoutTemplate,
   isSectionTemplate,
@@ -101,10 +103,10 @@ const TemplatesPanelContent = memo(
 );
 
 function applyLayoutToDocument(
-  document: ReturnType<typeof useDocument>,
+  document: TEditorConfiguration,
   template: LayoutTemplateDefinition,
   t: I18nFn<undefined, undefined>,
-  dispatchAction: ReturnType<typeof useDispatchAction>,
+  dispatchAction: (action: EditorHistoryEntry) => void,
   layoutContext: LayoutTemplateContext,
   pageSlug: unknown,
   useSuggestedStyles: boolean,

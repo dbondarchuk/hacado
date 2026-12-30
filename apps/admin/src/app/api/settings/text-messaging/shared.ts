@@ -1,8 +1,8 @@
-import { getServicesContainer } from "@/app/utils";
 import { memberEventSource } from "@hacado/types/events";
+import type { IServicesContainer } from "@hacado/types/services";
 
 export const publicPageUrl = async (
-  services: Awaited<ReturnType<typeof getServicesContainer>>,
+  services: IServicesContainer,
   websiteUrl: string,
   pageId: string | undefined,
 ) => {
@@ -59,7 +59,7 @@ const pngFileFromDataUrl = (dataUrl: string) => {
 };
 
 export async function storeOptInImage(input: {
-  services: Awaited<ReturnType<typeof getServicesContainer>>;
+  services: IServicesContainer;
   memberId: string;
   websiteUrl: string;
   dataUrl?: string;

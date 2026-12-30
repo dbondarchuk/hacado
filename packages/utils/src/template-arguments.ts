@@ -4,7 +4,11 @@ import type {
 } from "@hacado/types/apps";
 import type { Appointment } from "@hacado/types/booking";
 import type { IServicesContainer } from "@hacado/types/services";
-import { getArguments, type Props } from "./get-arguments";
+import {
+  getArguments,
+  type GetArgumentsResult,
+  type Props,
+} from "./get-arguments";
 
 /** Resolve common and app arguments before formatting a template's event data. */
 export async function getTemplateArguments<
@@ -15,7 +19,7 @@ export async function getTemplateArguments<
   props: Props<TAppointment, TAdditional>,
   options?: { mode?: "send" | "preview"; event?: string },
 ): Promise<
-  ReturnType<typeof getArguments<TAppointment, TAdditional>> & {
+  GetArgumentsResult<TAppointment, TAdditional> & {
     bookingLink?: string;
     manageLink?: string;
     reviewLink?: string;
@@ -68,7 +72,7 @@ export async function getTemplateArguments<
       apps,
       ...props.additionalProperties,
     },
-  }) as ReturnType<typeof getArguments<TAppointment, TAdditional>> & {
+  }) as GetArgumentsResult<TAppointment, TAdditional> & {
     bookingLink?: string;
     manageLink?: string;
     reviewLink?: string;

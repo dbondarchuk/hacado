@@ -7,6 +7,7 @@ import {
   withEditorHandoff,
   type AvoProposal,
 } from "@hacado/ai-avo";
+import type { AIProvider, ResolvedModel } from "@hacado/ai-core";
 import {
   BuilderAIError,
   getAIProvider,
@@ -21,7 +22,7 @@ import {
   createAIToolsSession,
   resolveToolUi,
 } from "@hacado/ai-tools";
-import { getLoggerFactory } from "@hacado/logger";
+import { getLoggerFactory, type AppLogger } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import type { ConnectedAppData } from "@hacado/types/apps";
 import type { IServicesContainer } from "@hacado/types/services";
@@ -54,14 +55,14 @@ import {
 const MAX_TOOL_ITERATIONS = 8;
 const MODEL_RETRY_DELAY_MS = 400;
 
-type GiftCardAiProvider = ReturnType<typeof getAIProvider>;
-type GiftCardAiResolvedModel = ReturnType<typeof resolveModelForTask>;
+type GiftCardAiProvider = AIProvider;
+type GiftCardAiResolvedModel = ResolvedModel;
 
 /** One automatic retry for transient gateway/provider drops (same idea as Builder AI). */
 async function generateWithRetry(input: {
   provider: GiftCardAiProvider;
   generateInput: GenerateInput & { model: string };
-  logger: ReturnType<ReturnType<typeof getLoggerFactory>>;
+  logger: AppLogger;
   actionId: string;
 }): Promise<GenerateResult> {
   try {
@@ -187,6 +188,11 @@ function buildCanvasResizeAskUser(
   };
 }
 
+type ParsedGiftCardProposal = {
+  proposal: GiftCardAiProposal;
+  assistantText: string;
+};
+
 async function parseProposalWithRetry(input: {
   provider: GiftCardAiProvider;
   resolved: GiftCardAiResolvedModel;
@@ -196,9 +202,9 @@ async function parseProposalWithRetry(input: {
   organizationId: string;
   signal: AbortSignal;
   emit: (event: string, data: unknown) => void;
-  logger: ReturnType<ReturnType<typeof getLoggerFactory>>;
+  logger: AppLogger;
   actionId: string;
-}): Promise<{ proposal: GiftCardAiProposal; assistantText: string }> {
+}): Promise<ParsedGiftCardProposal> {
   try {
     return {
       proposal: parseGiftCardAiProposalText(input.assistantText || "{}", {
@@ -525,7 +531,7 @@ export async function runGiftCardAiGenerate(input: {
       label: "Parsing",
     });
 
-    let parsed: Awaited<ReturnType<typeof parseProposalWithRetry>>;
+    let parsed: ParsedGiftCardProposal;
     try {
       parsed = await parseProposalWithRetry({
         provider,

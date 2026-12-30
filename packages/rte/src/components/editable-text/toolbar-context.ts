@@ -1,3 +1,4 @@
+import type { BuilderKeys } from "@hacado/i18n/keys";
 import type React from "react";
 import { normalizeFontFamily } from "../../lib/text-format-styles";
 import {
@@ -6,7 +7,26 @@ import {
 } from "../../plugins/fontFamily/toolbar";
 import type { EditableTextController } from "./use-editable-text-controller";
 
-function selectionContext(editor: EditableTextController) {
+type SelectionContext = {
+  selectedStyle: (property: string) => string | undefined;
+  fontSize: string | undefined;
+  fontFamily: string | undefined;
+  fontWeight: string | undefined;
+  normalizeFamily: typeof normalizeFontFamily;
+  familyOption:
+    | ""
+    | {
+        name: string;
+        label: BuilderKeys;
+        value: string;
+      }
+    | undefined;
+  customFamily: string | undefined;
+  customSelected: boolean;
+  menuViewportStyle: React.CSSProperties;
+};
+
+function selectionContext(editor: EditableTextController): SelectionContext {
   const { selectedStyles } = editor;
   const selectedStyle = (property: string) => {
     const values = selectedStyles[property];
@@ -58,8 +78,7 @@ function selectionContext(editor: EditableTextController) {
   };
 }
 
-export type ToolbarPluginContext = EditableTextController &
-  ReturnType<typeof selectionContext>;
+export type ToolbarPluginContext = EditableTextController & SelectionContext;
 
 export type ToolbarGroupSpec = {
   key: string;

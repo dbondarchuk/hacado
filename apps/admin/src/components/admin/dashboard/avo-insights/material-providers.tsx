@@ -1,7 +1,10 @@
 "use client";
 
 import { DiscountForm } from "@/components/admin/catalog/discounts/form";
-import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
+import {
+  avoInsights,
+  type InsightDetailResponse,
+} from "@hacado/api-sdk/admin/avo-insights";
 import { discountsApi } from "@hacado/api-sdk/admin/discounts";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import type {
@@ -26,7 +29,7 @@ import { toast } from "@hacado/ui/sonner";
 import { hasPermission } from "@hacado/utils/permissions";
 import { useEffect, useState } from "react";
 
-type Detail = Awaited<ReturnType<typeof avoInsights.get>>;
+type Detail = InsightDetailResponse;
 export type PendingMaterialPreparation = {
   assets: InsightAsset[];
   brief: string;

@@ -2,6 +2,7 @@
 
 import { appointmentsApi } from "@hacado/api-sdk/admin/appointments";
 import { appointmentsSearchParams } from "@hacado/api-sdk/admin/search-params/appointments";
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import type { AdminKeys } from "@hacado/i18n/keys";
 import {
@@ -84,7 +85,7 @@ function formatPaymentOffset(
   appointmentEndAt: Date | string,
   referenceDate: Date,
   timeZone: string,
-  t: ReturnType<typeof useI18n<"admin">>,
+  t: I18nFn<"admin">,
 ) {
   const end = DateTime.fromJSDate(new Date(appointmentEndAt), {
     zone: timeZone,

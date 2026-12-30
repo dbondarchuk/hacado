@@ -6,6 +6,7 @@ import type {
   AvoProposal,
 } from "@hacado/ai-avo/contracts";
 import { createAppAskUserInputRenderer } from "@hacado/app-store/ask-user-inputs";
+import type { I18nFn } from "@hacado/i18n";
 import { resolveI18nLabel, useI18n } from "@hacado/i18n/client";
 import { AdminKeys } from "@hacado/i18n/keys";
 import {
@@ -36,6 +37,7 @@ import { formActionMatches } from "./form-action";
 import {
   findAvoModalDock,
   sizeAvoDockHost,
+  type AvoDockSizing,
   type AvoModalDock,
 } from "./modal-dock";
 import { playAvoNotificationSound } from "./notification-sound";
@@ -220,7 +222,7 @@ const APPLIED_CONFIRMATION_KEYS = {
 function appliedConfirmationText(
   proposal: AvoProposal,
   editHref: string | undefined,
-  t: ReturnType<typeof useI18n<"admin">>,
+  t: I18nFn<"admin">,
 ): string {
   const action =
     proposal.payload &&
@@ -268,7 +270,7 @@ function useAvoModalDock(active: boolean) {
     }
 
     let currentHost: HTMLElement | null = null;
-    let currentSizing: ReturnType<typeof sizeAvoDockHost> | null = null;
+    let currentSizing: AvoDockSizing | null = null;
 
     const apply = (next: AvoModalDock | null) => {
       if (currentHost && currentHost !== next?.host) {

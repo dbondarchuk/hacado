@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { genericOAuth } from "better-auth/plugins";
+import type { Db } from "mongodb";
 import { authDatabase } from "./auth-database";
 import { hasRequiredClaim } from "./claims";
 import { consoleBasePath, isLocalDevelopmentHost } from "./paths";
@@ -23,10 +24,7 @@ export function resolveConsoleOrigin(requestHeaders?: Headers): string {
   return required("CONSOLE_ORIGIN");
 }
 
-function makeAuth(
-  db: Awaited<ReturnType<typeof authDatabase>>,
-  origin: string,
-) {
+function makeAuth(db: Db, origin: string) {
   const issuer = required("OIDC_ISSUER").replace(/\/$/, "");
   const claimName = required("OIDC_REQUIRED_CLAIM");
   const claimValue = required("OIDC_REQUIRED_VALUE");

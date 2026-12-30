@@ -1,5 +1,10 @@
 import { useI18n } from "@hacado/i18n/client";
-import { durationToTime, timeToDuration, weeks } from "@hacado/utils/time";
+import {
+  durationToTime,
+  timeToDuration,
+  weeks,
+  type WeeksDuration,
+} from "@hacado/utils/time";
 import { Clock } from "lucide-react";
 import React from "react";
 import { cn } from "../utils/cn";
@@ -45,7 +50,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
   const duration = value
     ? type === "weeks-days-hours-minutes"
       ? weeks.durationToTime(value)
-      : (durationToTime(value) as ReturnType<typeof weeks.durationToTime>)
+      : (durationToTime(value) as WeeksDuration)
     : undefined;
 
   const minutesRef = React.useRef<HTMLInputElement>(null);

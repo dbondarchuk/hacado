@@ -8,6 +8,7 @@ import type {
   MemberPhoneOtpContext,
   MemberPhoneOtpErrorCode,
 } from "@/lib/auth/member-phone-otp";
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
 import { Button } from "@hacado/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@hacado/ui/input-otp";
@@ -24,7 +25,7 @@ function autoSendKey(phone: string, kind: string) {
 }
 
 function errorMessage(
-  t: ReturnType<typeof useI18n<"admin">>,
+  t: I18nFn<"admin">,
   code: MemberPhoneOtpErrorCode,
 ): string {
   const map: Record<MemberPhoneOtpErrorCode, Parameters<typeof t>[0]> = {

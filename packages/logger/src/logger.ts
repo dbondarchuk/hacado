@@ -39,7 +39,7 @@ const promiseHandler: ProxyHandler<any> = {
 };
 
 export type LoggerFactory = (functionName?: string) => pino.Logger;
-export type AppLogger = ReturnType<LoggerFactory>;
+export type AppLogger = pino.Logger;
 
 export const getLoggerFactory = cache(
   (

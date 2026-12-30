@@ -2,7 +2,7 @@ import { getLoggerFactory } from "@hacado/logger";
 import type { Organization } from "@hacado/types/organizations";
 import type { IServicesContainer } from "@hacado/types/services";
 import { getDbConnection } from "../database";
-import { AvoInsightsService, insightCollections } from "./service";
+import { insightCollections } from "./service";
 
 /** Startup/hourly discovery also picks up organizations that have never opened the dashboard. */
 export async function reconcileInsightSchedulers(
@@ -41,7 +41,7 @@ export async function reconcileInsightSchedulers(
   let enabledCount = 0;
   let disabledCount = 0;
   for (const id of ids) {
-    const service = new AvoInsightsService(id, getServices(id));
+    const service = getServices(id).avoInsightsService;
     try {
       if ((await service.settings()).enabled) {
         await service.ensureScheduler();

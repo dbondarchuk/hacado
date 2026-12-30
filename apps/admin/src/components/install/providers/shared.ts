@@ -95,7 +95,22 @@ export function hoursFromMetadata(value: unknown): Schedule | undefined {
   return found ? schedule : undefined;
 }
 
-export function baseData(html: string) {
+export type BusinessImportData = {
+  meta: Record<string, any>;
+  next: any;
+  name: string;
+  about: string;
+  logo: string;
+  currency: string;
+  country: string;
+  schedule: Schedule | undefined;
+  industry: BusinessImport["industry"];
+  images: string[];
+  rows: any[];
+  address: Record<string, any>;
+};
+
+export function baseData(html: string): BusinessImportData {
   const meta = metadata(html),
     address = record(meta.address),
     next = scriptJson(html, "__NEXT_DATA__");
@@ -116,9 +131,7 @@ export function baseData(html: string) {
   };
 }
 
-export function finishData(
-  data: ReturnType<typeof baseData>,
-): BusinessImport | null {
+export function finishData(data: BusinessImportData): BusinessImport | null {
   const {
     name,
     about,

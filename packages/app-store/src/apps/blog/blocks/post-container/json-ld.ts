@@ -26,13 +26,27 @@ export function shouldGeneratePostJsonLd(args: {
   );
 }
 
+export type BlogPostJsonLd = {
+  "@context": string;
+  "@type": string;
+  "@id": string;
+  headline: string;
+  url: string;
+  mainEntityOfPage: { "@type": string; "@id": string };
+  datePublished?: string;
+  dateModified?: string;
+  author?: { "@type": string; name: string };
+  publisher?: { "@type": string; name: string; url: string };
+  image?: string;
+};
+
 export function blogPostJsonLd(args: {
   post: BlogPost;
   websiteUrl: string;
   postLink: string;
   authorName?: string | null;
   publisherName?: string | null;
-}) {
+}): BlogPostJsonLd {
   const { post, websiteUrl, postLink, authorName, publisherName } = args;
   const url = toAbsoluteWebsiteUrl(websiteUrl, postLink);
   const date = new Date(post.publicationDate);
@@ -70,8 +84,6 @@ export function blogPostJsonLd(args: {
   };
 }
 
-export function serializeBlogPostJsonLd(
-  data: ReturnType<typeof blogPostJsonLd>,
-) {
+export function serializeBlogPostJsonLd(data: BlogPostJsonLd) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

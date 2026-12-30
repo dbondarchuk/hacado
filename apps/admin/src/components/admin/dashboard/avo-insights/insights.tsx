@@ -1,6 +1,10 @@
 "use client";
 import { openAvo } from "@/components/admin/avo/open-avo";
-import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
+import {
+  avoInsights,
+  type InsightDetailResponse,
+  type InsightFeedResponse,
+} from "@hacado/api-sdk/admin/avo-insights";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import type {
   InsightAsset,
@@ -59,8 +63,8 @@ import { PreparationReview } from "./preparation-review";
 import { AvoInsightsSkeleton } from "./skeleton";
 import { InsightStatusBadge } from "./status-badge";
 
-type Feed = Awaited<ReturnType<typeof avoInsights.list>>;
-type Detail = Awaited<ReturnType<typeof avoInsights.get>>;
+type Feed = InsightFeedResponse;
+type Detail = InsightDetailResponse;
 
 export function AvoInsights({
   compact = false,

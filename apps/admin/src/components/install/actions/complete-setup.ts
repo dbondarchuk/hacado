@@ -21,12 +21,12 @@ import { languages } from "@hacado/i18n";
 import { getI18nAsync } from "@hacado/i18n/server";
 import { getLoggerFactory } from "@hacado/logger";
 import { resolvePlanTierFromOrganization } from "@hacado/services/billing";
-import { ServicesContainer } from "@hacado/services/container";
 import { isAppProcessStream } from "@hacado/types/apps";
 import { BillingPlanTier } from "@hacado/types/billing";
 import type { PaymentsConfiguration } from "@hacado/types/configuration/booking";
 import { bookingConfigurationSchema } from "@hacado/types/configuration/booking";
 import { systemEventSource } from "@hacado/types/events";
+import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
 import {
   getDefaultBookingConfiguration,
@@ -36,7 +36,7 @@ import { getDefaultScheduleConfiguration } from "../default-schedule";
 import { createInstallDefaultPages } from "./create-default-pages";
 
 async function callInstalledApp(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   appId: string,
   route: string,
   method: "GET" | "POST" | "PUT",
@@ -135,7 +135,7 @@ function buildInstallPaymentsConfiguration(
 }
 
 async function ensureInstallBookingPaymentsDefaultAppsAndCancellations(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   prefs: InstallPreferences,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
   const logger = getLoggerFactory("InstallActions")(
@@ -218,7 +218,7 @@ async function ensureInstallBookingPaymentsDefaultAppsAndCancellations(
 }
 
 async function ensureInstalledApp(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   memberId: string,
   appName: string,
 ) {
@@ -242,7 +242,7 @@ async function ensureInstalledApp(
 }
 
 async function ensureInstallCustomerOtpTemplates(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureInstallCustomerOtpTemplates",
@@ -272,7 +272,7 @@ const installAppointmentUpdateEventKeys = [
 ] as const;
 
 async function ensureInstallCustomerNotificationTemplates(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   language: (typeof languages)[number],
   prefs: InstallPreferences,
   user: SessionUser,
@@ -345,7 +345,7 @@ async function ensureInstallCustomerNotificationTemplates(
 }
 
 async function ensureInstallAppointmentReminderDefaults(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   language: (typeof languages)[number],
   prefs: InstallPreferences,
   user: SessionUser,
@@ -423,7 +423,7 @@ async function ensureInstallAppointmentReminderDefaults(
 }
 
 async function ensureInstallUserCalendarSources(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
   memberId: string,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
@@ -471,7 +471,7 @@ async function ensureInstallUserCalendarSources(
 }
 
 async function ensureDefaultInstallSchedule(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureDefaultInstallSchedule",
@@ -499,7 +499,7 @@ async function ensureDefaultInstallSchedule(
 }
 
 async function ensureInstallDefaultSocial(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureInstallDefaultSocial",
@@ -527,7 +527,7 @@ async function ensureInstallDefaultSocial(
 }
 
 async function ensureInstallDefaultStyling(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureInstallDefaultStyling",
@@ -561,7 +561,7 @@ async function ensureInstallDefaultStyling(
 }
 
 async function ensureInstallDefaultApps(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")("ensureInstallDefaultApps");
   const existing =
@@ -590,7 +590,7 @@ async function ensureInstallDefaultApps(
 }
 
 async function ensureInstallDefaultConfigurations(
-  services: ReturnType<typeof ServicesContainer>,
+  services: IServicesContainer,
 ): Promise<void> {
   const logger = getLoggerFactory("InstallActions")(
     "ensureInstallDefaultConfigurations",
@@ -603,7 +603,7 @@ async function ensureInstallDefaultConfigurations(
 }
 
 export async function runCompleteInstallSetupSteps(args: {
-  services: ReturnType<typeof ServicesContainer>;
+  services: IServicesContainer;
   user: SessionUser;
   prefs: InstallPreferences;
   language: (typeof languages)[number];

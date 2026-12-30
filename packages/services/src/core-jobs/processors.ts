@@ -1,5 +1,4 @@
 import type { IServicesContainer } from "@hacado/types/services";
-import { AvoInsightsService } from "../avo-insights/service";
 import { processSmsVerificationCoreJob } from "./sms-verification";
 
 export type CoreJobProcessorContext = {
@@ -29,7 +28,7 @@ export const CoreJobProcessors: Record<string, CoreJobProcessor> = {
       payload.force === true
     );
 
-    await new AvoInsightsService(organizationId, services).evaluate({
+    await services.avoInsightsService.evaluate({
       event,
       force,
       trigger:

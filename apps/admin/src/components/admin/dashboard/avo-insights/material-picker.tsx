@@ -1,5 +1,5 @@
 "use client";
-import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
+import { type InsightDetailResponse } from "@hacado/api-sdk/admin/avo-insights";
 import { templatesApi } from "@hacado/api-sdk/admin/templates";
 import { useI18n } from "@hacado/i18n/client";
 import type { InsightAsset } from "@hacado/types/avo-insights";
@@ -11,7 +11,7 @@ import { LoaderCircle, Sparkles } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import type { InsightMaterialAdapter } from "./material-providers";
 
-type Detail = Awaited<ReturnType<typeof avoInsights.get>>;
+type Detail = InsightDetailResponse;
 
 async function fetchEmailTemplates(page: number, search?: string) {
   const limit = 25;

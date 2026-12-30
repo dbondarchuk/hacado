@@ -7,8 +7,10 @@ export type AvoModalDock = {
   mode: "side" | "overlay";
 };
 
+export type AvoDockSizing = { update(): void; restore(): void };
+
 /** Grow a dock host for the chat without exceeding its own maximum height. */
-export function sizeAvoDockHost(host: HTMLElement) {
+export function sizeAvoDockHost(host: HTMLElement): AvoDockSizing {
   const originalValue = host.style.getPropertyValue("min-height");
   const originalPriority = host.style.getPropertyPriority("min-height");
   const currentMin = window.getComputedStyle(host).minHeight;

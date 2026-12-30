@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import {
+  type ActiveDragBlock,
   getBlockHierarchy,
   useActiveDragBlock,
   useBlockHierarchy,
@@ -66,7 +67,7 @@ export function useFluidLayoutAncestorId(
 }
 
 function shouldSkipFluidDropAdjustment(
-  activeDrag: NonNullable<ReturnType<typeof useActiveDragBlock>>,
+  activeDrag: ActiveDragBlock,
   targetParentBlockId: string,
   fluidAncestorId: string,
   indexes: Parameters<typeof getBlockHierarchy>[1],
@@ -80,7 +81,7 @@ function shouldSkipFluidDropAdjustment(
 }
 
 function isDragSourceOutsideFluid(
-  activeDrag: NonNullable<ReturnType<typeof useActiveDragBlock>>,
+  activeDrag: ActiveDragBlock,
   indexes: Parameters<typeof getBlockHierarchy>[1],
 ): boolean {
   if (activeDrag.isTemplate) return true;
@@ -90,7 +91,7 @@ function isDragSourceOutsideFluid(
 
 function resolvePreferNestedDrop(
   preferNestedModifier: boolean,
-  activeDrag: ReturnType<typeof useActiveDragBlock>,
+  activeDrag: ActiveDragBlock | null,
   targetParentBlockId: string,
   fluidAncestorId: string,
   indexes: Parameters<typeof getBlockHierarchy>[1],

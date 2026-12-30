@@ -1,8 +1,4 @@
-import {
-  getOrganizationId,
-  getServicesContainer,
-  getSession,
-} from "@/app/utils";
+import { getServicesContainer, getSession } from "@/app/utils";
 import { ScheduleAppointmentButton } from "@/components/admin/appointments/schedule-appointment-button";
 import { AppointmentsTable } from "@/components/admin/appointments/table/table";
 import { AppointmentsTableAction } from "@/components/admin/appointments/table/table-action";
@@ -16,7 +12,6 @@ import { AvoInsights } from "@/components/admin/dashboard/avo-insights/insights"
 import PageContainer from "@/components/admin/layout/page-container";
 import { PaymentsTable } from "@/components/admin/payments/table/table";
 import { PaymentsTableAction } from "@/components/admin/payments/table/table-action";
-import { avoInsightsUiEnabled } from "@/lib/avo/insight-access";
 import { sessionCanUseFeature } from "@/lib/billing/subscription-plan-access";
 import {
   appointmentsSearchParamsCache,
@@ -112,16 +107,13 @@ export default async function CustomerPage(props: Props) {
   const logger = getLoggerFactory("AdminPages")("customer-detail");
   const t = await getI18nAsync("admin");
   const tAll = await getI18nAsync();
-  const [servicesContainer, session, organizationId] = await Promise.all([
+  const [servicesContainer, session] = await Promise.all([
     getServicesContainer(),
     getSession(),
-    getOrganizationId(),
   ]);
 
-  const showInsights = await avoInsightsUiEnabled(
+  const showInsights = await servicesContainer.avoInsightsService.uiEnabled(
     session.user,
-    organizationId,
-    servicesContainer,
   );
 
   const canUpdateCustomer = hasPermission(session.user, "customer", "update");

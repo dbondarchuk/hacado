@@ -740,6 +740,12 @@ let revenueMembers: Row[] = [
 
 const leases = new Map<string, string>();
 const services = {
+  get avoInsightsService(): AvoInsightsService {
+    return new AvoInsightsService(
+      organizationId,
+      this as unknown as IServicesContainer,
+    );
+  },
   eventService: { emit: async () => {} },
   scheduleService: { getSchedule: async () => revenueSchedule },
   configurationService: { getConfiguration: async () => general },
@@ -865,6 +871,48 @@ beforeEach(() => {
   leases.clear();
 });
 
+describe("insight access", () => {
+  it("reloads membership and rejects a different organization", async () => {
+    const actor = {
+      id: "user",
+      organizationId,
+      memberId: "member",
+      memberStatus: "active",
+      role: "owner",
+      subscriptionStatus: "active",
+      subscriptionPlanTier: "studio",
+    } as SessionUser;
+
+    const scoped = {
+      ...services,
+      teamService: {
+        ...services.teamService,
+        getMemberById: async () => ({
+          _id: "member",
+          userId: "user",
+          organizationId,
+          role: "owner",
+          status: "active",
+        }),
+      },
+    } as unknown as IServicesContainer;
+
+    const service = new AvoInsightsService(organizationId, scoped);
+    const result = await service.getAccessForUser(actor);
+    assert.equal(result.service, service);
+    assert.equal(result.access.user.memberRole, "owner");
+    await assert.rejects(
+      service.getAccessForUser({ ...actor, organizationId: "other" }),
+      /Unauthorized/,
+    );
+
+    await assert.rejects(
+      service.getAccessForUser({ ...actor, memberStatus: "inactive" }),
+      /Unauthorized/,
+    );
+  });
+});
+
 describe("insight defaults and discovery", () => {
   it("renders app facts without registering keys and retains hidden values for actions", () => {
     const facts = {
@@ -940,19 +988,21 @@ describe("insight defaults and discovery", () => {
 
       const scheduled: string[] = [];
       const removed: string[] = [];
-      await reconcileInsightSchedulers(
-        (id) =>
-          ({
-            jobService: {
-              scheduleRepeatableJob: async () => {
-                scheduled.push(id);
-              },
-              removeRepeatableJob: async () => {
-                removed.push(id);
-              },
+      await reconcileInsightSchedulers((id) => {
+        const scoped = {
+          jobService: {
+            scheduleRepeatableJob: async () => {
+              scheduled.push(id);
             },
-          }) as unknown as IServicesContainer,
-      );
+            removeRepeatableJob: async () => {
+              removed.push(id);
+            },
+          },
+        } as unknown as IServicesContainer;
+
+        scoped.avoInsightsService = new AvoInsightsService(id, scoped);
+        return scoped;
+      });
 
       assert.deepEqual(scheduled, ["new-org"]);
       assert.deepEqual(removed, ["disabled-org"]);
@@ -1149,6 +1199,7 @@ describe("core insight detectors", () => {
       jobService: { scheduleJob: async (job: unknown) => queued.push(job) },
     } as unknown as IServicesContainer;
 
+    scoped.avoInsightsService = new AvoInsightsService(organizationId, scoped);
     for (const type of [
       "customExtension.record.updated",
       "customExtension.ready",
@@ -3572,6 +3623,7 @@ describe("access and insight lifecycle", () => {
     } as unknown as IServicesContainer;
 
     const service = new AvoInsightsService(organizationId, scoped);
+    scoped.avoInsightsService = service;
     service.get = async () =>
       data[insightCollections.insights]![0] as AvoInsight;
 
@@ -4197,7 +4249,7 @@ describe("access and insight lifecycle", () => {
     } as any;
 
     ctx.input.message.subject =
-      "{{customer.name}}: {{giftCard.code}} — {{giftCard.amountLeftFormatted}}";
+      "{{customer.name}}: {{giftCard.code}} â€” {{giftCard.amountLeftFormatted}}";
 
     await queueInsightEmail(ctx.service, ctx.access, ctx.input);
     assert.match(ctx.sent[0]!.email.subject, /Sam: CARD-123/);
@@ -5205,6 +5257,11 @@ describe("access and insight lifecycle", () => {
           }),
         },
       } as unknown as IServicesContainer;
+
+      restricted.avoInsightsService = new AvoInsightsService(
+        organizationId,
+        restricted,
+      );
 
       assert.equal(
         (await claimInsightEmailDispatch(organizationId, restricted, email))

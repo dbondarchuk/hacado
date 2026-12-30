@@ -5,6 +5,7 @@ import {
   resolveEmailTemplate,
 } from "@hacado/services/resolve-email-template";
 import { appointmentSkipsSmsConsent } from "@hacado/services/sms-compliance";
+import type { EventAttributes } from "@hacado/types/apps";
 import {
   ConnectedAppData,
   ConnectedAppRequestError,
@@ -584,7 +585,7 @@ export default class CustomerAppointmentUpdatesConnectedApp
         eventTemplateId,
       );
 
-      let eventContent: ReturnType<typeof getEventCalendarContent> | undefined;
+      let eventContent: EventAttributes | undefined;
 
       if (includeEvent && eventTemplateId) {
         const eventTemplate =

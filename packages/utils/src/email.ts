@@ -35,7 +35,7 @@ export const getEventCalendarContent = (
   summary: string,
   description: string,
   method: IcalEventMethod = "REQUEST",
-) => {
+): EventAttributes => {
   const { address, name, email } = generalConfig;
   // const url = getWebsiteUrl(organizationSlug, domain);
   const url = getAdminUrl();

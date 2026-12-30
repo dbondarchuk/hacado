@@ -1,5 +1,4 @@
 import { getLoggerFactory } from "@hacado/logger";
-import { AvoInsightsService } from "../../avo-insights/service";
 import type { EventHandler } from "./types";
 
 export const avoInsightsHandler: EventHandler = {
@@ -15,7 +14,7 @@ export const avoInsightsHandler: EventHandler = {
       "Checking insight event",
     );
 
-    const service = new AvoInsightsService(envelope.organizationId, services);
+    const service = services.avoInsightsService;
     if (!(await service.settings()).enabled) {
       logger.debug(
         {

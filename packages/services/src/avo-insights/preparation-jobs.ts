@@ -14,12 +14,15 @@ import {
   AVO_INSIGHT_MATERIALS_PREPARED_EVENT_TYPE,
   memberEventSource,
 } from "@hacado/types/events";
-import type { IServicesContainer } from "@hacado/types/services";
+import type {
+  IAvoInsightsService,
+  IServicesContainer,
+} from "@hacado/types/services";
 import { createHash, randomUUID } from "node:crypto";
 import { getDbConnection } from "../database";
 import { InsightPreparationRejectedError } from "./errors";
 import { captureMaterialBindings } from "./material-bindings";
-import { AvoInsightsService, insightCollections, insightId } from "./service";
+import { insightCollections, insightId } from "./service";
 
 export async function notifyInsightPreparationOutcome(
   services: IServicesContainer,
@@ -94,20 +97,22 @@ export async function notifyInsightPreparationOutcome(
   );
 }
 
+export type QueueInsightPreparationInput = {
+  insightId: string;
+  revision: string;
+  assets: InsightAsset[];
+  brief: string;
+  rememberSelection?: boolean;
+  regenerate?: boolean;
+  materialReferences?: InsightMaterialReference[];
+  selectionAssets?: InsightAsset[];
+};
+
 export async function queueInsightPreparation(
-  service: AvoInsightsService,
+  service: IAvoInsightsService,
   access: InsightAccess,
-  input: {
-    insightId: string;
-    revision: string;
-    assets: InsightAsset[];
-    brief: string;
-    rememberSelection?: boolean;
-    regenerate?: boolean;
-    materialReferences?: InsightMaterialReference[];
-    selectionAssets?: InsightAsset[];
-  },
-) {
+  input: QueueInsightPreparationInput,
+): Promise<InsightPreparation[]> {
   const logger = getLoggerFactory(
     "AvoInsightsPreparation",
     service.organizationId,

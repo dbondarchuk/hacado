@@ -5,7 +5,6 @@
   "sideEffects": false,
   "exports": {
     "./specialist-agents": "./src/specialist-agents.ts",
-    "./insight-access": "./src/insight-access.ts",
     "./insight-preparation": "./src/insight-preparation.ts",
     "./insight-tools": "./src/insight-tools.ts",
     "./site-look": "./src/site-look.ts",

@@ -1,3 +1,4 @@
+import type { TEditorBlock } from "@hacado/builder/editor";
 import { generateId } from "@hacado/builder/helpers";
 import { TemplatesConfiguration } from "@hacado/builder/types";
 import type { I18nFn } from "@hacado/i18n";
@@ -60,7 +61,7 @@ function galleryImage(src: string, alt: string, heightRem = 12) {
 function masonryGalleryBlock(t: I18nFn<undefined, undefined>) {
   const alt = t(`${prefix}.galleryMasonry.imageAlt` as BaseAllKeys);
   const heights = [11, 17, 13, 19, 12, 16, 14, 18];
-  const columns: ReturnType<typeof galleryImage>[][] = [[], [], []];
+  const columns: TEditorBlock[][] = [[], [], []];
   GALLERY_IMAGES.forEach((src, index) => {
     columns[index % 3]!.push(
       galleryImage(src, alt, heights[index % heights.length]!),

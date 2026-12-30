@@ -5,6 +5,7 @@ import GooglePayButton from "@google-pay/button-react";
 import { appsApi } from "@hacado/api-sdk/client/apps";
 import { bookingApi } from "@hacado/api-sdk/client/booking";
 import { ClientApiError } from "@hacado/api-sdk/client/utils";
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
 import { PaymentAppFormProps } from "@hacado/types/apps";
 import { Button } from "@hacado/ui/button";
@@ -90,7 +91,7 @@ const ApplePaySection: React.FC<{
   intent: PaymentAppFormProps<PaypalFormProps>["intent"];
   onSubmit: () => void;
   onFailed: () => void;
-  t: ReturnType<typeof useI18n<PaypalPublicNamespace, PaypalPublicKeys>>;
+  t: I18nFn<PaypalPublicNamespace, PaypalPublicKeys>;
 }> = ({ intent, onSubmit, onFailed, t }) => {
   const [{ isResolved }] = usePayPalScriptReducer();
   const [isAvailable, setIsAvailable] = React.useState(false);
@@ -264,7 +265,7 @@ const GooglePaySection: React.FC<{
   onSubmit: () => void;
   onFailed: () => void;
   isSandbox: boolean;
-  t: ReturnType<typeof useI18n<PaypalPublicNamespace, PaypalPublicKeys>>;
+  t: I18nFn<PaypalPublicNamespace, PaypalPublicKeys>;
 }> = ({ intent, onSubmit, onFailed, isSandbox, t }) => {
   const [{ isResolved }] = usePayPalScriptReducer();
   const [googlePayConfig, setGooglePayConfig] =

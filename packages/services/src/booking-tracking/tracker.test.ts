@@ -4,7 +4,7 @@ import {
 } from "@hacado/types/booking";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { emptyMetrics } from "./metrics-delta";
+import { emptyMetrics, type BookingProgressMetrics } from "./metrics-delta";
 import { BookingProgressRedis, BookingProgressTracker } from "./tracker";
 
 class MemoryRedis implements BookingProgressRedis {
@@ -40,7 +40,7 @@ class MemoryRedis implements BookingProgressRedis {
 }
 
 class IncrementStore {
-  public readonly byDate = new Map<string, ReturnType<typeof emptyMetrics>>();
+  public readonly byDate = new Map<string, BookingProgressMetrics>();
 
   public async increment(
     date: Date,

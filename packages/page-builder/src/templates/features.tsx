@@ -1,3 +1,4 @@
+import type { TEditorBlock } from "@hacado/builder/editor";
 import { generateId } from "@hacado/builder/helpers";
 import { TemplatesConfiguration } from "@hacado/builder/types";
 import type { I18nFn } from "@hacado/i18n";
@@ -37,9 +38,7 @@ function bentoTile(
   options: { icon?: string; includeIcon?: boolean } = {},
 ) {
   const { icon = "sparkles", includeIcon = true } = options;
-  const children: ReturnType<
-    typeof compositeContainer
-  >["data"]["props"]["children"] = [];
+  const children: TEditorBlock[] = [];
 
   if (includeIcon) {
     children.push({

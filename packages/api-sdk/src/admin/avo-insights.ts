@@ -35,6 +35,38 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
   return result as T;
 }
 
+export type InsightFeedResponse = {
+  groups: Array<{
+    insight: InsightView;
+    related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
+  }>;
+  total: number;
+  unread: number;
+  dismissible: number;
+  settings: InsightSettings;
+  canManage: boolean;
+  regionalOccasions?: Array<{ id: string; name: string }>;
+};
+
+export type InsightDetailResponse = {
+  insight: AvoInsight;
+  assets: InsightAsset[];
+  preparations: InsightPreparation[];
+  preparationsHasMore: boolean;
+  preparationSummary: { readyAssets: InsightAsset[]; preparing: boolean };
+  emailAction: InsightEmailAction;
+  materialStatus?: InsightPreparation["status"];
+  materials: InsightMaterialDefinition[];
+  materialSelection: InsightMaterialSelection | null;
+  appActions: InsightAction[];
+};
+
+export type InsightEmailPreviewResponse = {
+  html: string;
+  subject: string;
+  args: Record<string, unknown>;
+};
+
 export const avoInsights = {
   saveMaterialSelection: (
     insightId: string,
@@ -78,35 +110,15 @@ export const avoInsights = {
       `/api/avo/insights/preview?id=${encodeURIComponent(preparationId)}`,
     ),
   previewEmail: (preparationId: string) =>
-    request<{ html: string; subject: string; args: Record<string, unknown> }>(
+    request<InsightEmailPreviewResponse>(
       `/api/avo/insights/preview?id=${encodeURIComponent(preparationId)}`,
     ),
   list: (params: Record<string, string> = {}) =>
-    request<{
-      groups: Array<{
-        insight: InsightView;
-        related: Array<Pick<AvoInsight, "detectorId" | "detectorLabel">>;
-      }>;
-      total: number;
-      unread: number;
-      dismissible: number;
-      settings: InsightSettings;
-      canManage: boolean;
-      regionalOccasions?: Array<{ id: string; name: string }>;
-    }>(`/api/avo/insights?${new URLSearchParams(params)}`),
+    request<InsightFeedResponse>(
+      `/api/avo/insights?${new URLSearchParams(params)}`,
+    ),
   get: (insightId: string, preparationOffset = 0, brief?: string) =>
-    request<{
-      insight: AvoInsight;
-      assets: InsightAsset[];
-      preparations: InsightPreparation[];
-      preparationsHasMore: boolean;
-      preparationSummary: { readyAssets: InsightAsset[]; preparing: boolean };
-      emailAction: InsightEmailAction;
-      materialStatus?: InsightPreparation["status"];
-      materials: InsightMaterialDefinition[];
-      materialSelection: InsightMaterialSelection | null;
-      appActions: InsightAction[];
-    }>(
+    request<InsightDetailResponse>(
       `/api/avo/insights?${new URLSearchParams({ insight: insightId, preparationOffset: String(preparationOffset), ...(brief !== undefined ? { brief } : {}) })}`,
     ),
   emailDraft: (preparationId: string) =>

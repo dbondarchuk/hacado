@@ -1,14 +1,15 @@
 import type { AIToolsJobTool } from "@hacado/ai-tools";
-import type { queueInsightPreparation } from "@hacado/services/avo-insights";
+import type { QueueInsightPreparationInput } from "@hacado/services/avo-insights";
+import type { InsightPreparation } from "@hacado/types/avo-insights";
 import { insightFactValues, isInsightAsset } from "@hacado/types/avo-insights";
+import type { InsightAccessResult } from "@hacado/types/services";
 import { z } from "zod";
-import type { getInsightAccessForUser } from "./insight-access";
 
 export function createInsightChatTools(deps: {
-  getInsightAccess: () => ReturnType<typeof getInsightAccessForUser>;
+  getInsightAccess: () => Promise<InsightAccessResult>;
   prepareInsight: (
-    input: Parameters<typeof queueInsightPreparation>[2],
-  ) => ReturnType<typeof queueInsightPreparation>;
+    input: QueueInsightPreparationInput,
+  ) => Promise<InsightPreparation[]>;
 }): AIToolsJobTool[] {
   return [
     {

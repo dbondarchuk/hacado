@@ -23,7 +23,6 @@ import { canUseAvoInsights } from "@hacado/utils/permissions";
 import { randomUUID } from "node:crypto";
 import { runBackgroundBuilderTurn } from "./builder-turn";
 import { runBackgroundEditorTurn } from "./editor-turn";
-import { getInsightAccessForUser } from "./insight-access";
 import { createInsightChatTools } from "./insight-tools";
 import { runSiteLook } from "./site-look";
 import { createAvoAgentToolDeps } from "./specialist-agents";
@@ -190,7 +189,9 @@ export async function runAvoChatTask(input: {
       feesExempt: organization.feesExempt === true,
     };
 
-    const getInsightAccess = () => getInsightAccessForUser(user, services);
+    const getInsightAccess = () =>
+      services.avoInsightsService.getAccessForUser(user);
+
     const agentDeps = createAvoAgentToolDeps({
       requestId: input.taskId,
       services,

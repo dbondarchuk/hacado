@@ -2,6 +2,7 @@ import { IServicesContainer } from "@hacado/types/services";
 import { cache } from "react";
 import { ActivityService } from "./activity.service";
 import { AssetsService } from "./assets";
+import { AvoInsightsService } from "./avo-insights/service";
 import { AvoWorkerService } from "./avo-worker.service";
 import { PolarBillingService } from "./billing/polar-billing.service";
 import { getPolarClient } from "./billing/utils";
@@ -220,7 +221,14 @@ export const ServicesContainer: (
       redisClient,
     );
 
+    let avoInsightsService: AvoInsightsService;
     const services: IServicesContainer = {
+      get avoInsightsService() {
+        return (avoInsightsService ??= new AvoInsightsService(
+          organizationId,
+          services,
+        ));
+      },
       avoWorkerService: new AvoWorkerService(organizationId, redisClient),
       activityService,
       configurationService,

@@ -1,5 +1,7 @@
 "use client";
 
+import type { HeaderStyle } from "./resolve-style";
+
 import { usePortalContext } from "@hacado/builder/portal";
 import { useI18n } from "@hacado/i18n/client";
 import { richTextToString, StaticText } from "@hacado/rte/reader";
@@ -348,7 +350,7 @@ export const Header: React.FC<HeaderProps> = ({
   const resolveItem = (item: MenuItemWithSubMenu, forMobile: boolean) =>
     mergeMenuItemAppearance(item, { isScrolled, isMobile: forMobile });
 
-  const logoFields = (headerStyle: ReturnType<typeof resolveHeaderStyle>) => ({
+  const logoFields = (headerStyle: HeaderStyle) => ({
     logo: headerStyle.logo || logo,
     showLogo: headerStyle.showLogo ?? undefined,
     hideName: headerStyle.hideName ?? undefined,

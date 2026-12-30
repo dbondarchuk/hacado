@@ -7,18 +7,20 @@ import {
   withEditorHandoff,
   type AvoProposal,
 } from "@hacado/ai-avo";
+import type { AIProvider } from "@hacado/ai-core";
 import {
   getAIProvider,
   resolveModelForTask,
   type AIMessage,
   type AIToolCall,
 } from "@hacado/ai-core";
+import type { AIToolsSession } from "@hacado/ai-tools";
 import {
   collectToolRoutingPreferences,
   createAIToolsSession,
   resolveToolUi,
 } from "@hacado/ai-tools";
-import { getLoggerFactory } from "@hacado/logger";
+import { getLoggerFactory, type AppLogger } from "@hacado/logger";
 import type { AskUserRequest } from "@hacado/types/ai";
 import type { ConnectedAppData } from "@hacado/types/apps";
 import type { IServicesContainer } from "@hacado/types/services";
@@ -103,14 +105,14 @@ type ToolLoopResult =
 
 async function runToolLoop(input: {
   messages: AIMessage[];
-  session: Awaited<ReturnType<typeof createAIToolsSession>>;
-  provider: ReturnType<typeof getAIProvider>;
+  session: AIToolsSession;
+  provider: AIProvider;
   model: string;
   organizationId: string;
   actionId: string;
   signal: AbortSignal;
   emit: (event: string, data: unknown) => void;
-  logger: ReturnType<ReturnType<typeof getLoggerFactory>>;
+  logger: AppLogger;
 }): Promise<ToolLoopResult> {
   let assistantText = "";
   let proposals: AvoProposal[] = [];

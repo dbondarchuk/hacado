@@ -30,7 +30,10 @@ import type {
   ICustomerAuthService,
   IServicesContainer,
 } from "@hacado/types/services";
-import { getArguments } from "@hacado/utils/get-arguments";
+import {
+  getArguments,
+  type GetArgumentsResult,
+} from "@hacado/utils/get-arguments";
 import { template, templateSafeWithError } from "@hacado/utils/string";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { createHmac, randomInt, randomUUID } from "node:crypto";
@@ -455,7 +458,7 @@ export class CustomerAuthService
     to: string,
     customerId: string,
     config: CustomerAuthConfiguration,
-    args: ReturnType<typeof getArguments>,
+    args: GetArgumentsResult,
   ) {
     const logger = this.loggerFactory("sendOtpEmail");
     const templateId = config.otpEmailTemplateId;
@@ -485,7 +488,7 @@ export class CustomerAuthService
     phone: string,
     customerId: string,
     config: CustomerAuthConfiguration,
-    args: ReturnType<typeof getArguments>,
+    args: GetArgumentsResult,
   ) {
     const logger = this.loggerFactory("sendOtpText");
     logger.debug({ customerId }, "Sending OTP text message");

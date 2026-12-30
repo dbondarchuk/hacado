@@ -7,6 +7,7 @@ import type {
   InsightMaterialReference,
   InsightPreparation,
 } from "@hacado/types/avo-insights";
+import type { IAvoInsightsService } from "@hacado/types/services";
 import { hasUnavailableRequiredTemplateResource } from "@hacado/utils/template-resources";
 import { DateTime } from "luxon";
 import { createHash } from "node:crypto";
@@ -15,7 +16,6 @@ import {
   resolveTemplateResourceProvider,
 } from "../template-resources";
 import { getInsightMaterialProvider } from "./app-materials";
-import type { AvoInsightsService } from "./service";
 import {
   requiresInsightTemplateVariable,
   usesInsightTemplateVariable,
@@ -43,7 +43,7 @@ function validateBindingRoots(roots: string[], guard?: string, link?: string) {
 }
 
 type BindingContext = {
-  service: AvoInsightsService;
+  service: IAvoInsightsService;
   access: InsightAccess;
   insight: AvoInsight;
   preparation: InsightPreparation;

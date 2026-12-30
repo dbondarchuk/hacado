@@ -904,7 +904,7 @@ function buildIndexes(
   return indexes;
 }
 
-export type EditorStateStore = ReturnType<typeof createEditorStateStore>;
+export type EditorStateStore = UseBoundStore<StoreApi<EditorState>>;
 
 const EditorStateContext = createContext<UseBoundStore<
   StoreApi<EditorState>
@@ -1131,7 +1131,18 @@ export function useIsActiveDragBlock(blockId: string) {
   return useStore(store, (s) => s.activeDragBlockId === blockId);
 }
 
-export function useActiveDragBlock() {
+export type ActiveDragBlock =
+  | (EditorBlockIndexes[string] & { blockId: string; isTemplate: false })
+  | {
+      block: TEditorBlock;
+      blockId: string;
+      parentBlockId: null;
+      parentProperty: null;
+      index: null;
+      isTemplate: true;
+    };
+
+export function useActiveDragBlock(): ActiveDragBlock | null {
   const store = useEditorStateStore();
   return useStore(
     store,

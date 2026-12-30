@@ -2,6 +2,7 @@ import {
   EMAIL_BRAND,
   renderUserEmailTemplate,
 } from "@hacado/email-builder/static";
+import type { I18nFn } from "@hacado/i18n";
 import { fallbackLanguage, languages, type Language } from "@hacado/i18n";
 import { getI18nAsync } from "@hacado/i18n/server";
 import type { EmailNotificationRequest } from "@hacado/types/services";
@@ -18,10 +19,7 @@ type MemberRecipient = {
   language?: string | null;
 };
 
-const formatWhen = (
-  entry: WaitlistEntry,
-  t: Awaited<ReturnType<typeof getI18nAsync>>,
-): string => {
+const formatWhen = (entry: WaitlistEntry, t: I18nFn<undefined>): string => {
   if (entry.asSoonAsPossible) {
     return t(
       "app_waitlist_admin.view.asSoonAsPossible" satisfies WaitlistAdminAllKeys,

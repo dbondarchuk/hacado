@@ -720,8 +720,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/customers/[id]/[tab]/page.tsx": {
-    "mtime": 1798668231.5956419,
-    "ast_hash": "4d9fc21e2c7318462103dd3783951d08",
+    "mtime": 1798669247.4824407,
+    "ast_hash": "acea644790d58eaa6bbfb2e30bb380ec",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/customers/[id]/route.tsx": {
@@ -745,8 +745,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/page.tsx": {
-    "mtime": 1798668227.812421,
-    "ast_hash": "1fc574379ab3af14a5476fe6aceb819b",
+    "mtime": 1798669247.5295808,
+    "ast_hash": "ba3702cc7ec90d43c60f7fe1dcf0902b",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/pages/[id]/page.tsx": {
@@ -1515,13 +1515,13 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/actions/complete-setup.ts": {
-    "mtime": 1797902987.9276834,
-    "ast_hash": "b3970ac8dd168e1de022c13c79518c58",
+    "mtime": 1798669518.0707407,
+    "ast_hash": "367ce2f7b3a5eea460d821d149d4a270",
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/actions/create-default-pages.ts": {
-    "mtime": 1798656226.838719,
-    "ast_hash": "9f4af03e862b9a7bffe8b8fbc6e5a10c",
+    "mtime": 1798669752.8671691,
+    "ast_hash": "2ba9c0f5ea9dd498568479a224319a06",
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/actions/index.ts": {
@@ -2770,8 +2770,8 @@
     "semantic_hash": ""
   },
   "packages/api-sdk/src/admin/api/apps.ts": {
-    "mtime": 1798651314.420656,
-    "ast_hash": "f81be04723179e6c2796a9db44ce757c",
+    "mtime": 1798669540.2982414,
+    "ast_hash": "9ade660c2f9eb2707b74a4e324558235",
     "semantic_hash": ""
   },
   "packages/api-sdk/src/admin/api/assets.ts": {
@@ -5180,8 +5180,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/paypal/form.tsx": {
-    "mtime": 1797436896.694028,
-    "ast_hash": "9ed21c90b91a6373aeeab007720f010a",
+    "mtime": 1798669753.5205135,
+    "ast_hash": "68e1dff179180ed0ad87bf7814a7f966",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/paypal/images/index.ts": {
@@ -6770,8 +6770,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/documents/editor/context.tsx": {
-    "mtime": 1798652635.4968529,
-    "ast_hash": "44446d096280760b05440cc637ead4bc",
+    "mtime": 1798669753.7824829,
+    "ast_hash": "91f5a7afd1fd437c2c2c6dc94b4cb70f",
     "semantic_hash": ""
   },
   "packages/builder/src/documents/editor/copy.ts": {
@@ -7585,8 +7585,8 @@
     "semantic_hash": ""
   },
   "packages/logger/src/logger.ts": {
-    "mtime": 1797344569.4908278,
-    "ast_hash": "4504833485ac77e7e41b298b1773b207",
+    "mtime": 1798669476.098325,
+    "ast_hash": "d2a44535c30188241261dc39c2904fe6",
     "semantic_hash": ""
   },
   "packages/logger/tsconfig.json": {
@@ -7690,13 +7690,13 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/header/drawer-content.tsx": {
-    "mtime": 1798660692.2859993,
-    "ast_hash": "f5fe4c66956a15fb0ea3234a34b86470",
+    "mtime": 1798669753.8453016,
+    "ast_hash": "d3e759d50ab6aac2d748c8dafbac1d86",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/header/index.tsx": {
-    "mtime": 1798660778.1118548,
-    "ast_hash": "3d3c74c25a87e44a0acb7f60c940fd69",
+    "mtime": 1798669556.7765362,
+    "ast_hash": "64585941a6a6ec970d0d49ab88cdd8fe",
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/header/logo.tsx": {
@@ -10240,8 +10240,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/marketing.tsx": {
-    "mtime": 1798062751.2981305,
-    "ast_hash": "5b8697a4658a401933ad77ab5b3f57ce",
+    "mtime": 1798669754.0149994,
+    "ast_hash": "13980afbd11fd8f16347ebd9fb60cfa0",
     "semantic_hash": ""
   },
   "packages/page-builder/tailwind.config.ts": {
@@ -10475,8 +10475,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/customer-auth.service.ts": {
-    "mtime": 1795719019.9355402,
-    "ast_hash": "ac40b6763ec3da2cfaeb11948f09e3b6",
+    "mtime": 1798669754.6540227,
+    "ast_hash": "9b2ca2a846ada958730f3a761a4b8ef2",
     "semantic_hash": ""
   },
   "packages/services/src/customers.service.ts": {
@@ -10680,8 +10680,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/gift-cards.service.ts": {
-    "mtime": 1797603899.8179736,
-    "ast_hash": "4212e21c51b4faf0c964aa05f15b1bee",
+    "mtime": 1798669476.1008317,
+    "ast_hash": "076f8885fe929cb1db185a01cd7a04f1",
     "semantic_hash": ""
   },
   "packages/services/src/index.ts": {
@@ -11445,8 +11445,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/services/container.ts": {
-    "mtime": 1797344569.4952009,
-    "ast_hash": "2b5dd68a85eddce254082d7955b9efb2",
+    "mtime": 1798669239.0726216,
+    "ast_hash": "8da8f4ce8c044f61595e64c9055b3248",
     "semantic_hash": ""
   },
   "packages/types/src/services/customer-auth.service.ts": {
@@ -11470,8 +11470,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/services/index.ts": {
-    "mtime": 1797344569.495705,
-    "ast_hash": "74fdcbb9a50d2d82523da574f48bc830",
+    "mtime": 1798669239.0738022,
+    "ast_hash": "d583a1bff5b00b7989749bde08597f34",
     "semantic_hash": ""
   },
   "packages/types/src/services/job.service.ts": {
@@ -11730,8 +11730,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/event-calendar/monthly-event-calendar.tsx": {
-    "mtime": 1793559220.0122697,
-    "ast_hash": "0fdc530410caae526c1c9a47600f29e9",
+    "mtime": 1798669519.567036,
+    "ast_hash": "e590fc85693653be55a729a586744ece",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/event-calendar/styles.ts": {
@@ -12285,8 +12285,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/duration-input.tsx": {
-    "mtime": 1793559187.611366,
-    "ast_hash": "d38dcc3007dfef88ba3c56f727932d90",
+    "mtime": 1798669754.8528302,
+    "ast_hash": "b9eba5af9fc97d0c316aa7e845752eb4",
     "semantic_hash": ""
   },
   "packages/ui/src/components/form.tsx": {
@@ -12815,8 +12815,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/email.ts": {
-    "mtime": 1793490076.4749317,
-    "ast_hash": "34ef8fb78fa13d4fcf09fdd7ecce6e80",
+    "mtime": 1798669609.8077,
+    "ast_hash": "26780d44f15a044fc4cf169c7a7f29e0",
     "semantic_hash": ""
   },
   "packages/utils/src/fetch-with-json.ts": {
@@ -12850,8 +12850,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/get-arguments.ts": {
-    "mtime": 1798480419.7096612,
-    "ast_hash": "a4376d967ef52b4f8b5f28a8f48b46b6",
+    "mtime": 1798669755.0326385,
+    "ast_hash": "a12acfa814eb91cffbc32686d8329373",
     "semantic_hash": ""
   },
   "packages/utils/src/ics-uid.ts": {
@@ -12925,8 +12925,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/time.ts": {
-    "mtime": 1793559181.1128273,
-    "ast_hash": "ee0dcde35dee113cac0e26f9120df663",
+    "mtime": 1798669755.0617695,
+    "ast_hash": "e0d1036922b8b14e570a675b232944d6",
     "semantic_hash": ""
   },
   "packages/utils/src/website.ts": {
@@ -23305,8 +23305,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/synced-payments/route.ts": {
-    "mtime": 1797883256.915337,
-    "ast_hash": "c9855ef3ab501812da816a1c8316b226",
+    "mtime": 1798669609.808414,
+    "ast_hash": "eb1c59cef67d10408477e1126c019d95",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/payments/synced/page.tsx": {
@@ -23395,8 +23395,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/assign-appointment-dialog.tsx": {
-    "mtime": 1796340159.4732814,
-    "ast_hash": "ce26b5d9a9bd7b4772a41fb6417f5890",
+    "mtime": 1798669754.8172514,
+    "ast_hash": "b140b2cac039823b1b90271509c186f6",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/payments/edit-synced-payment-amounts-dialog.tsx": {
@@ -25270,8 +25270,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/auth/phone-otp-step.tsx": {
-    "mtime": 1794852922.9897895,
-    "ast_hash": "9e36c392ff4f021a5f4cdc287aeb277a",
+    "mtime": 1798669752.393905,
+    "ast_hash": "41f37705be4f43b499a14b7db3749935",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/users/phone-change-dialog.tsx": {
@@ -25410,8 +25410,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/booking-tracking/metrics-delta.ts": {
-    "mtime": 1793559267.0835726,
-    "ast_hash": "a36cea4002772f135c912d58c61b5cd9",
+    "mtime": 1798669517.2325382,
+    "ast_hash": "713ce65601c08768d4f1c307cc3585ec",
     "semantic_hash": ""
   },
   "packages/services/src/booking-tracking/summarize.test.ts": {
@@ -25425,8 +25425,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/booking-tracking/tracker.test.ts": {
-    "mtime": 1793559267.0835726,
-    "ast_hash": "54d3f208fbfd69226d7a7a77bda7a2ec",
+    "mtime": 1798669517.2325382,
+    "ast_hash": "3468e4384e63f4f2686e7893b00b1b05",
     "semantic_hash": ""
   },
   "packages/services/src/booking-tracking/tracker.ts": {
@@ -25485,8 +25485,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/emails/new-entry-email.ts": {
-    "mtime": 1798392962.7864647,
-    "ast_hash": "4278bd28949cf70d6ceaa984c673caf1",
+    "mtime": 1798669753.5390403,
+    "ast_hash": "c0f90eae22cb64b09b2a8aadd239f92e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-waitlist-notifications/translations/en/admin.yaml": {
@@ -25715,8 +25715,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/dnd/fluid-drop-collision.ts": {
-    "mtime": 1793739757.800013,
-    "ast_hash": "38326691b70c895e8efcb6a433c42b2b",
+    "mtime": 1798669619.7327793,
+    "ast_hash": "e0c5a24d0f3c0a47759eb6163ea381e0",
     "semantic_hash": ""
   },
   "packages/page-builder/src/blocks/fluid-layout/fluid-chrome-tooltip-button.tsx": {
@@ -25740,8 +25740,8 @@
     "semantic_hash": ""
   },
   "packages/builder/src/builder/template-panel/blocks-sidebar/templates-panel.tsx": {
-    "mtime": 1797692006.3893678,
-    "ast_hash": "5742310d25853c79dac94e2c1edbb3a9",
+    "mtime": 1798669753.6983254,
+    "ast_hash": "137fad4a14f8bac9b8d174e3a08c84e9",
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/heroes.tsx": {
@@ -25795,8 +25795,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/features.tsx": {
-    "mtime": 1793559231.9893417,
-    "ast_hash": "b395c1d8a16f0a8fa8a241bae000d6f7",
+    "mtime": 1798669658.3899133,
+    "ast_hash": "a899a4233518f9f5e33b1fa15e4ebe35",
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/fluid-helpers.ts": {
@@ -25805,8 +25805,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/media.tsx": {
-    "mtime": 1793559231.9893417,
-    "ast_hash": "51c9c77f9f476f732aec216822a33786",
+    "mtime": 1798669658.3899133,
+    "ast_hash": "674ff43095c7448d8386a70f8caa2b29",
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/section-helpers.ts": {
@@ -26580,8 +26580,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/header/resolve-style.ts": {
-    "mtime": 1798660810.0366163,
-    "ast_hash": "98bf14a9993e8e857a3d14fe664f0b7b",
+    "mtime": 1798669753.93946,
+    "ast_hash": "cec1943054d81bcd062f575111c56378",
     "semantic_hash": ""
   },
   "apps/admin/public/pages/templates/sections/cookie-acknowledgment-banner.png": {
@@ -30725,8 +30725,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/blocks/gift-card-purchase/use-gift-card-purchase.ts": {
-    "mtime": 1797436896.6930292,
-    "ast_hash": "86b1ec1d4f6eea3c40284fad5615ad09",
+    "mtime": 1798669835.452309,
+    "ast_hash": "58e668b082b3e47f9054687bbe1874b7",
     "semantic_hash": ""
   },
   "apps/web/src/proxy-chain/with-static-fallthrough-guard.ts": {
@@ -32005,8 +32005,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/settings/text-messaging/shared.ts": {
-    "mtime": 1794852920.1349478,
-    "ast_hash": "a2fa10605579c36fe261be524ff1d4c8",
+    "mtime": 1798669517.5734472,
+    "ast_hash": "66e142444b1dd2a3a0a8d506cf2af50e",
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/settings/text-messaging/verification/route.ts": {
@@ -32040,8 +32040,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/page.tsx": {
-    "mtime": 1794852921.9078252,
-    "ast_hash": "aef084afe8b28f94051ea3e6eb89ffd1",
+    "mtime": 1798669476.0997403,
+    "ast_hash": "0211a2b5770e7d82345e790df97170f7",
     "semantic_hash": ""
   },
   "apps/admin/src/lib/sms/custom-text-templates.ts": {
@@ -32360,8 +32360,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/catalog/page.tsx": {
-    "mtime": 1794852921.1240194,
-    "ast_hash": "6a7858acf9bfac584158d8cf1d604b0c",
+    "mtime": 1798669476.0997872,
+    "ast_hash": "eaff5472f6446ad0f1af526d392d2105",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/catalog/services/[id]/page.tsx": {
@@ -32885,8 +32885,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/container.ts": {
-    "mtime": 1797627226.3627658,
-    "ast_hash": "b280053cb7919249033d0215bb78963a",
+    "mtime": 1798669248.2060547,
+    "ast_hash": "213c68c1dad478836ac9c6375d9382b7",
     "semantic_hash": ""
   },
   "packages/builder/src/builder/dnd.ts": {
@@ -34940,8 +34940,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/core-jobs/processors.ts": {
-    "mtime": 1797390179.8694234,
-    "ast_hash": "66aab055c673b34e3a00656649f3cfdb",
+    "mtime": 1798669239.0726216,
+    "ast_hash": "9022ea326c35d1e9f8ddd93992ac7539",
     "semantic_hash": ""
   },
   "packages/services/src/core-jobs/sms-verification.ts": {
@@ -35815,8 +35815,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/service.ts": {
-    "mtime": 1798482641.4017735,
-    "ast_hash": "c0f7c365eb8783da0d9f8d6ffd9b22c2",
+    "mtime": 1798669753.2619295,
+    "ast_hash": "2e04f1b97f1483f5056fbfd8205e2f8b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/customer-appointment-updates/setup.tsx": {
@@ -35920,8 +35920,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-appointment-notifications/setup.tsx": {
-    "mtime": 1797901378.8118908,
-    "ast_hash": "51175c4e125a3866d424384e6778dec9",
+    "mtime": 1798669753.464799,
+    "ast_hash": "b3e30064e57923e9fe8f5053be8bae13",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/my-appointment-notifications/translations/index.ts": {
@@ -37705,8 +37705,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/run.ts": {
-    "mtime": 1798590297.1646066,
-    "ast_hash": "806486bad73a548c86c56bf3a2284e1d",
+    "mtime": 1798669753.3718648,
+    "ast_hash": "490aa9d2838401d4061a9f0e693d84d5",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/schema.ts": {
@@ -38140,8 +38140,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/sidebar.tsx": {
-    "mtime": 1798137710.5318296,
-    "ast_hash": "2ec828e603e00d0c1cc76dc30f086a2c",
+    "mtime": 1798669752.5460331,
+    "ast_hash": "4fd551737a4d6697c922fdfa01b59309",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/store.ts": {
@@ -39885,8 +39885,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/ai/run.ts": {
-    "mtime": 1798590291.6464558,
-    "ast_hash": "1e1cc790d0a12e91f2ac973fa75a3b34",
+    "mtime": 1798669518.33555,
+    "ast_hash": "7aae795e73a076373e527b1481bcfaba",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/ai/schema.test.ts": {
@@ -41065,8 +41065,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/ai/run.ts": {
-    "mtime": 1798590295.0223353,
-    "ast_hash": "77e295ed851d97248adc521b4d71d2e2",
+    "mtime": 1798669518.2982233,
+    "ast_hash": "eca56839e144143c49286d1da6794ebd",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/ai/schema.test.ts": {
@@ -43105,8 +43105,8 @@
     "semantic_hash": ""
   },
   "apps/avo-worker/src/inspect.ts": {
-    "mtime": 1797436832.475721,
-    "ast_hash": "5c49bce5213f8bc9de642e00bd77121b",
+    "mtime": 1798669752.9719367,
+    "ast_hash": "55ed1fb05d58b0e93469f47fb87d54b0",
     "semantic_hash": ""
   },
   "apps/avo-worker/src/jobs.test.ts": {
@@ -43280,8 +43280,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/app/api/avo/tasks/route.ts": {
-    "mtime": 1798144626.0658383,
-    "ast_hash": "45267558a5d603219cb200de1e28bf25",
+    "mtime": 1798669752.1807733,
+    "ast_hash": "324665450ea8f7eeb321e6204d71e00b",
     "semantic_hash": ""
   },
   "apps/admin/src/app/dashboard/settings/avo-insights/form.tsx": {
@@ -43330,8 +43330,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/modal-dock.ts": {
-    "mtime": 1797436930.053864,
-    "ast_hash": "1ebe45bc812a2d6ddef64b58becb228c",
+    "mtime": 1798669501.9095647,
+    "ast_hash": "2d1c5fa7aaf4594fdaf5e33d5fde2aa4",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/avo/notification-sound.test.ts": {
@@ -43420,8 +43420,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/email-preview.tsx": {
-    "mtime": 1797609122.3592632,
-    "ast_hash": "543ada09a62badb98d3205982d5bf091",
+    "mtime": 1798669517.8754752,
+    "ast_hash": "14c85dfd8258582eb40e8bf64fd24b3e",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/fact-link.ts": {
@@ -43435,8 +43435,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/insights.tsx": {
-    "mtime": 1798476342.396276,
-    "ast_hash": "c14203f5995528d8859b9124e1689886",
+    "mtime": 1798669517.9582255,
+    "ast_hash": "2bc106f1c79cc6086bf57c45fd2b6e77",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/page-preview.tsx": {
@@ -43555,8 +43555,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/providers/shared.ts": {
-    "mtime": 1797632054.1365366,
-    "ast_hash": "8d1270db0f2bca74c113a290e4bc7113",
+    "mtime": 1798669752.8907657,
+    "ast_hash": "762ce34b05d600c3558bbd371dbe7e1e",
     "semantic_hash": ""
   },
   "apps/admin/src/components/install/providers/types.ts": {
@@ -43685,8 +43685,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/insight-access.ts": {
-    "mtime": 1798668238.0863636,
-    "ast_hash": "68a688e32ad644e3e2f5c2f6574eb0c5",
+    "mtime": 1798669239.0670993,
+    "ast_hash": "7b2d3fbdf166ac8191bd2fed2824d29f",
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/insight-discount.ts": {
@@ -43735,8 +43735,8 @@
     "semantic_hash": ""
   },
   "apps/avo-worker/src/prepare-insight.ts": {
-    "mtime": 1798472031.5129695,
-    "ast_hash": "41551dad856526338e09e5bd5c529175",
+    "mtime": 1798669902.62078,
+    "ast_hash": "6e8602d3602c618c07793eb7e5b7c507",
     "semantic_hash": ""
   },
   "apps/avo-worker/src/proxy.test.ts": {
@@ -43970,8 +43970,8 @@
     "semantic_hash": ""
   },
   "apps/console/src/lib/auth.ts": {
-    "mtime": 1797523320.353704,
-    "ast_hash": "52e87c2ad645bc3b3fcae5049d6396cd",
+    "mtime": 1798669518.185263,
+    "ast_hash": "09c4998b8904c011205285fac388e791",
     "semantic_hash": ""
   },
   "apps/console/src/lib/brand-styling.test.ts": {
@@ -44630,8 +44630,8 @@
     "semantic_hash": ""
   },
   "packages/api-sdk/src/admin/avo-insights.ts": {
-    "mtime": 1798473225.6845925,
-    "ast_hash": "cb0f52772688e1b5be80d384fb087bce",
+    "mtime": 1798669518.2082636,
+    "ast_hash": "ccdf2c0e5ec7ba2baa3501a30e13766b",
     "semantic_hash": ""
   },
   "packages/api-sdk/src/apps-routes.test.ts": {
@@ -44940,8 +44940,8 @@
     "semantic_hash": ""
   },
   "packages/avo-runtime/package.json": {
-    "mtime": 1798137482.0434616,
-    "ast_hash": "0ad74811f171de430cfdcf389d3e9b48",
+    "mtime": 1798669239.06865,
+    "ast_hash": "d7962772f29b4ea85ad70d8136371987",
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/app-access.ts": {
@@ -44960,8 +44960,8 @@
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/chat-task.ts": {
-    "mtime": 1798139129.8176346,
-    "ast_hash": "146c58c4390ffb8e414e837a80b57f2d",
+    "mtime": 1798669900.778094,
+    "ast_hash": "89b40a8590e11cce404a22d08eed43df",
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/demo-arguments.ts": {
@@ -44982,11 +44982,6 @@
   "packages/avo-runtime/src/image-input.ts": {
     "mtime": 1797436930.053864,
     "ast_hash": "049966424a01446e10fe7a9e0925d404",
-    "semantic_hash": ""
-  },
-  "packages/avo-runtime/src/insight-access.ts": {
-    "mtime": 1797436545.7780461,
-    "ast_hash": "d36248bd6500411097b7410af714a1af",
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/insight-email-copy.test.ts": {
@@ -45010,13 +45005,13 @@
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/insight-preparation.ts": {
-    "mtime": 1798473127.5510516,
-    "ast_hash": "eea8ef76b36e13fffe6923563eb4da66",
+    "mtime": 1798669425.283387,
+    "ast_hash": "47cbd8566c43cfcdb339b16155eb6d33",
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/insight-tools.ts": {
-    "mtime": 1798064051.4200516,
-    "ast_hash": "80fa50eb555856fb408c5e4814c04adf",
+    "mtime": 1798669458.9877987,
+    "ast_hash": "3ddbd9c65b155034afde48fda26745ef",
     "semantic_hash": ""
   },
   "packages/avo-runtime/src/presence.integration.test.ts": {
@@ -46050,8 +46045,8 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/toolbar-context.ts": {
-    "mtime": 1798062751.3560915,
-    "ast_hash": "b06c1c26e7f308e2f43db875626c3fe5",
+    "mtime": 1798669812.4119067,
+    "ast_hash": "5cfc5ccbd61a1f6fdc61b175ebf749c5",
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/toolbar-plugins/block.tsx": {
@@ -46100,8 +46095,8 @@
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/use-editable-text-controller.tsx": {
-    "mtime": 1798062751.359091,
-    "ast_hash": "c7b8ebe872937253976d4236909af1a0",
+    "mtime": 1798669812.4119067,
+    "ast_hash": "cb564809840fe6cc06078de070dd2a3a",
     "semantic_hash": ""
   },
   "packages/rte/src/components/editable-text/use-image-editor.ts": {
@@ -46570,13 +46565,13 @@
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/email-approval.ts": {
-    "mtime": 1798482650.4908187,
-    "ast_hash": "56ca18b6e33efcc737b840fbc63bcd05",
+    "mtime": 1798669247.897599,
+    "ast_hash": "a02a7f1c07c71ee7cdab77ad1a41051b",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/email-dispatch.ts": {
-    "mtime": 1798472655.3498757,
-    "ast_hash": "e4f250a52e98551d55e5b6124d0b7706",
+    "mtime": 1798669239.0706232,
+    "ast_hash": "0f45c45db415f2714a6cba92fdbea720",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/email-materials.ts": {
@@ -46605,13 +46600,13 @@
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/insights.test.ts": {
-    "mtime": 1798667229.9149537,
-    "ast_hash": "3ca4f2b10f994ce86053f9c053fbe9a0",
+    "mtime": 1798669321.2150927,
+    "ast_hash": "eb79b1069598234ec9d10dddfa3fe800",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/material-bindings.ts": {
-    "mtime": 1798478302.5933287,
-    "ast_hash": "e54ae7ba728816c3d0d6d39342807295",
+    "mtime": 1798669247.9933934,
+    "ast_hash": "c7c238e5e5ffa092b35c66fb6f3adf51",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/milestone-validation.mongo.test.ts": {
@@ -46620,23 +46615,23 @@
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/notifications.ts": {
-    "mtime": 1797436543.3547132,
-    "ast_hash": "3f3450c74b8643b3ed16b09da3f199db",
+    "mtime": 1798669248.0163937,
+    "ast_hash": "1e29a06bd640754e06ba68b6edc2ee44",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/preparation-jobs.ts": {
-    "mtime": 1798478708.1812184,
-    "ast_hash": "11a96444938b82c8e8b2225bdcf17264",
+    "mtime": 1798669458.9867985,
+    "ast_hash": "c06ab501106e49438aa90cd443db2ee1",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/scheduler.ts": {
-    "mtime": 1797604238.2891393,
-    "ast_hash": "b3671bc29546d21230e08578f97b6318",
+    "mtime": 1798669239.0716217,
+    "ast_hash": "68c012fd40af62e3dfee057eb28b30d8",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/service.ts": {
-    "mtime": 1798667249.4530258,
-    "ast_hash": "8019be7a761a0905edfcf3cb14369415",
+    "mtime": 1798669425.2820666,
+    "ast_hash": "5d3b576c6ae4361378633cc3b1df1822",
     "semantic_hash": ""
   },
   "packages/services/src/avo-insights/template-variables.ts": {
@@ -46680,8 +46675,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/events/handlers/avo-insights-handler.ts": {
-    "mtime": 1797436543.3547132,
-    "ast_hash": "9b4c430c0821c99b38b49a563afce628",
+    "mtime": 1798669239.0726216,
+    "ast_hash": "a393206e64ddaa7238cc428e9cf535a6",
     "semantic_hash": ""
   },
   "packages/services/src/pages-cached.service.test.ts": {
@@ -47460,8 +47455,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/template-resources/index.ts": {
-    "mtime": 1798482650.4908187,
-    "ast_hash": "d4f1e9b5445cd030f6b5068c6edbe006",
+    "mtime": 1798669476.101349,
+    "ast_hash": "39953962a914ad99ca950be68d39ae06",
     "semantic_hash": ""
   },
   "packages/types/src/communication/template-resource.ts": {
@@ -47495,8 +47490,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/material-providers.tsx": {
-    "mtime": 1798477091.7285216,
-    "ast_hash": "c5ae849939006a6502a78e63bdd79854",
+    "mtime": 1798669518.032065,
+    "ast_hash": "8c76680e645edbabcde1a3d202fb6806",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/material-selection.test.ts": {
@@ -47550,8 +47545,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/material-picker.tsx": {
-    "mtime": 1798476342.396276,
-    "ast_hash": "4292e49ed2cf31dbd14d17864c829dfc",
+    "mtime": 1798669517.999498,
+    "ast_hash": "d908bcff458a94164484c7da1a1e5238",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/preparation-review.tsx": {
@@ -47600,8 +47595,8 @@
     "semantic_hash": ""
   },
   "packages/utils/src/template-arguments.ts": {
-    "mtime": 1798651314.5097568,
-    "ast_hash": "0de936499fe6bb2fe6eba7ed3eec4fbe",
+    "mtime": 1798669755.0451868,
+    "ast_hash": "bd749ed34fec5fdaf9e1ac64c8fe83e6",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/pages/page-seo-demo-arguments.test.ts": {
@@ -47660,8 +47655,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/blocks/post-container/json-ld.ts": {
-    "mtime": 1798487764.4723175,
-    "ast_hash": "084bae703cd6794c07ea4fea18ffc427",
+    "mtime": 1798669753.2100096,
+    "ast_hash": "835de880c3c97ef55e05e5d9683aa70c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/blocks/fixtures.test.ts": {
@@ -47845,8 +47840,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-run.ts": {
-    "mtime": 1798651314.4382603,
-    "ast_hash": "d8449ef385dfd64a487ffa7a12edba93",
+    "mtime": 1798669518.6360984,
+    "ast_hash": "65116ebd89c40d20ef4461eeb5e6fd0b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-schema.test.ts": {
@@ -47955,8 +47950,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/json-ld.ts": {
-    "mtime": 1798651314.4480648,
-    "ast_hash": "046a8b017cd748c4c5661cc217fef410",
+    "mtime": 1798669753.4255555,
+    "ast_hash": "d34dc61fa6d6caee35386c0c5d35f377",
     "semantic_hash": ""
   },
   "docs/content/website/blocks/rating-stars.md": {
@@ -48547,6 +48542,11 @@
   "docs/public/img/settings/avo-insights-types-toolbar.png": {
     "mtime": 1798667638.2641425,
     "ast_hash": "95bc657a31c93e3742ec99cff245b384",
+    "semantic_hash": ""
+  },
+  "packages/types/src/services/avo-insights.service.ts": {
+    "mtime": 1798669876.9802587,
+    "ast_hash": "cc2c87f2389eae21cb979c6bec449a33",
     "semantic_hash": ""
   }
 }

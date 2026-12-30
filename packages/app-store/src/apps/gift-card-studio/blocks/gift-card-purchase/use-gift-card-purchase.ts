@@ -1,15 +1,27 @@
 "use client";
 
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
+import type { PaymentAppFormProps } from "@hacado/types/apps";
 import { CollectPayment } from "@hacado/types/booking";
 import { IdName } from "@hacado/types/services";
 import { useCurrencyFormat, useCurrencySymbol } from "@hacado/ui/context";
 import { useDebounce } from "@hacado/ui/hooks";
 import { toast } from "@hacado/ui/sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreditCard, Gift } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { CreditCard, Gift, type LucideProps } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type ForwardRefExoticComponent,
+  type ReactNode,
+  type RefAttributes,
+  type SetStateAction,
+} from "react";
+import { useForm, type UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import { PaymentAppForms } from "../../../../payment-forms";
 import { DEFAULT_MAX_AMOUNT, DEFAULT_MIN_AMOUNT } from "../../const";
@@ -32,6 +44,41 @@ import {
 
 const STEPS = ["details", "payment"] as const;
 
+export type GiftCardPurchaseState = {
+  t: I18nFn<"app_gift-card-studio_public", GiftCardStudioPublicKeys>;
+  i18n: I18nFn<"translation", undefined>;
+  currencyFormat: (amount: number) => string;
+  currencySymbol: string;
+  form: UseFormReturn<GiftCardPurchaseFormPayload>;
+  currentStep: "payment" | "details";
+  setCurrentStep: Dispatch<SetStateAction<"payment" | "details">>;
+  previewUrl: string | null;
+  previewLoading: boolean;
+  previewError: string | null;
+  isLoading: boolean;
+  isSuccess: boolean;
+  payment: CollectPayment | null;
+  PaymentForm: ((props: PaymentAppFormProps<any>) => ReactNode) | null;
+  amountLimits: GetAmountLimitsResponse | null;
+  designs: IdName[];
+  amount: number;
+  designId: string;
+  sendToSomeoneElse: boolean;
+  isValid: boolean;
+  stepIndex: number;
+  steps: {
+    id: string;
+    label: string;
+    icon: ForwardRefExoticComponent<
+      Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>
+    >;
+  }[];
+  handleGoToPayment: () => Promise<void>;
+  handleSubmit: () => Promise<void>;
+  handleNewPurchase: () => void;
+  appId: string | null | undefined;
+};
+
 export function useGiftCardPurchase({
   appId,
   isEditor,
@@ -40,7 +87,7 @@ export function useGiftCardPurchase({
   appId: string | null | undefined;
   isEditor?: boolean;
   defaultAmount?: number;
-}) {
+}): GiftCardPurchaseState {
   const t = useI18n<GiftCardStudioPublicNamespace, GiftCardStudioPublicKeys>(
     giftCardStudioPublicNamespace,
   );
@@ -329,5 +376,3 @@ export function useGiftCardPurchase({
     appId,
   };
 }
-
-export type GiftCardPurchaseState = ReturnType<typeof useGiftCardPurchase>;

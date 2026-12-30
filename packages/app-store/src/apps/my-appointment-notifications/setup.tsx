@@ -1,6 +1,7 @@
 "use client";
 
 import { configurationApi } from "@hacado/api-sdk/admin/configuration";
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n } from "@hacado/i18n/client";
 import { zEmail } from "@hacado/types/utils";
 import { ConnectedAppStatusMessage } from "@hacado/ui-admin/connected-app-properties";
@@ -24,6 +25,7 @@ import { Link } from "@hacado/ui/link";
 import { PhoneInput } from "@hacado/ui/phone-input";
 import { TagInput } from "@hacado/ui/tag-input";
 import React from "react";
+import type { UseFormReturn } from "react-hook-form";
 import { ProcessOtherMembersAppointmentsField } from "../../components/process-other-members-appointments-field";
 import { useConnectedAppSetup } from "../../hooks/use-connected-app-setup";
 import { MyAppointmentNotificationsApp } from "./app";
@@ -186,18 +188,14 @@ export const MyAppointmentNotificationsAppSetup: React.FC<{
 };
 
 const EventCard: React.FC<{
-  form: ReturnType<
-    typeof useConnectedAppSetup<MyAppointmentNotificationsConfiguration>
-  >["form"];
+  form: UseFormReturn<MyAppointmentNotificationsConfiguration>;
   eventKey: MyAppointmentNotificationEventKey;
   disabled?: boolean;
   canUseText: boolean;
   smsEnabled: boolean | null;
-  t: ReturnType<
-    typeof useI18n<
-      MyAppointmentNotificationsAdminNamespace,
-      MyAppointmentNotificationsAdminKeys
-    >
+  t: I18nFn<
+    MyAppointmentNotificationsAdminNamespace,
+    MyAppointmentNotificationsAdminKeys
   >;
 }> = ({ form, eventKey, disabled, canUseText, smsEnabled, t }) => {
   const emailEnabled = form.watch(`events.${eventKey}.emailEnabled`) === true;

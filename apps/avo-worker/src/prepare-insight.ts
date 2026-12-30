@@ -1,4 +1,3 @@
-import { getInsightAccessForUser } from "@hacado/avo-runtime/insight-access";
 import { runInsightPreparation } from "@hacado/avo-runtime/insight-preparation";
 import { getLoggerFactory } from "@hacado/logger";
 import { processInsightPreparationJob } from "@hacado/services/avo-insights";
@@ -44,7 +43,10 @@ export const prepareInsightMaterials: AvoWorkerJob<
         services,
         payload.preparationJobId,
         async (job) => {
-          const access = await getInsightAccessForUser(job.user, services);
+          const access = await services.avoInsightsService.getAccessForUser(
+            job.user,
+          );
+
           await runInsightPreparation(
             {
               insightId: job.insightId,

@@ -15,7 +15,7 @@ import {
   Puzzle,
   Sparkles,
 } from "lucide-react";
-import { ButtonPropsDefaults } from "../blocks/button";
+import { ButtonPropsDefaults, type ButtonProps } from "../blocks/button";
 import { ContainerPropsDefaults } from "../blocks/container";
 import { HeadingPropsDefaults } from "../blocks/heading/schema";
 import { IconPropsDefaults } from "../blocks/icon/schema";
@@ -109,10 +109,7 @@ const bodyText = (
   },
 });
 
-const planCtaButton = (
-  t: I18nFn<undefined, undefined>,
-  btn: ReturnType<typeof ButtonPropsDefaults>,
-) => {
+const planCtaButton = (t: I18nFn<undefined, undefined>, btn: ButtonProps) => {
   const label = t(
     "builder.pageBuilder.marketingDefaults.templates.planCard.cta",
   );

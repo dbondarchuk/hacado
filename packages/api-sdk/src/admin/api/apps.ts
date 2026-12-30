@@ -210,7 +210,7 @@ async function callAdminAppStreamAt<TResponse = unknown>(
     hasData: !!data,
   });
 
-  let response: Awaited<ReturnType<typeof fetchAdminApi>>;
+  let response: Response;
 
   try {
     response = await fetchAdminApi(`/apps/${appId}/admin${route}`, {

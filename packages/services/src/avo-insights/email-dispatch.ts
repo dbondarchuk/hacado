@@ -23,7 +23,7 @@ import {
   resolveInsightEmailTarget,
 } from "./email-materials";
 import { matchingBinding, resolveMaterialBinding } from "./material-bindings";
-import { AvoInsightsService, insightCollections } from "./service";
+import { insightCollections } from "./service";
 
 /** Recheck at delivery, and claim before contacting a provider so stalled jobs cannot resend blindly. */
 export async function claimInsightEmailDispatch(
@@ -78,7 +78,7 @@ export async function claimInsightEmailDispatch(
     };
   }
 
-  const insightService = new AvoInsightsService(organizationId, services);
+  const insightService = services.avoInsightsService;
   const [member, org, insight, preparation, settings] = await Promise.all([
     services.teamService.getMemberById(execution.memberId),
     services.organizationService.getOrganization(),

@@ -27,9 +27,13 @@ import {
   AVO_INSIGHT_DETECTED_EVENT_TYPE,
   systemEventSource,
 } from "@hacado/types/events";
-import type { IServicesContainer } from "@hacado/types/services";
-import type { RequiredPermission } from "@hacado/types/users";
+import type {
+  InsightAccessResult,
+  IServicesContainer,
+} from "@hacado/types/services";
+import type { RequiredPermission, SessionUser } from "@hacado/types/users";
 import { teamPermissionStatements } from "@hacado/types/users";
+import { filterConnectedAppsForUser } from "@hacado/utils/app-access";
 import {
   canUseAvoInsights,
   hasPermission,
@@ -168,6 +172,118 @@ export class AvoInsightsService {
     readonly organizationId: string,
     readonly services: IServicesContainer,
   ) {}
+  async uiEnabled(user: SessionUser | null | undefined) {
+    if (!canUseAvoInsights(user)) return false;
+
+    return (await this.settings()).enabled;
+  }
+
+  /** Reload membership and billing for both interactive and background actors. */
+  async getAccessForUser(
+    sessionUser: SessionUser,
+  ): Promise<InsightAccessResult> {
+    const services = this.services;
+    const logger = getLoggerFactory(
+      "AvoInsightAccess",
+      sessionUser?.organizationId,
+    )("getInsightAccessForUser");
+
+    logger.debug({ event: "function.enter" }, "Checking insight access");
+    if (
+      sessionUser?.organizationId !== this.organizationId ||
+      sessionUser.memberStatus !== "active"
+    ) {
+      logger.warn({ reason: "inactive_session" }, "Insight access rejected");
+      throw new InsightPreparationRejectedError("Unauthorized");
+    }
+
+    const [member, org] = await Promise.all([
+      services.teamService.getMemberById(sessionUser.memberId),
+      services.organizationService.getOrganization(),
+    ]);
+
+    if (
+      !member ||
+      member.status !== "active" ||
+      member.userId !== sessionUser.id ||
+      member.organizationId !== sessionUser.organizationId ||
+      !org
+    ) {
+      logger.warn(
+        { reason: "membership_or_organization_unavailable" },
+        "Insight access rejected",
+      );
+
+      throw new InsightPreparationRejectedError("Unauthorized");
+    }
+
+    const user = {
+      ...sessionUser,
+      role: member.role,
+      memberRole: member.role,
+      memberStatus: member.status,
+      subscriptionPlanTier:
+        resolvePlanTierFromOrganization(org) ?? BillingPlanTier.Free,
+      subscriptionStatus:
+        org.polarSubscriptionStatus ?? sessionUser.subscriptionStatus,
+      feesExempt: org.feesExempt === true,
+    };
+
+    if (!canUseAvoInsights(user)) {
+      logger.warn(
+        { reason: "permission_or_subscription" },
+        "Insight access rejected",
+      );
+
+      throw new InsightPreparationRejectedError("Forbidden");
+    }
+
+    const owners = new Set(
+      (await services.teamService.getActiveMembers())
+        .filter((member) => member.role === "owner")
+        .map((member) => member._id),
+    );
+
+    const accessibleApps = filterConnectedAppsForUser(
+      user,
+      (await services.connectedAppsService.getApps()).map((app) => ({
+        ...app,
+        target:
+          services.connectedAppsService.getAppMetadata(app.name)?.target ??
+          "company",
+      })),
+      owners,
+    );
+
+    const apps = accessibleApps.filter(
+      (a) =>
+        a.status === "connected" &&
+        meetsMinimumPlanTier(
+          user.subscriptionPlanTier,
+          getMinimumPlanTierForApp(
+            services.connectedAppsService.getAppMetadata(a.name),
+          ),
+        ),
+    );
+
+    const access: InsightAccess = {
+      user,
+      accessibleAppIds: new Set(apps.map((a) => a._id)),
+    };
+
+    logger.debug(
+      { event: "function.return", accessibleAppCount: apps.length },
+      "Insight access granted",
+    );
+
+    return {
+      services,
+      access,
+      apps,
+      service: this,
+    };
+  }
+
   async settings(): Promise<InsightSettings> {
     const stored = await (await getDbConnection())
       .collection<

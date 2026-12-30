@@ -87,7 +87,34 @@ async function assertNotCancelled(context: Context) {
   }
 }
 
-async function extractPage(page: Page, extract: InspectPayload["extract"]) {
+type ExtractedPageStyle = {
+  fontFamily: string;
+  fontSize: string;
+  fontWeight: string;
+  lineHeight: string;
+  color: string;
+  backgroundColor: string;
+  borderRadius: string;
+  boxShadow: string;
+};
+
+type ExtractedPage = {
+  title: string;
+  styles: {
+    body?: ExtractedPageStyle;
+    heading?: ExtractedPageStyle;
+    button?: ExtractedPageStyle;
+  };
+  fonts: string[];
+  colors: string[];
+  outline: { role: string; text: string }[];
+  visibleText?: string;
+};
+
+async function extractPage(
+  page: Page,
+  extract: InspectPayload["extract"],
+): Promise<ExtractedPage> {
   return page.evaluate(({ styles, outline, visibleText }) => {
     const visible = (element: Element) => {
       const rect = element.getBoundingClientRect();
@@ -346,7 +373,7 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
 
         signal.throwIfAborted();
 
-        let extracted: Awaited<ReturnType<typeof extractPage>> | undefined;
+        let extracted: ExtractedPage | undefined;
         let finalUrl = url.href;
         for (const viewport of ["desktop", "mobile"] as const) {
           if (
@@ -548,10 +575,12 @@ export async function inspectSite(context: Context, payload: InspectPayload) {
   );
 }
 
-export function validateOwnPagePayload(value: unknown): {
+export type OwnPagePayload = {
   pageId: string;
   capture: InspectPayload["capture"];
-} {
+};
+
+export function validateOwnPagePayload(value: unknown): OwnPagePayload {
   if (!value || typeof value !== "object") {
     throw new Error("Invalid own-page payload");
   }
@@ -576,7 +605,7 @@ export function validateOwnPagePayload(value: unknown): {
 
 export async function captureOwnPage(
   context: Context,
-  payload: ReturnType<typeof validateOwnPagePayload>,
+  payload: OwnPagePayload,
 ) {
   const services = ServicesContainer(context.organizationId);
   const [page, organization] = await Promise.all([

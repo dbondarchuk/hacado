@@ -260,7 +260,41 @@ function toJsonString(value: unknown): string {
   return JSON.stringify(value);
 }
 
-async function getInstallPageDefaultsLabels(language: Language) {
+type InstallPageDefaultsLabels = {
+  headerBookLabel: string;
+  headerBlogLabel: string;
+  headerMyCabinetLabel: string;
+  footer: {
+    contactUsLabel: string;
+    phoneLabel: string;
+    emailLabel: string;
+    addressLabel: string;
+    bookNowLabel: string;
+    cancelOrRescheduleLabel: string;
+    policiesLabel: string;
+    privacyLabel: string;
+    termsLabel: string;
+  };
+  homeLabels: {
+    title: string;
+    description: string;
+    cancelOrRescheduleLabel: string;
+    bookNowLabel: string;
+    ourServicesLabel: string;
+    galleryLabel: string;
+    learnMoreLabel: string;
+  };
+  bookLabels: {
+    bookNowLabel: string;
+    manageYourAppointment: string;
+    policiesText: string;
+  };
+  giftCardStudioLabels: { title: string };
+};
+
+async function getInstallPageDefaultsLabels(
+  language: Language,
+): Promise<InstallPageDefaultsLabels> {
   const logger = getLoggerFactory("InstallActions")(
     "getInstallPageDefaultsLabels",
   );
@@ -768,7 +802,7 @@ export async function createInstallDefaultPages(
   headerId: string;
   overlayHeaderId: string;
   footerId: string;
-  labels: Awaited<ReturnType<typeof getInstallPageDefaultsLabels>>;
+  labels: InstallPageDefaultsLabels;
 }> {
   const logger = getLoggerFactory("InstallActions")(
     "createInstallDefaultPages",

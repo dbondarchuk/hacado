@@ -15,6 +15,11 @@ export function shouldGenerateReviewsJsonLd(args: {
   return (args.summary?.reviewCount ?? 0) > 0 || (args.items?.length ?? 0) > 0;
 }
 
+export type GoogleReviewsJsonLd = {
+  "@context": string;
+  "@graph": Record<string, unknown>[];
+};
+
 export function googleReviewsJsonLd(args: {
   websiteUrl: string;
   businessName: string;
@@ -22,7 +27,7 @@ export function googleReviewsJsonLd(args: {
   mapsUri?: string;
   summary?: GbpReviewSummary;
   items: GbpReviewItem[];
-}) {
+}): GoogleReviewsJsonLd {
   const base = args.websiteUrl.replace(/\/$/, "");
   const businessId = `${base}/#business`;
   const business: Record<string, unknown> = {
@@ -82,8 +87,6 @@ export function googleReviewsJsonLd(args: {
   };
 }
 
-export function serializeGoogleReviewsJsonLd(
-  data: ReturnType<typeof googleReviewsJsonLd>,
-) {
+export function serializeGoogleReviewsJsonLd(data: GoogleReviewsJsonLd) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

@@ -195,6 +195,16 @@ export type Args<
     : BaseArgs<TAppointment> & TAdditional
 >;
 
+export type GetArgumentsResult<
+  TAppointment extends Appointment | null | undefined =
+    | Appointment
+    | null
+    | undefined,
+  TAdditional extends Record<string | number, any> | undefined =
+    | Record<string | number, any>
+    | undefined,
+> = FormattedArguments<Args<TAppointment, TAdditional>>;
+
 export const getArguments = <
   TAppointment extends Appointment | null | undefined,
   TAdditional extends Record<string | number, any> | undefined,
@@ -211,8 +221,9 @@ export const getArguments = <
   websiteUrl,
   user,
   member,
-}: Props<TAppointment, TAdditional>): FormattedArguments<
-  Args<TAppointment, TAdditional>
+}: Props<TAppointment, TAdditional>): GetArgumentsResult<
+  TAppointment,
+  TAdditional
 > => {
   const { name, email, phone, ...restFields } = appointment?.fields || {};
 

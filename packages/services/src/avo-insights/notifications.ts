@@ -10,11 +10,7 @@ import type { SessionUser } from "@hacado/types/users";
 import { filterConnectedAppsForUser } from "@hacado/utils/app-access";
 import { resolvePlanTierFromOrganization } from "../billing/subscription-entitlements";
 import { getDbConnection } from "../database";
-import {
-  AvoInsightsService,
-  canReadInsight,
-  insightCollections,
-} from "./service";
+import { canReadInsight, insightCollections } from "./service";
 
 /** Resolve recipients at delivery time, including personal-app access and current entitlements. */
 export async function detectedInsightNotificationContext(
@@ -41,10 +37,7 @@ export async function detectedInsightNotificationContext(
       expiresAt: { $gt: new Date() },
     });
 
-  if (
-    !insight ||
-    !(await new AvoInsightsService(organizationId, services).settings()).enabled
-  ) {
+  if (!insight || !(await services.avoInsightsService.settings()).enabled) {
     logger.debug(
       {
         event: "function.return",

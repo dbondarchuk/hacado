@@ -18,7 +18,7 @@ import { usePageThemeVariables } from "../context/page-theme";
 import { ReplaceOriginalColors } from "../helpers/replace-original-colors";
 import { getColorStyle } from "../style/helpers/colors";
 import { blockPreviewLinkNavigation } from "./preview-navigation";
-import { resolveHeaderMenuButtonStyle } from "./resolve-style";
+import { type HeaderMenuButtonStyle } from "./resolve-style";
 
 export const PortalDrawerContent = ({
   className,
@@ -69,7 +69,7 @@ export const HeaderDrawerHeader = () => {
   );
 };
 
-type MenuButtonAppearance = ReturnType<typeof resolveHeaderMenuButtonStyle>;
+type MenuButtonAppearance = HeaderMenuButtonStyle;
 
 export const HeaderMenuButton = React.forwardRef<
   HTMLButtonElement,

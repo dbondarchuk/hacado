@@ -16,7 +16,15 @@ import { EventPopover } from "./event-popover";
 import { getEventAppearance } from "./styles";
 import { MonthlyEventCalendarProps } from "./types";
 
-const getDates = (currentDate: DateTime) => {
+type Dates = {
+  monthStart: DateTime;
+  monthEnd: DateTime;
+  startDate: DateTime;
+  endDate: DateTime;
+  currentDate: DateTime;
+};
+
+const getDates = (currentDate: DateTime): Dates => {
   const monthStart = currentDate.startOf("month");
   const monthEnd = currentDate.endOf("month");
   const startDate = monthStart.startOf("week");
@@ -30,8 +38,6 @@ const getDates = (currentDate: DateTime) => {
     currentDate,
   };
 };
-
-type Dates = ReturnType<typeof getDates>;
 
 export const MonthlyEventCalendar: React.FC<MonthlyEventCalendarProps> = ({
   date,

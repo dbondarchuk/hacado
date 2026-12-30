@@ -5,7 +5,7 @@ import {
   syncedPaymentStatus,
   SyncedPaymentStatus,
 } from "@hacado/types/booking";
-import { sortSchema } from "@hacado/types/database";
+import { sortSchema, type Sort } from "@hacado/types/database";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
       : undefined;
 
   const sortParam = searchParams.get("sort");
-  let sort: ReturnType<typeof sortSchema.parse> | undefined;
+  let sort: Sort | undefined;
 
   if (sortParam) {
     try {

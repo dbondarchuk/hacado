@@ -27,13 +27,15 @@ export function isEmptyDelta(delta: BookingProgressMetricsDelta): boolean {
   return Object.keys(metricsDeltaToInc(delta)).length === 0;
 }
 
-export function emptyMetrics(): {
+export type BookingProgressMetrics = {
   started: number;
   completed: number;
   entered: Record<string, number>;
   stoppedAt: Record<string, number>;
   convertedTo: Record<string, number>;
-} {
+};
+
+export function emptyMetrics(): BookingProgressMetrics {
   return {
     started: 0,
     completed: 0,

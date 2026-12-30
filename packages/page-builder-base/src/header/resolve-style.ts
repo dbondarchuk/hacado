@@ -71,11 +71,39 @@ export function pickHeaderAppearanceValue<T>(
   return atRest;
 }
 
+export type HeaderMenuButtonStyle = {
+  variant:
+    | "link"
+    | "default"
+    | "primary"
+    | "secondary"
+    | "destructive"
+    | "outline"
+    | "ghost"
+    | "link-underline"
+    | "link-dashed"
+    | null
+    | undefined;
+  size:
+    | "none"
+    | "default"
+    | "sm"
+    | "md"
+    | "lg"
+    | "xl"
+    | "xs"
+    | "icon"
+    | null
+    | undefined;
+  textColor: string | null | undefined;
+  className: string | null | undefined;
+};
+
 export function resolveHeaderMenuButtonStyle(
   config: PageHeaderUpdateModel,
   isScrolled: boolean,
   isMobile: boolean,
-) {
+): HeaderMenuButtonStyle {
   const rest =
     (config.useCustomMenuButton ?? Boolean(config.menuButton))
       ? config.menuButton
@@ -151,11 +179,60 @@ export function resolveHeaderWidth(
   );
 }
 
+export type HeaderStyle = {
+  position: "fixed" | "sticky" | "static";
+  borderRadius:
+    | "none"
+    | "default"
+    | "sm"
+    | "md"
+    | "lg"
+    | "xl"
+    | "2xl"
+    | "3xl"
+    | "full"
+    | null
+    | undefined;
+  topOffset: number | null | undefined;
+  backgroundColor: string | null | undefined;
+  textColor: string | null | undefined;
+  hideName: boolean | null | undefined;
+  showLogo: boolean | null | undefined;
+  logo: string | null | undefined;
+  logoSize:
+    | "small"
+    | "medium"
+    | "xsmall"
+    | "large"
+    | "x-large"
+    | null
+    | undefined;
+  logoNameFontSize:
+    | "small"
+    | "medium"
+    | "xsmall"
+    | "large"
+    | "x-large"
+    | null
+    | undefined;
+  logoNameFontWeight:
+    | "bold"
+    | "light"
+    | "medium"
+    | "semibold"
+    | "regular"
+    | null
+    | undefined;
+  customLogoText: string | any[] | null | undefined;
+  shadow: boolean | null | undefined;
+  backdropBlur: boolean | null | undefined;
+};
+
 export function resolveHeaderStyle(
   config: ScrolledPickSource,
   isScrolled: boolean,
   isMobile = false,
-) {
+): HeaderStyle {
   const scrolled = config.scrolled;
   const mobile = config.mobile;
   const mobileScrolled = mobile?.scrolled;

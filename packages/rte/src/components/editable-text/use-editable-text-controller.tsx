@@ -1,5 +1,6 @@
 "use client";
 
+import type { I18nFn } from "@hacado/i18n";
 import { useI18n, useLocale } from "@hacado/i18n/client";
 import { fontsOptions } from "@hacado/types/configuration/styling";
 import { toast } from "@hacado/ui/sonner";
@@ -10,7 +11,7 @@ import {
   applyArticleStyles,
   type RichTextAppearance,
 } from "../../lib/article-styles";
-import type { RichTextValue } from "../../lib/body-text";
+import type { BodyBlock, RichTextValue } from "../../lib/body-text";
 import { safeLinkUrl, toBodyTextValue } from "../../lib/body-text";
 import { applyEmailTextStyles } from "../../lib/email-text-styles";
 import { bodyTextToMarkdown, markdownToBodyText } from "../../lib/markdown";
@@ -28,7 +29,7 @@ import { parseInline, parseMixedChildren } from "./dom-parser";
 import { createEditorCommands } from "./editor-commands";
 import { createInlineCommands } from "./inline-commands";
 import { createSelectionController } from "./selection-controller";
-import { useCodeOverlays } from "./use-code-overlays";
+import { useCodeOverlays, type CodeBlockControl } from "./use-code-overlays";
 import { useImageEditor } from "./use-image-editor";
 import { useToolbarLayout } from "./use-toolbar-layout";
 
@@ -74,6 +75,195 @@ export type EditableTextProps = EditableTextCommonProps &
       }
   );
 
+export type EditableTextController = {
+  selectImage: (image: HTMLElement) => void;
+  t: I18nFn<"builder", undefined>;
+  linkTextId: string;
+  linkUrlId: string;
+  linkNewTabId: string;
+  popupId: string;
+  ref: React.RefObject<HTMLSpanElement | HTMLDivElement | null>;
+  codeOverlayRef: React.RefObject<HTMLDivElement | null>;
+  codeControlsRef: React.RefObject<HTMLDivElement | null>;
+  codeBlocks: CodeBlockControl[];
+  openCodeLanguageId: number | null;
+  setOpenCodeLanguageId: React.Dispatch<React.SetStateAction<number | null>>;
+  changeCodeLanguage: (block: HTMLElement, language: string) => void;
+  toolbarRef: React.RefObject<HTMLDivElement | null>;
+  setToolbarRef: (node: HTMLDivElement | null) => void;
+  toolbarGroupRefs: React.RefObject<Record<string, HTMLDivElement | null>>;
+  toolbarItemRefs: React.RefObject<Record<string, HTMLSpanElement | null>>;
+  moreGroupRef: React.RefObject<HTMLDivElement | null>;
+  overflowItems: string[];
+  toolbarOffset: number;
+  toolbarOffsetY: number;
+  selectionRef: React.RefObject<Range | null>;
+  linkActionRef: React.RefObject<HTMLDivElement | null>;
+  linkAction: {
+    href: string;
+    top: number;
+    left: number;
+  } | null;
+  variableRangeRef: React.RefObject<Range | null>;
+  variablePopup: {
+    query: string;
+    top: number;
+    left: number;
+  } | null;
+  setVariablePopup: React.Dispatch<
+    React.SetStateAction<{
+      query: string;
+      top: number;
+      left: number;
+    } | null>
+  >;
+  toolbarPosition: {
+    top: number;
+    left: number;
+  } | null;
+  moreOpen: boolean;
+  setMoreOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  tableOpen: boolean;
+  setTableOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  tableBordersOpen: boolean;
+  setTableBordersOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  blockMenuOpen: boolean;
+  setBlockMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  listStyleOpen: boolean;
+  setListStyleOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  listStyle: string;
+  setListStyle: React.Dispatch<React.SetStateAction<string>>;
+  selectedListRef: React.RefObject<HTMLElement | null>;
+  alignMenuOpen: boolean;
+  setAlignMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  alignment: string;
+  selectedAlignments: string[];
+  blockType: string;
+  active: Record<string, boolean>;
+  selectedTypes: string[];
+  caretToolbar: boolean;
+  contextMenuOpen: boolean;
+  setContextMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  contextMenuOpenRef: React.RefObject<boolean>;
+  contextMenuRef: React.RefObject<HTMLDivElement | null>;
+  contextMenuCloseRef: React.RefObject<HTMLDivElement | null>;
+  selectedStyles: Record<string, string[]>;
+  linkOpen: boolean;
+  pageSelectorOpen: boolean;
+  setPageSelectorOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setLinkOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  linkText: string;
+  setLinkText: React.Dispatch<React.SetStateAction<string>>;
+  linkUrl: string;
+  setLinkUrl: React.Dispatch<React.SetStateAction<string>>;
+  linkNewTab: boolean;
+  setLinkNewTab: React.Dispatch<React.SetStateAction<boolean>>;
+  linkAcrossBlocks: boolean;
+  activeLinkRef: React.RefObject<HTMLAnchorElement | null>;
+  openPicker: "color" | "backgroundColor" | null;
+  setOpenPicker: React.Dispatch<
+    React.SetStateAction<"color" | "backgroundColor" | null>
+  >;
+  openFontMenu: "size" | "family" | "weight" | null;
+  setOpenFontMenu: React.Dispatch<
+    React.SetStateAction<"size" | "family" | "weight" | null>
+  >;
+  fontSizeDraft: string;
+  setFontSizeDraft: React.Dispatch<React.SetStateAction<string>>;
+  fontSizeDraftRef: React.RefObject<string>;
+  fontSizeDirtyRef: React.RefObject<boolean>;
+  commitFontSizeRef: React.RefObject<() => void>;
+  fontSizeTimerRef: React.RefObject<ReturnType<typeof setTimeout> | null>;
+  fontSizeInputRef: React.RefObject<HTMLInputElement | null>;
+  fontSizeTriggerRef: React.RefObject<HTMLButtonElement | null>;
+  restoreFontSelectionOnCloseRef: React.RefObject<boolean>;
+  fontSizePresetPointerRef: React.RefObject<boolean>;
+  fontSizeStepKeyRef: React.RefObject<boolean>;
+  fontLibraryRef: React.RefObject<HTMLDivElement | null>;
+  inline: boolean;
+  initial: React.RefObject<string>;
+  emit: () => BodyBlock[] | undefined;
+  detectVariable: () => void;
+  command: (name: string, argument?: string, singleBlock?: boolean) => void;
+  toggleAlignment: (value: "left" | "center" | "right") => void;
+  toggleInlineCode: () => void;
+  inlineStyle: (
+    property:
+      | "fontSize"
+      | "fontFamily"
+      | "fontWeight"
+      | "letterSpacing"
+      | "textTransform"
+      | "color"
+      | "backgroundColor"
+      | "lineHeight",
+    value: string,
+    restoreFocus?: boolean,
+  ) => void;
+  catalogFont: (family: string | undefined) => void;
+  prepareLink: () => void;
+  applyLink: () => void;
+  removeLink: () => void;
+  restoreEditorSelection: () => void;
+  saveSelection: () => void;
+  paste: (event: React.ClipboardEvent<HTMLDivElement>) => void;
+  copyCode: (event: React.ClipboardEvent<HTMLElement>, cut?: boolean) => void;
+  uploading: boolean;
+  imageOpen: boolean;
+  setImageOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  imageAssetOpen: boolean;
+  setImageAssetOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedImage: HTMLElement | null;
+  setSelectedImage: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
+  imagePosition: {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    toolbarTop: number;
+    toolbarLeft: number;
+  } | null;
+  imageActionRef: React.RefObject<HTMLDivElement | null>;
+  imagePopoverRef: React.RefObject<HTMLDivElement | null>;
+  insertImage: (src: string, alt?: string, caption?: string) => void;
+  uploadImages: (files: File[], target?: HTMLElement | null) => void;
+  updateImage: (src: string, caption?: string, alt?: string) => void;
+  alignImage: (alignment: "left" | "center" | "right") => void;
+  resizeImage: (event: React.PointerEvent, side: "left" | "right") => void;
+  resizeImageBy: (delta: number) => void;
+  className: string | undefined;
+  style: React.CSSProperties | undefined;
+  variant: "full" | "markdown";
+  markdownTableCell: boolean;
+  portalElement: HTMLElement | null | undefined;
+  id: string | undefined;
+  placeholder: string;
+  empty: boolean;
+  onClick:
+    | React.MouseEventHandler<HTMLSpanElement | HTMLDivElement>
+    | undefined;
+  editorRef: React.Ref<HTMLElement> | undefined;
+  disabled: boolean;
+  fixedToolbar: boolean;
+  activeToolbar: "fixed" | "floating";
+  activateToolbar: (next: "fixed" | "floating") => void;
+  fixedToolbarLayout: {
+    setToolbarRef: (node: HTMLDivElement | null) => void;
+    toolbarRef: React.RefObject<HTMLDivElement | null>;
+    toolbarGroupRefs: React.RefObject<Record<string, HTMLDivElement | null>>;
+    toolbarItemRefs: React.RefObject<Record<string, HTMLSpanElement | null>>;
+    moreGroupRef: React.RefObject<HTMLDivElement | null>;
+    overflowItems: string[];
+    toolbarOffset: number;
+    toolbarOffsetY: number;
+  };
+  onBlur: (event: React.FocusEvent<HTMLDivElement | HTMLSpanElement>) => void;
+  variables: VariableData | undefined;
+  allowCatalogFonts: boolean;
+  usesAbsoluteUrl: boolean;
+  onUploadingChange: ((uploading: boolean) => void) | undefined;
+};
+
 export function useEditableTextController({
   value,
   onChange,
@@ -95,7 +285,7 @@ export function useEditableTextController({
   usesAbsoluteUrl = false,
   onUploadingChange,
   onUploadComplete,
-}: EditableTextProps) {
+}: EditableTextProps): EditableTextController {
   const multiline = multilineProp ?? variant === "markdown";
   const fixedToolbar = multiline && fixedToolbarProp;
   const t = useI18n("builder");
@@ -1387,7 +1577,3 @@ export function useEditableTextController({
     copyCode,
   };
 }
-
-export type EditableTextController = ReturnType<
-  typeof useEditableTextController
->;

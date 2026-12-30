@@ -29,12 +29,17 @@ export class TemplateResourceAccessError extends Error {
   }
 }
 
+export type TemplateResourceResolution = {
+  arguments: Record<string, unknown>;
+  version: string;
+};
+
 export type TemplateResourceProvider = {
   definition: TemplateResourceDefinition;
   resolve: (
     context: TemplateResourceContext,
     id: string,
-  ) => Promise<{ arguments: Record<string, unknown>; version: string }>;
+  ) => Promise<TemplateResourceResolution>;
   describeInsightMaterial?: (
     context: TemplateResourceContext,
     id: string,
@@ -230,7 +235,7 @@ export async function resolveTemplateResources(
       "Resolving selected template resource",
     );
 
-    let current: Awaited<ReturnType<typeof resolveTemplateResourceProvider>>;
+    let current: TemplateResourceResolution;
     try {
       current = await resolveTemplateResourceProvider(
         provider,

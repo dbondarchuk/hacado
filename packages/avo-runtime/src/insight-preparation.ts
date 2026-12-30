@@ -27,10 +27,10 @@ import {
   isInsightPreparationRunning,
 } from "@hacado/types/avo-insights";
 import { memberEventSource } from "@hacado/types/events";
+import type { InsightAccessResult } from "@hacado/types/services";
 import { templateResourceDefinitions } from "@hacado/utils/template-resources";
 import { getWebsiteUrl } from "@hacado/utils/website";
 import { createHash, randomUUID } from "node:crypto";
-import { getInsightAccessForUser } from "./insight-access";
 import {
   containsLiteralTemplateValue,
   insightEmailCopy,
@@ -48,7 +48,7 @@ export async function runInsightPreparation(
     materialBindings?: InsightMaterialBinding[];
   },
   signal: AbortSignal | undefined,
-  background: Awaited<ReturnType<typeof getInsightAccessForUser>>,
+  background: InsightAccessResult,
   expectedAttempts?: Record<string, string>,
 ) {
   const { service, services, access, apps } = background;

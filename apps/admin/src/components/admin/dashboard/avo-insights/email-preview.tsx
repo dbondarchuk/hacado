@@ -1,6 +1,9 @@
 "use client";
 
-import { avoInsights } from "@hacado/api-sdk/admin/avo-insights";
+import {
+  avoInsights,
+  type InsightEmailPreviewResponse,
+} from "@hacado/api-sdk/admin/avo-insights";
 import { useI18n } from "@hacado/i18n/client";
 import { EmailClientPreview } from "@hacado/ui-admin/email-example";
 import { Skeleton } from "@hacado/ui/skeleton";
@@ -14,8 +17,7 @@ export function InsightEmailPreview({
   refreshKey?: string;
 }) {
   const t = useI18n("admin");
-  const [preview, setPreview] =
-    useState<Awaited<ReturnType<typeof avoInsights.previewEmail>>>();
+  const [preview, setPreview] = useState<InsightEmailPreviewResponse>();
 
   const [failed, setFailed] = useState(false);
   useEffect(() => {
