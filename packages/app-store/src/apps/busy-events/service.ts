@@ -7,6 +7,7 @@ import {
   ConnectedAppRequestError,
   ConnectedAppStatusWithText,
   ConnectedAppUninstallResult,
+  IAvoActionProvider,
   ICalendarBusyTimeProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -24,6 +25,7 @@ import {
   parseTime,
 } from "@hacado/utils/time";
 import { ObjectId } from "mongodb";
+import { parseAvoAction, rejectUnknownAvoAction } from "../../lib/avo-action";
 import {
   BUSY_EVENTS_AI_TOOL_DEFINITIONS,
   executeBusyEventsAiTool,
@@ -35,6 +37,7 @@ import {
   getWeeklyBusyEventsRequestSchema,
   SetBusyEventsAction,
   setBusyEventsActionSchema,
+  SetBusyEventsActionType,
 } from "./models";
 import {
   BusyEventsAdminAllKeys,
@@ -52,7 +55,7 @@ type BusyEventsEntity = WithDatabaseId<ScheduleOverride> & {
 };
 
 export default class BusyEventsConnectedApp
-  implements IConnectedApp, ICalendarBusyTimeProvider
+  implements IConnectedApp, ICalendarBusyTimeProvider, IAvoActionProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -142,6 +145,26 @@ export default class BusyEventsConnectedApp
 
   public getRequiredPermissionForAdminCall() {
     return { resource: "app", action: "useUser" } as const;
+  }
+
+  public getRequiredPermissionForAvoAction() {
+    return { resource: "app", action: "useUser" } as const;
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+  ) {
+    if (action !== SetBusyEventsActionType) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(
+      setBusyEventsActionSchema,
+      payload,
+      "invalid_request",
+    );
+
+    await this.processSetBusyEvents(appData, data);
   }
 
   public async processAdminCall(

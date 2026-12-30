@@ -21,11 +21,15 @@ app:
     main:
       label: Профіль компанії в Google
       title: Профіль компанії в Google
-      description: Переглядайте статистику, наближайте картку до Hacado і керуйте фото та дописами.
+      description: Переглядайте статистику, наближайте картку до Hacado, відповідайте на відгуки й керуйте фото та дописами.
     listing:
       label: Картка
       title: Картка
       description: Порівняйте дані Hacado з Google та імпортуйте або надішліть вибрані поля.
+    reviews:
+      label: Відгуки
+      title: Відгуки
+      description: Читайте відгуки Google і публікуйте або оновлюйте відповіді власника.
     photos:
       label: Фото
       title: Фото
@@ -112,6 +116,30 @@ form:
       messagingClicks: Повідомлення
       bookings: Бронювання
       foodMenuClicks: Кліки меню
+  reviews:
+    hint: Переглядайте відгуки Google з вашої картки та відповідайте звідси.
+    summary: "Середня оцінка {rating} · {count} відгуків"
+    reply: Відповісти
+    editReply: Редагувати відповідь
+    updateReply: Оновити відповідь
+    postReply: Опублікувати відповідь
+    deleteReply: Видалити відповідь
+    deleteConfirm: Видалити цю відповідь з картки Google?
+    empty: Відгуків Google ще немає.
+    noComment: Немає письмового коментаря
+    replyLabel: Ваша відповідь
+    ownerReply: Ваша відповідь
+    replied: Є відповідь
+    unanswered: Потрібна відповідь
+    filterAll: Усі
+    filterUnanswered: Без відповіді
+    rating: "{rating} з 5"
+    photo: Фото від {author}
+    refresh: Оновити
+    sort:
+      label: Сортування
+      newest: Спочатку нові
+      unanswered: Спочатку без відповіді
   posts:
     title: Дописи
     hint: Опублікуйте допис Google з Hacado. Необов'язкові фото мають бути публічними Ресурсами.
@@ -243,13 +271,20 @@ ai:
   open: Запитати Avo…
   actions:
     writePost: Написати допис
+    rewrite: Переписати
+    friendlier: Дружелюбніше
+    makeProfessional: Більш офіційно
+    shorten: Скоротити
     shortenPost: Скоротити допис
+    writeReply: Написати відповідь
+    writeReplyPrompt: "Напишіть публічну відповідь власника на відгук {author} з оцінкою {rating}: {comment}"
     customInstruction: Власна інструкція
   tools:
     loadingListing: Завантаження картки Google…
     loadingPerformance: Завантаження статистики Google…
     loadingPhotos: Завантаження фото Google…
     loadingPosts: Завантаження дописів Google…
+    loadingReviews: Завантаження відгуків Google…
     loadingPublicPhotos: Завантаження публічних фото…
     proposingListingUpdate: Підготовка оновлення картки Google…
     proposingHoursPush: Підготовка оновлення годин Google…
@@ -259,3 +294,70 @@ ai:
     proposingCreatePost: Підготовка допису Google…
     proposingUpdatePost: Підготовка оновлення допису Google…
     proposingDeletePost: Підготовка видалення допису Google…
+    proposingReviewReply: Підготовка відповіді на відгук Google…
+    proposingDeleteReviewReply: Підготовка видалення відповіді Google…
+
+events:
+  listingUpdated:
+    title: Картку Google оновлено
+    description: Оновлено поля картки Google ({fields})
+  postCreated:
+    title: Допис Google опубліковано
+    description: "{summary}"
+  postUpdated:
+    title: Допис Google оновлено
+    description: "{summary}"
+  settingsUpdated:
+    title: Налаштування Google Business Profile оновлено
+    description: Змінено налаштування автоматичного оновлення картки
+  photoAdded:
+    title: Фото картки Google додано
+    description: Додано фото {category}
+  photoDeleted:
+    title: Фото картки Google видалено
+    description: Фото прибрано з картки Google
+  reviewReplied:
+    title: Відповідь на відгук Google
+    description: Опубліковано відповідь для {author}
+  reviewReplyUpdated:
+    title: Відповідь на відгук Google оновлено
+    description: Оновлено відповідь для {author}
+notifications:
+  newReview:
+    title: Новий відгук Google Maps від {author}
+    message: У вас новий відгук на {rating} зірок
+    view: Переглянути відгук
+  newReviews:
+    title: "{count} нових відгуків Google Maps"
+    message: У вас є нові відгуки, на які треба відповісти
+    view: Переглянути відгуки
+
+insights:
+  unansweredReview: Відгук Google потребує відповіді
+  unansweredReviewDescription: Нещодавній відгук Google ще не має відповіді власника.
+  stalePost: Картка Google готова до нового допису
+  stalePostDescription: Останній допис Google старший за тиждень або допису ще немає.
+  listingDrift: Дані картки Google відрізняються від Hacado
+  listingDriftDescription: Одне або кілька полів картки в Google не збігаються з Hacado.
+  performanceDrop: Активність картки Google знизилася
+  performanceDropDescription: Перегляди або кліки на сайт з Google впали порівняно з попереднім тижнем.
+  postMaterial: Допис Google
+  replyMaterial: Відповідь на відгук Google
+  reviewAndPost: Переглянути й опублікувати
+  post: Опублікувати
+  openPosts: Відкрити дописи
+  postReply: Опублікувати відповідь у Google
+  facts:
+    author: Автор
+    rating: Оцінка
+    comment: Відгук
+    reviewDate: Дата відгуку
+    lastPublished: Останній допис Google
+    daysSincePublished: Днів від останнього допису
+    fields: Поля, що відрізняються
+    fieldCount: Поля, що відрізняються
+    previousImpressions: Перегляди попереднього тижня
+    recentImpressions: Перегляди останнього тижня
+    impressionsChange: Зміна переглядів
+    previousClicks: Кліки на сайт попереднього тижня
+    recentClicks: Кліки на сайт останнього тижня

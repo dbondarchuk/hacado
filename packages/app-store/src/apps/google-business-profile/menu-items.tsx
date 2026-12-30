@@ -20,7 +20,13 @@ const gbpBreadcrumb: {
 function hiddenTabItem(
   href: string,
   id: string,
-  defaultTab: "performance" | "listing" | "photos" | "posts" | "settings",
+  defaultTab:
+    | "performance"
+    | "reviews"
+    | "posts"
+    | "photos"
+    | "listing"
+    | "settings",
 ): AppMenuItem<
   GoogleBusinessProfileAdminNamespace,
   GoogleBusinessProfileAdminKeys
@@ -77,14 +83,14 @@ export const GoogleBusinessProfileMenuItems: AppMenuItem<
     requiredPermission: GBP_PERMISSION,
   },
   hiddenTabItem(
-    "google-business-profile/listing",
-    "google-business-profile-listing",
-    "listing",
+    "google-business-profile/performance",
+    "google-business-profile-performance",
+    "performance",
   ),
   hiddenTabItem(
-    "google-business-profile/photos",
-    "google-business-profile-photos",
-    "photos",
+    "google-business-profile/reviews",
+    "google-business-profile-reviews",
+    "reviews",
   ),
   hiddenTabItem(
     "google-business-profile/posts",
@@ -92,9 +98,14 @@ export const GoogleBusinessProfileMenuItems: AppMenuItem<
     "posts",
   ),
   hiddenTabItem(
-    "google-business-profile/performance",
-    "google-business-profile-performance",
-    "performance",
+    "google-business-profile/photos",
+    "google-business-profile-photos",
+    "photos",
+  ),
+  hiddenTabItem(
+    "google-business-profile/listing",
+    "google-business-profile-listing",
+    "listing",
   ),
   hiddenTabItem(
     "google-business-profile/settings",

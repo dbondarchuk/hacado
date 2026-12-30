@@ -11,6 +11,7 @@ import {
   DashboardNotification,
   DemoArguments,
   IAIToolsProvider,
+  IAvoActionProvider,
   ICommandSearchProvider,
   ICommunicationTemplatesProvider,
   IConnectedApp,
@@ -41,6 +42,10 @@ import { gateMemberIds } from "@hacado/utils/gate-member-ids";
 import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
 import { matchAppAdminRoute } from "../../../lib/admin-route";
+import {
+  parseAvoAction,
+  rejectUnknownAvoAction,
+} from "../../../lib/avo-action";
 import {
   CreateWaitlistEntryAction,
   createWaitlistEntryActionSchema,
@@ -156,6 +161,7 @@ export class WaitlistConnectedApp
     ICommunicationTemplatesProvider,
     ICommandSearchProvider,
     IAIToolsProvider,
+    IAvoActionProvider,
     IAvoInsightProvider
 {
   public getInsightDetectors(app: ConnectedAppData) {
@@ -204,6 +210,66 @@ export class WaitlistConnectedApp
       default:
         return { resource: "app", action: "useCompany" } as const;
     }
+  }
+
+  public getRequiredPermissionForAvoAction(
+    _appData: ConnectedAppData,
+    action: string,
+  ) {
+    switch (action) {
+      case DismissWaitlistEntriesActionType:
+        return { resource: "appointment", action: "update" } as const;
+      case CreateWaitlistEntryActionType:
+        return { resource: "appointment", action: "create" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+  ) {
+    if (!user.memberId) {
+      throw new ConnectedAppRequestError(
+        "invalid_waitlist_request",
+        undefined,
+        400,
+        "Missing user context",
+      );
+    }
+
+    if (action === CreateWaitlistEntryActionType) {
+      const data = parseAvoAction(
+        createWaitlistEntryActionSchema,
+        payload,
+        "invalid_waitlist_request",
+      );
+
+      return this.processCreateWaitlistEntryActionRequest(
+        appData,
+        data,
+        user.memberId,
+      );
+    }
+
+    if (action === DismissWaitlistEntriesActionType) {
+      const data = parseAvoAction(
+        dismissWaitlistEntriesActionSchema,
+        payload,
+        "invalid_waitlist_request",
+      );
+
+      return this.processDismissWaitlistEntriesRequest(
+        appData,
+        data,
+        user.memberId,
+      );
+    }
+
+    rejectUnknownAvoAction(action);
   }
 
   public async processAdminCall(

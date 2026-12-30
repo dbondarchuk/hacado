@@ -6,6 +6,7 @@ import type {
   GbpMediaItem,
   GbpPerformanceReport,
   GbpPost,
+  GbpReviewItem,
   ListingDiffRow,
 } from "../models";
 
@@ -85,9 +86,23 @@ const googleBusinessProfileAiToolDefinitions: AppAIToolDefinition[] = [
     },
   },
   {
+    name: "list_google_business_reviews",
+    description:
+      "List Google reviews for the connected listing, including the owner reply when present. Always reads the latest reviews from Google. Read-only.",
+    ui: {
+      label: "Loading Google reviews…",
+      labelKey: "app_google-business-profile_admin.ai.tools.loadingReviews",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
     name: "list_google_business_posts",
     description:
-      "List posts on the connected Google Business Profile listing. Read-only.",
+      "List posts on the connected Google Business Profile listing. Always reads the latest posts from Google. Call this before writing a new post so you do not repeat an existing one. Read-only.",
     ui: {
       label: "Loading Google posts…",
       labelKey: "app_google-business-profile_admin.ai.tools.loadingPosts",
@@ -272,6 +287,47 @@ const googleBusinessProfileAiToolDefinitions: AppAIToolDefinition[] = [
     },
   },
   {
+    name: "propose_reply_google_review",
+    description:
+      "Propose posting or updating the owner reply on a Google review (does not save). Requires reviewId from list_google_business_reviews and comment.",
+    ui: {
+      label: "Preparing Google review reply…",
+      labelKey:
+        "app_google-business-profile_admin.ai.tools.proposingReviewReply",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        reviewId: { type: "string" },
+        comment: { type: "string" },
+        title: { type: "string" },
+        summary: { type: "string" },
+      },
+      required: ["reviewId", "comment"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_delete_google_review_reply",
+    description:
+      "Propose deleting the owner reply on a Google review (does not save). Requires reviewId from list_google_business_reviews.",
+    ui: {
+      label: "Preparing Google review reply deletion…",
+      labelKey:
+        "app_google-business-profile_admin.ai.tools.proposingDeleteReviewReply",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        reviewId: { type: "string" },
+        title: { type: "string" },
+        summary: { type: "string" },
+      },
+      required: ["reviewId"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "propose_delete_google_post",
     description:
       "Propose deleting a Google Business Profile post by name (does not save).",
@@ -313,6 +369,7 @@ export async function executeGoogleBusinessProfileAiTool(
     }>;
     listPhotos: () => Promise<GbpMediaItem[]>;
     listPosts: () => Promise<GbpPost[]>;
+    listReviews: () => Promise<GbpReviewItem[]>;
     listPublicPhotos: (
       query?: string,
       limit?: number,
@@ -335,6 +392,10 @@ export async function executeGoogleBusinessProfileAiTool(
 
   if (name === "list_google_business_posts") {
     return { available: true, posts: await input.listPosts() };
+  }
+
+  if (name === "list_google_business_reviews") {
+    return { available: true, reviews: await input.listReviews() };
   }
 
   if (name === "list_public_photos") {
@@ -473,6 +534,39 @@ export async function executeGoogleBusinessProfileAiTool(
       typeof args.title === "string" ? args.title : "Update Google post",
       typeof args.summary === "string" ? args.summary : undefined,
       { name: postName, summary: postSummary },
+    );
+  }
+
+  if (name === "propose_reply_google_review") {
+    const reviewId =
+      typeof args.reviewId === "string" ? args.reviewId.trim() : "";
+
+    const comment = typeof args.comment === "string" ? args.comment.trim() : "";
+    if (!reviewId || !comment) {
+      return { error: "reviewId and comment are required" };
+    }
+
+    return genericProposal(
+      "reply-review",
+      typeof args.title === "string" ? args.title : "Reply to Google review",
+      typeof args.summary === "string" ? args.summary : undefined,
+      { reviewId, comment },
+    );
+  }
+
+  if (name === "propose_delete_google_review_reply") {
+    const reviewId =
+      typeof args.reviewId === "string" ? args.reviewId.trim() : "";
+
+    if (!reviewId) return { error: "reviewId is required" };
+
+    return genericProposal(
+      "delete-review-reply",
+      typeof args.title === "string"
+        ? args.title
+        : "Delete Google review reply",
+      typeof args.summary === "string" ? args.summary : undefined,
+      { reviewId },
     );
   }
 

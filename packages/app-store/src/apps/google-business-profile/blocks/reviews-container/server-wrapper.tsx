@@ -1,7 +1,8 @@
 import { I18nText } from "@hacado/i18n/components";
 import { getLoggerFactory } from "@hacado/logger";
 import type { GbpReviewSummary } from "../../models";
-import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
+import { googleReviewLinkArguments } from "../../service/mapping";
+import { GOOGLE_REVIEWS_ARG } from "../../service/reviews-query";
 import { GoogleBusinessProfileAdminAllKeys } from "../../translations/types";
 import {
   GoogleReviewBlockItem,
@@ -61,6 +62,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
   const organizationId = headersList.get("x-organization-id") as string;
   let items: GoogleReviewBlockItem[] = [];
   let mapsUri: string | undefined;
+  let reviewLink: string | undefined;
   let summary: GbpReviewSummary | undefined;
   let jsonLd: string | undefined;
 
@@ -76,10 +78,12 @@ export const GoogleReviewsContainerServerWrapper = async ({
             items?: GoogleReviewBlockItem[];
             summary?: GbpReviewSummary;
             mapsUri?: string;
+            reviewLink?: string;
           }>;
         }>(appId);
 
       mapsUri = app?.data?.mapsUri;
+      reviewLink = googleReviewLinkArguments(app?.data).reviewLink;
       const result = service.listReviews
         ? await service.listReviews(app, {
             take: props?.take ?? 6,
@@ -92,6 +96,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
       items = result.items ?? [];
       summary = "summary" in result ? result.summary : undefined;
       mapsUri = ("mapsUri" in result && result.mapsUri) || mapsUri;
+      reviewLink = ("reviewLink" in result && result.reviewLink) || reviewLink;
 
       if (
         shouldGenerateReviewsJsonLd({
@@ -147,6 +152,7 @@ export const GoogleReviewsContainerServerWrapper = async ({
         appId={appId}
         args={args}
         mapsUri={mapsUri}
+        reviewLink={reviewLink}
         summary={summary}
       />
     </>

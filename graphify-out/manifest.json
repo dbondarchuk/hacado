@@ -1,11 +1,11 @@
 {
   ".husky/_/applypatch-msg": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.9050982,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/commit-msg": {
-    "mtime": 1798497272.6212747,
+    "mtime": 1798585272.9050982,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
@@ -15,67 +15,67 @@
     "semantic_hash": ""
   },
   ".husky/_/husky.sh": {
-    "mtime": 1798497272.6232514,
+    "mtime": 1798585272.9070988,
     "ast_hash": "13871d2ab13e8423790ecb2c01c78c18",
     "semantic_hash": ""
   },
   ".husky/_/post-applypatch": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.9050982,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-checkout": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-commit": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.9050982,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-merge": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/post-rewrite": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-applypatch": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.9050982,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-auto-gc": {
-    "mtime": 1798497272.6232514,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-commit": {
-    "mtime": 1798497272.6212747,
+    "mtime": 1798585272.9041164,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-merge-commit": {
-    "mtime": 1798497272.6212747,
+    "mtime": 1798585272.9041164,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-push": {
-    "mtime": 1798497272.6232514,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/pre-rebase": {
-    "mtime": 1798497272.6222506,
+    "mtime": 1798585272.906099,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
   ".husky/_/prepare-commit-msg": {
-    "mtime": 1798497272.6212747,
+    "mtime": 1798585272.9041164,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": ""
   },
@@ -2025,8 +2025,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/[[...slug]]/page.tsx": {
-    "mtime": 1798490077.617586,
-    "ast_hash": "dd7904bad485271d8999ae3464c37251",
+    "mtime": 1798582038.518034,
+    "ast_hash": "8de253bd4d036912524cac8be7079254",
     "semantic_hash": ""
   },
   "apps/web/src/app/admin/[[...slug]]/route.ts": {
@@ -2745,8 +2745,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797883992.9396586,
-    "ast_hash": "cfa6f76aa25297300c7b4f56f439d924",
+    "mtime": 1798590440.0450542,
+    "ast_hash": "14a1e073799aa473b75d094d8d15521d",
     "semantic_hash": ""
   },
   "packages/api-sdk/eslint.config.js": {
@@ -3070,8 +3070,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/app-events/registry.ts": {
-    "mtime": 1793559254.7440896,
-    "ast_hash": "cac56809386968fdc617626bb5633679",
+    "mtime": 1798577349.3485303,
+    "ast_hash": "a7a858249c00e81d93a7e9a326189b4c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps.ts": {
@@ -3900,8 +3900,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/service/service.ts": {
-    "mtime": 1798554675.5852213,
-    "ast_hash": "903bb2fc7d028fac821f18da53889a8c",
+    "mtime": 1798581424.1522233,
+    "ast_hash": "d1822d56800962678b86d495f793923c",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/settings/pages/main.tsx": {
@@ -3990,8 +3990,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/busy-events/service.ts": {
-    "mtime": 1798147225.1825511,
-    "ast_hash": "d0e0210b102fd067c58e825bb12cdabe",
+    "mtime": 1798581507.8666165,
+    "ast_hash": "288f3f15cfc8ace5f6d411b1c8218d78",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/busy-events/setup.tsx": {
@@ -4470,8 +4470,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/service/service.ts": {
-    "mtime": 1798554675.986427,
-    "ast_hash": "baa31973823d7bbd811b624d4252bb65",
+    "mtime": 1798581426.6405501,
+    "ast_hash": "d9558ab2307d680c00d95fa742fb8ddb",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/translations/index.ts": {
@@ -4825,8 +4825,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/service.ts": {
-    "mtime": 1798554676.7688334,
-    "ast_hash": "da5a67967a47d05032abaa0ff56a9669",
+    "mtime": 1798581436.8300264,
+    "ast_hash": "8fc41ee48c14fe4d27d57e73098bcaff",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/service/utils.ts": {
@@ -6060,8 +6060,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/service/service.ts": {
-    "mtime": 1797903951.4590242,
-    "ast_hash": "6fbd4180e6ab606f6467d547e23d4638",
+    "mtime": 1798581421.4108672,
+    "ast_hash": "c0156180bd3e7efc5297c0fcdd4ea112",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/waitlist/setup.tsx": {
@@ -6265,8 +6265,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/weekly-schedule/service.ts": {
-    "mtime": 1797902958.147293,
-    "ast_hash": "a383d3dc08bb8b60489b5d7b27d22122",
+    "mtime": 1798581416.2009735,
+    "ast_hash": "92a25ddb9110cb3075697c182fbacb36",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/weekly-schedule/setup.tsx": {
@@ -6370,8 +6370,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/images.ts": {
-    "mtime": 1797031191.6566715,
-    "ast_hash": "1ab4880e855d2c68e0fa4f94dd521515",
+    "mtime": 1798585523.5814607,
+    "ast_hash": "e80929127306c05d25b3c3ea49b5116e",
     "semantic_hash": ""
   },
   "packages/app-store/src/index.ts": {
@@ -10470,8 +10470,8 @@
     "semantic_hash": ""
   },
   "packages/services/src/connected-apps.service.ts": {
-    "mtime": 1797902965.6980834,
-    "ast_hash": "cd01dd7d7d8b2be8236e8474ceb0d578",
+    "mtime": 1798581409.7830837,
+    "ast_hash": "53414ca2051cab998b07739007ae4296",
     "semantic_hash": ""
   },
   "packages/services/src/customer-auth.service.ts": {
@@ -10950,8 +10950,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/apps/index.ts": {
-    "mtime": 1798482593.1889153,
-    "ast_hash": "9825a8638b014bf2115ae80e30999825",
+    "mtime": 1798581486.1752355,
+    "ast_hash": "6157922682a482b4d1135f49342f52d1",
     "semantic_hash": ""
   },
   "packages/types/src/apps/injectors.ts": {
@@ -11440,8 +11440,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/services/connected-apps.service.ts": {
-    "mtime": 1797902321.5324404,
-    "ast_hash": "f74dff8e1719cbb9161ccb8bdfeb80bc",
+    "mtime": 1798581407.4183135,
+    "ast_hash": "df149eb511090f7d593cad07bda14309",
     "semantic_hash": ""
   },
   "packages/types/src/services/container.ts": {
@@ -11845,8 +11845,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/package.json": {
-    "mtime": 1798060602.8746748,
-    "ast_hash": "c77bee06be4b204deb230c4fed0681b5",
+    "mtime": 1798576705.7325454,
+    "ast_hash": "42c3ecd2c14021368f14fda9a78e23a7",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/addon-selector.tsx": {
@@ -11985,8 +11985,8 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/index.ts": {
-    "mtime": 1797344569.4999053,
-    "ast_hash": "ac446a82879c94b5893389ff17cd95a2",
+    "mtime": 1798576705.4971323,
+    "ast_hash": "646463bc6f37943555fbec82a7c2d605",
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/non-sortable.tsx": {
@@ -13120,18 +13120,18 @@
     "semantic_hash": ""
   },
   "docker-compose.local.yaml": {
-    "mtime": 1798496865.7584267,
-    "ast_hash": "f6ed515d87d695800f551016e6066873",
+    "mtime": 1798585239.683036,
+    "ast_hash": "4b49fe5e15416fe8f2894405f0c0ed6d",
     "semantic_hash": ""
   },
   "docker-compose.services.yaml": {
-    "mtime": 1798496866.3967826,
-    "ast_hash": "67d8efafcdb921e4eff2c147e50da689",
+    "mtime": 1798585233.2907295,
+    "ast_hash": "bb578c3ff67a4e4ed0de482b7fc58439",
     "semantic_hash": ""
   },
   "docker-compose.yaml": {
-    "mtime": 1798496865.10754,
-    "ast_hash": "2fe48b889311d54173895fbdf2b98972",
+    "mtime": 1798585232.9969532,
+    "ast_hash": "478c7b4141b391f47ef2e64c07b2e5b7",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -24560,8 +24560,8 @@
     "semantic_hash": ""
   },
   "apps/web/src/utils/page-seo.ts": {
-    "mtime": 1798482106.3803132,
-    "ast_hash": "c96f54c00aa45a097777e5ec98bbdc00",
+    "mtime": 1798580741.8442783,
+    "ast_hash": "da8d178247f27a26edb95d9932f693ee",
     "semantic_hash": ""
   },
   "packages/services/src/text-message/textbelt/webhook.service.ts": {
@@ -32120,8 +32120,8 @@
     "semantic_hash": ""
   },
   "docker-compose.prod.yaml": {
-    "mtime": 1798065132.2893927,
-    "ast_hash": "125f6c68209eea741ed5326685f76b09",
+    "mtime": 1798585233.8658752,
+    "ast_hash": "2bfad2f764efb98ad3f472118f76eea2",
     "semantic_hash": ""
   },
   "packages/ui-admin-kit/src/components/data-table/index.ts": {
@@ -36150,8 +36150,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/service.ts": {
-    "mtime": 1798554677.5222783,
-    "ast_hash": "78fd42fe19f2f9b53f5e2a48f1aff93f",
+    "mtime": 1798581438.8386073,
+    "ast_hash": "7055031ee17af0607ac5ee3bdfcd7257",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/table/cell-action.tsx": {
@@ -37005,8 +37005,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/orchestration/prompts.ts": {
-    "mtime": 1797344569.4668274,
-    "ast_hash": "ca22333021ec9934a2d3ef14f65cfebc",
+    "mtime": 1798590245.3844793,
+    "ast_hash": "e5643ec1f763ae10a2b4419174a98b40",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/orchestration/scope-gate.ts": {
@@ -37020,8 +37020,8 @@
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/definitions.ts": {
-    "mtime": 1798479872.0081065,
-    "ast_hash": "86f866c23d81875afa20438460adcabe",
+    "mtime": 1798580755.6089015,
+    "ast_hash": "ee12af472e0fcbfc0521ed24135c89aa",
     "semantic_hash": ""
   },
   "packages/ai-builder-core/src/tools/executor.ts": {
@@ -37530,7 +37530,7 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/blog/ai/run.ts": {
-    "mtime": 1798062751.2549572,
+    "mtime": 1798590296.0894358,
     "ast_hash": "864db72f8952617f831b8f9d7538768e",
     "semantic_hash": ""
   },
@@ -37705,7 +37705,7 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/gift-card-studio/ai/run.ts": {
-    "mtime": 1797344569.4788268,
+    "mtime": 1798590297.1646066,
     "ast_hash": "806486bad73a548c86c56bf3a2284e1d",
     "semantic_hash": ""
   },
@@ -38055,7 +38055,7 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/package.json": {
-    "mtime": 1797344569.4598277,
+    "mtime": 1798590029.6086912,
     "ast_hash": "bda2e1bb7e33d94137b1a4f522d18472",
     "semantic_hash": ""
   },
@@ -38065,7 +38065,7 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/src/index.ts": {
-    "mtime": 1797344569.4618292,
+    "mtime": 1798590287.8341062,
     "ast_hash": "a07e06fb5ef6b2e5181ecb1baef4355d",
     "semantic_hash": ""
   },
@@ -38075,13 +38075,13 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/src/orchestrator.ts": {
-    "mtime": 1797436843.2923086,
+    "mtime": 1798590289.23787,
     "ast_hash": "3dbc1734f5756d305588c70ce808068a",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/prompts.ts": {
-    "mtime": 1798139202.965009,
-    "ast_hash": "1eccca2713f297b83f7f6b828ea34797",
+    "mtime": 1798590242.6855457,
+    "ast_hash": "251bef07bd33d3bf5226b33971c30e7c",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/proposals.ts": {
@@ -38255,8 +38255,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/app-apply.ts": {
-    "mtime": 1798502632.8990414,
-    "ast_hash": "1f9bfaeb28e52a56073ca2db41367be9",
+    "mtime": 1798581502.4292872,
+    "ast_hash": "14efffbc575624c54fa798a36d0fd184",
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/catalog-adapters/addon.ts": {
@@ -38620,7 +38620,7 @@
     "semantic_hash": ""
   },
   "packages/ui-admin/src/components/data-table/mobile-row-card.tsx": {
-    "mtime": 1796447797.8428562,
+    "mtime": 1798576355.2446797,
     "ast_hash": "b3eff263e68227f37efe54177a5cf2eb",
     "semantic_hash": ""
   },
@@ -39885,7 +39885,7 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/forms/ai/run.ts": {
-    "mtime": 1796326047.391373,
+    "mtime": 1798590291.6464558,
     "ast_hash": "1e1cc790d0a12e91f2ac973fa75a3b34",
     "semantic_hash": ""
   },
@@ -41065,7 +41065,7 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/appointment-reminders/ai/run.ts": {
-    "mtime": 1796326036.3337538,
+    "mtime": 1798590295.0223353,
     "ast_hash": "77e295ed851d97248adc521b4d71d2e2",
     "semantic_hash": ""
   },
@@ -41085,8 +41085,8 @@
     "semantic_hash": ""
   },
   "packages/ai-avo/src/editor-handoff.ts": {
-    "mtime": 1796328304.8641894,
-    "ast_hash": "2109eb124bfd5707dc2075040770ba2a",
+    "mtime": 1798590243.1196134,
+    "ast_hash": "427938310124fa36ba4049839c115162",
     "semantic_hash": ""
   },
   "packages/ai-avo/src/request-agents.ts": {
@@ -43090,8 +43090,8 @@
     "semantic_hash": ""
   },
   "apps/avo-worker/package.json": {
-    "mtime": 1798147306.5375051,
-    "ast_hash": "62a47a86f6f2bc6806dc4638f3b21417",
+    "mtime": 1798585231.175212,
+    "ast_hash": "b3b3fe164be6bf5ce65dd4b3fbe5c465",
     "semantic_hash": ""
   },
   "apps/avo-worker/seccomp_profile.json": {
@@ -43100,8 +43100,8 @@
     "semantic_hash": ""
   },
   "apps/avo-worker/src/index.ts": {
-    "mtime": 1798065618.539238,
-    "ast_hash": "881dc05be61bbe37a516d4911f4b9e9c",
+    "mtime": 1798585237.2337856,
+    "ast_hash": "b9b0503a243fee010c9084ab1fc4dd14",
     "semantic_hash": ""
   },
   "apps/avo-worker/src/inspect.ts": {
@@ -44720,8 +44720,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/busy-events/service.test.ts": {
-    "mtime": 1798147225.2017467,
-    "ast_hash": "f2e75de92d93c7dc4b4c10d87e8c2534",
+    "mtime": 1798581471.1103919,
+    "ast_hash": "0a96d0fe049d363509347b206ca3f84d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/caldav/admin-route.test.ts": {
@@ -44820,8 +44820,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/insight-material.tsx": {
-    "mtime": 1797436896.694028,
-    "ast_hash": "bfdda03d9316e86090cfa4bd77fce78e",
+    "mtime": 1798583064.173648,
+    "ast_hash": "cfd2c460a345999cf3450dc00db5f1b2",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/payment-links/insights.test.ts": {
@@ -44890,8 +44890,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/insight-materials.tsx": {
-    "mtime": 1797394729.2385633,
-    "ast_hash": "ea47fa93798a2a9d72d50b3bd6fa8ce8",
+    "mtime": 1798583050.917753,
+    "ast_hash": "ce47225ea98403c51ee26bf4d8ba3cf0",
     "semantic_hash": ""
   },
   "packages/app-store/src/lib/admin-query.test.ts": {
@@ -44925,8 +44925,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/lib/avo-editor-surfaces.ts": {
-    "mtime": 1798556975.2757263,
-    "ast_hash": "ea76c2f28bf778d9708c63ec3e78c35e",
+    "mtime": 1798574891.8100288,
+    "ast_hash": "82f25fe1b820e5fadad29ec944d2010f",
     "semantic_hash": ""
   },
   "packages/app-store/src/refund-idempotency.test.ts": {
@@ -46830,8 +46830,8 @@
     "semantic_hash": ""
   },
   "apps/console/README.md": {
-    "mtime": 1797637298.173209,
-    "ast_hash": "ebd4da313ee2cb4b42dbacea29a4efdc",
+    "mtime": 1798590440.7722912,
+    "ast_hash": "2a6e29cb1cf67fca4144097984251a84",
     "semantic_hash": ""
   },
   "apps/console/compose.yaml": {
@@ -47335,13 +47335,13 @@
     "semantic_hash": ""
   },
   "docs/content/avo/insights.md": {
-    "mtime": 1797440795.8715267,
-    "ast_hash": "3fc30c049c96a6668532ec1d0a91664f",
+    "mtime": 1798574965.167518,
+    "ast_hash": "26eaeda56fc25cd7e1bcf55fb9c5a943",
     "semantic_hash": ""
   },
   "docs/content/avo/preparing-insight-materials.md": {
-    "mtime": 1797444129.2264283,
-    "ast_hash": "9a9389c2486bbd1bd8bf52f1f331f693",
+    "mtime": 1798582461.9212966,
+    "ast_hash": "9df47b0b90c907a56b90ad8a40713ebc",
     "semantic_hash": ""
   },
   "docs/content/settings/avo-insights.md": {
@@ -47555,8 +47555,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/preparation-review.tsx": {
-    "mtime": 1798476474.6056373,
-    "ast_hash": "bf4e82e6d132fd629cc2f7c6c7688ec4",
+    "mtime": 1798585231.6011198,
+    "ast_hash": "f252885eb76b918ebfe58f1e3f9c7b86",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/dashboard/avo-insights/core-material-views.tsx": {
@@ -47595,13 +47595,13 @@
     "semantic_hash": ""
   },
   "packages/utils/src/template-arguments.test.ts": {
-    "mtime": 1798480488.0890412,
-    "ast_hash": "2424cb0e082ab19e3a7b2c97bbdb2391",
+    "mtime": 1798580762.5002692,
+    "ast_hash": "ffe41a012382e3fc9876e18acc974bc0",
     "semantic_hash": ""
   },
   "packages/utils/src/template-arguments.ts": {
-    "mtime": 1798480570.8462043,
-    "ast_hash": "ac40ca6c6dd5a4c0fa92bb97dff77a0e",
+    "mtime": 1798580720.808897,
+    "ast_hash": "0de936499fe6bb2fe6eba7ed3eec4fbe",
     "semantic_hash": ""
   },
   "apps/admin/src/components/admin/pages/page-seo-demo-arguments.test.ts": {
@@ -47625,13 +47625,13 @@
     "semantic_hash": ""
   },
   "packages/utils/src/page-seo-arguments.test.ts": {
-    "mtime": 1798482067.6359215,
-    "ast_hash": "ef549d8b63bb001a71a0629c0a36da1e",
+    "mtime": 1798580762.2954776,
+    "ast_hash": "68b1e9c0f3dda7570197364ceff6818f",
     "semantic_hash": ""
   },
   "packages/utils/src/page-seo-arguments.ts": {
-    "mtime": 1798482063.821535,
-    "ast_hash": "9e56a0f1fe6ddcfa6d619326382e3cf2",
+    "mtime": 1798580742.9630427,
+    "ast_hash": "de40e403c85c6c75a81e32d24ac673ec",
     "semantic_hash": ""
   },
   "docs/lib/search-indexing.ts": {
@@ -47674,14 +47674,9 @@
     "ast_hash": "b868069966558c21f62843e51034d81a",
     "semantic_hash": ""
   },
-  "packages/app-store/src/apps/google-business-profile/admin-route.test.ts": {
-    "mtime": 1798561485.398694,
-    "ast_hash": "7ceee3789630fd6e06ac3670fde01ee4",
-    "semantic_hash": ""
-  },
   "packages/app-store/src/apps/google-business-profile/app.tsx": {
-    "mtime": 1798502632.0397818,
-    "ast_hash": "d49d7fb114fd79e3f1117656a0dea6a0",
+    "mtime": 1798580717.3501272,
+    "ast_hash": "48ba51ac37474f2158d40739ae56046f",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/block-schemas.ts": {
@@ -47695,8 +47690,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/component.tsx": {
-    "mtime": 1798567528.4405172,
-    "ast_hash": "709523fec24bb51da2870c1bd69223c4",
+    "mtime": 1798580746.6293573,
+    "ast_hash": "d59cb17b712acfe247af08f8751b1d02",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/configuration.tsx": {
@@ -47705,23 +47700,23 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/defaults.ts": {
-    "mtime": 1798570042.1515307,
-    "ast_hash": "3e0be1e5a3e4bf2e0799f4a72896e4af",
+    "mtime": 1798577965.9752178,
+    "ast_hash": "d39f68bce9efb8db9513460e322554c1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/editor-wrapper.tsx": {
-    "mtime": 1798567518.7511687,
-    "ast_hash": "1ba76e9f632220490b7402032703ee06",
+    "mtime": 1798580750.021196,
+    "ast_hash": "147e0f52f33a41e519ebd3ff903a72bf",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/editor.tsx": {
-    "mtime": 1798567555.2887857,
-    "ast_hash": "3693b70bf28294f313347d9f40c1f97d",
+    "mtime": 1798580747.827945,
+    "ast_hash": "a039478f05cfba9f0fd5f39c1413c64d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/reader.tsx": {
-    "mtime": 1798567519.1880808,
-    "ast_hash": "d19642a4b6d6bc2779bd774e9389c508",
+    "mtime": 1798577965.9769378,
+    "ast_hash": "4e70f19de002069d23ab5e6f1161b0c0",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/schema.ts": {
@@ -47730,13 +47725,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/reviews-container/server-wrapper.tsx": {
-    "mtime": 1798569944.6662235,
-    "ast_hash": "dc8b7ea31067ef19b9852798b48a3cd6",
+    "mtime": 1798580753.917193,
+    "ast_hash": "ca3e35c439feb345b9b9f9766b9a81e1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/schema.definition.ts": {
-    "mtime": 1798569217.8069248,
-    "ast_hash": "2990941f528b1857ebbc524717581a2e",
+    "mtime": 1798580754.2615285,
+    "ast_hash": "7190e8ecf2034ccfd9b5863df09bcf7b",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/blocks/templates.tsx": {
@@ -47745,43 +47740,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/const.ts": {
-    "mtime": 1798563704.1857092,
-    "ast_hash": "a84aa5a274076c78022dfc53a55233e6",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/google-client.test.ts": {
-    "mtime": 1798572279.8673067,
-    "ast_hash": "747f7109f2372554aba00f3f107f4700",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/google-client.ts": {
-    "mtime": 1798572282.2078638,
-    "ast_hash": "384eccdf7c6ac2a830dbe800626e1d44",
+    "mtime": 1798584457.1802473,
+    "ast_hash": "1e947d91249835337d1fedaf9b7acfbe",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/logo.tsx": {
     "mtime": 1798496906.5697126,
     "ast_hash": "93acd799571d83002eb9c61f976aeff8",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/mapping.test.ts": {
-    "mtime": 1798564222.746761,
-    "ast_hash": "c6a6170bb9873b90623929e75fc05db6",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/mapping.ts": {
-    "mtime": 1798565331.3333275,
-    "ast_hash": "3ec6f6d077d45e82dfe34110a1708498",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/models.ts": {
-    "mtime": 1798563185.5440378,
-    "ast_hash": "59654a562e17bae4279c91b01309c7b5",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/service.ts": {
-    "mtime": 1798566485.4671907,
-    "ast_hash": "a82c87001823563e9f81add8c965ac80",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/setup.tsx": {
@@ -47800,63 +47765,38 @@
     "semantic_hash": ""
   },
   "docs/content/apps/google-business-profile.mdx": {
-    "mtime": 1798570344.341426,
-    "ast_hash": "aa458fb69189d98fa6267de1c7eba5b1",
+    "mtime": 1798590868.9057908,
+    "ast_hash": "4538c0fd2df515acebb6bb39155dd4ba",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/translations/en/admin.yaml": {
-    "mtime": 1798569284.1169586,
-    "ast_hash": "b325322816350f91ac0ff42796dee351",
+    "mtime": 1798586904.4686239,
+    "ast_hash": "1f29489fe913e70d25014d71374fa6d3",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/translations/es/admin.yaml": {
-    "mtime": 1798569286.7680206,
-    "ast_hash": "bc72e1dda33401d6d0170ac58881e4c7",
+    "mtime": 1798586905.4236467,
+    "ast_hash": "d78c1cd7a34a39efcd0981c4d7309b01",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/translations/fr/admin.yaml": {
-    "mtime": 1798569288.1427212,
-    "ast_hash": "b00a50b037ff736af586c37fb5c09d71",
+    "mtime": 1798586905.129689,
+    "ast_hash": "56ac6e286c8bf209f85cddf98a9b6707",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/translations/uk/admin.yaml": {
-    "mtime": 1798569290.6184168,
-    "ast_hash": "dc52114377c7e5773f1ec675475523db",
+    "mtime": 1798586904.788802,
+    "ast_hash": "b62111a3fb8d307bb498bdfcac83d0bc",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/tools.test.ts": {
-    "mtime": 1798554725.3227456,
-    "ast_hash": "f1b5c9ba1365a5394e8457457dd055fe",
+    "mtime": 1798574959.6924555,
+    "ast_hash": "3c3bf76ff0a540e7cb49cefabfff5fee",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/tools.ts": {
-    "mtime": 1798554777.080556,
-    "ast_hash": "0a5bea1b270f5c618bf34e28b56c5e9b",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/photos-panel.tsx": {
-    "mtime": 1798561954.703268,
-    "ast_hash": "19943b7719b5a225b5bc7012ace64a5f",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/posts-panel.tsx": {
-    "mtime": 1798561954.703268,
-    "ast_hash": "ce5ec3277d82e81a0dd790f1206d8a5e",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/performance-panel.tsx": {
-    "mtime": 1798564449.7694645,
-    "ast_hash": "07137663d1ee65f122c7acb5029086da",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/performance.test.ts": {
-    "mtime": 1798504432.1021357,
-    "ast_hash": "f2e6733f7c8a8fadea43ceab114b6fdd",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/performance.ts": {
-    "mtime": 1798504457.23033,
-    "ast_hash": "c5ff7cd62e39a0b49e986cd838613518",
+    "mtime": 1798585063.480265,
+    "ast_hash": "0e0d3ff951bd541a9948c6b5ae7aa3e8",
     "semantic_hash": ""
   },
   "packages/ai-tools/src/__tests__/app-tool-access.test.ts": {
@@ -47874,24 +47814,9 @@
     "ast_hash": "364a5aac3fe97dd0746653fd892fc05b",
     "semantic_hash": ""
   },
-  "packages/app-store/src/apps/google-business-profile/listing-panel.tsx": {
-    "mtime": 1798565846.9292486,
-    "ast_hash": "802e3528195b40aa497287aed0b062f7",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/location-gate.tsx": {
-    "mtime": 1798564448.904147,
-    "ast_hash": "176065ed1802d00eebd5976e71625d6c",
-    "semantic_hash": ""
-  },
   "packages/app-store/src/apps/google-business-profile/menu-items.tsx": {
-    "mtime": 1798564796.9034486,
-    "ast_hash": "59b80d2ea8549879110ab79d9f170e0e",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/settings-panel.tsx": {
-    "mtime": 1798564642.6949587,
-    "ast_hash": "56dc253b76e70ee63402cea9d2364d02",
+    "mtime": 1798590868.423646,
+    "ast_hash": "ae7b018896ab372169a09fada9050d0d",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/apply-post-proposal.ts": {
@@ -47900,8 +47825,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/chrome.tsx": {
-    "mtime": 1798557120.9062948,
-    "ast_hash": "f6d01f678739ea1e48f4b972ca3d9262",
+    "mtime": 1798586886.196465,
+    "ast_hash": "35ccca7a6386fd330408e14f52775415",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/events.ts": {
@@ -47910,18 +47835,18 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-actions.ts": {
-    "mtime": 1798556900.5220673,
-    "ast_hash": "9604ac7b548a47e5d83659271b6e1ed2",
+    "mtime": 1798586863.453248,
+    "ast_hash": "fd288617e311391fa7bf32d913b7622e",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-prompts.ts": {
-    "mtime": 1798562369.2970328,
-    "ast_hash": "47793ccc87dff98358f3b658b8c3aed1",
+    "mtime": 1798590243.5987835,
+    "ast_hash": "3227c6e88fb68087e1965a24ef58fed8",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-run.ts": {
-    "mtime": 1798557120.9062948,
-    "ast_hash": "fb76c3ed8a639f30859b484aa6933284",
+    "mtime": 1798590290.3366177,
+    "ast_hash": "d8449ef385dfd64a487ffa7a12edba93",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/ai/post-schema.test.ts": {
@@ -47935,33 +47860,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/pages/main.tsx": {
-    "mtime": 1798564796.3178594,
-    "ast_hash": "48c7fd26b0fe9e6ddcb723260fa9177f",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/photo-dialog.tsx": {
-    "mtime": 1798565088.9725165,
-    "ast_hash": "70fa6b5ae3e2844e248f0b80f41ea099",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/post-dialog.tsx": {
-    "mtime": 1798563213.0159335,
-    "ast_hash": "93f150f6ca0a5fdfe25f1b3f8e2dfd1f",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/performance-charts.tsx": {
-    "mtime": 1798557461.481097,
-    "ast_hash": "deff5e0f4240cc34345c4de59fe8fd99",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/photos-list.tsx": {
-    "mtime": 1798561485.0664277,
-    "ast_hash": "275974f255db48dcbb0fcc0ad9a1bd8e",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/posts-list.tsx": {
-    "mtime": 1798562378.4790306,
-    "ast_hash": "385c41fc5d8cd36fe14ad3a7a065941a",
+    "mtime": 1798590866.7117548,
+    "ast_hash": "37e6f228f7c08cbb70225d7d113b5604",
     "semantic_hash": ""
   },
   "packages/utils/src/file.test.ts": {
@@ -47969,44 +47869,9 @@
     "ast_hash": "4ad7a8848548a157bcee031660fbb153",
     "semantic_hash": ""
   },
-  "packages/app-store/src/apps/google-business-profile/page-controls.tsx": {
-    "mtime": 1798561454.5765433,
-    "ast_hash": "491fabb5b73b5a92344a30fe48674879",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/use-google-page.ts": {
-    "mtime": 1798564450.3814332,
-    "ast_hash": "fa89fb41c42ce1ac222ca591ac7e2503",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/categories-cache.ts": {
-    "mtime": 1798564219.1828866,
-    "ast_hash": "d2af8c708797f4937aefc3bc8688129b",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/listing-hours.test.ts": {
-    "mtime": 1798565329.4013271,
-    "ast_hash": "f24256849ef186d124538a860ada9985",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/listing-hours.ts": {
-    "mtime": 1798565448.2823794,
-    "ast_hash": "9a71cb0650beacb02133f21c8e8a2d6a",
-    "semantic_hash": ""
-  },
   "packages/app-store/src/apps/google-business-profile/blocks/schema.tsx": {
     "mtime": 1798565551.9556882,
     "ast_hash": "eb4b231c163392020c6b7c2e6b2c976f",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/reviews-query.test.ts": {
-    "mtime": 1798566415.574777,
-    "ast_hash": "50173876a1590a34486cfc2cdd6f73fd",
-    "semantic_hash": ""
-  },
-  "packages/app-store/src/apps/google-business-profile/reviews-query.ts": {
-    "mtime": 1798566413.8156877,
-    "ast_hash": "075a4eba5a958494a1fa5e4b84345906",
     "semantic_hash": ""
   },
   "apps/admin/public/logos/google.svg": {
@@ -48097,6 +47962,281 @@
   "docs/content/website/blocks/rating-stars.md": {
     "mtime": 1798570339.2944205,
     "ast_hash": "dbbd51df3e99a7b0d770e6852eaaa38d",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/review-chrome.tsx": {
+    "mtime": 1798586889.7253783,
+    "ast_hash": "0a4a7c0bc12edee4e4c7c143a372823f",
+    "semantic_hash": ""
+  },
+  "packages/ui-admin/src/components/image-gallery-preview.tsx": {
+    "mtime": 1798577039.785675,
+    "ast_hash": "9a792c4687bd03ad139e716b28a17593",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/app-events.ts": {
+    "mtime": 1798577965.9457285,
+    "ast_hash": "7e7f2215c5b00b20f7a38b2b298159d4",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/app-events.test.ts": {
+    "mtime": 1798578035.978993,
+    "ast_hash": "386cdc3c438f9b77896d1b396cc64be8",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/components/location-gate.tsx": {
+    "mtime": 1798577965.9752178,
+    "ast_hash": "83c7a4a965197d454d6147d8c1628aa2",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/components/page-controls.tsx": {
+    "mtime": 1798561454.5765433,
+    "ast_hash": "491fabb5b73b5a92344a30fe48674879",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/components/use-google-page.ts": {
+    "mtime": 1798577965.9752178,
+    "ast_hash": "50579295b4a080ab1d65b97bb477f1f1",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-detectors.test.ts": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "b2fbd83b56b919fae907b8b5d273b2d9",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-detectors.ts": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "4f807339a05ede36782f834c800df255",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-material.tsx": {
+    "mtime": 1798583058.4256344,
+    "ast_hash": "6d57e6a609e2265434be94d707953540",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-materials.test.ts": {
+    "mtime": 1798585582.5664113,
+    "ast_hash": "0bc46415e386ed6208d854d4b36ed85a",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-materials.ts": {
+    "mtime": 1798586910.709,
+    "ast_hash": "468afbe3c8f554ad9a04e2e9d07c96f8",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/listing/listing-panel.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "17c2b5b44796120995cd5a1dec8ad01e",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/models/events.ts": {
+    "mtime": 1798577965.9447286,
+    "ast_hash": "668f0142d6c06329ed332a90deaf6abe",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/models/index.ts": {
+    "mtime": 1798586894.1735415,
+    "ast_hash": "8e77d2215cbe7fcf458b002017962480",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/performance/performance-charts.tsx": {
+    "mtime": 1798577965.9742167,
+    "ast_hash": "8551a9fa311a115c3c92d7015b30b57c",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/performance/performance-panel.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "287aa614a2ebf00b856beb8d13b24ff4",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/photos/photo-dialog.tsx": {
+    "mtime": 1798577965.9677324,
+    "ast_hash": "177c8e1647309136637f40200bf805b8",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/photos/photos-list.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "9aa588d2ad4b98241729bd32ca5c2c19",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/photos/photos-panel.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "0766ef2359f1e089425910b2029e4190",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/posts/post-dialog.tsx": {
+    "mtime": 1798586890.651455,
+    "ast_hash": "ab8c148be82c7545d8eb6a71632c3027",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/posts/posts-list.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "a11072f7033df8566abf4e4e2a24442f",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/posts/posts-panel.tsx": {
+    "mtime": 1798584468.625132,
+    "ast_hash": "7caa598f5e4866010463b0d5b20c4382",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/reviews/review-reply-dialog.tsx": {
+    "mtime": 1798586891.382548,
+    "ast_hash": "aa9267fcbb7305b15d24d346e5436038",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/reviews/reviews-list.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "e0abe883187da593cb245a37a62d3e3e",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/reviews/reviews-panel.tsx": {
+    "mtime": 1798578015.101905,
+    "ast_hash": "ad5228bc9fc8218207e94c9f56a74b0a",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/admin-route.test.ts": {
+    "mtime": 1798581472.4605098,
+    "ast_hash": "f75cd1e23982f527dc76ca37e501b3d7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/categories-cache.ts": {
+    "mtime": 1798577965.9507298,
+    "ast_hash": "5a8ed46877655cf4a4cec8c0e1ab86d2",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/google-client.test.ts": {
+    "mtime": 1798584797.922513,
+    "ast_hash": "8aa9c1a46095781bf8f89b9e7cc7f47c",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/google-client.ts": {
+    "mtime": 1798584781.3663647,
+    "ast_hash": "f3f4c8e7779f8131f12f47f123f02b46",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/index.ts": {
+    "mtime": 1798577949.7515423,
+    "ast_hash": "71f820b5c81d0bab26a457deabc7dae0",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/listing-hours.test.ts": {
+    "mtime": 1798565329.4013271,
+    "ast_hash": "f24256849ef186d124538a860ada9985",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/listing-hours.ts": {
+    "mtime": 1798565448.2823794,
+    "ast_hash": "9a71cb0650beacb02133f21c8e8a2d6a",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/mapping.test.ts": {
+    "mtime": 1798580970.040365,
+    "ast_hash": "23adad1c6be3dde3cc93568fc441ed07",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/mapping.ts": {
+    "mtime": 1798580716.8319104,
+    "ast_hash": "c1ec99ef2dd1b96171b33de517680593",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/performance.test.ts": {
+    "mtime": 1798504432.1021357,
+    "ast_hash": "f2e6733f7c8a8fadea43ceab114b6fdd",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/performance.ts": {
+    "mtime": 1798577965.9567332,
+    "ast_hash": "7771766d16b1cedd63313ae4924b31d4",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/reviews-diff.test.ts": {
+    "mtime": 1798577965.9567332,
+    "ast_hash": "0f5d4cc4e39758b52ac6a05c4f05ed3e",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/reviews-diff.ts": {
+    "mtime": 1798577965.95573,
+    "ast_hash": "7f8146048dcf76d664261cb4b560c057",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/reviews-query.test.ts": {
+    "mtime": 1798581236.8902993,
+    "ast_hash": "92039ca710a00154b01d83f000cf32ee",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/reviews-query.ts": {
+    "mtime": 1798581233.563691,
+    "ast_hash": "2ff9501098138e5b97e2a10fa8f09af7",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/service.ts": {
+    "mtime": 1798586939.9627645,
+    "ast_hash": "4d6f5e0893679cf233d4c1bef62419f5",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/settings/settings-panel.tsx": {
+    "mtime": 1798577965.9742167,
+    "ast_hash": "5e984abc1b305cfe4b09af27cfe37159",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/lib/avo-action.ts": {
+    "mtime": 1798581598.5187593,
+    "ast_hash": "76370a89651aa34cf06970008ed13b5a",
+    "semantic_hash": ""
+  },
+  "packages/types/src/apps/avo-action-provider.ts": {
+    "mtime": 1798581486.1752355,
+    "ast_hash": "725cd41e2d88cf1d4db9b50ad6ba649b",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/insights/insight-post.ts": {
+    "mtime": 1798585065.6382482,
+    "ast_hash": "d637c46ff1d36783987ab5d1b2ce9314",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/images/index.ts": {
+    "mtime": 1798585522.714764,
+    "ast_hash": "f17a340de65bd025be251022197b32ef",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/images/image1.png": {
+    "mtime": 1798585503.838435,
+    "ast_hash": "20d9366b28bdead8ad9bdeceea880f87",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/images/image2.png": {
+    "mtime": 1798585701.7558286,
+    "ast_hash": "0e8f13a1dce030bdc4f712d510f40549",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/ask-toolbar.tsx": {
+    "mtime": 1798586841.7940435,
+    "ast_hash": "92f45546dd279bba53909ecb4b35e3ed",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/reply-actions.ts": {
+    "mtime": 1798586883.413545,
+    "ast_hash": "293cdc5d7fc8764bd17bfd3a37f153fc",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/reply-prompts.ts": {
+    "mtime": 1798590244.0552297,
+    "ast_hash": "d1250d73c2ce0ca71dc94362ac1306fd",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/reply-run.ts": {
+    "mtime": 1798586917.7705872,
+    "ast_hash": "ef02f2adeb781967e5876cd511b6612b",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/reply-schema.ts": {
+    "mtime": 1798586865.7549233,
+    "ast_hash": "2117b31ec80c158c7ace89b6f913d1c9",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/ai/voice.ts": {
+    "mtime": 1798586887.8741553,
+    "ast_hash": "d33227f2c3b2dd7db1783985259ee04c",
     "semantic_hash": ""
   }
 }

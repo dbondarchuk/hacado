@@ -28,7 +28,11 @@ function services(bookingLink?: string) {
             getTemplateArguments: async (
               _app: unknown,
               context: { mode: string },
-            ) => ({ mode: context.mode }),
+            ) => ({
+              mode: context.mode,
+              reviewLink:
+                "https://search.google.com/local/writereview?placeid=1",
+            }),
           },
         ),
         await callback(
@@ -55,7 +59,17 @@ test("resolves common and app arguments, with event arguments taking precedence"
 
   assert.equal(args.bookingLink, "https://example.com/offer");
   assert.equal(args.manageLink, "https://example.com/manage");
-  assert.deepEqual(args.apps, { app123: { mode: "preview" } });
+  assert.equal(
+    args.reviewLink,
+    "https://search.google.com/local/writereview?placeid=1",
+  );
+
+  assert.deepEqual(args.apps, {
+    app123: {
+      mode: "preview",
+      reviewLink: "https://search.google.com/local/writereview?placeid=1",
+    },
+  });
 });
 
 test("does not invent a booking link and reserves the app namespace", async () => {

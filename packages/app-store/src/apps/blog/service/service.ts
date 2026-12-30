@@ -21,6 +21,7 @@ import {
   DashboardNotification,
   IAIAgentProvider,
   IAIToolsProvider,
+  IAvoActionProvider,
   ICommandSearchProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -43,6 +44,10 @@ import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { readHttpQuery } from "@hacado/utils/http-query";
 import { hasPermission } from "@hacado/utils/permissions";
 import { matchAppAdminRoute } from "../../../lib/admin-route";
+import {
+  parseAvoAction,
+  rejectUnknownAvoAction,
+} from "../../../lib/avo-action";
 import { getBlogAiAction } from "../ai/actions";
 import { runBlogAiGenerate } from "../ai/run";
 import { BLOG_AI_TOOL_DEFINITIONS, executeBlogAiTool } from "../ai/tools";
@@ -260,6 +265,7 @@ export class BlogConnectedApp
     ICommandSearchProvider,
     IAIToolsProvider,
     IAIAgentProvider,
+    IAvoActionProvider,
     IAvoInsightMaterialProvider,
     IAvoInsightProvider
 {
@@ -414,6 +420,46 @@ export class BlogConnectedApp
       default:
         return { resource: "app", action: "useCompany" } as const;
     }
+  }
+
+  public getRequiredPermissionForAvoAction(
+    _appData: ConnectedAppData,
+    action: string,
+  ) {
+    switch (action) {
+      case CreateBlogPostActionType:
+      case UpdateBlogPostActionType:
+        return { resource: "page", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+    _source?: EventSource,
+    request?: ApiRequest,
+  ) {
+    const schema =
+      action === CreateBlogPostActionType
+        ? adminSchemas.createBlogPostActionSchema
+        : action === UpdateBlogPostActionType
+          ? adminSchemas.updateBlogPostActionSchema
+          : undefined;
+
+    if (!schema) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(schema, payload, "invalid_blog_request");
+    return this.runAdminOperation(
+      appData,
+      action,
+      data,
+      request ?? new Request("http://localhost"),
+      user,
+    );
   }
 
   public async processAdminCall(

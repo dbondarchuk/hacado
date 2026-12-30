@@ -21,11 +21,15 @@ app:
     main:
       label: Google Business Profile
       title: Google Business Profile
-      description: See performance, keep the listing close to Hacado, and manage photos and posts.
+      description: See performance, keep the listing close to Hacado, reply to reviews, and manage photos and posts.
     listing:
       label: Listing
       title: Listing
       description: Compare Hacado details with Google and import or push selected fields.
+    reviews:
+      label: Reviews
+      title: Reviews
+      description: Read Google reviews and post or update owner replies.
     photos:
       label: Photos
       title: Photos
@@ -112,6 +116,30 @@ form:
       messagingClicks: Messages
       bookings: Bookings
       foodMenuClicks: Menu clicks
+  reviews:
+    hint: See Google reviews from your listing and reply from here.
+    summary: "{rating} average · {count} reviews"
+    reply: Reply
+    editReply: Edit reply
+    updateReply: Update reply
+    postReply: Post reply
+    deleteReply: Delete reply
+    deleteConfirm: Delete this reply from the Google listing?
+    empty: No Google reviews yet.
+    noComment: No written comment
+    replyLabel: Your reply
+    ownerReply: Your reply
+    replied: Replied
+    unanswered: Needs reply
+    filterAll: All
+    filterUnanswered: Unanswered
+    rating: "{rating} out of 5"
+    photo: Photo from {author}
+    refresh: Refresh
+    sort:
+      label: Sort
+      newest: Newest first
+      unanswered: Unanswered first
   posts:
     title: Posts
     hint: Publish a Google post from Hacado. Optional photos must be public Assets.
@@ -243,13 +271,20 @@ ai:
   open: Ask Avo…
   actions:
     writePost: Write post
+    rewrite: Rewrite
+    friendlier: Friendlier
+    makeProfessional: More professional
+    shorten: Shorten
     shortenPost: Shorten post
+    writeReply: Write reply
+    writeReplyPrompt: "Write a public owner reply to {author}'s {rating}-star review: {comment}"
     customInstruction: Custom instruction
   tools:
     loadingListing: Loading Google listing…
     loadingPerformance: Loading Google performance…
     loadingPhotos: Loading Google photos…
     loadingPosts: Loading Google posts…
+    loadingReviews: Loading Google reviews…
     loadingPublicPhotos: Loading public photos…
     proposingListingUpdate: Preparing Google listing update…
     proposingHoursPush: Preparing Google hours update…
@@ -259,3 +294,70 @@ ai:
     proposingCreatePost: Preparing Google post…
     proposingUpdatePost: Preparing Google post update…
     proposingDeletePost: Preparing Google post deletion…
+    proposingReviewReply: Preparing Google review reply…
+    proposingDeleteReviewReply: Preparing Google review reply deletion…
+
+events:
+  listingUpdated:
+    title: Google listing updated
+    description: Updated Google listing fields ({fields})
+  postCreated:
+    title: Google post published
+    description: "{summary}"
+  postUpdated:
+    title: Google post updated
+    description: "{summary}"
+  settingsUpdated:
+    title: Google Business Profile settings updated
+    description: Automatic listing update settings were changed
+  photoAdded:
+    title: Google listing photo added
+    description: Added a {category} photo
+  photoDeleted:
+    title: Google listing photo removed
+    description: Removed a photo from the Google listing
+  reviewReplied:
+    title: Replied to a Google review
+    description: Posted a reply to {author}
+  reviewReplyUpdated:
+    title: Google review reply updated
+    description: Updated the reply to {author}
+notifications:
+  newReview:
+    title: New Google Maps review from {author}
+    message: You have a new {rating}-star review
+    view: View review
+  newReviews:
+    title: "{count} new Google Maps reviews"
+    message: You have new reviews to reply
+    view: View reviews
+
+insights:
+  unansweredReview: A Google review needs a reply
+  unansweredReviewDescription: A recent Google review has no owner reply yet.
+  stalePost: Your Google listing is ready for a new post
+  stalePostDescription: The latest Google post is more than a week old, or there is no post yet.
+  listingDrift: Google listing details differ from Hacado
+  listingDriftDescription: One or more listing fields on Google do not match Hacado.
+  performanceDrop: Google listing activity dropped
+  performanceDropDescription: Views or website clicks from Google fell compared with the previous week.
+  postMaterial: Google post
+  replyMaterial: Google review reply
+  reviewAndPost: Review and post
+  post: Post
+  openPosts: Open posts
+  postReply: Post reply to Google
+  facts:
+    author: Reviewer
+    rating: Rating
+    comment: Review
+    reviewDate: Review date
+    lastPublished: Last Google post
+    daysSincePublished: Days since last post
+    fields: Fields that differ
+    fieldCount: Fields that differ
+    previousImpressions: Previous week views
+    recentImpressions: Last week views
+    impressionsChange: Views change
+    previousClicks: Previous week website clicks
+    recentClicks: Last week website clicks

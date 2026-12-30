@@ -3,8 +3,10 @@ import { getLoggerFactory } from "@hacado/logger";
 import { runWithLogContext } from "@hacado/logger/context";
 import { getRedisClient } from "@hacado/services/bullmq";
 import { Worker } from "bullmq";
+import dotenv from "dotenv";
 import Redis from "ioredis";
 import { createServer } from "node:http";
+import { resolve } from "node:path";
 import { createChatWorker } from "./chat-worker";
 import {
   captureOwnPage,
@@ -15,6 +17,9 @@ import {
 import { JobRegistry } from "./jobs";
 import { prepareInsightMaterials } from "./prepare-insight";
 import { createAvoProxy } from "./proxy";
+
+dotenv.config();
+dotenv.config({ path: resolve(process.cwd(), "../../.env") });
 
 const registry = new JobRegistry();
 registry.register("prepareInsightMaterials", prepareInsightMaterials);

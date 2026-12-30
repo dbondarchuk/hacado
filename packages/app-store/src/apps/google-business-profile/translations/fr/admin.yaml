@@ -21,11 +21,15 @@ app:
     main:
       label: Fiche d'établissement Google
       title: Fiche d'établissement Google
-      description: Consultez les performances, rapprochez la fiche de Hacado et gérez les photos et les posts.
+      description: Consultez les performances, rapprochez la fiche de Hacado, répondez aux avis et gérez les photos et les posts.
     listing:
       label: Fiche
       title: Fiche
       description: Comparez les informations Hacado avec Google, puis importez ou envoyez les champs choisis.
+    reviews:
+      label: Avis
+      title: Avis
+      description: Lisez les avis Google et publiez ou mettez à jour les réponses du propriétaire.
     photos:
       label: Photos
       title: Photos
@@ -112,6 +116,30 @@ form:
       messagingClicks: Messages
       bookings: Réservations
       foodMenuClicks: Clics menu
+  reviews:
+    hint: Consultez les avis Google de votre fiche et répondez depuis ici.
+    summary: "{rating} de moyenne · {count} avis"
+    reply: Répondre
+    editReply: Modifier la réponse
+    updateReply: Mettre à jour la réponse
+    postReply: Publier la réponse
+    deleteReply: Supprimer la réponse
+    deleteConfirm: Supprimer cette réponse de la fiche Google ?
+    empty: Aucun avis Google pour le moment.
+    noComment: Aucun commentaire écrit
+    replyLabel: Votre réponse
+    ownerReply: Votre réponse
+    replied: Répondu
+    unanswered: Réponse attendue
+    filterAll: Tous
+    filterUnanswered: Sans réponse
+    rating: "{rating} sur 5"
+    photo: Photo de {author}
+    refresh: Actualiser
+    sort:
+      label: Trier
+      newest: Plus récents
+      unanswered: Sans réponse d'abord
   posts:
     title: Posts
     hint: Publiez un post Google depuis Hacado. Les photos facultatives doivent être des Ressources publiques.
@@ -243,13 +271,20 @@ ai:
   open: Demander à Avo…
   actions:
     writePost: Rédiger le post
+    rewrite: Réécrire
+    friendlier: Plus amical
+    makeProfessional: Plus professionnel
+    shorten: Raccourcir
     shortenPost: Raccourcir le post
+    writeReply: Rédiger la réponse
+    writeReplyPrompt: "Rédigez une réponse publique du propriétaire à l'avis {rating} étoiles de {author} : {comment}"
     customInstruction: Instruction personnalisée
   tools:
     loadingListing: Chargement de la fiche Google…
     loadingPerformance: Chargement des performances Google…
     loadingPhotos: Chargement des photos Google…
     loadingPosts: Chargement des posts Google…
+    loadingReviews: Chargement des avis Google…
     loadingPublicPhotos: Chargement des photos publiques…
     proposingListingUpdate: Préparation de la mise à jour de la fiche Google…
     proposingHoursPush: Préparation de la mise à jour des horaires Google…
@@ -259,3 +294,70 @@ ai:
     proposingCreatePost: Préparation du post Google…
     proposingUpdatePost: Préparation de la mise à jour du post Google…
     proposingDeletePost: Préparation de la suppression du post Google…
+    proposingReviewReply: Préparation de la réponse à l'avis Google…
+    proposingDeleteReviewReply: Préparation de la suppression de la réponse Google…
+
+events:
+  listingUpdated:
+    title: Fiche Google mise à jour
+    description: Champs de la fiche Google mis à jour ({fields})
+  postCreated:
+    title: Post Google publié
+    description: "{summary}"
+  postUpdated:
+    title: Post Google mis à jour
+    description: "{summary}"
+  settingsUpdated:
+    title: Paramètres Google Business Profile mis à jour
+    description: Les paramètres de mise à jour automatique de la fiche ont été modifiés
+  photoAdded:
+    title: Photo de la fiche Google ajoutée
+    description: Une photo {category} a été ajoutée
+  photoDeleted:
+    title: Photo de la fiche Google supprimée
+    description: Une photo a été retirée de la fiche Google
+  reviewReplied:
+    title: Réponse à un avis Google
+    description: Une réponse a été publiée pour {author}
+  reviewReplyUpdated:
+    title: Réponse à l’avis Google mise à jour
+    description: La réponse à {author} a été mise à jour
+notifications:
+  newReview:
+    title: Nouvel avis Google Maps de {author}
+    message: Vous avez un nouvel avis {rating} étoiles
+    view: Voir l’avis
+  newReviews:
+    title: "{count} nouveaux avis Google Maps"
+    message: Vous avez de nouveaux avis auxquels répondre
+    view: Voir les avis
+
+insights:
+  unansweredReview: Un avis Google attend une réponse
+  unansweredReviewDescription: Un avis Google récent n'a pas encore de réponse du propriétaire.
+  stalePost: Votre fiche Google est prête pour un nouveau post
+  stalePostDescription: Le dernier post Google a plus d'une semaine, ou il n'y en a pas encore.
+  listingDrift: Les informations de la fiche Google diffèrent de Hacado
+  listingDriftDescription: Un ou plusieurs champs de la fiche Google ne correspondent pas à Hacado.
+  performanceDrop: L'activité de la fiche Google a baissé
+  performanceDropDescription: Les vues ou les clics vers le site depuis Google ont baissé par rapport à la semaine précédente.
+  postMaterial: Post Google
+  replyMaterial: Réponse à un avis Google
+  reviewAndPost: Relire et publier
+  post: Publier
+  openPosts: Ouvrir les posts
+  postReply: Publier la réponse sur Google
+  facts:
+    author: Auteur
+    rating: Note
+    comment: Avis
+    reviewDate: Date de l'avis
+    lastPublished: Dernier post Google
+    daysSincePublished: Jours depuis le dernier post
+    fields: Champs différents
+    fieldCount: Champs différents
+    previousImpressions: Vues de la semaine précédente
+    recentImpressions: Vues de la dernière semaine
+    impressionsChange: Évolution des vues
+    previousClicks: Clics site de la semaine précédente
+    recentClicks: Clics site de la dernière semaine

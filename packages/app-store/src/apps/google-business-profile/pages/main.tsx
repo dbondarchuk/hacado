@@ -9,19 +9,35 @@ import {
   TabsTrigger,
   TabsViaUrl,
 } from "@hacado/ui/tabs";
-import { GoogleBusinessProfileListingPanel } from "../listing-panel";
-import { GoogleBusinessProfileLocationGate } from "../location-gate";
-import { GoogleBusinessProfilePerformancePanel } from "../performance-panel";
-import { GoogleBusinessProfilePhotosPanel } from "../photos-panel";
-import { GoogleBusinessProfilePostsPanel } from "../posts-panel";
-import { GoogleBusinessProfileSettingsPanel } from "../settings-panel";
+import { GoogleBusinessProfileLocationGate } from "../components/location-gate";
+import { GoogleBusinessProfileListingPanel } from "../listing/listing-panel";
+import { GoogleBusinessProfilePerformancePanel } from "../performance/performance-panel";
+import { GoogleBusinessProfilePhotosPanel } from "../photos/photos-panel";
+import { GoogleBusinessProfilePostsPanel } from "../posts/posts-panel";
+import { GoogleBusinessProfileReviewsPanel } from "../reviews/reviews-panel";
+import { GoogleBusinessProfileSettingsPanel } from "../settings/settings-panel";
 import {
   GoogleBusinessProfileAdminKeys,
   GoogleBusinessProfileAdminNamespace,
   googleBusinessProfileAdminNamespace,
 } from "../translations/types";
 
-const TABS = ["performance", "listing", "photos", "posts", "settings"] as const;
+const TABS = [
+  "performance",
+  "reviews",
+  "posts",
+  "photos",
+  "listing",
+  "settings",
+] as const;
+
+function firstSearchParam(
+  searchParams: ComplexAppPageProps["searchParams"],
+  key: string,
+) {
+  const raw = searchParams?.[key];
+  return Array.isArray(raw) ? raw[0] : raw;
+}
 
 type GoogleBusinessProfileTab = (typeof TABS)[number];
 
@@ -72,14 +88,17 @@ export const GoogleBusinessProfileMainPage = ({
             <TabsTrigger value="performance">
               {t("app.pages.performance.label")}
             </TabsTrigger>
-            <TabsTrigger value="listing">
-              {t("app.pages.listing.label")}
+            <TabsTrigger value="reviews">
+              {t("app.pages.reviews.label")}
+            </TabsTrigger>
+            <TabsTrigger value="posts">
+              {t("app.pages.posts.label")}
             </TabsTrigger>
             <TabsTrigger value="photos">
               {t("app.pages.photos.label")}
             </TabsTrigger>
-            <TabsTrigger value="posts">
-              {t("app.pages.posts.label")}
+            <TabsTrigger value="listing">
+              {t("app.pages.listing.label")}
             </TabsTrigger>
             <TabsTrigger value="settings">
               {t("app.pages.settings.label")}
@@ -94,14 +113,20 @@ export const GoogleBusinessProfileMainPage = ({
             showTitle={false}
           />
         </TabsContent>
-        <TabsContent value="listing" className="mt-0">
-          <GoogleBusinessProfileListingPanel appId={appId} />
+        <TabsContent value="reviews" className="mt-0">
+          <GoogleBusinessProfileReviewsPanel
+            appId={appId}
+            reviewId={firstSearchParam(searchParams, "review")}
+          />
+        </TabsContent>
+        <TabsContent value="posts" className="mt-0">
+          <GoogleBusinessProfilePostsPanel appId={appId} />
         </TabsContent>
         <TabsContent value="photos" className="mt-0">
           <GoogleBusinessProfilePhotosPanel appId={appId} />
         </TabsContent>
-        <TabsContent value="posts" className="mt-0">
-          <GoogleBusinessProfilePostsPanel appId={appId} />
+        <TabsContent value="listing" className="mt-0">
+          <GoogleBusinessProfileListingPanel appId={appId} />
         </TabsContent>
         <TabsContent value="settings" className="mt-0">
           <GoogleBusinessProfileSettingsPanel appId={appId} />

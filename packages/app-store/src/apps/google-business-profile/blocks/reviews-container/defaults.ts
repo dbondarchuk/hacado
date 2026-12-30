@@ -3,7 +3,7 @@ import { generateId } from "@hacado/builder/helpers";
 import {
   GOOGLE_REVIEW_ITEM_NAME,
   GOOGLE_REVIEWS_ARG,
-} from "../../reviews-query";
+} from "../../service/reviews-query";
 import {
   GoogleReviewsContainerProps,
   GoogleReviewsContainerPropsDefaults,

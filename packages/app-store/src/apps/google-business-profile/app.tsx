@@ -24,6 +24,11 @@ export const GoogleBusinessProfileApp: App<
     "ui-components",
     "scheduled",
     "ai-tools-provider",
+    "avo-insight-provider",
+    "avo-insight-material-provider",
+    "demo-arguments-provider",
+    "template-arguments-provider",
+    "page-seo-arguments-provider",
   ],
   subscribeTo: [
     SETTINGS_UPDATED_EVENT_TYPE,

@@ -17,13 +17,18 @@ function formatDraft(draft: GbpPostAiDraftContext): string {
   );
 }
 
-export function buildGbpPostAiSystemPrompt(language = "en"): string {
+export function buildGbpPostAiSystemPrompt(
+  language = "en",
+  voice?: string,
+): string {
   return [
     "You are Avo, helping write Google Business Profile posts in Hacado.",
     `Content language: ${language}. Write the post in ${language}. Do not switch languages unless the user explicitly asks.`,
+    ...(voice ? [voice] : []),
     "",
     "Tools:",
     "- Call platform_* for business facts and prefixed app tools for this app.",
+    "- Before writing a new post, call list_google_business_posts (prefixed app_<id>__list_google_business_posts). Do not repeat or closely paraphrase those live Google posts.",
     "- Never invent asset paths. Use a public asset path already on the draft or returned by a photo tool.",
     "- If a required fact is only known by the user, call platform_askUser with kind text and stop.",
     "",
@@ -59,7 +64,17 @@ export function buildGbpPostAiUserPrompt(input: {
   ];
 
   if (input.actionId === "write_post") {
-    lines.push("Return a complete post summary and topicType.");
+    lines.push(
+      "Call list_google_business_posts first, then return a complete post summary and topicType that is not a repeat of those posts.",
+    );
+  } else if (input.actionId === "rewrite_post") {
+    lines.push(
+      "Call list_google_business_posts first. Rewrite summary with a different opening. Keep the same facts and topic unless asked otherwise.",
+    );
+  } else if (input.actionId === "friendlier_post") {
+    lines.push("Make the summary warmer and friendlier. Keep the same facts.");
+  } else if (input.actionId === "professional_post") {
+    lines.push("Make the summary more professional. Keep the same facts.");
   } else if (input.actionId === "shorten_post") {
     lines.push(
       "Shorten summary and keep the same topic unless asked otherwise.",

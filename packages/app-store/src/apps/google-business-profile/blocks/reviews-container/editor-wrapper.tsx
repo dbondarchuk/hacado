@@ -4,7 +4,7 @@ import { appsApi } from "@hacado/api-sdk/admin/apps";
 import { I18nText } from "@hacado/i18n/components";
 import { useEffect, useState } from "react";
 import type { GbpReviewSummary } from "../../models";
-import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
+import { GOOGLE_REVIEWS_ARG } from "../../service/reviews-query";
 import { GoogleBusinessProfileAdminAllKeys } from "../../translations/types";
 import {
   GoogleReviewBlockItem,
@@ -35,6 +35,7 @@ export const GoogleReviewsContainerEditorWrapper = ({
   const [items, setItems] = useState<GoogleReviewBlockItem[]>([]);
   const [summary, setSummary] = useState<GbpReviewSummary | undefined>();
   const [mapsUri, setMapsUri] = useState<string | undefined>();
+  const [reviewLink, setReviewLink] = useState<string | undefined>();
   const [loading, setLoading] = useState(!!appId);
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export const GoogleReviewsContainerEditorWrapper = ({
           items?: GoogleReviewBlockItem[];
           summary?: GbpReviewSummary;
           mapsUri?: string;
+          reviewLink?: string;
         }>(appId, "reviews", {
           method: "GET",
           query: {
@@ -66,6 +68,7 @@ export const GoogleReviewsContainerEditorWrapper = ({
           setItems(result?.items ?? []);
           setSummary(result?.summary);
           setMapsUri(result?.mapsUri);
+          setReviewLink(result?.reviewLink);
         }
       } catch {
         if (!cancelled) setItems([]);
@@ -120,6 +123,7 @@ export const GoogleReviewsContainerEditorWrapper = ({
         appId={appId}
         args={args}
         mapsUri={mapsUri}
+        reviewLink={reviewLink}
         summary={summary}
       />
     );
@@ -137,6 +141,7 @@ export const GoogleReviewsContainerEditorWrapper = ({
       appId={appId}
       args={args}
       mapsUri={mapsUri}
+      reviewLink={reviewLink}
       summary={summary}
     />
   );

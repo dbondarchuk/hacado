@@ -14,6 +14,7 @@ export function PaymentLinkInsightMaterial({
   busy,
   allowActions,
   onSave,
+  section = "preview",
 }: AppInsightMaterialViewProps) {
   const t = useI18n("app_payment-links_admin");
   const formatCurrency = useCurrencyFormat();
@@ -24,7 +25,7 @@ export function PaymentLinkInsightMaterial({
   useEffect(() => {
     setPayment(undefined);
     setError(false);
-    if (!id) return;
+    if (section === "actions" || !id) return;
 
     let active = true;
     const load = () =>
@@ -46,9 +47,11 @@ export function PaymentLinkInsightMaterial({
       active = false;
       clearInterval(interval);
     };
-  }, [id, attempt]);
+  }, [id, attempt, section]);
 
   if (id) {
+    if (section === "actions") return null;
+
     if (payment) return <PaymentCard payment={payment} />;
     if (error) {
       return (
@@ -69,6 +72,15 @@ export function PaymentLinkInsightMaterial({
   }
 
   const data = preparation.result?.data ?? {};
+  if (section === "actions") {
+    return (
+      <Button size="sm" disabled={busy || !allowActions} onClick={onSave}>
+        {busy && <Spinner />}
+        {t("insights.create")}
+      </Button>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium">
@@ -78,10 +90,6 @@ export function PaymentLinkInsightMaterial({
       <p className="text-sm text-muted-foreground">
         {t("insights.draftDescription")}
       </p>
-      <Button size="sm" disabled={busy || !allowActions} onClick={onSave}>
-        {busy && <Spinner />}
-        {t("insights.create")}
-      </Button>
     </div>
   );
 }

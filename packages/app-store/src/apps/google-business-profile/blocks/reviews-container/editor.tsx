@@ -18,7 +18,7 @@ import type { GbpReviewSummary } from "../../models";
 import {
   GOOGLE_REVIEW_ITEM_NAME,
   GOOGLE_REVIEWS_ARG,
-} from "../../reviews-query";
+} from "../../service/reviews-query";
 import {
   GoogleBusinessProfileAdminKeys,
   GoogleBusinessProfileAdminNamespace,
@@ -50,6 +50,7 @@ export const GoogleReviewsContainerEditor = ({
   const [items, setItems] = useState<GoogleReviewBlockItem[]>([]);
   const [summary, setSummary] = useState<GbpReviewSummary | undefined>();
   const [mapsUri, setMapsUri] = useState<string | undefined>();
+  const [reviewLink, setReviewLink] = useState<string | undefined>();
   const [loading, setLoading] = useState(!!appId);
 
   useEffect(() => {
@@ -68,6 +69,7 @@ export const GoogleReviewsContainerEditor = ({
           items?: GoogleReviewBlockItem[];
           summary?: GbpReviewSummary;
           mapsUri?: string;
+          reviewLink?: string;
         }>(appId, "reviews", {
           method: "GET",
           query: {
@@ -82,6 +84,7 @@ export const GoogleReviewsContainerEditor = ({
           setItems(result?.items ?? []);
           setSummary(result?.summary);
           setMapsUri(result?.mapsUri);
+          setReviewLink(result?.reviewLink);
         }
       } catch {
         if (!cancelled) setItems([]);
@@ -117,6 +120,7 @@ export const GoogleReviewsContainerEditor = ({
       [arrayName]: displayItems,
       gbpAppId: appId ?? existingArgs?.gbpAppId,
       mapsUri: mapsUri ?? existingArgs?.mapsUri,
+      reviewLink: reviewLink ?? existingArgs?.reviewLink,
       reviewSummary: summary ?? existingArgs?.reviewSummary,
     };
 
@@ -128,6 +132,7 @@ export const GoogleReviewsContainerEditor = ({
     displayItems,
     arrayName,
     mapsUri,
+    reviewLink,
     summary,
   ]);
 

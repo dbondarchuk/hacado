@@ -107,7 +107,7 @@ export function PreparationReview({
       </div>
       {p.error && (
         <p role="alert" className="text-sm text-destructive">
-          {p.error}
+          {tAll.has(p.error as never) ? tAll(p.error as never) : p.error}
         </p>
       )}
       {(p.status === "failed" ||
@@ -130,6 +130,7 @@ export function PreparationReview({
           busy={busy}
           allowActions={allowActions}
           onSave={() => onExecute("save")}
+          section="preview"
         />
       )}
       {p.status === "ready" && (
@@ -172,23 +173,34 @@ export function PreparationReview({
             >
               {label("regenerate")}
             </Button>
-            {!appPresentation &&
-              (p.result?.editHref ? (
-                <Button size="sm" variant="outline" asChild>
-                  <Link href={p.result.editHref}>{label("openEditor")}</Link>
+            {AppMaterial ? (
+              <AppMaterial
+                preparation={p}
+                target={target}
+                preferredAction={
+                  materialPreferences?.[p.asset]?.preferredAction
+                }
+                busy={busy}
+                allowActions={allowActions}
+                onSave={() => onExecute("save")}
+                section="actions"
+              />
+            ) : p.result?.editHref ? (
+              <Button size="sm" variant="outline" asChild>
+                <Link href={p.result.editHref}>{label("openEditor")}</Link>
+              </Button>
+            ) : (
+              material?.save !== false && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || !allowActions}
+                  onClick={() => onExecute("save")}
+                >
+                  {label(material?.saveLabel ?? "save")}
                 </Button>
-              ) : (
-                material?.save !== false && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || !allowActions}
-                    onClick={() => onExecute("save")}
-                  >
-                    {label(material?.saveLabel ?? "save")}
-                  </Button>
-                )
-              ))}
+              )
+            )}
             {material?.Actions && (
               <material.Actions
                 preparation={p}

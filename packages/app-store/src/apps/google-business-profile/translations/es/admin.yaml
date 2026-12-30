@@ -21,11 +21,15 @@ app:
     main:
       label: Perfil de Empresa en Google
       title: Perfil de Empresa en Google
-      description: Consulta el rendimiento, acerca la ficha a Hacado y gestiona fotos y entradas.
+      description: Consulta el rendimiento, acerca la ficha a Hacado, responde reseñas y gestiona fotos y entradas.
     listing:
       label: Ficha
       title: Ficha
       description: Compara los datos de Hacado con Google e importa o envía los campos seleccionados.
+    reviews:
+      label: Reseñas
+      title: Reseñas
+      description: Lee las reseñas de Google y publica o actualiza las respuestas del propietario.
     photos:
       label: Fotos
       title: Fotos
@@ -112,6 +116,30 @@ form:
       messagingClicks: Mensajes
       bookings: Reservas
       foodMenuClicks: Clics del menú
+  reviews:
+    hint: Consulta las reseñas de Google de tu ficha y responde desde aquí.
+    summary: "{rating} de media · {count} reseñas"
+    reply: Responder
+    editReply: Editar respuesta
+    updateReply: Actualizar respuesta
+    postReply: Publicar respuesta
+    deleteReply: Eliminar respuesta
+    deleteConfirm: ¿Eliminar esta respuesta de la ficha de Google?
+    empty: Aún no hay reseñas de Google.
+    noComment: Sin comentario escrito
+    replyLabel: Tu respuesta
+    ownerReply: Tu respuesta
+    replied: Respondida
+    unanswered: Necesita respuesta
+    filterAll: Todas
+    filterUnanswered: Sin respuesta
+    rating: "{rating} de 5"
+    photo: Foto de {author}
+    refresh: Actualizar
+    sort:
+      label: Ordenar
+      newest: Más recientes
+      unanswered: Sin respuesta primero
   posts:
     title: Entradas
     hint: Publica una entrada de Google desde Hacado. Las fotos opcionales deben ser Recursos públicos.
@@ -243,13 +271,20 @@ ai:
   open: Preguntar a Avo…
   actions:
     writePost: Escribir entrada
+    rewrite: Reescribir
+    friendlier: Más amable
+    makeProfessional: Más profesional
+    shorten: Acortar
     shortenPost: Acortar entrada
+    writeReply: Escribir respuesta
+    writeReplyPrompt: "Escribe una respuesta pública del propietario a la reseña de {rating} estrellas de {author}: {comment}"
     customInstruction: Instrucción personalizada
   tools:
     loadingListing: Cargando ficha de Google…
     loadingPerformance: Cargando rendimiento de Google…
     loadingPhotos: Cargando fotos de Google…
     loadingPosts: Cargando entradas de Google…
+    loadingReviews: Cargando reseñas de Google…
     loadingPublicPhotos: Cargando fotos públicas…
     proposingListingUpdate: Preparando actualización de la ficha de Google…
     proposingHoursPush: Preparando actualización del horario de Google…
@@ -259,3 +294,70 @@ ai:
     proposingCreatePost: Preparando la entrada de Google…
     proposingUpdatePost: Preparando la actualización de la entrada de Google…
     proposingDeletePost: Preparando la eliminación de la entrada de Google…
+    proposingReviewReply: Preparando la respuesta a la reseña de Google…
+    proposingDeleteReviewReply: Preparando la eliminación de la respuesta de Google…
+
+events:
+  listingUpdated:
+    title: Ficha de Google actualizada
+    description: Se actualizaron campos de la ficha de Google ({fields})
+  postCreated:
+    title: Entrada de Google publicada
+    description: "{summary}"
+  postUpdated:
+    title: Entrada de Google actualizada
+    description: "{summary}"
+  settingsUpdated:
+    title: Ajustes de Google Business Profile actualizados
+    description: Se cambiaron los ajustes de actualización automática de la ficha
+  photoAdded:
+    title: Foto de la ficha de Google añadida
+    description: Se añadió una foto {category}
+  photoDeleted:
+    title: Foto de la ficha de Google eliminada
+    description: Se eliminó una foto de la ficha de Google
+  reviewReplied:
+    title: Respuesta a una reseña de Google
+    description: Se publicó una respuesta a {author}
+  reviewReplyUpdated:
+    title: Respuesta a reseña de Google actualizada
+    description: Se actualizó la respuesta a {author}
+notifications:
+  newReview:
+    title: Nueva reseña de Google Maps de {author}
+    message: Tienes una reseña nueva de {rating} estrellas
+    view: Ver reseña
+  newReviews:
+    title: "{count} reseñas nuevas de Google Maps"
+    message: Tienes reseñas nuevas por responder
+    view: Ver reseñas
+
+insights:
+  unansweredReview: Una reseña de Google necesita respuesta
+  unansweredReviewDescription: Una reseña reciente de Google aún no tiene respuesta del propietario.
+  stalePost: Tu ficha de Google está lista para una nueva entrada
+  stalePostDescription: La última entrada de Google tiene más de una semana, o aún no hay ninguna.
+  listingDrift: Los datos de la ficha de Google no coinciden con Hacado
+  listingDriftDescription: Uno o más campos de la ficha en Google no coinciden con Hacado.
+  performanceDrop: Bajó la actividad de la ficha de Google
+  performanceDropDescription: Las vistas o los clics al sitio desde Google bajaron respecto a la semana anterior.
+  postMaterial: Entrada de Google
+  replyMaterial: Respuesta a reseña de Google
+  reviewAndPost: Revisar y publicar
+  post: Publicar
+  openPosts: Abrir entradas
+  postReply: Publicar respuesta en Google
+  facts:
+    author: Autor
+    rating: Valoración
+    comment: Reseña
+    reviewDate: Fecha de la reseña
+    lastPublished: Última entrada de Google
+    daysSincePublished: Días desde la última entrada
+    fields: Campos distintos
+    fieldCount: Campos distintos
+    previousImpressions: Vistas de la semana anterior
+    recentImpressions: Vistas de la última semana
+    impressionsChange: Cambio de vistas
+    previousClicks: Clics al sitio de la semana anterior
+    recentClicks: Clics al sitio de la última semana

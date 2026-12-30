@@ -5,16 +5,15 @@ const path = require("node:path");
 const { test } = require("node:test");
 const { transformSync } = require("esbuild");
 
-test("app proposals use admin routes with permission checks and the original actor", async () => {
+test("app proposals use the app Avo action contract with permission checks and the original actor", async () => {
   const filename = path.join(__dirname, "app-apply.ts");
   const compiled = new Module(filename, module);
   compiled.filename = filename;
   compiled.paths = Module._nodeModulePaths(__dirname);
   let permissionAllowed = true;
-  let appName = "busy-events";
   const stubs = {
     "@/lib/auth/app-access": {
-      assertCanAccessConnectedApp: async () => ({ name: appName }),
+      assertCanAccessConnectedApp: async () => ({ name: "busy-events" }),
     },
     "@/lib/auth/sensitive-action": { assertAndConsumeCritical: async () => {} },
     "@hacado/app-store/utils": {
@@ -22,7 +21,6 @@ test("app proposals use admin routes with permission checks and the original act
     },
     "@hacado/types/apps": {
       ConnectedAppRequestError: class extends Error {},
-      isAppProcessStream: () => false,
     },
     "@hacado/utils/app-access": {
       canInvokeAppProcess: () => permissionAllowed,
@@ -41,30 +39,13 @@ test("app proposals use admin routes with permission checks and the original act
 
   const calls = [];
   const connectedAppsService = {
-    getAdminCallPermission: async (id, slug, request) => {
-      calls.push([
-        "permission",
-        id,
-        slug,
-        request.method,
-        await request.json(),
-      ]);
-
+    getAvoActionPermission: async (id, action, payload) => {
+      calls.push(["permission", id, action, payload]);
       return { resource: "app", action: "useUser" };
     },
-    getAdminCallCriticalGrant: async () => null,
-    processAdminCall: async (id, slug, request, user, actor) => {
-      calls.push([
-        "dispatch",
-        id,
-        slug,
-        request.method,
-        await request.json(),
-        user,
-        actor,
-      ]);
-
-      return Response.json(null);
+    getAvoActionCriticalGrant: async () => null,
+    processAvoAction: async (id, action, payload, user, actor, request) => {
+      calls.push(["dispatch", id, action, payload, user, actor, request.url]);
     },
   };
 
@@ -77,11 +58,12 @@ test("app proposals use admin routes with permission checks and the original act
     events: [],
   };
 
+  const apiRequest = new Request("http://localhost");
   const invoke = () =>
     compiled.exports.applyConnectedAppRequest(
       { connectedAppsService },
       user,
-      new Request("http://localhost"),
+      apiRequest,
       payload,
       actor,
     );
@@ -90,30 +72,28 @@ test("app proposals use admin routes with permission checks and the original act
   assert.deepEqual(calls[0], [
     "permission",
     "app",
-    ["weeks"],
-    "PUT",
+    "set-busy-events",
     { week: 10, events: [] },
   ]);
 
   assert.deepEqual(calls[1], [
     "dispatch",
     "app",
-    ["weeks"],
-    "PUT",
+    "set-busy-events",
     { week: 10, events: [] },
     user,
     actor,
+    "http://localhost/",
   ]);
 
   permissionAllowed = false;
   await assert.rejects(invoke());
   assert.equal(calls.filter((call) => call[0] === "dispatch").length, 1);
   permissionAllowed = true;
-  appName = "blog";
   await compiled.exports.applyConnectedAppRequest(
     { connectedAppsService },
     user,
-    new Request("http://localhost"),
+    apiRequest,
     {
       appId: "app",
       action: "update-blog-post",
@@ -126,10 +106,10 @@ test("app proposals use admin routes with permission checks and the original act
   assert.deepEqual(calls.at(-1), [
     "dispatch",
     "app",
-    ["posts", "post-id"],
-    "PUT",
-    { title: "Updated" },
+    "update-blog-post",
+    { id: "post-id", post: { title: "Updated" } },
     user,
     actor,
+    "http://localhost/",
   ]);
 });

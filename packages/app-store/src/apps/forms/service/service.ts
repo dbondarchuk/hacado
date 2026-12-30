@@ -16,6 +16,7 @@ import {
   DashboardNotification,
   IAIAgentProvider,
   IAIToolsProvider,
+  IAvoActionProvider,
   ICommandSearchProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -40,6 +41,10 @@ import { getTemplateArguments } from "@hacado/utils/template-arguments";
 import { getAdminUrl, getWebsiteUrl } from "@hacado/utils/website";
 import { v4 as uuidv4 } from "uuid";
 import { matchAppAdminRoute } from "../../../lib/admin-route";
+import {
+  parseAvoAction,
+  rejectUnknownAvoAction,
+} from "../../../lib/avo-action";
 import { getFormAiAction } from "../ai/actions";
 import { runFormAiGenerate } from "../ai/run";
 import { validateMergedForm, type FormAiDraftContext } from "../ai/schema";
@@ -232,7 +237,8 @@ export class FormsConnectedApp
     IDashboardNotifierApp,
     ICommandSearchProvider,
     IAIToolsProvider,
-    IAIAgentProvider
+    IAIAgentProvider,
+    IAvoActionProvider
 {
   protected readonly loggerFactory: LoggerFactory;
 
@@ -316,6 +322,54 @@ export class FormsConnectedApp
       default:
         return { resource: "app", action: "useCompany" } as const;
     }
+  }
+
+  public getRequiredPermissionForAvoAction(
+    _appData: ConnectedAppData,
+    action: string,
+  ) {
+    switch (action) {
+      case CreateFormActionType:
+      case UpdateFormActionType:
+      case DeleteFormActionType:
+      case SetFormArchivedActionType:
+      case CreateFormResponseActionType:
+      case UpdateFormResponseActionType:
+        return { resource: "page", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+    _source?: EventSource,
+    request?: ApiRequest,
+  ) {
+    const schema = {
+      [CreateFormActionType]: adminSchemas.createFormActionSchema,
+      [UpdateFormActionType]: adminSchemas.updateFormActionSchema,
+      [DeleteFormActionType]: adminSchemas.deleteFormActionSchema,
+      [SetFormArchivedActionType]: adminSchemas.setFormArchivedActionSchema,
+      [CreateFormResponseActionType]:
+        adminSchemas.createFormResponseActionSchema,
+      [UpdateFormResponseActionType]:
+        adminSchemas.updateFormResponseActionSchema,
+    }[action];
+
+    if (!schema) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(schema, payload, "invalid_forms_request");
+    return this.runAdminOperation(
+      appData,
+      action,
+      data,
+      request ?? new Request("http://localhost"),
+      user,
+    );
   }
 
   public async processAdminCall(

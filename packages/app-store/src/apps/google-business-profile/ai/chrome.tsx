@@ -8,8 +8,7 @@ import {
   requestUnregisterAvoSurface,
   subscribeAvoFormFill,
 } from "@hacado/ui-admin-kit/ai";
-import { Button } from "@hacado/ui/button";
-import { Sparkles } from "lucide-react";
+import { TextareaGroupHeader } from "@hacado/ui/textarea-group";
 import { useCallback, useEffect, useRef } from "react";
 import { matchesAvoEditorSnapshot } from "../../../lib/avo-editor-snapshot";
 import {
@@ -18,7 +17,11 @@ import {
   googleBusinessProfileAdminNamespace,
 } from "../translations/types";
 import { applyGbpPostProposal } from "./apply-post-proposal";
-import { getGbpPostAiAction } from "./post-actions";
+import { GbpAskAiToolbar } from "./ask-toolbar";
+import {
+  GBP_POST_AI_TOOLBAR_ACTIONS,
+  getGbpPostAiAction,
+} from "./post-actions";
 import type { GbpPostAiDraftContext } from "./post-schema";
 
 const SURFACE = "google-business-profile";
@@ -141,33 +144,25 @@ export function GoogleBusinessProfilePostAiChrome({
   }, [onApply]);
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
+    <TextareaGroupHeader className="min-w-0 shrink-0">
+      <GbpAskAiToolbar
         disabled={disabled}
-        onClick={() => openInAvo()}
-      >
-        <Sparkles className="size-3.5" />
-        {t("ai.open")}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={disabled}
-        onClick={() => {
-          const action = getGbpPostAiAction("write_post");
+        openLabel={t("ai.open")}
+        actions={GBP_POST_AI_TOOLBAR_ACTIONS.map((action) => ({
+          id: action.id,
+          label: t(action.labelKey),
+        }))}
+        onOpenAvo={() => openInAvo()}
+        onQuickAction={(action) => {
+          const definition = getGbpPostAiAction(action.id);
+
           openInAvo({
-            prompt: action?.message,
-            actionId: "write_post",
+            prompt: definition?.message ?? action.label,
+            actionId: action.id,
             autoSubmit: true,
           });
         }}
-      >
-        {t("ai.actions.writePost")}
-      </Button>
-    </div>
+      />
+    </TextareaGroupHeader>
   );
 }

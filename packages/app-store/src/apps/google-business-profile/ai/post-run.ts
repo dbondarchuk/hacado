@@ -101,7 +101,7 @@ type ToolLoopResult =
       agentSummary?: string;
     };
 
-async function runToolLoop(input: {
+export async function runGbpAiToolLoop(input: {
   messages: AIMessage[];
   session: Awaited<ReturnType<typeof createAIToolsSession>>;
   provider: ReturnType<typeof getAIProvider>;
@@ -226,6 +226,7 @@ export async function runGbpPostAiGenerate(input: {
   instruction: string;
   draft: GbpPostAiDraftContext;
   language?: string;
+  voice?: string;
   signal: AbortSignal;
   emit: (event: string, data: unknown) => void;
 }): Promise<GbpPostAiRunResult> {
@@ -255,7 +256,7 @@ export async function runGbpPostAiGenerate(input: {
   });
 
   const handoff = withEditorHandoff({
-    system: buildGbpPostAiSystemPrompt(input.language),
+    system: buildGbpPostAiSystemPrompt(input.language, input.voice),
     user: buildGbpPostAiUserPrompt({
       actionId: input.actionId,
       instruction: input.instruction,
@@ -282,7 +283,7 @@ export async function runGbpPostAiGenerate(input: {
     let relatedProposals: AvoProposal[] | undefined;
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const turn = await runToolLoop({
+      const turn = await runGbpAiToolLoop({
         messages,
         session,
         provider,

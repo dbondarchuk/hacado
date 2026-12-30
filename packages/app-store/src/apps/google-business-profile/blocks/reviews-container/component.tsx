@@ -10,7 +10,7 @@ import type { GbpReviewItem, GbpReviewSummary } from "../../models";
 import {
   GOOGLE_REVIEW_ITEM_NAME,
   GOOGLE_REVIEWS_ARG,
-} from "../../reviews-query";
+} from "../../service/reviews-query";
 import { GoogleReviewsContainerReaderProps } from "./schema";
 
 export type GoogleReviewBlockItem = GbpReviewItem & { index?: number };
@@ -28,6 +28,7 @@ type GoogleReviewsContainerComponentProps = {
   appId?: string;
   args?: any;
   mapsUri?: string;
+  reviewLink?: string;
   summary?: GbpReviewSummary;
 };
 
@@ -69,6 +70,7 @@ export const GoogleReviewsContainerComponent = ({
   appId,
   args,
   mapsUri,
+  reviewLink,
   summary,
 }: GoogleReviewsContainerComponentProps) => {
   const className = generateClassName();
@@ -82,6 +84,7 @@ export const GoogleReviewsContainerComponent = ({
     [arrayName || GOOGLE_REVIEWS_ARG]: indexedItems,
     gbpAppId: appId ?? args?.gbpAppId,
     mapsUri: mapsUri ?? args?.mapsUri,
+    reviewLink: reviewLink ?? args?.reviewLink,
     reviewSummary: summary ?? args?.reviewSummary,
   };
 

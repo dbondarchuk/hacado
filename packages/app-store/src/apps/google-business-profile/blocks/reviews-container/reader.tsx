@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { GOOGLE_REVIEWS_ARG } from "../../reviews-query";
+import { GOOGLE_REVIEWS_ARG } from "../../service/reviews-query";
 import { GoogleReviewsContainerSkeleton } from "./component";
 import { GoogleReviewsContainerEditorWrapper } from "./editor-wrapper";
 import { GoogleReviewsContainerReaderProps } from "./schema";

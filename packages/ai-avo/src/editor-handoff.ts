@@ -25,6 +25,7 @@ export function buildEditorHandoffPrompt(
     "- Do not platform_askUser to collect that instruction again, and do not use input kind emailTemplate for a wording or link change. emailTemplate only picks a saved template when none is linked yet.",
     "- Do not say this draft cannot do it, or that editing is unavailable.",
     "- After that tool or agent returns, reply with one short past-tense sentence about what you prepared. Omit the draft JSON when the draft itself does not change.",
+    "- Spoken narration is sentences only. Never put JSON, code fences, or draft fields in narration. JSON is the editor payload, not chat text.",
   ];
 
   if (preferences.length) {

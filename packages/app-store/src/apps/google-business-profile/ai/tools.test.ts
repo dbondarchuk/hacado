@@ -17,6 +17,7 @@ const context = {
   }),
   listPhotos: async () => [],
   listPosts: async () => [],
+  listReviews: async () => [],
   listPublicPhotos: async () => [
     {
       id: "a1",
@@ -87,6 +88,19 @@ test("Google Business Profile hours auto-update can be proposed off", async () =
 
   assert.equal(result.proposal?.payload?.action, "set-settings");
   assert.equal(result.proposal?.payload?.autoPushHours, false);
+});
+
+test("Google Business Profile Avo can propose a review reply", async () => {
+  const result = (await executeGoogleBusinessProfileAiTool(
+    "propose_reply_google_review",
+    { reviewId: "r1", comment: "Thank you for visiting" },
+    context,
+  )) as {
+    proposal?: { payload?: { action?: string; reviewId?: string } };
+  };
+
+  assert.equal(result.proposal?.payload?.action, "reply-review");
+  assert.equal(result.proposal?.payload?.reviewId, "r1");
 });
 
 test("Google Business Profile Avo tools require company app access", () => {

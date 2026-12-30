@@ -11,11 +11,6 @@ export async function collectPageSeoArgs(
   routeParams: Record<string, string>,
 ): Promise<PageSeoArguments> {
   const seoArgs: PageSeoArguments = { ...routeParams };
-
-  if (Object.keys(routeParams).length === 0) {
-    return seoArgs;
-  }
-
   const servicesContainer = await getServicesContainer();
   const appArgs =
     await servicesContainer.connectedAppsService.invokeAppsByScope<

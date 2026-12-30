@@ -1,6 +1,16 @@
 import type { BrandConfiguration } from "@hacado/types/configuration/brand";
 import { template } from "./string";
 
+/** App-provided SEO args that are not route params, for page body Mustache. */
+export function pageBodyArgumentsFromSeoArgs(
+  seoArgs: Record<string, unknown>,
+  routeParams: Record<string, string>,
+) {
+  return Object.fromEntries(
+    Object.entries(seoArgs).filter(([key]) => !(key in routeParams)),
+  );
+}
+
 /** Website-wide SEO values available to page metadata templates. */
 export function websiteSeoArguments(
   brand: Pick<BrandConfiguration, "title" | "description" | "keywords">,
