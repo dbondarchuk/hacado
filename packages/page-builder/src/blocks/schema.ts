@@ -32,6 +32,7 @@ import { PageHeroPropsSchema } from "./page-hero/schema";
 import { PageLayoutPropsSchema } from "./page-layout/schema";
 import { PhraseCyclePropsSchema } from "./phrase-cycle/schema";
 import { PopupPropsSchema } from "./popup/schema";
+import { RatingStarsPropsSchema } from "./rating-stars/schema";
 import { RedirectPropsSchema } from "./redirect/schema";
 import { SpacerPropsSchema } from "./spacer/schema";
 import { StickyBannerPropsSchema } from "./sticky-banner/schema";
@@ -72,6 +73,7 @@ export const EditorBlocksSchema = {
   AccordionItem: AccordionItemPropsSchema,
   InlineContainer: InlineContainerPropsSchema,
   Icon: IconPropsSchema,
+  RatingStars: RatingStarsPropsSchema,
   CustomHTML: CustomHTMLPropsSchema,
   BeforeAfter: BeforeAfterPropsSchema,
   Lightbox: LightboxPropsSchema,
@@ -115,6 +117,7 @@ export const EditorBlocksSchema = {
   AccordionItem: typeof AccordionItemPropsSchema;
   InlineContainer: typeof InlineContainerPropsSchema;
   Icon: typeof IconPropsSchema;
+  RatingStars: typeof RatingStarsPropsSchema;
   CustomHTML: typeof CustomHTMLPropsSchema;
   BeforeAfter: typeof BeforeAfterPropsSchema;
   Lightbox: typeof LightboxPropsSchema;

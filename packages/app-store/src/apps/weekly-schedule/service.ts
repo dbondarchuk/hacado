@@ -4,6 +4,7 @@ import {
   ConnectedAppData,
   ConnectedAppRequestError,
   ConnectedAppUninstallResult,
+  IAvoActionProvider,
   IConnectedApp,
   IConnectedAppProps,
   IScheduleProvider,
@@ -41,6 +42,7 @@ import {
 import { DateTime } from "luxon";
 import { ObjectId } from "mongodb";
 import { matchAppAdminRoute } from "../../lib/admin-route";
+import { parseAvoAction, rejectUnknownAvoAction } from "../../lib/avo-action";
 import {
   executeWeeklyScheduleAiTool,
   WEEKLY_SCHEDULE_AI_TOOL_DEFINITIONS,
@@ -53,6 +55,7 @@ import {
   repeatScheduleActionSchema,
   setCompanyHolidaysActionSchema,
   setSchedulesActionSchema,
+  SetSchedulesActionType,
   WeeklyScheduleResponse,
 } from "./models";
 import { WeeklyScheduleAdminAllKeys } from "./translations/types";
@@ -183,7 +186,7 @@ const weeklyScheduleAdminRoutes = [
 ] as const;
 
 export default class WeeklyScheduleConnectedApp
-  implements IConnectedApp, IScheduleProvider
+  implements IConnectedApp, IScheduleProvider, IAvoActionProvider
 {
   protected readonly loggerFactory: LoggerFactory;
   public constructor(protected readonly props: IConnectedAppProps) {
@@ -214,6 +217,34 @@ export default class WeeklyScheduleConnectedApp
     return matchAppAdminRoute(weeklyScheduleAdminRoutes, slug, request.method)
       ? ({ resource: "schedule", action: "update" } as const)
       : ({ resource: "app", action: "useCompany" } as const);
+  }
+
+  public getRequiredPermissionForAvoAction() {
+    return { resource: "schedule", action: "update" } as const;
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+    _user: SessionUser,
+    source?: EventSource,
+  ) {
+    if (action !== SetSchedulesActionType) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(
+      setSchedulesActionSchema,
+      payload,
+      "invalid_weekly_schedule_request",
+    );
+
+    await this.setSchedules(
+      appData._id,
+      data.schedules,
+      data.replaceExisting,
+      data.memberId,
+      source,
+    );
   }
 
   public async processAdminCall(

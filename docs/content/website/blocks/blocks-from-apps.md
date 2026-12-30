@@ -20,6 +20,7 @@ App blocks sit in the same **Blocks** list as the built-in ones. Each app picks 
 | **[Waitlist](/docs/apps/waitlist#blocks)** | **Booking** | Waitlist (Simple), Waitlist (Modern), Booking with waitlist (Simple), Booking with waitlist (Modern) |
 | **[My Cabinet](/docs/apps/my-cabinet#blocks)** | **Booking** | My Cabinet |
 | **[Instagram](/docs/apps/instagram#blocks)** | **Content** | Instagram media |
+| **[Google Business Profile](/docs/apps/google-business-profile)** | **Content** | Google reviews |
 
 ## How they work like other blocks
 

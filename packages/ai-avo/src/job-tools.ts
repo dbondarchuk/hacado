@@ -1,11 +1,23 @@
 import { randomUUID } from "node:crypto";
 
 import type { AIToolDefinition } from "@hacado/ai-core/types";
-import type { AIToolsJobTool } from "@hacado/ai-tools";
+import {
+  canAccessAppAiInstance,
+  loadOwnerMemberIds,
+  resolveAppAiCapabilityAuth,
+  resolveConnectedAppTarget,
+  type AIToolsJobTool,
+} from "@hacado/ai-tools";
 import type { IAIToolsProvider } from "@hacado/types/apps";
 import type { AppointmentOption } from "@hacado/types/booking";
 import type { IServicesContainer } from "@hacado/types/services";
-import type { SessionUser } from "@hacado/types/users";
+import type {
+  SessionUser,
+  TeamPermissionAction,
+  TeamPermissionResource,
+} from "@hacado/types/users";
+import { hasPermission } from "@hacado/utils/permissions";
+import { canUseFeature } from "@hacado/utils/subscription";
 
 import {
   resolveCommunicationEntityId,
@@ -102,6 +114,7 @@ function stringArrayArg(
 
 async function loadAppProposalToolSchemas(
   services: IServicesContainer,
+  user: SessionUser,
   filters: { app?: string; appId?: string },
 ): Promise<
   Array<{
@@ -126,6 +139,12 @@ async function loadAppProposalToolSchemas(
     }>;
   }> = [];
 
+  let ownerMemberIds: Set<string> | undefined;
+  const getOwnerMemberIds = async () => {
+    ownerMemberIds ??= await loadOwnerMemberIds(services);
+    return ownerMemberIds;
+  };
+
   await services.connectedAppsService.invokeAppsByScope<IAIToolsProvider, void>(
     "ai-tools-provider",
     async (appData, service) => {
@@ -143,12 +162,53 @@ async function loadAppProposalToolSchemas(
 
       if (typeof service.listAITools !== "function") return;
 
+      const target = resolveConnectedAppTarget(services, appData.name);
+      if (
+        !canAccessAppAiInstance(
+          user,
+          appData,
+          target,
+          target === "member" ? await getOwnerMemberIds() : new Set(),
+        )
+      ) {
+        return;
+      }
+
       const tools = await service.listAITools(appData);
+      const allowed = tools.filter((tool) => {
+        const auth = resolveAppAiCapabilityAuth(target, tool.auth);
+        if (auth.requiredPermission) {
+          const { resource, action } = auth.requiredPermission;
+          if (
+            !hasPermission(
+              user,
+              resource as TeamPermissionResource,
+              action as TeamPermissionAction<TeamPermissionResource>,
+            )
+          ) {
+            return false;
+          }
+        }
+
+        if (
+          auth.subscriptionFeature &&
+          !canUseFeature(
+            user.subscriptionPlanTier,
+            auth.subscriptionFeature as Parameters<typeof canUseFeature>[1],
+          )
+        ) {
+          return false;
+        }
+
+        return true;
+      });
+
+      if (!allowed.length) return;
 
       results.push({
         appId: String(appData._id),
         appName: appData.name,
-        tools: tools.map((tool) => ({
+        tools: allowed.map((tool) => ({
           name: tool.name,
           description: tool.description,
           inputSchema: tool.inputSchema,
@@ -332,7 +392,7 @@ export function editorAgentJobTools(options: {
 
 export function createAvoJobTools(
   services: IServicesContainer,
-  _user: SessionUser,
+  user: SessionUser,
   _context: AvoContext,
   agentDeps?: AvoAgentToolDeps,
   signal?: AbortSignal,
@@ -433,7 +493,10 @@ export function createAvoJobTools(
           appId,
         });
 
-        const apps = await loadAppProposalToolSchemas(services, { app, appId });
+        const apps = await loadAppProposalToolSchemas(services, user, {
+          app,
+          appId,
+        });
 
         return {
           ...result,

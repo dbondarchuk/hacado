@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import { isValidObjectId } from "@hacado/types/utils";
 
+import { withAppAiToolsAuth } from "../../../lib/app-ai-tool-auth";
 import { APPOINTMENT_REMINDERS_APP_NAME } from "../const";
 import {
   appointmentReminderSchema,
@@ -59,114 +60,118 @@ function readReminder(value: unknown) {
   return { reminder: parsed.data };
 }
 
-export const APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] =
-  [
-    {
-      name: "get_appointment_reminders",
-      description:
-        "List appointment reminders for this org (read-only). Optional limit, offset, and search.",
-      ui: {
-        label: "Loading appointment reminders…",
-        labelKey: "app_appointment-reminders_admin.ai.tools.loadingReminders",
-      },
-      inputSchema: {
-        type: "object",
-        properties: {
-          limit: { type: "number" },
-          offset: { type: "number" },
-          search: { type: "string" },
-        },
-        additionalProperties: false,
-      },
+const appointmentRemindersAiToolDefinitions: AppAIToolDefinition[] = [
+  {
+    name: "get_appointment_reminders",
+    description:
+      "List appointment reminders for this org (read-only). Optional limit, offset, and search.",
+    ui: {
+      label: "Loading appointment reminders…",
+      labelKey: "app_appointment-reminders_admin.ai.tools.loadingReminders",
     },
-    {
-      name: "get_appointment_reminder",
-      description:
-        "Load one appointment reminder by id, including timing and channels (read-only). messageEdit says which agent updates the linked email or SMS. This record has no message body.",
-      ui: {
-        label: "Loading appointment reminder…",
-        labelKey: "app_appointment-reminders_admin.ai.tools.loadingReminder",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "number" },
+        offset: { type: "number" },
+        search: { type: "string" },
       },
-      inputSchema: {
-        type: "object",
-        properties: {
-          id: { type: "string" },
-        },
-        required: ["id"],
-        additionalProperties: false,
-      },
+      additionalProperties: false,
     },
-    {
-      name: "propose_create_appointment_reminder",
-      description: [
-        "Propose creating an appointment reminder (does not save).",
-        "Use this when the user wants a message sent before or after an appointment, including a first visit or a follow-up.",
-        "appointmentReminder must be a full reminder.",
-        REMINDER_SHAPE_HINT,
-      ].join(" "),
-      priority: 8,
-      routingHint:
-        "Use when the user wants a message sent before or after an appointment, including a first visit or a follow-up. That schedule is an appointment reminder.",
-      ui: {
-        label: "Preparing appointment reminder…",
-        labelKey: "app_appointment-reminders_admin.ai.tools.proposingCreate",
-      },
-      inputSchema: {
-        type: "object",
-        properties: {
-          appointmentReminder: { type: "object" },
-          title: { type: "string" },
-          summary: { type: "string" },
-        },
-        required: ["appointmentReminder"],
-        additionalProperties: false,
-      },
+  },
+  {
+    name: "get_appointment_reminder",
+    description:
+      "Load one appointment reminder by id, including timing and channels (read-only). messageEdit says which agent updates the linked email or SMS. This record has no message body.",
+    ui: {
+      label: "Loading appointment reminder…",
+      labelKey: "app_appointment-reminders_admin.ai.tools.loadingReminder",
     },
-    {
-      name: "propose_update_appointment_reminder",
-      description: [
-        "Propose updating an appointment reminder (does not save).",
-        "Requires id and a full update object, not a patch. Load it with get_appointment_reminder first.",
-        "For a rewrite from a short brief, prefer the create-reminder agent.",
-        "This cannot change email or SMS wording or links. Use avo_runAgent with the template id from messageEdit.",
-        REMINDER_SHAPE_HINT,
-      ].join(" "),
-      ui: {
-        label: "Preparing reminder update…",
-        labelKey: "app_appointment-reminders_admin.ai.tools.proposingUpdate",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
       },
-      inputSchema: {
-        type: "object",
-        properties: {
-          id: { type: "string" },
-          update: { type: "object" },
-          title: { type: "string" },
-          summary: { type: "string" },
-        },
-        required: ["id", "update"],
-        additionalProperties: false,
-      },
+      required: ["id"],
+      additionalProperties: false,
     },
-    {
-      name: "propose_delete_appointment_reminders",
-      description:
-        "Propose deleting appointment reminders by id (does not delete until confirmed). Requires ids string[]. When the appointment reminders editor is open, Apply fills that form instead of deleting.",
-      ui: {
-        label: "Preparing reminder deletion…",
-        labelKey: "app_appointment-reminders_admin.ai.tools.proposingDelete",
-      },
-      inputSchema: {
-        type: "object",
-        properties: {
-          ids: { type: "array", items: { type: "string" } },
-          title: { type: "string" },
-          summary: { type: "string" },
-        },
-        required: ["ids"],
-        additionalProperties: false,
-      },
+  },
+  {
+    name: "propose_create_appointment_reminder",
+    description: [
+      "Propose creating an appointment reminder (does not save).",
+      "Use this when the user wants a message sent before or after an appointment, including a first visit or a follow-up.",
+      "appointmentReminder must be a full reminder.",
+      REMINDER_SHAPE_HINT,
+    ].join(" "),
+    priority: 8,
+    routingHint:
+      "Use when the user wants a message sent before or after an appointment, including a first visit or a follow-up. That schedule is an appointment reminder.",
+    ui: {
+      label: "Preparing appointment reminder…",
+      labelKey: "app_appointment-reminders_admin.ai.tools.proposingCreate",
     },
-  ];
+    inputSchema: {
+      type: "object",
+      properties: {
+        appointmentReminder: { type: "object" },
+        title: { type: "string" },
+        summary: { type: "string" },
+      },
+      required: ["appointmentReminder"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_update_appointment_reminder",
+    description: [
+      "Propose updating an appointment reminder (does not save).",
+      "Requires id and a full update object, not a patch. Load it with get_appointment_reminder first.",
+      "For a rewrite from a short brief, prefer the create-reminder agent.",
+      "This cannot change email or SMS wording or links. Use avo_runAgent with the template id from messageEdit.",
+      REMINDER_SHAPE_HINT,
+    ].join(" "),
+    ui: {
+      label: "Preparing reminder update…",
+      labelKey: "app_appointment-reminders_admin.ai.tools.proposingUpdate",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        update: { type: "object" },
+        title: { type: "string" },
+        summary: { type: "string" },
+      },
+      required: ["id", "update"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_delete_appointment_reminders",
+    description:
+      "Propose deleting appointment reminders by id (does not delete until confirmed). Requires ids string[]. When the appointment reminders editor is open, Apply fills that form instead of deleting.",
+    ui: {
+      label: "Preparing reminder deletion…",
+      labelKey: "app_appointment-reminders_admin.ai.tools.proposingDelete",
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        ids: { type: "array", items: { type: "string" } },
+        title: { type: "string" },
+        summary: { type: "string" },
+      },
+      required: ["ids"],
+      additionalProperties: false,
+    },
+  },
+];
+
+export const APPOINTMENT_REMINDERS_AI_TOOL_DEFINITIONS = withAppAiToolsAuth(
+  appointmentRemindersAiToolDefinitions,
+  { resource: "app", action: "useCompany" },
+);
 
 export async function executeAppointmentRemindersAiTool(
   name: string,

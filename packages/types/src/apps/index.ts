@@ -7,6 +7,7 @@ export * from "./app-target";
 export * from "./asset-provider";
 export * from "./assets";
 export * from "./availability-provider";
+export * from "./avo-action-provider";
 export * from "./avo-insight-action-provider";
 export * from "./avo-insight-material-provider";
 export * from "./calendars";

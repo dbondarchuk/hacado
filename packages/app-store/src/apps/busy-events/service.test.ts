@@ -61,3 +61,31 @@ test("busy events retains the same get, set, and connection behavior", async () 
   assert.equal(status.status, "connected");
   assert.deepEqual(updates, [status]);
 });
+
+test("busy events Avo actions call the same set operation", async () => {
+  const BusyEvents = require("./service").default;
+  const app = new BusyEvents({
+    organizationId: "org",
+    update: () => {},
+  });
+
+  const calls: unknown[] = [];
+  app.setBusyEvents = async (...args: unknown[]) => {
+    calls.push(["set", ...args]);
+  };
+
+  await app.processAvoAction(
+    { _id: "app", organizationId: "org" },
+    "set-busy-events",
+    { week: 10, events: [] },
+  );
+
+  assert.deepEqual(calls, [["set", "app", 10, []]]);
+  await assert.rejects(
+    app.processAvoAction(
+      { _id: "app", organizationId: "org" },
+      "unknown-action",
+      {},
+    ),
+  );
+});

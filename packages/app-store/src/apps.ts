@@ -29,6 +29,8 @@ import { GiftCardStudioApp } from "./apps/gift-card-studio/app";
 import { GIFT_CARD_STUDIO_APP_NAME } from "./apps/gift-card-studio/const";
 import { GoogleAnalyticsApp } from "./apps/google-analytics/app";
 import { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
+import { GoogleBusinessProfileApp } from "./apps/google-business-profile/app";
+import { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "./apps/google-business-profile/const";
 import { GoogleCalendarApp } from "./apps/google-calendar/app";
 import { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 import { IcsApp } from "./apps/ics/app";
@@ -78,6 +80,7 @@ export const AvailableApps: Record<string, App> = {
   [OUTLOOK_APP_NAME]: OutlookApp,
   [GOOGLE_CALENDAR_APP_NAME]: GoogleCalendarApp,
   [GOOGLE_ANALYTICS_APP_NAME]: GoogleAnalyticsApp,
+  [GOOGLE_BUSINESS_PROFILE_APP_NAME]: GoogleBusinessProfileApp,
   [ICS_APP_NAME]: IcsApp,
   [INSTAGRAM_APP_NAME]: InstagramApp,
   [CALDAV_APP_NAME]: CaldavApp,
@@ -128,6 +131,7 @@ export { CUSTOMER_WAITLIST_NOTIFICATIONS_APP_NAME } from "./apps/customer-waitli
 export { MY_APPOINTMENT_NOTIFICATIONS_APP_NAME } from "./apps/my-appointment-notifications/const";
 // export { FILE_SYSTEM_ASSETS_STORAGE_APP_NAME } from "./apps/file-system-assets-storage/const";
 export { GOOGLE_ANALYTICS_APP_NAME } from "./apps/google-analytics/const";
+export { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "./apps/google-business-profile/const";
 export { GOOGLE_CALENDAR_APP_NAME } from "./apps/google-calendar/const";
 export { ICS_APP_NAME } from "./apps/ics/const";
 export { INSTAGRAM_APP_NAME } from "./apps/instagram/const";

@@ -1635,6 +1635,21 @@ pageBuilder:
       height: Висота
       icon: Іконка
       sizes:
+        xsmall: Дуже малий
+        small: Малий
+        medium: Середній
+        large: Великий
+        xlarge: Дуже великий
+        xxlarge: 2X великий
+    ratingStars:
+      displayName: Зірки рейтингу
+      rating: Рейтинг
+      ratingHelperText: Число або вираз шаблону на кшталт '{{ review.rating }}'.
+      totalStars: Усього зірок
+      showUnfilledStars: Показувати порожні зірки
+      size: Розмір
+      sizes:
+        xsmall: Дуже малий
         small: Малий
         medium: Середній
         large: Великий

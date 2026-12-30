@@ -14,6 +14,7 @@ import {
   ConnectedAppRequestError,
   ConnectedAppUninstallResult,
   ConnectedAppUpdateModel,
+  IAvoActionProvider,
   IConnectedApp,
   IConnectedAppProps,
   IConnectedAppWithWebhook,
@@ -778,6 +779,87 @@ export class ConnectedAppsService
     }
 
     return result;
+  }
+
+  public async getAvoActionPermission(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+  ) {
+    const { app, service } =
+      await this.getAppService<Partial<IAvoActionProvider>>(appId);
+
+    return service.getRequiredPermissionForAvoAction?.(app, action, payload);
+  }
+
+  public async getAvoActionCriticalGrant(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+  ): Promise<ProcessCriticalGrantRequirement | null> {
+    const { app, service } =
+      await this.getAppService<Partial<IAvoActionProvider>>(appId);
+
+    return (
+      (await service.getRequiredCriticalGrantForAvoAction?.(
+        app,
+        action,
+        payload,
+      )) ?? null
+    );
+  }
+
+  public async processAvoAction(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+    source?: EventSource,
+    request?: ApiRequest,
+  ): Promise<unknown> {
+    const { app, service } =
+      await this.getAppService<Partial<IAvoActionProvider>>(appId);
+
+    if (!service.processAvoAction) {
+      throw new ConnectedAppRequestError(
+        "avo_action_unsupported",
+        { appId, action },
+        405,
+        "App does not support Avo actions",
+      );
+    }
+
+    const permission = await service.getRequiredPermissionForAvoAction?.(
+      app,
+      action,
+      payload,
+    );
+
+    const target = ServiceAvailableApps[app.name]?.target ?? "company";
+    if (!permission || !canInvokeAppProcess(user, target, permission)) {
+      throw new ConnectedAppRequestError(
+        "forbidden",
+        undefined,
+        403,
+        "Forbidden",
+      );
+    }
+
+    const requestSource =
+      source?.actor === "member" && source.actorId === user.memberId
+        ? source
+        : undefined;
+
+    return runWithAppRequestSource(this.organizationId, requestSource, () =>
+      service.processAvoAction!(
+        app,
+        action,
+        payload,
+        user,
+        requestSource,
+        request,
+      ),
+    );
   }
 
   public async processAppExternalCall(

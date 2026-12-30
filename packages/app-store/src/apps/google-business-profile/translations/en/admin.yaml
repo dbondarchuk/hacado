@@ -1,0 +1,363 @@
+title: Google Business Profile
+app:
+  displayName: Google Business Profile
+  description: |-
+    **Google Business Profile** links your Google listing to this workspace. Keep name, address, phone, hours, description, categories, and booking links in sync, and show Google reviews on your website.
+
+    Use it to:
+    - Connect a Google account that manages the listing, then pick the location.
+    - Compare Hacado details with Google and import or push selected fields.
+    - Push company hours, including Weekly schedule holidays, onto the listing.
+    - Turn automatic hours updates off if Google should keep its current hours.
+    - Add listing photos from public Assets, and publish Google posts.
+    - See Google views, calls, website clicks, directions, and search keywords.
+    - Ask Avo to update the listing, hours, photos, or posts, or to read performance.
+    - Add a **Google reviews** block to any page.
+
+    Name, address, and categories are primary fields on Google. Push those only after you review the change. Reviews appear only for a verified listing.
+
+    Requires Google Business Profile API access on the Hacado Google Cloud project.
+  pages:
+    main:
+      label: Google Business Profile
+      title: Google Business Profile
+      description: See performance, keep the listing close to Hacado, reply to reviews, and manage photos and posts.
+    listing:
+      label: Listing
+      title: Listing
+      description: Compare Hacado details with Google and import or push selected fields.
+    reviews:
+      label: Reviews
+      title: Reviews
+      description: Read Google reviews and post or update owner replies.
+    photos:
+      label: Photos
+      title: Photos
+      description: Add listing photos from public Assets.
+    posts:
+      label: Posts
+      title: Posts
+      description: Publish and edit Google posts.
+    performance:
+      label: Performance
+      title: Performance
+      description: See Google views, calls, website clicks, directions, and search keywords.
+    settings:
+      label: Settings
+      title: Settings
+      description: Choose which listing fields update Google automatically.
+form:
+  connect: Connect with <app></app>
+  reconnect: Reconnect <app></app>
+  pendingAuthorization: Pending authorization
+  selectLocation:
+    label: Select location
+    searchLabel: Search locations
+    hint: After you pick a location, manage the listing, photos, posts, and performance from Google Business Profile in the sidebar.
+  locationRequired: Select a Google location in Apps, then Update app, before using this page.
+  primaryCategory:
+    label: Primary Google category
+    searchLabel: Search categories
+    hint: Suggested from your Hacado industry ({industry}). This does not change the industry used on your site.
+    useSuggested: Use {category}
+  additionalCategories:
+    label: Additional categories
+    searchLabel: Add a category
+  primaryFieldsDisclaimer: The Google name, address, and categories never update automatically. Changing them in Hacado does not change Google until you select those fields, confirm, and click Update Google listing.
+  autoPushHours: Automatically update Google hours
+  autoPushHoursHint: When this is on, company hours, Weekly schedule exceptions, and the business phone go to Google after a team member edit. Turn it off if you want Google hours to stay as they are. You can still push hours yourself.
+  autoPushUrls: Push website and booking links automatically
+  autoPushDescription: Push the business description automatically
+  photos:
+    title: Photos
+    hint: Pick a public photo from Assets. Google can fetch only public files, and the photo must be reachable on your website.
+    pick: Choose a public photo
+    category: Photo type
+    add: Add photo to Google
+    delete: Remove
+    deleteConfirm: Remove this photo from the Google listing?
+    empty: No photos on this Google listing yet.
+    columns:
+      photo: Photo
+    categories:
+      ADDITIONAL: Additional
+      COVER: Cover
+      PROFILE: Profile
+      EXTERIOR: Exterior
+      INTERIOR: Interior
+      PRODUCT: Product
+      AT_WORK: At work
+      TEAMS: Team
+  performance:
+    title: Performance
+    hint: Daily Google Search and Maps activity for this listing. Impressions count a person once per day. Data can lag by a few days.
+    last7: Last 7 days
+    last30: Last 30 days
+    refresh: Refresh
+    range: "{start} to {end}"
+    stale: Showing the last saved report because Google could not be reached.
+    unavailable: Performance is not available yet. Select a location and make sure Google Business Profile API access is approved.
+    keywords: Search keywords
+    keywordsRange: "{start} to {end}"
+    keywordsEmpty: No search keywords for this period.
+    belowThreshold: Below {threshold}
+    searchMapsSplit: "{search} Search · {maps} Maps"
+    ofImpressions: "{percent}% of views"
+    charts:
+      impressions: Views over time
+      actions: Customer actions
+    metrics:
+      impressions: Impressions
+      impressionsSearch: Search impressions
+      impressionsMaps: Maps impressions
+      websiteClicks: Website clicks
+      callClicks: Calls
+      directionRequests: Directions
+      messagingClicks: Messages
+      bookings: Bookings
+      foodMenuClicks: Menu clicks
+  reviews:
+    hint: See Google reviews from your listing and reply from here.
+    summary: "{rating} average · {count} reviews"
+    reply: Reply
+    editReply: Edit reply
+    updateReply: Update reply
+    postReply: Post reply
+    deleteReply: Delete reply
+    deleteConfirm: Delete this reply from the Google listing?
+    empty: No Google reviews yet.
+    noComment: No written comment
+    replyLabel: Your reply
+    ownerReply: Your reply
+    replied: Replied
+    unanswered: Needs reply
+    filterAll: All
+    filterUnanswered: Unanswered
+    rating: "{rating} out of 5"
+    photo: Photo from {author}
+    refresh: Refresh
+    sort:
+      label: Sort
+      newest: Newest first
+      unanswered: Unanswered first
+  posts:
+    title: Posts
+    hint: Publish a Google post from Hacado. Optional photos must be public Assets.
+    summary: What should the post say?
+    characterCount: "{count} / {max}"
+    create: Publish post
+    edit: Edit post
+    update: Update post
+    delete: Delete post
+    deleteConfirm: Delete this Google post?
+    empty: No Google posts yet.
+    columns:
+      summary: Post
+      topic: Type
+      state: Status
+    photo: Photo
+    removePhoto: Remove photo
+    ctaType: Button
+    ctaUrl: Optional button link
+    cta:
+      BOOK: Book
+      ORDER: Order
+      SHOP: Shop
+      LEARN_MORE: Learn more
+      SIGN_UP: Sign up
+      CALL: Call
+    eventTitle: Event title
+    topics:
+      STANDARD: Update
+      EVENT: Event
+      OFFER: Offer
+  save: Save
+  cancel: Cancel
+  import: Import from Google
+  push: Update Google listing
+  keepBoth: Keep both
+  confirmPrimary: Confirm updating name, address, or categories on Google
+  weeklyScheduleRequired: Install Weekly schedule to store these Google dates in Hacado
+  listing:
+    categoriesTitle: Google categories
+    categoriesHint: These appear on Search and Maps. They are not the industry used on your site.
+    comparisonTitle: Hacado and Google
+    comparisonHint: Turn on fields that differ, then copy them one way. Matching fields stay as they are.
+    statusMatch: Match
+    statusDifferent: Different
+    statusBlocked: Can't import
+    primaryBadge: Needs confirmation
+    differCount: "{count} different"
+    allMatch: All match
+    selectDifferent: Turn on all that differ
+    clearSelection: Clear selection
+    importTitle: Use Google in Hacado
+    importDescription: Copy turned-on Google values into this workspace.
+    pushTitle: Use Hacado on Google
+    pushDescription: Copy turned-on Hacado values onto the Google listing.
+    missing: Not set
+    closed: Closed
+    noSelection: Turn on at least one field that differs.
+    removeCategory: Remove {category}
+  field: Field
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Name
+    phone: Phone
+    address: Address
+    description: Description
+    website: Website
+    appointmentUrl: Appointment link
+    categories: Categories
+    regularHours: Regular hours
+    specialHours: Special hours
+statusText:
+  successfully_set_up: Successfully connected to Google Business Profile
+  requires_location: Select a location to finish setup
+  redirect_request_does_not_contain_app_id: Redirect request does not contain app ID
+  redirect_request_does_not_contain_authorization_code: Redirect request does not contain authorization code
+  app_was_not_authorized_properly: App was not authorized properly
+  authorization_expired: Google sign-in expired. Reconnect to manage this listing.
+  app_was_not_given_required_scopes: App was not given required scopes
+  failed_to_get_user_email: Failed to get user email
+  missing_oauth_config: Google Business Profile OAuth is not configured. Set GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID and GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Failed to load Google Business Profile locations
+  failed_to_sync: Failed to sync Google Business Profile
+  reviews_unverified: Reviews are only available for a verified Google listing
+toast:
+  changes_saved: Your changes were saved.
+  request_error: There was a problem with your request.
+  reconnect_required: Google sign-in expired. Reconnect the app to continue.
+  location_list_error: Failed to load Google Business Profile locations
+needsAttention:
+  location:
+    title: Finish Google Business Profile setup
+    description: Select the Google listing that belongs to this workspace.
+    action: Configure
+  reconnect:
+    title: Reconnect Google Business Profile
+    description: Google sign-in expired. Connect again to manage the listing, photos, and posts.
+    action: Reconnect
+block:
+  reviewsContainer:
+    displayName: Google reviews
+  gbpAppId:
+    label: Google listing
+    helperText: Choose which Google Business Profile these reviews come from.
+  take:
+    label: How many to show
+    helperText: The maximum number of reviews to display.
+  sort:
+    label: Show first
+    helperText: Choose whether newer reviews or higher ratings appear first.
+    newest: Newest reviews
+    highest: Highest ratings
+  fiveStarOnly:
+    label: Only 5-star reviews
+  withTextOnly:
+    label: Only reviews with a written comment
+  generateJsonLd:
+    label: Include for search engines
+    helperText: Adds hidden details so search engines can see your Google rating and the reviews on this page. Leave this on unless you were asked to turn it off.
+  arrayName:
+    label: List name
+    helperText: Only needed if this page has more than one Google review list. You can usually leave this as reviews.
+  empty:
+    title: Connect Google Business Profile
+    description: Select a Google Business Profile app to load reviews.
+  attribution: Google reviews
+ai:
+  open: Ask Avo…
+  actions:
+    writePost: Write post
+    rewrite: Rewrite
+    friendlier: Friendlier
+    makeProfessional: More professional
+    shorten: Shorten
+    shortenPost: Shorten post
+    writeReply: Write reply
+    writeReplyPrompt: "Write a public owner reply to {author}'s {rating}-star review: {comment}"
+    customInstruction: Custom instruction
+  tools:
+    loadingListing: Loading Google listing…
+    loadingPerformance: Loading Google performance…
+    loadingPhotos: Loading Google photos…
+    loadingPosts: Loading Google posts…
+    loadingReviews: Loading Google reviews…
+    loadingPublicPhotos: Loading public photos…
+    proposingListingUpdate: Preparing Google listing update…
+    proposingHoursPush: Preparing Google hours update…
+    proposingHoursAutoUpdate: Preparing hours auto-update setting…
+    proposingAddPhoto: Preparing Google photo upload…
+    proposingDeletePhoto: Preparing Google photo deletion…
+    proposingCreatePost: Preparing Google post…
+    proposingUpdatePost: Preparing Google post update…
+    proposingDeletePost: Preparing Google post deletion…
+    proposingReviewReply: Preparing Google review reply…
+    proposingDeleteReviewReply: Preparing Google review reply deletion…
+
+events:
+  listingUpdated:
+    title: Google listing updated
+    description: Updated Google listing fields ({fields})
+  postCreated:
+    title: Google post published
+    description: "{summary}"
+  postUpdated:
+    title: Google post updated
+    description: "{summary}"
+  settingsUpdated:
+    title: Google Business Profile settings updated
+    description: Automatic listing update settings were changed
+  photoAdded:
+    title: Google listing photo added
+    description: Added a {category} photo
+  photoDeleted:
+    title: Google listing photo removed
+    description: Removed a photo from the Google listing
+  reviewReplied:
+    title: Replied to a Google review
+    description: Posted a reply to {author}
+  reviewReplyUpdated:
+    title: Google review reply updated
+    description: Updated the reply to {author}
+notifications:
+  newReview:
+    title: New Google Maps review from {author}
+    message: You have a new {rating}-star review
+    view: View review
+  newReviews:
+    title: "{count} new Google Maps reviews"
+    message: You have new reviews to reply
+    view: View reviews
+
+insights:
+  unansweredReview: A Google review needs a reply
+  unansweredReviewDescription: A recent Google review has no owner reply yet.
+  stalePost: Your Google listing is ready for a new post
+  stalePostDescription: The latest Google post is more than a week old, or there is no post yet.
+  listingDrift: Google listing details differ from Hacado
+  listingDriftDescription: One or more listing fields on Google do not match Hacado.
+  performanceDrop: Google listing activity dropped
+  performanceDropDescription: Views or website clicks from Google fell compared with the previous week.
+  postMaterial: Google post
+  replyMaterial: Google review reply
+  reviewAndPost: Review and post
+  post: Post
+  openPosts: Open posts
+  postReply: Post reply to Google
+  facts:
+    author: Reviewer
+    rating: Rating
+    comment: Review
+    reviewDate: Review date
+    lastPublished: Last Google post
+    daysSincePublished: Days since last post
+    fields: Fields that differ
+    fieldCount: Fields that differ
+    previousImpressions: Previous week views
+    recentImpressions: Last week views
+    impressionsChange: Views change
+    previousClicks: Previous week website clicks
+    recentClicks: Last week website clicks

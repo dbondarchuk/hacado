@@ -9,6 +9,7 @@ import {
 } from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 import { isValidObjectId } from "@hacado/types/utils";
+import { withAppAiToolsAuth } from "../../../lib/app-ai-tool-auth";
 import { FORMS_APP_NAME } from "../const";
 import {
   CreateFormActionType,
@@ -116,7 +117,7 @@ function readForm(args: Record<string, unknown>) {
   return { form: parsed.data };
 }
 
-export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const formsAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "list_forms",
     description: [
@@ -331,6 +332,11 @@ export const FORMS_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const FORMS_AI_TOOL_DEFINITIONS = withAppAiToolsAuth(
+  formsAiToolDefinitions,
+  { resource: "page", action: "update" },
+);
 
 export async function executeFormsAiTool(
   name: string,

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  pageBodyArgumentsFromSeoArgs,
   resolvePageSeoArguments,
   websiteSeoArguments,
 } from "./page-seo-arguments";
@@ -10,6 +11,20 @@ const brand = {
   description: "Site description",
   keywords: "local, beauty",
 };
+
+test("keeps app page arguments and drops route params", () => {
+  assert.deepEqual(
+    pageBodyArgumentsFromSeoArgs(
+      {
+        slug: "post",
+        reviewLink: "https://example.com/review",
+        postTitle: "Hi",
+      },
+      { slug: "post" },
+    ),
+    { reviewLink: "https://example.com/review", postTitle: "Hi" },
+  );
+});
 
 test("resolves website and other page fields alongside app arguments", () => {
   const page = {

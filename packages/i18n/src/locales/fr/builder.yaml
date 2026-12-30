@@ -5288,6 +5288,21 @@ pageBuilder:
       height: Hauteur
       icon: Icône
       sizes:
+        xsmall: Très petit
+        small: Petit
+        medium: Moyen
+        large: Grand
+        xlarge: Très grand
+        xxlarge: 2X Grand
+    ratingStars:
+      displayName: Étoiles d'évaluation
+      rating: Note
+      ratingHelperText: Nombre ou une expression de modèle telle que '{{ review.rating }}'.
+      totalStars: Nombre d'étoiles
+      showUnfilledStars: Afficher les étoiles vides
+      size: Taille
+      sizes:
+        xsmall: Très petit
         small: Petit
         medium: Moyen
         large: Grand

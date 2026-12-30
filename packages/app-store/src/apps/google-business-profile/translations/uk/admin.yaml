@@ -1,0 +1,363 @@
+title: Профіль компанії в Google
+app:
+  displayName: Профіль компанії в Google
+  description: |-
+    **Профіль компанії в Google** пов'язує вашу картку Google з цим робочим простором. Тримайте назву, адресу, телефон, години, опис, категорії та посилання для запису синхронізованими й показуйте відгуки Google на сайті.
+
+    Використовуйте його, щоб:
+    - Підключити обліковий запис Google, який керує карткою, і вибрати локацію.
+    - Порівняти дані Hacado з Google та імпортувати або надіслати вибрані поля.
+    - Надіслати години компанії, включно зі святами Тижневого розкладу, на картку.
+    - Вимкнути автоматичне оновлення годин, якщо Google має залишити поточні години.
+    - Додати фото картки з публічних Ресурсів і публікувати дописи Google.
+    - Переглянути перегляди, дзвінки, кліки на сайт, маршрути й пошукові запити Google.
+    - Попросити Avo оновити картку, години, фото або дописи, або прочитати статистику.
+    - Додати блок **Відгуки Google** на будь-яку сторінку.
+
+    Назва, адреса й категорії — основні поля в Google. Надсилайте їх лише після перевірки зміни. Відгуки з'являються лише для підтвердженої картки.
+
+    Потрібен доступ до API Профілю компанії в Google у проєкті Google Cloud для Hacado.
+  pages:
+    main:
+      label: Профіль компанії в Google
+      title: Профіль компанії в Google
+      description: Переглядайте статистику, наближайте картку до Hacado, відповідайте на відгуки й керуйте фото та дописами.
+    listing:
+      label: Картка
+      title: Картка
+      description: Порівняйте дані Hacado з Google та імпортуйте або надішліть вибрані поля.
+    reviews:
+      label: Відгуки
+      title: Відгуки
+      description: Читайте відгуки Google і публікуйте або оновлюйте відповіді власника.
+    photos:
+      label: Фото
+      title: Фото
+      description: Додавайте фото картки з публічних Ресурсів.
+    posts:
+      label: Дописи
+      title: Дописи
+      description: Публікуйте й редагуйте дописи Google.
+    performance:
+      label: Статистика
+      title: Статистика
+      description: Переглядайте перегляди, дзвінки, кліки на сайт, маршрути й пошукові запити Google.
+    settings:
+      label: Налаштування
+      title: Налаштування
+      description: Оберіть, які поля картки автоматично оновлюють Google.
+form:
+  connect: Підключити через <app></app>
+  reconnect: Підключити знову через <app></app>
+  pendingAuthorization: Очікується авторизація
+  selectLocation:
+    label: Виберіть локацію
+    searchLabel: Пошук локацій
+    hint: Після вибору локації керуйте карткою, фото, дописами й статистикою в розділі Профіль компанії в Google на бічній панелі.
+  locationRequired: Виберіть локацію Google в розділі Застосунки, потім Оновити застосунок, перш ніж користуватися цією сторінкою.
+  primaryCategory:
+    label: Основна категорія Google
+    searchLabel: Пошук категорій
+    hint: Підказка за галуззю Hacado ({industry}). Це не змінює галузь на вашому сайті.
+    useSuggested: Використати {category}
+  additionalCategories:
+    label: Додаткові категорії
+    searchLabel: Додати категорію
+  primaryFieldsDisclaimer: Назва, адреса й категорії в Google ніколи не оновлюються автоматично. Зміна в Hacado не змінює Google, доки ви не виберете ці поля, не підтвердите й не натиснете Оновити картку Google.
+  autoPushHours: Автоматично оновлювати години в Google
+  autoPushHoursHint: Якщо це ввімкнено, години компанії, винятки Тижневого розкладу й телефон надсилаються в Google після правки учасником команди. Вимкніть, якщо години в Google мають лишитися як є. Години все одно можна надіслати вручну.
+  autoPushUrls: Автоматично надсилати сайт і посилання для запису
+  autoPushDescription: Автоматично надсилати опис компанії
+  photos:
+    title: Фото
+    hint: Виберіть публічне фото з Ресурсів. Google може завантажити лише публічні файли, і фото має бути доступне на вашому сайті.
+    pick: Вибрати публічне фото
+    category: Тип фото
+    add: Додати фото в Google
+    delete: Прибрати
+    deleteConfirm: Прибрати це фото з картки Google?
+    empty: На цій картці Google ще немає фото.
+    columns:
+      photo: Фото
+    categories:
+      ADDITIONAL: Додаткове
+      COVER: Обкладинка
+      PROFILE: Профіль
+      EXTERIOR: Екстер'єр
+      INTERIOR: Інтер'єр
+      PRODUCT: Продукт
+      AT_WORK: На роботі
+      TEAMS: Команда
+  performance:
+    title: Статистика
+    hint: Щоденна активність у Пошуку та Maps Google для цієї картки. Покази рахують людину один раз на день. Дані можуть відставати на кілька днів.
+    last7: Останні 7 днів
+    last30: Останні 30 днів
+    refresh: Оновити
+    range: "{start} — {end}"
+    stale: Показано останній збережений звіт, бо не вдалося зв'язатися з Google.
+    unavailable: Статистика ще недоступна. Виберіть локацію й переконайтеся, що доступ до API Профілю компанії в Google схвалено.
+    keywords: Пошукові запити
+    keywordsRange: "{start} — {end}"
+    keywordsEmpty: Немає пошукових запитів за цей період.
+    belowThreshold: Менше {threshold}
+    searchMapsSplit: "{search} Пошук · {maps} Maps"
+    ofImpressions: "{percent}% від показів"
+    charts:
+      impressions: Покази з часом
+      actions: Дії клієнтів
+    metrics:
+      impressions: Покази
+      impressionsSearch: Покази в Пошуку
+      impressionsMaps: Покази в Maps
+      websiteClicks: Кліки на сайт
+      callClicks: Дзвінки
+      directionRequests: Маршрути
+      messagingClicks: Повідомлення
+      bookings: Бронювання
+      foodMenuClicks: Кліки меню
+  reviews:
+    hint: Переглядайте відгуки Google з вашої картки та відповідайте звідси.
+    summary: "Середня оцінка {rating} · {count} відгуків"
+    reply: Відповісти
+    editReply: Редагувати відповідь
+    updateReply: Оновити відповідь
+    postReply: Опублікувати відповідь
+    deleteReply: Видалити відповідь
+    deleteConfirm: Видалити цю відповідь з картки Google?
+    empty: Відгуків Google ще немає.
+    noComment: Немає письмового коментаря
+    replyLabel: Ваша відповідь
+    ownerReply: Ваша відповідь
+    replied: Є відповідь
+    unanswered: Потрібна відповідь
+    filterAll: Усі
+    filterUnanswered: Без відповіді
+    rating: "{rating} з 5"
+    photo: Фото від {author}
+    refresh: Оновити
+    sort:
+      label: Сортування
+      newest: Спочатку нові
+      unanswered: Спочатку без відповіді
+  posts:
+    title: Дописи
+    hint: Опублікуйте допис Google з Hacado. Необов'язкові фото мають бути публічними Ресурсами.
+    summary: Що має сказати допис?
+    characterCount: "{count} / {max}"
+    create: Опублікувати допис
+    edit: Редагувати допис
+    update: Оновити допис
+    delete: Видалити допис
+    deleteConfirm: Видалити цей допис Google?
+    empty: Дописів Google ще немає.
+    columns:
+      summary: Допис
+      topic: Тип
+      state: Статус
+    photo: Фото
+    removePhoto: Прибрати фото
+    ctaType: Кнопка
+    ctaUrl: Необов'язкове посилання кнопки
+    cta:
+      BOOK: Запис
+      ORDER: Замовити
+      SHOP: Купити
+      LEARN_MORE: Дізнатися більше
+      SIGN_UP: Зареєструватися
+      CALL: Подзвонити
+    eventTitle: Назва події
+    topics:
+      STANDARD: Оновлення
+      EVENT: Подія
+      OFFER: Пропозиція
+  save: Зберегти
+  cancel: Скасувати
+  import: Імпортувати з Google
+  push: Оновити картку Google
+  keepBoth: Залишити обидва
+  confirmPrimary: Підтвердити зміну назви, адреси або категорій у Google
+  weeklyScheduleRequired: Установіть Тижневий розклад, щоб зберегти ці дати Google в Hacado
+  listing:
+    categoriesTitle: Категорії Google
+    categoriesHint: Вони показуються в Пошуку та Maps. Це не галузь, яку використовує ваш сайт.
+    comparisonTitle: Hacado і Google
+    comparisonHint: Увімкніть поля, що відрізняються, і скопіюйте їх в один бік. Однакові поля не змінюються.
+    statusMatch: Збігається
+    statusDifferent: Відрізняється
+    statusBlocked: Не можна імпортувати
+    primaryBadge: Потрібне підтвердження
+    differCount: "{count} відрізняються"
+    allMatch: Усе збігається
+    selectDifferent: Увімкнути всі відмінності
+    clearSelection: Скасувати вибір
+    importTitle: Використати Google в Hacado
+    importDescription: Скопіювати в цей робочий простір увімкнені значення Google.
+    pushTitle: Використати Hacado в Google
+    pushDescription: Скопіювати на картку Google увімкнені значення Hacado.
+    missing: Не задано
+    closed: Зачинено
+    noSelection: Увімкніть принаймні одне поле, що відрізняється.
+    removeCategory: Прибрати {category}
+  field: Поле
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Назва
+    phone: Телефон
+    address: Адреса
+    description: Опис
+    website: Сайт
+    appointmentUrl: Посилання для запису
+    categories: Категорії
+    regularHours: Звичайні години
+    specialHours: Особливі години
+statusText:
+  successfully_set_up: Успішно підключено до Профілю компанії в Google
+  requires_location: Виберіть локацію, щоб завершити налаштування
+  redirect_request_does_not_contain_app_id: Запит перенаправлення не містить ID додатка
+  redirect_request_does_not_contain_authorization_code: Запит перенаправлення не містить коду авторизації
+  app_was_not_authorized_properly: Додаток не було авторизовано належним чином
+  authorization_expired: Вхід у Google закінчився. Підключіть знову, щоб керувати цією карткою.
+  app_was_not_given_required_scopes: Додатку не надано потрібних дозволів
+  failed_to_get_user_email: Не вдалося отримати email користувача
+  missing_oauth_config: OAuth Профілю компанії в Google не налаштовано. Задайте GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID і GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Не вдалося завантажити локації Профілю компанії в Google
+  failed_to_sync: Не вдалося синхронізувати Профіль компанії в Google
+  reviews_unverified: Відгуки доступні лише для підтвердженої картки Google
+toast:
+  changes_saved: Зміни збережено.
+  request_error: Сталася помилка під час запиту.
+  reconnect_required: Вхід у Google закінчився. Підключіть додаток знову, щоб продовжити.
+  location_list_error: Не вдалося завантажити локації Профілю компанії в Google
+needsAttention:
+  location:
+    title: Завершіть налаштування Профілю компанії в Google
+    description: Виберіть картку Google, яка належить цьому робочому простору.
+    action: Налаштувати
+  reconnect:
+    title: Підключіть Профіль компанії в Google знову
+    description: Вхід у Google закінчився. Підключіть знову, щоб керувати карткою, фото та дописами.
+    action: Підключити
+block:
+  reviewsContainer:
+    displayName: Відгуки Google
+  gbpAppId:
+    label: Картка Google
+    helperText: Виберіть Профіль компанії в Google, з якого беруться ці відгуки.
+  take:
+    label: Скільки показувати
+    helperText: Максимальна кількість відгуків на сторінці.
+  sort:
+    label: Що показувати першим
+    helperText: Виберіть, чи спочатку новіші відгуки, чи з вищою оцінкою.
+    newest: Найновіші відгуки
+    highest: Найвищі оцінки
+  fiveStarOnly:
+    label: Лише відгуки з 5 зірками
+  withTextOnly:
+    label: Лише відгуки з текстовим коментарем
+  generateJsonLd:
+    label: Додати для пошукових систем
+    helperText: Додає приховані дані, щоб пошукові системи бачили ваш рейтинг Google і відгуки на цій сторінці. Залиште увімкненим, якщо вас не просили вимкнути.
+  arrayName:
+    label: Назва списку
+    helperText: Потрібно лише якщо на сторінці кілька списків відгуків Google. Зазвичай можна залишити reviews.
+  empty:
+    title: Підключіть Профіль компанії в Google
+    description: Виберіть додаток Профілю компанії в Google, щоб завантажити відгуки.
+  attribution: Відгуки Google
+ai:
+  open: Запитати Avo…
+  actions:
+    writePost: Написати допис
+    rewrite: Переписати
+    friendlier: Дружелюбніше
+    makeProfessional: Більш офіційно
+    shorten: Скоротити
+    shortenPost: Скоротити допис
+    writeReply: Написати відповідь
+    writeReplyPrompt: "Напишіть публічну відповідь власника на відгук {author} з оцінкою {rating}: {comment}"
+    customInstruction: Власна інструкція
+  tools:
+    loadingListing: Завантаження картки Google…
+    loadingPerformance: Завантаження статистики Google…
+    loadingPhotos: Завантаження фото Google…
+    loadingPosts: Завантаження дописів Google…
+    loadingReviews: Завантаження відгуків Google…
+    loadingPublicPhotos: Завантаження публічних фото…
+    proposingListingUpdate: Підготовка оновлення картки Google…
+    proposingHoursPush: Підготовка оновлення годин Google…
+    proposingHoursAutoUpdate: Підготовка налаштування автооновлення годин…
+    proposingAddPhoto: Підготовка завантаження фото в Google…
+    proposingDeletePhoto: Підготовка видалення фото Google…
+    proposingCreatePost: Підготовка допису Google…
+    proposingUpdatePost: Підготовка оновлення допису Google…
+    proposingDeletePost: Підготовка видалення допису Google…
+    proposingReviewReply: Підготовка відповіді на відгук Google…
+    proposingDeleteReviewReply: Підготовка видалення відповіді Google…
+
+events:
+  listingUpdated:
+    title: Картку Google оновлено
+    description: Оновлено поля картки Google ({fields})
+  postCreated:
+    title: Допис Google опубліковано
+    description: "{summary}"
+  postUpdated:
+    title: Допис Google оновлено
+    description: "{summary}"
+  settingsUpdated:
+    title: Налаштування Google Business Profile оновлено
+    description: Змінено налаштування автоматичного оновлення картки
+  photoAdded:
+    title: Фото картки Google додано
+    description: Додано фото {category}
+  photoDeleted:
+    title: Фото картки Google видалено
+    description: Фото прибрано з картки Google
+  reviewReplied:
+    title: Відповідь на відгук Google
+    description: Опубліковано відповідь для {author}
+  reviewReplyUpdated:
+    title: Відповідь на відгук Google оновлено
+    description: Оновлено відповідь для {author}
+notifications:
+  newReview:
+    title: Новий відгук Google Maps від {author}
+    message: У вас новий відгук на {rating} зірок
+    view: Переглянути відгук
+  newReviews:
+    title: "{count} нових відгуків Google Maps"
+    message: У вас є нові відгуки, на які треба відповісти
+    view: Переглянути відгуки
+
+insights:
+  unansweredReview: Відгук Google потребує відповіді
+  unansweredReviewDescription: Нещодавній відгук Google ще не має відповіді власника.
+  stalePost: Картка Google готова до нового допису
+  stalePostDescription: Останній допис Google старший за тиждень або допису ще немає.
+  listingDrift: Дані картки Google відрізняються від Hacado
+  listingDriftDescription: Одне або кілька полів картки в Google не збігаються з Hacado.
+  performanceDrop: Активність картки Google знизилася
+  performanceDropDescription: Перегляди або кліки на сайт з Google впали порівняно з попереднім тижнем.
+  postMaterial: Допис Google
+  replyMaterial: Відповідь на відгук Google
+  reviewAndPost: Переглянути й опублікувати
+  post: Опублікувати
+  openPosts: Відкрити дописи
+  postReply: Опублікувати відповідь у Google
+  facts:
+    author: Автор
+    rating: Оцінка
+    comment: Відгук
+    reviewDate: Дата відгуку
+    lastPublished: Останній допис Google
+    daysSincePublished: Днів від останнього допису
+    fields: Поля, що відрізняються
+    fieldCount: Поля, що відрізняються
+    previousImpressions: Перегляди попереднього тижня
+    recentImpressions: Перегляди останнього тижня
+    impressionsChange: Зміна переглядів
+    previousClicks: Кліки на сайт попереднього тижня
+    recentClicks: Кліки на сайт останнього тижня

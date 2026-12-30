@@ -16,6 +16,14 @@ export {
 } from "./platform/query-args";
 
 export {
+  canAccessAppAiInstance,
+  defaultAppAiPermission,
+  loadOwnerMemberIds,
+  resolveAppAiCapabilityAuth,
+  resolveConnectedAppTarget,
+} from "./app-tool-access";
+
+export {
   collectToolRoutingPreferences,
   collectToolTopics,
   createAIToolsSession,

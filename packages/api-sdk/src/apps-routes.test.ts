@@ -30,6 +30,11 @@ test("app SDK calls use the admin and public route namespaces", async () => {
       query: { limit: 10, sort: [{ id: "title", desc: false }] },
     });
 
+    await callAdminApp("app-id", "categories", {
+      method: "GET",
+      cache: "default",
+    });
+
     await callAdminAppStream(
       "app-id",
       "ai/generate",
@@ -53,12 +58,14 @@ test("app SDK calls use the admin and public route namespaces", async () => {
           "/api/apps/app-id/admin/posts?limit=10&sort=%5B%7B%22id%22%3A%22title%22%2C%22desc%22%3Afalse%7D%5D",
           "GET",
         ],
+        ["/api/apps/app-id/admin/categories", "GET"],
         ["/api/apps/app-id/admin/ai/generate", "POST"],
         ["/api/apps/app-id/resource/123", "PATCH"],
       ],
     );
 
     assert.equal(calls[2].init?.cache, "no-store");
+    assert.equal(calls[3].init?.cache, "default");
   } finally {
     globalThis.fetch = originalFetch;
   }

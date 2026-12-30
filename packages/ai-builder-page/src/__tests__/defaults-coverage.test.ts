@@ -34,6 +34,7 @@ const EDITOR_BLOCK_SCHEMA_KEYS = [
   "AccordionItem",
   "InlineContainer",
   "Icon",
+  "RatingStars",
   "CustomHTML",
   "BeforeAfter",
   "Lightbox",

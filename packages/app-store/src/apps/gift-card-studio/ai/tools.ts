@@ -9,6 +9,7 @@ import {
 } from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 
+import { withAppAiToolsAuthByName } from "../../../lib/app-ai-tool-auth";
 import { GIFT_CARD_STUDIO_APP_NAME } from "../const";
 import {
   CreateDesignActionType,
@@ -38,7 +39,7 @@ function genericProposal(
   };
 }
 
-export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const giftCardStudioAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "list_gift_card_designs",
     description: [
@@ -168,6 +169,17 @@ export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const GIFT_CARD_STUDIO_AI_TOOL_DEFINITIONS = withAppAiToolsAuthByName(
+  giftCardStudioAiToolDefinitions,
+  {
+    list_gift_card_designs: { resource: "giftCard", action: "read" },
+    get_gift_card_design: { resource: "giftCard", action: "read" },
+    propose_create_gift_card_design: { resource: "giftCard", action: "update" },
+    propose_update_gift_card_design: { resource: "giftCard", action: "update" },
+    propose_record_gift_card_sale: { resource: "giftCard", action: "create" },
+  },
+);
 
 export async function executeGiftCardStudioAiTool(
   name: string,

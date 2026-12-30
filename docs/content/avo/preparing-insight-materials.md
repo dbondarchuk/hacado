@@ -47,6 +47,8 @@ Check the wording, dates, prices, links, and images in each preview. A draft may
 | **Email** for a promotion or follow-up                         | **Create email template** saves a reusable template. It does not send a campaign.                                      |
 | **Social captions**                                            | **Copy text** copies the draft for use in your chosen social tool.                                                     |
 | **Blog article**, when Blog is connected                       | Save the draft and finish reviewing it in the blog editor before publishing.                                           |
+| **Google post**, when Google Business Profile is connected     | **Review and post** opens the Google post dialog. Edit the text and button, then choose **Post**. That publishes to Google. |
+| **Google review reply**, when Google Business Profile is connected | Review the draft, then choose **Post reply to Google**. The reply is not posted until you approve it.              |
 | Gift card design, when Gift Card Studio is connected           | Save the design and review it in the design editor before making it available.                                         |
 | **Payment link**, when the app and payment setup are available | Review the balance and choose **Create payment link**. Creating the link does not send it to the customer.             |
 

@@ -18,6 +18,7 @@ export async function getTemplateArguments<
   ReturnType<typeof getArguments<TAppointment, TAdditional>> & {
     bookingLink?: string;
     manageLink?: string;
+    reviewLink?: string;
     apps: Record<string, Record<string, unknown>>;
   }
 > {
@@ -63,12 +64,24 @@ export async function getTemplateArguments<
     additionalProperties: {
       bookingLink,
       manageLink,
+      reviewLink: firstAppStringArg(apps, "reviewLink"),
       apps,
       ...props.additionalProperties,
     },
   }) as ReturnType<typeof getArguments<TAppointment, TAdditional>> & {
     bookingLink?: string;
     manageLink?: string;
+    reviewLink?: string;
     apps: Record<string, Record<string, unknown>>;
   };
+}
+
+function firstAppStringArg(
+  apps: Record<string, Record<string, unknown>>,
+  key: string,
+): string | undefined {
+  for (const value of Object.values(apps)) {
+    const candidate = value?.[key];
+    if (typeof candidate === "string" && candidate) return candidate;
+  }
 }

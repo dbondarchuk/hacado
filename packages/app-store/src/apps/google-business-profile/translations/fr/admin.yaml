@@ -1,0 +1,363 @@
+title: Fiche d'établissement Google
+app:
+  displayName: Fiche d'établissement Google
+  description: |-
+    **Fiche d'établissement Google** relie votre fiche Google à cet espace. Gardez le nom, l'adresse, le téléphone, les horaires, la description, les catégories et les liens de réservation synchronisés, et affichez les avis Google sur votre site.
+
+    Utilisez-la pour :
+    - Connecter un compte Google qui gère la fiche, puis choisir l'établissement.
+    - Comparer les informations Hacado avec Google, puis importer ou envoyer les champs choisis.
+    - Envoyer les horaires de l'entreprise, y compris les fermetures du Planning hebdomadaire, vers la fiche.
+    - Désactiver la mise à jour automatique des horaires si Google doit conserver les horaires actuels.
+    - Ajouter des photos de la fiche depuis les Ressources publiques, et publier des posts Google.
+    - Voir les vues, appels, clics vers le site, itinéraires et mots-clés de recherche Google.
+    - Demander à Avo de mettre à jour la fiche, les horaires, les photos ou les posts, ou de lire les performances.
+    - Ajouter un bloc **Avis Google** sur n'importe quelle page.
+
+    Le nom, l'adresse et les catégories sont des champs principaux chez Google. Envoyez-les seulement après avoir vérifié le changement. Les avis n'apparaissent que pour une fiche validée.
+
+    Nécessite l'accès à l'API Fiche d'établissement Google sur le projet Google Cloud de Hacado.
+  pages:
+    main:
+      label: Fiche d'établissement Google
+      title: Fiche d'établissement Google
+      description: Consultez les performances, rapprochez la fiche de Hacado, répondez aux avis et gérez les photos et les posts.
+    listing:
+      label: Fiche
+      title: Fiche
+      description: Comparez les informations Hacado avec Google, puis importez ou envoyez les champs choisis.
+    reviews:
+      label: Avis
+      title: Avis
+      description: Lisez les avis Google et publiez ou mettez à jour les réponses du propriétaire.
+    photos:
+      label: Photos
+      title: Photos
+      description: Ajoutez des photos de la fiche depuis les Ressources publiques.
+    posts:
+      label: Posts
+      title: Posts
+      description: Publiez et modifiez les posts Google.
+    performance:
+      label: Performances
+      title: Performances
+      description: Consultez les vues, appels, clics vers le site, itinéraires et mots-clés de recherche Google.
+    settings:
+      label: Paramètres
+      title: Paramètres
+      description: Choisissez quels champs de la fiche mettent Google à jour automatiquement.
+form:
+  connect: Se connecter avec <app></app>
+  reconnect: Se reconnecter avec <app></app>
+  pendingAuthorization: Autorisation en attente
+  selectLocation:
+    label: Choisir l'établissement
+    searchLabel: Rechercher un établissement
+    hint: Après avoir choisi un établissement, gérez la fiche, les photos, les posts et les performances depuis Fiche d'établissement Google dans la barre latérale.
+  locationRequired: Choisissez un établissement Google dans Applications, puis Mettre à jour l'application, avant d'utiliser cette page.
+  primaryCategory:
+    label: Catégorie Google principale
+    searchLabel: Rechercher des catégories
+    hint: Suggestion d'après votre secteur Hacado ({industry}). Cela ne change pas le secteur utilisé sur votre site.
+    useSuggested: Utiliser {category}
+  additionalCategories:
+    label: Catégories supplémentaires
+    searchLabel: Ajouter une catégorie
+  primaryFieldsDisclaimer: Le nom, l'adresse et les catégories Google ne se mettent jamais à jour automatiquement. Les modifier dans Hacado ne change pas Google tant que vous n'avez pas sélectionné ces champs, confirmé, puis cliqué sur Mettre à jour la fiche Google.
+  autoPushHours: Mettre à jour automatiquement les horaires Google
+  autoPushHoursHint: Si cette option est activée, les horaires de l'entreprise, les exceptions du Planning hebdomadaire et le téléphone sont envoyés à Google après une modification par un membre de l'équipe. Désactivez-la si Google doit conserver ses horaires. Vous pouvez toujours envoyer les horaires vous-même.
+  autoPushUrls: Envoyer automatiquement le site et le lien de réservation
+  autoPushDescription: Envoyer automatiquement la description
+  photos:
+    title: Photos
+    hint: Choisissez une photo publique dans les Ressources. Google ne peut récupérer que des fichiers publics, et la photo doit être accessible sur votre site.
+    pick: Choisir une photo publique
+    category: Type de photo
+    add: Ajouter la photo à Google
+    delete: Retirer
+    deleteConfirm: Retirer cette photo de la fiche Google ?
+    empty: Cette fiche Google n'a pas encore de photos.
+    columns:
+      photo: Photo
+    categories:
+      ADDITIONAL: Supplémentaire
+      COVER: Couverture
+      PROFILE: Profil
+      EXTERIOR: Extérieur
+      INTERIOR: Intérieur
+      PRODUCT: Produit
+      AT_WORK: Au travail
+      TEAMS: Équipe
+  performance:
+    title: Performances
+    hint: Activité quotidienne de la recherche et de Maps Google pour cette fiche. Les impressions comptent une personne une fois par jour. Les données peuvent avoir quelques jours de retard.
+    last7: 7 derniers jours
+    last30: 30 derniers jours
+    refresh: Actualiser
+    range: "{start} au {end}"
+    stale: Affichage du dernier rapport enregistré, car Google n'a pas pu être joint.
+    unavailable: Les performances ne sont pas encore disponibles. Choisissez un établissement et vérifiez que l'accès à l'API Fiche d'établissement Google est approuvé.
+    keywords: Mots-clés de recherche
+    keywordsRange: "{start} au {end}"
+    keywordsEmpty: Aucun mot-clé de recherche pour cette période.
+    belowThreshold: Inférieur à {threshold}
+    searchMapsSplit: "{search} Recherche · {maps} Maps"
+    ofImpressions: "{percent} % des vues"
+    charts:
+      impressions: Vues dans le temps
+      actions: Actions des clients
+    metrics:
+      impressions: Impressions
+      impressionsSearch: Impressions Recherche
+      impressionsMaps: Impressions Maps
+      websiteClicks: Clics vers le site
+      callClicks: Appels
+      directionRequests: Itinéraires
+      messagingClicks: Messages
+      bookings: Réservations
+      foodMenuClicks: Clics menu
+  reviews:
+    hint: Consultez les avis Google de votre fiche et répondez depuis ici.
+    summary: "{rating} de moyenne · {count} avis"
+    reply: Répondre
+    editReply: Modifier la réponse
+    updateReply: Mettre à jour la réponse
+    postReply: Publier la réponse
+    deleteReply: Supprimer la réponse
+    deleteConfirm: Supprimer cette réponse de la fiche Google ?
+    empty: Aucun avis Google pour le moment.
+    noComment: Aucun commentaire écrit
+    replyLabel: Votre réponse
+    ownerReply: Votre réponse
+    replied: Répondu
+    unanswered: Réponse attendue
+    filterAll: Tous
+    filterUnanswered: Sans réponse
+    rating: "{rating} sur 5"
+    photo: Photo de {author}
+    refresh: Actualiser
+    sort:
+      label: Trier
+      newest: Plus récents
+      unanswered: Sans réponse d'abord
+  posts:
+    title: Posts
+    hint: Publiez un post Google depuis Hacado. Les photos facultatives doivent être des Ressources publiques.
+    summary: Que doit dire le post ?
+    characterCount: "{count} / {max}"
+    create: Publier le post
+    edit: Modifier le post
+    update: Mettre à jour le post
+    delete: Supprimer le post
+    deleteConfirm: Supprimer ce post Google ?
+    empty: Aucun post Google pour le moment.
+    columns:
+      summary: Post
+      topic: Type
+      state: Statut
+    photo: Photo
+    removePhoto: Retirer la photo
+    ctaType: Bouton
+    ctaUrl: Lien facultatif du bouton
+    cta:
+      BOOK: Réserver
+      ORDER: Commander
+      SHOP: Acheter
+      LEARN_MORE: En savoir plus
+      SIGN_UP: S'inscrire
+      CALL: Appeler
+    eventTitle: Titre de l'événement
+    topics:
+      STANDARD: Actualité
+      EVENT: Événement
+      OFFER: Offre
+  save: Enregistrer
+  cancel: Annuler
+  import: Importer depuis Google
+  push: Mettre à jour la fiche Google
+  keepBoth: Conserver les deux
+  confirmPrimary: Confirmer la modification du nom, de l'adresse ou des catégories sur Google
+  weeklyScheduleRequired: Installez Planning hebdomadaire pour enregistrer ces dates Google dans Hacado
+  listing:
+    categoriesTitle: Catégories Google
+    categoriesHint: Elles apparaissent dans la Recherche et Maps. Ce n'est pas le secteur utilisé sur votre site.
+    comparisonTitle: Hacado et Google
+    comparisonHint: Activez les champs différents, puis copiez-les dans un sens. Les champs identiques restent inchangés.
+    statusMatch: Identique
+    statusDifferent: Différent
+    statusBlocked: Import impossible
+    primaryBadge: Confirmation requise
+    differCount: "{count} différents"
+    allMatch: Tout correspond
+    selectDifferent: Activer les différences
+    clearSelection: Effacer la sélection
+    importTitle: Utiliser Google dans Hacado
+    importDescription: Copie dans cet espace les valeurs Google activées.
+    pushTitle: Utiliser Hacado sur Google
+    pushDescription: Copie sur la fiche Google les valeurs Hacado activées.
+    missing: Non renseigné
+    closed: Fermé
+    noSelection: Activez au moins un champ différent.
+    removeCategory: Retirer {category}
+  field: Champ
+  hacado: Hacado
+  google: Google
+  fields:
+    name: Nom
+    phone: Téléphone
+    address: Adresse
+    description: Description
+    website: Site web
+    appointmentUrl: Lien de rendez-vous
+    categories: Catégories
+    regularHours: Horaires habituels
+    specialHours: Horaires exceptionnels
+statusText:
+  successfully_set_up: Connexion réussie à la Fiche d'établissement Google
+  requires_location: Choisissez un établissement pour terminer la configuration
+  redirect_request_does_not_contain_app_id: La redirection ne contient pas l'identifiant de l'app
+  redirect_request_does_not_contain_authorization_code: La redirection ne contient pas le code d'autorisation
+  app_was_not_authorized_properly: L'app n'a pas été autorisée correctement
+  authorization_expired: La connexion Google a expiré. Reconnectez-vous pour gérer cette fiche.
+  app_was_not_given_required_scopes: L'app n'a pas reçu les autorisations requises
+  failed_to_get_user_email: Impossible d'obtenir l'e-mail de l'utilisateur
+  missing_oauth_config: OAuth Fiche d'établissement Google n'est pas configuré. Définissez GOOGLE_BUSINESS_PROFILE_APP_CLIENT_ID et GOOGLE_BUSINESS_PROFILE_APP_CLIENT_SECRET.
+  failed_to_list_locations: Impossible de charger les établissements Google
+  failed_to_sync: Impossible de synchroniser la Fiche d'établissement Google
+  reviews_unverified: Les avis ne sont disponibles que pour une fiche Google validée
+toast:
+  changes_saved: Vos modifications ont été enregistrées.
+  request_error: Un problème est survenu avec votre demande.
+  reconnect_required: La connexion Google a expiré. Reconnectez l'app pour continuer.
+  location_list_error: Impossible de charger les établissements Google
+needsAttention:
+  location:
+    title: Terminez la configuration de la Fiche d'établissement Google
+    description: Choisissez la fiche Google qui correspond à cet espace.
+    action: Configurer
+  reconnect:
+    title: Reconnectez la Fiche d'établissement Google
+    description: La connexion Google a expiré. Connectez-vous à nouveau pour gérer la fiche, les photos et les publications.
+    action: Reconnecter
+block:
+  reviewsContainer:
+    displayName: Avis Google
+  gbpAppId:
+    label: Fiche Google
+    helperText: Choisissez la Fiche d'établissement Google d'où viennent ces avis.
+  take:
+    label: Combien afficher
+    helperText: Le nombre maximum d'avis à afficher.
+  sort:
+    label: Afficher d'abord
+    helperText: Choisissez si les avis les plus récents ou les mieux notés apparaissent en premier.
+    newest: Avis les plus récents
+    highest: Meilleures notes
+  fiveStarOnly:
+    label: Uniquement les avis 5 étoiles
+  withTextOnly:
+    label: Uniquement les avis avec un commentaire écrit
+  generateJsonLd:
+    label: Inclure pour les moteurs de recherche
+    helperText: Ajoute des informations cachées pour que les moteurs de recherche voient votre note Google et les avis de cette page. Laissez activé, sauf si on vous demande de le désactiver.
+  arrayName:
+    label: Nom de la liste
+    helperText: Utile seulement si cette page a plusieurs listes d'avis Google. Vous pouvez en général laisser reviews.
+  empty:
+    title: Connectez la Fiche d'établissement Google
+    description: Sélectionnez une app Fiche d'établissement Google pour charger les avis.
+  attribution: Avis Google
+ai:
+  open: Demander à Avo…
+  actions:
+    writePost: Rédiger le post
+    rewrite: Réécrire
+    friendlier: Plus amical
+    makeProfessional: Plus professionnel
+    shorten: Raccourcir
+    shortenPost: Raccourcir le post
+    writeReply: Rédiger la réponse
+    writeReplyPrompt: "Rédigez une réponse publique du propriétaire à l'avis {rating} étoiles de {author} : {comment}"
+    customInstruction: Instruction personnalisée
+  tools:
+    loadingListing: Chargement de la fiche Google…
+    loadingPerformance: Chargement des performances Google…
+    loadingPhotos: Chargement des photos Google…
+    loadingPosts: Chargement des posts Google…
+    loadingReviews: Chargement des avis Google…
+    loadingPublicPhotos: Chargement des photos publiques…
+    proposingListingUpdate: Préparation de la mise à jour de la fiche Google…
+    proposingHoursPush: Préparation de la mise à jour des horaires Google…
+    proposingHoursAutoUpdate: Préparation du réglage des horaires automatiques…
+    proposingAddPhoto: Préparation de l'envoi de la photo Google…
+    proposingDeletePhoto: Préparation de la suppression de la photo Google…
+    proposingCreatePost: Préparation du post Google…
+    proposingUpdatePost: Préparation de la mise à jour du post Google…
+    proposingDeletePost: Préparation de la suppression du post Google…
+    proposingReviewReply: Préparation de la réponse à l'avis Google…
+    proposingDeleteReviewReply: Préparation de la suppression de la réponse Google…
+
+events:
+  listingUpdated:
+    title: Fiche Google mise à jour
+    description: Champs de la fiche Google mis à jour ({fields})
+  postCreated:
+    title: Post Google publié
+    description: "{summary}"
+  postUpdated:
+    title: Post Google mis à jour
+    description: "{summary}"
+  settingsUpdated:
+    title: Paramètres Google Business Profile mis à jour
+    description: Les paramètres de mise à jour automatique de la fiche ont été modifiés
+  photoAdded:
+    title: Photo de la fiche Google ajoutée
+    description: Une photo {category} a été ajoutée
+  photoDeleted:
+    title: Photo de la fiche Google supprimée
+    description: Une photo a été retirée de la fiche Google
+  reviewReplied:
+    title: Réponse à un avis Google
+    description: Une réponse a été publiée pour {author}
+  reviewReplyUpdated:
+    title: Réponse à l’avis Google mise à jour
+    description: La réponse à {author} a été mise à jour
+notifications:
+  newReview:
+    title: Nouvel avis Google Maps de {author}
+    message: Vous avez un nouvel avis {rating} étoiles
+    view: Voir l’avis
+  newReviews:
+    title: "{count} nouveaux avis Google Maps"
+    message: Vous avez de nouveaux avis auxquels répondre
+    view: Voir les avis
+
+insights:
+  unansweredReview: Un avis Google attend une réponse
+  unansweredReviewDescription: Un avis Google récent n'a pas encore de réponse du propriétaire.
+  stalePost: Votre fiche Google est prête pour un nouveau post
+  stalePostDescription: Le dernier post Google a plus d'une semaine, ou il n'y en a pas encore.
+  listingDrift: Les informations de la fiche Google diffèrent de Hacado
+  listingDriftDescription: Un ou plusieurs champs de la fiche Google ne correspondent pas à Hacado.
+  performanceDrop: L'activité de la fiche Google a baissé
+  performanceDropDescription: Les vues ou les clics vers le site depuis Google ont baissé par rapport à la semaine précédente.
+  postMaterial: Post Google
+  replyMaterial: Réponse à un avis Google
+  reviewAndPost: Relire et publier
+  post: Publier
+  openPosts: Ouvrir les posts
+  postReply: Publier la réponse sur Google
+  facts:
+    author: Auteur
+    rating: Note
+    comment: Avis
+    reviewDate: Date de l'avis
+    lastPublished: Dernier post Google
+    daysSincePublished: Jours depuis le dernier post
+    fields: Champs différents
+    fieldCount: Champs différents
+    previousImpressions: Vues de la semaine précédente
+    recentImpressions: Vues de la dernière semaine
+    impressionsChange: Évolution des vues
+    previousClicks: Clics site de la semaine précédente
+    recentClicks: Clics site de la dernière semaine

@@ -144,6 +144,7 @@ export const callAdminApp = async <TResponse = unknown>(
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     data?: unknown;
     query?: Record<string, unknown>;
+    cache?: RequestCache;
   } = {},
 ): Promise<TResponse> => {
   try {
@@ -166,7 +167,9 @@ export const callAdminApp = async <TResponse = unknown>(
       `/apps/${appId}/admin/${route.replace(/^\/+/, "")}${queryString ? `?${queryString}` : ""}`,
       {
         method: options.method ?? "POST",
-        ...(options.method === "GET" ? { cache: "no-store" as const } : {}),
+        ...(options.method === "GET"
+          ? { cache: options.cache ?? "no-store" }
+          : {}),
         ...(options.data === undefined || options.method === "GET"
           ? {}
           : { body: JSON.stringify(options.data) }),

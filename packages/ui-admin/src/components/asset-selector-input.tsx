@@ -3,6 +3,7 @@
 import { useI18n } from "@hacado/i18n/client";
 import { UploadedFile } from "@hacado/types/assets";
 import { Button } from "@hacado/ui/button";
+import { cn } from "@hacado/ui/cn";
 import { Input, inputVariants } from "@hacado/ui/input";
 import {
   InputGroup,
@@ -18,6 +19,7 @@ import {
   type FaviconConstraintErrorCode,
 } from "@hacado/utils/favicon";
 import { VariantProps } from "class-variance-authority";
+import { X } from "lucide-react";
 import React from "react";
 import { AssetSelectorDialog } from "./assets-selector-dialog";
 
@@ -188,18 +190,34 @@ export const AssetSelectorInput: React.FC<AssetSelectorInputProps> = ({
           void select(asset);
         }}
       />
-      <InputGroupInput>
+      <InputGroupInput className="relative">
         <Input
           disabled={disabled || disabledInput}
           placeholder={placeholder}
           {...rest}
-          className={InputGroupInputClasses()}
+          className={cn(InputGroupInputClasses(), value ? "pr-8" : undefined)}
           value={value ?? undefined}
           onChange={(e) => onChange?.(e.target.value)}
           onBlur={() => {
             void handleBlur();
           }}
         />
+        {value ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("common.clear")}
+            className="absolute end-1 top-1/2 size-6 -translate-y-1/2"
+            disabled={disabled}
+            onClick={() => {
+              onChange?.("");
+              onBlur?.();
+            }}
+          >
+            <X className="size-3.5 text-muted-foreground" />
+          </Button>
+        ) : null}
       </InputGroupInput>
       <Button
         type="button"

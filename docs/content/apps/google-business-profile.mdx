@@ -1,0 +1,208 @@
+---
+description: Connect one Google Business Profile location, sync listing details with Hacado, reply to Google reviews, manage photos and posts, read performance, and show Google reviews on your website.
+---
+
+# Google Business Profile
+
+<PlanRequirement plan="Solo" />
+
+**Google Business Profile** links one Google listing to this workspace. You can compare the listing with Hacado, import or push selected fields, reply to Google reviews, manage listing photos and posts, read Google performance, and add a live Google reviews block to a page. Ask Avo to update the name, hours, photos, posts, or review replies, or to read how the listing performed.
+
+## At a glance
+
+| Question                 | Answer                                                                                                                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minimum plan             | Solo                                                                                                                                                                                                                                                    |
+| Belongs to               | Company                                                                                                                                                                                                                                                 |
+| Who can add or remove it | Owner and Admin                                                                                                                                                                                                                                         |
+| Copies                   | One                                                                                                                                                                                                                                                     |
+| Outside account          | A Google account that manages the listing                                                                                                                                                                                                               |
+| Scopes                   | [Event Subscriber](/docs/apps/scopes-and-events), [Needs Attention Provider](/docs/apps/scopes-and-events), [UI Components](/docs/apps/scopes-and-events), [Scheduled](/docs/apps/scopes-and-events), [AI Tools Provider](/docs/apps/scopes-and-events), Avo Insight Provider, Avo Insight Material Provider |
+| Subscribed events        | `settings.updated`, `schedule.changed`, `organization.domain.changed`                                                                                                                                                                                   |
+
+See [Plans and permissions](/docs/apps/plans-and-permissions).
+
+## Adding the App
+
+1. Open **Apps**, then **Store**.
+2. Open **Google Business Profile** and click **Add app**.
+3. Click **Connect with Google Business Profile**. A Google window opens. Allow pop-ups if it does not.
+4. Sign in with a Google account that can manage the listing, and approve every permission.
+5. Under **Select location**, pick the listing. The choice saves immediately.
+
+Until a location is saved, **Needs attention** shows **Finish Google Business Profile setup**. After the location is saved, open **Google Business Profile** in the sidebar to manage the listing.
+
+### Good to know
+
+- One workspace has one Google listing. Staff hours stay in Hacado and are not sent to Google.
+- Name, address, and categories are primary fields on Google. They never update automatically. Changing the business name in Hacado does not change Google until you select those fields, confirm, and click **Update Google listing**.
+- Hours and phone can update Google automatically after a team member edits the company schedule or business details. Turn **Automatically update Google hours** off if you want Google hours to stay as they are. An import does not bounce back to Google.
+- Company holidays and week exceptions from [Weekly schedule](/docs/apps/weekly-schedule) become Google special hours. If Weekly schedule is not installed, only the default company hours are pushed.
+
+## Changing the location
+
+Open **Apps → Installed apps** and click **Update app**. The dialog only reconnects Google and picks the listing.
+
+## Managing the listing
+
+Open **Google Business Profile** in the sidebar. The page starts on **Performance**. Tabs sit in the same row as the page description: **Performance**, **Reviews**, **Posts**, **Photos**, **Listing**, and **Settings**. Pick a tab to work on that part of the listing.
+
+Until a location is selected, the tabs ask you to finish setup in **Apps**.
+
+### Performance
+
+**Use this when:** You want to know how people found and used the listing on Google Search and Maps.
+
+**You need:** The App connected and a location selected.
+
+1. Open **Google Business Profile**. **Performance** is the first tab.
+2. Choose **Last 7 days** or **Last 30 days**.
+3. Click **Refresh** if you want Google's latest numbers right now.
+
+The cards show **Impressions** (split into Search and Maps), **Website clicks**, **Calls**, and **Directions**. Smaller cards show **Messages**, **Bookings**, and **Menu clicks**. Charts plot views and customer actions over the selected days. **Search keywords** lists monthly search terms. Low-volume keywords can show as a threshold instead of an exact count.
+
+Impressions count a person once per day. Search keywords are monthly. Google can lag by a few days. If Google cannot be reached, the tab can show the last saved report.
+
+Performance is read-only. Ask Avo to read it; Avo cannot change these numbers.
+
+### Listing
+
+**Use this when:** Customers should see the same name, hours, and booking link on Google that they see on your site.
+
+**You need:** The App connected, a location selected, and Brand details filled in.
+
+**Google categories** are what appear on Search and Maps. They are not the industry used on your site. Choose a **Primary Google category**. You can add extra categories. A suggested category from your Hacado industry may appear when none is set yet.
+
+**Hacado and Google** compares each field side by side: **Name**, **Phone**, **Address**, **Description**, **Website**, **Appointment link**, **Categories**, **Regular hours**, and **Special hours**. Each row is **Match**, **Different**, or **Can't import**. Name, address, and categories also show **Needs confirmation**.
+
+1. Turn on the fields that differ, or click **Turn on all that differ**.
+2. To copy Google into Hacado, click **Import from Google**.
+3. To copy Hacado onto Google, tick **Confirm updating name, address, or categories on Google** when those fields are selected, then click **Update Google listing**.
+
+Matching fields stay as they are. Special hours that Google stores as dates can only import if [Weekly schedule](/docs/apps/weekly-schedule) is installed; those rows show **Can't import** until then. Staff hours stay in Hacado and are not sent to Google.
+
+Name, address, and categories never update automatically. Changing them in Hacado does not change Google until you select those fields, confirm, and click **Update Google listing**. Importing from Google does not bounce those values back to Google.
+
+### Reviews
+
+**Use this when:** You want to read Google reviews and post an owner reply from Hacado.
+
+**You need:** The App connected, a location selected, and a verified listing. Unverified listings return no reviews.
+
+1. Open **Reviews**.
+2. Check the average rating and review count at the top.
+3. Choose **Newest first** or **Unanswered first**. Unanswered first puts reviews without an owner reply at the top, then newest.
+4. Click **Refresh** if you want Google's latest reviews right now. Hacado also checks in the background about every 30 minutes.
+5. Use **Previous** and **Next** when there are more than ten reviews.
+
+Each card shows the reviewer, stars, **Needs reply** or **Replied**, the comment, photos they attached, and your owner reply. Star-only reviews show **No written comment**. Click a photo to view it larger.
+
+6. Click **Reply**, or **Edit reply** if you already answered. Write the reply, or click **Ask Avo…** or **Write reply**, then **Post reply** or **Update reply**.
+7. To remove an owner reply from Google, click **Delete reply** and confirm.
+
+New unanswered reviews send a dashboard notice and a browser push to owners and admins who can use company Apps. Opening the notice jumps to that review. The first load after you connect does not notify. New customer reviews do not appear in [Activity](/docs/activity); posting or editing a reply does. Replies follow Google's length limit and are public on the listing after you post.
+
+To put the same reviews on a page, see [Show Google reviews on a page](#show-google-reviews-on-a-page).
+
+### Photos
+
+**Use this when:** You want listing photos on Google to come from public files in Assets.
+
+**You need:** The App connected, a location selected, and a public photo in Assets. Google can fetch only public files that are reachable on your website.
+
+1. Open **Photos**.
+2. Click **Add photo to Google**.
+3. Choose a **public** photo from Assets.
+4. Pick a photo type: **Cover**, **Profile**, **Exterior**, **Interior**, **Product**, **At work**, **Team**, or **Additional**.
+5. Add it. Use **Previous** and **Next** when there are more photos than fit on one page.
+
+Each card shows the photo and its type. **Remove** deletes it from the Google listing after you confirm. Private files cannot be sent to Google.
+
+### Posts
+
+**Use this when:** You want to publish a Google post from Hacado.
+
+**You need:** The App connected and a location selected. Optional photos must be public Assets.
+
+1. Open **Posts**.
+2. Click **Publish post**.
+3. Write the post. Click **Ask Avo…** or **Write post** to draft the text in the dialog.
+4. Optionally choose a type: **Update**, **Event**, or **Offer**. Events also need a title and dates.
+5. Optionally add a public photo and a button (**Book** by default, or **Order**, **Shop**, **Learn more**, **Sign up**, **Call**). Buttons other than **Call** need a link.
+6. Click **Publish post**.
+
+Each card shows the type, status, text, photo, and button. **Edit post** can change the text, photo, and button. You cannot change the type after a post is published. **Delete post** removes it from Google after you confirm.
+
+Use **Previous** and **Next** when there are more posts than fit on one page. An Avo insight can open this tab with a saved draft already in the dialog.
+
+### Settings
+
+**Use this when:** You want to choose which listing fields update Google after someone edits Hacado.
+
+**You need:** The App connected and a location selected.
+
+The Google name, address, and categories never update automatically. There is no switch for that.
+
+| Setting                                          | What it does                                                                                                                                                                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Automatically update Google hours**            | Sends company hours, Weekly schedule exceptions, and the business phone after a team member edit. Turn it off if you want Google hours to stay as they are. You can still push hours yourself on **Listing**. |
+| **Push website and booking links automatically** | Sends the site URL and the appointment link when the domain or Brand details change.                                                                                                                         |
+| **Push the business description automatically**  | Optional. Links and markdown are stripped before Google sees the text.                                                                                                                                       |
+
+Changes stay on this tab until you click **Save**.
+
+## Usage
+
+### Show Google reviews on a page
+
+**Use this when:** You want a live reviews section instead of pasted quotes.
+
+**You need:** A verified listing. Unverified listings return no reviews.
+
+1. Open a page in the website builder.
+2. In **Templates**, search for `Google`.
+3. Drag **Google reviews** onto the canvas.
+
+The template is a heading plus **Google reviews**. Inside it, a **Repeatable** card shows the author, a **[Rating Stars](/docs/website/blocks/rating-stars)** block bound to `{{ review.rating }}`, and the comment. The block always shows Google attribution and does not hide lower ratings. See [Blocks from apps](/docs/website/blocks/blocks-from-apps).
+
+If [Automatic structured data](/docs/apps/automatic-structured-data) is on, the site JSON-LD uses the same Google average and review count.
+
+### Ask Avo to manage the listing
+
+**Use this when:** You want Avo to read or change the Google listing.
+
+**You need:** The App connected, a location selected, and Avo available.
+
+Ask Avo to show the listing, read performance or search keywords, list reviews, update the Google name or hours, turn automatic hours updates off, add a public photo, publish a post, or draft a review reply. Avo proposes listing changes. Apply them after you review the proposal. Name, address, and categories still need confirmation because they are primary fields on Google. Performance is read-only. Review replies are not posted until you apply the proposal.
+
+When Google Business Profile is connected, **[Avo Insights](/docs/avo/insights)** can flag unanswered reviews, a stale Google post, listing fields that differ from Hacado, or a drop in Google views. Insights do not post a reply or publish a post until you approve that step.
+
+To draft post text in the New post dialog, click **Ask Avo…** or **Write post**. Avo fills the open dialog. Review the text, then publish.
+
+## Troubleshooting
+
+**Needs attention says Finish Google Business Profile setup.** Sign-in worked and no location is selected. Open the App and choose one.
+
+**The status says Failed to load Google Business Profile locations.** Reconnect with an account that can manage the listing. If Google returns an access error, the Cloud project may still be waiting for API approval.
+
+**Reviews is empty.** The listing may be unverified, or Google has no reviews yet. Unverified listings show a note on the **Reviews** tab.
+
+**Reviews look out of date.** Click **Refresh**. If Google was just updated, wait a few minutes and try again.
+
+**Photos or posts fail to load.** The Google Cloud project also needs the Google My Business API for media and local posts, in addition to the listing APIs.
+
+**The app says Google sign-in expired.** The refresh token is no longer valid (revoked access). Open the App and reconnect.
+
+**Special hours say Weekly schedule is required.** Google has dated hours that Hacado can store only as Weekly schedule exceptions.
+
+## Removing the App
+
+1. Open **Apps**, then **Installed apps**.
+2. Click **Disconnect app** on the Google Business Profile card.
+3. Confirm **Disconnect**.
+
+### What changes afterward
+
+- Hacado stops syncing the listing and stops refreshing reviews.
+- Review blocks on the site ask you to connect the App again.
+- The Google listing itself is not deleted.

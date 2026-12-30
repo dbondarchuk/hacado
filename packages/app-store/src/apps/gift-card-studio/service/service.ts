@@ -20,6 +20,7 @@ import {
   DemoArguments,
   IAIAgentProvider,
   IAIToolsProvider,
+  IAvoActionProvider,
   ICommandSearchProvider,
   ICommunicationTemplatesProvider,
   IConnectedApp,
@@ -61,6 +62,10 @@ import { canUseFeature } from "@hacado/utils/subscription";
 import { randomBytes } from "crypto";
 import { DateTime } from "luxon";
 import { matchAppAdminRoute } from "../../../lib/admin-route";
+import {
+  parseAvoAction,
+  rejectUnknownAvoAction,
+} from "../../../lib/avo-action";
 import { getGiftCardAiAction } from "../ai/actions";
 import { runGiftCardAiGenerate } from "../ai/run";
 import {
@@ -302,6 +307,7 @@ export class GiftCardStudioConnectedApp
     ICommandSearchProvider,
     IAIToolsProvider,
     IAIAgentProvider,
+    IAvoActionProvider,
     IAvoInsightMaterialProvider
 {
   public getInsightMaterialAssets(
@@ -575,6 +581,53 @@ export class GiftCardStudioConnectedApp
       default:
         return { resource: "app", action: "useCompany" } as const;
     }
+  }
+
+  public getRequiredPermissionForAvoAction(
+    _appData: ConnectedAppData,
+    action: string,
+  ) {
+    switch (action) {
+      case CreatePurchasedGiftCardActionType:
+        return { resource: "giftCard", action: "create" } as const;
+      case CreateDesignActionType:
+      case UpdateDesignActionType:
+        return { resource: "giftCard", action: "update" } as const;
+      default:
+        return { resource: "app", action: "useCompany" } as const;
+    }
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+    _source?: EventSource,
+    request?: Request,
+  ) {
+    const schema = {
+      [CreateDesignActionType]: adminSchemas.createDesignActionSchema,
+      [UpdateDesignActionType]: adminSchemas.updateDesignActionSchema,
+      [CreatePurchasedGiftCardActionType]:
+        adminSchemas.createPurchasedGiftCardActionSchema,
+    }[action];
+
+    if (!schema) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(
+      schema,
+      payload,
+      "invalid_gift_card_studio_request",
+    );
+
+    return this.runAdminOperation(
+      appData,
+      action,
+      data,
+      request ?? new Request("http://localhost"),
+      user,
+    );
   }
 
   public async processAdminCall(
@@ -2869,6 +2922,9 @@ export class GiftCardStudioConnectedApp
           "For small field patches prefer propose_update_gift_card_design.",
           "Returns an edit link after save.",
         ].join(" "),
+        auth: {
+          requiredPermission: { resource: "giftCard", action: "update" },
+        },
         inputSchema: {
           type: "object",
           properties: {

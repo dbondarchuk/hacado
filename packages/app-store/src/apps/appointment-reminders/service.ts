@@ -14,6 +14,7 @@ import {
   CustomerAppointmentTextOffer,
   IAIAgentProvider,
   IAIToolsProvider,
+  IAvoActionProvider,
   ICommunicationTemplatesProvider,
   IConnectedApp,
   IConnectedAppProps,
@@ -30,6 +31,7 @@ import { dispatchAppointmentEventPayload } from "@hacado/utils/appointment-event
 import { parseJSON } from "@hacado/utils/fetch-with-json";
 import { readHttpQuery } from "@hacado/utils/http-query";
 import { matchAppAdminRoute } from "../../lib/admin-route";
+import { parseAvoAction, rejectUnknownAvoAction } from "../../lib/avo-action";
 import { getAppointmentReminderAiAction } from "./ai/actions";
 import { runAppointmentReminderAiGenerate } from "./ai/run";
 import {
@@ -137,7 +139,8 @@ export default class AppointmentRemindersConnectedApp
     ICommunicationTemplatesProvider,
     ICustomerAppointmentTextMessage,
     IAIToolsProvider,
-    IAIAgentProvider
+    IAIAgentProvider,
+    IAvoActionProvider
 {
   protected readonly loggerFactory: LoggerFactory;
   protected readonly repository: AppointmentRemindersRepository;
@@ -181,6 +184,35 @@ export default class AppointmentRemindersConnectedApp
 
   public getRequiredPermissionForAdminCall() {
     return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public getRequiredPermissionForAvoAction() {
+    return { resource: "app", action: "useCompany" } as const;
+  }
+
+  public async processAvoAction(
+    appData: ConnectedAppData,
+    action: string,
+    payload: Record<string, unknown>,
+  ) {
+    const schema = {
+      [adminSchemas.CreateNewAppointmentReminderActionType]:
+        adminSchemas.createNewAppointmentReminderActionSchema,
+      [adminSchemas.UpdateAppointmentReminderActionType]:
+        adminSchemas.updateAppointmentReminderActionSchema,
+      [adminSchemas.DeleteAppointmentRemindersActionType]:
+        adminSchemas.deleteAppointmentRemindersActionSchema,
+    }[action];
+
+    if (!schema) rejectUnknownAvoAction(action);
+
+    const data = parseAvoAction(
+      schema,
+      payload,
+      "invalid_appointment_reminders_request",
+    );
+
+    return this.runAdminOperation(appData, action, data);
   }
 
   public async processAdminCall(
@@ -630,6 +662,9 @@ export default class AppointmentRemindersConnectedApp
           "Do not invent template ids. Omit them to keep the built-in message.",
           "Returns an edit link after save.",
         ].join(" "),
+        auth: {
+          requiredPermission: { resource: "app", action: "useCompany" },
+        },
         inputSchema: {
           type: "object",
           properties: {

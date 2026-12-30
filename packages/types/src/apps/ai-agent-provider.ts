@@ -1,4 +1,5 @@
 import type { AskUserRequest } from "../ai";
+import type { RequiredPermission } from "../users/permissions";
 import type { ConnectedAppData } from "./connected-app.data";
 
 /** Descriptor returned by apps that declare `ai-agent-provider`. */
@@ -9,6 +10,14 @@ export type AIAgentDescriptor = {
   /** When Avo / callers should choose this agent. */
   description: string;
   inputSchema?: Record<string, unknown>;
+  /**
+   * Same host gate as app AI tools. When omitted, listing/run defaults to
+   * `app:useCompany` for company apps and `app:useUser` for member apps.
+   */
+  auth?: {
+    requiredPermission?: RequiredPermission;
+    subscriptionFeature?: string;
+  };
 };
 
 export type AIAgentRunContext = {

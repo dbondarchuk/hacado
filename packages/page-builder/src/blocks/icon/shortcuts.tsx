@@ -9,6 +9,14 @@ export const iconShortcuts: Shortcut<IconStylesSchema>[] = [
     inputType: "combobox",
     options: [
       {
+        label: "builder.pageBuilder.blocks.icon.sizes.xsmall",
+        value: "xsmall",
+        targetStyles: {
+          width: { value: 0.825, unit: "rem" },
+          height: { value: 0.825, unit: "rem" },
+        },
+      },
+      {
         label: "builder.pageBuilder.blocks.icon.sizes.small",
         value: "small",
         targetStyles: {

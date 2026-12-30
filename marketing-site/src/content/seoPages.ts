@@ -977,6 +977,10 @@ export const integrationLandingPages: SeoLandingPage[] = [
         href: "https://docs.hacado.com/docs/apps/google-analytics",
       },
       { label: "Pricing", href: "/pricing" },
+      {
+        label: "Google Business Profile",
+        href: "/integrations/google-business-profile",
+      },
     ],
     faqs: [
       {
@@ -991,6 +995,67 @@ export const integrationLandingPages: SeoLandingPage[] = [
     cta: {
       title: "Connect Google Analytics",
       body: "Apps → Store → Google Analytics. Pick a web data stream to finish setup.",
+    },
+  },
+  {
+    slug: "integrations/google-business-profile",
+    seoTitle: "Google Business Profile for Booking Websites | Hacado",
+    seoDescription:
+      "Connect one Google Business Profile listing to Hacado. Sync hours and booking links, reply to Google reviews, publish posts, read Maps performance, and show live reviews on your site.",
+    keywords: [
+      "google business profile booking website",
+      "google reviews on booking site",
+      "google my business salon software",
+      "hacado google business profile",
+    ],
+    heroEyebrow: "Google Business Profile",
+    heroTitle: "Maps, reviews, and hours that match the book",
+    heroBody:
+      "Connect one Google listing. Hacado compares it with your workspace, lets you reply to reviews and publish posts, and can put the same Google reviews on a page.",
+    image: "/assets/photos/compare-hub-business-review.jpg",
+    sections: [
+      {
+        title: "One listing, compared with Hacado",
+        body: "Name, phone, address, hours, website, and appointment link sit side by side. Import from Google or push Hacado onto the listing. Name, address, and categories are primary on Google - they never update automatically.",
+      },
+      {
+        title: "Reviews you can answer from the dashboard",
+        body: "Read Google reviews, post an owner reply, and get a notice when a new unanswered review lands. Drag a Google reviews block onto a page so the same stars show on your site, with Google attribution.",
+      },
+      {
+        title: "Posts, photos, and performance",
+        body: "Publish a Google post, send public Assets as listing photos, and read Search and Maps impressions, clicks, calls, and directions. Ask Avo to draft a reply or a post; you still apply before anything goes live.",
+      },
+    ],
+    links: [
+      { label: "Website builder", href: "/features/website-builder" },
+      { label: "All integrations", href: "/integrations" },
+      {
+        label: "Google Analytics 4",
+        href: "/integrations/google-analytics",
+      },
+      {
+        label: "Docs: Google Business Profile",
+        href: "https://docs.hacado.com/docs/apps/google-business-profile",
+      },
+    ],
+    faqs: [
+      {
+        q: "Which plan includes Google Business Profile?",
+        a: "Solo and Studio. Connect it from Apps → Store, then pick the listing.",
+      },
+      {
+        q: "Can I connect more than one location?",
+        a: "One workspace has one Google listing. Pick the location that matches your business.",
+      },
+      {
+        q: "Why are reviews empty?",
+        a: "Unverified listings return no reviews from Google. Verify the listing, then refresh. Star-only reviews still show; they just have no written comment.",
+      },
+    ],
+    cta: {
+      title: "Connect Google Business Profile",
+      body: "Apps → Store → Google Business Profile. Pick a location to finish setup.",
     },
   },
 ];

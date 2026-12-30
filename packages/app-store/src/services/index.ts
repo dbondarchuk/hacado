@@ -29,6 +29,8 @@ import { GIFT_CARD_STUDIO_APP_NAME } from "../apps/gift-card-studio/const";
 import { GiftCardStudioConnectedApp } from "../apps/gift-card-studio/service/service";
 import { GOOGLE_ANALYTICS_APP_NAME } from "../apps/google-analytics/const";
 import GoogleAnalyticsConnectedApp from "../apps/google-analytics/service";
+import { GOOGLE_BUSINESS_PROFILE_APP_NAME } from "../apps/google-business-profile/const";
+import GoogleBusinessProfileConnectedApp from "../apps/google-business-profile/service";
 import { GOOGLE_CALENDAR_APP_NAME } from "../apps/google-calendar/const";
 import GoogleCalendarConnectedApp from "../apps/google-calendar/service";
 import { ICS_APP_NAME } from "../apps/ics/const";
@@ -82,6 +84,8 @@ export const AvailableAppServices: Record<
   [GOOGLE_CALENDAR_APP_NAME]: (props) => new GoogleCalendarConnectedApp(props),
   [GOOGLE_ANALYTICS_APP_NAME]: (props) =>
     new GoogleAnalyticsConnectedApp(props),
+  [GOOGLE_BUSINESS_PROFILE_APP_NAME]: (props) =>
+    new GoogleBusinessProfileConnectedApp(props),
   [ICS_APP_NAME]: (props) => new IcsConnectedApp(props),
   [INSTAGRAM_APP_NAME]: (props) => new InstagramConnectedApp(props),
   [CALDAV_APP_NAME]: (props) => new CaldavConnectedApp(props),

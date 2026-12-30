@@ -9,6 +9,12 @@ import type {
 } from "@hacado/types/users";
 import { hasPermission } from "@hacado/utils/permissions";
 import { canUseFeature } from "@hacado/utils/subscription";
+import {
+  canAccessAppAiInstance,
+  loadOwnerMemberIds,
+  resolveAppAiCapabilityAuth,
+  resolveConnectedAppTarget,
+} from "./app-tool-access";
 import { PLATFORM_AI_TOOL_DEFINITIONS } from "./platform/definitions";
 import { executePlatformTool } from "./platform/execute";
 import type { AIToolsSession, CreateAIToolsSessionOptions } from "./types";
@@ -153,6 +159,12 @@ export async function createAIToolsSession(
     tools: string[];
   }> = [];
 
+  let ownerMemberIds: Set<string> | undefined;
+  const getOwnerMemberIds = async () => {
+    ownerMemberIds ??= await loadOwnerMemberIds(services);
+    return ownerMemberIds;
+  };
+
   await services.connectedAppsService.invokeAppsByScope<IAIToolsProvider, void>(
     "ai-tools-provider",
     async (app, service) => {
@@ -172,6 +184,23 @@ export async function createAIToolsSession(
         return;
       }
 
+      const target = resolveConnectedAppTarget(services, app.name);
+      if (
+        !canAccessAppAiInstance(
+          user,
+          app,
+          target,
+          target === "member" ? await getOwnerMemberIds() : new Set(),
+        )
+      ) {
+        logger.debug(
+          { appId: app._id, appName: app.name, target },
+          "Skipped app AI tools for inaccessible instance",
+        );
+
+        return;
+      }
+
       const tools: AppAIToolDefinition[] = await service.listAITools(app);
       const registered: string[] = [];
 
@@ -182,6 +211,7 @@ export async function createAIToolsSession(
           description: tool.description,
           inputSchema: tool.inputSchema,
           ui: tool.ui,
+          auth: resolveAppAiCapabilityAuth(target, tool.auth),
           ...(typeof tool.priority === "number"
             ? { priority: tool.priority }
             : {}),

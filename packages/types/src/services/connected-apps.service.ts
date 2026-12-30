@@ -69,6 +69,24 @@ export interface IConnectedAppsService {
     user: SessionUser,
     source?: EventSource,
   ): Promise<ApiResponse | AppProcessStream | undefined>;
+  getAvoActionPermission(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+  ): Promise<RequiredPermission | undefined>;
+  getAvoActionCriticalGrant(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+  ): Promise<ProcessCriticalGrantRequirement | null>;
+  processAvoAction(
+    appId: string,
+    action: string,
+    payload: Record<string, unknown>,
+    user: SessionUser,
+    source?: EventSource,
+    request?: ApiRequest,
+  ): Promise<unknown>;
   processAppExternalCall(
     appId: string,
     slug: string[],

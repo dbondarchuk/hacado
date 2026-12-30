@@ -11,7 +11,7 @@ import {
   parseSort,
 } from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
-
+import { withAppAiToolsAuth } from "../../../lib/app-ai-tool-auth";
 import { BLOG_APP_NAME } from "../const";
 import { CreateBlogPostActionType, UpdateBlogPostActionType } from "../models";
 import type { BlogRepositoryService } from "../service/repository-service";
@@ -57,7 +57,7 @@ const blogPostToolSchema = {
   additionalProperties: true,
 };
 
-export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const blogAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "get_existing_posts",
     description:
@@ -160,6 +160,11 @@ export const BLOG_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const BLOG_AI_TOOL_DEFINITIONS = withAppAiToolsAuth(
+  blogAiToolDefinitions,
+  { resource: "page", action: "update" },
+);
 
 export async function executeBlogAiTool(
   name: string,

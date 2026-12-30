@@ -29,7 +29,7 @@ On a phone, the dashboard tabs use a menu. Open the current tab's menu and choos
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Scheduling** | Differences in staff availability and opportunities from a connected waitlist.                                                     |
 | **Customers**  | Customers who may be due to return, first-visit follow-ups, birthdays, milestones, and packages nearing renewal or expiry. |
-| **Marketing**  | Upcoming occasions, older gift cards with a remaining balance, and a blog that may need a new post.                        |
+| **Marketing**  | Upcoming occasions, older gift cards with a remaining balance, a blog that may need a new post, and Google Business Profile reviews, posts, listing differences, or a drop in Google activity. |
 | **Operations** | Outstanding appointment balances, no-show patterns, late cancellations, and repeat cancellations by a customer.                                                |
 | **Growth**     | Changes in weekly revenue or booking conversion, and opportunities to offer a service package.                             |
 

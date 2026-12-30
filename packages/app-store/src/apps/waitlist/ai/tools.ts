@@ -10,6 +10,7 @@ import {
 } from "@hacado/ai-tools";
 import type { AppAIToolDefinition, ConnectedAppData } from "@hacado/types/apps";
 
+import { withAppAiToolsAuthByName } from "../../../lib/app-ai-tool-auth";
 import { WAITLIST_APP_NAME } from "../const";
 import {
   CreateWaitlistEntryActionType,
@@ -39,7 +40,7 @@ function genericProposal(
   };
 }
 
-export const WAITLIST_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
+const waitlistAiToolDefinitions: AppAIToolDefinition[] = [
   {
     name: "get_waitlist_entries",
     description: [
@@ -109,6 +110,21 @@ export const WAITLIST_AI_TOOL_DEFINITIONS: AppAIToolDefinition[] = [
     },
   },
 ];
+
+export const WAITLIST_AI_TOOL_DEFINITIONS = withAppAiToolsAuthByName(
+  waitlistAiToolDefinitions,
+  {
+    get_waitlist_entries: { resource: "appointment", action: "read" },
+    propose_dismiss_waitlist_entries: {
+      resource: "appointment",
+      action: "update",
+    },
+    propose_create_waitlist_entry: {
+      resource: "appointment",
+      action: "create",
+    },
+  },
+);
 
 export async function executeWaitlistAiTool(
   name: string,

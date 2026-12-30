@@ -125,10 +125,11 @@ export function integrationsPage() {
     slug: "integrations",
     headerName: HERO_HEADER_NAME,
     description:
-      "Calendars, video, payments, Instagram, Google Analytics, email, SMS, webhooks, and CardDAV contacts. Turn on only what you need from the app store.",
+      "Calendars, video, payments, Instagram, Google Business Profile, Google Analytics, email, SMS, webhooks, and CardDAV contacts. Turn on only what you need from the app store.",
     keywords: keywords(
       "integrations",
       "Google Calendar",
+      "Google Business Profile",
       "Google Analytics",
       "Instagram",
       "Stripe",
@@ -138,7 +139,7 @@ export function integrationsPage() {
     children: [
       pageHero({
         eyebrow: "Integrations",
-        title: "Calendars, video, money, and analytics - already connected",
+        title: "Calendars, video, money, Maps, and analytics - already connected",
         body: "Turn on only what you need from the app store. Click a card for what it does, why you would use it, and how to connect. ICS is an import for busy time - not an export of your book.",
         image: "/assets/photos/admin-calendar.png",
         overlay: true,
@@ -176,11 +177,15 @@ export function integrationsPage() {
             label: "Google Analytics 4",
             href: "/integrations/google-analytics",
           },
+          {
+            label: "Google Business Profile",
+            href: "/integrations/google-business-profile",
+          },
         ]),
       ]),
       ctaBand(
         "Connect on day one",
-        "Google Calendar and Google Analytics take a couple of clicks after signup. CalDAV and ICS import are in the same store.",
+        "Google Calendar, Google Business Profile, and Google Analytics take a couple of clicks after signup. CalDAV and ICS import are in the same store.",
       ),
     ],
   });
