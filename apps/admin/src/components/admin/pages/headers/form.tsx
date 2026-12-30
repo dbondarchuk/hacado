@@ -1,20 +1,27 @@
 "use client";
 
-import {
-  applyProposalFieldsToForm,
-  useAvoFormSurface,
-} from "@/components/admin/avo";
+import { useAvoFormSurface } from "@/components/admin/avo";
 import type { AvoProposal } from "@hacado/ai-avo/contracts";
 import { pageHeadersApi } from "@hacado/api-sdk/admin/page-headers";
 import { useI18n } from "@hacado/i18n/client";
 import { I18nRichText } from "@hacado/i18n/components";
 import type { AdminKeys } from "@hacado/i18n/keys";
+import {
+  resolveHeaderStyle,
+  resolveHeaderWidth,
+} from "@hacado/page-builder-base/header";
 import { Header } from "@hacado/page-builder-base/reader";
 import { ColorExtendedInput } from "@hacado/page-builder-base/style-inputs";
 import { bodyTextToString, EditableText } from "@hacado/rte";
-import { LinkMenuItem } from "@hacado/types/configuration/styling";
+import {
+  ButtonSizes,
+  ButtonVariants,
+  LinkMenuItem,
+} from "@hacado/types/configuration/styling";
 import {
   getPageHeaderSchemaWithUniqueNameCheck,
+  pageHeaderBorderRadius,
+  pageHeaderCollapsedMenuBehavior,
   pageHeaderLogoNameFontSize,
   pageHeaderLogoNameFontWeight,
   pageHeaderLogoSize,
@@ -43,6 +50,7 @@ import {
   FormMessage,
 } from "@hacado/ui/form";
 import { useDebounceCacheFn } from "@hacado/ui/hooks";
+import { Input } from "@hacado/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -54,6 +62,13 @@ import {
   RadioButtonGroup,
   RadioButtonGroupItem,
 } from "@hacado/ui/radio-button-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hacado/ui/select";
 import { toastPromise } from "@hacado/ui/sonner";
 import {
   ResponsiveTabsList,
@@ -73,36 +88,12 @@ import {
 } from "react-hook-form";
 import { MenuItemCard } from "../../menu-item/menu-item-card";
 import { useCollapsedSortableItems } from "../../menu-item/use-collapsed-sortable-items";
-
-const PAGE_HEADER_SCALAR_KEYS = [
-  "name",
-  "position",
-  "backgroundColor",
-  "textColor",
-  "hideName",
-  "showLogo",
-  "logo",
-  "logoSize",
-  "logoNameFontSize",
-  "logoNameFontWeight",
-  "sticky",
-  "backdropBlur",
-  "shadow",
-  "fullWidth",
-  "allowContentAbove",
-] as const;
-
-const PAGE_HEADER_OBJECT_KEYS = [
-  "menu",
-  "customLogoText",
-  "scrolled",
-  "mobile",
-] as const;
+import { applyPageHeaderFormProposal } from "./form-proposal";
 
 type PageFormValues = PageHeaderUpdateModel;
 
 const RestScrollRow: React.FC<{
-  label: React.ReactNode;
+  label?: React.ReactNode;
   description?: React.ReactNode;
   rest: React.ReactNode;
   scrolled: React.ReactNode;
@@ -113,6 +104,7 @@ const RestScrollRow: React.FC<{
   scrolledLabel: string;
   mobileLabel?: string;
   mobileScrolledLabel?: string;
+  className?: string;
 }> = ({
   label,
   description,
@@ -125,9 +117,10 @@ const RestScrollRow: React.FC<{
   scrolledLabel,
   mobileLabel,
   mobileScrolledLabel,
+  className,
 }) => (
-  <div className="flex flex-col gap-2 border rounded-lg p-4">
-    <div className="text-sm font-medium">{label}</div>
+  <div className={cn("flex flex-col gap-2 border rounded-lg p-4", className)}>
+    {label && <div className="text-sm font-medium">{label}</div>}
     {description ? (
       <p className="text-sm text-muted-foreground">{description}</p>
     ) : null}
@@ -276,32 +269,19 @@ export const PageHeaderForm: React.FC<{
             ? (record.data as Record<string, unknown>)
             : record;
 
-        applyProposalFieldsToForm(
-          form.setValue as (
-            name: string,
-            value: unknown,
-            options?: object,
-          ) => void,
+        applyPageHeaderFormProposal(
+          {
+            getValue: (name) =>
+              form.getValues(name as FieldPath<PageFormValues>),
+            setValue: (name, value) =>
+              form.setValue(name as FieldPath<PageFormValues>, value as never, {
+                shouldDirty: true,
+                shouldValidate: true,
+              }),
+          },
           data,
-          [...PAGE_HEADER_SCALAR_KEYS],
+          record.resetFields,
         );
-
-        for (const key of PAGE_HEADER_OBJECT_KEYS) {
-          const value = data[key];
-          if (value === undefined) continue;
-
-          form.setValue(key as FieldPath<PageFormValues>, value as never, {
-            shouldDirty: true,
-            shouldValidate: true,
-          });
-        }
-
-        if (typeof data.position === "string") {
-          form.setValue("sticky", data.position === "sticky", {
-            shouldDirty: true,
-            shouldValidate: true,
-          });
-        }
       },
     },
     [headerId],
@@ -406,7 +386,18 @@ export const PageHeaderForm: React.FC<{
         <FormItem>
           <FormControl>
             <ColorExtendedInput
-              defaultValue={(field.value as string | null) ?? null}
+              defaultValue={
+                name.startsWith("menuButton.") &&
+                (name.includes(".scrolled.") || name.includes(".mobile."))
+                  ? (field.value as string | null | undefined)
+                  : ((field.value as string | null) ?? null)
+              }
+              inheritLabel={
+                name.startsWith("menuButton.") &&
+                (name.includes(".scrolled.") || name.includes(".mobile."))
+                  ? t("pages.headers.form.inherit")
+                  : undefined
+              }
               nullable
               allowTransparent={allowTransparent}
               onChange={(value) => {
@@ -504,6 +495,12 @@ export const PageHeaderForm: React.FC<{
             <Combobox
               allowClear
               values={options}
+              placeholder={
+                name.startsWith("menuButton.") &&
+                (name.includes(".scrolled.") || name.includes(".mobile."))
+                  ? t("pages.headers.form.inherit")
+                  : undefined
+              }
               className="w-full"
               value={(field.value as string | null | undefined) ?? undefined}
               onItemSelect={(val) => {
@@ -582,6 +579,258 @@ export const PageHeaderForm: React.FC<{
     />
   );
 
+  const widthField = (
+    prefix: "" | "scrolled." | "mobile." | "mobile.scrolled.",
+  ) => (
+    <div className="space-y-2">
+      {(prefix.startsWith("mobile")
+        ? (["base"] as const)
+        : (["base", "xl"] as const)
+      ).map((breakpoint) => (
+        <FormField
+          key={breakpoint}
+          control={form.control}
+          name={`${prefix}width.${breakpoint}` as FieldPath<PageFormValues>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xs">
+                {breakpoint === "base"
+                  ? t("pages.headers.form.widthDefault")
+                  : t(`pages.headers.form.widthBreakpoints.${breakpoint}`)}
+              </FormLabel>
+              <InputGroup>
+                <FormControl>
+                  <Input
+                    type="number"
+                    className={cn(
+                      "min-w-0",
+                      InputGroupInputClasses({ variant: "suffix" }),
+                    )}
+                    min={0}
+                    max={
+                      (field.value as { unit?: string } | undefined)?.unit ===
+                      "%"
+                        ? 100
+                        : 10000
+                    }
+                    step="any"
+                    value={
+                      (field.value as { value?: number } | undefined)?.value ??
+                      ""
+                    }
+                    placeholder={`${t("pages.headers.form.inheritDefault")} (${resolveHeaderWidth(watchedConfig, { base: prefix.startsWith("mobile") ? 0 : 1024, xl: 1280 }[breakpoint], prefix.includes("scrolled"), prefix.startsWith("mobile")) ?? "100%"})`}
+                    disabled={loading}
+                    onChange={(event) =>
+                      field.onChange({
+                        value:
+                          event.target.value === ""
+                            ? undefined
+                            : Number(event.target.value),
+                        unit:
+                          (field.value as { unit?: string } | undefined)
+                            ?.unit ?? "px",
+                      })
+                    }
+                    onBlur={field.onBlur}
+                  />
+                </FormControl>
+                <Select
+                  value={
+                    (field.value as { unit?: string } | undefined)?.unit ?? "px"
+                  }
+                  disabled={loading}
+                  onValueChange={(unit) => {
+                    const value = (
+                      field.value as { value?: number } | undefined
+                    )?.value;
+
+                    field.onChange({
+                      value:
+                        unit === "%" && value !== undefined
+                          ? Math.min(value, 100)
+                          : value,
+                      unit,
+                    });
+                  }}
+                >
+                  <SelectTrigger
+                    className="w-20 shrink-0 rounded-none border-r-0"
+                    aria-label={t("pages.headers.form.widthUnit")}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="px">px</SelectItem>
+                    <SelectItem value="%">%</SelectItem>
+                  </SelectContent>
+                </Select>
+                <InputGroupAddon
+                  className={cn(
+                    InputGroupAddonClasses({ variant: "suffix" }),
+                    "px-1",
+                  )}
+                >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={loading || !field.value}
+                    aria-label={t("pages.headers.form.resetOverride")}
+                    onClick={() => field.onChange(undefined)}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </InputGroupAddon>
+              </InputGroup>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      ))}
+    </div>
+  );
+
+  const radiusField = (
+    name:
+      | "borderRadius"
+      | "scrolled.borderRadius"
+      | "mobile.borderRadius"
+      | "mobile.scrolled.borderRadius",
+    inherit: boolean,
+  ) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormControl>
+            <Select
+              value={
+                !inherit && field.value === "none"
+                  ? "inherit"
+                  : (field.value ?? "inherit")
+              }
+              disabled={loading}
+              onValueChange={(value) =>
+                field.onChange(value === "inherit" ? undefined : value)
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="inherit">
+                  {inherit
+                    ? t("pages.headers.form.inheritDefault")
+                    : t("pages.headers.form.radiusOff")}
+                </SelectItem>
+                {pageHeaderBorderRadius
+                  .filter((radius) => inherit || radius !== "none")
+                  .map((radius) => (
+                    <SelectItem key={radius} value={radius}>
+                      {radius === "none"
+                        ? t("pages.headers.form.radiusOff")
+                        : t(`pages.headers.form.radiusSizes.${radius}`)}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const offsetField = (
+    name:
+      | "topOffset"
+      | "scrolled.topOffset"
+      | "mobile.topOffset"
+      | "mobile.scrolled.topOffset",
+  ) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormControl>
+            <InputGroup>
+              <Input
+                type="number"
+                min={0}
+                className={InputGroupInputClasses({ variant: "suffix" })}
+                value={field.value ?? ""}
+                placeholder={`${t("pages.headers.form.inheritDefault")} (${resolveHeaderStyle(watchedConfig, name.includes("scrolled"), name.startsWith("mobile")).topOffset ?? 0}px)`}
+                disabled={loading}
+                onChange={(event) =>
+                  field.onChange(
+                    event.target.value === ""
+                      ? undefined
+                      : Number(event.target.value),
+                  )
+                }
+                onBlur={field.onBlur}
+              />
+              <InputGroupAddon
+                className={cn(
+                  InputGroupAddonClasses({ variant: "suffix" }),
+                  "px-2",
+                )}
+              >
+                px{" "}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={loading || field.value === undefined}
+                  aria-label={t("pages.headers.form.resetOverride")}
+                  onClick={() => field.onChange(undefined)}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </InputGroupAddon>
+            </InputGroup>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const menuButtonClassField = (
+    name:
+      | "menuButton.className"
+      | "menuButton.scrolled.className"
+      | "menuButton.mobile.className"
+      | "menuButton.mobile.scrolled.className",
+  ) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormControl>
+            <Input
+              value={field.value ?? ""}
+              disabled={loading}
+              placeholder={
+                name === "menuButton.className"
+                  ? t("pages.headers.form.inheritDefault")
+                  : t("pages.headers.form.inherit")
+              }
+              onChange={(event) =>
+                field.onChange(event.target.value || undefined)
+              }
+              onBlur={field.onBlur}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
   const rowLabels = {
     showScrolled,
     restLabel: t("pages.headers.form.defaultColumn"),
@@ -589,6 +838,16 @@ export const PageHeaderForm: React.FC<{
     mobileLabel: t("pages.headers.form.mobileColumn"),
     mobileScrolledLabel: t("pages.headers.form.mobileOnScrollColumn"),
   };
+
+  const menuButtonVariantOptions = ButtonVariants.map((value) => ({
+    value,
+    label: t(`menuItem.buttonVariants.${value}`),
+  }));
+
+  const menuButtonSizeOptions = ButtonSizes.map((value) => ({
+    value,
+    label: t(`menuItem.sizes.${value}`),
+  }));
 
   const logoSizeOptions = pageHeaderLogoSize.map((size) => ({
     label: t(`pages.headers.form.logoSize.values.${size}`),
@@ -740,19 +999,6 @@ export const PageHeaderForm: React.FC<{
 
               <FormField
                 control={form.control}
-                name="fullWidth"
-                render={({ field }) => (
-                  <SwitchCardFormItem
-                    label={t("pages.headers.form.fullWidth")}
-                    description={t("pages.headers.form.fullWidthDescription")}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={loading}
-                  />
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="allowContentAbove"
                 render={({ field }) => (
                   <SwitchCardFormItem
@@ -766,6 +1012,17 @@ export const PageHeaderForm: React.FC<{
                   />
                 )}
               />
+              {position !== "static" && (
+                <RestScrollRow
+                  {...rowLabels}
+                  label={t("pages.headers.form.topOffset")}
+                  description={t("pages.headers.form.topOffsetDescription")}
+                  rest={offsetField("topOffset")}
+                  scrolled={offsetField("scrolled.topOffset")}
+                  mobile={offsetField("mobile.topOffset")}
+                  mobileScrolled={offsetField("mobile.scrolled.topOffset")}
+                />
+              )}
               <RestScrollRow
                 {...rowLabels}
                 label={t("pages.headers.form.backgroundColor.label")}
@@ -776,6 +1033,242 @@ export const PageHeaderForm: React.FC<{
                 mobileScrolled={colorField("mobile.scrolled.backgroundColor")}
               />
 
+              {showScrolled && (
+                <RestScrollRow
+                  {...rowLabels}
+                  label={t("pages.headers.form.backdropBlur")}
+                  description={t("pages.headers.form.backdropBlurDescription")}
+                  rest={booleanField("backdropBlur")}
+                  scrolled={booleanField("scrolled.backdropBlur", true)}
+                  mobile={booleanField("mobile.backdropBlur", true)}
+                  mobileScrolled={booleanField(
+                    "mobile.scrolled.backdropBlur",
+                    true,
+                  )}
+                />
+              )}
+
+              <RestScrollRow
+                {...rowLabels}
+                label={t("pages.headers.form.headerShadow")}
+                description={t("pages.headers.form.headerShadowDescription")}
+                rest={booleanField("shadow")}
+                scrolled={booleanField("scrolled.shadow", true)}
+                mobile={booleanField("mobile.shadow", true)}
+                mobileScrolled={booleanField("mobile.scrolled.shadow", true)}
+              />
+              {position !== "static" && (
+                <FormField
+                  control={form.control}
+                  name="useCustomWidth"
+                  render={({ field }) => (
+                    <SwitchCardFormItem
+                      label={t("pages.headers.form.headerWidth")}
+                      description={t(
+                        "pages.headers.form.headerWidthDescription",
+                      )}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={loading}
+                    >
+                      {field.value && (
+                        <>
+                          <RestScrollRow
+                            {...rowLabels}
+                            rest={widthField("")}
+                            scrolled={widthField("scrolled.")}
+                            mobile={widthField("mobile.")}
+                            mobileScrolled={widthField("mobile.scrolled.")}
+                            className="mt-2 border-none p-0 rounded-none"
+                          />
+                          <RestScrollRow
+                            {...rowLabels}
+                            label={t("pages.headers.form.cornerRadius")}
+                            rest={radiusField("borderRadius", false)}
+                            scrolled={radiusField(
+                              "scrolled.borderRadius",
+                              true,
+                            )}
+                            mobile={radiusField("mobile.borderRadius", true)}
+                            mobileScrolled={radiusField(
+                              "mobile.scrolled.borderRadius",
+                              true,
+                            )}
+                            className="mt-2 border-none p-0 rounded-none"
+                          />
+                        </>
+                      )}
+                    </SwitchCardFormItem>
+                  )}
+                />
+              )}
+              <FormField
+                control={form.control}
+                name="fullWidthContent"
+                render={({ field }) => (
+                  <SwitchCardFormItem
+                    label={t("pages.headers.form.fullWidth")}
+                    description={t("pages.headers.form.fullWidthDescription")}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={loading}
+                  />
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="collapseMenuOnOverflow"
+                render={({ field }) => (
+                  <SwitchCardFormItem
+                    label={t("pages.headers.form.collapseMenuOnOverflow")}
+                    description={t(
+                      "pages.headers.form.collapseMenuOnOverflowDescription",
+                    )}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={loading}
+                  >
+                    {field.value && (
+                      <FormField
+                        control={form.control}
+                        name="collapsedMenuBehavior"
+                        render={({ field: behavior }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {t(
+                                "pages.headers.form.collapsedMenuBehavior.label",
+                              )}
+                            </FormLabel>
+                            <FormControl>
+                              <Select
+                                value={behavior.value ?? "drawer"}
+                                onValueChange={behavior.onChange}
+                                disabled={loading}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {pageHeaderCollapsedMenuBehavior.map(
+                                    (value) => (
+                                      <SelectItem key={value} value={value}>
+                                        {t(
+                                          `pages.headers.form.collapsedMenuBehavior.${value}`,
+                                        )}
+                                      </SelectItem>
+                                    ),
+                                  )}
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                "pages.headers.form.collapsedMenuBehavior.description",
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </SwitchCardFormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="useCustomMenuButton"
+                render={({ field }) => (
+                  <SwitchCardFormItem
+                    label={t("pages.headers.form.menuButtonStyle")}
+                    description={t(
+                      "pages.headers.form.menuButtonStyleDescription",
+                    )}
+                    checked={field.value ?? Boolean(watchedConfig?.menuButton)}
+                    onCheckedChange={field.onChange}
+                    disabled={loading}
+                  >
+                    {(field.value ?? Boolean(watchedConfig?.menuButton)) && (
+                      <div className="flex flex-col gap-4 pt-2">
+                        <RestScrollRow
+                          {...rowLabels}
+                          label={t("menuItem.fields.variant")}
+                          rest={enumField(
+                            "menuButton.variant",
+                            menuButtonVariantOptions,
+                          )}
+                          scrolled={enumField(
+                            "menuButton.scrolled.variant",
+                            menuButtonVariantOptions,
+                          )}
+                          mobile={enumField(
+                            "menuButton.mobile.variant",
+                            menuButtonVariantOptions,
+                          )}
+                          mobileScrolled={enumField(
+                            "menuButton.mobile.scrolled.variant",
+                            menuButtonVariantOptions,
+                          )}
+                          className="border-0 p-0"
+                        />
+                        <RestScrollRow
+                          {...rowLabels}
+                          label={t("menuItem.fields.size")}
+                          rest={enumField(
+                            "menuButton.size",
+                            menuButtonSizeOptions,
+                          )}
+                          scrolled={enumField(
+                            "menuButton.scrolled.size",
+                            menuButtonSizeOptions,
+                          )}
+                          mobile={enumField(
+                            "menuButton.mobile.size",
+                            menuButtonSizeOptions,
+                          )}
+                          mobileScrolled={enumField(
+                            "menuButton.mobile.scrolled.size",
+                            menuButtonSizeOptions,
+                          )}
+                          className="border-0 p-0"
+                        />
+                        <RestScrollRow
+                          {...rowLabels}
+                          label={t("menuItem.fields.textColor")}
+                          rest={colorField("menuButton.textColor", false)}
+                          scrolled={colorField(
+                            "menuButton.scrolled.textColor",
+                            false,
+                          )}
+                          mobile={colorField(
+                            "menuButton.mobile.textColor",
+                            false,
+                          )}
+                          mobileScrolled={colorField(
+                            "menuButton.mobile.scrolled.textColor",
+                            false,
+                          )}
+                          className="border-0 p-0"
+                        />
+                        <RestScrollRow
+                          {...rowLabels}
+                          label={t("menuItem.fields.additionalClasses")}
+                          rest={menuButtonClassField("menuButton.className")}
+                          scrolled={menuButtonClassField(
+                            "menuButton.scrolled.className",
+                          )}
+                          mobile={menuButtonClassField(
+                            "menuButton.mobile.className",
+                          )}
+                          mobileScrolled={menuButtonClassField(
+                            "menuButton.mobile.scrolled.className",
+                          )}
+                          className="border-0 p-0"
+                        />
+                      </div>
+                    )}
+                  </SwitchCardFormItem>
+                )}
+              />
               <RestScrollRow
                 {...rowLabels}
                 label={t("pages.headers.form.textColor.label")}
@@ -878,31 +1371,6 @@ export const PageHeaderForm: React.FC<{
                 scrolled={logoTextField("scrolled.customLogoText")}
                 mobile={logoTextField("mobile.customLogoText")}
                 mobileScrolled={logoTextField("mobile.scrolled.customLogoText")}
-              />
-
-              {showScrolled && (
-                <RestScrollRow
-                  {...rowLabels}
-                  label={t("pages.headers.form.backdropBlur")}
-                  description={t("pages.headers.form.backdropBlurDescription")}
-                  rest={booleanField("backdropBlur")}
-                  scrolled={booleanField("scrolled.backdropBlur", true)}
-                  mobile={booleanField("mobile.backdropBlur", true)}
-                  mobileScrolled={booleanField(
-                    "mobile.scrolled.backdropBlur",
-                    true,
-                  )}
-                />
-              )}
-
-              <RestScrollRow
-                {...rowLabels}
-                label={t("pages.headers.form.headerShadow")}
-                description={t("pages.headers.form.headerShadowDescription")}
-                rest={booleanField("shadow")}
-                scrolled={booleanField("scrolled.shadow", true)}
-                mobile={booleanField("mobile.shadow", true)}
-                mobileScrolled={booleanField("mobile.scrolled.shadow", true)}
               />
             </TabsContent>
 

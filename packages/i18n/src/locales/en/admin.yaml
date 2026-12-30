@@ -1745,8 +1745,41 @@ pages:
       showLogoDescription: Should be logo showed in header
       hideName: Hide name
       hideNameDescription: Hide the business name next to the logo
-      fullWidth: Full width
-      fullWidthDescription: Stretch header content across the full viewport instead of the page container
+      fullWidth: Full-width content
+      collapseMenuOnOverflow: Collapse desktop menu when space is limited
+      collapseMenuOnOverflowDescription: Show a menu button when the logo and navigation no longer fit side by side.
+      menuButtonStyle: Custom menu button
+      menuButtonStyleDescription: Style the hamburger button for desktop and mobile headers.
+      collapsedMenuBehavior:
+        label: Collapsed menu style
+        description: The item marked to show on mobile stays visible beside the menu button.
+        drawer: Side drawer
+        dropdown: Dropdown panel
+        expand: Expanded header panel
+        more: More menu (keep links visible)
+      fullWidthDescription: Stretch the content across the header instead of the page container
+      resetOverride: Reset override
+      cornerRadius: Corner radius
+      radiusSizes:
+        sm: Extra small
+        default: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
+        2xl: Double extra large
+        3xl: Triple extra large
+        full: Full
+      radiusOff: Off
+      widthUnit: Width unit
+      headerWidth: Custom header width
+      headerWidthDescription: Maximum width for each screen size, in px or %. Leave empty to inherit; the default is full width.
+      widthBreakpoints:
+        xl: Large desktops (1280px and up)
+      widthDefault: Default
+      widthPlaceholder: Inherit (e.g. 1200px or 90%)
+      topOffset: Top offset
+      topOffsetDescription: Distance from the top of the viewport, in pixels. Leave empty to inherit.
+      offsetPlaceholder: Inherit (default 0)
       allowContentAbove: Allow content above header
       allowContentAboveDescription: Allow page elements to appear above this header.
       logo:
@@ -1826,6 +1859,7 @@ pages:
       mobileSectionDescription: Optional overrides applied on mobile viewports
       overrideYes: Yes
       overrideNo: No
+      inherit: Inherit
       inheritDefault: Inherit default
     positionType:
       static: Static

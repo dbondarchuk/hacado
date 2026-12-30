@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./contracts": "./src/contracts.ts",
+    "./page-header-change": "./src/page-header-change.ts",
     "./context-window": "./src/context-window.ts"
   },
   "dependencies": {

@@ -4,6 +4,11 @@ import {
   type AvoApplyResult,
   type AvoProposal,
 } from "@hacado/ai-avo";
+import {
+  isPageHeaderResetField,
+  mergePageHeaderPatch,
+  resetPageHeaderFields,
+} from "@hacado/ai-avo/page-header-change";
 import { renderToStaticMarkup } from "@hacado/email-builder/static";
 import type { BaseAllKeys } from "@hacado/i18n/keys";
 import {
@@ -1041,6 +1046,14 @@ async function applyPageHeaderChange(
     return errorResult("data is required");
   }
 
+  const resetFields = payload.resetFields;
+  if (
+    resetFields !== undefined &&
+    (!Array.isArray(resetFields) || !resetFields.every(isPageHeaderResetField))
+  ) {
+    return errorResult("Invalid header override fields");
+  }
+
   if (
     pageHeaderAction === "update" ||
     (headerId && pageHeaderAction !== "create")
@@ -1071,13 +1084,36 @@ async function applyPageHeaderChange(
       sticky: existing.sticky,
       backdropBlur: existing.backdropBlur,
       shadow: existing.shadow,
-      fullWidth: existing.fullWidth,
+      fullWidthContent: existing.fullWidthContent,
+      collapseMenuOnOverflow: existing.collapseMenuOnOverflow,
+      collapsedMenuBehavior: existing.collapsedMenuBehavior,
+      useCustomMenuButton: existing.useCustomMenuButton,
+      menuButton: existing.menuButton,
+      useCustomWidth: existing.useCustomWidth,
+      borderRadius: existing.borderRadius,
+      width: existing.width,
+      topOffset: existing.topOffset,
+      allowContentAbove: existing.allowContentAbove,
       scrolled: existing.scrolled,
       mobile: existing.mobile,
     };
 
+    if (resetFields?.length && payload.merge !== true) {
+      return errorResult("Resetting header overrides requires merge");
+    }
+
     if (payload.merge === true) {
-      data = mergeSettingsData(existingFields, data);
+      const definedExisting = Object.fromEntries(
+        Object.entries(existingFields).filter(
+          ([, value]) => value !== undefined,
+        ),
+      );
+
+      data = mergePageHeaderPatch(definedExisting, data);
+    }
+
+    if (resetFields?.length) {
+      data = resetPageHeaderFields(data, resetFields);
     }
 
     const parsed = pageHeaderSchema.safeParse(data);
@@ -1101,6 +1137,10 @@ async function applyPageHeaderChange(
       status: "applied",
       editHref: `/dashboard/pages/headers/${headerId}`,
     };
+  }
+
+  if (resetFields?.length) {
+    return errorResult("Cannot reset overrides on a new header");
   }
 
   const parsed = pageHeaderSchema.safeParse(data);

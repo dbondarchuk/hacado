@@ -1681,8 +1681,41 @@ pages:
       showLogoDescription: Debería mostrarse el logotipo en el encabezado.
       hideName: Ocultar nombre
       hideNameDescription: Ocultar el nombre de la empresa junto al logo
-      fullWidth: Ancho completo
-      fullWidthDescription: Extienda el contenido del encabezado a través de la ventana gráfica completa en lugar del contenedor de la página
+      fullWidth: Contenido de ancho completo
+      collapseMenuOnOverflow: Contraer el menú de escritorio cuando falte espacio
+      collapseMenuOnOverflowDescription: Mostrar un botón de menú cuando el logotipo y la navegación no quepan uno junto al otro.
+      menuButtonStyle: Botón de menú personalizado
+      menuButtonStyleDescription: Personaliza el botón de menú para los encabezados de escritorio y móvil.
+      collapsedMenuBehavior:
+        label: Estilo del menú contraído
+        description: El elemento marcado para móvil permanece visible junto al botón de menú.
+        drawer: Panel lateral
+        dropdown: Panel desplegable
+        expand: Panel de encabezado expandido
+        more: Menú Más (mantener enlaces visibles)
+      fullWidthDescription: Extender el contenido por todo el encabezado en lugar del contenedor de página
+      resetOverride: Restablecer valor
+      cornerRadius: Redondeo de esquinas
+      radiusSizes:
+        sm: Muy pequeño
+        default: Pequeño
+        md: Mediano
+        lg: Grande
+        xl: Muy grande
+        2xl: Doble extra grande
+        3xl: Triple extra grande
+        full: Completo
+      radiusOff: Desactivado
+      widthUnit: Unidad de ancho
+      headerWidth: Ancho personalizado del encabezado
+      headerWidthDescription: Ancho máximo por tamaño de pantalla en px o %. Deja vacío para heredar.
+      widthBreakpoints:
+        xl: Pantallas grandes de escritorio (desde 1280px)
+      widthDefault: Predeterminado
+      widthPlaceholder: Heredar (p. ej. 1200px o 90%)
+      topOffset: Desplazamiento superior
+      topOffsetDescription: Distancia desde la parte superior en píxeles. Deja vacío para heredar.
+      offsetPlaceholder: Heredar (0 por defecto)
       allowContentAbove: Permitir contenido sobre el encabezado
       allowContentAboveDescription: Permitir elementos de página sobre este encabezado.
       logo:
@@ -1762,6 +1795,7 @@ pages:
       mobileSectionDescription: Anulaciones opcionales aplicadas en ventanas gráficas móviles
       overrideYes: Sí
       overrideNo: No
+      inherit: Heredar
       inheritDefault: Heredar valor predeterminado
     positionType:
       static: Estático

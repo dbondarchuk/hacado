@@ -109,6 +109,7 @@ To delete several at once, tick their checkboxes, click **Delete**, and confirm 
 ## Related
 
 - [Header style](/docs/website/headers/style)
+- [Beautiful headers](/docs/website/guides/beautiful-headers)
 - [Above-header content](/docs/website/blocks/above-header)
 - [Header menu](/docs/website/headers/menu)
 - [Page settings](/docs/website/pages/settings)

@@ -1,10 +1,10 @@
 ---
-description: Step-by-step guides for hover effects, animations, polished design, and layout with the Hacado page builder styles.
+description: Step-by-step guides for hover effects, animations, polished design, layout, and headers with Hacado.
 ---
 
 # Styling guides
 
-The pages in **[Styles](/docs/website/styles)** explain one style at a time. These guides put styles together to build something you can see: a card that lifts, a hero that fades in, a section that looks finished.
+The pages in **[Styles](/docs/website/styles)** explain one style at a time. These guides put styles together to build something you can see: a card that lifts, a hero that fades in, a section that looks finished. Header recipes live on the header form, not in Inspect.
 
 | Guide | What you build |
 | --- | --- |
@@ -12,6 +12,7 @@ The pages in **[Styles](/docs/website/styles)** explain one style at a time. The
 | [Animations](/docs/website/guides/animations) | Entrances as the page loads or scrolls into view, staggered rows, attention grabbers, and loops. |
 | [Polished design](/docs/website/guides/polished-design) | Spacing, type, color, corners, and shadows that make a page look finished, on every screen size. |
 | [Layout recipes](/docs/website/guides/layout-recipes) | Rows that wrap, grids, centered columns, sticky headers, text on a photo, and a layout that stacks on phones. |
+| [Beautiful headers](/docs/website/guides/beautiful-headers) | Floating pills, overlay photos, collapse on smaller desktops, and the phone menu. |
 
 ## Before you start
 

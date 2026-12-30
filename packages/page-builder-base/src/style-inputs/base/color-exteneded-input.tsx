@@ -14,10 +14,13 @@ import { COLORS_LIST } from "../../style/helpers/colors";
 
 type Props = DistributiveOmit<
   React.ComponentProps<typeof ColorInput>,
-  "label"
+  "label" | "defaultValue"
 > & {
+  defaultValue: string | null | undefined;
   allowTransparent?: boolean;
   dontAllowCurrentColor?: boolean;
+  /** When supplied, an unset value is distinct from an explicit default. */
+  inheritLabel?: string;
 };
 
 export const ColorExtendedInput: React.FC<Props> = ({
@@ -26,19 +29,28 @@ export const ColorExtendedInput: React.FC<Props> = ({
   nullable,
   allowTransparent = true,
   dontAllowCurrentColor = false,
+  inheritLabel,
 }) => {
-  const [value, setValue] = React.useState(defaultValue);
+  const [value, setValue] = React.useState<string | null | undefined>(
+    defaultValue,
+  );
+
   const t = useI18n("builder");
   const getSelectValue = (value?: string | null) =>
     !value && nullable
-      ? "default"
+      ? value === undefined && inheritLabel
+        ? "inherit"
+        : "default"
       : value?.startsWith("var") ||
           (allowTransparent && value === "transparent") ||
           value === "currentColor"
         ? value
         : "custom";
 
-  const [selectValue, setSelectValue] = React.useState(getSelectValue(value));
+  const [selectValue, setSelectValue] = React.useState<string | undefined>(
+    getSelectValue(value),
+  );
+
   const isCustom = selectValue === "custom";
 
   React.useEffect(() => {
@@ -49,16 +61,23 @@ export const ColorExtendedInput: React.FC<Props> = ({
   }, [defaultValue, setValue]);
 
   const onSelectValueChange = React.useCallback(
-    (val: string) => {
-      setSelectValue(val);
+    (val: string | undefined) => {
+      const selection = val ?? (inheritLabel ? "inherit" : undefined);
+      setSelectValue(selection);
 
       const newValue =
-        val === "default" ? null : val === "custom" ? "0 0% 100%" : val;
+        selection === "inherit"
+          ? undefined
+          : selection === "default"
+            ? null
+            : selection === "custom"
+              ? "0 0% 100%"
+              : selection;
 
       setValue(newValue);
       onChange(newValue as any as string);
     },
-    [onChange],
+    [inheritLabel, onChange],
   );
 
   const colorOptions = COLORS_LIST.filter(
@@ -96,13 +115,14 @@ export const ColorExtendedInput: React.FC<Props> = ({
         <div className="flex flex-row gap-1 w-full">
           <Combobox
             value={selectValue ?? undefined}
-            onItemSelect={(val: string | undefined) =>
-              onSelectValueChange(val as any)
-            }
+            onItemSelect={(val: string | undefined) => onSelectValueChange(val)}
             className="w-full flex-grow"
             size="sm"
             searchLabel={t("pageBuilder.styles.colors.custom")}
             values={[
+              ...(nullable && inheritLabel
+                ? [{ value: "inherit", label: inheritLabel }]
+                : []),
               ...(nullable
                 ? [
                     {

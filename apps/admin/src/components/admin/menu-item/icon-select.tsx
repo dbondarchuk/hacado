@@ -9,6 +9,7 @@ export type IconSelectProps = {
   field: ControllerRenderProps;
   disabled?: boolean;
   allowClear?: boolean;
+  placeholder?: string;
 };
 
 function transformIconName(iconName: IconName): string {

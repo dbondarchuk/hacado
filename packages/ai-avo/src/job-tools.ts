@@ -25,6 +25,7 @@ import {
 } from "@hacado/types/communication";
 
 import type { AvoAgentToolDeps } from "./agents";
+import { isPageHeaderResetField } from "./page-header-change";
 import { getProposalSchemas } from "./proposal-schemas";
 import { MAX_SOFT_OVERFLOW_MINUTES } from "./proposals";
 import { currentAvoAgentDeps } from "./request-agents";
@@ -1126,8 +1127,20 @@ export function createAvoJobTools(
           };
         }
 
-        if (!payload.data || typeof payload.data !== "object") {
+        if (
+          !payload.data ||
+          typeof payload.data !== "object" ||
+          Array.isArray(payload.data)
+        ) {
           return { error: "payload.data object is required" };
+        }
+
+        if (
+          payload.resetFields !== undefined &&
+          (!Array.isArray(payload.resetFields) ||
+            !payload.resetFields.every(isPageHeaderResetField))
+        ) {
+          return { error: "resetFields contains an unsupported header field" };
         }
 
         return makeProposal(
@@ -1140,6 +1153,9 @@ export function createAvoJobTools(
             headerId: stringArg(payload, "headerId") || undefined,
             data: payload.data,
             ...(payload.merge === true ? { merge: true } : {}),
+            ...(Array.isArray(payload.resetFields)
+              ? { resetFields: payload.resetFields }
+              : {}),
           },
         );
       },

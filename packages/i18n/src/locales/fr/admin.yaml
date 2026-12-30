@@ -1681,8 +1681,41 @@ pages:
       showLogoDescription: Le logo devrait être affiché dans l'en-tête
       hideName: Masquer le nom
       hideNameDescription: Masquer le nom de l'entreprise à côté du logo
-      fullWidth: Pleine largeur
-      fullWidthDescription: Étendre le contenu de l'en-tête sur toute la fenêtre d'affichage au lieu du conteneur de page
+      fullWidth: Contenu pleine largeur
+      collapseMenuOnOverflow: Réduire le menu sur ordinateur lorsque l’espace manque
+      collapseMenuOnOverflowDescription: Afficher un bouton de menu lorsque le logo et la navigation ne tiennent plus côte à côte.
+      menuButtonStyle: Bouton de menu personnalisé
+      menuButtonStyleDescription: Personnalisez le bouton de menu pour les en-têtes sur ordinateur et sur mobile.
+      collapsedMenuBehavior:
+        label: Style du menu réduit
+        description: L’élément affiché sur mobile reste visible à côté du bouton de menu.
+        drawer: Panneau latéral
+        dropdown: Panneau déroulant
+        expand: Panneau d’en-tête déployé
+        more: Menu Plus (garder les liens visibles)
+      fullWidthDescription: Étendre le contenu sur toute la largeur de l’en-tête au lieu du conteneur de page
+      resetOverride: Réinitialiser la valeur
+      cornerRadius: Arrondi des coins
+      radiusSizes:
+        sm: Très petit
+        default: Petit
+        md: Moyen
+        lg: Grand
+        xl: Très grand
+        2xl: Double très grand
+        3xl: Triple très grand
+        full: Complet
+      radiusOff: Désactivé
+      widthUnit: Unité de largeur
+      headerWidth: Largeur personnalisée de l’en-tête
+      headerWidthDescription: Largeur maximale par taille d’écran en px ou %. Laisser vide pour hériter.
+      widthBreakpoints:
+        xl: Grands écrans d’ordinateur (à partir de 1280px)
+      widthDefault: Par défaut
+      widthPlaceholder: Hériter (ex. 1200px ou 90%)
+      topOffset: Décalage supérieur
+      topOffsetDescription: Distance du haut de la fenêtre en pixels. Laisser vide pour hériter.
+      offsetPlaceholder: Hériter (0 par défaut)
       allowContentAbove: Autoriser le contenu au-dessus de l’en-tête
       allowContentAboveDescription: Autoriser les éléments de page au-dessus de cet en-tête.
       logo:
@@ -1762,6 +1795,7 @@ pages:
       mobileSectionDescription: Remplacements facultatifs appliqués aux fenêtres mobiles
       overrideYes: Oui
       overrideNo: Non
+      inherit: Hériter
       inheritDefault: Hériter par défaut
     positionType:
       static: Statique

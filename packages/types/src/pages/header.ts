@@ -1,5 +1,8 @@
 import * as z from "zod";
-import { menuItemsWithSubMenuSchema } from "../configuration/styling/menu-item";
+import {
+  buttonMenuItemSchema,
+  menuItemsWithSubMenuSchema,
+} from "../configuration/styling/menu-item";
 import {
   zThemeColorWithCurrentColor,
   zThemeColorWithTransparentAndCurrentColor,
@@ -7,8 +10,27 @@ import {
 import { WithDatabaseId, WithOrganizationId } from "../database";
 import { asOptionalField, Prettify, zAssetName } from "../utils";
 
+export const pageHeaderCollapsedMenuBehavior = [
+  "drawer",
+  "dropdown",
+  "expand",
+  "more",
+] as const;
+
 export const pageHeaderPositionType = ["static", "sticky", "fixed"] as const;
 export type PageHeaderPosition = (typeof pageHeaderPositionType)[number];
+
+export const pageHeaderBorderRadius = [
+  "none",
+  "sm",
+  "default",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
 
 export const pageHeaderLogoSize = [
   "xsmall",
@@ -51,7 +73,71 @@ export const zPageHeaderTextColor = zThemeColorWithCurrentColor;
 
 const zHeaderLogo = asOptionalField(zAssetName).nullable();
 
+const headerWidthValue = z
+  .object({
+    value: z
+      .number()
+      .min(0)
+      .max(10000)
+      .optional()
+      .describe("Width value; percentages are limited to 100."),
+    unit: z
+      .enum(["px", "%"])
+      .describe("Width unit: pixels or percent of the viewport."),
+  })
+  .refine(
+    (width) =>
+      width.unit !== "%" || width.value === undefined || width.value <= 100,
+    {
+      message: "Percentage must be between 0 and 100",
+    },
+  );
+
+const headerWidthSchema = z.object({
+  base: headerWidthValue
+    .optional()
+    .describe("Width below the xl breakpoint; desktop starts at 1024px."),
+  xl: headerWidthValue
+    .optional()
+    .describe(
+      "Desktop width at viewport widths of 1280px and above; inherits base when omitted.",
+    ),
+});
+
+const headerMenuButtonStyleSchema = buttonMenuItemSchema.pick({
+  variant: true,
+  size: true,
+  textColor: true,
+  className: true,
+});
+
+const headerMenuButtonSchema = headerMenuButtonStyleSchema.extend({
+  scrolled: headerMenuButtonStyleSchema
+    .optional()
+    .describe("Menu button appearance overrides when scrolled."),
+  mobile: headerMenuButtonStyleSchema
+    .extend({
+      scrolled: headerMenuButtonStyleSchema
+        .optional()
+        .describe("Mobile menu button appearance overrides when scrolled."),
+    })
+    .optional()
+    .describe("Mobile menu button appearance overrides."),
+});
+
 const pageHeaderScrolledStyleSchema = z.object({
+  borderRadius: z
+    .enum(pageHeaderBorderRadius)
+    .optional()
+    .describe("Corner radius override; none removes rounding."),
+  width: headerWidthSchema
+    .optional()
+    .describe("Custom outer width override for fixed or sticky headers."),
+  topOffset: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Distance in pixels from the top of the viewport."),
   backgroundColor: zPageHeaderBackgroundColor.optional().nullable(),
   textColor: zPageHeaderTextColor.optional().nullable(),
   hideName: z.coerce.boolean<boolean>().optional(),
@@ -72,9 +158,19 @@ export type PageHeaderScrolledStyle = z.infer<
   typeof pageHeaderScrolledStyleSchema
 >;
 
-const pageHeaderMobileStyleSchema = z.object({
-  ...pageHeaderScrolledStyleSchema.shape,
-  scrolled: pageHeaderScrolledStyleSchema.optional(),
+const pageHeaderMobileAppearanceSchema = pageHeaderScrolledStyleSchema.extend({
+  width: z
+    .object({
+      base: headerWidthValue.optional().describe("Mobile outer width."),
+    })
+    .optional()
+    .describe("Custom mobile outer width override."),
+});
+
+const pageHeaderMobileStyleSchema = pageHeaderMobileAppearanceSchema.extend({
+  scrolled: pageHeaderMobileAppearanceSchema
+    .optional()
+    .describe("Mobile appearance overrides when scrolled."),
 });
 
 export const pageHeaderSchema = z.object({
@@ -82,27 +178,98 @@ export const pageHeaderSchema = z.object({
     .string("validation.page.headers.name.required")
     .min(2, "validation.page.headers.name.min")
     .max(256, "validation.page.headers.name.max"),
-  menu: menuItemsWithSubMenuSchema,
-  position: z.enum(pageHeaderPositionType).optional(),
+  menu: menuItemsWithSubMenuSchema.describe(
+    "Header navigation items; replacing this array replaces the entire menu.",
+  ),
+  position: z
+    .enum(pageHeaderPositionType)
+    .optional()
+    .describe("Static, sticky, or fixed positioning."),
   backgroundColor: zPageHeaderBackgroundColor.optional().nullable(),
   textColor: zPageHeaderTextColor.optional().nullable(),
-  hideName: z.coerce.boolean<boolean>().optional(),
-  showLogo: z.coerce.boolean<boolean>().default(false).optional(),
-  logo: zHeaderLogo,
+  hideName: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .describe("Hide the name displayed beside the logo."),
+  showLogo: z.coerce
+    .boolean<boolean>()
+    .default(false)
+    .optional()
+    .describe("Show the logo image."),
+  logo: zHeaderLogo.describe("Logo asset identifier; use an existing asset."),
   logoSize: z.enum(pageHeaderLogoSize).optional(),
   logoNameFontSize: z.enum(pageHeaderLogoNameFontSize).optional(),
   logoNameFontWeight: z.enum(pageHeaderLogoNameFontWeight).optional(),
-  customLogoText: asOptionalField(z.union([z.string(), z.array(z.any())])),
-  sticky: z.coerce.boolean<boolean>().default(false).optional(),
-  backdropBlur: z.coerce.boolean<boolean>().optional(),
-  shadow: z.coerce.boolean<boolean>().optional().nullable(),
-  /** When true, header content spans the full viewport width instead of the page container. */
-  fullWidth: z.coerce.boolean<boolean>().optional(),
-  /** Allow page-level content to appear above this header. */
-  allowContentAbove: z.coerce.boolean<boolean>().optional(),
-  scrolled: pageHeaderScrolledStyleSchema.optional(),
-  /** Mobile rest style, plus `scrolled` for the mobile on-scroll style. */
-  mobile: pageHeaderMobileStyleSchema.optional(),
+  customLogoText: asOptionalField(
+    z.union([z.string(), z.array(z.any())]),
+  ).describe("Custom text displayed in place of the default logo name."),
+  sticky: z.coerce
+    .boolean<boolean>()
+    .default(false)
+    .optional()
+    .describe("Legacy sticky flag; position takes precedence."),
+  backdropBlur: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .describe("Blur content behind the header."),
+  shadow: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .nullable()
+    .describe("Show a shadow beneath the header."),
+  fullWidthContent: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .describe(
+      "Make the inner header content span its available width instead of the page container.",
+    ),
+  collapseMenuOnOverflow: z
+    .boolean()
+    .optional()
+    .describe("Collapse desktop navigation when menu items do not fit."),
+  collapsedMenuBehavior: z
+    .enum(pageHeaderCollapsedMenuBehavior)
+    .optional()
+    .describe(
+      "Collapsed desktop menu presentation: drawer, dropdown, expand, or more.",
+    ),
+  useCustomMenuButton: z
+    .boolean()
+    .optional()
+    .describe("Use the custom menu button appearance settings."),
+  menuButton: headerMenuButtonSchema
+    .optional()
+    .describe("Menu button appearance and scrolled or mobile overrides."),
+  useCustomWidth: z
+    .boolean()
+    .optional()
+    .describe("Enable custom outer width for fixed or sticky headers."),
+  borderRadius: z
+    .enum(pageHeaderBorderRadius)
+    .optional()
+    .describe("Outer header corner radius; none removes rounding."),
+  width: headerWidthSchema
+    .optional()
+    .describe("Custom outer header widths, enabled by useCustomWidth."),
+  topOffset: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Fixed or sticky header offset from the top, in pixels."),
+  allowContentAbove: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .describe("Allow page content to appear above the header."),
+  scrolled: pageHeaderScrolledStyleSchema
+    .optional()
+    .describe(
+      "Appearance overrides when fixed header is scrolled or sticky header is stuck.",
+    ),
+  mobile: pageHeaderMobileStyleSchema
+    .optional()
+    .describe(
+      "Mobile appearance overrides, including separate scrolled overrides.",
+    ),
 });
 
 export const pageHeaderResponseSchema = z.looseObject({

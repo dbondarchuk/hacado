@@ -1,5 +1,5 @@
 ---
-description: Choose where a header sits, its colors, logo, and name, and how it changes when the page scrolls or opens on a phone.
+description: Choose where a header sits, its width, corners, colors, logo, and menu collapse, and how it changes when the page scrolls or opens on a phone.
 ---
 
 # Header style
@@ -39,9 +39,83 @@ On a phone the menu collapses into a button. Click it, and the items open in a d
 
 Use **Sticky** for a normal bar that is always in reach. Use **Fixed** when the header should sit on top of a large picture at the top of the page.
 
-## Full width
+## Width, corners, and space from the top
 
-**Full width** stretches the content of the header across the whole screen. When it is off, the logo and menu line up with the rest of the page.
+Sticky and fixed headers can sit inset from the edges of the screen, with rounded corners and a gap from the top. That is how a bar turns into a floating pill over the page.
+
+These controls sit on **Style**. They do not appear when **Position** is **Static**, because a static header scrolls with the page and always spans the layout.
+
+### Top offset
+
+**Top offset** is the gap, in pixels, between the top of the screen and the header. Leave a field empty to inherit. The default is 0.
+
+You can set a different offset for **Default**, **On scroll**, **Mobile**, and **Mobile on scroll**.
+
+![The Top offset card, with 16 pixels at the top of the page](/img/website/headers-top-offset.png)
+
+On the website, 16 pixels of space above a sticky or fixed header leaves a strip of the page visible above the bar.
+
+### Custom header width and corner radius
+
+Turn on **Custom header width** to set a maximum width for each screen size, in **px** or **%**. Leave a field empty to inherit. The default is full width.
+
+| Field | When it applies |
+| --- | --- |
+| **Default** | At the top of the page, on a wide screen. |
+| **Large desktops (1280px and up)** | Extra-wide screens. Leave empty to keep **Default**. |
+| **On scroll** | After the visitor scrolls, on a wide screen. |
+| **Mobile** | On a phone. |
+
+**Corner radius** rounds the outer corners of the header. **Off** is square. **Full** makes a pill. You can inherit a different radius on scroll or on a phone.
+
+![Custom header width at 94 percent, with Corner radius Full](/img/website/headers-custom-width.png)
+
+On the website, a header that is a little narrower than the page, with a full radius and a top offset, floats over the content instead of stretching edge to edge.
+
+![The home page after scroll, with a pill-shaped header inset from the sides](/img/website/headers-website-floating.png)
+
+At the top of the page the same header can stay transparent over a picture. The inset width is easier to see after the visitor scrolls and the background fills in.
+
+![The home page at the top, with a transparent header over the hero picture](/img/website/headers-website-overlay.png)
+
+### Full-width content
+
+**Full-width content** stretches the logo and menu across the header itself, instead of lining them up with the page container. It is independent of **Custom header width**: width sets how wide the bar is on the screen; this switch sets how the items sit inside that bar.
+
+![The Full-width content switch, turned off](/img/website/headers-full-width-content.png)
+
+## Collapse the desktop menu
+
+On a phone the menu already becomes a button. **Collapse desktop menu when space is limited** does the same on a wide screen when the logo and the items no longer fit side by side, such as a laptop window or a long menu.
+
+Turn it on, then choose **Collapsed menu style**.
+
+![The collapse switch, turned on, with Collapsed menu style set to Side drawer](/img/website/headers-collapse-menu.png)
+
+![The Collapsed menu style list](/img/website/headers-collapsed-menu-style.png)
+
+| Style | What the visitor sees |
+| --- | --- |
+| **Side drawer** | A menu button opens a panel from the side, the same idea as on a phone. |
+| **Dropdown panel** | The menu opens as a panel under the button. |
+| **Expanded header panel** | The header grows to show the items. |
+| **More menu (keep links visible)** | As many links as fit stay in the bar. The rest move into a **More** menu. |
+
+The item marked **Show on mobile header** stays visible beside the menu button. See **[Header menu](/docs/website/headers/menu)**.
+
+On a phone the menu is always a button. Tap it, and the items open in a drawer.
+
+![The home page on a phone, with the business name and the menu button](/img/website/headers-website-mobile.png)
+
+![The Menu drawer on a phone, with Manage your appointment and Book](/img/website/headers-website-mobile-drawer.png)
+
+### Custom menu button
+
+Turn on **Custom menu button** to style the hamburger for desktop and mobile: variant, size, text color, and extra classes. You can set different values for **On scroll** and **Mobile**.
+
+![The Custom menu button switch, turned off](/img/website/headers-custom-menu-button.png)
+
+Leave it off to use the default button.
 
 ## Content above the header
 
@@ -104,7 +178,7 @@ Leave a field on **Inherit default** to use the main setting. Fill it in only fo
 
 ## Example: a header that floats over a picture
 
-A good model is the **Overlay Header** in the example website. It is **Fixed**, so it floats over the picture at the top of the page. At the top, its **Background** is **Transparent** and its text is light, so the picture shows through. On scroll, the background fills in with a solid color, so the menu stays easy to read over the page.
+A good model is the **Overlay Header** in the example website. It is **Fixed**, so it floats over the picture at the top of the page. At the top, its **Background** is **Transparent** and its text is light, so the picture shows through. On scroll, the background fills in, **Custom header width** is **94%**, **Corner radius** is **Full**, and **Top offset** is **16**, so the bar becomes a pill with space around it.
 
 ![The Overlay Header, with Position Fixed, a transparent Default background, and a solid background on scroll](/img/website/headers-overlay-example.png)
 
@@ -115,12 +189,19 @@ To build one:
 3. Set **Background**, **On scroll**, to a solid color.
 4. Set **Text color**, **Default**, to a color that reads well on your picture.
 5. Set **Text color**, **On scroll**, to a color that reads well on the solid background.
-6. Click **Scrolled** in the preview to check both states, and click **Save**.
+6. Turn on **Custom header width**. Set **Default** to about **94** and **%**.
+7. Set **Corner radius**, **Default**, to **Full**.
+8. Set **Top offset**, **Default**, to **16**.
+9. Click **Scrolled** in the preview to check both states, and click **Save**.
+
+For more recipes, see **[Beautiful headers](/docs/website/guides/beautiful-headers)**.
 
 ### Good to know
 
 - A fixed header sits on top of the page. Put a large picture or a color at the top of the page, or the header will cover the first lines of text. Check the page in **Preview**.
-- A banner at the top of a page and a sticky or fixed header can overlap. See **[Sticky banner](/docs/website/blocks/sticky-banner)** and **[Above-header content](/docs/website/blocks/above-header)**.
+- A banner at the top of a page and a sticky or fixed header can overlap. Raise **Top offset**, or see **[Sticky banner](/docs/website/blocks/sticky-banner)** and **[Above-header content](/docs/website/blocks/above-header)**.
+- **Custom header width** and **Top offset** apply to sticky and fixed headers. A static header stays in the page flow at full layout width.
+- A percentage width is a share of the screen, not of the page container. **94%** leaves a small gap on both sides.
 - Pick text colors that stay readable on both the transparent and the solid background.
 - Settings you leave on **Inherit default** follow the main setting. When you change **Default** later, they change too.
 
@@ -128,5 +209,6 @@ To build one:
 
 - [Headers](/docs/website/headers)
 - [Header menu](/docs/website/headers/menu)
+- [Beautiful headers](/docs/website/guides/beautiful-headers)
 - [Above-header content](/docs/website/blocks/above-header)
 - [Brand](/docs/settings/brand)

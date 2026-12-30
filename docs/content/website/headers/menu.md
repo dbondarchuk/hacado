@@ -132,4 +132,5 @@ Both have the same fields as the item itself, such as **Text color** and **Varia
 
 - [Headers](/docs/website/headers)
 - [Header style](/docs/website/headers/style)
+- [Beautiful headers](/docs/website/guides/beautiful-headers)
 - [Page settings](/docs/website/pages/settings)

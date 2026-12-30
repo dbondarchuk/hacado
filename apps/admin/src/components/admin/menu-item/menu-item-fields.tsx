@@ -34,7 +34,12 @@ import { Input } from "@hacado/ui/input";
 import { Link } from "@hacado/ui/link";
 import { Switch } from "@hacado/ui/switch";
 import { useMemo } from "react";
-import { useFieldArray, UseFormReturn, useWatch } from "react-hook-form";
+import {
+  ControllerRenderProps,
+  useFieldArray,
+  UseFormReturn,
+  useWatch,
+} from "react-hook-form";
 import { IconSelect } from "./icon-select";
 import { SubMenuItemCard, SubMenuItemWithId } from "./sub-menu-item-card";
 import { useCollapsedSortableItems } from "./use-collapsed-sortable-items";
@@ -232,6 +237,34 @@ const AppearanceFields: React.FC<{
   const isAppearanceOverride =
     prefix.endsWith(".scrolled") || prefix.endsWith(".mobile");
 
+  const booleanAppearanceField = (
+    field: ControllerRenderProps<any, string>,
+  ) => {
+    const onValueChange = (value: boolean | undefined) => {
+      field.onChange(value);
+      field.onBlur();
+    };
+
+    return isAppearanceOverride ? (
+      <BooleanSelect
+        className="w-full"
+        disabled={disabled}
+        value={field.value}
+        nullable
+        nullableText={t("pages.headers.form.inherit")}
+        placeholder={t("pages.headers.form.inherit")}
+        onValueChange={onValueChange}
+      />
+    ) : (
+      <BooleanSelect
+        className="w-full"
+        disabled={disabled}
+        value={field.value}
+        onValueChange={onValueChange}
+      />
+    );
+  };
+
   const classNameNeedsDescription =
     type === "icon" ||
     type === "link" ||
@@ -252,7 +285,14 @@ const AppearanceFields: React.FC<{
               <FormLabel>{t("menuItem.fields.textColor")}</FormLabel>
               <FormControl>
                 <ColorExtendedInput
-                  defaultValue={field.value ?? null}
+                  defaultValue={
+                    isAppearanceOverride ? field.value : (field.value ?? null)
+                  }
+                  inheritLabel={
+                    isAppearanceOverride
+                      ? t("pages.headers.form.inherit")
+                      : undefined
+                  }
                   nullable
                   allowTransparent={false}
                   onChange={(value) => {
@@ -277,7 +317,16 @@ const AppearanceFields: React.FC<{
             <FormItem>
               <FormLabel>{t("menuItem.fields.icon")}</FormLabel>
               <FormControl>
-                <IconSelect field={field} disabled={disabled} allowClear />
+                <IconSelect
+                  field={field}
+                  disabled={disabled}
+                  allowClear
+                  placeholder={
+                    isAppearanceOverride
+                      ? t("pages.headers.form.inherit")
+                      : undefined
+                  }
+                />
               </FormControl>
               <FormDescription>
                 {t("menuItem.fields.iconDescription")}
@@ -298,6 +347,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={linkVariantsValues}
@@ -322,6 +376,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={linkSizesValues}
@@ -347,6 +406,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={buttonVariantsValues}
@@ -371,6 +435,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={buttonSizesValues}
@@ -396,6 +465,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={textFontValues}
@@ -422,6 +496,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={textSizesValues}
@@ -443,6 +522,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Combobox
                     allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
                     disabled={disabled}
                     className="flex w-full font-normal text-lg"
                     values={textWeightsValues}
@@ -462,7 +546,16 @@ const AppearanceFields: React.FC<{
               <FormItem>
                 <FormLabel>{t("menuItem.fields.prefixIcon")}</FormLabel>
                 <FormControl>
-                  <IconSelect field={field} disabled={disabled} allowClear />
+                  <IconSelect
+                    field={field}
+                    disabled={disabled}
+                    allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -475,7 +568,16 @@ const AppearanceFields: React.FC<{
               <FormItem>
                 <FormLabel>{t("menuItem.fields.suffixIcon")}</FormLabel>
                 <FormControl>
-                  <IconSelect field={field} disabled={disabled} allowClear />
+                  <IconSelect
+                    field={field}
+                    disabled={disabled}
+                    allowClear
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : undefined
+                    }
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -490,17 +592,7 @@ const AppearanceFields: React.FC<{
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t("menuItem.subMenu.hideChevron")}</FormLabel>
-              <FormControl>
-                <BooleanSelect
-                  className="w-full"
-                  disabled={disabled}
-                  value={field.value}
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    field.onBlur();
-                  }}
-                />
-              </FormControl>
+              <FormControl>{booleanAppearanceField(field)}</FormControl>
               <FormDescription>
                 {t("menuItem.subMenu.hideChevronDescription")}
               </FormDescription>
@@ -522,17 +614,7 @@ const AppearanceFields: React.FC<{
                 <FormLabel>
                   {t("menuItem.fields.doNotCombineClassName")}
                 </FormLabel>
-                <FormControl>
-                  <BooleanSelect
-                    className="w-full"
-                    disabled={disabled}
-                    value={field.value}
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      field.onBlur();
-                    }}
-                  />
-                </FormControl>
+                <FormControl>{booleanAppearanceField(field)}</FormControl>
                 <FormDescription>
                   {t("menuItem.fields.doNotCombineClassNameDescription")}
                 </FormDescription>
@@ -549,9 +631,11 @@ const AppearanceFields: React.FC<{
                 <FormControl>
                   <Input
                     disabled={disabled}
-                    placeholder={t(
-                      "menuItem.fields.additionalClassesPlaceholder",
-                    )}
+                    placeholder={
+                      isAppearanceOverride
+                        ? t("pages.headers.form.inherit")
+                        : t("menuItem.fields.additionalClassesPlaceholder")
+                    }
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     onBlur={field.onBlur}

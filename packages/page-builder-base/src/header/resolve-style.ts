@@ -71,6 +71,86 @@ export function pickHeaderAppearanceValue<T>(
   return atRest;
 }
 
+export function resolveHeaderMenuButtonStyle(
+  config: PageHeaderUpdateModel,
+  isScrolled: boolean,
+  isMobile: boolean,
+) {
+  const rest =
+    (config.useCustomMenuButton ?? Boolean(config.menuButton))
+      ? config.menuButton
+      : undefined;
+
+  const scrolled = rest?.scrolled;
+  const mobile = rest?.mobile;
+  const mobileScrolled = mobile?.scrolled;
+  const pick = <T>(
+    base: T | null | undefined,
+    onScroll: T | null | undefined,
+    onMobile: T | null | undefined,
+    onMobileScroll: T | null | undefined,
+  ) =>
+    pickHeaderAppearanceValue(
+      base,
+      onScroll,
+      onMobile,
+      onMobileScroll,
+      isScrolled,
+      isMobile,
+    );
+
+  return {
+    variant: pick(
+      rest?.variant,
+      scrolled?.variant,
+      mobile?.variant,
+      mobileScrolled?.variant,
+    ),
+    size: pick(rest?.size, scrolled?.size, mobile?.size, mobileScrolled?.size),
+    textColor: pick(
+      rest?.textColor,
+      scrolled?.textColor,
+      mobile?.textColor,
+      mobileScrolled?.textColor,
+    ),
+    className: pick(
+      rest?.className,
+      scrolled?.className,
+      mobile?.className,
+      mobileScrolled?.className,
+    ),
+  };
+}
+
+export function resolveHeaderWidth(
+  config: PageHeaderUpdateModel,
+  viewportWidth: number,
+  isScrolled: boolean,
+  isMobile: boolean,
+) {
+  if (!config.useCustomWidth) return undefined;
+
+  const atViewport = (width: PageHeaderUpdateModel["width"]) => {
+    if (!width) return undefined;
+
+    const value = [
+      viewportWidth >= 1280 ? width.xl : undefined,
+      width.base,
+    ].find((entry) => entry?.value !== undefined);
+
+    return value ? `${value.value}${value.unit}` : undefined;
+  };
+
+  return pickHeaderAppearanceValue(
+    atViewport(config.width),
+    atViewport(config.scrolled?.width),
+    atViewport(config.mobile?.width),
+    atViewport(config.mobile?.scrolled?.width),
+    isScrolled,
+    isMobile,
+  );
+}
+
 export function resolveHeaderStyle(
   config: ScrolledPickSource,
   isScrolled: boolean,
@@ -98,6 +178,18 @@ export function resolveHeaderStyle(
 
   return {
     position,
+    borderRadius: pick(
+      config.borderRadius,
+      scrolled?.borderRadius,
+      mobile?.borderRadius,
+      mobileScrolled?.borderRadius,
+    ),
+    topOffset: pick(
+      config.topOffset,
+      scrolled?.topOffset,
+      mobile?.topOffset,
+      mobileScrolled?.topOffset,
+    ),
     backgroundColor: pick(
       config.backgroundColor,
       scrolled?.backgroundColor,

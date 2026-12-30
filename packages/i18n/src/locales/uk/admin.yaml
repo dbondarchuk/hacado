@@ -1709,8 +1709,41 @@ pages:
       showLogoDescription: Чи повинен логотип показуватися в заголовку
       hideName: Приховати назву
       hideNameDescription: Приховати назву бізнесу поруч із логотипом
-      fullWidth: На всю ширину
-      fullWidthDescription: Розтягнути вміст заголовка на всю ширину екрана замість контейнера сторінки
+      fullWidth: Вміст на всю ширину
+      collapseMenuOnOverflow: Згортати меню на комп’ютерах, коли бракує місця
+      collapseMenuOnOverflowDescription: Показувати кнопку меню, коли логотип і навігація не вміщуються поруч.
+      menuButtonStyle: Власна кнопка меню
+      menuButtonStyleDescription: Налаштуйте вигляд кнопки меню для комп’ютерів і мобільних пристроїв.
+      collapsedMenuBehavior:
+        label: Вигляд згорнутого меню
+        description: Елемент для мобільного заголовка залишається видимим біля кнопки меню.
+        drawer: Бічна панель
+        dropdown: Випадна панель
+        expand: Розгорнута панель заголовка
+        more: Меню «Більше» (залишити посилання видимими)
+      fullWidthDescription: Розтягнути вміст на всю ширину заголовка замість контейнера сторінки
+      resetOverride: Скинути перевизначення
+      cornerRadius: Заокруглення кутів
+      radiusSizes:
+        sm: Дуже малий
+        default: Малий
+        md: Середній
+        lg: Великий
+        xl: Дуже великий
+        2xl: Подвійний дуже великий
+        3xl: Потрійний дуже великий
+        full: Повне
+      radiusOff: Вимкнено
+      widthUnit: Одиниця ширини
+      headerWidth: Власна ширина заголовка
+      headerWidthDescription: Максимальна ширина для кожного розміру екрана в px або %. Порожнє поле успадковує значення.
+      widthBreakpoints:
+        xl: Великі комп’ютери (від 1280px)
+      widthDefault: Типово
+      widthPlaceholder: Успадкувати (наприклад, 1200px або 90%)
+      topOffset: Відступ зверху
+      topOffsetDescription: Відстань від верху екрана в пікселях. Порожнє поле успадковує значення.
+      offsetPlaceholder: Успадкувати (типово 0)
       allowContentAbove: Дозволити вміст над заголовком
       allowContentAboveDescription: Дозволити елементи сторінки над цим заголовком.
       logo:
@@ -1786,6 +1819,7 @@ pages:
       mobileSectionDescription: Необов'язкові перевизначення на мобільних екранах
       overrideYes: Так
       overrideNo: Ні
+      inherit: Успадкувати
       inheritDefault: Як за замовчуванням
     positionType:
       static: Статичний

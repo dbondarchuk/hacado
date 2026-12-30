@@ -6,6 +6,7 @@ const meta: MetaRecord = {
   animations: "Animations",
   "polished-design": "Polished design",
   "layout-recipes": "Layout recipes",
+  "beautiful-headers": "Beautiful headers",
 };
 
 export default meta;

@@ -22,6 +22,10 @@ import * as z from "zod";
 
 import { PLATFORM_AGENT_IDS } from "./agents";
 import {
+  PAGE_HEADER_RESET_FIELDS,
+  PAGE_HEADER_STYLE_NOTES,
+} from "./page-header-change";
+import {
   SYNCED_PAYMENT_ACTION_NOTES,
   SYNCED_PAYMENT_ACTIONS,
 } from "./synced-payment-actions";
@@ -384,6 +388,12 @@ const pageHeaderChangeEnvelope = z.object({
     name: pageHeaderSchema.shape.name.optional(),
     menu: pageHeaderSchema.shape.menu.optional(),
   }),
+  resetFields: z
+    .array(z.enum(PAGE_HEADER_RESET_FIELDS))
+    .optional()
+    .describe(
+      "Fields to unset after the patch so they inherit. For saved headers, use merge:true.",
+    ),
   merge: z
     .boolean()
     .optional()
@@ -786,6 +796,7 @@ function otherGenericBundles(): ProposalSchemaBundle[] {
         "Off the form: platform_listPageChrome then platform_getPageHeader({ headerId }) before update. Never ask the user to paste menu JSON when those are available.",
         "pageHeaderAction create|update. For update set headerId + prefer merge:true. Arrays (menu) replace wholesale - return the full menu with the edited item.",
         "Create requires name + menu under data. Colors use themeColorPresets / HSL / transparent / currentColor.",
+        ...PAGE_HEADER_STYLE_NOTES,
       ],
     },
   ];

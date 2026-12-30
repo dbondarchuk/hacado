@@ -97,8 +97,12 @@ export const baseMenuItemSchema = z.object({
   className: z.string().optional(),
   doNotCombineClassName: z.coerce.boolean<boolean>().optional(),
   textColor: zThemeColor.optional().nullable(),
-  /** Show this item in the mobile header bar (beside the menu button). Only one non-submenu item should use this. */
-  showOnMobileHeader: z.coerce.boolean<boolean>().optional(),
+  showOnMobileHeader: z.coerce
+    .boolean<boolean>()
+    .optional()
+    .describe(
+      "Keep this item visible beside the mobile or collapsed menu button; use on at most one non-submenu item.",
+    ),
 });
 
 export type BaseMenuItem = z.infer<typeof baseMenuItemSchema>;

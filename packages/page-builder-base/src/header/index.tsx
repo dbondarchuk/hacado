@@ -1,6 +1,7 @@
 "use client";
 
 import { usePortalContext } from "@hacado/builder/portal";
+import { useI18n } from "@hacado/i18n/client";
 import { richTextToString, StaticText } from "@hacado/rte/reader";
 import {
   ButtonMenuItem,
@@ -8,7 +9,10 @@ import {
   MenuItem,
   MenuItemWithSubMenu,
 } from "@hacado/types/configuration/styling";
-import { PageHeaderUpdateModel } from "@hacado/types/pages";
+import {
+  PageHeaderUpdateModel,
+  resolvePageHeaderPosition,
+} from "@hacado/types/pages";
 import {
   Accordion,
   AccordionContent,
@@ -25,10 +29,14 @@ import {
 } from "@hacado/ui/dropdown-menu";
 import { Icon } from "@hacado/ui/icon";
 import { Link } from "@hacado/ui/link";
+import { Popover, PopoverContent, PopoverTrigger } from "@hacado/ui/popover";
 import { ChevronDown } from "lucide-react";
 import React, {
   CSSProperties,
   useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -38,11 +46,25 @@ import { getColorStyle } from "../style/helpers/colors";
 import {
   HeaderDrawerHeader,
   HeaderDrawerTrigger,
+  HeaderMenuButton,
   PortalDrawerContent,
 } from "./drawer-content";
 import { HeaderInternal } from "./header";
 import { Logo } from "./logo";
-import { mergeMenuItemAppearance, resolveHeaderStyle } from "./resolve-style";
+import {
+  initialHeaderOverflowScript,
+  measureHeaderMenu,
+  measureHeaderMoreMenu,
+  shouldCollapseHeaderMenu,
+} from "./menu-overflow";
+import { blockPreviewLinkNavigation } from "./preview-navigation";
+import {
+  mergeMenuItemAppearance,
+  resolveHeaderMenuButtonStyle,
+  resolveHeaderStyle,
+} from "./resolve-style";
+
+export { resolveHeaderStyle, resolveHeaderWidth } from "./resolve-style";
 
 export type HeaderProps = {
   name: string;
@@ -129,6 +151,9 @@ function getHeaderMobileServerSnapshot() {
   return false;
 }
 
+const useClientLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export const Header: React.FC<HeaderProps> = ({
   name,
   logo,
@@ -143,34 +168,176 @@ export const Header: React.FC<HeaderProps> = ({
   aboveHeaderPosition,
 }) => {
   const pageThemeVariables = usePageThemeVariables();
+  const { body: portalBody } = usePortalContext();
+  const t = useI18n("translation");
+  const menuBehavior = config.collapseMenuOnOverflow
+    ? (config.collapsedMenuBehavior ?? "drawer")
+    : "drawer";
+
+  const overflowId = useId();
+  const initialOverflowScriptRef = useRef<HTMLScriptElement>(null);
   const [isScrolled, setIsScrolled] = useState(forceScrolled ?? false);
+  const [menuCollapsed, setMenuCollapsed] = useState(false);
+  const [hiddenMenuItems, setHiddenMenuItems] = useState<number[]>([]);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelPlacement, setPanelPlacement] = useState({
+    width: 0,
+    sideOffset: 0,
+    alignOffset: 0,
+  });
+
+  const panelTriggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const desktopMenuRef = useRef<HTMLElement>(null);
+  const measureMenuRef = useRef<HTMLElement>(null);
+  const measureActionRef = useRef<HTMLDivElement>(null);
   const mediaMobile = useSyncExternalStore(
     subscribeHeaderMobile,
     getHeaderMobileSnapshot,
     getHeaderMobileServerSnapshot,
   );
 
-  const { document: portalDocument } = usePortalContext();
   const isMobile = forceMobile ?? mediaMobile;
 
-  useEffect(() => {
-    const effectiveWindow = portalDocument.defaultView ?? window;
-    if (forceScrolled !== undefined) {
-      setIsScrolled(forceScrolled);
+  const measurePanel = () => {
+    const header = contentRef.current?.closest("header");
+    const trigger = panelTriggerRef.current;
+    if (!header || !trigger) return;
+
+    const headerRect = header.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const next = {
+      width: headerRect.width,
+      sideOffset: Math.max(0, headerRect.bottom - triggerRect.bottom),
+      alignOffset: triggerRect.right - headerRect.right,
+    };
+
+    setPanelPlacement((current) =>
+      current.width === next.width &&
+      current.sideOffset === next.sideOffset &&
+      current.alignOffset === next.alignOffset
+        ? current
+        : next,
+    );
+  };
+
+  useClientLayoutEffect(() => {
+    const content = contentRef.current;
+    const menu =
+      menuBehavior === "more" ? measureMenuRef.current : desktopMenuRef.current;
+
+    const visibleMenu = desktopMenuRef.current;
+    const action = measureActionRef.current;
+    const effectiveWindow = content?.ownerDocument.defaultView;
+    const initialScript = initialOverflowScriptRef.current as
+      | (HTMLScriptElement & { cleanupHeaderOverflow?: () => void })
+      | null;
+
+    initialScript?.cleanupHeaderOverflow?.();
+    content?.removeAttribute("data-header-overflow");
+    Array.from(visibleMenu?.children ?? []).forEach((item) =>
+      item.removeAttribute("data-header-initial-hidden"),
+    );
+
+    if (
+      !content ||
+      !menu ||
+      !effectiveWindow ||
+      !config.collapseMenuOnOverflow ||
+      forceMobile === true ||
+      (forceMobile === undefined && mediaMobile)
+    ) {
+      setMenuCollapsed(false);
       return;
     }
 
-    const scrollHandler = () => {
-      setIsScrolled(effectiveWindow.scrollY > 10);
+    const logo = content.querySelector<HTMLElement>(".header-logo-container");
+    if (!logo) return;
+
+    const measure = () => {
+      if (menuBehavior === "expand") measurePanel();
+      if (menuBehavior === "more" && action) {
+        const result = measureHeaderMoreMenu(
+          content,
+          menu,
+          action,
+          measureHeaderMenu,
+          shouldCollapseHeaderMenu,
+        );
+
+        setMenuCollapsed(result.collapsed);
+        setHiddenMenuItems((previous) =>
+          previous.length === result.hidden.length &&
+          previous.every((item, index) => item === result.hidden[index])
+            ? previous
+            : result.hidden,
+        );
+      } else {
+        setMenuCollapsed(
+          measureHeaderMenu(content, menu, shouldCollapseHeaderMenu),
+        );
+      }
     };
 
-    scrollHandler();
-    effectiveWindow.addEventListener("scroll", scrollHandler, {
-      passive: true,
-    });
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    observer.observe(logo);
+    observer.observe(menu);
+    if (action) observer.observe(action);
+    Array.from(menu.children).forEach((item) => observer.observe(item));
+    content.addEventListener("load", measure, true);
+    effectiveWindow.addEventListener("resize", measure);
+    content.ownerDocument.fonts?.addEventListener("loadingdone", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      content.removeEventListener("load", measure, true);
+      effectiveWindow.removeEventListener("resize", measure);
+      content.ownerDocument.fonts?.removeEventListener("loadingdone", measure);
+    };
+  }, [
+    config.collapseMenuOnOverflow,
+    config.menu,
+    forceMobile,
+    isScrolled,
+    mediaMobile,
+    menuBehavior,
+  ]);
 
-    return () => effectiveWindow.removeEventListener("scroll", scrollHandler);
-  }, [forceScrolled, portalDocument]);
+  useEffect(() => {
+    if (!menuCollapsed || isMobile) setPanelOpen(false);
+  }, [isMobile, menuCollapsed]);
+
+  useEffect(() => {
+    setPanelOpen(false);
+  }, [menuBehavior]);
+
+  const bootstrapMenuButton =
+    !preview &&
+    forceScrolled === undefined &&
+    resolvePageHeaderPosition(config) !== "static" &&
+    (config.useCustomMenuButton ?? Boolean(config.menuButton)) &&
+    Boolean(config.menuButton?.scrolled || config.menuButton?.mobile?.scrolled);
+
+  const desktopScrolledMenuButtonStyle = bootstrapMenuButton
+    ? resolveHeaderMenuButtonStyle(config, true, false)
+    : undefined;
+
+  const mobileScrolledMenuButtonStyle = bootstrapMenuButton
+    ? resolveHeaderMenuButtonStyle(config, true, true)
+    : undefined;
+
+  const desktopMenuButtonStyle = resolveHeaderMenuButtonStyle(
+    config,
+    isScrolled,
+    false,
+  );
+
+  const mobileMenuButtonStyle = resolveHeaderMenuButtonStyle(
+    config,
+    isScrolled,
+    true,
+  );
 
   const desktopHeaderStyle = resolveHeaderStyle(config, isScrolled, false);
   const mobileHeaderStyle = resolveHeaderStyle(config, isScrolled, true);
@@ -198,7 +365,7 @@ export const Header: React.FC<HeaderProps> = ({
   ) => {
     switch (item.type) {
       case "spacer":
-        return <div className="flex-1" />;
+        return <div className="flex-1" data-header-menu-spacer />;
 
       case "icon":
         return (
@@ -368,12 +535,145 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
+  const renderDesktopItems = (measurement = false) =>
+    config.menu?.map((item, index) =>
+      menuBehavior !== "more" && !measurement ? (
+        renderMenuItem(item, index, false)
+      ) : (
+        <div
+          key={index}
+          suppressHydrationWarning
+          data-header-menu-pinned={
+            isMobilePinnedMenuItem(item) ? "" : undefined
+          }
+          data-header-menu-spacer={item.type === "spacer" ? "" : undefined}
+          className={cn(
+            "flex items-center shrink-0",
+            item.type === "spacer" && "flex-1",
+            !measurement &&
+              menuCollapsed &&
+              menuBehavior === "more" &&
+              hiddenMenuItems.includes(index) &&
+              "hidden",
+          )}
+        >
+          {renderMenuItem(item, index, false)}
+        </div>
+      ),
+    );
+
+  const renderDrawer = (mobile: boolean) => (
+    <Drawer direction="right">
+      <HeaderDrawerTrigger
+        appearance={mobile ? mobileMenuButtonStyle : desktopMenuButtonStyle}
+        initialScrolledAppearance={
+          mobile
+            ? mobileScrolledMenuButtonStyle
+            : desktopScrolledMenuButtonStyle
+        }
+      />
+      <PortalDrawerContent
+        className={cn(
+          "bg-background flex flex-col h-full mt-24 overflow-hidden fixed bottom-0 right-0 left-auto rounded-none header-mobile-menu-content",
+          preview
+            ? "min-w-[min(80vw,24rem)] max-w-[min(80vw,24rem)]"
+            : "min-w-[80vw] max-w-[80vw]",
+        )}
+        preview={preview}
+      >
+        <ReplaceOriginalColors />
+        <HeaderDrawerHeader />
+        <div className="w-full flex-1 min-h-0 overflow-y-auto overscroll-contain pb-6 px-4">
+          <nav className="flex flex-col gap-3 items-end header-mobile-menu-nav">
+            {config.menu?.map((item, index) =>
+              renderMenuItem(item, index, true),
+            )}
+          </nav>
+        </div>
+      </PortalDrawerContent>
+    </Drawer>
+  );
+
+  const renderMoreButton = () => (
+    <HeaderMenuButton
+      appearance={desktopMenuButtonStyle}
+      initialScrolledAppearance={desktopScrolledMenuButtonStyle}
+    />
+  );
+
+  const renderDesktopPopover = () => (
+    <Popover
+      open={panelOpen}
+      onOpenChange={(open) => {
+        if (open && menuBehavior === "expand") measurePanel();
+        setPanelOpen(open);
+      }}
+      modal={false}
+    >
+      <PopoverTrigger asChild>
+        {menuBehavior === "more" ? (
+          renderMoreButton()
+        ) : (
+          <HeaderMenuButton
+            ref={panelTriggerRef}
+            appearance={desktopMenuButtonStyle}
+            initialScrolledAppearance={desktopScrolledMenuButtonStyle}
+          />
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        alignOffset={menuBehavior === "expand" ? panelPlacement.alignOffset : 0}
+        sideOffset={menuBehavior === "expand" ? panelPlacement.sideOffset : 8}
+        container={portalBody}
+        className={cn(
+          "max-h-[min(70vh,32rem)] overflow-y-auto max-w-[calc(100vw-2rem)]",
+          menuBehavior === "expand" && "w-[min(100vw,1200px)] max-w-[100vw]",
+        )}
+        style={{
+          ...pageThemeVariables,
+          ...(menuBehavior === "expand" && panelPlacement.width
+            ? { width: panelPlacement.width, boxSizing: "border-box" }
+            : {}),
+          fontFamily: "var(--font-primary-value)",
+          backgroundColor: "hsl(var(--value-popover-color, 0 0% 100%))",
+          color: "hsl(var(--value-popover-foreground-color, 60 4.9% 12%))",
+        }}
+        onClickCapture={(event) => {
+          if (preview) {
+            blockPreviewLinkNavigation(event);
+          } else if ((event.target as Element).closest("a")) {
+            setPanelOpen(false);
+          }
+        }}
+        onAuxClickCapture={preview ? blockPreviewLinkNavigation : undefined}
+        onKeyDownCapture={preview ? blockPreviewLinkNavigation : undefined}
+      >
+        <ReplaceOriginalColors />
+        <nav
+          aria-label={t("header.menu")}
+          className="flex flex-col gap-3 items-end header-mobile-menu-nav"
+        >
+          {config.menu?.map((item, index) =>
+            menuBehavior !== "more" ||
+            (hiddenMenuItems.includes(index) &&
+              !isMobilePinnedMenuItem(item) &&
+              item.type !== "spacer")
+              ? renderMenuItem(item, index, true)
+              : null,
+          )}
+        </nav>
+      </PopoverContent>
+    </Popover>
+  );
+
   return (
     <HeaderInternal
       config={config}
       className={className}
       headerId={headerId}
       forceScrolled={forceScrolled}
+      onScrolledChange={setIsScrolled}
       isMobile={isMobile}
       preview={preview}
       aboveHeaderContent={aboveHeaderContent}
@@ -381,15 +681,29 @@ export const Header: React.FC<HeaderProps> = ({
     >
       <ReplaceOriginalColors />
       <div
+        ref={contentRef}
+        suppressHydrationWarning
+        data-header-overflow-id={
+          config.collapseMenuOnOverflow && !preview && forceMobile !== true
+            ? overflowId
+            : undefined
+        }
         className={cn(
           "flex flex-nowrap p-4 flex-row items-center gap-4 header-content",
-          config.fullWidth ? "w-full" : "container mx-auto",
+          config.fullWidthContent ? "w-full" : "container mx-auto",
         )}
       >
         <Logo
           name={name}
           homeHref={homeHref}
           headerId={headerId}
+          className={
+            config.collapseMenuOnOverflow && forceMobile !== true
+              ? forceMobile === false
+                ? "shrink-0"
+                : "lg:shrink-0"
+              : undefined
+          }
           {...logoFields(
             forceMobile === true ? mobileHeaderStyle : desktopHeaderStyle,
           )}
@@ -406,22 +720,34 @@ export const Header: React.FC<HeaderProps> = ({
           className={cn(
             "flex-1 min-w-max gap-2 items-center text-base header-menu",
             forceMobile === true && "hidden",
-            forceMobile === false && "flex",
-            forceMobile === undefined && "hidden lg:flex",
+            forceMobile === false &&
+              (menuCollapsed && menuBehavior !== "more"
+                ? "flex fixed -left-[10000px] top-0 w-max invisible pointer-events-none"
+                : "flex"),
+            forceMobile === undefined &&
+              (menuCollapsed && menuBehavior !== "more"
+                ? "hidden lg:flex lg:fixed lg:-left-[10000px] lg:top-0 lg:w-max lg:invisible lg:pointer-events-none"
+                : "hidden lg:flex"),
           )}
         >
-          <nav className="w-full flex flex-row gap-6 items-center justify-end header-menu-nav">
-            {config?.menu?.map((item, index) =>
-              renderMenuItem(item, index, false),
-            )}
+          <nav
+            ref={desktopMenuRef}
+            aria-hidden={
+              (menuCollapsed && menuBehavior !== "more") || undefined
+            }
+            inert={(menuCollapsed && menuBehavior !== "more") || undefined}
+            className="w-full flex flex-row gap-6 items-center justify-end header-menu-nav"
+          >
+            {renderDesktopItems()}
           </nav>
         </div>
         <div
           className={cn(
             "ml-auto shrink-0 items-center gap-3 header-mobile-menu",
             forceMobile === true && "flex",
-            forceMobile === false && "hidden",
-            forceMobile === undefined && "flex lg:hidden",
+            forceMobile === false && (menuCollapsed ? "flex" : "hidden"),
+            forceMobile === undefined &&
+              (menuCollapsed ? "flex" : "flex lg:hidden"),
           )}
         >
           {mobileHeaderItem &&
@@ -430,30 +756,92 @@ export const Header: React.FC<HeaderProps> = ({
               false,
               "header-mobile-pinned-item",
             )}
-          <Drawer direction="right">
-            <HeaderDrawerTrigger />
-            <PortalDrawerContent
-              className={cn(
-                "bg-background flex flex-col h-full mt-24 overflow-hidden fixed bottom-0 right-0 left-auto rounded-none header-mobile-menu-content",
-                preview
-                  ? "min-w-[min(80vw,24rem)] max-w-[min(80vw,24rem)]"
-                  : "min-w-[80vw] max-w-[80vw]",
-              )}
-              preview={preview}
-            >
-              <ReplaceOriginalColors />
-              <HeaderDrawerHeader />
-              <div className="w-full flex-1 min-h-0 overflow-y-auto overscroll-contain pb-6 px-4">
-                <nav className="flex flex-col gap-3 items-end header-mobile-menu-nav">
-                  {config?.menu?.map((item, index) =>
-                    renderMenuItem(item, index, true),
-                  )}
-                </nav>
-              </div>
-            </PortalDrawerContent>
-          </Drawer>
+          <div
+            className={cn(
+              forceMobile === true
+                ? "block"
+                : forceMobile === false
+                  ? "hidden"
+                  : "block lg:hidden",
+            )}
+          >
+            {renderDrawer(true)}
+          </div>
+          <div
+            className={cn(
+              forceMobile === true
+                ? "hidden"
+                : forceMobile === false
+                  ? "block"
+                  : "hidden lg:block",
+            )}
+          >
+            {menuBehavior === "drawer"
+              ? renderDrawer(false)
+              : renderDesktopPopover()}
+          </div>
         </div>
+        {config.collapseMenuOnOverflow &&
+          menuBehavior === "more" &&
+          forceMobile !== true && (
+            <>
+              <nav
+                ref={measureMenuRef}
+                data-header-measure-menu
+                aria-hidden
+                inert
+                className="fixed -left-[10000px] top-0 invisible pointer-events-none w-max flex flex-row gap-6 items-center justify-end"
+              >
+                {renderDesktopItems(true)}
+              </nav>
+              <div
+                ref={measureActionRef}
+                data-header-measure-action
+                aria-hidden
+                inert
+                className="fixed -left-[10000px] top-0 invisible pointer-events-none w-max flex items-center gap-3"
+              >
+                {mobileHeaderItem &&
+                  getLink(
+                    resolveItem(mobileHeaderItem, true) as MenuItem,
+                    false,
+                  )}
+                {renderMoreButton()}
+              </div>
+            </>
+          )}
+        {bootstrapMenuButton && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(()=>{const script=document.currentScript,header=script.closest('header'),initial=header?.previousElementSibling;if(!initial?.hasAttribute('data-header-initial-id'))return;const buttons=header.querySelectorAll('[data-menu-button-scrolled-class]');for(const button of buttons){button.headerRestClass=button.className;button.headerRestColor=button.style.color}function update(){if(!initial.isConnected){window.removeEventListener('scroll',update);return}const scrolled=initial.dataset.headerInitialScrolled==='true';for(const button of buttons){button.className=scrolled?button.dataset.menuButtonScrolledClass:button.headerRestClass;button.style.color=scrolled?button.dataset.menuButtonScrolledColor:button.headerRestColor}}update();window.addEventListener('scroll',update,{passive:true})})();`,
+            }}
+          />
+        )}
       </div>
+      {config.collapseMenuOnOverflow && !preview && forceMobile !== true && (
+        <>
+          <style>{`${forceMobile === undefined ? "@media (min-width: 1024px) {" : ""}
+            ${
+              menuBehavior === "more"
+                ? `[data-header-overflow-id="${overflowId}"][data-header-overflow="true"] [data-header-initial-hidden] { display: none !important; }`
+                : `[data-header-overflow-id="${overflowId}"][data-header-overflow="true"] > .header-menu {
+              display: flex !important; position: fixed !important; left: -10000px !important;
+              top: 0 !important; width: max-content !important; visibility: hidden !important; pointer-events: none !important;
+            }`
+            }
+            [data-header-overflow-id="${overflowId}"][data-header-overflow="true"] > .header-mobile-menu { display: flex !important; }
+            ${forceMobile === undefined ? "}" : ""}`}</style>
+          <script
+            ref={initialOverflowScriptRef}
+            dangerouslySetInnerHTML={{
+              __html: initialHeaderOverflowScript(
+                forceMobile === false,
+                menuBehavior === "more",
+              ),
+            }}
+          />
+        </>
+      )}
     </HeaderInternal>
   );
 };

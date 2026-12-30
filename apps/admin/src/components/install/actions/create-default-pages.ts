@@ -213,7 +213,7 @@ async function upsertOverlayHeader(
     backdropBlur: false,
     backgroundColor: "transparent",
     textColor: lightText,
-    fullWidth: false,
+    fullWidthContent: false,
     scrolled: {
       backgroundColor: "var(--value-background-color)",
       textColor: scrolledText,
