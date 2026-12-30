@@ -80,6 +80,7 @@ import {
 export const FLUID_CHILD_ALLOW: BlockFilterRule = {
   not: {
     type: ["FluidLayout", "PageLayout", "StickyBanner", "Popup"],
+    capabilities: ["page-element"],
   },
 };
 

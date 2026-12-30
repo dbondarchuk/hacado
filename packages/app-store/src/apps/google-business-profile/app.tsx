@@ -40,7 +40,6 @@ export const GoogleBusinessProfileApp: App<
   category: ["apps.categories.marketing", "apps.categories.content"],
   Logo: GoogleBusinessProfileLogo,
   isFeatured: false,
-  isBeta: true,
   dontAllowMultiple: true,
   minimumPlanTier: BillingPlanTier.Solo,
   description: {

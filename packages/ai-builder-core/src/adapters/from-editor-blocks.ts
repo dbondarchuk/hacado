@@ -79,6 +79,7 @@ export function catalogFromSchemas(input: {
         | "allowedChildren"
         | "allowedBuilderTypes"
         | "hideInBlocksPanel"
+        | "defaultMetadata"
       > & { aiDescription: string }
     >
   >;
@@ -97,6 +98,7 @@ export function catalogFromSchemas(input: {
       allowedChildren: meta?.allowedChildren,
       allowedBuilderTypes: meta?.allowedBuilderTypes,
       hideInBlocksPanel: meta?.hideInBlocksPanel,
+      defaultMetadata: meta?.defaultMetadata,
       description: meta?.aiDescription,
       providerName: input.providerNames?.[type] ?? input.providerName ?? "core",
       schema: input.schemas[type],

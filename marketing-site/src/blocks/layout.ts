@@ -5,6 +5,7 @@ import {
   heading,
   icon,
   inlineText,
+  link,
   text,
 } from "./primitives";
 
@@ -52,7 +53,6 @@ export function badge(label: string) {
   });
 }
 
-
 export function sectionIntro(opts: {
   eyebrow?: string;
   title: string;
@@ -90,7 +90,6 @@ export function sectionIntro(opts: {
   });
 }
 
-
 export function banner(message: string) {
   return container(
     [
@@ -115,6 +114,54 @@ export function banner(message: string) {
   );
 }
 
+/** Page-level content rendered above a compatible header. */
+export function aboveHeaderAnnouncement(message: string, href: string) {
+  return block(
+    "AboveHeader",
+    {
+      style: {
+        backgroundColor: sv(C.primary),
+        width: size(100, "%"),
+      },
+      props: {
+        position: "static",
+        content: {
+          children: [
+            container(
+              [
+                icon("megaphone", {
+                  color: sv(C.primaryFg),
+                  width: size(1),
+                  height: size(1),
+                }),
+                inlineText(message, {
+                  color: sv(C.primaryFg),
+                  fontSize: size(0.875),
+                  fontWeight: sv("500"),
+                }),
+                link("Explore the integration →", href, {
+                  color: sv(C.primaryFg),
+                  fontSize: size(0.875),
+                  fontWeight: sv("600"),
+                  textDecoration: sv("underline"),
+                }),
+              ],
+              {
+                flexDirection: sv("row"),
+                flexWrap: sv("wrap"),
+                alignItems: sv("center"),
+                justifyContent: sv("center"),
+                gap: gap(0.6),
+                padding: pad(0.65, 1, 0.65, 1),
+              },
+            ),
+          ],
+        },
+      },
+    },
+    { placement: "above-header" },
+  );
+}
 
 export function redirect(url: string, permanent = true) {
   return block("Redirect", {

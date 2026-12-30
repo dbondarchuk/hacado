@@ -8,7 +8,7 @@ description: Popup block. A message in a window above the page.
 
 ## Where it goes
 
-Pages only, not footers. Only at the top level of a page. You add it from the **Modals** tab, not from the blocks list. See **[Working with blocks](/docs/website/blocks/working-with-blocks)**.
+Pages only, not footers. Only at the top level of a page. You add it from the **Page elements** tab, not from the blocks list. See **[Working with blocks](/docs/website/blocks/working-with-blocks)**.
 
 ## Fields
 
@@ -41,7 +41,7 @@ The short list at the top of **Inspect**.
 
 - Give the popup an **ID** in **Basic Properties**. The ID is how a **Button** knows which popup to open.
 - A popup that is **Always** shown covers the page every time. Use it sparingly.
-- A popup does not take part in the normal page flow. Select it from **Modals**, not by clicking on the page.
+- A popup does not take part in the normal page flow. Select it from **Page elements**, not by clicking on the page.
 
 ## Styles
 
@@ -59,6 +59,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 ## Related
 
 - [Sticky banner](/docs/website/blocks/sticky-banner)
+- [Above-header content](/docs/website/blocks/above-header)
 - [Button](/docs/website/blocks/button)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

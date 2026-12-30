@@ -1,5 +1,6 @@
 /** Home page. */
 import {
+  aboveHeaderAnnouncement,
   buildEditorialHome,
   comparisonTable,
   pageDoc,
@@ -266,6 +267,10 @@ export function homePage() {
       title: true,
     },
     children: [
+      aboveHeaderAnnouncement(
+        "New: Google Business Profile integration",
+        "/integrations/google-business-profile",
+      ),
       siteJsonLd(),
       softwareApplicationJsonLd(),
       faqJsonLd(homeFaqs),

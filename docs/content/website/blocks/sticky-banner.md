@@ -8,7 +8,7 @@ description: Sticky banner block. A bar fixed to the top or bottom of the window
 
 ## Where it goes
 
-Pages only, not footers. Only at the top level of a page. You add it from the **Modals** tab.
+Pages only, not footers. Only at the top level of a page. You add it from the **Page elements** tab.
 
 ## Fields
 
@@ -31,7 +31,7 @@ Select the block and open **Inspect**.
 
 - Keep it to one or two lines. A banner takes up room on every screen, including phones.
 - Leave the close button on unless the message must stay.
-- A banner at the top and a **Sticky** header can overlap. Check them together in **Preview**.
+- A banner at the top and a **Sticky** header can overlap. Check them together in **Preview**. An **[Above-header content](/docs/website/blocks/above-header)** bar at the top can overlap too.
 
 ## Styles
 
@@ -48,6 +48,7 @@ Every style is listed under **[Styles](/docs/website/styles)**. See **[How style
 ## Related
 
 - [Popup](/docs/website/blocks/popup)
+- [Above-header content](/docs/website/blocks/above-header)
 - [Button](/docs/website/blocks/button)
 - [All blocks](/docs/website/blocks)
 - [Working with blocks](/docs/website/blocks/working-with-blocks)

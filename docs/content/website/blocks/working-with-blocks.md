@@ -1,5 +1,5 @@
 ---
-description: Find, add, select, move, copy, and delete blocks in the page builder, and set up popups from the Modals tab.
+description: Find, add, select, move, copy, and delete blocks in the page builder, and set up popups, banners, and above-header content from the Page elements tab.
 ---
 
 # Working with blocks
@@ -15,13 +15,13 @@ Each block's own fields are on its page under **[Page blocks](/docs/website/bloc
 
 ## The left sidebar
 
-The left sidebar has two tabs: **Layout** and **Modals**.
+The left sidebar has two tabs: **Layout** and **Page elements**.
 
 **Layout** is the page itself. Under the tabs are four collapsible sections: **Blocks**, **Templates**, **Layouts**, and **Document structure**. Opening one closes the others, so you only see one list at a time.
 
 ![The Blocks section with Objects and Buttons, and the other three sections collapsed below](/img/website/blocks-sidebar.png)
 
-**Modals** is for popups and sticky banners that belong to this page. It is covered [further down](#popups-and-sticky-banners).
+**Page elements** is for popups, sticky banners, and above-header content that belong to this page. It is covered [further down](#page-elements).
 
 ## Find a block
 
@@ -37,7 +37,7 @@ Click the **x** in the search box to clear it. If nothing matches, the list says
 
 A few blocks are not in the list on purpose:
 
-- **Popup** and **Sticky banner** are added from **Modals**.
+- **Popup**, **Sticky banner**, and **Above-header content** are added from **Page elements**.
 - **Accordion Item** and **Feature item** only make sense inside an **Accordion** and a **Features showcase**. Add the parent first, then add the item inside it.
 - **Fluid Layout** only goes inside the page's **Layout** block.
 
@@ -205,19 +205,23 @@ The **Button** is a good example of a block with real fields. **Type** has two c
 - **Copy** and **Paste** move a block somewhere else. Select the block, click copy, select the place you want it, and click paste.
 - **Delete** removes the block and everything inside it. If you delete too much, click undo or **Discard**.
 
-## Popups and sticky banners
+## Page elements
 
-Popups and sticky banners sit on top of the page, so they do not live in the **Layout** tab. They have their own tab, **Modals**, and they belong to this page only.
+Popups, sticky banners, and above-header content sit outside the page body, so they do not live in the **Layout** tab. They have their own tab, **Page elements**, and they belong to this page only.
 
-![The Modals tab, empty, with Add modal](/img/website/modals-tab.png)
+![The Page elements tab, empty, with Add page element](/img/website/page-elements-tab.png)
 
 ### Add one
 
-1. Click the **Modals** tab.
-2. Click **Add modal**.
-3. Choose **Popup** or **Sticky banner**.
+1. Click the **Page elements** tab.
+2. Click **Add page element**.
+3. Choose **Popup**, **Sticky banner**, or **Above-header content**.
 
-![The Add modal menu, with Popup and Sticky banner](/img/website/add-modal-menu.png)
+![The Add page element menu, with Popup, Sticky banner, and Above-header content](/img/website/add-page-element-menu.png)
+
+For **Above-header content**, turn on **Allow content above header** on the header this page uses. See **[Header style](/docs/website/headers/style)** and **[Above-header content](/docs/website/blocks/above-header)**. If the switch is off, the builder shows a warning with a **Header settings** link.
+
+![The warning that Allow content above header is off, with a Header settings link](/img/website/above-header-header-warning.png)
 
 The builder opens the new modal in its own editor. A **Back to page** link at the top of the canvas returns you to the page. The modal's blocks are normal blocks, so you edit them as described above.
 
@@ -243,9 +247,9 @@ Select the **Popup** block, and open **Inspect**.
 
 ### Name it, and open it with a button
 
-Give the modal an **ID** under **Basic Properties**, for example `welcome-offer`. The ID shows on its row in **Modals**, next to **On click**, **Always**, or **One time**.
+Give the modal an **ID** under **Basic Properties**, for example `welcome-offer`. The ID shows on its row in **Page elements**, next to **On click**, **Always**, or **One time**. Other page elements show the ID the same way.
 
-![A popup row in Modals, showing Popup, On click, and the ID welcome-offer](/img/website/modals-row-with-id.png)
+![A Page elements row with Above-header content and the ID spring-sessions](/img/website/page-elements-row.png)
 
 Then point a button at it. Select the **Button**, set **Type** to **Action**, **Action** to **Open modal**, and pick the modal in **Modal**. The list shows the modal's type and ID.
 
@@ -257,7 +261,7 @@ The full steps, and what happens when you rename an ID, are in **[Basic properti
 
 Each row has a **...** menu with **Edit** and **Delete**.
 
-![The row menu for a popup, with Edit and Delete](/img/website/modals-row-menu.png)
+![The row menu, with Edit and Delete](/img/website/modals-row-menu.png)
 
 **Edit** opens the modal in the editor again. **Delete** removes it. A button that pointed at it stops working until you pick another modal.
 
@@ -282,7 +286,7 @@ Edits stay in the builder until you save. A bar at the bottom appears after your
 
 **Move out is grayed out.** The block is already at the top level of the page. There is no parent to lift it out of.
 
-**A button's Modal list is empty.** The page has no modals yet. Add one in **Modals**, then pick it in the button.
+**A button's Modal list is empty.** The page has no modals yet. Add one in **Page elements**, then pick it in the button.
 
 ## Related
 
@@ -291,3 +295,4 @@ Edits stay in the builder until you save. A bar at the bottom appears after your
 - [Basic properties](/docs/website/pages/basic-properties)
 - [Repeatable](/docs/website/pages/repeatable)
 - [How styles work](/docs/website/pages/styles)
+- [Above-header content](/docs/website/blocks/above-header)

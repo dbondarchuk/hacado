@@ -7,6 +7,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 describe("page-builder AI catalog meta", () => {
+  it("preserves page-element placement metadata in the catalog", () => {
+    const blocks = catalogFromSchemas({
+      schemas: { AboveHeader: { parse: (value: unknown) => value } as never },
+      meta: PAGE_BLOCK_AI_CATALOG_META,
+    });
+
+    assert.deepEqual(blocks[0]?.defaultMetadata, { placement: "above-header" });
+  });
+
   it("exposes text actions for Text without client EditorBlocks", async () => {
     const blocks = catalogFromSchemas({
       schemas: {

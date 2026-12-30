@@ -11,6 +11,7 @@ import {
   MouseEvent,
   ReactNode,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { getColorStyle } from "../style/helpers/colors";
@@ -51,6 +52,8 @@ export const HeaderInternal = ({
   forceScrolled,
   isMobile = false,
   preview,
+  aboveHeaderContent,
+  aboveHeaderPosition = "static",
 }: {
   config: PageHeaderUpdateModel;
   className?: string;
@@ -59,8 +62,12 @@ export const HeaderInternal = ({
   forceScrolled?: boolean;
   isMobile?: boolean;
   preview?: boolean;
+  aboveHeaderContent?: ReactNode;
+  aboveHeaderPosition?: "static" | "sticky";
 }) => {
   const [isScrolled, setIsScrolled] = useState(forceScrolled ?? false);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [aboveOffset, setAboveOffset] = useState<number | null>(null);
 
   const { document: portalDocument } = usePortalContext();
 
@@ -83,6 +90,26 @@ export const HeaderInternal = ({
     return () => effectiveWindow.removeEventListener("scroll", scrollHandler);
   }, [forceScrolled, portalDocument]);
 
+  useEffect(() => {
+    const slot = slotRef.current;
+    const effectiveWindow = portalDocument.defaultView;
+    if (!slot || !effectiveWindow || !config.allowContentAbove) return;
+
+    const update = () =>
+      setAboveOffset(Math.max(0, slot.getBoundingClientRect().bottom));
+
+    const observer = new ResizeObserver(update);
+    observer.observe(slot);
+    effectiveWindow.addEventListener("scroll", update, { passive: true });
+    effectiveWindow.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      effectiveWindow.removeEventListener("scroll", update);
+      effectiveWindow.removeEventListener("resize", update);
+    };
+  }, [config.allowContentAbove, portalDocument]);
+
   const style = resolveHeaderStyle(config, isScrolled, isMobile);
   const resolvedPosition = resolvePageHeaderPosition({
     position: style.position,
@@ -94,6 +121,17 @@ export const HeaderInternal = ({
 
   const cssVars: CSSProperties = {
     backgroundColor,
+    ...(config.allowContentAbove && resolvedPosition !== "static" && !preview
+      ? {
+          ...(resolvedPosition === "fixed" &&
+          aboveOffset === null &&
+          aboveHeaderContent
+            ? { position: "absolute", top: "auto" }
+            : { top: aboveOffset ?? 0 }),
+          transitionProperty:
+            "background-color, color, filter, backdrop-filter",
+        }
+      : {}),
   };
 
   if (style.textColor) {
@@ -111,25 +149,40 @@ export const HeaderInternal = ({
   };
 
   return (
-    <header
-      className={cn(
-        "font-light text-[hsl(var(--value-foreground-color))] font-[family-name:--font-primary-value] w-full z-20 transition-all duration-300 header-container",
-        withBlur && "backdrop-blur",
-        !preview && resolvedPosition === "sticky" && "sticky top-0",
-        !preview && resolvedPosition === "fixed" && "fixed top-0 inset-x-0",
-        preview && "absolute inset-x-0 top-0",
-        style.shadow && "drop-shadow-md",
-        headerId && `header-${headerId}-container`,
-        className,
+    <>
+      {config.allowContentAbove && (
+        <div
+          ref={slotRef}
+          data-above-header-slot
+          style={{
+            position: aboveHeaderPosition === "sticky" ? "sticky" : "relative",
+            top: 0,
+            zIndex: 30,
+          }}
+        >
+          {aboveHeaderContent}
+        </div>
       )}
-      style={cssVars}
-      data-header-id={headerId}
-      data-scrolled={isScrolled ? "true" : "false"}
-      onClickCapture={blockPreviewNavigation}
-      onAuxClickCapture={blockPreviewNavigation}
-      onKeyDownCapture={blockPreviewNavigation}
-    >
-      {children}
-    </header>
+      <header
+        className={cn(
+          "font-light text-[hsl(var(--value-foreground-color))] font-[family-name:--font-primary-value] w-full z-20 transition-all duration-300 header-container",
+          withBlur && "backdrop-blur",
+          !preview && resolvedPosition === "sticky" && "sticky top-0",
+          !preview && resolvedPosition === "fixed" && "fixed top-0 inset-x-0",
+          preview && "absolute inset-x-0 top-0",
+          style.shadow && "drop-shadow-md",
+          headerId && `header-${headerId}-container`,
+          className,
+        )}
+        style={cssVars}
+        data-header-id={headerId}
+        data-scrolled={isScrolled ? "true" : "false"}
+        onClickCapture={blockPreviewNavigation}
+        onAuxClickCapture={blockPreviewNavigation}
+        onKeyDownCapture={blockPreviewNavigation}
+      >
+        {children}
+      </header>
+    </>
   );
 };

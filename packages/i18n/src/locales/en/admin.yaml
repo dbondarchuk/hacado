@@ -1747,6 +1747,8 @@ pages:
       hideNameDescription: Hide the business name next to the logo
       fullWidth: Full width
       fullWidthDescription: Stretch header content across the full viewport instead of the page container
+      allowContentAbove: Allow content above header
+      allowContentAboveDescription: Allow page elements to appear above this header.
       logo:
         label: Logo image
         tooltip: Custom logo for this header. Leave empty to use the brand logo. On scroll, leave empty to keep the default logo.

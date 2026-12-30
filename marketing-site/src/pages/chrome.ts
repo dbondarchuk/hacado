@@ -144,6 +144,7 @@ export function buildHeader() {
     name: MAIN_HEADER_NAME,
     showLogo: true,
     position: "sticky" as const,
+    allowContentAbove: true,
     backgroundColor: "var(--value-background-color)",
     textColor: "var(--value-foreground-color)",
     backdropBlur: true,

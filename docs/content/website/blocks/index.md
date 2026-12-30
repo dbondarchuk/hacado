@@ -8,7 +8,7 @@ Drag a block from **Blocks** onto the canvas, then select it and use **Inspect**
 
 Each block has its own page with its fields, what a new block looks like, tips, and the styles it supports.
 
-Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footers)**. These are pages only: **Page Hero**, the six **Booking** blocks, **Redirect**, **Popup**, **Sticky banner**, and every block that comes from an app. Each block's page says where it goes.
+Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footers)**. These are pages only: **Page Hero**, the six **Booking** blocks, **Redirect**, **Popup**, **Sticky banner**, **Above-header content**, and every block that comes from an app. Each block's page says where it goes.
 
 ## Text
 
@@ -30,7 +30,7 @@ Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footer
 
 ## Objects
 
-**Popup** and **Sticky banner** are listed here, but you add them from the **Modals** tab, not from the blocks list.
+**Popup**, **Sticky banner**, and **Above-header content** are listed here, but you add them from the **Page elements** tab, not from the blocks list.
 
 | Block | Use it for |
 | --- | --- |
@@ -43,6 +43,7 @@ Blocks can go on a page and, in most cases, in a **[footer](/docs/website/footer
 | [Before/After Slider](/docs/website/blocks/before-after-slider) | Two pictures with a slider between them. |
 | [Popup](/docs/website/blocks/popup) | A message in a window above the page. |
 | [Sticky banner](/docs/website/blocks/sticky-banner) | A bar fixed to the top or bottom of the window. |
+| [Above-header content](/docs/website/blocks/above-header) | A bar that sits above the page header. |
 
 ## Layout
 

@@ -1,3 +1,4 @@
+import { AboveHeaderPropsSchema } from "./above-header/schema";
 import { AccordionItemPropsSchema } from "./accordion-item/schema";
 import { AccordionPropsSchema } from "./accordion/schema";
 import { BeforeAfterPropsSchema } from "./before-after/schema";
@@ -65,6 +66,7 @@ export const EditorBlocksSchema = {
   YouTubeVideo: YouTubeVideoPropsSchema,
   Popup: PopupPropsSchema,
   StickyBanner: StickyBannerPropsSchema,
+  AboveHeader: AboveHeaderPropsSchema,
   InlineText: InlineTextPropsSchema,
   CatalogValue: CatalogValuePropsSchema,
   TypewriterText: TypewriterTextPropsSchema,
@@ -109,6 +111,7 @@ export const EditorBlocksSchema = {
   YouTubeVideo: typeof YouTubeVideoPropsSchema;
   Popup: typeof PopupPropsSchema;
   StickyBanner: typeof StickyBannerPropsSchema;
+  AboveHeader: typeof AboveHeaderPropsSchema;
   InlineText: typeof InlineTextPropsSchema;
   CatalogValue: typeof CatalogValuePropsSchema;
   TypewriterText: typeof TypewriterTextPropsSchema;

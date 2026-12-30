@@ -20,6 +20,7 @@ import {
 } from "@hacado/ui/dropdown-menu";
 import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
+import { ABOVE_HEADER_PLACEMENT } from "../blocks/above-header/document";
 import { type PageModalOption, usePageModals } from "./use-page-modals";
 
 function getShowLabel(show: string | undefined, t: (key: string) => string) {
@@ -101,126 +102,158 @@ const ModalRow = memo(
   },
 );
 
-export const ModalsPanel = memo(() => {
-  const t = useI18n("builder");
-  const tAll = useI18n();
-  const rootBlockId = useRootBlockId();
-  const dispatchAction = useDispatchAction();
-  const focusedModalId = useFocusedModalId();
-  const setFocusedModalId = useSetFocusedModalId();
-  const setSelectedBlockId = useSetSelectedBlockId();
-  const modalDefinitions = useModalBlockDefinitions();
-  const modals = usePageModals();
+export const ModalsPanel = memo(
+  ({
+    allowContentAbove,
+    headerId,
+  }: {
+    allowContentAbove: boolean;
+    headerId?: string;
+  }) => {
+    const t = useI18n("builder");
+    const tAll = useI18n();
+    const rootBlockId = useRootBlockId();
+    const dispatchAction = useDispatchAction();
+    const focusedModalId = useFocusedModalId();
+    const setFocusedModalId = useSetFocusedModalId();
+    const setSelectedBlockId = useSetSelectedBlockId();
+    const modalDefinitions = useModalBlockDefinitions();
+    const modals = usePageModals();
 
-  const definitionsByType = useMemo(
-    () => Object.fromEntries(modalDefinitions.map((def) => [def.type, def])),
-    [modalDefinitions],
-  );
+    const definitionsByType = useMemo(
+      () => Object.fromEntries(modalDefinitions.map((def) => [def.type, def])),
+      [modalDefinitions],
+    );
 
-  const editModal = useCallback(
-    (blockId: string) => {
-      setSelectedBlockId(blockId);
-      setFocusedModalId(blockId);
-    },
-    [setFocusedModalId, setSelectedBlockId],
-  );
-
-  const addModal = (type: string) => {
-    const definition = definitionsByType[type];
-    if (!definition) return;
-
-    const id = generateId();
-    const defaults =
-      typeof definition.defaultValue === "function"
-        ? definition.defaultValue(t)
-        : definition.defaultValue;
-
-    dispatchAction({
-      type: "add-block",
-      value: {
-        block: {
-          id,
-          type,
-          data: defaults,
-        },
-        parentBlockId: rootBlockId,
-        parentBlockProperty: "",
-        index: "last",
+    const editModal = useCallback(
+      (blockId: string) => {
+        setSelectedBlockId(blockId);
+        setFocusedModalId(blockId);
       },
-    });
+      [setFocusedModalId, setSelectedBlockId],
+    );
 
-    setSelectedBlockId(id);
-    setFocusedModalId(id);
-  };
+    const addModal = (type: string) => {
+      const definition = definitionsByType[type];
+      if (!definition) return;
 
-  const deleteModal = (blockId: string) => {
-    if (focusedModalId === blockId) {
-      setFocusedModalId(null);
-    }
+      const id = generateId();
+      const defaults =
+        typeof definition.defaultValue === "function"
+          ? definition.defaultValue(t)
+          : definition.defaultValue;
 
-    dispatchAction({
-      type: "delete-block",
-      value: { blockId },
-    });
-  };
+      dispatchAction({
+        type: "add-block",
+        value: {
+          block: {
+            id,
+            type,
+            data: defaults,
+            metadata: definition.defaultMetadata,
+          },
+          parentBlockId: rootBlockId,
+          parentBlockProperty: "",
+          index: "last",
+        },
+      });
 
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">
-        {t("baseBuilder.modals.subtitle")}
-      </p>
-      {modalDefinitions.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" size="sm" className="w-full">
-              <Plus className="h-4 w-4" />
-              {t("baseBuilder.modals.add")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className="w-[--radix-dropdown-menu-trigger-width]"
-          >
-            {modalDefinitions.map((definition) => (
-              <DropdownMenuItem
-                key={definition.type}
-                onClick={() => addModal(definition.type)}
-              >
-                {definition.icon}
-                {tAll(definition.displayName)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      {modals.length === 0 ? (
-        <div className="rounded-md border border-dashed px-3 py-4 text-center">
-          <p className="text-xs font-medium">
-            {t("baseBuilder.modals.emptyTitle")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("baseBuilder.modals.emptyDescription")}
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {modals.map((item) => {
-            const definition = definitionsByType[item.type];
+      setSelectedBlockId(id);
+      setFocusedModalId(id);
+    };
 
-            return (
-              <ModalRow
-                key={item.id}
-                item={item}
-                label={definition ? tAll(definition.displayName) : item.type}
-                icon={definition?.icon}
-                isActive={focusedModalId === item.id}
-                onEdit={editModal}
-                onDelete={deleteModal}
-              />
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-});
+    const deleteModal = (blockId: string) => {
+      if (focusedModalId === blockId) {
+        setFocusedModalId(null);
+      }
+
+      dispatchAction({
+        type: "delete-block",
+        value: { blockId },
+      });
+    };
+
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-xs text-muted-foreground">
+          {t("baseBuilder.modals.subtitle")}
+        </p>
+        {modals.some((item) => item.placement === ABOVE_HEADER_PLACEMENT) &&
+          !allowContentAbove && (
+            <p className="text-xs text-destructive">
+              {t("pageBuilder.blocks.aboveHeader.headerWarning")}{" "}
+              {headerId && (
+                <a
+                  className="underline"
+                  href={`/dashboard/pages/headers/${headerId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("pageBuilder.blocks.aboveHeader.headerSettings")}
+                </a>
+              )}
+            </p>
+          )}
+        {modalDefinitions.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" className="w-full">
+                <Plus className="h-4 w-4" />
+                {t("baseBuilder.modals.add")}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="w-[--radix-dropdown-menu-trigger-width]"
+            >
+              {modalDefinitions.map((definition) => (
+                <DropdownMenuItem
+                  key={definition.type}
+                  disabled={
+                    definition.defaultMetadata?.placement ===
+                      ABOVE_HEADER_PLACEMENT &&
+                    modals.some(
+                      (item) => item.placement === ABOVE_HEADER_PLACEMENT,
+                    )
+                  }
+                  onClick={() => addModal(definition.type)}
+                >
+                  {definition.icon}
+                  {tAll(definition.displayName)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {modals.length === 0 ? (
+          <div className="rounded-md border border-dashed px-3 py-4 text-center">
+            <p className="text-xs font-medium">
+              {t("baseBuilder.modals.emptyTitle")}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("baseBuilder.modals.emptyDescription")}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {modals.map((item) => {
+              const definition = definitionsByType[item.type];
+
+              return (
+                <ModalRow
+                  key={item.id}
+                  item={item}
+                  label={definition ? tAll(definition.displayName) : item.type}
+                  icon={definition?.icon}
+                  isActive={focusedModalId === item.id}
+                  onEdit={editModal}
+                  onDelete={deleteModal}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  },
+);

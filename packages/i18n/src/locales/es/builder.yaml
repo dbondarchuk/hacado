@@ -44,18 +44,18 @@ baseBuilder:
     copied: Copiado
     copyPath: Copiar ruta
   modals:
-    title: Modales
+    title: Elementos de página
     subtitle: Administra ventanas emergentes y banners fijos de esta página
     tabs:
       layout: Diseño
-      modals: Modales
-    add: Añadir modal
+      modals: Elementos de página
+    add: Añadir elemento de página
     addPopup: Añadir ventana emergente
     addStickyBanner: Añadir banner fijo
     edit: Editar
     delete: Eliminar
     backToList: Volver a la página
-    emptyTitle: Aún no hay modales
+    emptyTitle: Aún no hay elementos de página
     emptyDescription: Añade una ventana emergente o un banner fijo para mostrar fuera del contenido de la página.
     show:
       always: Siempre
@@ -5526,6 +5526,13 @@ pageBuilder:
             medium: Medio
             large: Grande
             full: Lleno
+    aboveHeader:
+      displayName: Contenido sobre el encabezado
+      position: Posición
+      static: Estático
+      sticky: Adherente
+      headerWarning: Activa Permitir contenido sobre el encabezado en la configuración del encabezado seleccionado.
+      headerSettings: Configuración del encabezado
     stickyBanner:
       displayName: pancarta adhesiva
       show:

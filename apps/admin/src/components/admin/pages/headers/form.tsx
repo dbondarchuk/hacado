@@ -89,6 +89,7 @@ const PAGE_HEADER_SCALAR_KEYS = [
   "backdropBlur",
   "shadow",
   "fullWidth",
+  "allowContentAbove",
 ] as const;
 
 const PAGE_HEADER_OBJECT_KEYS = [
@@ -744,6 +745,21 @@ export const PageHeaderForm: React.FC<{
                   <SwitchCardFormItem
                     label={t("pages.headers.form.fullWidth")}
                     description={t("pages.headers.form.fullWidthDescription")}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={loading}
+                  />
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="allowContentAbove"
+                render={({ field }) => (
+                  <SwitchCardFormItem
+                    label={t("pages.headers.form.allowContentAbove")}
+                    description={t(
+                      "pages.headers.form.allowContentAboveDescription",
+                    )}
                     checked={field.value}
                     onCheckedChange={field.onChange}
                     disabled={loading}

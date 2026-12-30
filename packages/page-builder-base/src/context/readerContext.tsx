@@ -20,7 +20,7 @@ type ReaderContextType = {
   modal: ReaderModalContextType;
 };
 
-export const ReaderContext = createContext<ReaderContextType>({
+const defaultReaderContext: ReaderContextType = {
   modal: {
     open: () => {},
     close: () => {},
@@ -28,7 +28,10 @@ export const ReaderContext = createContext<ReaderContextType>({
     register: () => {},
     unregister: () => {},
   },
-});
+};
+
+export const ReaderContext =
+  createContext<ReaderContextType>(defaultReaderContext);
 
 export const useReaderContext = () => {
   const context = useContext(ReaderContext);
@@ -88,8 +91,17 @@ const useModalRegistry = () => {
   );
 };
 
-export const ReaderProvider = ({ children }: { children: React.ReactNode }) => {
+export const ReaderProvider = ({
+  children,
+  reuseParent = false,
+}: {
+  children: React.ReactNode;
+  reuseParent?: boolean;
+}) => {
+  const parent = useContext(ReaderContext);
   const modal = useModalRegistry();
+
+  if (reuseParent && parent !== defaultReaderContext) return <>{children}</>;
 
   return (
     <ReaderContext.Provider value={{ modal }}>

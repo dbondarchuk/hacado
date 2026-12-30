@@ -44,18 +44,18 @@ baseBuilder:
     copied: Скопійовано
     copyPath: Скопіювати шлях
   modals:
-    title: Модалки
+    title: Елементи сторінки
     subtitle: Керуйте спливаючими вікнами та липкими банерами цієї сторінки
     tabs:
       layout: Макет
-      modals: Модалки
-    add: Додати модалку
+      modals: Елементи сторінки
+    add: Додати елемент сторінки
     addPopup: Додати спливаюче вікно
     addStickyBanner: Додати липкий банер
     edit: Редагувати
     delete: Видалити
     backToList: Назад до сторінки
-    emptyTitle: Модалок ще немає
+    emptyTitle: Елементів сторінки ще немає
     emptyDescription: Додайте спливаюче вікно або липкий банер, щоб показувати його поза вмістом сторінки.
     show:
       always: Завжди
@@ -1834,6 +1834,13 @@ pageBuilder:
             medium: Середній
             large: Великий
             full: Повна
+    aboveHeader:
+      displayName: Вміст над заголовком
+      position: Позиція
+      static: Статичний
+      sticky: Липкий
+      headerWarning: Увімкніть дозвіл на вміст над заголовком у налаштуваннях вибраного заголовка.
+      headerSettings: Налаштування заголовка
     stickyBanner:
       displayName: Sticky-банер
       show:

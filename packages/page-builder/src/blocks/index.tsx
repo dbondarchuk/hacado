@@ -27,6 +27,7 @@ import {
   LetterText,
   Link,
   PanelBottom,
+  PanelTop,
   RectangleHorizontal,
   Repeat2,
   ShieldQuestion,
@@ -40,6 +41,10 @@ import {
   Variable,
   Zap,
 } from "lucide-react";
+import { AboveHeaderConfiguration } from "./above-header/configuration";
+import { AboveHeaderPropsDefaults } from "./above-header/defaults";
+import { ABOVE_HEADER_PLACEMENT } from "./above-header/document";
+import { AboveHeaderEditor } from "./above-header/editor";
 import {
   AccordionConfiguration,
   AccordionEditor,
@@ -666,6 +671,24 @@ export const EditorBlocks: EditorDocumentBlocksDictionary<
     allowedIn: {
       type: ["PageLayout"],
     },
+    allowedBuilderTypes: ["page"],
+  },
+  AboveHeader: {
+    displayName:
+      "builder.pageBuilder.blocks.aboveHeader.displayName" satisfies BaseAllKeys,
+    icon: <PanelTop />,
+    Editor: AboveHeaderEditor,
+    aiCapabilities: LAYOUT_AI_CAPABILITIES,
+    Configuration: AboveHeaderConfiguration,
+    defaultValue: AboveHeaderPropsDefaults,
+    defaultMetadata: { placement: ABOVE_HEADER_PLACEMENT },
+    category:
+      "builder.pageBuilder.blocks.categories.objects" satisfies BaseAllKeys,
+    capabilities: ["banner", "block", "page-element"],
+    tags: ["banner", "announcement"],
+    hideInBlocksPanel: true,
+    isModal: true,
+    allowedIn: { type: ["PageLayout"] },
     allowedBuilderTypes: ["page"],
   },
   InlineText: {

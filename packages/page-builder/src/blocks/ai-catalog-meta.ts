@@ -7,6 +7,7 @@ import type {
   BlockFilterRule,
   EditorBlockAICapability,
 } from "@hacado/builder/types";
+import { ABOVE_HEADER_PLACEMENT } from "./above-header/document";
 import {
   IMAGE_AI_CAPABILITIES,
   LAYOUT_AI_CAPABILITIES,
@@ -21,6 +22,7 @@ export type PageBlockAICatalogMeta = {
   allowedIn?: BlockFilterRule;
   allowedBuilderTypes?: string[];
   hideInBlocksPanel?: boolean;
+  defaultMetadata?: Record<string, unknown>;
   /** Usage notes for Builder AI (Avo); same role as the editor `aiDescription`. */
   aiDescription?: string;
 };
@@ -111,6 +113,17 @@ export const PAGE_BLOCK_AI_CATALOG_META: Record<
       "Modal dialog for announcements or offers. Insert it as a direct child of PageLayout, never inside a section.",
       "Slots: title (one block), subtitle (one block), content (body blocks), buttons (one row container). show: always, one-time or on-click; overlay: blur or default; noClose hides the close control.",
     ].join(" "),
+  },
+  AboveHeader: {
+    aiCapabilities: LAYOUT_AI_CAPABILITIES,
+    tags: ["banner", "announcement"],
+    capabilities: ["banner", "block", "page-element"],
+    allowedIn: { type: ["PageLayout"] },
+    allowedBuilderTypes: ["page"],
+    hideInBlocksPanel: true,
+    defaultMetadata: { placement: ABOVE_HEADER_PLACEMENT },
+    aiDescription:
+      "Page-level editable content above the header. Use at most one per page; the selected header must allow content above it. Position is static or sticky, and content holds one container.",
   },
   StickyBanner: {
     aiCapabilities: LAYOUT_AI_CAPABILITIES,

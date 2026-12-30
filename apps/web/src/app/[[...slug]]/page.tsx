@@ -29,6 +29,7 @@ import {
 } from "@hacado/page-builder-base/reader";
 import {
   BlockProviderRegistry,
+  findAboveHeaderBlock,
   Header,
   PageReader,
   PageTemplateScope,
@@ -650,6 +651,10 @@ export default async function Page(props: Props) {
       ]),
     ];
 
+    const aboveHeaderBlock = header?.allowContentAbove
+      ? findAboveHeaderBlock(content)
+      : undefined;
+
     return (
       <>
         {pageHeaderScripts.map((script, index) => (
@@ -663,9 +668,6 @@ export default async function Page(props: Props) {
         <Styling styling={styling} additionalFonts={additionalFonts} />
         <ReplaceOriginalColors />
         <PageTemplateScope document={content}>
-          {header && (
-            <Header name={general.name} logo={brand.logo} config={header} />
-          )}
           <PageProvider
             header={header}
             footer={!!footer?.content}
@@ -674,6 +676,27 @@ export default async function Page(props: Props) {
             searchParams={searchParams}
             locale={page.language}
           >
+            {header && (
+              <Header
+                name={general.name}
+                logo={brand.logo}
+                config={header}
+                aboveHeaderPosition={
+                  aboveHeaderBlock?.data?.props?.position === "sticky"
+                    ? "sticky"
+                    : "static"
+                }
+                aboveHeaderContent={
+                  aboveHeaderBlock && (
+                    <PageReader
+                      document={aboveHeaderBlock}
+                      args={formattedArgs}
+                      blockRegistry={blockRegistry}
+                    />
+                  )
+                }
+              />
+            )}
             <PageReader
               document={content}
               args={formattedArgs}

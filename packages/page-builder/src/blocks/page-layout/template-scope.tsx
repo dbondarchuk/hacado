@@ -1,4 +1,7 @@
-import { PageThemeProvider } from "@hacado/page-builder-base/context";
+import {
+  PageThemeProvider,
+  ReaderProvider,
+} from "@hacado/page-builder-base/context";
 import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
 import type { ReactNode } from "react";
 import {
@@ -17,20 +20,24 @@ export function PageTemplateScope({
   alwaysWrap?: boolean;
 }) {
   const styling = pageChromeTemplateStyling(document);
-  if (!styling && !alwaysWrap) return <>{children}</>;
+  if (!styling && !alwaysWrap) {
+    return <ReaderProvider>{children}</ReaderProvider>;
+  }
 
   const variables = templateStylingVariables(styling);
   return (
-    <PageThemeProvider variables={styling ? variables : undefined}>
-      <div style={variables}>
-        {styling?.fonts && (
-          <link
-            rel="stylesheet"
-            href={buildGoogleFontsUrl(...Object.values(styling.fonts))}
-          />
-        )}
-        {children}
-      </div>
-    </PageThemeProvider>
+    <ReaderProvider>
+      <PageThemeProvider variables={styling ? variables : undefined}>
+        <div style={variables}>
+          {styling?.fonts && (
+            <link
+              rel="stylesheet"
+              href={buildGoogleFontsUrl(...Object.values(styling.fonts))}
+            />
+          )}
+          {children}
+        </div>
+      </PageThemeProvider>
+    </ReaderProvider>
   );
 }

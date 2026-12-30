@@ -10,6 +10,7 @@
  * AI hydrate can call with a key-passthrough (model rewrites copy anyway).
  */
 import type { I18nFn } from "@hacado/i18n";
+import { AboveHeaderPropsDefaults } from "./above-header/defaults";
 import { AccordionItemPropsDefaults } from "./accordion-item/defaults";
 import { AccordionPropsDefaults } from "./accordion/defaults";
 import { BeforeAfterPropsDefaults } from "./before-after/schema";
@@ -106,6 +107,7 @@ export const EditorBlockDefaults: Record<string, unknown> = {
   Redirect: RedirectPropsDefaults,
   Spacer: SpacerPropsDefaults,
   StickyBanner: StickyBannerPropsDefaults,
+  AboveHeader: AboveHeaderPropsDefaults,
   Table: withPassthroughT(TablePropsDefaults),
   Text: TextPropsDefaults,
   TypewriterText: TypewriterTextPropsDefaults,
@@ -115,6 +117,7 @@ export const EditorBlockDefaults: Record<string, unknown> = {
 };
 
 export {
+  AboveHeaderPropsDefaults,
   AccordionItemPropsDefaults,
   AccordionPropsDefaults,
   BeforeAfterPropsDefaults,

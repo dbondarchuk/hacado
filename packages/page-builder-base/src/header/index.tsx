@@ -55,6 +55,8 @@ export type HeaderProps = {
   /** When set, overrides viewport detection for layout + mobile appearance. */
   forceMobile?: boolean;
   preview?: boolean;
+  aboveHeaderContent?: React.ReactNode;
+  aboveHeaderPosition?: "static" | "sticky";
 };
 
 const LinkRender: React.FC<{
@@ -137,6 +139,8 @@ export const Header: React.FC<HeaderProps> = ({
   forceScrolled,
   forceMobile,
   preview,
+  aboveHeaderContent,
+  aboveHeaderPosition,
 }) => {
   const pageThemeVariables = usePageThemeVariables();
   const [isScrolled, setIsScrolled] = useState(forceScrolled ?? false);
@@ -372,6 +376,8 @@ export const Header: React.FC<HeaderProps> = ({
       forceScrolled={forceScrolled}
       isMobile={isMobile}
       preview={preview}
+      aboveHeaderContent={aboveHeaderContent}
+      aboveHeaderPosition={aboveHeaderPosition}
     >
       <ReplaceOriginalColors />
       <div

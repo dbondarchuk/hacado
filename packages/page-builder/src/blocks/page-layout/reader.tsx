@@ -7,6 +7,7 @@ import {
 import { COLORS, getColorStyle } from "@hacado/page-builder-base/style";
 import { cn } from "@hacado/ui/cn";
 import { buildGoogleFontsUrl } from "@hacado/utils/fonts";
+import { withoutAboveHeaderBlocks } from "../above-header/document";
 import { PageLayoutReaderProps } from "./schema";
 import { templateStylingVariables } from "./template-styling";
 
@@ -14,9 +15,10 @@ export const PageLayoutReader = ({
   args,
   ...props
 }: ReaderProps<PageLayoutReaderProps>) => {
-  const children = props.children ?? [];
+  const children = withoutAboveHeaderBlocks(props.children ?? []);
+
   return (
-    <ReaderProvider>
+    <ReaderProvider reuseParent>
       {props.templateStyling?.fonts && (
         <link
           rel="stylesheet"

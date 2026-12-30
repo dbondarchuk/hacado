@@ -222,6 +222,7 @@ const EditorChildrenRender = deepMemo(
         not: {
           ...allow?.not,
           type: [...(allow?.not?.type || []), "Popup", "StickyBanner"],
+          capabilities: [...(allow?.not?.capabilities || []), "page-element"],
         },
       };
     }, [allow, hideModals]);

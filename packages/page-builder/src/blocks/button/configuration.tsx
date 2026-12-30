@@ -82,19 +82,21 @@ export const ButtonConfiguration = deepMemo(
 
     const modalOptions = useMemo(
       () =>
-        modals.map((modal) => ({
-          value: modal.actionId,
-          label: (
-            <span className="flex min-w-0 items-center gap-1.5 truncate">
-              <span className="truncate">
-                {modalLabelsByType[modal.type] ?? modal.type}
+        modals
+          .filter((modal) => !modal.placement)
+          .map((modal) => ({
+            value: modal.actionId,
+            label: (
+              <span className="flex min-w-0 items-center gap-1.5 truncate">
+                <span className="truncate">
+                  {modalLabelsByType[modal.type] ?? modal.type}
+                </span>
+                <span className="truncate text-muted-foreground">
+                  {modal.actionId}
+                </span>
               </span>
-              <span className="truncate text-muted-foreground">
-                {modal.actionId}
-              </span>
-            </span>
-          ),
-        })),
+            ),
+          })),
       [modalLabelsByType, modals],
     );
 

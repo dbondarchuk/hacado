@@ -41,7 +41,7 @@ The page body is often a **Fluid Layout**. While that layout is selected, the ca
 
 ## Left side
 
-The left sidebar has two tabs. **Layout** is the page body. **Modals** is popups and sticky banners for this page only.
+The left sidebar has two tabs. **Layout** is the page body. **Page elements** contains popups, sticky banners, and above-header content for this page only.
 
 ![The Blocks section of the left sidebar, with Search blocks, the Objects and Buttons groups, and Templates, Layouts, and Document structure below](/img/website/blocks-sidebar.png)
 
@@ -52,7 +52,7 @@ On **Layout**, four sections stack under the tabs:
 - **Layouts** give you a complete page body. Select one to open a dialog where you can choose its options before applying it. If the page already has content, the layout replaces that content; the header and footer stay. See **[Headers](/docs/website/headers)** and **[Footers](/docs/website/footers)**.
 - **Document structure** is the outline. Use it to select a block that is hard to click, including **Layout**.
 
-Some blocks only fit inside another block. **Accordion Item** only goes inside an **Accordion**. **Feature item** only goes inside a **Features showcase**. Popup and sticky banner are added from **Modals**, not from the block list.
+Some blocks only fit inside another block. **Accordion Item** only goes inside an **Accordion**. **Feature item** only goes inside a **Features showcase**. Popup, sticky banner, and above-header content are added from **Page elements**, not from the block list.
 
 Every step, with a picture of each control, is in **[Working with blocks](/docs/website/blocks/working-with-blocks)**. Each block's own fields are under **[Page blocks](/docs/website/blocks)**.
 

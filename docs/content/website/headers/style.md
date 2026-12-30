@@ -43,6 +43,18 @@ Use **Sticky** for a normal bar that is always in reach. Use **Fixed** when the 
 
 **Full width** stretches the content of the header across the whole screen. When it is off, the logo and menu line up with the rest of the page.
 
+## Content above the header
+
+Turn on **Allow content above header** to use an **Above-header content** page element with this header.
+
+![The Allow content above header switch, turned on](/img/website/headers-allow-content-above.png)
+
+In the page builder, add the element from **Page elements** and edit its content like other blocks. Its **Static** position scrolls away; **Sticky** keeps it at the top. Sticky and fixed headers adjust their position to the visible content above them. A fixed header continues to overlay the page.
+
+The setting applies wherever this header is used, while the content belongs to the individual page. Add at most one above-header element per page. If the setting is off, the element does not appear and the builder shows a warning with a **Header settings** link.
+
+See **[Above-header content](/docs/website/blocks/above-header)**.
+
 ## Settings that can change on scroll and on a phone
 
 Most of the rest of the tab is a list of settings. Each one is a card with up to four fields:
@@ -108,7 +120,7 @@ To build one:
 ### Good to know
 
 - A fixed header sits on top of the page. Put a large picture or a color at the top of the page, or the header will cover the first lines of text. Check the page in **Preview**.
-- A banner at the top of a page and a sticky or fixed header can overlap. See **[Sticky banner](/docs/website/blocks/sticky-banner)**.
+- A banner at the top of a page and a sticky or fixed header can overlap. See **[Sticky banner](/docs/website/blocks/sticky-banner)** and **[Above-header content](/docs/website/blocks/above-header)**.
 - Pick text colors that stay readable on both the transparent and the solid background.
 - Settings you leave on **Inherit default** follow the main setting. When you change **Default** later, they change too.
 
@@ -116,4 +128,5 @@ To build one:
 
 - [Headers](/docs/website/headers)
 - [Header menu](/docs/website/headers/menu)
+- [Above-header content](/docs/website/blocks/above-header)
 - [Brand](/docs/settings/brand)

@@ -5,8 +5,9 @@ import {
   type SidebarTab,
   type ToolbarButtonInjection,
 } from "@hacado/builder/builder";
-import { TEditorConfiguration } from "@hacado/builder/editor";
+import { TEditorConfiguration, useDocument } from "@hacado/builder/editor";
 import { generateId } from "@hacado/builder/helpers";
+import { Reader } from "@hacado/builder/reader";
 import { EditorDocumentBlocksDictionary } from "@hacado/builder/types";
 import { useI18n } from "@hacado/i18n/client";
 import { Header } from "@hacado/page-builder-base/reader";
@@ -20,6 +21,7 @@ import {
   resolveProviders,
 } from "./block-providers/editor";
 import { EditorBlocks, RootBlock } from "./blocks";
+import { findAboveHeaderBlock } from "./blocks/above-header/document";
 import { ImagePropsDefaults } from "./blocks/image";
 import { EditorPageTemplateScope } from "./blocks/page-layout/editor-template-scope";
 import { ReaderBlocks } from "./blocks/reader";
@@ -66,6 +68,55 @@ const getImageBlock = (file: UploadedFile) => {
   };
 };
 
+const BuilderHeader = ({
+  header,
+  args,
+  blockRegistry,
+}: {
+  header: NonNullable<PageBuilderProps["header"]>;
+  args?: Record<string, any>;
+  blockRegistry?: BlockProviderRegistry<typeof EditorBlocksSchema>;
+}) => {
+  const document = useDocument();
+  const block = header.config.allowContentAbove
+    ? findAboveHeaderBlock(document)
+    : undefined;
+
+  const readers = useMemo(
+    () => ({
+      ...ReaderBlocks,
+      ...resolveProviders(blockRegistry || { providers: [] }).readers,
+    }),
+    [blockRegistry],
+  );
+
+  const position =
+    header.config.position ?? (header.config.sticky ? "sticky" : "static");
+
+  return (
+    <Header
+      name={header.name}
+      logo={header.logo}
+      config={header.config}
+      headerId={header.config._id}
+      className={position === "sticky" ? "-top-8" : undefined}
+      aboveHeaderPosition={
+        block?.data?.props?.position === "sticky" ? "sticky" : "static"
+      }
+      aboveHeaderContent={
+        block && (
+          <Reader
+            document={block}
+            args={args || {}}
+            blocks={readers as any}
+            isEditor
+          />
+        )
+      }
+    />
+  );
+};
+
 export const PageBuilder = deepMemo(
   ({
     args,
@@ -83,19 +134,14 @@ export const PageBuilder = deepMemo(
     const headerComponent = useMemo(() => {
       if (!header) return null;
 
-      const position =
-        header.config.position ?? (header.config.sticky ? "sticky" : "static");
-
       return (
-        <Header
-          name={header.name}
-          logo={header.logo}
-          config={header.config}
-          headerId={header.config._id}
-          className={position === "sticky" ? "-top-8" : undefined}
+        <BuilderHeader
+          header={header}
+          args={args}
+          blockRegistry={blockRegistry}
         />
       );
-    }, [header]);
+    }, [header, args, blockRegistry]);
 
     const editorBlocks = useMemo(() => {
       return Object.fromEntries(
@@ -150,7 +196,14 @@ export const PageBuilder = deepMemo(
         getImageBlock={getImageBlock}
         toolbarButtons={toolbarButtons}
         enableModalsView={type === "page"}
-        modalsPanel={type === "page" ? <ModalsPanel /> : undefined}
+        modalsPanel={
+          type === "page" ? (
+            <ModalsPanel
+              allowContentAbove={!!header?.config.allowContentAbove}
+              headerId={header?.config._id}
+            />
+          ) : undefined
+        }
         basePropsSchema={PageBaseBlockPropsSchema}
         enableRepeatable
       />

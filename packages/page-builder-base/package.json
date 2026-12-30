@@ -14,6 +14,7 @@
     "./configuration-panel": "./src/configuration-panel/index.ts",
     "./context": "./src/context/index.ts",
     "./header": "./src/header/index.tsx",
+    "./header/internal": "./src/header/header.tsx",
     "./helpers": "./src/helpers/index.ts",
     "./icon-names": "./src/icon-names.mjs",
     "./plain-text": "./src/plain-text/index.ts",

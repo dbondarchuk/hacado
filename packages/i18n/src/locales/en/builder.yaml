@@ -46,18 +46,18 @@ baseBuilder:
     copied: Copied
     copyPath: Copy path
   modals:
-    title: Modals
-    subtitle: Manage popups and sticky banners for this page
+    title: Page elements
+    subtitle: Manage page elements such as popups and sticky banners
     tabs:
       layout: Layout
-      modals: Modals
-    add: Add modal
+      modals: Page elements
+    add: Add page element
     addPopup: Add popup
     addStickyBanner: Add sticky banner
     edit: Edit
     delete: Delete
     backToList: Back to page
-    emptyTitle: No modals yet
+    emptyTitle: No page elements yet
     emptyDescription: Add a popup or sticky banner to show outside the page content.
     show:
       always: Always
@@ -5030,13 +5030,13 @@ pageBuilder:
         openPopup:
           label: Open Popup
           popupId: Popup
-          helperText: Choose a popup from this page's Modals
+          helperText: Choose a popup from this page's Page elements
         closeCurrentPopup:
           label: Close Current Popup
         openBanner:
           label: Open Banner
           bannerId: Sticky banner
-          helperText: Choose a sticky banner from this page's Modals
+          helperText: Choose a sticky banner from this page's Page elements
         closeCurrentBanner:
           label: Close Current Banner
       url: URL
@@ -5513,6 +5513,13 @@ pageBuilder:
             medium: Medium
             large: Large
             full: Full
+    aboveHeader:
+      displayName: Above-header content
+      position: Position
+      static: Static
+      sticky: Sticky
+      headerWarning: Enable Allow content above header in the selected header settings to show this content.
+      headerSettings: Header settings
     stickyBanner:
       displayName: Sticky banner
       show:

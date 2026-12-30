@@ -23,11 +23,11 @@ For **Avo**, see **[Avo](/docs/avo)**.
 | | A page | A footer |
 | --- | --- | --- |
 | **Top of the screen** | **Title** and **URL** | Only **Name** |
-| **Left sidebar** | **Layout** and **Modals** tabs. **Blocks**, **Templates**, **Layouts**, and **Document structure** | **Blocks**, **Templates**, and **Document structure** |
+| **Left sidebar** | **Layout** and **Page elements** tabs. **Blocks**, **Templates**, **Layouts**, and **Document structure** | **Blocks**, **Templates**, and **Document structure** |
 | **Right panel** | **Styles**, **Inspect**, and **Settings** | **Styles** and **Inspect** |
 | **Block groups** | **Objects**, **Buttons**, **Text**, **Layout**, **Booking**, **Content**, **Navigation**, and **Marketing** | **Objects**, **Buttons**, **Text**, **Layout**, **Content**, and **Marketing** |
 
-A footer is not a page, so it has no address, no publishing, and no search text. It also has no **Layouts**, because those replace a whole page body, and no **Modals**, because popups and sticky banners belong to a page.
+A footer is not a page, so it has no address, no publishing, and no search text. It also has no **Layouts**, because those replace a whole page body, and no **Page elements**, because popups, sticky banners, and above-header content belong to a page.
 
 ![The Blocks section of the footer builder, with Search blocks, Objects, Buttons, and Text, and Templates and Document structure below](/img/website/footers-blocks-sidebar.png)
 

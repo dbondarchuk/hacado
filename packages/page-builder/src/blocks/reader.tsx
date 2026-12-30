@@ -1,4 +1,5 @@
 import { ReaderDocumentBlocksDictionary } from "@hacado/builder/reader";
+import { AboveHeaderReader } from "./above-header/reader";
 import { AccordionItem } from "./accordion-item/reader";
 import { Accordion } from "./accordion/reader";
 import { BeforeAfterReader } from "./before-after/reader";
@@ -118,6 +119,9 @@ export const ReaderBlocks: ReaderDocumentBlocksDictionary<
   },
   StickyBanner: {
     Reader: StickyBannerReader,
+  },
+  AboveHeader: {
+    Reader: AboveHeaderReader,
   },
   InlineText: {
     Reader: InlineText,

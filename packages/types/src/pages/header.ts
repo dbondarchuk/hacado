@@ -98,6 +98,8 @@ export const pageHeaderSchema = z.object({
   shadow: z.coerce.boolean<boolean>().optional().nullable(),
   /** When true, header content spans the full viewport width instead of the page container. */
   fullWidth: z.coerce.boolean<boolean>().optional(),
+  /** Allow page-level content to appear above this header. */
+  allowContentAbove: z.coerce.boolean<boolean>().optional(),
   scrolled: pageHeaderScrolledStyleSchema.optional(),
   /** Mobile rest style, plus `scrolled` for the mobile on-scroll style. */
   mobile: pageHeaderMobileStyleSchema.optional(),

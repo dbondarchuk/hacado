@@ -26,6 +26,7 @@ const meta: MetaRecord = {
   "before-after-slider": "Before/After Slider",
   popup: "Popup",
   "sticky-banner": "Sticky banner",
+  "above-header": "Above-header content",
   "--layout": separator("Layout"),
   spacer: "Spacer",
   "page-layout": "Page Layout",

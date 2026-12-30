@@ -20,7 +20,7 @@ Select the block and open **Inspect**.
 | **URL** | For a **Link**. A page of your site, or an address. The default is `/`, the home page. |
 | **Target** | For a **Link**. **Current tab** or **New tab**. |
 | **Action** | For an **Action**. **Open modal** or **Close modal**. |
-| **Modal** | For **Open modal** and **Close modal**. The popup or banner from this page's **Modals**. It lists each by its type and its **ID**. For **Close modal**, **Current modal** closes whichever one the button is in. |
+| **Modal** | For **Open modal** and **Close modal**. The popup or banner from this page's **Page elements**. It lists each by its type and its **ID**. For **Close modal**, **Current modal** closes whichever one the button is in. |
 | **ID** | See **[Basic properties](/docs/website/pages/basic-properties)**. |
 | **CSS Classes** | See **[Basic properties](/docs/website/pages/basic-properties)**. |
 
@@ -43,7 +43,7 @@ The short list at the top of **Inspect**.
 
 ## Good to know
 
-- To open a popup, first add the popup in **Modals** and give it an **ID**. Then choose it in **Modal**. See **[Working with blocks](/docs/website/blocks/working-with-blocks)**.
+- To open a popup, first add the popup in **Page elements** and give it an **ID**. Then choose it in **Modal**. See **[Working with blocks](/docs/website/blocks/working-with-blocks)**.
 - Do not nest a **Text** block in a button. The label is **Inline text**.
 - A button that looks like a link is still a button to a screen reader. For a plain text link, use **Link**.
 

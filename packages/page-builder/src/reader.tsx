@@ -5,6 +5,7 @@ import {
 } from "./block-providers/reader";
 import { ReaderBlocks } from "./blocks/reader";
 export { Header, Styling } from "@hacado/page-builder-base/reader";
+export { findAboveHeaderBlock } from "./blocks/above-header/document";
 export { PageTemplateScope } from "./blocks/page-layout/template-scope";
 
 export * from "./block-providers/reader";

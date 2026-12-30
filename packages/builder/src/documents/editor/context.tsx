@@ -1386,6 +1386,7 @@ export type RootModalBlockInfo = {
   type: string;
   actionId: string;
   show?: string;
+  placement?: string;
 };
 
 export function useIsModalBlockType(type: string | null | undefined) {
@@ -1406,6 +1407,7 @@ export function useModalBlockDefinitions() {
           displayName: block.displayName,
           icon: block.icon,
           defaultValue: block.defaultValue,
+          defaultMetadata: block.defaultMetadata,
         })),
     ),
   );
@@ -1435,6 +1437,7 @@ export function useRootModalBlocks(type?: string) {
             id,
             type: entry.blockType,
             show: data?.props?.show,
+            placement: entry.block.metadata?.placement,
             actionId: entry.block.base?.id || id,
           } satisfies RootModalBlockInfo,
         ];

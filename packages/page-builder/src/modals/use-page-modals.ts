@@ -7,6 +7,7 @@ export type PageModalOption = {
   type: string;
   actionId: string;
   show?: string;
+  placement?: string;
 };
 
 export function usePageModals(type?: string) {

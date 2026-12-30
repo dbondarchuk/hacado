@@ -44,18 +44,18 @@ baseBuilder:
     copied: Copié
     copyPath: Copier le chemin
   modals:
-    title: Modales
+    title: Éléments de page
     subtitle: Gérez les popups et bannières sticky de cette page
     tabs:
       layout: Mise en page
-      modals: Modales
-    add: Ajouter une modale
+      modals: Éléments de page
+    add: Ajouter un élément de page
     addPopup: Ajouter une popup
     addStickyBanner: Ajouter une bannière sticky
     edit: Modifier
     delete: Supprimer
     backToList: Retour à la page
-    emptyTitle: Aucune modale pour le moment
+    emptyTitle: Aucun élément de page pour le moment
     emptyDescription: Ajoutez une popup ou une bannière sticky à afficher en dehors du contenu de la page.
     show:
       always: Toujours
@@ -5526,6 +5526,13 @@ pageBuilder:
             medium: Moyen
             large: Grand
             full: Complet
+    aboveHeader:
+      displayName: Contenu au-dessus de l’en-tête
+      position: Position
+      static: Statique
+      sticky: Fixe au défilement
+      headerWarning: Activez l’autorisation de contenu au-dessus de l’en-tête dans les paramètres de l’en-tête sélectionné.
+      headerSettings: Paramètres de l’en-tête
     stickyBanner:
       displayName: Bannière collante
       show:
