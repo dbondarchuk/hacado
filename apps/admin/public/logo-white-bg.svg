@@ -1,7 +1,8 @@
-<svg fill="#ffffff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img"
+<svg fill="#f8f6f1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img"
   aria-labelledby="t">
   <title>Hacado</title>
   <title id="t">Hacado</title>
-  <path fill="#ffffff"
-    d="M 80 28 L 176 28 A 52 52 0 0 1 228 80 L 228 150 A 78 78 0 0 0 150 228 L 80 228 A 52 52 0 0 1 28 176 L 28 80 A 52 52 0 0 1 80 28 Z" />
+  <path fill="#f8f6f1" d="M8 4 H36 V30 L8 58 Z" />
+  <path fill="#f8f6f1" d="M8 72 L46 34 H86 L24 96 H8 Z" />
+  <path fill="#f8f6f1" d="M92 42 V96 H64 V70 Z" />
 </svg>

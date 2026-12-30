@@ -73,9 +73,9 @@ Leave a field on **Inherit default** to use the main setting. Fill it in only fo
 | --- | --- |
 | **Show logo** | **Yes** shows the logo. **No** hides it. |
 | **Logo image** | Click **Select** to pick an image from your assets. See **[Choosing an asset](/docs/website/assets/picker)**. Leave it empty to use the logo from **Settings**, then **Brand**. For **On scroll**, leave it empty to keep the logo from **Default**. |
-| **Logo size** | **Small**, **Medium**, **Large**, or **X-large**. |
+| **Logo size** | **Extra small**, **Small**, **Medium**, **Large**, or **X-large**. |
 | **Hide name** | **Yes** hides the business name next to the logo. |
-| **Logo font size** | The size of the name: **Small**, **Medium**, **Large**, or **X-large**. |
+| **Logo font size** | The size of the name: **Extra small**, **Small**, **Medium**, **Large**, or **X-large**. |
 | **Logo name font weight** | **Light**, **Regular**, **Medium**, **Semibold**, or **Bold**. |
 | **Custom logo text** | Text to show instead of your business name. Click the **X** to clear it. |
 

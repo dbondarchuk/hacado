@@ -5,10 +5,14 @@ import {
   container,
   cookieAcknowledgmentBanner,
   DOCS_URL,
+  gap,
   grid,
   heading,
+  image,
+  inlineContainer,
   inlineText,
   link,
+  radius,
   size,
   sv,
   text,
@@ -144,7 +148,8 @@ export function buildHeader() {
     textColor: "var(--value-foreground-color)",
     backdropBlur: true,
     shadow: false,
-    logoSize: "medium" as const,
+    logoSize: "xsmall",
+    logoNameFontSize: "small",
     customLogoText: brandLogoText(),
     scrolled: {
       shadow: true,
@@ -168,7 +173,8 @@ export function buildHeroHeader() {
     textColor: "var(--value-primary-foreground-color)",
     backdropBlur: false,
     shadow: false,
-    logoSize: "medium" as const,
+    logoSize: "xsmall",
+    logoNameFontSize: "small",
     logo: "/assets/logo-white.svg",
     customLogoText: brandLogoText(),
     scrolled: {
@@ -253,10 +259,25 @@ export function buildFooter() {
   const year = new Date().getFullYear();
   const brandCol = container(
     [
-      heading("h3", "hacado", {
-        fontSize: sv({ value: 1.25, unit: "rem" }),
-        fontFamily: sv("var(--font-tertiary-value)"),
-      }),
+      inlineContainer(
+        [
+          image("/assets/logo.svg", "Hacado", {
+            width: size(1.5),
+            height: size(1.5),
+            minWidth: size(1.5),
+            maxWidth: size(1.5),
+            borderRadius: radius(0),
+            objectFit: sv("contain"),
+            display: sv("block"),
+            flexShrink: sv("0"),
+          }),
+          heading("h3", "hacado", {
+            fontSize: sv({ value: 1.25, unit: "rem" }),
+            fontFamily: sv("var(--font-tertiary-value)"),
+          }),
+        ],
+        { gap: gap(0.5), alignItems: sv("center") },
+      ),
       text(site.tagline, {
         color: sv(C.mutedFg),
         fontSize: sv({ value: 0.875, unit: "rem" }),

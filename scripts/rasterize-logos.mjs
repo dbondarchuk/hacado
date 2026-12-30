@@ -7,8 +7,8 @@
  * The email lockup is composited onto a white rounded plate so it stays
  * readable when a client forces a dark background and leaves image pixels alone.
  *
- * Favicons and the notification/PWA icon use the dark mark on an opaque white
- * field so they stay readable on dark browser chrome and OS trays.
+ * Favicons and the notification/PWA icon use the inverted mark: white H on an
+ * opaque dark field so they stay readable on light browser chrome and OS trays.
  */
 
 import fs from "node:fs";
@@ -20,7 +20,7 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const emailLogoWidth = 676;
-const emailLogoHeight = 134;
+const emailLogoHeight = 158;
 const emailPlatePadX = 36;
 const emailPlatePadY = 28;
 const emailPlateRadius = 20;
@@ -119,27 +119,8 @@ await writePng(
   "apps/admin/public/email-logo-dark.png",
 );
 
-/**
- * Dark mark flattened onto opaque white - same treatment as push notifications.
- * @param {number} size
- */
-async function rasterizeWhiteBgIcon(size) {
-  const logo = await rasterize(symbol, size, size);
-
-  return sharp({
-    create: {
-      width: size,
-      height: size,
-      channels: 3,
-      background: { r: 255, g: 255, b: 255 },
-    },
-  })
-    .composite([{ input: logo }])
-    .png()
-    .toBuffer();
-}
-
-const notificationPng = await rasterizeWhiteBgIcon(512);
+const invertedIcon = "apps/admin/public/favicon.svg";
+const notificationPng = await rasterize(invertedIcon, 512, 512);
 fs.writeFileSync(
   path.join(root, "apps/admin/public/logo-notification.png"),
   notificationPng,
@@ -151,13 +132,14 @@ const faviconPngs = [];
 for (const size of faviconSizes) {
   faviconPngs.push({
     size,
-    buffer: await rasterize("apps/admin/public/favicon.svg", size, size),
+    buffer: await rasterize(invertedIcon, size, size),
   });
 }
 
 for (const out of [
   "apps/admin/public/favicon.ico",
   "apps/admin/src/app/icon.ico",
+  "apps/console/public/favicon.ico",
   "docs/public/favicon.ico",
   "docs/public/img/favicon.ico",
 ]) {

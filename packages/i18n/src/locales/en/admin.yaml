@@ -1755,6 +1755,7 @@ pages:
         label: Logo size
         tooltip: Size of the logo
         values:
+          xsmall: Extra small
           small: Small
           medium: Medium
           large: Large
@@ -1763,6 +1764,7 @@ pages:
         label: Logo font size
         tooltip: Font size of the logo name
         values:
+          xsmall: Extra small
           small: Small
           medium: Medium
           large: Large

@@ -9,7 +9,8 @@
  *     `/assets/...` source paths to `/assets/public/svg/...` or
  *     `/assets/public/marketing/...`
  *   - organization styling (Manrope, Playfair Display, Geist, marketing colors)
- *   - organization brand logo and favicon (public/marketing/logo.svg)
+ *   - organization brand logo (public/marketing/logo.svg) and favicon
+ *     (public/marketing/favicon.svg, white mark on dark)
  *   - invalidates Redis page-route cache (`org:pages:routes:{orgId}`) and
  *     styling and brand cache (`org:config:{orgId}:styling|brand`) so new
  *     slugs are visible immediately
@@ -74,6 +75,8 @@ const CONFIG_REDIS_PREFIX = "org:config:";
 const CONFIGURATION_COLLECTION = "configuration";
 const BRAND_LOGO_FILE = path.join(__dirname, "../public/logo.svg");
 const BRAND_LOGO_ASSET = "public/marketing/logo.svg";
+const BRAND_FAVICON_FILE = path.join(__dirname, "../public/favicon.svg");
+const BRAND_FAVICON_ASSET = "public/marketing/favicon.svg";
 
 /** Editorial palette. Hex values match configuration color overrides. */
 const MARKETING_COLORS = [
@@ -512,12 +515,13 @@ async function upsertMarketingStyling(db, organizationId) {
 }
 
 /**
- * Point brand logo and favicon at the uploaded symbol.
+ * Point brand logo and favicon at the uploaded assets.
  * @param {import("mongodb").Db} db
  * @param {string} organizationId
  * @param {string} logoUrl
+ * @param {string} faviconUrl
  */
-async function upsertMarketingBrand(db, organizationId, logoUrl) {
+async function upsertMarketingBrand(db, organizationId, logoUrl, faviconUrl) {
   const col = db.collection(CONFIGURATION_COLLECTION);
   const existing = await col.findOne({
     ...orgIdMatch(organizationId),
@@ -525,13 +529,14 @@ async function upsertMarketingBrand(db, organizationId, logoUrl) {
   });
   const previous =
     existing?.value && typeof existing.value === "object" ? existing.value : {};
-  const value = { ...previous, logo: logoUrl, favicon: logoUrl };
+  const value = { ...previous, logo: logoUrl, favicon: faviconUrl };
   if (existing) {
     await col.updateOne({ _id: existing._id }, { $set: { value } });
   } else {
     await col.insertOne({ key: "brand", organizationId, value });
   }
-  console.log(`Brand logo and favicon → ${logoUrl}`);
+  console.log(`Brand logo → ${logoUrl}`);
+  console.log(`Brand favicon → ${faviconUrl}`);
 }
 
 async function invalidatePageRouteCache(organizationId, config) {
@@ -850,7 +855,24 @@ async function main() {
       );
 
       console.log(`  ${brandLogo.action} logo → ${brandLogo.url}`);
-      await upsertMarketingBrand(db, organizationId, brandLogo.url);
+      const brandFavicon = await uploadOrgAsset(
+        db,
+        organizationId,
+        s3,
+        s3Config,
+        BRAND_FAVICON_FILE,
+        BRAND_FAVICON_ASSET,
+        "Marketing favicon",
+        { force: opts.forceAssets },
+      );
+
+      console.log(`  ${brandFavicon.action} favicon → ${brandFavicon.url}`);
+      await upsertMarketingBrand(
+        db,
+        organizationId,
+        brandLogo.url,
+        brandFavicon.url,
+      );
 
       /** @type {Record<string, string>} */
       const headerIdsByName = {};

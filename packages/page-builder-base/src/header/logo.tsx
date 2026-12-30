@@ -9,6 +9,7 @@ import Link from "next/link";
 import React from "react";
 
 const logoSizeClassNames: Record<PageHeaderLogoSize, string> = {
+  xsmall: "max-h-6",
   small: "max-h-7",
   medium: "max-h-8",
   large: "max-h-9",
@@ -16,6 +17,7 @@ const logoSizeClassNames: Record<PageHeaderLogoSize, string> = {
 };
 
 const logoNameFontSizeClassNames: Record<PageHeaderLogoNameFontSize, string> = {
+  xsmall: "text-base",
   small: "text-lg",
   medium: "text-xl",
   large: "text-2xl",

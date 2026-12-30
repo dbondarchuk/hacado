@@ -1691,6 +1691,7 @@ pages:
         label: Tamaño del logotipo
         tooltip: Tamaño del logotipo
         values:
+          xsmall: Extra pequeño
           small: Pequeño
           medium: Medio
           large: Grande
@@ -1699,6 +1700,7 @@ pages:
         label: Tamaño de fuente del logotipo
         tooltip: Tamaño de fuente del nombre del logotipo
         values:
+          xsmall: Extra pequeño
           small: Pequeño
           medium: Medio
           large: Grande

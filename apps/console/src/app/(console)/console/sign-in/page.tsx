@@ -41,11 +41,10 @@ export default function SignIn() {
           className="mb-8 flex items-center justify-center gap-2.5 text-foreground"
           aria-label="Hacado console"
         >
-          <svg className="size-8" viewBox="0 0 256 256" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M 80 28 L 176 28 A 52 52 0 0 1 228 80 L 228 150 A 78 78 0 0 0 150 228 L 80 228 A 52 52 0 0 1 28 176 L 28 80 A 52 52 0 0 1 80 28 Z"
-            />
+          <svg className="size-8" viewBox="0 0 100 100" aria-hidden="true">
+            <path fill="currentColor" d="M8 4 H36 V30 L8 58 Z" />
+            <path fill="currentColor" d="M8 72 L46 34 H86 L24 96 H8 Z" />
+            <path fill="currentColor" d="M92 42 V96 H64 V70 Z" />
           </svg>
           <span className="text-2xl font-semibold tracking-tight">hacado</span>
           <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />

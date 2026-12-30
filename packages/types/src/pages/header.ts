@@ -11,6 +11,7 @@ export const pageHeaderPositionType = ["static", "sticky", "fixed"] as const;
 export type PageHeaderPosition = (typeof pageHeaderPositionType)[number];
 
 export const pageHeaderLogoSize = [
+  "xsmall",
   "small",
   "medium",
   "large",
@@ -20,6 +21,7 @@ export const pageHeaderLogoSize = [
 export type PageHeaderLogoSize = (typeof pageHeaderLogoSize)[number];
 
 export const pageHeaderLogoNameFontSize = [
+  "xsmall",
   "small",
   "medium",
   "large",

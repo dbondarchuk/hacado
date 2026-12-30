@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img"
-  aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="t">
   <title id="t">Hacado</title>
-  <rect width="256" height="256" fill="#ffffff" />
-  <path fill="#20201d"
-    d="M 80 28 L 176 28 A 52 52 0 0 1 228 80 L 228 150 A 78 78 0 0 0 150 228 L 80 228 A 52 52 0 0 1 28 176 L 28 80 A 52 52 0 0 1 80 28 Z" />
+  <rect width="100" height="100" rx="20" ry="20" fill="#20231f" />
+  <g transform="translate(50 50) scale(0.7) translate(-50 -50)">
+    <path fill="#ffffff" d="M8 4 H36 V30 L8 58 Z" />
+    <path fill="#ffffff" d="M8 72 L46 34 H86 L24 96 H8 Z" />
+    <path fill="#ffffff" d="M92 42 V96 H64 V70 Z" />
+  </g>
 </svg>

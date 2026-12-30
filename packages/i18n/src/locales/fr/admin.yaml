@@ -1691,6 +1691,7 @@ pages:
         label: Taille du logo
         tooltip: Taille du logo
         values:
+          xsmall: Très petit
           small: Petit
           medium: Moyen
           large: Grand
@@ -1699,6 +1700,7 @@ pages:
         label: Taille de la police du logo
         tooltip: Taille de la police du nom du logo
         values:
+          xsmall: Très petit
           small: Petit
           medium: Moyen
           large: Grand

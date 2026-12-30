@@ -69,6 +69,8 @@ import type {
   PageUpdateModel,
 } from "@hacado/types/pages";
 import {
+  pageHeaderLogoNameFontSize,
+  pageHeaderLogoSize,
   pageHeaderSchema,
   zPageHeaderBackgroundColor,
 } from "@hacado/types/pages";
@@ -293,8 +295,17 @@ function normalizeHeaderPayload(value: unknown): Record<string, unknown> {
       : "static";
 
   const logoSizeRaw = asString(root.logoSize).toLowerCase();
-  const logoSize = ["small", "medium", "large", "x-large"].includes(logoSizeRaw)
+  const logoSize = (pageHeaderLogoSize as readonly string[]).includes(
+    logoSizeRaw,
+  )
     ? logoSizeRaw
+    : undefined;
+
+  const logoNameFontSizeRaw = asString(root.logoNameFontSize).toLowerCase();
+  const logoNameFontSize = (
+    pageHeaderLogoNameFontSize as readonly string[]
+  ).includes(logoNameFontSizeRaw)
+    ? logoNameFontSizeRaw
     : undefined;
 
   const normalized: Record<string, unknown> = {
@@ -339,6 +350,7 @@ function normalizeHeaderPayload(value: unknown): Record<string, unknown> {
   }
 
   if (logoSize) normalized.logoSize = logoSize;
+  if (logoNameFontSize) normalized.logoNameFontSize = logoNameFontSize;
 
   // Only keep logo when it looks like an existing asset id (do not invent).
   if (root.logo === null) {
@@ -656,7 +668,8 @@ async function runPlatformHeaderAgent(input: {
       'For CTAs use type "button" with variant "primary". Submenus need children[].',
       "Use site-relative urls like /, /services, /about, /contact, /book.",
       "Optional: position static|sticky|fixed, showLogo, hideName, sticky,",
-      "backdropBlur, shadow, fullWidth, logoSize small|medium|large|x-large,",
+      `backdropBlur, shadow, fullWidth, logoSize ${pageHeaderLogoSize.join("|")},`,
+      `logoNameFontSize ${pageHeaderLogoNameFontSize.join("|")},`,
       "scrolled and mobile style objects, per-item scrolled/mobile overrides.",
       "Colors MUST use themeColorPresets / HSL / transparent / currentColor:",
       themeColorPresets.join(", "),

@@ -131,10 +131,10 @@ export const AppSidebar: React.FC<SidebarProps> = ({
             </Avatar>
           </div>
           <div className="grid flex-1 text-left leading-tight">
-            <span className="truncate font-display text-base font-normal tracking-tight text-sidebar-foreground">
+            <span className="truncate font-primary text-base font-normal tracking-tight text-sidebar-foreground">
               {name}
             </span>
-            <span className="truncate font-display text-xs tracking-tight text-muted-foreground">
+            <span className="truncate font-primary text-xs tracking-tight text-muted-foreground">
               {domain}
             </span>
           </div>

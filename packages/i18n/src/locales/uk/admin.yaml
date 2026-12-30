@@ -1719,6 +1719,7 @@ pages:
         label: Розмір логотипу
         tooltip: Розмір логотипу
         values:
+          xsmall: Дуже маленький
           small: Маленький
           medium: Середній
           large: Великий
@@ -1727,6 +1728,7 @@ pages:
         label: Розмір шрифту назви логотипу
         tooltip: Розмір шрифту назви логотипу
         values:
+          xsmall: Дуже маленький
           small: Маленький
           medium: Середній
           large: Великий

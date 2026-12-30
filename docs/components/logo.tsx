@@ -1,11 +1,10 @@
 export function LogoMark() {
   return (
     <span className="brand">
-      <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M 80 28 L 176 28 A 52 52 0 0 1 228 80 L 228 150 A 78 78 0 0 0 150 228 L 80 228 A 52 52 0 0 1 28 176 L 28 80 A 52 52 0 0 1 80 28 Z"
-        />
+      <svg className="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <path fill="currentColor" d="M8 4 H36 V30 L8 58 Z" />
+        <path fill="currentColor" d="M8 72 L46 34 H86 L24 96 H8 Z" />
+        <path fill="currentColor" d="M92 42 V96 H64 V70 Z" />
       </svg>
       <span className="brand-name">Hacado</span>
       <span className="brand-divider" aria-hidden="true" />
