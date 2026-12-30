@@ -106,13 +106,20 @@ it("records activity for member listing updates but not cache refreshes", async 
     payload: { appId: "gbp", diff: [] },
   };
 
-  assert.equal(await recordActivity(refresh), false);
+  assert.equal(
+    await recordActivity(refresh, {} as never, async () => undefined as never),
+    false,
+  );
 
-  const pushed = await recordActivity({
-    ...refresh,
-    source: { actor: "member", actorId: "m1" },
-    payload: { appId: "gbp", action: "push", fields: ["phone"] },
-  });
+  const pushed = await recordActivity(
+    {
+      ...refresh,
+      source: { actor: "member", actorId: "m1" },
+      payload: { appId: "gbp", action: "push", fields: ["phone"] },
+    },
+    {} as never,
+    async () => undefined as never,
+  );
 
   assert.equal(
     pushed && typeof pushed === "object" && "title" in pushed
@@ -129,17 +136,21 @@ it("records activity for published Google posts", async () => {
     return;
   }
 
-  const recorded = await postEvent.recordActivity({
-    id: "event-1",
-    type: GBP_POST_CREATED_EVENT_TYPE,
-    organizationId: "org",
-    createdAt: new Date(),
-    source: { actor: "member", actorId: "m1" },
-    payload: {
-      appId: "gbp",
-      post: { name: "posts/1", summary: "Hello" },
-    },
-  } satisfies EventEnvelope<GbpPostCreatedPayload>);
+  const recorded = await postEvent.recordActivity(
+    {
+      id: "event-1",
+      type: GBP_POST_CREATED_EVENT_TYPE,
+      organizationId: "org",
+      createdAt: new Date(),
+      source: { actor: "member", actorId: "m1" },
+      payload: {
+        appId: "gbp",
+        post: { name: "posts/1", summary: "Hello" },
+      },
+    } satisfies EventEnvelope<GbpPostCreatedPayload>,
+    {} as never,
+    async () => undefined as never,
+  );
 
   assert.equal(
     recorded && typeof recorded === "object" && "title" in recorded

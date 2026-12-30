@@ -21,6 +21,8 @@ test("app proposals use the app Avo action contract with permission checks and t
     },
     "@hacado/types/apps": {
       ConnectedAppRequestError: class extends Error {},
+      isAppProcessStream: (value) =>
+        Boolean(value && typeof value === "object" && value.run),
     },
     "@hacado/utils/app-access": {
       canInvokeAppProcess: () => permissionAllowed,
@@ -90,6 +92,23 @@ test("app proposals use the app Avo action contract with permission checks and t
   await assert.rejects(invoke());
   assert.equal(calls.filter((call) => call[0] === "dispatch").length, 1);
   permissionAllowed = true;
+  connectedAppsService.processAvoAction = async () =>
+    new Response(null, { status: 500 });
+
+  await assert.rejects(invoke());
+  connectedAppsService.processAvoAction = async () => ({ run: async () => {} });
+  await assert.rejects(invoke());
+  connectedAppsService.processAvoAction = async (
+    id,
+    action,
+    payload,
+    user,
+    actor,
+    request,
+  ) => {
+    calls.push(["dispatch", id, action, payload, user, actor, request.url]);
+  };
+
   await compiled.exports.applyConnectedAppRequest(
     { connectedAppsService },
     user,

@@ -101,6 +101,7 @@ export const googleBusinessProfileConfigurationSchema = z.object({
   autoPushDescription: z.boolean().optional(),
   mapsUri: z.string().optional(),
   placeId: z.string().optional(),
+  locationMetadataCheckedAt: z.string().optional(),
   reviewSummary: gbpReviewSummarySchema.optional(),
   reviews: z.array(gbpReviewItemSchema).optional(),
   reviewsFetchedAt: z.string().optional(),

@@ -115,4 +115,9 @@ test("storedReviewsMissingMedia detects reviews cached before media fields", () 
     storedReviewsMissingMedia([{ ...items[0]!, profilePhotoUrl: undefined }]),
     false,
   );
+
+  assert.equal(
+    storedReviewsMissingMedia([{ ...items[0]!, photoUrls: [] }]),
+    false,
+  );
 });

@@ -97,20 +97,18 @@ const TabsRoot = React.forwardRef<
 TabsRoot.displayName = TabsPrimitive.Tabs.displayName;
 
 function ActiveTabFromUrl({
-  current,
+  defaultValue,
   onTab,
 }: {
-  current: string | undefined;
+  defaultValue: string | undefined;
   onTab: (value: string) => void;
 }) {
   const searchParams = useSearchParams();
   const urlTab = searchParams.get("activeTab") ?? undefined;
 
   useEffect(() => {
-    if (urlTab && urlTab !== current) {
-      onTab(urlTab);
-    }
-  }, [current, onTab, urlTab]);
+    onTab(urlTab || defaultValue || "");
+  }, [defaultValue, onTab, urlTab]);
 
   return null;
 }
@@ -151,7 +149,9 @@ const TabsViaUrl = React.forwardRef<
   return (
     <TabsRoot ref={ref} value={tab} onValueChange={onChange} {...props}>
       <Suspense fallback={null}>
-        <ActiveTabFromUrl current={tab} onTab={setTab} />
+        {!usePath && (
+          <ActiveTabFromUrl defaultValue={defaultValue} onTab={setTab} />
+        )}
       </Suspense>
       {children}
     </TabsRoot>

@@ -149,6 +149,8 @@ import {
   performanceLocationName,
   reviewResourceId,
 } from "./google-client";
+import { dataForSelectedLocation } from "./location-data";
+import { updateLocationData } from "./location-update";
 import {
   buildListingDiff,
   categoriesFromLocation,
@@ -2032,17 +2034,14 @@ class GoogleBusinessProfileConnectedApp
         .at(-1);
 
       const fetchedAt = new Date().toISOString();
-      const data = { ...(appData.data ?? {}) };
-      delete (data as { postDrafts?: unknown }).postDrafts;
-      await this.props.update({
-        data: {
-          ...data,
-          lastPostAt: latestPostAt ?? null,
-          lastPostsFetchedAt: fetchedAt,
-          lastPostsUnavailableReason: undefined,
-          photoCount: photos.items.length,
-        },
+      const saved = await updateLocationData(this.props, appData, {
+        lastPostAt: latestPostAt ?? null,
+        lastPostsFetchedAt: fetchedAt,
+        lastPostsUnavailableReason: undefined,
+        photoCount: photos.items.length,
       });
+
+      if (!saved) return;
 
       await this.emitAppEvent(GBP_POSTS_UPDATED_EVENT_TYPE, {
         appId: appData._id,
@@ -2072,11 +2071,8 @@ class GoogleBusinessProfileConnectedApp
         "Failed to refresh Google Business Profile post snapshot",
       );
 
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          lastPostsUnavailableReason: "unavailable",
-        },
+      await updateLocationData(this.props, appData, {
+        lastPostsUnavailableReason: "unavailable",
       });
     }
   }
@@ -2298,19 +2294,24 @@ class GoogleBusinessProfileConnectedApp
     );
 
     const categories = categoriesFromLocation(details);
+    const locationData = dataForSelectedLocation(
+      appData.data,
+      location.locationName,
+    );
 
     await this.props.update({
       data: {
-        ...(appData.data ?? {}),
+        ...locationData,
         accountName: location.accountName,
         locationName: location.locationName,
         title: details.title || location.title,
-        mapsUri: details.metadata?.mapsUri ?? appData.data?.mapsUri,
-        placeId: details.metadata?.placeId ?? appData.data?.placeId,
+        mapsUri: details.metadata?.mapsUri ?? locationData.mapsUri,
+        placeId: details.metadata?.placeId ?? locationData.placeId,
+        locationMetadataCheckedAt: new Date().toISOString(),
         primaryCategory:
-          appData.data?.primaryCategory ?? categories.primaryCategory,
+          locationData.primaryCategory ?? categories.primaryCategory,
         additionalCategories:
-          appData.data?.additionalCategories ?? categories.additionalCategories,
+          locationData.additionalCategories ?? categories.additionalCategories,
         autoPushHours: appData.data?.autoPushHours ?? true,
         autoPushUrls: appData.data?.autoPushUrls ?? true,
       },
@@ -2348,7 +2349,12 @@ class GoogleBusinessProfileConnectedApp
   private async ensureLocationMetadata(
     appData: ConnectedAppData<GoogleBusinessProfileConfiguration>,
   ) {
-    if (appData.data?.placeId || !appData.data?.locationName) {
+    const checkedAt = Date.parse(appData.data?.locationMetadataCheckedAt ?? "");
+    if (
+      appData.data?.placeId ||
+      !appData.data?.locationName ||
+      (Number.isFinite(checkedAt) && Date.now() - checkedAt < 60 * 60 * 1000)
+    ) {
       return appData;
     }
 
@@ -2369,6 +2375,10 @@ class GoogleBusinessProfileConnectedApp
         "Failed to load Google location metadata for review link",
       );
 
+      await updateLocationData(this.props, appData, {
+        locationMetadataCheckedAt: new Date().toISOString(),
+      });
+
       return appData;
     }
   }
@@ -2379,18 +2389,11 @@ class GoogleBusinessProfileConnectedApp
   ) {
     const placeId = location.metadata?.placeId;
     const mapsUri = location.metadata?.mapsUri;
-    if (
-      (placeId && placeId !== appData.data?.placeId) ||
-      (mapsUri && mapsUri !== appData.data?.mapsUri)
-    ) {
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          ...(placeId ? { placeId } : {}),
-          ...(mapsUri ? { mapsUri } : {}),
-        },
-      });
-    }
+    await updateLocationData(this.props, appData, {
+      ...(placeId ? { placeId } : {}),
+      ...(mapsUri ? { mapsUri } : {}),
+      locationMetadataCheckedAt: new Date().toISOString(),
+    });
   }
 
   private async listCategories(
@@ -3161,14 +3164,13 @@ class GoogleBusinessProfileConnectedApp
 
       const fetchedAt = new Date().toISOString();
 
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          performance: snapshot,
-          performanceFetchedAt: fetchedAt,
-          performanceUnavailableReason: undefined,
-        },
+      const saved = await updateLocationData(this.props, appData, {
+        performance: snapshot,
+        performanceFetchedAt: fetchedAt,
+        performanceUnavailableReason: undefined,
       });
+
+      if (!saved) return;
 
       await this.emitAppEvent(GBP_PERFORMANCE_UPDATED_EVENT_TYPE, {
         appId: appData._id,
@@ -3195,11 +3197,8 @@ class GoogleBusinessProfileConnectedApp
         "Failed to refresh Google Business Profile performance",
       );
 
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          performanceUnavailableReason: "unavailable",
-        },
+      await updateLocationData(this.props, appData, {
+        performanceUnavailableReason: "unavailable",
       });
     }
   }
@@ -3233,7 +3232,10 @@ class GoogleBusinessProfileConnectedApp
 
       let summary = listed.summary;
       try {
-        summary = await client.getReviewSummary(appData.data.locationName);
+        summary = await client.getReviewSummary(
+          appData.data.locationName,
+          listed.summary,
+        );
       } catch (error) {
         logger.debug(
           { appId: appData._id, error },
@@ -3255,18 +3257,17 @@ class GoogleBusinessProfileConnectedApp
 
       const fetchedAt = new Date().toISOString();
 
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          reviews,
-          reviewSummary: summary,
-          reviewsFetchedAt: fetchedAt,
-          reviewsUnavailableReason:
-            summary.reviewCount === 0 && listed.reviews.length === 0
-              ? "unverified-or-empty"
-              : undefined,
-        },
+      const saved = await updateLocationData(this.props, appData, {
+        reviews,
+        reviewSummary: summary,
+        reviewsFetchedAt: fetchedAt,
+        reviewsUnavailableReason:
+          summary.reviewCount === 0 && listed.reviews.length === 0
+            ? "unverified-or-empty"
+            : undefined,
       });
+
+      if (!saved) return;
 
       await this.emitAppEvent(GBP_REVIEWS_UPDATED_EVENT_TYPE, {
         appId: appData._id,
@@ -3297,11 +3298,8 @@ class GoogleBusinessProfileConnectedApp
         "Failed to refresh Google reviews",
       );
 
-      await this.props.update({
-        data: {
-          ...(appData.data ?? {}),
-          reviewsUnavailableReason: "unverified-or-empty",
-        },
+      await updateLocationData(this.props, appData, {
+        reviewsUnavailableReason: "unverified-or-empty",
       });
 
       if (options?.throwOnError) throw error;

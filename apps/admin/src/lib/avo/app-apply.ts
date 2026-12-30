@@ -2,7 +2,10 @@ import { assertCanAccessConnectedApp } from "@/lib/auth/app-access";
 import { assertAndConsumeCritical } from "@/lib/auth/sensitive-action";
 import type { AvoApplyResult } from "@hacado/ai-avo/contracts";
 import { withCatalogTarget } from "@hacado/app-store/utils";
-import { ConnectedAppRequestError } from "@hacado/types/apps";
+import {
+  ConnectedAppRequestError,
+  isAppProcessStream,
+} from "@hacado/types/apps";
 import type { EventSource } from "@hacado/types/events";
 import type { IServicesContainer } from "@hacado/types/services";
 import type { SessionUser } from "@hacado/types/users";
@@ -89,7 +92,7 @@ export async function applyConnectedAppRequest(
     });
   }
 
-  await services.connectedAppsService.processAvoAction(
+  const result = await services.connectedAppsService.processAvoAction(
     resolvedId!,
     action,
     requestBody,
@@ -97,6 +100,13 @@ export async function applyConnectedAppRequest(
     actor,
     apiRequest,
   );
+
+  if (
+    isAppProcessStream(result) ||
+    (result instanceof Response && !result.ok)
+  ) {
+    throw new Error(`App action failed: ${action}`);
+  }
 
   return {
     status: "applied",

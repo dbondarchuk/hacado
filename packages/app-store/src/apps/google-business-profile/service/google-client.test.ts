@@ -76,6 +76,60 @@ test("maps a v1alpha Google review payload", () => {
   );
 });
 
+test("lists all review pages and preserves empty media after serialization", async () => {
+  const calls: URL[] = [];
+  const client = { getAccessToken: async () => ({ token: "token" }) } as any;
+  const fetchImpl: typeof fetch = async (url) => {
+    const parsed = new URL(String(url));
+    calls.push(parsed);
+    return Response.json(
+      parsed.searchParams.has("pageToken")
+        ? { reviews: [{ reviewId: "second" }], totalSize: 2 }
+        : {
+            reviews: [{ reviewId: "first" }],
+            totalSize: 2,
+            nextPageToken: "next page",
+          },
+    );
+  };
+
+  const gbp = new GoogleBusinessProfileClient(client, { fetchImpl });
+  const result = await gbp.listReviews("locations/2", 1);
+  assert.deepEqual(
+    result.reviews.map((item) => item.id),
+    ["first", "second"],
+  );
+
+  assert.equal(result.summary.reviewCount, 2);
+  assert.equal(calls[1]?.searchParams.get("pageToken"), "next page");
+  assert.deepEqual(JSON.parse(JSON.stringify(result.reviews[0])).photoUrls, []);
+});
+
+test("uses all fetched review ratings when the summary endpoint fails", async () => {
+  const client = { getAccessToken: async () => ({ token: "token" }) } as any;
+  let calls = 0;
+  const fetchImpl: typeof fetch = async (url) => {
+    calls++;
+    if (String(url).endsWith("/reviewSummary")) {
+      return new Response("unavailable", { status: 503 });
+    }
+
+    return Response.json({
+      reviews: [
+        { reviewId: "a", starRating: 5 },
+        { reviewId: "b", starRating: 3 },
+      ],
+      totalSize: 2,
+    });
+  };
+
+  const gbp = new GoogleBusinessProfileClient(client, { fetchImpl });
+  const listed = await gbp.listReviews("locations/2");
+  const summary = await gbp.getReviewSummary("locations/2", listed.summary);
+  assert.deepEqual(summary, { averageRating: 4, reviewCount: 2 });
+  assert.equal(calls, 2);
+});
+
 test("gets a Google review by id", async () => {
   const calls: string[] = [];
   const client = {

@@ -12235,8 +12235,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/combobox.tsx": {
-    "mtime": 1798563714.498814,
-    "ast_hash": "45f59498311a407e96b9b8dde6dcb4d2",
+    "mtime": 1798593471.1638086,
+    "ast_hash": "eaaa5141f1fc4c138c1d3b2dff6e883b",
     "semantic_hash": ""
   },
   "packages/ui/src/components/command.tsx": {
@@ -12530,8 +12530,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/tabs.tsx": {
-    "mtime": 1798564793.1135967,
-    "ast_hash": "e463a4dee1223b3a5f5e7da2b751011a",
+    "mtime": 1798593025.5785606,
+    "ast_hash": "cf73e36ba57c7464b5167d357d57538b",
     "semantic_hash": ""
   },
   "packages/ui/src/components/tag-input.tsx": {
@@ -30230,8 +30230,8 @@
     "semantic_hash": ""
   },
   "marketing-site/src/content/seoPages.ts": {
-    "mtime": 1798591395.7439547,
-    "ast_hash": "268289b06040a34a41405603308da1b7",
+    "mtime": 1798591833.8309376,
+    "ast_hash": "86d2dac539c0b20a1bb3994c395bfd0c",
     "semantic_hash": ""
   },
   "marketing-site/src/content/site.ts": {
@@ -38255,8 +38255,8 @@
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/app-apply.ts": {
-    "mtime": 1798581502.4292872,
-    "ast_hash": "14efffbc575624c54fa798a36d0fd184",
+    "mtime": 1798592722.194653,
+    "ast_hash": "2e37ea92c4af1ff008ddfcc144fea4e4",
     "semantic_hash": ""
   },
   "apps/admin/src/lib/avo/catalog-adapters/addon.ts": {
@@ -47980,8 +47980,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/app-events.test.ts": {
-    "mtime": 1798578035.978993,
-    "ast_hash": "386cdc3c438f9b77896d1b396cc64be8",
+    "mtime": 1798593473.098416,
+    "ast_hash": "446bfd2a4eaae1c8d9f196bb2e3381e4",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/components/location-gate.tsx": {
@@ -48035,8 +48035,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/models/index.ts": {
-    "mtime": 1798586894.1735415,
-    "ast_hash": "8e77d2215cbe7fcf458b002017962480",
+    "mtime": 1798593324.5482404,
+    "ast_hash": "078399e3524690d83d32ed893045e174",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/performance/performance-charts.tsx": {
@@ -48105,13 +48105,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/google-client.test.ts": {
-    "mtime": 1798584797.922513,
-    "ast_hash": "8aa9c1a46095781bf8f89b9e7cc7f47c",
+    "mtime": 1798593222.551361,
+    "ast_hash": "da13c49f16656b90f506d3e5380245c1",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/google-client.ts": {
-    "mtime": 1798584781.3663647,
-    "ast_hash": "f3f4c8e7779f8131f12f47f123f02b46",
+    "mtime": 1798593222.551347,
+    "ast_hash": "65cf0b74996fa9f5372bc214e95a1547",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/index.ts": {
@@ -48160,8 +48160,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/reviews-query.test.ts": {
-    "mtime": 1798581236.8902993,
-    "ast_hash": "92039ca710a00154b01d83f000cf32ee",
+    "mtime": 1798593046.3727934,
+    "ast_hash": "6f6ac5ebd560d648b8d6c05b9829bd24",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/reviews-query.ts": {
@@ -48170,8 +48170,8 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/service/service.ts": {
-    "mtime": 1798586939.9627645,
-    "ast_hash": "4d6f5e0893679cf233d4c1bef62419f5",
+    "mtime": 1798593344.8726523,
+    "ast_hash": "005059e8468b0e819b23842639e00f60",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/settings/settings-panel.tsx": {
@@ -48247,6 +48247,26 @@
   "marketing-site/scripts/structure/pages/integrations/google-business-profile.json": {
     "mtime": 1798591567.007025,
     "ast_hash": "945d33ba4bfac54f00dd551980e60eed",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/location-data.test.ts": {
+    "mtime": 1798593222.5508413,
+    "ast_hash": "e6d25d5f835b4d17f9ca71b94881b48d",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/location-data.ts": {
+    "mtime": 1798593324.5493822,
+    "ast_hash": "3b318a6b66a31b5052b9a5a2c93b69f4",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/location-update.test.ts": {
+    "mtime": 1798593381.819757,
+    "ast_hash": "645337e1bde2490e3327fcd3e50205c6",
+    "semantic_hash": ""
+  },
+  "packages/app-store/src/apps/google-business-profile/service/location-update.ts": {
+    "mtime": 1798593344.8725977,
+    "ast_hash": "13323f756201e4d4de7696eab38feba3",
     "semantic_hash": ""
   }
 }

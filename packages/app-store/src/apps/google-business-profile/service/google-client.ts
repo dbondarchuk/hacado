@@ -85,7 +85,7 @@ export function mapGoogleReview(
     updateTime: review.updateTime,
     profilePhotoUrl:
       review.reviewer?.profilePhotoUri || review.reviewer?.profilePhotoUrl,
-    ...(photoUrls.length > 0 ? { photoUrls } : {}),
+    photoUrls,
     reply: review.reviewReply?.comment,
   };
 }
@@ -591,30 +591,57 @@ export class GoogleBusinessProfileClient {
   public async listReviews(
     locationName: string,
     pageSize = 50,
+    fetchAll = true,
   ): Promise<{ reviews: GbpReviewItem[]; summary: GbpReviewSummary }> {
     const id = locationName.includes("/locations/")
       ? locationName.split("/locations/")[1]
       : locationName.replace(/^locations\//, "");
 
-    const data = await googleFetch<{
-      reviews?: GoogleReviewPayload[];
-      totalSize?: number;
-    }>(
-      this.client,
-      `${REVIEWS_API}/locations/${id}/reviews?pageSize=${pageSize}&orderBy=${encodeURIComponent("updateTime desc")}`,
-      undefined,
-      this.fetchImpl,
-    );
+    const reviews: GbpReviewItem[] = [];
+    let pageToken: string | undefined;
+    let totalSize: number | undefined;
+    do {
+      const params = new URLSearchParams({
+        pageSize: String(pageSize),
+        orderBy: "updateTime desc",
+      });
 
-    const reviews = (data.reviews ?? []).map((review, index) =>
-      mapGoogleReview(review, index),
-    );
+      if (pageToken) params.set("pageToken", pageToken);
+
+      const data = await googleFetch<{
+        reviews?: GoogleReviewPayload[];
+        totalSize?: number;
+        nextPageToken?: string;
+      }>(
+        this.client,
+        `${REVIEWS_API}/locations/${id}/reviews?${params.toString()}`,
+        undefined,
+        this.fetchImpl,
+      );
+
+      reviews.push(
+        ...(data.reviews ?? []).map((review, index) =>
+          mapGoogleReview(review, reviews.length + index),
+        ),
+      );
+
+      totalSize = data.totalSize ?? totalSize;
+      pageToken = data.nextPageToken;
+    } while (fetchAll && pageToken);
+
+    const ratings = reviews
+      .map((review) => review.rating)
+      .filter((rating) => rating >= 1 && rating <= 5);
+
+    const averageRating = ratings.length
+      ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+      : 0;
 
     return {
       reviews,
       summary: {
-        averageRating: 0,
-        reviewCount: data.totalSize ?? reviews.length,
+        averageRating,
+        reviewCount: totalSize ?? reviews.length,
       },
     };
   }
@@ -679,6 +706,7 @@ export class GoogleBusinessProfileClient {
 
   public async getReviewSummary(
     locationName: string,
+    fallback?: GbpReviewSummary,
   ): Promise<GbpReviewSummary> {
     const id = locationName.includes("/locations/")
       ? locationName.split("/locations/")[1]
@@ -700,8 +728,9 @@ export class GoogleBusinessProfileClient {
         reviewCount: data.reviewCount ?? 0,
       };
     } catch {
-      const listed = await this.listReviews(locationName, 1);
-      return listed.summary;
+      if (fallback) return fallback;
+
+      return (await this.listReviews(locationName)).summary;
     }
   }
 

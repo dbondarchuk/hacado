@@ -121,7 +121,7 @@ const Items = React.memo(
 
     const [loaded, setLoaded] = React.useState(toLoad);
     const hasMore = React.useMemo(
-      () => loaded < props.values.length - 1,
+      () => loaded < props.values.length,
       [loaded, props],
     );
 
