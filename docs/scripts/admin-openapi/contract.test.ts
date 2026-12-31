@@ -357,6 +357,16 @@ test("configuration responses include every configuration area and the unset val
 });
 
 test("insight and appointment history responses describe their known details", () => {
+  const feed = schemaVariants(document.components.schemas.InsightApiResponse).find(
+    (schema) => schema.properties?.settings,
+  );
+  const insights = schemaVariants(feed.properties.settings).find(
+    (schema) => schema.properties?.insights,
+  ).properties.insights;
+  const insightsObject = schemaVariants(insights).find(
+    (schema) => schema.additionalProperties?.properties?.disable,
+  );
+  assert.equal(insightsObject.additionalProperties.properties.disable.type, "boolean");
   const detail = schemaVariants(document.components.schemas.InsightApiResponse)
     .find((schema) => schema.properties?.preparationSummary);
   assert.ok(detail);

@@ -274,7 +274,7 @@ export const HeaderInternal = ({
   const withBlur = Boolean(style.backdropBlur) && resolvedPosition !== "static";
   const backgroundColor = toBackgroundCss(style.backgroundColor, withBlur);
 
-  const cssVars: CSSProperties = {
+  const cssVars = {
     backgroundColor,
     "--header-pad-x-mobile": headerContentPadX(mobileStyle.borderRadius),
     "--header-pad-x-desktop": headerContentPadX(desktopStyle.borderRadius),
@@ -343,7 +343,7 @@ export const HeaderInternal = ({
             : "none",
         }
       : {}),
-  };
+  } as unknown as CSSProperties;
 
   if (style.textColor) {
     cssVars.color = getColorStyle(style.textColor);

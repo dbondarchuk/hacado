@@ -280,7 +280,8 @@ export type InsightConfiguration = {
 
 export type InsightSettings = {
   enabled: boolean;
-  insights: Record<string, InsightConfiguration> & {
+  insights: {
+    [insightId: string]: InsightConfiguration;
     seasonal: InsightConfiguration & {
       leadDays: number;
       disabledOccasions: string[];

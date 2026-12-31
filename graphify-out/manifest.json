@@ -26160,8 +26160,8 @@
     "semantic_hash": ""
   },
   "packages/page-builder-base/src/header/header.tsx": {
-    "mtime": 1798679464.893735,
-    "ast_hash": "53c7c1b0b7ac02a16e7415911ccbba60",
+    "mtime": 1798681771.7032032,
+    "ast_hash": "50728583b7f70c5c3f65764a45172659",
     "semantic_hash": ""
   },
   "packages/page-builder/src/templates/layouts/index.tsx": {
@@ -33175,37 +33175,37 @@
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-component-ui.js": {
-    "mtime": 1798482901.4980857,
+    "mtime": 1798681810.3900914,
     "ast_hash": "43b76cc0e7ba50a5ff7ee8b13baa23cd",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-entry.json": {
-    "mtime": 1798482901.4987698,
-    "ast_hash": "6b2125fc456219c691cedef192111cb8",
+    "mtime": 1798681810.3910937,
+    "ast_hash": "fc66a1af0bc6e59c575cc2252fd7b0d9",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-highlight.js": {
-    "mtime": 1798482901.495109,
+    "mtime": 1798681810.3880906,
     "ast_hash": "04f3fb6d153a8ef4f6c377ea6ab486a2",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-modular-ui.js": {
-    "mtime": 1798482901.4960847,
+    "mtime": 1798681810.3890913,
     "ast_hash": "83b97e4253119e57f3eb63199a7c7e44",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-ui.js": {
-    "mtime": 1798482901.4960847,
+    "mtime": 1798681810.3880906,
     "ast_hash": "859620bad6155babc50f12473fe2c29b",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind-worker.js": {
-    "mtime": 1798482901.495109,
+    "mtime": 1798681810.3880906,
     "ast_hash": "b7060d25b8ccfa1bad7aa6a148eeadce",
     "semantic_hash": ""
   },
   "docs/public/_pagefind/pagefind.js": {
-    "mtime": 1798482901.495109,
+    "mtime": 1798681810.3870916,
     "ast_hash": "649122893e13b3aef09ccaadc7a88705",
     "semantic_hash": ""
   },
@@ -44410,8 +44410,8 @@
     "semantic_hash": ""
   },
   "docs/scripts/admin-openapi/contract.test.ts": {
-    "mtime": 1797905261.5292075,
-    "ast_hash": "8d87828c09cab1e4a16edd7dea7addaa",
+    "mtime": 1798681653.3917854,
+    "ast_hash": "2c46d63e851f151300bea50747e0f9dc",
     "semantic_hash": ""
   },
   "docs/scripts/admin-openapi/contract.ts": {
@@ -46710,8 +46710,8 @@
     "semantic_hash": ""
   },
   "packages/types/src/avo-insights/index.ts": {
-    "mtime": 1798666318.269967,
-    "ast_hash": "9f3a662b70b9799b84c4ba2c0f3ca1b4",
+    "mtime": 1798681645.2862942,
+    "ast_hash": "ba7c43791a5a99c1791750b13e11185a",
     "semantic_hash": ""
   },
   "packages/types/src/booking/service-description.test.ts": {
