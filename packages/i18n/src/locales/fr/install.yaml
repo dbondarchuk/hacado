@@ -63,6 +63,7 @@ wizard:
     discard: "Annuler l’importation"
     discardHint: "L’annulation rétablit votre configuration précédente. Les photos déjà copiées restent dans votre bibliothèque."
     chooseProvider: "Choisissez la plateforme depuis laquelle importer votre entreprise."
+    customersLater: "Cette étape n’importe pas votre liste de clients. Vous pourrez importer des clients plus tard depuis Clients avec Importer un CSV."
     dialogDescription: "Collez le lien vers la page publique {provider} de votre entreprise."
     servicesImported: "Services importés"
     photosImported: "Photos ajoutées à votre bibliothèque"

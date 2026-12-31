@@ -15,7 +15,6 @@ import {
   competitorRows,
   DOCS_URL,
   featuredFeatures,
-  featureGroups,
   homeFaqs,
   integrations,
   plans,
@@ -93,7 +92,8 @@ export function homePage() {
     featuresKicker: "Product",
     featuresTitleLead: "What's",
     featuresTitleEm: "inside.",
-    featuresBody: featureGroups.find((group) => group.id === "core")?.body,
+    featuresBody:
+      "Calendar, payments, reminders, gift cards, and tools for your team and clients. Open a feature for the details.",
     features: productFeatures.map((feature) => ({
       href: `/features/${feature.slug}`,
       kicker: feature.eyebrow,
@@ -104,7 +104,7 @@ export function homePage() {
       kicker: "Templates",
       titleLead: "Try the website",
       titleEm: "before you sign up.",
-      body: "Open full demos for nails, hair, spas, and more. Click through pages the way your clients will - then start free with a look you like.",
+      body: "This is the public site, not a booking widget. Open full demos for nails, hair, spas, and more. Click through pages the way your clients will.",
       href: TEMPLATE_PREVIEWS_URL,
       cta: "Browse website templates",
       images: [
@@ -135,6 +135,30 @@ export function homePage() {
         {
           src: "/assets/templates/nails-d-home-v3.png",
           alt: "Nail appointment website template",
+        },
+      ],
+    },
+    discover: {
+      titleLead: "Built to be found.",
+      titleEm: "By people, Google, and ChatGPT.",
+      body: "Most booking tools give you a link. Hacado gives you a website, then tells assistants and search engines who you are - without a developer or snippets to maintain.",
+      href: "/features/website-builder",
+      linkLabel: "See the website builder",
+      points: [
+        {
+          href: "/features/website-builder",
+          title: "A real website",
+          body: "Templates, drag and drop, or ask Avo. Services, gallery, FAQ, and booking stay on your brand.",
+        },
+        {
+          href: "/features/website-builder",
+          title: "Google search",
+          body: "Automatic structured data describes your pages and services so Google can understand the business.",
+        },
+        {
+          href: "/features/website-builder",
+          title: "ChatGPT, Claude, and Gemini",
+          body: "Automatic AI Discovery publishes a plain-language summary of your pages, services, and team that these assistants can read.",
         },
       ],
     },
@@ -262,7 +286,12 @@ export function homePage() {
     title: "Hacado - Booking Website Builder for Salons & Studios",
     slug: "home",
     description: `${site.tagline} ${site.heroBody}`,
-    keywords: keywords("scheduling software", "booking website"),
+    keywords: keywords(
+      "scheduling software",
+      "booking website",
+      "ChatGPT",
+      "Google search",
+    ),
     doNotCombine: {
       title: true,
     },

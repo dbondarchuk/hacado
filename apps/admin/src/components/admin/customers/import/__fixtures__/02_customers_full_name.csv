@@ -1,0 +1,6 @@
+Name,Phone,Email Address,Date of Birth,Notes
+Maya Chen,(919) 555-0101,MAYA.CHEN@example.com,04/12/1991,"Existing customer, alternate phone format"
+Sam Lee,919.555.0106,sam.lee@example.com,12/31/1994,"Note with a comma, and quotation marks: ""short nails"""
+Renée García,+1 (919) 555-0107,renee.garcia@example.com,07/08/1987,Prefers email
+Taylor Jones,,taylor.jones@example.com,,Email only
+Casey Brown,919-555-0108,,,Phone only

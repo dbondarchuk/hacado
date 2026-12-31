@@ -63,6 +63,7 @@ wizard:
     discard: "Descartar importación"
     discardHint: "Al descartar se restaura la configuración anterior. Las fotos copiadas permanecen en tu biblioteca."
     chooseProvider: "Elige desde qué plataforma importar tu negocio."
+    customersLater: "Este paso no importa tu lista de clientes. Puedes importarlos más tarde desde Clientes con Importar CSV."
     dialogDescription: "Pega el enlace a la página pública de tu negocio en {provider}."
     servicesImported: "Servicios importados"
     photosImported: "Fotos agregadas a tu biblioteca"

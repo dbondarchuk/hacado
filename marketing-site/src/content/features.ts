@@ -25,7 +25,7 @@ export const featureGroups: {
 }[] = [
   {
     id: "core",
-    title: "Run the book",
+    title: "Scheduling and the website",
     body: "A booking website, calendar, payments, client reminders, gift cards, and tools for your team and clients. Avo writes pages and messages, while Avo Insights highlights open slots, outstanding balances, and upcoming occasions for you to review.",
   },
   {
@@ -1280,6 +1280,7 @@ export const features: Feature[] = [
     featured: true,
     bullets: [
       "Match returning clients by email or phone automatically",
+      "Import a CSV of clients after setup",
       "One profile: details, appointments, files, messages",
       "Purchase history - gift cards and prepaid packages",
       "Search the book by name, email, or phone",
@@ -1290,6 +1291,10 @@ export const features: Feature[] = [
     ],
     detailHeadline: "A client is a person, not a pile of form submits",
     sections: [
+      {
+        title: "Bring the old list in later",
+        body: "Pasting a public Booksy, GlossGenius, Setmore, or Fresha page during setup imports the business, not the client list. After setup, open Customers and use Import CSV. New bookings still auto-match by email or phone so the list stays one person per client.",
+      },
       {
         title: "Auto-match so the list stays clean",
         body: "New bookings call get-or-create: if the email or phone already exists, the visit lands on that customer and contact details update if they changed. The same lookup runs when a form is submitted with an email or phone, so intake is not a second anonymous row. You are not merging duplicates every Sunday.",
@@ -1337,6 +1342,10 @@ export const features: Feature[] = [
       {
         q: "Can I add someone who called in?",
         a: "Yes. Create a customer or add an appointment by hand - same records as online booking.",
+      },
+      {
+        q: "Can I import my existing clients?",
+        a: "Yes. After setup, open Customers and choose Import CSV. Setup import from another platform does not include the client list.",
       },
       {
         q: "Can I require a deposit only for some customers?",

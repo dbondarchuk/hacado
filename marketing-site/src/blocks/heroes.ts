@@ -17,7 +17,15 @@ import {
 } from "./core";
 import { badge, section } from "./layout";
 import { browserCarousel } from "./media";
-import { button, container, grid, heading, image, text } from "./primitives";
+import {
+  button,
+  container,
+  grid,
+  heading,
+  image,
+  inlineText,
+  text,
+} from "./primitives";
 import { statementList } from "./widgets";
 
 function typewriter(phrases: string[], style: Record<string, unknown> = {}) {
@@ -542,17 +550,28 @@ export function builderAiSection(
       container(
         [
           badge(eyebrow),
-          heading("h2", `${titleLead} ${titleEm}`, {
-            fontSize: [
-              { value: { value: 2.15, unit: "rem" } },
-              { value: { value: 2.75, unit: "rem" }, breakpoint: ["md"] },
-            ],
-            fontWeight: sv("500"),
-            letterSpacing: sv({ value: -0.04, unit: "rem" }),
-            textAlign: sv("center"),
-            maxWidth: size(22, "rem"),
-            lineHeight: sv({ value: 1.08, unit: "" }),
-          }),
+          heading(
+            "h2",
+            titleLead,
+            {
+              fontSize: [
+                { value: { value: 2.15, unit: "rem" } },
+                { value: { value: 2.75, unit: "rem" }, breakpoint: ["md"] },
+              ],
+              fontWeight: sv("500"),
+              letterSpacing: sv({ value: -0.04, unit: "rem" }),
+              textAlign: sv("center"),
+              maxWidth: size(36, "rem"),
+              lineHeight: sv({ value: 1.08, unit: "" }),
+            },
+            [inlineText(titleEm)],
+            {
+              display: sv("flex"),
+              flexDirection: sv("column"),
+              alignItems: sv("center"),
+              justifyContent: sv("center"),
+            },
+          ),
           text(body, {
             textAlign: sv("center"),
             maxWidth: size(40, "rem"),

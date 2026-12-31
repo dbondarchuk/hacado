@@ -403,6 +403,8 @@ configuration:
         invalid: "El color debe ser un valor HEX válido, comenzando con #"
       unique: Los colores deben ser únicos.
 customer:
+  contact:
+    required: "Indica un correo electrónico o un teléfono."
   name:
     required: El nombre es obligatorio
     max: El nombre no debe tener más de 256 caracteres.

@@ -467,6 +467,8 @@ configuration:
         invalid: "Color must be a valid HEX value, starting with #"
       unique: Colors should be unique
 customer:
+  contact:
+    required: "Provide an email address or phone number."
   name:
     required: Name is required
     max: Name must be no more than 256 characters long

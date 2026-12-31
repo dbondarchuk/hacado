@@ -16,6 +16,8 @@ You can close the browser and come back later. Use the same browser, and your an
 
 If your business is listed on Booksy, GlossGenius, Setmore, or Fresha, you can use its public page to fill in some of your setup. You can also skip this step and enter your details yourself.
 
+This step does not import your customer list. After setup, you can import customers from **Customers → Import CSV**. See [Importing customers](/docs/customers/importing-customers).
+
 ![The import step showing Booksy, GlossGenius, Setmore, and Fresha options](/img/getting-started/import.png)
 
 1. Choose the platform where your business is listed.

@@ -2,6 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildHeaders, buildPages, MAIN_HEADER_NAME } from "./index";
 
+test("home leads with the website and ChatGPT / Google discovery", () => {
+  const pages = buildPages();
+  const home = pages.find((page) => page.slug === "home");
+  assert.ok(home);
+
+  const html = JSON.stringify(home.content);
+  assert.match(html, /Built to be found/);
+  assert.match(html, /ChatGPT/);
+  assert.match(html, /Google search/);
+  assert.match(html, /"id":"found"/);
+});
+
 test("home has an above-header announcement for Google Business Profile", () => {
   const pages = buildPages();
   const home = pages.find((page) => page.slug === "home");

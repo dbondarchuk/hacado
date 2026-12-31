@@ -170,6 +170,9 @@ export function StepImport() {
         <p className="text-base text-muted-foreground">
           {t("wizard.import.subtitle")}
         </p>
+        <p className="mt-2 text-base text-muted-foreground">
+          {t("wizard.import.customersLater")}
+        </p>
       </div>
       <div className="flex min-h-64 flex-col items-center justify-center gap-5 rounded-xl border bg-background px-6 py-10 text-center">
         <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">

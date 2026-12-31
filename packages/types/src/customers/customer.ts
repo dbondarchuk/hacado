@@ -27,6 +27,7 @@ export const customerSchema = z
       256,
       "validation.customer.name.max",
     ),
+    importSourceId: z.string().max(256).optional(),
     email: zEmail,
     phone: zPhone,
     dateOfBirth: z.coerce.date<Date>().optional().nullable(),
@@ -89,11 +90,9 @@ export const getCustomerSchemaWithUniqueCheck = (
   phoneMessage: string,
 ) => {
   return customerSchema.superRefine(async (args, ctx) => {
-    if (!args.email && !args.phone) return;
-
     const isUnique = await uniqueEmailOrPhoneCheckFn(
-      [args.email, ...(args.knownEmails || [])],
-      [args.phone, ...(args.knownPhones || [])],
+      [args.email, ...(args.knownEmails || [])].filter(Boolean),
+      [args.phone, ...(args.knownPhones || [])].filter(Boolean),
     );
 
     if (!isUnique.email) {

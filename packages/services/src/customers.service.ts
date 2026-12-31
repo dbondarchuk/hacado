@@ -20,7 +20,12 @@ import {
 import type { ICustomersService } from "@hacado/types/services";
 import { IEventService } from "@hacado/types/services";
 import { Leaves } from "@hacado/types/utils";
-import { normalizeToE164 } from "@hacado/utils/phone";
+import {
+  normalizeToE164,
+  phoneDigitsRegex,
+  phoneSearchRegex,
+  phonesEqual,
+} from "@hacado/utils/phone";
 import { buildSearchQuery } from "@hacado/utils/query";
 import { escapeRegex } from "@hacado/utils/string";
 import { Filter, ObjectId, Sort } from "mongodb";
@@ -41,6 +46,27 @@ function enrichEventSourceWithCustomerId(
   }
 
   return eventSource;
+}
+
+function customerIdentityQueries(
+  search: string,
+  field: CustomerSearchField,
+): Filter<Customer>[] | null {
+  if (field === "phone") {
+    const pattern = phoneDigitsRegex(search);
+    if (!pattern) {
+      return null;
+    }
+
+    return [{ phone: pattern }, { knownPhones: pattern }];
+  }
+
+  const $regex = new RegExp(escapeRegex(search), "i");
+  return buildSearchQuery<Customer>(
+    { $regex },
+    field,
+    `known${field[0].toUpperCase()}${field.substring(1)}s` as Leaves<Customer>,
+  );
 }
 
 export class CustomersService extends BaseService implements ICustomersService {
@@ -136,6 +162,11 @@ export class CustomersService extends BaseService implements ICustomersService {
         "knownPhones",
         "note",
       );
+
+      const phonePattern = phoneSearchRegex(query.search);
+      if (phonePattern) {
+        queries.push({ phone: phonePattern }, { knownPhones: phonePattern });
+      }
 
       filter.$or = queries;
     }
@@ -392,17 +423,19 @@ export class CustomersService extends BaseService implements ICustomersService {
   ): Promise<Customer | null> {
     const logger = this.loggerFactory("findCustomerBySearchField");
     logger.debug({ search, field }, "Finding customer by search field");
+    if (!search.trim()) {
+      logger.debug({ search, field }, "No search provided");
+      return null;
+    }
+
+    const queries = customerIdentityQueries(search, field);
+    if (!queries) {
+      logger.debug({ search, field }, "No queries found");
+      return null;
+    }
 
     const db = await getDbConnection();
-
     const collection = db.collection<Customer>(CUSTOMERS_COLLECTION_NAME);
-    const $regex = new RegExp(escapeRegex(search), "i");
-    const queries = buildSearchQuery<Customer>(
-      { $regex },
-      field,
-      `known${field[0].toUpperCase()}${field.substring(1)}s` as Leaves<Customer>,
-    );
-
     const customer = await collection.findOne({
       $or: queries,
       organizationId: this.organizationId,
@@ -425,6 +458,7 @@ export class CustomersService extends BaseService implements ICustomersService {
     searches: { search: string; field: CustomerSearchField }[],
   ): Promise<Customer | null> {
     const logger = this.loggerFactory("findCustomerBySearchFields");
+    searches = searches.filter(({ search }) => Boolean(search.trim()));
     logger.debug({ searches }, "Finding customer by search fields");
 
     if (searches.length === 0) {
@@ -437,14 +471,14 @@ export class CustomersService extends BaseService implements ICustomersService {
     const collection = db.collection<Customer>(CUSTOMERS_COLLECTION_NAME);
     let $or: Filter<Customer>[] = [];
     for (const { search, field } of searches) {
-      const $regex = new RegExp(escapeRegex(search), "i");
-      const queries = buildSearchQuery<Customer>(
-        { $regex },
-        field,
-        `known${field[0].toUpperCase()}${field.substring(1)}s` as Leaves<Customer>,
-      );
+      const queries = customerIdentityQueries(search, field);
+      if (!queries) continue;
 
       $or.push({ $or: queries });
+    }
+
+    if ($or.length === 0) {
+      return null;
     }
 
     const customer = await collection.findOne({
@@ -674,13 +708,21 @@ export class CustomersService extends BaseService implements ICustomersService {
     }
 
     const email = updatedFields.email.trim();
-    if (customer.email !== email && !customer.knownEmails.includes(email)) {
+    if (
+      email &&
+      customer.email !== email &&
+      !customer.knownEmails.includes(email)
+    ) {
       customer.knownEmails.push(email);
       needsUpdate = true;
     }
 
     const phone = updatedFields.phone.trim();
-    if (customer.phone !== phone && !customer.knownPhones.includes(phone)) {
+    if (
+      phone &&
+      !phonesEqual(customer.phone, phone) &&
+      !(customer.knownPhones || []).some((known) => phonesEqual(known, phone))
+    ) {
       customer.knownPhones.push(phone);
       needsUpdate = true;
     }
@@ -881,8 +923,13 @@ export class CustomersService extends BaseService implements ICustomersService {
     }
 
     const nameSet = new Set([target.name, ...target.knownNames]);
-    const emailSet = new Set([target.email, ...target.knownEmails]);
-    const phoneSet = new Set([target.phone, ...target.knownPhones]);
+    const emailSet = new Set(
+      [target.email, ...target.knownEmails].filter(Boolean),
+    );
+
+    const phoneSet = new Set(
+      [target.phone, ...target.knownPhones].filter(Boolean),
+    );
 
     const notes = new Set([target.note]);
 
@@ -894,9 +941,11 @@ export class CustomersService extends BaseService implements ICustomersService {
     for (const customer of customers) {
       nameSet.add(customer.name);
       customer.knownNames.forEach((name) => nameSet.add(name));
-      phoneSet.add(customer.phone);
+
+      if (customer.phone) phoneSet.add(customer.phone);
       customer.knownPhones.forEach((phone) => phoneSet.add(phone));
-      emailSet.add(customer.email);
+
+      if (customer.email) emailSet.add(customer.email);
       customer.knownEmails.forEach((email) => emailSet.add(email));
 
       notes.add(customer.note);
@@ -981,6 +1030,88 @@ export class CustomersService extends BaseService implements ICustomersService {
     );
   }
 
+  public async findImportDuplicate(input: {
+    id?: string;
+    email: string;
+    phone: string;
+  }): Promise<boolean> {
+    const logger = this.loggerFactory("findImportDuplicate");
+    logger.debug({ input }, "Finding import duplicate");
+
+    const [match] = await this.findImportDuplicates([input]);
+    logger.debug(
+      { input, duplicate: !!match },
+      "Import duplicate lookup completed",
+    );
+
+    return !!match;
+  }
+
+  public async findImportDuplicates(
+    inputs: { id?: string; email: string; phone: string }[],
+  ): Promise<({ _id: string; name: string } | null)[]> {
+    const logger = this.loggerFactory("findImportDuplicates");
+    logger.debug({ count: inputs.length }, "Finding import duplicates");
+
+    if (!inputs.length) {
+      logger.debug({ inputs }, "No inputs provided");
+      return [];
+    }
+
+    const clauses = inputs.flatMap((input) => importDuplicateClauses(input));
+    if (!clauses.length) {
+      return inputs.map(() => null);
+    }
+
+    const db = await getDbConnection();
+    const customers = db.collection<Customer>(CUSTOMERS_COLLECTION_NAME);
+    const found: ImportDuplicateRecord[] = [];
+
+    for (let i = 0; i < clauses.length; i += 80) {
+      const chunk = clauses.slice(i, i + 80);
+      const matches = await customers
+        .find(
+          { organizationId: this.organizationId, $or: chunk },
+          {
+            projection: {
+              _id: 1,
+              name: 1,
+              email: 1,
+              phone: 1,
+              knownEmails: 1,
+              knownPhones: 1,
+              importSourceId: 1,
+            },
+          },
+        )
+        .toArray();
+
+      found.push(...matches);
+    }
+
+    const result = inputs.map((input) => {
+      const customer = found.find((match) =>
+        customerMatchesImport(match, input),
+      );
+
+      logger.debug({ input, customer }, "Import duplicate lookup completed");
+
+      return customer
+        ? { _id: String(customer._id), name: customer.name }
+        : null;
+    });
+
+    logger.debug(
+      {
+        count: inputs.length,
+        matches: result.filter(Boolean).length,
+      },
+      "Import duplicate lookup completed",
+    );
+
+    return result;
+  }
+
   public async checkUniqueEmailAndPhone(
     emails: string[],
     phones: string[],
@@ -992,6 +1123,8 @@ export class CustomersService extends BaseService implements ICustomersService {
       "Checking unique email and phone",
     );
 
+    emails = emails.filter(Boolean);
+    phones = phones.filter(Boolean);
     const db = await getDbConnection();
     const customers = db.collection<Customer>(CUSTOMERS_COLLECTION_NAME);
 
@@ -1010,19 +1143,16 @@ export class CustomersService extends BaseService implements ICustomersService {
       ],
     };
 
+    const phonePatterns = phones
+      .map((phone) => phoneDigitsRegex(phone))
+      .filter((pattern): pattern is RegExp => Boolean(pattern));
+
     const phoneFilter: Filter<Customer> = {
       organizationId: this.organizationId,
-      $or: [
-        {
-          phone: { $in: phones },
-        },
-
-        {
-          knownPhones: {
-            $in: phones,
-          },
-        },
-      ],
+      $or: phonePatterns.flatMap((pattern) => [
+        { phone: pattern },
+        { knownPhones: pattern },
+      ]),
     };
 
     if (id) {
@@ -1036,8 +1166,8 @@ export class CustomersService extends BaseService implements ICustomersService {
     }
 
     const [emailResult, phoneResult] = await Promise.all([
-      customers.find(emailFilter).hasNext(),
-      customers.find(phoneFilter).hasNext(),
+      emails.length ? customers.find(emailFilter).hasNext() : false,
+      phonePatterns.length ? customers.find(phoneFilter).hasNext() : false,
     ]);
 
     const result = { email: !emailResult, phone: !phoneResult };
@@ -1048,4 +1178,76 @@ export class CustomersService extends BaseService implements ICustomersService {
 
     return result;
   }
+}
+
+type ImportLookup = { id?: string; email: string; phone: string };
+
+type ImportDuplicateRecord = Pick<
+  Customer,
+  | "_id"
+  | "name"
+  | "email"
+  | "phone"
+  | "knownEmails"
+  | "knownPhones"
+  | "importSourceId"
+>;
+
+function importDuplicateClauses(input: ImportLookup): Filter<Customer>[] {
+  const matches: Filter<Customer>[] = [];
+  if (input.email) {
+    const emailPattern = new RegExp(`^${escapeRegex(input.email)}$`, "i");
+    matches.push({ email: emailPattern }, { knownEmails: emailPattern });
+  }
+
+  const phonePattern = phoneDigitsRegex(input.phone);
+  if (phonePattern) {
+    matches.push({ phone: phonePattern }, { knownPhones: phonePattern });
+  }
+
+  if (input.id) {
+    matches.push(
+      {
+        _id: /^[a-f\d]{24}$/i.test(input.id)
+          ? input.id.toLowerCase()
+          : input.id,
+      },
+      { importSourceId: input.id },
+    );
+  }
+
+  return matches;
+}
+
+function customerMatchesImport(
+  customer: ImportDuplicateRecord,
+  input: ImportLookup,
+): boolean {
+  if (
+    input.email &&
+    [customer.email, ...(customer.knownEmails || [])]
+      .filter(Boolean)
+      .some((email) => email.toLowerCase() === input.email.toLowerCase())
+  ) {
+    return true;
+  }
+
+  if (
+    phoneDigitsRegex(input.phone) &&
+    [customer.phone, ...(customer.knownPhones || [])]
+      .filter(Boolean)
+      .some((phone) => phonesEqual(phone, input.phone))
+  ) {
+    return true;
+  }
+
+  if (!input.id) {
+    return false;
+  }
+
+  return (
+    customer._id === input.id ||
+    customer._id === input.id.toLowerCase() ||
+    customer.importSourceId === input.id
+  );
 }

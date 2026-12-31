@@ -139,7 +139,8 @@ export function integrationsPage() {
     children: [
       pageHero({
         eyebrow: "Integrations",
-        title: "Calendars, video, money, Maps, and analytics - already connected",
+        title:
+          "Calendars, video, money, Maps, and analytics - already connected",
         body: "Turn on only what you need from the app store. Click a card for what it does, why you would use it, and how to connect. ICS is an import for busy time - not an export of your book.",
         image: "/assets/photos/admin-calendar.png",
         overlay: true,
@@ -214,12 +215,8 @@ export function aboutPage() {
                 image(
                   "/assets/photos/manicure-lamp.jpg",
                   "A manicure in a small studio",
-                ),
-                text(
-                  "A typical manicure. This is not a photo of our first studio.",
                   {
-                    color: sv(C.mutedFg),
-                    fontSize: size(0.8125),
+                    minHeight: size(300, "px"),
                   },
                 ),
               ],
@@ -250,7 +247,7 @@ export function aboutPage() {
             ),
           ],
           "repeat(2, minmax(0, 1fr))",
-          { alignItems: sv("flex-start") },
+          { alignItems: sv("center") },
         ),
       ]),
       section([

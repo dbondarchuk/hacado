@@ -172,14 +172,34 @@ export function button(
   variant: "primary" | "outline" | "brand" = "primary",
   textColor?: string,
   style: Record<string, unknown> = {},
+  suffixIcon?: string,
 ) {
   const isExternal = /^https?:\/\//.test(url) || url.startsWith("mailto:");
+  const iconColor = textColor ?? (variant === "primary" ? C.primaryFg : C.foreground);
+  const labelChildren = [
+    inlineText(label),
+    ...(suffixIcon
+      ? [
+          icon(suffixIcon, {
+            width: size(0.9),
+            height: size(0.9),
+            color: sv(iconColor),
+          }),
+        ]
+      : []),
+  ];
+
   return block("Button", {
     props: {
       type: "link",
       url,
       target: isExternal ? "_blank" : "_self",
-      children: [inlineContainer([inlineText(label)])],
+      children: [
+        inlineContainer(labelChildren, {
+          gap: gap(0.4),
+          justifyContent: sv("center"),
+        }),
+      ],
     },
     style: {
       color: sv(

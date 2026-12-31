@@ -158,6 +158,7 @@
     "./months-input": "./src/components/months-input.tsx",
     "./multi-select": "./src/components/multi-select.tsx",
     "./navigation-menu": "./src/components/navigation-menu.tsx",
+    "./country-select": "./src/components/country-select.tsx",
     "./phone-input": "./src/components/phone-input.tsx",
     "./popover": "./src/components/popover.tsx",
     "./progress": "./src/components/progress.tsx",

@@ -58,4 +58,12 @@ export interface ICustomersService {
     phones: string[],
     id?: string,
   ): Promise<{ email: boolean; phone: boolean }>;
+  findImportDuplicate(input: {
+    id?: string;
+    email: string;
+    phone: string;
+  }): Promise<boolean>;
+  findImportDuplicates(
+    inputs: { id?: string; email: string; phone: string }[],
+  ): Promise<({ _id: string; name: string } | null)[]>;
 }

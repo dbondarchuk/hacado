@@ -1,0 +1,8 @@
+First name,Last name,Email,Phone,Birthday,Notes
+Maya,Chen,maya.chen@example.com,+1 919 555 0101,1991-04-12,Exact duplicate of C001
+Bad,Email,not-an-email,+1 919 555 0112,,Invalid email
+Invalid,Date,invalid.date@example.com,+1 919 555 0113,2027-02-30,Invalid birthday
+Missing,Contact,,,,Name only
+Shared,Phone,shared.phone@example.com,+1 919 555 0102,,Shares a phone with C002
+,,empty.name@example.com,,,Missing name
+Formula,Safety,formula@example.com,+1 919 555 0114,,=1+1

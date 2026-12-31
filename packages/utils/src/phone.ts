@@ -1,4 +1,5 @@
 import { Appointment, FieldType, ServiceField } from "@hacado/types/booking";
+import countries from "countries-phone-masks";
 import {
   parsePhoneNumberFromString,
   type CountryCode,
@@ -29,10 +30,84 @@ export const getPhoneField = (
   return phone;
 };
 
+export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
+
+export const phonesEqual = (left: string, right: string) => {
+  const a = phoneDigits(left);
+  const b = phoneDigits(right);
+  return Boolean(a && b && a === b);
+};
+
+export const phoneDigitsRegex = (phone: string) => {
+  const digits = phoneDigits(phone);
+  if (!digits) return null;
+
+  return new RegExp(`^\\D*${digits.split("").join("\\D*")}\\D*$`);
+};
+
+export const phoneSearchRegex = (search: string) => {
+  if (/[a-zA-Z]/.test(search)) {
+    return null;
+  }
+
+  const digits = phoneDigits(search);
+  if (digits.length < 3) {
+    return null;
+  }
+
+  return new RegExp(digits.split("").join("\\D*"));
+};
+
 export const normalizeToE164 = (
   phone: string,
   defaultCountry: CountryCode = "US",
+): string | null => parseStoredPhone(phone, defaultCountry)?.number ?? null;
+
+export const formatStoredPhone = (
+  phone: string,
+  defaultCountry: CountryCode = "US",
 ): string | null => {
+  const parsed = parseStoredPhone(phone, defaultCountry);
+  if (!parsed) return null;
+
+  const iso = parsed.country || defaultCountry;
+  const country = countries.find((item) => item.iso === iso);
+  const rawMask = country?.mask as string | string[] | undefined;
+  const mask = Array.isArray(rawMask) ? rawMask[0] : rawMask;
+  if (!country || !mask) {
+    return parsed.formatInternational();
+  }
+
+  const national = parsed.nationalNumber;
+  let index = 0;
+  let body = "";
+
+  for (const char of mask) {
+    if (char !== "#") {
+      body += char;
+      continue;
+    }
+
+    if (index >= national.length) {
+      return parsed.formatInternational();
+    }
+
+    body += national[index++];
+  }
+
+  if (index !== national.length) {
+    return parsed.formatInternational();
+  }
+
+  return `${country.code} ${body}`;
+};
+
+export const getPhoneCountry = (phone: string): string | undefined => {
+  const parsed = parsePhoneNumberFromString(phone);
+  return parsed?.country;
+};
+
+function parseStoredPhone(phone: string, defaultCountry: CountryCode = "US") {
   const trimmed = phone?.trim();
   if (!trimmed || trimmed.includes("_")) {
     return null;
@@ -43,10 +118,5 @@ export const normalizeToE164 = (
     return null;
   }
 
-  return parsed.number;
-};
-
-export const getPhoneCountry = (phone: string): string | undefined => {
-  const parsed = parsePhoneNumberFromString(phone);
-  return parsed?.country;
-};
+  return parsed;
+}

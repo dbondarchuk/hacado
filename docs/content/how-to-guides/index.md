@@ -6,6 +6,10 @@ description: Step-by-step articles for common tasks outside day-to-day Settings 
 
 These guides walk through tasks that need more context than a Settings page - for example buying a domain name and pointing it at Hacado when you have never done that before.
 
+## Import customers
+
+- **[Import customers from other software](/docs/how-to-guides/importing-customers)** - export a CSV from Square, Fresha, Calendly, a spreadsheet, and similar tools, then import it in Hacado
+
 ## Calendars
 
 - **[Connect an iCloud calendar](/docs/how-to-guides/calendars/connect-icloud-calendar)** - create an Apple app-specific password, connect CalDAV with the iCloud server address, and optionally write bookings with Calendar Writer

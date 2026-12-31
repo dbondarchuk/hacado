@@ -4,7 +4,7 @@ description: How Hacado creates customers manually or from bookings, and which N
 
 # How customers are created
 
-Customers appear in two ways: you create them in the dashboard, or Hacado creates or updates them when someone books (or submits certain forms). Matching uses contact fields so a returning customer does not become a second profile.
+Customers appear in three ways: you create them in the dashboard, you [import a CSV](./importing-customers), or Hacado creates or updates them when someone books (or submits certain forms). Matching uses contact fields so a returning customer does not become a second profile.
 
 ## Manual create
 
@@ -14,6 +14,10 @@ Use this when:
 
 - Someone books by phone or walk-in and you want the record before the visit.
 - You need notes, a custom deposit rule, or blocked online booking before they ever book online.
+
+## Import from a CSV
+
+**Customers → Import CSV** creates profiles from a file - useful when you leave another platform. Duplicates (same email or phone) are skipped. See [Importing customers](./importing-customers) and [Import customers from other software](/docs/how-to-guides/importing-customers).
 
 ## Automatic create and update
 

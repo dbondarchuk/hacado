@@ -37,6 +37,18 @@ The list updates to matching rows. Clear the box when you want everyone again.
 
 See [Creating a customer](./creating-a-customer).
 
+## Import customers
+
+Bring in a list from a spreadsheet or another booking tool.
+
+1. Click **Import CSV**.
+
+![Import CSV next to Add New](/img/customers/import-csv-button.png)
+
+2. Choose the file, map columns, and review the preview.
+
+See [Importing customers](./importing-customers) and [CSV file](./csv-file). Export steps for Square, Fresha, Calendly, and similar tools: [Import customers from other software](/docs/how-to-guides/importing-customers).
+
 ## Open a customer
 
 Click the customer **Name** (or choose **Edit** from the row menu) to open the profile on the **Details** tab. See [Working with a customer](./working-with-a-customer).

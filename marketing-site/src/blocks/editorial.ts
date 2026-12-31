@@ -73,17 +73,30 @@ function displayTitle(
   em: string,
   fontSize: unknown,
   color = C.foreground,
+  stacked = false,
+  maxWidthRem = 60,
 ) {
-  return heading(level, `${lead} ${em}`.replace(/\s+/g, " ").trim(), {
+  const style = {
     fontSize,
     fontWeight: sv("500"),
     letterSpacing: sv({ value: -0.045, unit: "rem" }),
     lineHeight: sv({ value: 1.05, unit: "" }),
     textAlign: sv("center"),
     color: sv(color),
-    maxWidth: size(36, "rem"),
+    maxWidth: size(maxWidthRem, "rem"),
     width: size(100, "%"),
-  });
+  };
+
+  if (stacked) {
+    return heading(level, lead, style, [inlineText(em)], {
+      display: sv("flex"),
+      flexDirection: sv("column"),
+      alignItems: sv("center"),
+      justifyContent: sv("center"),
+    });
+  }
+
+  return heading(level, `${lead} ${em}`.replace(/\s+/g, " ").trim(), style);
 }
 
 function centeredCopy(children: unknown[]) {
@@ -91,7 +104,7 @@ function centeredCopy(children: unknown[]) {
     alignItems: sv("center"),
     textAlign: sv("center"),
     gap: gap(1),
-    maxWidth: size(40, "rem"),
+    maxWidth: size(64, "rem"),
     width: size(100, "%"),
     margin: autoMargin,
   });
@@ -174,6 +187,14 @@ export type EditorialHomeInput = {
     href: string;
     cta: string;
     images: { src: string; alt: string }[];
+  };
+  discover: {
+    titleLead: string;
+    titleEm: string;
+    body: string;
+    points: { href: string; title: string; body: string }[];
+    href: string;
+    linkLabel: string;
   };
   stepsKicker: string;
   stepsTitleLead: string;
@@ -258,9 +279,16 @@ function homeHero(input: EditorialHomeInput) {
                   fontSize: size(1.05),
                   lineHeight: sv({ value: 1.55, unit: "" }),
                   textAlign: sv("center"),
-                  maxWidth: size(38, "rem"),
+                  maxWidth: size(64, "rem"),
                 }),
-                button("Create my booking site →", input.signupUrl, "primary"),
+                button(
+                  "Create my booking site",
+                  input.signupUrl,
+                  "primary",
+                  undefined,
+                  {},
+                  "arrow-right",
+                ),
                 inlineText(input.note, {
                   fontSize: size(0.8125),
                   color: sv(C.mutedFg),
@@ -555,7 +583,7 @@ function featureSuite(input: EditorialHomeInput) {
         grid(
           [
             lane("Clients book here", input.features.slice(0, mid), 0),
-            lane("You run the book", input.features.slice(mid), 1),
+            lane("Your workspace", input.features.slice(mid), 1),
           ],
           "1fr 1fr",
           {
@@ -570,6 +598,93 @@ function featureSuite(input: EditorialHomeInput) {
         ),
       ],
       "product",
+    ),
+  );
+}
+
+function discoverBand(input: EditorialHomeInput) {
+  const discover = input.discover;
+
+  return withEntrance(
+    withId(
+      pageWidth(
+        [
+          centeredCopy([
+            displayTitle(
+              "h2",
+              discover.titleLead,
+              discover.titleEm,
+              titleSize,
+              C.foreground,
+              true,
+            ),
+            text(discover.body, {
+              color: sv(C.mutedFg),
+              fontSize: size(1.02),
+              lineHeight: sv({ value: 1.55, unit: "" }),
+              textAlign: sv("center"),
+            }),
+            link(discover.linkLabel, discover.href, {
+              color: sv(C.foreground),
+              textDecoration: sv("underline"),
+              fontSize: size(0.95),
+            }),
+          ]),
+          grid(
+            discover.points.map((point, index) =>
+              block("Link", {
+                props: {
+                  url: point.href,
+                  target: "_self",
+                  children: [
+                    inlineText(String(index + 1).padStart(2, "0"), {
+                      fontSize: size(0.75),
+                      fontWeight: sv("500"),
+                      color: sv(C.mutedFg),
+                    }),
+                    heading("h3", point.title, {
+                      fontSize: size(1.05),
+                      fontWeight: sv("500"),
+                      letterSpacing: sv({ value: -0.02, unit: "rem" }),
+                    }),
+                    text(point.body, {
+                      color: sv(C.mutedFg),
+                      fontSize: size(0.875),
+                      lineHeight: sv({ value: 1.5, unit: "" }),
+                    }),
+                  ],
+                },
+                style: {
+                  display: sv("flex"),
+                  flexDirection: sv("column"),
+                  gap: gap(0.35),
+                  padding: pad(1.1, 1.1, 1.1, 1.1),
+                  backgroundColor: sv(C.card),
+                  borderStyle: sv("solid"),
+                  borderWidth: size(1, "px"),
+                  borderColor: sv(C.border),
+                  borderRadius: radius(16),
+                  textDecoration: sv("none"),
+                  color: sv(C.foreground),
+                  height: size(100, "%"),
+                  ...tilt(index),
+                },
+              }),
+            ),
+            "1fr 1fr 1fr",
+            {
+              gap: gap(0.75),
+              width: size(100, "%"),
+              alignItems: sv("stretch"),
+              gridTemplateColumns: [
+                { value: "1fr" },
+                { value: "1fr 1fr 1fr", breakpoint: ["md"] },
+              ],
+            },
+          ),
+        ],
+        "found",
+      ),
     ),
   );
 }
@@ -891,7 +1006,14 @@ function aiBand(input: EditorialHomeInput) {
           pageWidth(
             [
               centeredCopy([
-                displayTitle("h2", ai.titleLead, ai.titleEm, titleSize),
+                displayTitle(
+                  "h2",
+                  ai.titleLead,
+                  ai.titleEm,
+                  titleSize,
+                  C.foreground,
+                  true,
+                ),
                 text(ai.body, {
                   color: sv(C.mutedFg),
                   fontSize: size(1.02),
@@ -969,7 +1091,14 @@ function insightsBand(input: EditorialHomeInput) {
     pageWidth(
       [
         centeredCopy([
-          displayTitle("h2", insights.titleLead, insights.titleEm, titleSize),
+          displayTitle(
+            "h2",
+            insights.titleLead,
+            insights.titleEm,
+            titleSize,
+            C.foreground,
+            true,
+          ),
           text(insights.body, {
             color: sv(C.mutedFg),
             fontSize: size(1.02),
@@ -1107,7 +1236,7 @@ function audienceList(input: EditorialHomeInput) {
               },
             });
           }),
-          { gap: gap(0), width: size(100, "%"), maxWidth: size(40, "rem") },
+          { gap: gap(0), width: size(100, "%"), maxWidth: size(72, "rem") },
         ),
       ],
       "use-cases",
@@ -1135,7 +1264,7 @@ function quote(input: EditorialHomeInput) {
           letterSpacing: sv({ value: -0.03, unit: "rem" }),
           lineHeight: sv({ value: 1.25, unit: "" }),
           textAlign: sv("center"),
-          maxWidth: size(36, "rem"),
+          maxWidth: size(60, "rem"),
         }),
         name,
         inlineText(input.testimonial.role, {
@@ -1227,7 +1356,14 @@ function closing(input: EditorialHomeInput) {
             fontSize: size(1.02),
             textAlign: sv("center"),
           }),
-          button(`${input.ctaLabel} →`, input.signupUrl, "primary"),
+          button(
+            input.ctaLabel,
+            input.signupUrl,
+            "primary",
+            undefined,
+            {},
+            "arrow-right",
+          ),
         ]),
       ]),
       "start",
@@ -1240,9 +1376,10 @@ export function buildEditorialHome(input: EditorialHomeInput) {
     homeHero(input),
     demo(input),
     trust(input),
+    templateShowcase(input),
+    discoverBand(input),
     aiBand(input),
     insightsBand(input),
-    templateShowcase(input),
     featureSuite(input),
     audienceList(input),
     quote(input),
@@ -1286,6 +1423,8 @@ export function buildEditorialHome(input: EditorialHomeInput) {
               input.pricingTitleLead,
               input.pricingTitleEm,
               titleSize,
+              C.foreground,
+              true,
             ),
             link("See plan details", input.pricingDetailsHref, {
               color: sv(C.foreground),

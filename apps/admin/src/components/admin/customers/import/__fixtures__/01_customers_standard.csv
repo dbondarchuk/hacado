@@ -1,0 +1,6 @@
+Customer ID,First Name,Last Name,Email,Mobile Number,Birthday,Client Notes,Accepts Marketing,Accepts SMS Marketing
+C001,Maya,Chen,maya.chen@example.com,+1 919 555 0101,1991-04-12,Prefers morning appointments,Yes,No
+C002,Jordan,Rivera,jordan.rivera@example.com,+1 919 555 0102,1988-11-03,Allergic to fragrance,No,No
+C003,Alex,Morgan,alex.morgan@example.com,+1 919 555 0103,,Prefers text reminders,Unknown,Yes
+C004,Alex,Morgan,alex.morgan2@example.com,+1 919 555 0104,,Different person with the same name,No,No
+C005,Zoë,O’Neil,zoe.oneil@example.com,+1 919 555 0105,2000-02-29,Likes a quiet appointment,Yes,Yes

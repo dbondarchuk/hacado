@@ -19,7 +19,7 @@ export const site = {
   heroTitleBefore: "A beautiful booking website for",
   typewriter: ["nails", "hair", "lashes", "tattoo", "wellness"],
   heroBody:
-    "Hacado gives your studio its own booking website, with a calendar, deposits, client reminders and gift cards behind it. There's no marketplace in the middle, so the client list stays yours.",
+    "A real website with booking on it - not a scheduler link or a marketplace listing. Clients, Google, and ChatGPT-like assistants can understand who you are. Calendar, deposits, reminders, and gift cards sit behind that site, and the client list stays yours.",
   heroNote: "Free plan available · No marketplace · Cancel anytime",
   banner:
     "Hacado is a booking website builder for independent beauty and wellness studios and solo pros.",
@@ -195,17 +195,17 @@ export const stepsHome = [
   {
     n: "01",
     title: "Tell us about your business",
-    body: "Start from scratch or paste your public Booksy, GlossGenius, Setmore, or Fresha page to import available business details and services. Review them as you set up.",
+    body: "Start from scratch or paste your public Booksy, GlossGenius, Setmore, or Fresha page to import available business details and services. That step does not import your client list - bring clients in later from Customers with Import CSV.",
   },
   {
     n: "02",
-    title: "Set up your look",
-    body: "Pick colors, add your logo and write a welcome message. Edit by drag and drop, or ask Avo to build the page.",
+    title: "Build the website",
+    body: "Pick a template, add your logo and photos, then edit by drag and drop or ask Avo to build the page.",
   },
   {
     n: "03",
-    title: "Connect your tools",
-    body: "Google, Outlook, CalDAV, or an ICS busy-time feed. Optional SMS, payments, and video links.",
+    title: "Publish and get found",
+    body: "Share the URL. New workspaces start ready for ChatGPT-like assistants and Google search. Connect calendar, payments, and SMS when you need them.",
   },
 ];
 
@@ -247,6 +247,7 @@ export const plans: Plan[] = [
       "Unlimited bookable services",
       "Up to 10 pages",
       "Custom booking page with your branding",
+      "Ready for ChatGPT and Google search",
       "Avo for pages, email, and SMS",
       "Calendar sync (Google, Outlook, CalDAV, ICS import)",
       "Email notifications",
@@ -320,6 +321,12 @@ export const planComparisonRows: {
   { feature: "Services", free: "Unlimited", solo: "Unlimited", studio: "Unlimited" },
   { feature: "Pages", free: "10", solo: "Unlimited", studio: "Unlimited" },
   { feature: "Website builder", free: "Yes", solo: "Yes", studio: "Yes" },
+  {
+    feature: "ChatGPT & Google discovery",
+    free: "Yes",
+    solo: "Yes",
+    studio: "Yes",
+  },
   {
     feature: "Avo (pages, email, SMS)",
     free: "Yes",
@@ -572,7 +579,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Can I import my Fresha business?",
-        a: "Paste your public Fresha page during setup to import available business details, services, and hours. Review the results before publishing your site.",
+        a: "Paste your public Fresha page during setup to import available business details, services, and hours. Review the results before publishing your site. Client records are not part of that import; after setup, bring them in from Customers with Import CSV.",
       },
     ],
     cta: {
@@ -643,7 +650,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Can I switch from Booksy to Hacado?",
-        a: "Paste your public Booksy page during setup to import available business details, services, and hours. Review the results, publish your Hacado site, and share your new URL.",
+        a: "Paste your public Booksy page during setup to import available business details, services, and hours. Review the results, publish your Hacado site, and share your new URL. Import the client list later from Customers with Import CSV.",
       },
     ],
     cta: {
@@ -1011,7 +1018,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Can I switch from GlossGenius?",
-        a: "Paste your public GlossGenius page during setup to import available business details, services, and hours. Review them, connect payments, and share your new URL.",
+        a: "Paste your public GlossGenius page during setup to import available business details, services, and hours. Review them, connect payments, and share your new URL. Import the client list later from Customers with Import CSV.",
       },
     ],
     cta: {
@@ -1369,8 +1376,12 @@ export function compareAlternativeRedirects() {
 
 export const homeFaqs = [
   {
+    q: "Will ChatGPT or Google find my business?",
+    a: "Hacado publishes a real website, not only a book button. New workspaces start with Automatic AI Discovery and Automatic Structured Data connected: a plain-language summary ChatGPT and similar assistants can read, plus details that help Google understand your pages and services. Nothing to paste. This is separate from Avo, which builds your pages and messages.",
+  },
+  {
     q: "Can I bring my business from another booking platform?",
-    a: "Yes. During setup, paste a link to your public Booksy, GlossGenius, Setmore, or Fresha page. Hacado can import available business details, services, hours, and photos for you to review. Client records and appointments are not imported from the public page.",
+    a: "Yes. During setup, paste a link to your public Booksy, GlossGenius, Setmore, or Fresha page. Hacado can import available business details, services, hours, and photos for you to review. Client records and appointments are not imported from the public page. After setup, import clients from Customers with Import CSV.",
   },
   {
     q: "Do I need to know how to code?",
@@ -1386,15 +1397,11 @@ export const homeFaqs = [
   },
   {
     q: "Is there a free plan?",
-    a: "Yes. Free includes a branded site (up to 10 pages), unlimited services, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, and 30 days of activity history. Payments and custom domain start on Solo.",
+    a: "Yes. Free includes a branded site (up to 10 pages), unlimited services, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, ChatGPT and Google discovery, and 30 days of activity history. Payments and custom domain start on Solo.",
   },
   {
     q: "Can I use my own domain?",
     a: "On Solo and Studio. Free includes yourbusiness.hacado.me.",
-  },
-  {
-    q: "Will ChatGPT find my business?",
-    a: "Hacado can publish a short summary of your pages, services and team that ChatGPT and similar assistants can read, plus details that help Google understand your site. Turn it on from the app store. There's nothing to install. This is separate from Avo, which builds your pages and messages.",
   },
   {
     q: "Is this only for beauty?",

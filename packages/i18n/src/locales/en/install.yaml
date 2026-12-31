@@ -67,6 +67,7 @@ wizard:
     discard: "Discard import"
     discardHint: "Discarding restores your previous setup. Photos already copied stay in your media library."
     chooseProvider: "Choose where to import your business from."
+    customersLater: "This step does not import your customer list. You can import customers later from Customers with Import CSV."
     dialogDescription: "Paste the link to your public {provider} business page."
     servicesImported: "Services imported"
     photosImported: "Photos added to your media library"

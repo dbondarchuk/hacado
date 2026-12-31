@@ -42,7 +42,7 @@ Open **Customers** in the side menu for everyone who has booked or been added ma
 
 Search by name, email, or phone. Click a customer to see contact details, visit history, files, and messages.
 
-There is no separate contacts area - **Customers** is where customer records live. For the full guide - manual and automatic create, matching fields, and every profile tab - see [Customers](/docs/customers).
+There is no separate contacts area - **Customers** is where customer records live. For the full guide - manual and automatic create, CSV import, matching fields, and every profile tab - see [Customers](/docs/customers). To bring clients from another tool, see [Importing customers](/docs/customers/importing-customers).
 
 ## Inquiries and waitlist
 

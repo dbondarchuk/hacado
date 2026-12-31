@@ -1,17 +1,14 @@
 import countries from "countries-phone-masks";
 import React from "react";
-import { Mask, MaskedInput } from "./masked-input";
-
-import { countryOptions } from "@hacado/types/utils";
 import { cn } from "../utils";
-import { Combobox } from "./combobox";
-import "./css/flags.css";
+import { CountrySelect } from "./country-select";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupInputClasses,
 } from "./input-group";
+import { Mask, MaskedInput } from "./masked-input";
 
 export type PhoneInputProps = {
   label: string;
@@ -61,68 +58,19 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
   React.useEffect(() => onCountryChange(defaultCountry), [defaultCountry]);
 
-  const allowedCountries = React.useMemo(
-    () =>
-      countries.filter((c) =>
-        countryOptions.some((co) => co.toLowerCase() === c.iso.toLowerCase()),
-      ),
-    [],
-  );
-
-  const countryTransform = (country: (typeof countries)[number]) => ({
-    value: country.iso,
-    shortLabel: (
-      <div title={country.name} className="flex">
-        <label className="sr-only">{country.name}</label>
-        <div
-          className={`self-center mr-2 flag ${country.iso.toLocaleLowerCase()}`}
-        ></div>
-        <div>{country.code}</div>
-      </div>
-    ),
-    label: (
-      <div title={country.name} className="flex justify-between w-full">
-        <div className="flex">
-          <div
-            className={`self-center mr-2 flag ${country.iso.toLocaleLowerCase()}`}
-          ></div>
-          <label>{country.name}</label>
-        </div>
-        <div>{country.code}</div>
-      </div>
-    ),
-  });
-
-  const countryList = React.useMemo(
-    () => allowedCountries.map(countryTransform),
-    [allowedCountries],
-  );
-
   return (
     <InputGroup className={className}>
       <InputGroupAddon className="border-r-0 rounded-r-none">
         <label htmlFor="countryCode" className="sr-only">
           {label}
         </label>
-        <Combobox
+        <CountrySelect
+          compact
           disabled={disabled}
           className="min-w-fit *:border-r-0 *:rounded-r-none ring-0 ring-offset-0 focus-within:ring-0"
           value={defaultCountry}
-          onItemSelect={(value: string) => onCountryChange(value)}
-          values={countryList}
-          listClassName="w-[400px]"
-          searchLabel={label}
-          customSearch={(search) => {
-            const lowerSearch = search.toLocaleLowerCase();
-            return allowedCountries
-              .filter(
-                (c) =>
-                  c.name.toLocaleLowerCase().indexOf(lowerSearch) >= 0 ||
-                  c.iso.toLocaleLowerCase().indexOf(lowerSearch) >= 0 ||
-                  c.code.toLocaleLowerCase().indexOf(lowerSearch) >= 0,
-              )
-              .map(countryTransform);
-          }}
+          onValueChange={onCountryChange}
+          label={label}
         />
       </InputGroupAddon>
       <InputGroupInput>

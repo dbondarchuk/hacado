@@ -275,11 +275,11 @@ export const migrationGuidePages: SeoLandingPage[] = [
     sections: [
       {
         title: "1. Publish the Hacado site first",
-        body: "During setup, paste your public Fresha page link to import available business details, services, and hours. Review durations and prices, connect your calendar, and preview the booking flow before changing your links.",
+        body: "During setup, paste your public Fresha page link to import available business details, services, and hours. That import does not include your client list. Review durations and prices, connect your calendar, and preview the booking flow before changing your links.",
       },
       {
         title: "2. Move the relationships",
-        body: "Export or manually invite existing clients to book on your new URL. Keep the Fresha listing quiet until your site takes deposits the way you expect.",
+        body: "After setup, import clients from Customers with Import CSV, or invite them to book on your new URL. Keep the Fresha listing quiet until your site takes deposits the way you expect.",
       },
       {
         title: "3. Cut over the bio and Google",
@@ -309,7 +309,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       },
       {
         q: "Can I import my Fresha business?",
-        a: "Yes. Paste your public Fresha page link during setup to import available business details, services, hours, and photos. Review the results; client records and appointments are not imported from the public page.",
+        a: "Yes. Paste your public Fresha page link during setup to import available business details, services, hours, and photos. Review the results; client records and appointments are not imported from the public page. After setup, import clients from Customers with Import CSV.",
       },
     ],
     cta: {
@@ -338,11 +338,11 @@ export const migrationGuidePages: SeoLandingPage[] = [
     sections: [
       {
         title: "1. Bring your menu to Hacado",
-        body: "Paste your public Booksy page link during setup to import available business details, services, and hours. Review the results, add any missing items, and connect payments if you need them.",
+        body: "Paste your public Booksy page link during setup to import available business details, services, and hours. That step does not import your client list. Review the results, add any missing items, and connect payments if you need them.",
       },
       {
         title: "2. Tell regulars once",
-        body: "SMS, email, or Instagram story: “Book here from now on” with your Hacado link. Make the first visit on the new site easy.",
+        body: "Import the list later from Customers with Import CSV, then tell regulars once: SMS, email, or Instagram story with “Book here from now on” and your Hacado link. Make the first visit on the new site easy.",
       },
       {
         title: "3. Retire the marketplace profile",
@@ -398,7 +398,7 @@ export const migrationGuidePages: SeoLandingPage[] = [
       },
       {
         title: "Migrate the people who already trust you",
-        body: "Your existing list is the asset. Message them with one new URL. Marketplace discovery of strangers is what you are choosing to leave.",
+        body: "Your existing list is the asset. After setup, import it from Customers with Import CSV, then message them with one new URL. Marketplace discovery of strangers is what you are choosing to leave.",
       },
       {
         title: "Change every public entry point",
@@ -437,10 +437,11 @@ export const migrationGuidePages: SeoLandingPage[] = [
     slug: "import-clients-into-hacado",
     seoTitle: "Import Clients into Hacado | Move Your List",
     seoDescription:
-      "How to bring clients into Hacado from Fresha, Booksy, or a spreadsheet. Keep the relationships on your branded booking website.",
+      "How to bring clients into Hacado from a CSV after setup. Public Booksy, Fresha, GlossGenius, and Setmore pages do not import your client list.",
     keywords: [
       "import clients into hacado",
       "import clients from fresha",
+      "import csv clients",
       "migrate client list booking",
       "move clients to new booking system",
       "salon client import",
@@ -448,17 +449,21 @@ export const migrationGuidePages: SeoLandingPage[] = [
     heroEyebrow: "Client list",
     heroTitle: "Import clients into Hacado and keep the relationships",
     heroBody:
-      "Your list is the reason to leave a marketplace. Bring people into your workspace, then send one booking URL that looks like you.",
+      "Setup can import your public business page. Your client list comes later: open Customers and use Import CSV, then send one booking URL that looks like you.",
     image: "/assets/photos/phone-outdoors.jpg",
     alternativeSlugs: ["import-clients-from-fresha"],
     sections: [
       {
-        title: "Export what the old tool allows",
-        body: "Download contacts from Fresha, Booksy, or your spreadsheet (name, phone, email, notes). Clean duplicates before you invite anyone to book.",
+        title: "Setup import is the business, not the list",
+        body: "During setup you can paste a public Booksy, GlossGenius, Setmore, or Fresha page to bring in business details, services, hours, and photos. Client records and appointments are not imported from that public page.",
       },
       {
-        title: "Add them to your Hacado workspace",
-        body: "Create client records in Hacado (manually or via the tools available in your plan). Attach notes you need for the next visit - preferences, allergies, usual service.",
+        title: "Export what the old tool allows",
+        body: "Download contacts from Fresha, Booksy, or your spreadsheet (name, email, and phone). Clean duplicates before you import.",
+      },
+      {
+        title: "Import CSV after setup",
+        body: "When the workspace is ready, open Customers and choose Import CSV. Map name, email, and phone, preview the rows, then import. You can skip the list during setup and do this later.",
       },
       {
         title: "Invite once with the new URL",
@@ -478,11 +483,11 @@ export const migrationGuidePages: SeoLandingPage[] = [
     faqs: [
       {
         q: "Can Hacado pull my Fresha clients automatically?",
-        a: "Plan on an export from the old tool plus inviting people to your new URL. Support can help if you are stuck on a messy list.",
+        a: "Not from the public page. After setup, export a spreadsheet from the old tool and import it from Customers with Import CSV. Appointments from the old tool are not imported.",
       },
       {
         q: "Should I import before or after going live?",
-        a: "Import and message regulars as soon as the booking flow is tested - before you remove the marketplace profile.",
+        a: "You can skip the client list during setup. Import CSV as soon as the booking flow is tested - before you remove the marketplace profile.",
       },
     ],
     cta: {

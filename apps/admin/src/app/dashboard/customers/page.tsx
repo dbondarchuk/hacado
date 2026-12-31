@@ -17,7 +17,7 @@ import {
 import { Breadcrumbs } from "@hacado/ui/breadcrumbs";
 import { Link } from "@hacado/ui/link";
 import { hasPermission } from "@hacado/utils/permissions";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { Metadata } from "next/types";
 import { Suspense } from "react";
 
@@ -61,18 +61,31 @@ export default async function CustomersPage(props: Params) {
         <CustomersTableAction
           actions={
             canCreate ? (
-              <Link
-                button
-                href="/dashboard/customers/new"
-                size="sm"
-                variant="default"
-                aria-label={t("customers.addNew")}
-              >
-                <Plus />
-                <TableToolbarActionLabel>
-                  {t("customers.addNew")}
-                </TableToolbarActionLabel>
-              </Link>
+              <>
+                <Link
+                  button
+                  href="/dashboard/customers/import"
+                  size="sm"
+                  variant="outline"
+                >
+                  <Upload />
+                  <TableToolbarActionLabel>
+                    {t("customerImport.action")}
+                  </TableToolbarActionLabel>
+                </Link>
+                <Link
+                  button
+                  href="/dashboard/customers/new"
+                  size="sm"
+                  variant="default"
+                  aria-label={t("customers.addNew")}
+                >
+                  <Plus />
+                  <TableToolbarActionLabel>
+                    {t("customers.addNew")}
+                  </TableToolbarActionLabel>
+                </Link>
+              </>
             ) : null
           }
         />
