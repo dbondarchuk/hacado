@@ -8,10 +8,12 @@ import { InsideModalProvider } from "./modal-context";
 
 const Drawer = ({
   shouldScaleBackground = true,
+  disablePreventScroll = false,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
   <DrawerPrimitive.Root
     shouldScaleBackground={shouldScaleBackground}
+    disablePreventScroll={disablePreventScroll}
     {...props}
   />
 );
@@ -33,7 +35,10 @@ const DrawerOverlay: React.ForwardRefExoticComponent<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn("fixed inset-0 z-50 bg-black/80", className)}
+    className={cn(
+      "fixed inset-0 z-50 -top-24 touch-none overscroll-none bg-black/80",
+      className,
+    )}
     {...props}
   />
 ));
@@ -51,26 +56,49 @@ const DrawerContent: React.ForwardRefExoticComponent<
     handle?: boolean;
     container?: React.ComponentProps<typeof DrawerPortal>["container"];
   }
->(({ className, children, handle, container, ...props }, ref) => (
-  <DrawerPortal container={container}>
-    <DrawerOverlay />
-    <DrawerPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed  bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
-        "data-[avo-docked=side]:pr-[min(100%,380px)] [&[data-avo-docked=side]>[data-dialog-close]]:right-[calc(min(100%,380px)+1rem)]",
-        className,
-      )}
-      {...props}
-      data-modal-layer=""
+>(
+  (
+    {
+      className,
+      children,
+      handle,
+      container,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      ...props
+    },
+    ref,
+  ) => (
+    <DrawerPortal
+      container={container && container.nodeType === 1 ? container : undefined}
     >
-      {handle && (
-        <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
-      )}
-      <InsideModalProvider>{children}</InsideModalProvider>
-    </DrawerPrimitive.Content>
-  </DrawerPortal>
-));
+      <DrawerOverlay />
+      <DrawerPrimitive.Content
+        ref={ref}
+        className={cn(
+          "fixed bottom-0 z-50 mt-24 flex h-auto flex-col overscroll-none rounded-t-[10px] border bg-background",
+          "data-[avo-docked=side]:pr-[min(100%,380px)] [&[data-avo-docked=side]>[data-dialog-close]]:right-[calc(min(100%,380px)+1rem)]",
+          className,
+        )}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onCloseAutoFocus?.(event);
+        }}
+        {...props}
+        data-modal-layer=""
+      >
+        {handle && (
+          <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+        )}
+        <InsideModalProvider>{children}</InsideModalProvider>
+      </DrawerPrimitive.Content>
+    </DrawerPortal>
+  ),
+);
 
 DrawerContent.displayName = "DrawerContent";
 

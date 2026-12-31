@@ -31,6 +31,7 @@ export const PortalDrawerContent = ({
 }) => {
   const { body } = usePortalContext();
   const pageThemeVariables = usePageThemeVariables();
+
   return (
     <DrawerContent
       className={className}
@@ -39,7 +40,7 @@ export const PortalDrawerContent = ({
           ? { ...pageThemeVariables, fontFamily: "var(--font-primary-value)" }
           : undefined
       }
-      container={body}
+      container={preview ? body : undefined}
       onClickCapture={preview ? blockPreviewLinkNavigation : undefined}
       onAuxClickCapture={preview ? blockPreviewLinkNavigation : undefined}
       onKeyDownCapture={preview ? blockPreviewLinkNavigation : undefined}

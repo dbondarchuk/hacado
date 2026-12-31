@@ -144,7 +144,7 @@ const overflowMenu = {
   collapsedMenuBehavior: "more" as const,
 };
 
-/** Inset pill chrome from the header width / radius / offset recipe. */
+/** Inset pill chrome: offset, radius, blur, and shadow stay on at rest. */
 const floatingChrome = {
   useCustomWidth: true,
   width: {
@@ -152,7 +152,9 @@ const floatingChrome = {
   },
   borderRadius: "full" as const,
   fullWidthContent: true,
-  topOffset: 0,
+  topOffset: 16,
+  backdropBlur: true,
+  shadow: true,
   ...overflowMenu,
 };
 
@@ -166,8 +168,6 @@ export function buildHeader() {
     ...floatingChrome,
     backgroundColor: "var(--value-background-color)",
     textColor: "var(--value-foreground-color)",
-    backdropBlur: true,
-    shadow: false,
     logoSize: "xsmall",
     logoNameFontSize: "small",
     customLogoText: brandLogoText(),
@@ -193,8 +193,6 @@ export function buildHeroHeader() {
     ...floatingChrome,
     backgroundColor: "transparent",
     textColor: "var(--value-primary-foreground-color)",
-    backdropBlur: false,
-    shadow: false,
     logoSize: "xsmall",
     logoNameFontSize: "small",
     logo: "/assets/logo-white.svg",

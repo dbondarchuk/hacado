@@ -59,13 +59,17 @@ export function pageHero(opts: {
         })
       : opts.title;
 
-  const titleChild = opts.eyebrow
-    ? container([badge(opts.eyebrow), headingBlock], {
-        alignItems: sv("flex-start"),
-        gap: gap(1),
-        maxWidth: size(42, "rem"),
-      })
-    : headingBlock;
+  const titleChild = container(
+    [...(opts.eyebrow ? [badge(opts.eyebrow)] : []), headingBlock],
+    {
+      alignItems: sv("flex-start"),
+      gap: gap(1),
+      maxWidth: size(42, "rem"),
+      margin: sv({
+        top: { value: 24, unit: "px" },
+      }),
+    },
+  );
 
   const hasMedia = Boolean(opts.video || opts.image);
   const overlayOpacity = opts.overlay ? 90 : 25;

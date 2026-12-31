@@ -361,6 +361,9 @@ export const HeaderInternal = ({
 
   return (
     <>
+      <style>
+        {`html:has(.header-container) body[data-scroll-locked]{overflow:visible!important;position:static!important;}`}
+      </style>
       {config.allowContentAbove && (
         <div
           ref={slotRef}
@@ -430,7 +433,7 @@ export const HeaderInternal = ({
                   ],
                 ]),
           !scrollReady && "transition-none",
-          style.shadow && "drop-shadow-md",
+          style.shadow && "shadow-md",
           headerId && `header-${headerId}-container`,
           className,
         )}

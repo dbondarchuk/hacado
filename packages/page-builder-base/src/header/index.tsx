@@ -573,7 +573,13 @@ export const Header: React.FC<HeaderProps> = ({
     );
 
   const renderDrawer = (mobile: boolean) => (
-    <Drawer direction="right">
+    <Drawer
+      direction="right"
+      shouldScaleBackground={false}
+      noBodyStyles
+      disablePreventScroll={false}
+      repositionInputs={false}
+    >
       <HeaderDrawerTrigger
         appearance={mobile ? mobileMenuButtonStyle : desktopMenuButtonStyle}
         initialScrolledAppearance={
@@ -584,7 +590,7 @@ export const Header: React.FC<HeaderProps> = ({
       />
       <PortalDrawerContent
         className={cn(
-          "bg-background flex flex-col h-full mt-24 overflow-hidden fixed bottom-0 right-0 left-auto rounded-none header-mobile-menu-content",
+          "bg-background flex flex-col mt-0 overflow-hidden overscroll-none fixed inset-y-0 top-0 bottom-0 right-0 left-auto rounded-none header-mobile-menu-content",
           preview
             ? "min-w-[min(80vw,24rem)] max-w-[min(80vw,24rem)]"
             : "min-w-[80vw] max-w-[80vw]",

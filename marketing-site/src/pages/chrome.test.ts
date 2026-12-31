@@ -24,8 +24,12 @@ test("home and hero headers share floating pill chrome", () => {
   assert.deepEqual(main.width, hero.width);
   assert.equal(hero.borderRadius, "full");
   assert.equal(main.borderRadius, "full");
-  assert.equal(hero.topOffset, 0);
-  assert.equal(main.topOffset, 0);
+  assert.equal(hero.topOffset, 16);
+  assert.equal(main.topOffset, 16);
+  assert.equal(hero.backdropBlur, true);
+  assert.equal(main.backdropBlur, true);
+  assert.equal(hero.shadow, true);
+  assert.equal(main.shadow, true);
   assert.equal(hero.scrolled?.topOffset, 16);
   assert.equal(main.scrolled?.topOffset, 16);
   assert.equal(hero.fullWidthContent, true);
@@ -39,4 +43,20 @@ test("home and hero headers share floating pill chrome", () => {
       .filter((page) => page.headerName === HERO_HEADER_NAME)
       .some((page) => page.slug !== "home"),
   );
+
+  const heroBlock = features.content.data.children.find(
+    (child: { type?: string }) => child.type === "PageHero",
+  );
+  const titleContainer = heroBlock?.data.props.title.children[0];
+
+  assert.ok(heroBlock);
+  assert.equal(heroBlock.data.style.margin, undefined);
+  assert.equal(titleContainer.type, "Container");
+  assert.deepEqual(titleContainer.data.style.margin, [
+    {
+      value: {
+        top: { value: 24, unit: "px" },
+      },
+    },
+  ]);
 });
