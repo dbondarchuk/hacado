@@ -388,7 +388,10 @@ async function upsertHeader(col, organizationId, header, now) {
     updatedAt: now,
   };
   if (existing) {
-    await col.updateOne({ _id: existing._id }, { $set: doc });
+    await col.replaceOne(
+      { _id: existing._id },
+      { ...doc, _id: existing._id },
+    );
     return String(existing._id);
   }
   const _id = new ObjectId().toString();

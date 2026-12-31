@@ -102,3 +102,57 @@ test("More keeps the pinned item out of its overflow list and retains links that
     { collapsed: false, hidden: [] },
   );
 });
+
+test("More uses laid-out width, not submenu scrollWidth, and ignores spacers", () => {
+  const logo = { getBoundingClientRect: () => ({ width: 120 }) };
+  const makeItem = (
+    width: number,
+    flags: { pinned?: boolean; spacer?: boolean; scrollWidth?: number } = {},
+  ) => ({
+    hasAttribute: (name: string) =>
+      (name === "data-header-menu-pinned" && Boolean(flags.pinned)) ||
+      (name === "data-header-menu-spacer" && Boolean(flags.spacer)),
+    getBoundingClientRect: () => ({ width }),
+    scrollWidth: flags.scrollWidth ?? width,
+  });
+
+  const menu = {
+    children: [
+      makeItem(0, { spacer: true }),
+      makeItem(80, { scrollWidth: 448 }),
+      makeItem(80, { scrollWidth: 448 }),
+      makeItem(80),
+      makeItem(80),
+      makeItem(0, { spacer: true }),
+      makeItem(70),
+      makeItem(110, { pinned: true }),
+    ],
+  };
+
+  const action = { getBoundingClientRect: () => ({ width: 150 }) };
+  const styles = {
+    display: "block",
+    paddingLeft: "16px",
+    paddingRight: "16px",
+    marginLeft: "0px",
+    marginRight: "0px",
+    columnGap: "16px",
+  };
+
+  const content = {
+    clientWidth: 560,
+    querySelector: () => logo,
+    ownerDocument: { defaultView: { getComputedStyle: () => styles } },
+  };
+
+  assert.deepEqual(
+    measureHeaderMoreMenu(
+      content as never,
+      menu as never,
+      action as never,
+      measureHeaderMenu,
+      shouldCollapseHeaderMenu,
+    ),
+    { collapsed: true, hidden: [0, 3, 4, 5, 6, 7] },
+  );
+});

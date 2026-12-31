@@ -52,9 +52,12 @@ import {
   PortalDrawerContent,
 } from "./drawer-content";
 import { HeaderInternal } from "./header";
+import { initialHeaderMenuButtonScript } from "./initial-scroll";
 import { Logo } from "./logo";
 import {
+  HEADER_DESKTOP_MIN_WIDTH,
   initialHeaderOverflowScript,
+  initialHeaderOverflowStyle,
   measureHeaderMenu,
   measureHeaderMoreMenu,
   shouldCollapseHeaderMenu,
@@ -136,8 +139,8 @@ function isMobilePinnedMenuItem(
   );
 }
 
-/** Matches Tailwind `lg` breakpoint used by header desktop/mobile layout. */
-const HEADER_MOBILE_MEDIA_QUERY = "(max-width: 1023px)";
+/** Matches Tailwind `md` — phone drawer below, overflow/More from md up. */
+const HEADER_MOBILE_MEDIA_QUERY = `(max-width: ${HEADER_DESKTOP_MIN_WIDTH - 1}px)`;
 
 function subscribeHeaderMobile(onChange: () => void) {
   const media = window.matchMedia(HEADER_MOBILE_MEDIA_QUERY);
@@ -258,7 +261,10 @@ export const Header: React.FC<HeaderProps> = ({
 
     const measure = () => {
       if (menuBehavior === "expand") measurePanel();
-      if (menuBehavior === "more" && action) {
+
+      if (menuBehavior === "more") {
+        if (!action) return;
+
         const result = measureHeaderMoreMenu(
           content,
           menu,
@@ -274,11 +280,13 @@ export const Header: React.FC<HeaderProps> = ({
             ? previous
             : result.hidden,
         );
-      } else {
-        setMenuCollapsed(
-          measureHeaderMenu(content, menu, shouldCollapseHeaderMenu),
-        );
+
+        return;
       }
+
+      setMenuCollapsed(
+        measureHeaderMenu(content, menu, shouldCollapseHeaderMenu),
+      );
     };
 
     const observer = new ResizeObserver(measure);
@@ -550,7 +558,7 @@ export const Header: React.FC<HeaderProps> = ({
           }
           data-header-menu-spacer={item.type === "spacer" ? "" : undefined}
           className={cn(
-            "flex items-center shrink-0",
+            "flex items-center shrink-0 overflow-hidden",
             item.type === "spacer" && "flex-1",
             !measurement &&
               menuCollapsed &&
@@ -691,7 +699,11 @@ export const Header: React.FC<HeaderProps> = ({
             : undefined
         }
         className={cn(
-          "flex flex-nowrap p-4 flex-row items-center gap-4 header-content",
+          "relative flex flex-nowrap py-4 flex-row items-center gap-4 header-content",
+          forceMobile === true && "px-[var(--header-pad-x-mobile,1rem)]",
+          forceMobile === false && "px-[var(--header-pad-x-desktop,1rem)]",
+          forceMobile === undefined &&
+            "px-[var(--header-pad-x-mobile,1rem)] lg:px-[var(--header-pad-x-desktop,1rem)]",
           config.fullWidthContent ? "w-full" : "container mx-auto",
         )}
       >
@@ -703,7 +715,7 @@ export const Header: React.FC<HeaderProps> = ({
             config.collapseMenuOnOverflow && forceMobile !== true
               ? forceMobile === false
                 ? "shrink-0"
-                : "lg:shrink-0"
+                : "md:shrink-0"
               : undefined
           }
           {...logoFields(
@@ -720,7 +732,8 @@ export const Header: React.FC<HeaderProps> = ({
         />
         <div
           className={cn(
-            "flex-1 min-w-max gap-2 items-center text-base header-menu",
+            "flex-1 gap-2 items-center text-base header-menu",
+            config.collapseMenuOnOverflow ? "min-w-0" : "min-w-max",
             forceMobile === true && "hidden",
             forceMobile === false &&
               (menuCollapsed && menuBehavior !== "more"
@@ -728,8 +741,8 @@ export const Header: React.FC<HeaderProps> = ({
                 : "flex"),
             forceMobile === undefined &&
               (menuCollapsed && menuBehavior !== "more"
-                ? "hidden lg:flex lg:fixed lg:-left-[10000px] lg:top-0 lg:w-max lg:invisible lg:pointer-events-none"
-                : "hidden lg:flex"),
+                ? "hidden md:flex md:fixed md:-left-[10000px] md:top-0 md:w-max md:invisible md:pointer-events-none"
+                : "hidden md:flex"),
           )}
         >
           <nav
@@ -749,7 +762,7 @@ export const Header: React.FC<HeaderProps> = ({
             forceMobile === true && "flex",
             forceMobile === false && (menuCollapsed ? "flex" : "hidden"),
             forceMobile === undefined &&
-              (menuCollapsed ? "flex" : "flex lg:hidden"),
+              (menuCollapsed ? "flex" : "flex md:hidden"),
           )}
         >
           {mobileHeaderItem &&
@@ -764,7 +777,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? "block"
                 : forceMobile === false
                   ? "hidden"
-                  : "block lg:hidden",
+                  : "block md:hidden",
             )}
           >
             {renderDrawer(true)}
@@ -775,7 +788,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? "hidden"
                 : forceMobile === false
                   ? "block"
-                  : "hidden lg:block",
+                  : "hidden md:block",
             )}
           >
             {menuBehavior === "drawer"
@@ -786,22 +799,23 @@ export const Header: React.FC<HeaderProps> = ({
         {config.collapseMenuOnOverflow &&
           menuBehavior === "more" &&
           forceMobile !== true && (
-            <>
+            <div
+              aria-hidden
+              className="pointer-events-none invisible fixed -left-[10000px] top-0 w-max"
+            >
               <nav
                 ref={measureMenuRef}
                 data-header-measure-menu
-                aria-hidden
                 inert
-                className="fixed -left-[10000px] top-0 invisible pointer-events-none w-max flex flex-row gap-6 items-center justify-end"
+                className="flex w-max flex-row items-center justify-end gap-6"
               >
                 {renderDesktopItems(true)}
               </nav>
               <div
                 ref={measureActionRef}
                 data-header-measure-action
-                aria-hidden
                 inert
-                className="fixed -left-[10000px] top-0 invisible pointer-events-none w-max flex items-center gap-3"
+                className="flex w-max items-center gap-3"
               >
                 {mobileHeaderItem &&
                   getLink(
@@ -810,29 +824,25 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 {renderMoreButton()}
               </div>
-            </>
+            </div>
           )}
         {bootstrapMenuButton && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(()=>{const script=document.currentScript,header=script.closest('header'),initial=header?.previousElementSibling;if(!initial?.hasAttribute('data-header-initial-id'))return;const buttons=header.querySelectorAll('[data-menu-button-scrolled-class]');for(const button of buttons){button.headerRestClass=button.className;button.headerRestColor=button.style.color}function update(){if(!initial.isConnected){window.removeEventListener('scroll',update);return}const scrolled=initial.dataset.headerInitialScrolled==='true';for(const button of buttons){button.className=scrolled?button.dataset.menuButtonScrolledClass:button.headerRestClass;button.style.color=scrolled?button.dataset.menuButtonScrolledColor:button.headerRestColor}}update();window.addEventListener('scroll',update,{passive:true})})();`,
+              __html: initialHeaderMenuButtonScript(),
             }}
           />
         )}
       </div>
       {config.collapseMenuOnOverflow && !preview && forceMobile !== true && (
         <>
-          <style>{`${forceMobile === undefined ? "@media (min-width: 1024px) {" : ""}
-            ${
-              menuBehavior === "more"
-                ? `[data-header-overflow-id="${overflowId}"][data-header-overflow="true"] [data-header-initial-hidden] { display: none !important; }`
-                : `[data-header-overflow-id="${overflowId}"][data-header-overflow="true"] > .header-menu {
-              display: flex !important; position: fixed !important; left: -10000px !important;
-              top: 0 !important; width: max-content !important; visibility: hidden !important; pointer-events: none !important;
-            }`
-            }
-            [data-header-overflow-id="${overflowId}"][data-header-overflow="true"] > .header-mobile-menu { display: flex !important; }
-            ${forceMobile === undefined ? "}" : ""}`}</style>
+          <style>
+            {initialHeaderOverflowStyle({
+              overflowId,
+              more: menuBehavior === "more",
+              wrapInDesktopMedia: forceMobile === undefined,
+            })}
+          </style>
           <script
             ref={initialOverflowScriptRef}
             dangerouslySetInnerHTML={{

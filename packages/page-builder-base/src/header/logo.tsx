@@ -143,10 +143,10 @@ export const Logo: React.FC<
     logoFieldsKey(breakpointVariants.mobile) !==
       logoFieldsKey(breakpointVariants.desktop)
       ? [
-          { fields: breakpointVariants.mobile, className: "lg:hidden" },
+          { fields: breakpointVariants.mobile, className: "md:hidden" },
           {
             fields: breakpointVariants.desktop,
-            className: "hidden lg:contents",
+            className: "hidden md:contents",
           },
         ]
       : [{ fields, className: undefined }];
@@ -155,7 +155,7 @@ export const Logo: React.FC<
     <Link
       href={homeHref}
       className={cn(
-        "flex min-w-0 title-font font-medium items-center gap-2 header-logo-container",
+        "flex shrink-0 title-font font-medium items-center gap-2 header-logo-container",
         headerId && `header-${headerId}-logo-container`,
         className,
       )}

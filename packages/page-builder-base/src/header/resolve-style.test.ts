@@ -5,6 +5,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
+  headerContentPadX,
   resolveHeaderMenuButtonStyle,
   resolveHeaderStyle,
   resolveHeaderWidth,
@@ -120,6 +121,14 @@ test("width values are bounded by their unit", () => {
     }).success,
     false,
   );
+});
+
+test("content padding grows with the corner radius", () => {
+  assert.equal(headerContentPadX(undefined), "1rem");
+  assert.equal(headerContentPadX("none"), "1rem");
+  assert.equal(headerContentPadX("xl"), "max(1rem, 0.75rem)");
+  assert.equal(headerContentPadX("3xl"), "max(1rem, 1.5rem)");
+  assert.equal(headerContentPadX("full"), "max(1rem, 2.25rem)");
 });
 
 test("corner radius inherits and can be explicitly switched off", () => {

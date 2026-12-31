@@ -138,13 +138,32 @@ function buildMenu(opts?: { overlay?: boolean }) {
   ];
 }
 
-/** Default sticky header for pages without a full-bleed image hero. */
+/** Collapse desktop nav into More instead of covering the logo and CTA. */
+const overflowMenu = {
+  collapseMenuOnOverflow: true,
+  collapsedMenuBehavior: "more" as const,
+};
+
+/** Inset pill chrome from the header width / radius / offset recipe. */
+const floatingChrome = {
+  useCustomWidth: true,
+  width: {
+    base: { value: 94, unit: "%" as const },
+  },
+  borderRadius: "full" as const,
+  fullWidthContent: true,
+  topOffset: 0,
+  ...overflowMenu,
+};
+
+/** Sticky pill for home and other pages without a photo overlay hero. */
 export function buildHeader() {
   return {
     name: MAIN_HEADER_NAME,
     showLogo: true,
     position: "sticky" as const,
     allowContentAbove: true,
+    ...floatingChrome,
     backgroundColor: "var(--value-background-color)",
     textColor: "var(--value-foreground-color)",
     backdropBlur: true,
@@ -155,6 +174,7 @@ export function buildHeader() {
     scrolled: {
       shadow: true,
       backdropBlur: true,
+      topOffset: 16,
     },
     menu: buildMenu(),
   };
@@ -163,13 +183,14 @@ export function buildHeader() {
 /**
  * Fixed transparent header for pages whose first viewport is a PageHero
  * with an image background. Gains a solid background + reversed nav colors
- * after scroll.
+ * after scroll, as a floating pill.
  */
 export function buildHeroHeader() {
   return {
     name: HERO_HEADER_NAME,
     showLogo: true,
     position: "fixed" as const,
+    ...floatingChrome,
     backgroundColor: "transparent",
     textColor: "var(--value-primary-foreground-color)",
     backdropBlur: false,
@@ -184,6 +205,7 @@ export function buildHeroHeader() {
       backdropBlur: true,
       shadow: true,
       logo: "/assets/logo.svg",
+      topOffset: 16,
     },
     menu: buildMenu({ overlay: true }),
   };

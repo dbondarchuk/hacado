@@ -153,6 +153,22 @@ function marketingHref(path: string) {
   return `${MARKETING_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function HacadoMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("h-6 w-6 shrink-0 bg-foreground", className)}
+      style={{
+        maskImage: "url(/logo.svg)",
+        WebkitMaskImage: "url(/logo.svg)",
+        maskSize: "contain",
+        maskRepeat: "no-repeat",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
+
 export function CatalogMarketingHeader() {
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -172,9 +188,8 @@ export function CatalogMarketingHeader() {
           href={marketingHref("/")}
           className="flex shrink-0 items-center gap-2"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" className="h-8 w-8" />
-          <span className="font-display text-xl tracking-tight">hacado</span>
+          <HacadoMark />
+          <span className="font-primary text-xl tracking-tight">hacado</span>
         </a>
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -295,9 +310,8 @@ export function CatalogMarketingFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
             <a href={marketingHref("/")} className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="" className="h-8 w-8" />
-              <span className="font-display text-xl">hacado</span>
+              <HacadoMark />
+              <span className="font-primary text-xl">hacado</span>
             </a>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
               {site.tagline}

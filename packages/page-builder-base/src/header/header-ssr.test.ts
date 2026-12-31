@@ -50,6 +50,8 @@ test("server rendering includes responsive radius and offset for scrolled styles
 
   assert.match(html, /--header-offset-mobile:8px/);
   assert.match(html, /--header-offset-desktop:16px/);
+  assert.match(html, /--header-pad-x-mobile:max\(1rem, 2.25rem\)/);
+  assert.match(html, /--header-pad-x-desktop:max\(1rem, 0.75rem\)/);
   assert.match(html, /rounded-full/);
   assert.match(html, /lg:rounded-xl/);
   assert.match(html, /lg:top-\[var\(--header-offset-desktop\)\]/);
@@ -119,6 +121,7 @@ test("restored scroll is applied before the header is hydrated without hiding it
 
   assert.equal(script.dataset.headerInitialScrolled, "true");
   assert.equal(styleProperties.get("--header-initial-above"), "0px");
+  assert.equal(styleProperties.get("--header-initial-applied-offset"), "12px");
 });
 
 test("initial sticky style follows its marker and content above", () => {
@@ -176,6 +179,7 @@ test("initial sticky style follows its marker and content above", () => {
 
   assert.equal(script.dataset.headerInitialScrolled, "false");
   assert.equal(values.get("--header-initial-above"), "30px");
+  assert.equal(values.get("--header-initial-applied-offset"), "8px");
   markerTop = 37;
   scrollHandler?.();
   assert.equal(script.dataset.headerInitialScrolled, "true");
@@ -228,6 +232,7 @@ test("fixed headers apply their default offset above page content before hydrati
   });
 
   assert.equal(values.get("--header-initial-above"), "40px");
+  assert.equal(values.get("--header-initial-applied-offset"), "24px");
   assert.equal(script.dataset.headerInitialPositioned, "true");
   assert.equal(script.dataset.headerInitialScrolled, "false");
 });

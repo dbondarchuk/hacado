@@ -228,6 +228,32 @@ export type HeaderStyle = {
   backdropBlur: boolean | null | undefined;
 };
 
+const HEADER_CONTENT_PAD_X = "1rem";
+
+const headerRadiusPadX: Record<
+  Exclude<NonNullable<HeaderStyle["borderRadius"]>, "none">,
+  string
+> = {
+  sm: "calc(var(--radius) - 4px)",
+  default: "0.25rem",
+  md: "calc(var(--radius) - 2px)",
+  lg: "var(--radius)",
+  xl: "0.75rem",
+  "2xl": "1rem",
+  "3xl": "1.5rem",
+  // Capsule: inset past the curve (~half a typical header height).
+  full: "2.25rem",
+};
+
+/** Horizontal content inset: at least 1rem, and at least the corner radius. */
+export function headerContentPadX(borderRadius: HeaderStyle["borderRadius"]) {
+  if (!borderRadius || borderRadius === "none") {
+    return HEADER_CONTENT_PAD_X;
+  }
+
+  return `max(${HEADER_CONTENT_PAD_X}, ${headerRadiusPadX[borderRadius]})`;
+}
+
 export function resolveHeaderStyle(
   config: ScrolledPickSource,
   isScrolled: boolean,

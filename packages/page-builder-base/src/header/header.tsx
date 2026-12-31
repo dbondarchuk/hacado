@@ -17,8 +17,16 @@ import {
   useState,
 } from "react";
 import { getColorStyle } from "../style/helpers/colors";
+import {
+  initialHeaderScrollScript,
+  initialHeaderScrollStyle,
+} from "./initial-scroll";
 import { blockPreviewLinkNavigation } from "./preview-navigation";
-import { resolveHeaderStyle, resolveHeaderWidth } from "./resolve-style";
+import {
+  headerContentPadX,
+  resolveHeaderStyle,
+  resolveHeaderWidth,
+} from "./resolve-style";
 
 const borderRadiusClasses = {
   none: "rounded-none",
@@ -268,6 +276,8 @@ export const HeaderInternal = ({
 
   const cssVars: CSSProperties = {
     backgroundColor,
+    "--header-pad-x-mobile": headerContentPadX(mobileStyle.borderRadius),
+    "--header-pad-x-desktop": headerContentPadX(desktopStyle.borderRadius),
     ...(needsInitialScrollState && !scrollReady
       ? {
           "--header-initial-width-mobile":
@@ -367,29 +377,30 @@ export const HeaderInternal = ({
       <div ref={markerRef} aria-hidden="true" style={{ height: 0 }} />
       {needsInitialScrollState && !scrollReady && (
         <>
-          <style>{`
-            ${needsInitialFixedAbove ? `${initialPositionSelector} { position: fixed !important; top: calc(var(--header-initial-rest-offset-mobile) + var(--header-initial-above, 0px)) !important; }` : ""}
-            ${initialSelector} {
-              ${config.useCustomWidth ? "width: var(--header-initial-width-mobile) !important; border-radius: var(--header-initial-radius-mobile) !important;" : ""}
-              top: calc(var(--header-initial-offset-mobile) + var(--header-initial-above, 0px)) !important;
-              filter: var(--header-initial-shadow-mobile) !important;
-              ${resolvedPosition === "fixed" ? "position: fixed !important;" : ""}
-            }
-            @media (min-width: 1024px) {
-              ${needsInitialFixedAbove ? `${initialPositionSelector} { top: calc(var(--header-initial-rest-offset-desktop) + var(--header-initial-above, 0px)) !important; }` : ""}
-              ${initialSelector} {
-                ${config.useCustomWidth ? "width: var(--header-initial-width-desktop) !important; border-radius: var(--header-initial-radius-desktop) !important;" : ""}
-                top: calc(var(--header-initial-offset-desktop) + var(--header-initial-above, 0px)) !important;
-                filter: var(--header-initial-shadow-desktop) !important;
-              }
-            }
-            ${config.useCustomWidth ? `@media (min-width: 1280px) { ${initialSelector} { width: var(--header-initial-width-wide) !important; } }` : ""}
-          `}</style>
+          <style>
+            {initialHeaderScrollStyle({
+              scrolledSelector: initialSelector,
+              positionedSelector: initialPositionSelector,
+              useCustomWidth: Boolean(config.useCustomWidth),
+              positionIsFixed: resolvedPosition === "fixed",
+              needsInitialFixedAbove,
+            })}
+          </style>
           <script
             suppressHydrationWarning
             data-header-initial-id={initialHeaderId}
             dangerouslySetInnerHTML={{
-              __html: `(()=>{const script=document.currentScript,sheet=script.previousElementSibling,marker=sheet.previousElementSibling,slot=${config.allowContentAbove ? "marker.previousElementSibling" : "null"},rules=sheet.sheet,rule=rules.cssRules[rules.insertRule(${JSON.stringify(initialSelector + "," + initialPositionSelector + " {}")},rules.cssRules.length)];function update(){if(!script.isConnected){window.removeEventListener('scroll',update);return}const above=slot?Math.max(0,slot.getBoundingClientRect().bottom):0,rest=window.matchMedia('(min-width: 1024px)').matches?${initialDesktopRestStyle.topOffset ?? 0}:${initialMobileRestStyle.topOffset ?? 0};rule.style.setProperty('--header-initial-above',above+'px');script.dataset.headerInitialPositioned='true';script.dataset.headerInitialScrolled=String(${resolvedPosition === "sticky" ? "marker.getBoundingClientRect().top < above + rest" : "window.scrollY > 10"})}update();window.addEventListener('scroll',update,{passive:true})})();`,
+              __html: initialHeaderScrollScript({
+                allowContentAbove: Boolean(config.allowContentAbove),
+                positionIsSticky: resolvedPosition === "sticky",
+                restOffsetMobile: initialMobileRestStyle.topOffset ?? 0,
+                restOffsetDesktop: initialDesktopRestStyle.topOffset ?? 0,
+                scrolledOffsetMobile: initialMobileScrolledStyle.topOffset ?? 0,
+                scrolledOffsetDesktop:
+                  initialDesktopScrolledStyle.topOffset ?? 0,
+                scrolledSelector: initialSelector,
+                positionedSelector: initialPositionSelector,
+              }),
             }}
           />
         </>
