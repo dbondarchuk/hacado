@@ -68,7 +68,7 @@ export function buildPages() {
     );
     const parents: Record<string, string> = {
       features: "Features",
-      "use-cases": "Use cases",
+      "use-cases": "Who it's for",
       compare: "Compare",
     };
     const parent = page.slug.split("/")[0]!;

@@ -16,7 +16,7 @@ Select the block and open **Inspect**.
 
 | Field | What it changes |
 | --- | --- |
-| **Slides** | The pictures. Each slide has a **Tab label**, an **Image URL**, and an **Address bar** text for the fake address line. Use the grip to **Reorder**, **Remove slide** to delete, and **Add slide** to add. |
+| **Slides** | The pictures. Each slide has a **Tab label**, a **Mobile tab label**, an **Image URL**, and an **Address bar** text for the fake address line. Use the grip to **Reorder**, **Remove slide** to delete, and **Add slide** to add. |
 | **Show tab bar** | Shows a tab for each slide. |
 | **Show dot indicators** | Shows a dot for each slide. |
 | **Show browser frame (window chrome)** | Draws the browser window around the slides. |
@@ -32,6 +32,7 @@ Select the block and open **Inspect**.
 
 - Use screenshots with the same shape, so the frame does not change size between slides.
 - Turn off the tabs and dots on a small block. They take room from the screenshot.
+- On a phone, each tab shows **Mobile tab label**. Leave that field empty to keep **Tab label**. On a larger screen, tabs always show **Tab label**.
 
 ## Styles
 

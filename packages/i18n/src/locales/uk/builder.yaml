@@ -2017,6 +2017,7 @@ pageBuilder:
       reorder: Перемістити
       slideNumber: Слайд {number}
       slideTabLabel: Підпис вкладки
+      slideMobileTabLabel: Підпис мобільної вкладки
       slideImageUrl: URL зображення
       slideAddressBar: Текст у рядку адреси
       showTabs: Показувати панель вкладок

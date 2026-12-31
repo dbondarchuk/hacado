@@ -10,7 +10,31 @@ test("home leads with the website and ChatGPT / Google discovery", () => {
   const html = JSON.stringify(home.content);
   assert.match(html, /Built to be found/);
   assert.match(html, /ChatGPT/);
-  assert.match(html, /Google search/);
+  assert.match(html, /Google Search/);
+  assert.match(html, /Create my booking site/);
+  assert.match(html, /Browse templates/);
+  assert.match(html, /All integrations/);
+  assert.match(html, /View all templates/);
+  assert.match(html, /Discover the website builder/);
+  assert.match(html, /Learn about Avo Insights/);
+  assert.match(html, /All features/);
+  assert.match(html, /Compare plans/);
+  assert.match(html, /Live demo/);
+  assert.doesNotMatch(html, /Explore templates/);
+  assert.doesNotMatch(html, /Explore all features/);
+  assert.doesNotMatch(html, /Compare all features/);
+  assert.match(html, /Let clients explore your work/);
+  assert.match(html, /Free to start/);
+  assert.match(html, /atelier-north\.hacado\.me/);
+  assert.match(html, /hacado-tour-v2/);
+  assert.match(html, /Try Hacado for yourself\. Click anywhere to explore\./);
+  assert.match(html, /Try Hacado for yourself\. Tap anywhere to explore\./);
+  assert.match(html, /Click to try it yourself/);
+  assert.match(html, /Tap to try it yourself/);
+  assert.doesNotMatch(html, /MarketingBrowserCarousel/);
+  assert.doesNotMatch(html, /hacado-product-demo/);
+  assert.match(html, /Meet Avo/);
+  assert.match(html, /avo-hero-chat/);
   assert.match(html, /"id":"found"/);
 });
 
@@ -42,7 +66,9 @@ test("home has an above-header announcement for Google Business Profile", () => 
 
   const header = buildHeaders().find((entry) => entry.name === home.headerName);
   assert.equal(home.headerName, MAIN_HEADER_NAME);
-  assert.ok(header && "allowContentAbove" in header && header.allowContentAbove);
+  assert.ok(
+    header && "allowContentAbove" in header && header.allowContentAbove,
+  );
   assert.equal(header?.position, "sticky");
   assert.ok(
     pages

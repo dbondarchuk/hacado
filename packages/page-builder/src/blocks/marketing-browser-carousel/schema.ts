@@ -8,6 +8,11 @@ import * as z from "zod";
 export const marketingBrowserCarouselSlideSchema = z.object({
   id: z.string().describe("Stable id for this slide"),
   label: z.string().describe("Tab label shown when tabs are enabled"),
+  mobileLabel: z
+    .string()
+    .optional()
+    .nullable()
+    .describe("Shorter tab label used on small screens"),
   src: z.string().describe("Screenshot or image URL for the slide"),
   addressBar: z
     .string()

@@ -33,7 +33,9 @@ export const C = {
   foreground: "var(--value-foreground-color)",
   border: "var(--value-border-color)",
   secondary: "var(--value-secondary-color)",
-  brand: "30 53.8% 54.1%",
+  brand: "var(--value-accent-foreground-color)",
+  brandFg: "var(--value-muted-color)",
+  body: "var(--value-foreground-color)",
   white: "0 0% 100%",
 };
 

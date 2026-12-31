@@ -109,11 +109,27 @@ export function icon(name: string, style: Record<string, unknown> = {}) {
   });
 }
 
+const selfHover = [
+  { state: "hover" as const, target: { type: "self" as const } },
+];
+const selfHoverFocus = [
+  { state: "hover" as const, target: { type: "self" as const } },
+  { state: "focus" as const, target: { type: "self" as const } },
+];
+
 /** Diagonal arrow drawn as an icon, so phones do not substitute an emoji. */
 export function arrowIcon(style: Record<string, unknown> = {}) {
   return icon("arrow-up-right", {
-    width: size(0.9),
-    height: size(0.9),
+    width: size(0.7),
+    height: size(0.7),
+    ...style,
+  });
+}
+
+export function arrowRightIcon(style: Record<string, unknown> = {}) {
+  return icon("arrow-right", {
+    width: size(0.85),
+    height: size(0.85),
     ...style,
   });
 }
@@ -175,7 +191,13 @@ export function button(
   suffixIcon?: string,
 ) {
   const isExternal = /^https?:\/\//.test(url) || url.startsWith("mailto:");
-  const iconColor = textColor ?? (variant === "primary" ? C.primaryFg : C.foreground);
+  const iconColor =
+    textColor ??
+    (variant === "primary"
+      ? C.primaryFg
+      : variant === "brand"
+        ? C.brand
+        : C.foreground);
   const labelChildren = [
     inlineText(label),
     ...(suffixIcon
@@ -203,17 +225,22 @@ export function button(
     },
     style: {
       color: sv(
-        textColor ?? (variant === "primary" ? C.primaryFg : C.foreground),
+        textColor ??
+          (variant === "primary"
+            ? C.primaryFg
+            : variant === "brand"
+              ? C.brand
+              : C.foreground),
       ),
       backgroundColor: sv(
         variant === "primary"
           ? C.primary
           : variant === "brand"
-            ? C.background
+            ? C.brandFg
             : "transparent",
       ),
-      padding: pad(0.7, 1.05, 0.7, 1.15),
-      borderRadius: radius(10),
+      padding: pad(0.85, 1.35, 0.85, 1.35),
+      borderRadius: radius(12),
       borderStyle:
         variant === "outline" || variant === "brand" ? sv("solid") : undefined,
       borderWidth:
@@ -221,10 +248,15 @@ export function button(
           ? size(1, "px")
           : undefined,
       borderColor:
-        variant === "outline" || variant === "brand" ? sv(C.border) : undefined,
+        variant === "outline"
+          ? sv(C.border)
+          : variant === "brand"
+            ? sv(C.brand)
+            : undefined,
       fontWeight: sv("500"),
-      fontSize: size(0.875),
+      fontSize: size(0.9375),
       textAlign: sv("center"),
+      minHeight: size(3, "rem"),
       ...style,
     },
   });
@@ -236,6 +268,7 @@ export function actionButton(
   action: string,
   variant: "primary" | "outline" | "brand" = "primary",
   actionData?: Record<string, unknown>,
+  style: Record<string, unknown> = {},
 ) {
   return block("Button", {
     props: {
@@ -267,6 +300,8 @@ export function actionButton(
       fontSize: size(0.875),
       textAlign: sv("center"),
       flexShrink: sv("0"),
+      minHeight: size(2.75, "rem"),
+      ...style,
     },
   });
 }
@@ -283,7 +318,7 @@ export function cookieAcknowledgmentBanner(
 ) {
   const message =
     opts.message ??
-    "We use cookies and similar technologies to run the site and understand how visitors use it.";
+    "We use cookies to run the site and understand how it's used.";
   const buttonLabel = opts.buttonLabel ?? "Got it";
 
   const modalId = "cookie-acknowledgment-banner";
@@ -307,6 +342,7 @@ export function cookieAcknowledgmentBanner(
           },
         ],
         padding: pad(0, 0, 0, 0),
+        customCss: sv("padding-bottom: env(safe-area-inset-bottom, 0px);"),
       },
       props: {
         show: "one-time",
@@ -316,15 +352,15 @@ export function cookieAcknowledgmentBanner(
           children: [
             container(
               [
-                container(
+                inlineContainer(
                   [
-                    text(message, {
-                      fontSize: size(0.875),
+                    inlineText(message, {
+                      fontSize: size(0.8125),
                       fontWeight: sv("500"),
                       color: sv(C.foreground),
                     }),
                     link("Privacy policy", "/privacy", {
-                      fontSize: size(0.875),
+                      fontSize: size(0.8125),
                       fontWeight: sv("600"),
                       color: sv(C.foreground),
                       textDecoration: sv("underline"),
@@ -332,28 +368,46 @@ export function cookieAcknowledgmentBanner(
                   ],
                   {
                     gap: gap(0.35),
+                    flexWrap: sv("wrap"),
+                    alignItems: sv("baseline"),
                     flexGrow: sv(1),
-                    width: size(100, "%"),
                   },
                 ),
-                actionButton(buttonLabel, "close-modal", "primary", {
-                  modalId,
-                }),
+                actionButton(
+                  buttonLabel,
+                  "close-modal",
+                  "primary",
+                  { modalId },
+                  {
+                    minHeight: size(2.75, "rem"),
+                    fontSize: size(0.8125),
+                    padding: pad(0.45, 0.9, 0.45, 0.9),
+                  },
+                ),
               ],
               {
                 display: sv("flex"),
                 flexDirection: [
-                  { value: "column" },
+                  { value: "row" },
                   { value: "row", breakpoint: ["sm"] },
                 ],
-                alignItems: [
-                  { value: "stretch" },
-                  { value: "center", breakpoint: ["sm"] },
-                ],
+                flexWrap: sv("wrap"),
+                alignItems: sv("center"),
                 justifyContent: sv("space-between"),
-                gap: gap(1),
+                gap: gap(0.65),
                 width: size(100, "%"),
-                padding: pad(1, 1.5, 1, 1.5),
+                padding: [
+                  ...pad(0.65, 2.5, 0.65, 1),
+                  {
+                    value: {
+                      top: { value: 0.75, unit: "rem" },
+                      right: { value: 1.5, unit: "rem" },
+                      bottom: { value: 0.75, unit: "rem" },
+                      left: { value: 1.5, unit: "rem" },
+                    },
+                    breakpoint: ["sm"],
+                  },
+                ],
               },
             ),
           ],
@@ -365,17 +419,107 @@ export function cookieAcknowledgmentBanner(
   );
 }
 
+/** Standalone editorial text links: always-on underline, stronger on hover. */
+export function textLinkStyle(style: Record<string, unknown> = {}) {
+  return {
+    color: sv(C.foreground),
+    fontWeight: sv("500"),
+    textDecoration: sv("underline"),
+    transition: sv("text-decoration-color 180ms ease"),
+    customCss: [
+      {
+        value:
+          "text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: hsl(var(--value-foreground-color) / 0.4);",
+      },
+      {
+        value: "text-decoration-color: hsl(var(--value-foreground-color));",
+        state: selfHoverFocus,
+      },
+    ],
+    ...style,
+  };
+}
+
+/** Nav/footer: no permanent underline; underline on hover. */
+export function plainLinkStyle(style: Record<string, unknown> = {}) {
+  return {
+    textDecoration: [
+      { value: "none" },
+      { value: "underline", state: selfHover },
+    ],
+    customCss: sv(
+      "text-decoration-thickness: 1px; text-underline-offset: 4px;",
+    ),
+    transition: sv("text-decoration 180ms ease, color 180ms ease"),
+    ...style,
+  };
+}
+
+export function hoverLinkStyle(style: Record<string, unknown> = {}) {
+  return {
+    color: sv(C.foreground),
+    fontWeight: sv("500"),
+    textDecoration: [
+      { value: "none" },
+      { value: "underline", state: selfHover },
+      {
+        value: "underline",
+        state: [{ state: "focus" as const, target: { type: "self" as const } }],
+      },
+    ],
+    customCss: sv(
+      "text-decoration-thickness: 1px; text-underline-offset: 4px;",
+    ),
+    transition: sv("text-decoration 180ms ease"),
+    ...style,
+  };
+}
+
+export function textLink(
+  label: string,
+  url: string,
+  style: Record<string, unknown> = {},
+) {
+  return link(label, url, textLinkStyle(style));
+}
+
+export function hoverLink(
+  label: string,
+  url: string,
+  style: Record<string, unknown> = {},
+) {
+  return link(label, url, hoverLinkStyle(style));
+}
+
 export function link(
   label: string,
   url: string,
   style: Record<string, unknown> = {},
 ) {
   const isExternal = /^https?:\/\//.test(url) || url.startsWith("mailto:");
+  const trimmed = label.trim();
+  const externalArrow = /↗$/.test(trimmed);
+  const forwardArrow = /→$/.test(trimmed);
+  const text = label.replace(/\s*[→↗]\s*$/, "");
+  const iconColor = style.color ?? sv(C.foreground);
+  const suffix = externalArrow
+    ? arrowIcon({ color: iconColor })
+    : forwardArrow
+      ? arrowRightIcon({ color: iconColor })
+      : null;
+
   return block("Link", {
     props: {
       url,
       target: isExternal ? "_blank" : "_self",
-      children: [inlineText(label)],
+      children: suffix
+        ? [
+            inlineContainer([inlineText(text), suffix], {
+              gap: gap(0.25),
+              alignItems: sv("center"),
+            }),
+          ]
+        : [inlineText(text)],
     },
     style: {
       color: sv(C.mutedFg),

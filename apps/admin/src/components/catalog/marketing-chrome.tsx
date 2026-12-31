@@ -21,30 +21,36 @@ const site = {
 type NavChild = { label: string; href: string };
 type NavItem = { label: string; href: string; children?: NavChild[] };
 
+const NAV_LINK_CLASS =
+  "rounded-md px-3 py-2 text-[14px] font-medium text-foreground/80 hover:text-foreground";
+
+const DROPDOWN_LINK_CLASS =
+  "block rounded-lg px-3 py-2 text-[14px] text-foreground/80 hover:text-foreground";
+
+const SIGNUP_CLASS =
+  "!rounded-[10px] rounded-[10px] bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:brightness-[0.88]";
+
 const nav: NavItem[] = [
   {
     label: "Features",
     href: "/features",
     children: [
-      { label: "Scheduling", href: "/features/scheduling" },
-      { label: "Appointment management", href: "/features/appointments" },
-      { label: "Activity events", href: "/features/activity" },
+      { label: "Avo assistant", href: `${DOCS_URL}/docs/avo` },
+      { label: "Avo Insights", href: `${DOCS_URL}/docs/avo/insights` },
       { label: "Website builder", href: "/features/website-builder" },
-      { label: "Website templates", href: "/template-previews" },
-      { label: "Booking tracking", href: "/features/booking-tracking" },
-      { label: "Payments", href: "/features/payments" },
-      { label: "Notifications", href: "/features/notifications" },
-      { label: "Calendars & video", href: "/features/calendars-video" },
+      { label: "Online booking", href: "/features/scheduling" },
+      { label: "Appointments", href: "/features/appointments" },
+      { label: "Payments & deposits", href: "/features/payments" },
+      { label: "Reminders", href: "/features/notifications" },
+      { label: "Clients", href: "/features/clients" },
       { label: "Gift cards", href: "/features/gift-cards" },
-      { label: "Discounts", href: "/features/discounts" },
       { label: "Packages", href: "/features/packages" },
+      { label: "Team calendars", href: "/features/team" },
       { label: "Add-ons", href: "/features/add-ons" },
-      { label: "Staff management", href: "/features/team" },
-      { label: "Client management", href: "/features/clients" },
     ],
   },
   {
-    label: "Use cases",
+    label: "Who it's for",
     href: "/use-cases",
     children: [
       { label: "Nail artists", href: "/use-cases/nail-artists" },
@@ -53,38 +59,52 @@ const nav: NavItem[] = [
       { label: "Lash & brow", href: "/use-cases/lash-and-brow" },
       { label: "Salons & clinics", href: "/use-cases/salons-clinics" },
       { label: "Coaches", href: "/use-cases/coaches" },
-      { label: "Consultants", href: "/use-cases/consultants" },
       { label: "Personal trainers", href: "/use-cases/personal-trainers" },
       { label: "Photographers", href: "/use-cases/photographers" },
       { label: "Therapists", href: "/use-cases/therapists" },
-      { label: "Tutors", href: "/use-cases/tutors-freelancers" },
-      { label: "Freelancers", href: "/use-cases/freelancers" },
       { label: "New businesses", href: "/use-cases/new-businesses" },
     ],
   },
+  { label: "Templates", href: "/template-previews" },
+  { label: "Pricing", href: "/pricing" },
   {
     label: "Compare",
     href: "/compare",
     children: [
-      { label: "All alternatives", href: "/compare" },
-      { label: "Fresha alternative", href: "/compare/fresha" },
-      { label: "Booksy alternative", href: "/compare/booksy" },
-      { label: "GlossGenius alternative", href: "/compare/glossgenius" },
-      { label: "Boulevard alternative", href: "/compare/boulevard" },
-      { label: "StyleSeat alternative", href: "/compare/styleseat" },
-      { label: "Vagaro alternative", href: "/compare/vagaro" },
-      { label: "Mindbody alternative", href: "/compare/mindbody" },
-      { label: "Goldie alternative", href: "/compare/goldie" },
-      { label: "Squire alternative", href: "/compare/squire" },
-      { label: "Calendly alternative", href: "/compare/calendly" },
-      { label: "Acuity alternative", href: "/compare/acuity" },
-      { label: "Square alternative", href: "/compare/square-appointments" },
+      { label: "All comparisons", href: "/compare" },
+      { label: "Hacado vs Fresha", href: "/compare/fresha" },
+      { label: "Hacado vs Booksy", href: "/compare/booksy" },
+      { label: "Hacado vs GlossGenius", href: "/compare/glossgenius" },
+      {
+        label: "Hacado vs Square Appointments",
+        href: "/compare/square-appointments",
+      },
+      { label: "Hacado vs Vagaro", href: "/compare/vagaro" },
     ],
   },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Integrations", href: "/integrations" },
-  { label: "Docs", href: DOCS_URL },
+  {
+    label: "Resources",
+    href: "/support",
+    children: [
+      { label: "Integrations", href: "/integrations" },
+      { label: "Blog", href: "/blog" },
+      { label: "Documentation", href: DOCS_URL },
+      { label: "Support", href: "/support" },
+      { label: "About", href: "/about" },
+    ],
+  },
 ];
+
+function dropdownItems(item: NavItem): NavChild[] {
+  if (!item.children?.length) return [];
+
+  const overview =
+    item.href === "/compare"
+      ? []
+      : [{ label: `All ${item.label.toLowerCase()}`, href: item.href }];
+
+  return [...overview, ...item.children];
+}
 
 const footerColumns = [
   {
@@ -203,10 +223,7 @@ export function CatalogMarketingHeader() {
                 onMouseEnter={() => setOpenMenu(item.label)}
                 onMouseLeave={() => setOpenMenu(null)}
               >
-                <a
-                  href={href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-                >
+                <a href={href} className={NAV_LINK_CLASS}>
                   {item.label}
                 </a>
                 {item.children && openMenu === item.label && (
@@ -218,11 +235,11 @@ export function CatalogMarketingHeader() {
                         : "min-w-56",
                     )}
                   >
-                    {item.children.map((child) => (
+                    {dropdownItems(item).map((child) => (
                       <a
-                        key={child.href}
+                        key={`${child.label}-${child.href}`}
                         href={marketingHref(child.href)}
-                        className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent"
+                        className={DROPDOWN_LINK_CLASS}
                       >
                         {child.label}
                       </a>
@@ -235,17 +252,11 @@ export function CatalogMarketingHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <a
-            href={SIGNIN_URL}
-            className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-          >
+          <a href={SIGNIN_URL} className={NAV_LINK_CLASS}>
             Log in
           </a>
-          <a
-            href={SIGNUP_URL}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-          >
-            Get started
+          <a href={SIGNUP_URL} className={SIGNUP_CLASS}>
+            Get started free
           </a>
         </div>
 
@@ -265,18 +276,18 @@ export function CatalogMarketingHeader() {
             <div key={item.href} className="py-2">
               <a
                 href={marketingHref(item.href)}
-                className="font-medium"
+                className="text-[14px] font-medium text-foreground/80 hover:text-foreground"
                 onClick={() => setOpen(false)}
               >
                 {item.label}
               </a>
               {item.children && (
                 <div className="ml-3 mt-1 flex flex-col gap-1">
-                  {item.children.map((child) => (
+                  {dropdownItems(item).map((child) => (
                     <a
-                      key={child.href}
+                      key={`${child.label}-${child.href}`}
                       href={marketingHref(child.href)}
-                      className="text-sm text-muted-foreground"
+                      className="py-1 text-[14px] text-foreground/80 hover:text-foreground"
                       onClick={() => setOpen(false)}
                     >
                       {child.label}
@@ -287,14 +298,14 @@ export function CatalogMarketingHeader() {
             </div>
           ))}
           <div className="mt-4 flex flex-col gap-2">
-            <a href={SIGNIN_URL} className="text-sm text-muted-foreground">
+            <a
+              href={SIGNIN_URL}
+              className="text-[14px] font-medium text-foreground/80 hover:text-foreground"
+            >
               Log in
             </a>
-            <a
-              href={SIGNUP_URL}
-              className="rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground"
-            >
-              Get started
+            <a href={SIGNUP_URL} className={cn(SIGNUP_CLASS, "text-center")}>
+              Get started free
             </a>
           </div>
         </div>

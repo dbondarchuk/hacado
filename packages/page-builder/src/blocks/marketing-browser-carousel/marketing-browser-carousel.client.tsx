@@ -6,6 +6,7 @@ import {
   forwardRef,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type MouseEvent,
 } from "react";
@@ -41,6 +42,9 @@ export const MarketingBrowserCarouselClient = forwardRef<
   ) => {
     const t = useI18n("ui");
     const [index, setIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const tabsRef = useRef<HTMLDivElement>(null);
+    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
     const safeSlides = useMemo(
       () => slides.filter((s) => s.src?.trim().length > 0),
@@ -52,14 +56,26 @@ export const MarketingBrowserCarouselClient = forwardRef<
     }, [safeSlides.length]);
 
     useEffect(() => {
-      if (!autoRotateMs || safeSlides.length <= 1) return;
+      if (!autoRotateMs || safeSlides.length <= 1 || paused) return;
 
       const timer = window.setInterval(() => {
         setIndex((i) => (i + 1) % safeSlides.length);
       }, autoRotateMs);
 
       return () => window.clearInterval(timer);
-    }, [autoRotateMs, safeSlides.length]);
+    }, [autoRotateMs, paused, safeSlides.length]);
+
+    useEffect(() => {
+      const scroller = tabsRef.current;
+      const tab = tabRefs.current[index];
+
+      if (!scroller || !tab) return;
+
+      const left =
+        tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2;
+
+      scroller.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }, [index]);
 
     const current = safeSlides[index] ?? safeSlides[0];
     const address = current?.addressBar?.trim() || current?.label || "\u00a0";
@@ -84,26 +100,36 @@ export const MarketingBrowserCarouselClient = forwardRef<
         ref={ref}
         id={id}
         onClick={onClick}
-        className={cn("w-full", className)}
+        className={cn("w-full min-w-0 max-w-full", className)}
       >
         {showTabs ? (
-          <div className="mb-4 flex flex-wrap justify-center gap-2">
+          <div
+            ref={tabsRef}
+            className="mb-4 flex max-w-full flex-nowrap justify-start gap-1.5 overflow-x-auto overscroll-x-contain px-0.5 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:justify-center md:gap-2 md:overflow-visible [&::-webkit-scrollbar]:hidden"
+          >
             {safeSlides.map((slide, i) => (
               <button
                 key={slide.id}
                 type="button"
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  setPaused(true);
                   setIndex(i);
                 }}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-sm transition-all",
+                  "shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] transition-all md:px-3 md:text-sm",
                   index === i
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-muted-foreground hover:bg-muted/80",
                 )}
               >
-                {slide.label}
+                <span className="md:hidden">
+                  {slide.mobileLabel?.trim() || slide.label}
+                </span>
+                <span className="hidden md:inline">{slide.label}</span>
               </button>
             ))}
           </div>
@@ -117,7 +143,7 @@ export const MarketingBrowserCarouselClient = forwardRef<
         >
           <div
             className={cn(
-              "overflow-hidden bg-card shadow-2xl ring-1 ring-border",
+              "overflow-hidden bg-card shadow-xl ring-1 ring-border",
               showBrowserChrome ? "rounded-lg" : "rounded-xl",
             )}
           >
@@ -144,7 +170,7 @@ export const MarketingBrowserCarouselClient = forwardRef<
                     name: slide.label,
                   })}
                   className={cn(
-                    "absolute inset-0 size-full object-cover transition-opacity duration-500",
+                    "absolute inset-0 size-full object-cover object-top transition-opacity duration-500",
                     index === i ? "opacity-100" : "opacity-0",
                   )}
                 />
@@ -161,6 +187,7 @@ export const MarketingBrowserCarouselClient = forwardRef<
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setPaused(true);
                   setIndex(i);
                 }}
                 aria-label={t("marketingBrowserCarousel.goToSlide", {

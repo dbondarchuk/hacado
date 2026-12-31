@@ -5709,6 +5709,7 @@ pageBuilder:
       reorder: Reordenar
       slideNumber: Diapositiva {number}
       slideTabLabel: Etiqueta de pestaña
+      slideMobileTabLabel: Etiqueta de pestaña móvil
       slideImageUrl: URL de la imagen
       slideAddressBar: barra de direcciones
       showTabs: Mostrar barra de pestañas

@@ -43,6 +43,7 @@ function SortableSlideRow({
   slide,
   index,
   onLabelChange,
+  onMobileLabelChange,
   onSrcChange,
   onAddressChange,
   onRemove,
@@ -50,6 +51,7 @@ function SortableSlideRow({
   slide: MarketingBrowserCarouselSlide;
   index: number;
   onLabelChange: (v: string) => void;
+  onMobileLabelChange: (v: string) => void;
   onSrcChange: (v: string) => void;
   onAddressChange: (v: string) => void;
   onRemove: () => void;
@@ -111,6 +113,15 @@ function SortableSlideRow({
         defaultValue={slide.label}
         debounceMs={CONFIG_PANEL_DEBOUNCE_MS}
         onChange={onLabelChange}
+      />
+      <TextInput
+        label={t(
+          "pageBuilder.blocks.marketingBrowserCarousel.slideMobileTabLabel",
+        )}
+        defaultValue={slide.mobileLabel ?? ""}
+        placeholder={slide.label}
+        debounceMs={CONFIG_PANEL_DEBOUNCE_MS}
+        onChange={onMobileLabelChange}
       />
       <FileInput
         label={t("pageBuilder.blocks.marketingBrowserCarousel.slideImageUrl")}
@@ -228,6 +239,7 @@ export const MarketingBrowserCarouselConfiguration = deepMemo(
           {
             id: generateId(),
             label: "",
+            mobileLabel: "",
             src: "/assets/placeholder/128x128.png",
             addressBar: "",
           },
@@ -275,6 +287,9 @@ export const MarketingBrowserCarouselConfiguration = deepMemo(
                     slide={slide}
                     index={index}
                     onLabelChange={(label) => patchSlide(slide.id, { label })}
+                    onMobileLabelChange={(mobileLabel) =>
+                      patchSlide(slide.id, { mobileLabel })
+                    }
                     onSrcChange={(src) => patchSlide(slide.id, { src })}
                     onAddressChange={(addressBar) =>
                       patchSlide(slide.id, { addressBar })

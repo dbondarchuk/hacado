@@ -338,7 +338,7 @@ export const features: Feature[] = [
     summary:
       "A full booking website: pick a template, drag and drop, or describe a page and let Avo build it.",
     description:
-      "Pick a ready-made look for nails, hair, lashes, spas, coaches, and more - or drag and drop your own pages for services, portfolio, FAQ, gift cards, and booking. Prefer to talk it through? Ask Avo to build the page - Avo writes layout and copy into the editor, and you keep editing until it feels like yours. Use yourbusiness.hacado.me for free, or connect your own domain on Solo. Clients see you, not a marketplace - and your site can be ready for ChatGPT and clearer Google results without a developer.",
+      "Pick a ready-made look for nails, hair, lashes, spas, coaches, and more - or drag and drop your own pages for services, portfolio, FAQ, gift cards, and booking. Prefer to talk it through? Ask Avo to build the page - Avo writes layout and copy into the editor, and you keep editing until it feels like yours. Use yourbusiness.hacado.me for free, or connect your own domain on Solo. Clients see you, not a marketplace - and your site can be easier for Google and AI assistants to understand without a developer.",
     image: "/assets/photos/admin-page-builder.png",
     gallery: [
       "/assets/photos/admin-page-builder.png",
@@ -352,7 +352,7 @@ export const features: Feature[] = [
       "Browse full-site templates before you sign up - click through like a client",
       "Drag-and-drop pages, no code",
       "Avo builds and rewrites pages from a short description - keep editing by chat or drag and drop",
-      "Ready for ChatGPT and clearer Google results - without hiring a developer",
+      "Ready for Google and AI assistants - without hiring a developer",
       "Your colors, fonts, logo, and design",
       "Free yourbusiness.hacado.me address or your own domain on Solo and Studio",
       "Service menus, galleries, FAQ, blog, gift cards, and live Google reviews when Google Business Profile is connected",
@@ -376,8 +376,8 @@ export const features: Feature[] = [
         body: "Change copy, photos, and layout without a developer. Connect a custom domain when you are ready - your domain stays yours. The same builder powers gift card landing pages and the client cabinet, so the experience does not jump to another theme.",
       },
       {
-        title: "Easy for people - and for ChatGPT to find",
-        body: "When someone asks ChatGPT for a nail studio nearby, or Google shows who you are, they need a clear picture of your business. Hacado can automatically share a plain-language summary of your pages, services, and team for AI assistants, and the same kind of structured details search engines already understand. All automatically - no coding or snippets to maintain.",
+        title: "Easy for people - and for search to understand",
+        body: "When someone searches for a nail studio nearby, or asks an AI assistant, they need a clear picture of your business. Hacado can automatically share a plain-language summary of your pages, services, and team, plus the details search engines already understand. No coding or snippets to maintain.",
       },
       {
         title: "Policies live where people actually read them",
@@ -424,8 +424,8 @@ export const features: Feature[] = [
         a: "Yes. Pages are built for phones first - that is where most clients book.",
       },
       {
-        q: "Will ChatGPT or Google understand my site?",
-        a: "Yes - turn on Automatic AI Discovery and Automatic Structured Data in Apps. One helps ChatGPT and similar assistants read a clear summary of your business; the other helps Google understand your pages and services. No coding, no snippets to maintain. That is separate from Avo, which builds your pages.",
+        q: "Will Google or AI assistants understand my site?",
+        a: "Yes. Hacado can publish a clear summary of your business for AI assistants and details that help Google understand your pages and services. That is separate from Avo, which builds your pages.",
       },
       {
         q: "Can I show a portfolio?",

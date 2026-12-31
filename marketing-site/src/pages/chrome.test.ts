@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildHeaders, buildPages, HERO_HEADER_NAME, MAIN_HEADER_NAME } from "./index";
+import {
+  buildHeaders,
+  buildPages,
+  HERO_HEADER_NAME,
+  MAIN_HEADER_NAME,
+} from "./index";
 
 test("home and hero headers share floating pill chrome", () => {
   const pages = buildPages();
@@ -30,6 +35,12 @@ test("home and hero headers share floating pill chrome", () => {
   assert.equal(main.backdropBlur, true);
   assert.equal(hero.shadow, true);
   assert.equal(main.shadow, true);
+  const signup = main.menu?.find(
+    (item: { label?: string }) => item.label === "Get started free",
+  );
+  assert.equal(signup?.type, "button");
+  assert.equal(signup?.variant, "primary");
+  assert.match(String(signup?.className), /rounded-\[10px\]/);
   assert.equal(hero.scrolled?.topOffset, 16);
   assert.equal(main.scrolled?.topOffset, 16);
   assert.equal(hero.fullWidthContent, true);

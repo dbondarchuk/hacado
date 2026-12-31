@@ -13,7 +13,6 @@ import {
 } from "./core";
 import { customHtml, slot } from "./layout";
 import {
-  arrowIcon,
   button,
   container,
   grid,
@@ -22,8 +21,8 @@ import {
   image,
   inlineContainer,
   inlineText,
-  link,
   text,
+  textLink,
 } from "./primitives";
 
 export function statCell(value: string, label: string) {
@@ -82,44 +81,44 @@ export function creamCard(children: unknown[], index = 0) {
 export function step(n: string, title: string, body: string) {
   const index = Number.parseInt(n, 10);
   return container(
-      [
-        inlineContainer(
-          [
-            inlineText(n, {
-              fontSize: size(0.8125),
-              fontWeight: sv("600"),
-              color: sv(C.accentFg),
-            }),
-          ],
-          {
-            padding: pad(0.2, 0.55, 0.2, 0.55),
-            backgroundColor: sv(C.accent),
-            borderRadius: radius(999),
-            width: [{ value: "max-content" }],
-          },
-        ),
-        heading("h3", title, {
-          fontSize: size(1.15),
-          fontWeight: sv("600"),
-        }),
-        text(body, {
-          color: sv(C.mutedFg),
-          fontSize: size(0.875),
-          lineHeight: sv({ value: 1.55, unit: "" }),
-        }),
-      ],
-      {
-        gap: gap(0.65),
-        padding: pad(1.25, 1.25, 1.25, 1.25),
-        backgroundColor: sv(C.card),
-        borderStyle: sv("solid"),
-        borderWidth: size(1, "px"),
-        borderColor: sv(C.border),
-        borderRadius: radius(16),
-        height: size(100, "%"),
-        ...tilt(Number.isFinite(index) ? index - 1 : 0),
-      },
-    );
+    [
+      inlineContainer(
+        [
+          inlineText(n, {
+            fontSize: size(0.8125),
+            fontWeight: sv("600"),
+            color: sv(C.accentFg),
+          }),
+        ],
+        {
+          padding: pad(0.2, 0.55, 0.2, 0.55),
+          backgroundColor: sv(C.accent),
+          borderRadius: radius(999),
+          width: [{ value: "max-content" }],
+        },
+      ),
+      heading("h3", title, {
+        fontSize: size(1.15),
+        fontWeight: sv("600"),
+      }),
+      text(body, {
+        color: sv(C.mutedFg),
+        fontSize: size(0.875),
+        lineHeight: sv({ value: 1.55, unit: "" }),
+      }),
+    ],
+    {
+      gap: gap(0.65),
+      padding: pad(1.25, 1.25, 1.25, 1.25),
+      backgroundColor: sv(C.card),
+      borderStyle: sv("solid"),
+      borderWidth: size(1, "px"),
+      borderColor: sv(C.border),
+      borderRadius: radius(16),
+      height: size(100, "%"),
+      ...tilt(Number.isFinite(index) ? index - 1 : 0),
+    },
+  );
 }
 
 export function testimonialCard(opts: {
@@ -142,7 +141,7 @@ export function testimonialCard(opts: {
   children.push(text(`“${opts.quote}”`));
   children.push(inlineText(opts.name, { fontWeight: sv("600") }));
   if (opts.url) {
-    children.push(link(opts.role, opts.url, { color: sv(C.primary) }));
+    children.push(textLink(opts.role, opts.url));
   } else {
     children.push(
       inlineText(opts.role, { color: sv(C.mutedFg), fontSize: size(0.875) }),
@@ -223,22 +222,28 @@ export function planCard(opts: {
     ),
   );
   children.push(
-    button(opts.cta, SIGNUP_URL, "primary", undefined, {
-      width: [{ value: "max-content" }],
-    }),
+    button(
+      opts.cta,
+      SIGNUP_URL,
+      opts.featured ? "primary" : "outline",
+      undefined,
+      {
+        width: size(100, "%"),
+      },
+    ),
   );
   const index = [...opts.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   return container(children, {
-      gap: gap(0.75),
-      padding: pad(1.35, 1.35, 1.35, 1.35),
-      backgroundColor: sv(C.card),
-      borderStyle: sv("solid"),
-      borderWidth: size(opts.featured ? 2 : 1, "px"),
-      borderColor: sv(opts.featured ? C.primary : C.border),
-      borderRadius: radius(16),
-      height: size(100, "%"),
-      ...tilt(index),
-    });
+    gap: gap(0.75),
+    padding: pad(1.35, 1.35, 1.35, 1.35),
+    borderStyle: sv("solid"),
+    borderWidth: size(opts.featured ? 2 : 1, "px"),
+    borderColor: sv(opts.featured ? C.brand : C.border),
+    backgroundColor: sv(opts.featured ? C.muted : C.card),
+    borderRadius: radius(12),
+    height: size(100, "%"),
+    ...tilt(index),
+  });
 }
 
 function childState(selector: string, state: "default" | "hover" = "default") {
@@ -302,66 +307,66 @@ export function accordion(items: { q: string; a: string }[]) {
       iconStyle: "plus",
       children: items.map((item) => {
         return block("AccordionItem", {
-            style: {
-              borderStyle: sv("solid"),
-              borderColor: sv(C.border),
-              borderRadius: radius(0),
-              backgroundColor: [
-                { value: "transparent" },
-                {
-                  value: C.muted,
-                  state: [{ state: "hover", target: { type: "self" } }],
+          style: {
+            borderStyle: sv("solid"),
+            borderColor: sv(C.border),
+            borderRadius: radius(0),
+            backgroundColor: [
+              { value: "transparent" },
+              {
+                value: C.muted,
+                state: [{ state: "hover", target: { type: "self" } }],
+              },
+            ],
+            transition: sv("background-color 0.2s ease"),
+            borderWidth: [
+              {
+                value: {
+                  top: { value: 0, unit: "px" },
+                  right: { value: 0, unit: "px" },
+                  bottom: { value: 1, unit: "px" },
+                  left: { value: 0, unit: "px" },
                 },
-              ],
-              transition: sv("background-color 0.2s ease"),
-              borderWidth: [
-                {
-                  value: {
-                    top: { value: 0, unit: "px" },
-                    right: { value: 0, unit: "px" },
-                    bottom: { value: 1, unit: "px" },
-                    left: { value: 0, unit: "px" },
-                  },
-                },
-              ],
-              color: [{ value: C.foreground, state: childState("button") }],
-              padding: [
-                {
-                  value: remSides(1.05, 0, 1.05, 0),
-                  state: childState("button"),
-                },
-                {
-                  value: remSides(0, 0, 1, 0),
-                  state: childState("button + div > div"),
-                },
-              ],
-              display: [
-                {
-                  value: "none",
-                  state: childState("button > div > div:last-child"),
-                },
+              },
+            ],
+            color: [{ value: C.foreground, state: childState("button") }],
+            padding: [
+              {
+                value: remSides(1.05, 0, 1.05, 0),
+                state: childState("button"),
+              },
+              {
+                value: remSides(0, 0, 1, 0),
+                state: childState("button + div > div"),
+              },
+            ],
+            display: [
+              {
+                value: "none",
+                state: childState("button > div > div:last-child"),
+              },
+            ],
+          },
+          props: {
+            title: {
+              children: [
+                inlineText(item.q, {
+                  fontSize: size(1),
+                  fontWeight: sv("600"),
+                }),
               ],
             },
-            props: {
-              title: {
-                children: [
-                  inlineText(item.q, {
-                    fontSize: size(1),
-                    fontWeight: sv("600"),
-                  }),
-                ],
-              },
-              content: {
-                children: [
-                  text(item.a, {
-                    color: sv(C.mutedFg),
-                    fontSize: size(0.875),
-                    lineHeight: sv({ value: 1.6, unit: "" }),
-                  }),
-                ],
-              },
+            content: {
+              children: [
+                text(item.a, {
+                  color: sv(C.mutedFg),
+                  fontSize: size(0.875),
+                  lineHeight: sv({ value: 1.6, unit: "" }),
+                }),
+              ],
             },
-          });
+          },
+        });
       }),
     },
   });
@@ -672,9 +677,8 @@ export function integrationFeatureItem(opts: {
   ];
   if (opts.docsPath) {
     details.push(
-      link("Read the setup guide →", `${DOCS_URL}${opts.docsPath}`, {
-        color: sv(C.primary),
-        fontWeight: sv("600"),
+      textLink("Read the setup guide ↗", `${DOCS_URL}${opts.docsPath}`, {
+        fontSize: size(0.875),
       }),
     );
   }
@@ -950,26 +954,26 @@ export function cardLink(opts: {
   );
   const external = /^https?:\/\//.test(opts.href);
   return block("Link", {
-      props: {
-        url: opts.href,
-        target: external ? "_blank" : "_self",
-        children,
-      },
-      style: {
-        display: sv("flex"),
-        flexDirection: sv("column"),
-        backgroundColor: sv(C.card),
-        borderStyle: sv("solid"),
-        borderWidth: size(1, "px"),
-        borderColor: sv(C.border),
-        borderRadius: radius(16),
-        color: sv(C.foreground),
-        textDecoration: sv("none"),
-        overflow: sv("hidden"),
-        height: size(100, "%"),
-        ...tilt(index),
-      },
-    });
+    props: {
+      url: opts.href,
+      target: external ? "_blank" : "_self",
+      children,
+    },
+    style: {
+      display: sv("flex"),
+      flexDirection: sv("column"),
+      backgroundColor: sv(C.card),
+      borderStyle: sv("solid"),
+      borderWidth: size(1, "px"),
+      borderColor: sv(C.border),
+      borderRadius: radius(16),
+      color: sv(C.foreground),
+      textDecoration: sv("none"),
+      overflow: sv("hidden"),
+      height: size(100, "%"),
+      ...tilt(index),
+    },
+  });
 }
 
 /** Numbered hairline statements, same row as the home lists, without a link arrow. */
@@ -991,38 +995,37 @@ export function statementList(items: string[]) {
 export function relatedLinks(items: { label: string; href: string }[]) {
   return grid(
     items.map((item, index) => {
-      const label = item.label.replace(/\s*→\s*$/, "");
+      const label = item.label.replace(/\s*[→↗]\s*$/, "");
       const external = /^https?:\/\//.test(item.href);
       return block("Link", {
-          props: {
-            url: item.href,
-            target: external ? "_blank" : "_self",
-            children: [
-              inlineText(label, {
-                fontSize: size(0.95),
-                fontWeight: sv("600"),
-              }),
-              arrowIcon(),
-            ],
-          },
-          style: {
-            display: sv("flex"),
-            flexDirection: sv("row"),
-            alignItems: sv("center"),
-            justifyContent: sv("space-between"),
-            gap: gap(0.75),
-            padding: pad(0.9, 1, 0.9, 1),
-            backgroundColor: sv(C.card),
-            borderStyle: sv("solid"),
-            borderWidth: size(1, "px"),
-            borderColor: sv(C.border),
-            borderRadius: radius(16),
-            textDecoration: sv("none"),
-            color: sv(C.foreground),
-            height: size(100, "%"),
-            ...tilt(index),
-          },
-        });
+        props: {
+          url: item.href,
+          target: external ? "_blank" : "_self",
+          children: [
+            inlineText(label, {
+              fontSize: size(0.95),
+              fontWeight: sv("600"),
+            }),
+          ],
+        },
+        style: {
+          display: sv("flex"),
+          flexDirection: sv("row"),
+          alignItems: sv("center"),
+          justifyContent: sv("space-between"),
+          gap: gap(0.75),
+          padding: pad(0.9, 1, 0.9, 1),
+          backgroundColor: sv(C.card),
+          borderStyle: sv("solid"),
+          borderWidth: size(1, "px"),
+          borderColor: sv(C.border),
+          borderRadius: radius(16),
+          textDecoration: sv("none"),
+          color: sv(C.foreground),
+          height: size(100, "%"),
+          ...tilt(index),
+        },
+      });
     }),
     "1fr 1fr",
     {

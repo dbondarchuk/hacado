@@ -1,5 +1,3 @@
-import { BOOKING_SITE_IMAGE } from "./assets";
-
 export const ADMIN_URL = "https://app.hacado.com";
 export const DOCS_URL = "https://docs.hacado.com";
 export const SIGNUP_URL = `${ADMIN_URL}/auth/signup`;
@@ -19,8 +17,8 @@ export const site = {
   heroTitleBefore: "A beautiful booking website for",
   typewriter: ["nails", "hair", "lashes", "tattoo", "wellness"],
   heroBody:
-    "A real website with booking on it - not a scheduler link or a marketplace listing. Clients, Google, and ChatGPT-like assistants can understand who you are. Calendar, deposits, reminders, and gift cards sit behind that site, and the client list stays yours.",
-  heroNote: "Free plan available · No marketplace · Cancel anytime",
+    "Let clients explore your work, book appointments and pay deposits on your own website. Manage your calendar, clients and reminders in one place.",
+  heroNote: "Free to start · No credit card required",
   banner:
     "Hacado is a booking website builder for independent beauty and wellness studios and solo pros.",
 };
@@ -33,25 +31,22 @@ export const nav: NavItem[] = [
     label: "Features",
     href: "/features",
     children: [
-      { label: "Scheduling", href: "/features/scheduling" },
-      { label: "Appointment management", href: "/features/appointments" },
-      { label: "Activity events", href: "/features/activity" },
+      { label: "Avo assistant", href: `${DOCS_URL}/docs/avo` },
+      { label: "Avo Insights", href: `${DOCS_URL}/docs/avo/insights` },
       { label: "Website builder", href: "/features/website-builder" },
-      { label: "Website templates", href: TEMPLATE_PREVIEWS_URL },
-      { label: "Booking tracking", href: "/features/booking-tracking" },
-      { label: "Payments", href: "/features/payments" },
-      { label: "Notifications", href: "/features/notifications" },
-      { label: "Calendars & video", href: "/features/calendars-video" },
+      { label: "Online booking", href: "/features/scheduling" },
+      { label: "Appointments", href: "/features/appointments" },
+      { label: "Payments & deposits", href: "/features/payments" },
+      { label: "Reminders", href: "/features/notifications" },
+      { label: "Clients", href: "/features/clients" },
       { label: "Gift cards", href: "/features/gift-cards" },
-      { label: "Discounts", href: "/features/discounts" },
       { label: "Packages", href: "/features/packages" },
+      { label: "Team calendars", href: "/features/team" },
       { label: "Add-ons", href: "/features/add-ons" },
-      { label: "Staff management", href: "/features/team" },
-      { label: "Client management", href: "/features/clients" },
     ],
   },
   {
-    label: "Use cases",
+    label: "Who it's for",
     href: "/use-cases",
     children: [
       { label: "Nail artists", href: "/use-cases/nail-artists" },
@@ -60,36 +55,40 @@ export const nav: NavItem[] = [
       { label: "Lash & brow", href: "/use-cases/lash-and-brow" },
       { label: "Salons & clinics", href: "/use-cases/salons-clinics" },
       { label: "Coaches", href: "/use-cases/coaches" },
-      { label: "Consultants", href: "/use-cases/consultants" },
       { label: "Personal trainers", href: "/use-cases/personal-trainers" },
       { label: "Photographers", href: "/use-cases/photographers" },
       { label: "Therapists", href: "/use-cases/therapists" },
-      { label: "Tutors", href: "/use-cases/tutors-freelancers" },
-      { label: "Freelancers", href: "/use-cases/freelancers" },
       { label: "New businesses", href: "/use-cases/new-businesses" },
     ],
   },
+  { label: "Templates", href: TEMPLATE_PREVIEWS_URL },
+  { label: "Pricing", href: "/pricing" },
   {
     label: "Compare",
     href: "/compare",
     children: [
-      { label: "All alternatives", href: "/compare" },
-      { label: "Fresha alternative", href: "/compare/fresha" },
-      { label: "Booksy alternative", href: "/compare/booksy" },
-      { label: "GlossGenius alternative", href: "/compare/glossgenius" },
-      { label: "Boulevard alternative", href: "/compare/boulevard" },
-      { label: "StyleSeat alternative", href: "/compare/styleseat" },
-      { label: "Vagaro alternative", href: "/compare/vagaro" },
-      { label: "Mindbody alternative", href: "/compare/mindbody" },
-      { label: "Goldie alternative", href: "/compare/goldie" },
-      { label: "Squire alternative", href: "/compare/squire" },
-      { label: "Calendly alternative", href: "/compare/calendly" },
-      { label: "Acuity alternative", href: "/compare/acuity" },
-      { label: "Square alternative", href: "/compare/square-appointments" },
+      { label: "All comparisons", href: "/compare" },
+      { label: "Hacado vs Fresha", href: "/compare/fresha" },
+      { label: "Hacado vs Booksy", href: "/compare/booksy" },
+      { label: "Hacado vs GlossGenius", href: "/compare/glossgenius" },
+      {
+        label: "Hacado vs Square Appointments",
+        href: "/compare/square-appointments",
+      },
+      { label: "Hacado vs Vagaro", href: "/compare/vagaro" },
     ],
   },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Integrations", href: "/integrations" },
+  {
+    label: "Resources",
+    href: "/support",
+    children: [
+      { label: "Integrations", href: "/integrations" },
+      { label: "Blog", href: "/blog" },
+      { label: "Documentation", href: DOCS_URL },
+      { label: "Support", href: "/support" },
+      { label: "About", href: "/about" },
+    ],
+  },
 ];
 
 export const audienceCards = [
@@ -156,24 +155,35 @@ export const browserSlides = [
   {
     id: "booking",
     label: "Booking site",
-    src: BOOKING_SITE_IMAGE,
-    address: "yourbusiness.hacado.me",
+    mobileLabel: "Website",
+    src: "/assets/templates/salon-b-home-v2.png",
+    address: "atelier-north.hacado.me",
   },
   {
     id: "calendar",
     label: "Calendar",
+    mobileLabel: "Calendar",
     src: "/assets/photos/admin-calendar.png",
     address: "app.hacado.com/calendar",
   },
   {
     id: "payments",
     label: "Payments",
+    mobileLabel: "Payments",
     src: "/assets/photos/web-payment-checkout.png",
     address: "yourbusiness.hacado.me/book",
   },
   {
+    id: "clients",
+    label: "Clients",
+    mobileLabel: "Clients",
+    src: "/assets/photos/admin-customer-appointments.png",
+    address: "app.hacado.com/customers",
+  },
+  {
     id: "gifts",
     label: "Gift cards",
+    mobileLabel: "Gifts",
     src: "/assets/photos/admin-gift-card-designer.png",
     address: "yourbusiness.hacado.me/gift-cards",
   },
@@ -194,18 +204,18 @@ export type { UseCase } from "./useCases";
 export const stepsHome = [
   {
     n: "01",
-    title: "Tell us about your business",
-    body: "Start from scratch or paste your public Booksy, GlossGenius, Setmore, or Fresha page to import available business details and services. That step does not import your client list - bring clients in later from Customers with Import CSV.",
+    title: "Add your services",
+    body: "Tell us about your business, add your services and set your working hours. Already using another booking platform? Import your existing business details to get started.",
   },
   {
     n: "02",
-    title: "Build the website",
-    body: "Pick a template, add your logo and photos, then edit by drag and drop or ask Avo to build the page.",
+    title: "Make it yours",
+    body: "Choose a template, add your photos and customize your website. Or ask Avo to build a page for you.",
   },
   {
     n: "03",
-    title: "Publish and get found",
-    body: "Share the URL. New workspaces start ready for ChatGPT-like assistants and Google search. Connect calendar, payments, and SMS when you need them.",
+    title: "Start accepting bookings",
+    body: "Publish your website, share your link and let clients book whenever it suits them.",
   },
 ];
 
@@ -237,70 +247,116 @@ export const plans: Plan[] = [
   {
     slug: "free",
     name: "Free",
-    subtitle: "Get started at no cost",
+    subtitle: "For getting started",
     price: "$0",
-    period: "/ month",
-    footnote: "No card required to try",
-    cta: "Start with Free",
+    period: "/month",
+    footnote: "No credit card required",
+    cta: "Start for free",
     benefits: [
       "Up to 15 appointments per billing cycle",
       "Unlimited bookable services",
-      "Up to 10 pages",
-      "Custom booking page with your branding",
-      "Ready for ChatGPT and Google search",
-      "Avo for pages, email, and SMS",
-      "Calendar sync (Google, Outlook, CalDAV, ICS import)",
+      "Up to 10 website pages",
+      "Branded booking website",
+      "Avo for pages and messages",
+      "Calendar sync",
       "Email notifications",
-      "Confirm, reschedule, decline, and no-show",
-      "30 days of activity history. Payments and permissions never expire",
-      "SMS credits purchased separately",
-      "Free yourbusiness.hacado.me address",
+      "Free hacado.me address",
     ],
   },
   {
     slug: "solo",
     name: "Solo",
-    subtitle: "Everything you need to scale",
+    subtitle: "For independent professionals",
     price: "$29",
-    period: "/ month",
-    footnote: "$29 a month.",
+    period: "/month",
+    footnote: "Connect a domain you already own",
     badge: "Recommended",
-    cta: "Subscribe to Solo",
+    cta: "Get started with Solo",
     featured: true,
     includes: "Everything in Free, plus:",
     benefits: [
-      "Accept payments - Square, Stripe, PayPal",
-      "Payment links by email, SMS, or QR",
-      "Sync in-store card payments",
-      "Your own domain",
-      "Unlimited bookings, services, and clients",
-      "Gift cards, discounts & promotions",
-      "Prepaid appointment packages",
-      "Waitlist that offers opened slots, intake forms, blog",
-      "Booking funnel tracking",
-      "Google Analytics 4 (page views + conversions)",
-      "Google Business Profile (listing, reviews, posts)",
-      "Client self-service portal",
+      "Unlimited appointments and website pages",
+      "Connect your own domain",
+      "Online payments and deposits",
+      "Stripe, Square, or PayPal",
+      "Gift cards and prepaid packages",
+      "Waitlist and intake forms",
       "100 SMS credits every month",
-      "90 days of activity history (instead of 30)",
     ],
   },
   {
     slug: "studio",
     name: "Studio",
-    subtitle: "For businesses with multiple employees",
+    subtitle: "For growing teams",
     price: "$59",
-    period: "/ month",
-    footnote: "$59 a month, includes 5 seats. Extra seats are $4 a month.",
-    badge: "Good for business",
-    cta: "Subscribe to Studio",
+    period: "/month",
+    footnote: "Additional team members are $4/month each",
+    cta: "Get started with Studio",
     includes: "Everything in Solo, plus:",
     benefits: [
       "5 team members included",
-      "Additional seats from $4/month each",
-      "Individual calendars per team member",
+      "Individual staff calendars",
+      "Team roles and permissions",
       "300 SMS credits every month",
-      "365 days of activity history (instead of 90)",
+      "Additional team members available",
+    ],
+  },
+];
+
+export const homePlans: Plan[] = [
+  {
+    slug: "free",
+    name: "Free",
+    subtitle: "For getting started",
+    price: "$0",
+    period: "/month",
+    footnote: "",
+    cta: "Start for free",
+    includes: "What's included:",
+    benefits: [
+      "Up to 15 appointments per billing cycle",
+      "Up to 10 website pages",
+      "Unlimited services",
+      "Calendar sync",
+      "Email notifications",
+      "Avo for pages and messages",
+    ],
+  },
+  {
+    slug: "solo",
+    name: "Solo",
+    subtitle: "For independent professionals",
+    price: "$29",
+    period: "/month",
+    footnote: "",
+    badge: "Recommended",
+    cta: "Get started with Solo",
+    featured: true,
+    includes: "Everything in Free, plus:",
+    benefits: [
+      "Unlimited appointments and website pages",
+      "Your own domain",
+      "Online payments and deposits",
+      "Gift cards and prepaid packages",
+      "Waitlist and intake forms",
+      "100 SMS credits every month",
+    ],
+  },
+  {
+    slug: "studio",
+    name: "Studio",
+    subtitle: "For growing teams",
+    price: "$59",
+    period: "/month",
+    footnote: "",
+    cta: "Get started with Studio",
+    includes: "Everything in Solo, plus:",
+    benefits: [
+      "5 team members included",
+      "Individual staff calendars",
+      "Team roles and permissions",
+      "300 SMS credits every month",
+      "Additional team members available",
     ],
   },
 ];
@@ -318,11 +374,16 @@ export const planComparisonRows: {
     solo: "Unlimited",
     studio: "Unlimited",
   },
-  { feature: "Services", free: "Unlimited", solo: "Unlimited", studio: "Unlimited" },
+  {
+    feature: "Services",
+    free: "Unlimited",
+    solo: "Unlimited",
+    studio: "Unlimited",
+  },
   { feature: "Pages", free: "10", solo: "Unlimited", studio: "Unlimited" },
   { feature: "Website builder", free: "Yes", solo: "Yes", studio: "Yes" },
   {
-    feature: "ChatGPT & Google discovery",
+    feature: "Search and AI discovery",
     free: "Yes",
     solo: "Yes",
     studio: "Yes",
@@ -388,7 +449,7 @@ export const competitorColumns = [
 export const competitorRows: { feature: string; cells: Cell[] }[] = [
   {
     feature: "Independent branded website",
-    cells: ["yes", "no", "partial", "no", "no", "no", "no"],
+    cells: ["yes", "no", "partial", "partial", "no", "no", "no"],
   },
   {
     feature: "Your own domain",
@@ -399,7 +460,7 @@ export const competitorRows: { feature: string; cells: Cell[] }[] = [
     cells: ["no", "no", "no", "no", "yes", "yes", "yes"],
   },
   {
-    feature: "You own the client list",
+    feature: "Client records stay in your account",
     cells: ["yes", "yes", "yes", "yes", "partial", "partial", "partial"],
   },
   {
@@ -738,7 +799,7 @@ export const comparePages: ComparePage[] = [
     navLabel: "Square alternative",
     seoTitle: "Square Appointments Alternative | Real Website, Any Processor",
     seoDescription:
-      "Square Appointments is a thin booking page locked to Square. Hacado is a multi-page booking website that still connects Square - and Stripe and PayPal.",
+      "Square Appointments includes booking and can pair with Square Online websites. Hacado is a multi-page booking website that still connects Square, Stripe, or PayPal.",
     keywords: [
       "square appointments alternative",
       "square booking alternative",
@@ -748,7 +809,7 @@ export const comparePages: ComparePage[] = [
     ],
     heroEyebrow: "Square Appointments alternative",
     heroTitle: "A real booking website without locking every dollar to Square",
-    lede: "Square Appointments is fine if you already live inside Square POS. What it is not: a multi-page studio website you can grow. And booking is tied to Square payments. Hacado gives you a branded site, and you can still take Square, or Stripe, or PayPal.",
+    lede: "Square Appointments works well if you already run the business on Square. Square also offers customizable websites through Square Online with integrated appointments. Hacado is a booking website built for studios, and you can still take Square, Stripe, or PayPal.",
     image: "/assets/photos/web-payment-checkout.png",
     alternativeSlugs: [
       "square-appointments-alternative",
@@ -761,7 +822,7 @@ export const comparePages: ComparePage[] = [
         hacado:
           "Multi-page builder: about, gallery, FAQ, gift cards, policies, your domain.",
         other:
-          "A booking page - a thin marketing surface, not a site you grow into.",
+          "Square Appointments booking pages, with customizable websites available through Square Online.",
       },
       {
         title: "Payment lock-in",
@@ -790,7 +851,7 @@ export const comparePages: ComparePage[] = [
       },
       {
         q: "Is Hacado’s website more than Square’s booking page?",
-        a: "Yes. Full pages and custom domain on Solo - not only a scheduler skin.",
+        a: "Yes. Hacado is a multi-page website with booking, gallery, and policies. Square can also provide a website through Square Online.",
       },
       {
         q: "When should I stay on Square Appointments?",
@@ -1179,7 +1240,8 @@ export const comparePages: ComparePage[] = [
       "goldie booking alternative",
     ],
     heroEyebrow: "Goldie alternative",
-    heroTitle: "A Goldie alternative with a real website behind the booking page",
+    heroTitle:
+      "A Goldie alternative with a real website behind the booking page",
     lede: "Goldie is a sleek booking app many barbers and beauty independents share from Instagram. Hacado keeps the easy book - and adds a multi-page website, gift cards, packages, and SMS so the public face is your brand, not only an app link.",
     image: "/assets/photos/salon-daylight.jpg",
     alternativeSlugs: [
@@ -1376,59 +1438,43 @@ export function compareAlternativeRedirects() {
 
 export const homeFaqs = [
   {
-    q: "Will ChatGPT or Google find my business?",
-    a: "Hacado publishes a real website, not only a book button. New workspaces start with Automatic AI Discovery and Automatic Structured Data connected: a plain-language summary ChatGPT and similar assistants can read, plus details that help Google understand your pages and services. Nothing to paste. This is separate from Avo, which builds your pages and messages.",
-  },
-  {
-    q: "Can I bring my business from another booking platform?",
-    a: "Yes. During setup, paste a link to your public Booksy, GlossGenius, Setmore, or Fresha page. Hacado can import available business details, services, hours, and photos for you to review. Client records and appointments are not imported from the public page. After setup, import clients from Customers with Import CSV.",
-  },
-  {
-    q: "Do I need to know how to code?",
-    a: "No. If you can use email, you can publish a Hacado site. Drag and drop, ask Avo to build a page, then share the link.",
-  },
-  {
-    q: "Can Avo help me build my site and messages?",
-    a: "Yes. Avo is the assistant in Hacado. In the website builder you describe a page and Avo builds it in the editor - keep editing by chat or drag and drop. Avo also writes email templates, SMS, and one-off sends. On Solo and Studio, Avo designs gift cards in Gift Card Studio. Pages, email, and SMS are on every plan.",
-  },
-  {
-    q: "What does Avo Insights do?",
-    a: "Avo Insights automatically checks your business for opportunities such as open appointment slots, outstanding balances, customers who may be ready to return, and upcoming occasions. Owners and admins review the evidence in the dashboard and can prepare private drafts such as pages, emails, banners, and social captions. You choose what to save, publish, or send; finding an insight does not send a campaign. Available insights and materials depend on your plan, permissions, and connected apps.",
-  },
-  {
-    q: "Is there a free plan?",
-    a: "Yes. Free includes a branded site (up to 10 pages), unlimited services, 15 appointments per cycle, calendar sync, email, Avo for pages and messages, ChatGPT and Google discovery, and 30 days of activity history. Payments and custom domain start on Solo.",
+    q: "Is Hacado really free?",
+    a: "Yes. You can create a website, list your services and accept up to 15 appointments per billing cycle without a credit card. Upgrade when you need additional features or unlimited bookings.",
   },
   {
     q: "Can I use my own domain?",
-    a: "On Solo and Studio. Free includes yourbusiness.hacado.me.",
+    a: "Yes. Solo and Studio let you connect your own domain. Every website also gets a free hacado.me address.",
   },
   {
-    q: "Is this only for beauty?",
-    a: "No. We built it for beauty and wellness studios first, but coaches, consultants and other appointment-based businesses use the same site.",
+    q: "Can I switch from another booking platform?",
+    a: "Yes. Hacado can import available business details from supported public booking pages. You can also bring your client list with you using a CSV file.",
   },
   {
-    q: "Can I sell gift cards and packages?",
-    a: "Yes, on Solo and Studio. Design gift cards and sell them on your site; packages are prepaid session bundles. Discounts have seasonal windows and rules for where they apply.",
+    q: "Can I accept payments and deposits?",
+    a: "Yes. Connect Stripe, Square or PayPal to accept deposits and online payments on Solo or Studio.",
   },
   {
-    q: "Can I see where people drop off in booking?",
-    a: "Yes. Booking tracking on Solo shows conversion to an appointment or waitlist, and which step they stop on - availability, payment, the form. Merely opening the page does not count as abandoned.",
+    q: "Can clients reschedule their appointments?",
+    a: "Yes. Clients can manage their appointments through a link in their confirmation email. You decide when changes are allowed and which policies apply.",
   },
   {
-    q: "Can clients reschedule themselves?",
-    a: "Yes. Clients get a manage link in the confirmation and in reminders. They use that link to cancel or reschedule, inside rules that change with notice: for example free changes until a cut-off you choose, then a fee or a partial refund after it. You can also confirm, edit the service, decline, cancel, or mark no-show from Appointments on every plan. Auto-confirm is optional; pending requests wait for you.",
+    q: "Do I need any technical experience?",
+    a: "No. Start with a template, customize it using the visual editor or ask Avo to help you build your website.",
   },
   {
-    q: "How do I cancel?",
-    a: "Any time, from billing in your settings. There's no contract.",
+    q: "Can I use Hacado with my team?",
+    a: "Yes. Studio includes five team members, individual calendars and access controls for different roles.",
+  },
+  {
+    q: "Can I cancel at any time?",
+    a: "Yes. You can manage your subscription from your account settings.",
   },
 ];
 
 export const pricingFaqs = [
   {
     q: "What do Solo and Studio cost?",
-    a: "Solo is $29 a month. Studio is $59 a month and includes 5 team members. Extra seats start at $4 a month.",
+    a: "Solo is $29 a month. Studio is $59 a month and includes 5 team members. Additional team members are $4 a month each.",
   },
   {
     q: "Can I change plans later?",
@@ -1448,7 +1494,7 @@ export const pricingFaqs = [
   },
   {
     q: "How long is activity history kept?",
-    a: "Everyday events stay 30 days on Free, 90 on Solo, and 365 on Studio. Payments, permissions, and other important records never expire on any plan.",
+    a: "Appointment activity stays 30 days on Free, 90 on Solo, and 365 on Studio. Payment records stay available on every plan.",
   },
 ];
 

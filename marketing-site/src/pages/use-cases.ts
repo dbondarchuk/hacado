@@ -2,6 +2,7 @@
 import {
   accordion,
   bulletRow,
+  button,
   C,
   cardLink,
   container,
@@ -9,12 +10,14 @@ import {
   ctaBand,
   grid,
   heading,
+  image,
   lightbox,
   pageDoc,
   pageHero,
   relatedLinks,
   section,
   sectionIntro,
+  SIGNUP_URL,
   size,
   spacer,
   step,
@@ -39,7 +42,7 @@ export function useCasesHubPage() {
     });
 
   return pageDoc({
-    title: "Use cases",
+    title: "Who it's for",
     slug: "use-cases",
     headerName: HERO_HEADER_NAME,
     description:
@@ -47,7 +50,7 @@ export function useCasesHubPage() {
     keywords: keywords("use cases", "salons", "coaches", "tutors"),
     children: [
       pageHero({
-        eyebrow: "Use cases",
+        eyebrow: "Who it's for",
         title: "Hacado works for anyone who sells appointments",
         body: "Studios and chairs, coaches and clinics, tutors, teams, and businesses opening a book from zero. The first customer was a nail studio. The product is not limited to one trade.",
         image: "/assets/photos/use-cases-hub-hero.jpg",
@@ -90,20 +93,51 @@ export function useCasePage(u: (typeof useCases)[number]) {
     children: [
       pageHero({
         eyebrow: u.persona,
-        title: u.title,
+        title: u.headline ?? u.title,
         body: u.summary,
         image: u.image,
         overlay: true,
+        buttons: [
+          button("Create my website for free", SIGNUP_URL, "primary"),
+          ...(u.exampleHref
+            ? [
+                button(
+                  u.exampleLabel ?? "View live examples",
+                  u.exampleHref,
+                  "brand",
+                ),
+              ]
+            : []),
+        ],
       }),
+      ...(u.exampleImage
+        ? [
+            section([
+              sectionIntro({
+                title: "See a website example",
+                body: "A real booking website clients can browse and book from.",
+              }),
+              image(u.exampleImage, `${u.title} website example`, {
+                width: size(100, "%"),
+                height: [
+                  { value: { value: 13, unit: "rem" } },
+                  { value: { value: 28, unit: "rem" }, breakpoint: ["md"] },
+                ],
+                objectFit: sv("cover"),
+                objectPosition: [{ value: { x: 50, y: 0 } }],
+              }),
+            ]),
+          ]
+        : []),
       section([
         grid(
           [
             container(
               [
-                heading("h2", "Before", {
+                heading("h2", "The daily friction", {
                   fontSize: sv({ value: 1.875, unit: "rem" }),
                 }),
-                text(u.problem, { color: sv(C.mutedFg) }),
+                text(u.problem, { color: sv(C.foreground) }),
               ],
               { gap: sv({ value: 0.75, unit: "rem" }) },
             ),
@@ -112,7 +146,7 @@ export function useCasePage(u: (typeof useCases)[number]) {
                 heading("h2", "With Hacado", {
                   fontSize: sv({ value: 1.875, unit: "rem" }),
                 }),
-                text(u.outcome, { color: sv(C.mutedFg) }),
+                text(u.outcome, { color: sv(C.foreground) }),
               ],
               { gap: sv({ value: 0.75, unit: "rem" }) },
             ),
@@ -171,8 +205,8 @@ export function useCasePage(u: (typeof useCases)[number]) {
           ])
         : spacer(0),
       ctaBand(
-        "Open your booking page",
-        "Free to start. Solo when you need deposits and a domain. Studio when the team needs seats.",
+        "Ready to make it yours?",
+        "Build your website, start accepting bookings and grow your business with Hacado.",
       ),
     ],
   });

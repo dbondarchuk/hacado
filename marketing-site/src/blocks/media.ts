@@ -176,7 +176,13 @@ export function wrapWithLightbox(children: unknown[]) {
 }
 
 export function browserCarousel(
-  slides: { id: string; label: string; src: string; address: string }[],
+  slides: {
+    id: string;
+    label: string;
+    mobileLabel?: string;
+    src: string;
+    address: string;
+  }[],
 ) {
   return block("MarketingBrowserCarousel", {
     style: { width: size(100, "%") },
@@ -184,6 +190,7 @@ export function browserCarousel(
       slides: slides.map((s) => ({
         id: bid(),
         label: s.label,
+        mobileLabel: s.mobileLabel,
         src: assetUrl(s.src),
         addressBar: s.address,
       })),

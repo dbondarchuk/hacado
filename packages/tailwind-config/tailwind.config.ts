@@ -9,6 +9,10 @@ const config = {
     // },
     "text-primary-foreground/80",
     "hover:text-primary-foreground/80",
+    "rounded-[10px]",
+    "!rounded-[10px]",
+    "max-[359px]:hidden",
+    "max-[359px]:flex",
   ],
   content: [
     "./pages/**/*.{ts,tsx}",

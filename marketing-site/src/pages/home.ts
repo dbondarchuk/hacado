@@ -2,22 +2,15 @@
 import {
   aboveHeaderAnnouncement,
   buildEditorialHome,
-  comparisonTable,
   pageDoc,
-  relatedLinks,
-  section,
-  sectionIntro,
 } from "../blocks";
 import { BOOKING_SITE_IMAGE } from "../content/assets";
 import {
   audienceCards,
-  competitorColumns,
-  competitorRows,
   DOCS_URL,
-  featuredFeatures,
   homeFaqs,
+  homePlans,
   integrations,
-  plans,
   SIGNUP_URL,
   site,
   stepsHome,
@@ -30,44 +23,19 @@ import { keywords } from "./shared";
 const trustNames = [
   "Google Calendar",
   "Outlook",
-  "Zoom",
   "Square",
   "Stripe",
   "PayPal",
+  "Zoom",
 ];
 
-const productLead = ["website-builder", "appointments", "scheduling"];
-
-const productFeatures = [...featuredFeatures].sort((a, b) => {
-  const rank = (slug: string) => {
-    const index = productLead.indexOf(slug);
-    return index === -1 ? productLead.length : index;
-  };
-
-  const byRank = rank(a.slug) - rank(b.slug);
-  if (byRank !== 0) {
-    return byRank;
-  }
-
-  return featuredFeatures.indexOf(a) - featuredFeatures.indexOf(b);
-});
+const ADMIN_PREVIEWS = TEMPLATE_PREVIEWS_URL;
 
 export function homePage() {
   const editorial = buildEditorialHome({
     banner: site.banner,
     eyebrow: "For independent beauty & wellness",
-    eyebrowPhrases: [
-      "independent studios",
-      "nail artists",
-      "hair stylists",
-      "lash techs",
-      "brow artists",
-      "tattoo artists",
-      "solo practitioners",
-      "salon teams",
-      "new businesses",
-      "wellness pros",
-    ],
+    eyebrowPhrases: site.typewriter,
     titleLead: "A booking website",
     titleEm: "with your name on it.",
     body: site.heroBody,
@@ -80,206 +48,189 @@ export function homePage() {
     }),
     integrationsHref: "/integrations",
     audienceKicker: "Who it's for",
-    audienceTitleLead: "Built for independent",
-    audienceTitleEm: "studios and solo pros.",
-    audienceBody:
-      "Hacado is built for independent nail, hair, tattoo and lash studios and solo pros. Coaches and other appointment-based businesses use it too.",
+    audienceTitleLead: "Built for independent professionals",
+    audienceTitleEm: "and studios.",
+    audienceBody: "",
     audiences: audienceCards.map((card) => ({
       href: card.href,
       title: card.title,
       body: card.caption,
     })),
     featuresKicker: "Product",
-    featuresTitleLead: "What's",
-    featuresTitleEm: "inside.",
-    featuresBody:
-      "Calendar, payments, reminders, gift cards, and tools for your team and clients. Open a feature for the details.",
-    features: productFeatures.map((feature) => ({
-      href: `/features/${feature.slug}`,
-      kicker: feature.eyebrow,
-      title: feature.title,
-      body: feature.summary,
-    })),
+    featuresTitleLead: "Everything you need",
+    featuresTitleEm: "to run your business.",
+    features: [
+      {
+        href: "/features/website-builder",
+        title: "Website builder",
+        body: "Create a website with your own photos, services and branding.",
+      },
+      {
+        href: "/features/appointments",
+        title: "Appointment management",
+        body: "Confirm bookings, manage changes and let clients reschedule within your policies.",
+      },
+      {
+        href: "/features/scheduling",
+        title: "Scheduling",
+        body: "Set your working hours, breaks and availability.",
+      },
+      {
+        href: "/features/payments",
+        title: "Payments",
+        body: "Collect deposits, accept full payments or send payment links through Stripe, Square or PayPal.",
+      },
+      {
+        href: "/features/notifications",
+        title: "Email & SMS",
+        body: "Send automatic reminders, confirmations and follow-ups.",
+      },
+      {
+        href: "/features/gift-cards",
+        title: "Gift cards & packages",
+        body: "Sell digital gift cards and prepaid appointments on your website.",
+      },
+      {
+        href: "/features/team",
+        title: "Team management",
+        body: "Give each team member their own calendar and access to the tools they need.",
+      },
+      {
+        href: "/features/clients",
+        title: "Client management",
+        body: "Keep contact details, notes, appointments and purchase history together.",
+      },
+    ],
     templates: {
       kicker: "Templates",
-      titleLead: "Try the website",
-      titleEm: "before you sign up.",
-      body: "This is the public site, not a booking widget. Open full demos for nails, hair, spas, and more. Click through pages the way your clients will.",
+      titleLead: "See what you can build.",
+      titleEm: "",
+      body: "Explore complete websites and try booking as a client.",
       href: TEMPLATE_PREVIEWS_URL,
-      cta: "Browse website templates",
+      cta: "View all templates",
       images: [
         {
+          name: "Nail studio",
           src: BOOKING_SITE_IMAGE,
-          alt: "Photography studio website template",
+          alt: "Nail studio website template",
+          href: `${ADMIN_PREVIEWS}/full/d/nails`,
         },
         {
+          name: "Hair salon",
           src: "/assets/templates/salon-b-home-v2.png",
-          alt: "Editorial hair salon website template",
+          alt: "Hair salon website template",
+          href: `${ADMIN_PREVIEWS}/full/b/salon`,
         },
         {
+          name: "Massage & wellness",
+          src: "/assets/templates/spa-b-home-v3.png",
+          alt: "Massage and wellness website template",
+          href: `${ADMIN_PREVIEWS}/full/b/spa`,
+        },
+        {
+          name: "Tattoo studio",
           src: "/assets/templates/tattoo-c-home-v3.png",
           alt: "Tattoo studio website template",
-        },
-        {
-          src: "/assets/templates/nails-b-home-v2.png",
-          alt: "Nail studio website template",
-        },
-        {
-          src: "/assets/templates/salon-c-home-v3.png",
-          alt: "Hair studio website template",
-        },
-        {
-          src: "/assets/templates/spa-b-home-v3.png",
-          alt: "Spa website template",
-        },
-        {
-          src: "/assets/templates/nails-d-home-v3.png",
-          alt: "Nail appointment website template",
+          href: `${ADMIN_PREVIEWS}/full/c/tattoo`,
         },
       ],
     },
     discover: {
       titleLead: "Built to be found.",
       titleEm: "By people, Google, and ChatGPT.",
-      body: "Most booking tools give you a link. Hacado gives you a website, then tells assistants and search engines who you are - without a developer or snippets to maintain.",
+      body: "Your website gives clients a place to discover your work. Hacado automatically organizes your business information so search engines and AI assistants can understand what you offer.",
       href: "/features/website-builder",
-      linkLabel: "See the website builder",
+      linkLabel: "Discover the website builder",
       points: [
         {
           href: "/features/website-builder",
-          title: "A real website",
-          body: "Templates, drag and drop, or ask Avo. Services, gallery, FAQ, and booking stay on your brand.",
+          title: "Your own website",
+          body: "Showcase your services, prices, gallery and booking experience under your own brand.",
         },
         {
           href: "/features/website-builder",
-          title: "Google search",
-          body: "Automatic structured data describes your pages and services so Google can understand the business.",
+          title: "Google Search",
+          body: "Help Google understand your business, services and website content.",
         },
         {
           href: "/features/website-builder",
-          title: "ChatGPT, Claude, and Gemini",
-          body: "Automatic AI Discovery publishes a plain-language summary of your pages, services, and team that these assistants can read.",
+          title: "AI discovery",
+          body: "Make your public business information easier for AI assistants like ChatGPT, Claude and Gemini to understand.",
         },
       ],
     },
     ai: {
       kicker: "Avo",
-      titleLead: "Build with Avo.",
-      titleEm: "See what needs attention.",
-      body: "Ask Avo for a website page, an email, an SMS, or a gift card, then keep editing. Avo Insights also checks your business for open slots, outstanding balances, and upcoming occasions. Review what it found and choose your next step.",
-      bullets: [
-        {
-          href: "/features/website-builder",
-          title: "Website pages",
-          body: "Ask for a services page, gallery, or FAQ. Avo builds it, then you tweak layout and copy.",
-        },
-        {
-          href: "/features/notifications",
-          title: "Email templates",
-          body: "Avo writes confirmations, reminders, and aftercare with the placeholders you already use.",
-        },
-        {
-          href: "/features/notifications",
-          title: "SMS and one-off messages",
-          body: "Avo writes texts and outbound sends from communications - no blank box to stare at.",
-        },
-        {
-          href: "/features/gift-cards",
-          title: "Gift cards",
-          body: "Ask Avo for a card design, then edit it in Gift Card Studio and save when it looks right.",
-        },
-      ],
+      titleLead: "Meet Avo,",
+      titleEm: "your AI business assistant.",
+      body: "Ask Avo to build a page, write a reminder, create a gift card or help manage your appointments. Just tell it what you need.",
+      bullets: [],
       signupUrl: SIGNUP_URL,
-      signupLabel: "Try Avo on Free",
-      secondaryLinks: [
-        { href: "#avo-insights", label: "Avo Insights" },
-        { href: "/features/website-builder", label: "Website builder" },
-        { href: "/features/notifications", label: "Email & SMS" },
-        { href: "/features/gift-cards", label: "Gift cards" },
-      ],
+      signupLabel: "Try Avo for free",
+      secondaryLinks: [],
     },
     insights: {
-      titleLead: "Avo Insights.",
-      titleEm: "From opportunity to draft.",
-      body: "Open slots, clients who may be ready to return, outstanding balances, and upcoming occasions in one dashboard feed. Avo checks your business in the background so you can review the opportunity and choose your next step.",
+      titleLead: "Know what needs your attention.",
+      titleEm: "",
+      body: "Avo keeps an eye on your calendar, clients and payments and brings important updates to your attention.",
       opportunities: [
         {
-          title: "Gaps in tomorrow's calendar",
-          body: "Spot open time before the day starts. With Waitlist connected, review matching requests and approve an offer through your existing rules.",
+          title: "Fill an opening",
+          body: "Find clients on your waitlist who could take an unexpected opening in tomorrow's calendar.",
         },
         {
-          title: "Clients ready for a follow-up",
-          body: "See who may be due to return, whose birthday is coming up, or which package is nearing renewal. Use the visit history to plan a personal follow-up.",
+          title: "Bring clients back",
+          body: "See which regular clients may be ready for another appointment.",
         },
         {
-          title: "Balances that need attention",
-          body: "Review the appointment and remaining balance, then prepare an email reminder. Hacado checks the balance and recipient again before delivery.",
+          title: "Follow up on payments",
+          body: "Spot outstanding balances and prepare a friendly payment reminder.",
         },
         {
-          title: "Seasonal work, planned early",
-          body: "Choose occasions and how early to prepare. Draft landing pages, email templates, website banners, and social captions before the date arrives.",
+          title: "Plan ahead",
+          body: "Get ready for upcoming holidays with gift cards, emails and website promotions.",
         },
       ],
-      steps: [
-        {
-          title: "Review what Avo found",
-          body: "Check the names, dates, amounts, and related records. Discuss the insight with Avo when you want help deciding what to do.",
-        },
-        {
-          title: "Prepare the materials",
-          body: "Choose your drafts and add a brief. Preparation runs in the background, so you can keep working and return when it is ready.",
-        },
-        {
-          title: "Choose what happens next",
-          body: "Save a draft, finish editing, or approve an available action. You review before publishing or sending; promotional emails stay as templates.",
-        },
-      ],
-      controls:
-        "Work on an insight now, snooze it until tomorrow morning, or dismiss it from your feed. Mark it resolved for the team once it is handled.",
-      availability:
-        "Available insights and materials depend on your plan, permissions, and connected apps.",
+      steps: [],
+      controls: "You decide what gets sent or published.",
+      availability: "",
       href: `${DOCS_URL}/docs/avo/insights`,
-      linkLabel: "Read the Avo Insights guide",
+      linkLabel: "Learn about Avo Insights",
     },
     stepsKicker: "How it works",
-    stepsTitleLead: "Live",
-    stepsTitleEm: "in minutes.",
+    stepsTitleLead: "How it works",
+    stepsTitleEm: "",
     steps: stepsHome,
-    storiesKicker: "Customers",
-    storiesTitleLead: "What our",
-    storiesTitleEm: "customers say.",
+    storiesKicker: "Story",
+    storiesTitleLead: "It started with",
+    storiesTitleEm: "a nail studio in Raleigh.",
     testimonial,
-    compareKicker: "Compare",
-    compareTitleLead: "Leaving Fresha,",
-    compareTitleEm: "Booksy or Vagaro?",
+    compareKicker: "Switch",
+    compareTitleLead: "Switching from another",
+    compareTitleEm: "booking platform?",
     compareBody:
-      "Or tired of a Square booking page or a Calendly link? Here's how Hacado compares.",
+      "Bring your business details and services from Booksy, Fresha, GlossGenius or Setmore. Import your existing client list from a CSV file whenever you're ready.",
     compareHref: "/compare",
-    compareTable: comparisonTable({
-      cornerHeader: "Capability",
-      columns: [...competitorColumns],
-      rows: competitorRows,
-      highlightCol: 0,
-      checkmarks: true,
-    }),
+    compareTable: null,
     pricingKicker: "Pricing",
     pricingTitleLead: "Start free.",
-    pricingTitleEm: "Upgrade when you need payments or your own domain.",
-    plans: plans.map((plan) => ({
+    pricingTitleEm: "Grow at your own pace.",
+    pricingBody:
+      "Upgrade when you need unlimited bookings, online payments, your own domain or a team.",
+    plans: homePlans.map((plan) => ({
       ...plan,
       href: SIGNUP_URL,
     })),
     pricingDetailsHref: "/pricing",
     faqKicker: "FAQ",
-    faqTitleLead: "Common",
-    faqTitleEm: "questions.",
+    faqTitleLead: "Frequently asked questions",
+    faqTitleEm: "",
     faqs: homeFaqs,
     ctaKicker: "Get started",
-    ctaTitleLead: "Create your",
-    ctaTitleEm: "booking site.",
-    ctaBody:
-      "It's free to start, and you can cancel any time from billing settings.",
-    ctaLabel: "Start for free",
+    ctaTitleLead: "Ready to create your",
+    ctaTitleEm: "booking website?",
+    ctaBody: "Start for free. No credit card required.",
+    ctaLabel: "Create my booking site",
   });
 
   return pageDoc({
@@ -289,8 +240,7 @@ export function homePage() {
     keywords: keywords(
       "scheduling software",
       "booking website",
-      "ChatGPT",
-      "Google search",
+      "salon website",
     ),
     doNotCombine: {
       title: true,
@@ -304,18 +254,6 @@ export function homePage() {
       softwareApplicationJsonLd(),
       faqJsonLd(homeFaqs),
       ...editorial.before,
-      section([
-        sectionIntro({
-          title: "Compare booking software",
-          body: "Review pricing, fees, and which platform fits your business.",
-        }),
-        relatedLinks([
-          { label: "Hacado vs StyleSeat", href: "/compare/styleseat" },
-          { label: "Hacado vs Boulevard", href: "/compare/boulevard" },
-          { label: "Hacado vs SQUIRE", href: "/compare/squire" },
-          { label: "Hacado vs GlossGenius", href: "/compare/glossgenius" },
-        ]),
-      ]),
       ...editorial.after,
     ],
   });

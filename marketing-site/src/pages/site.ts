@@ -20,7 +20,6 @@ import {
   image,
   inlineText,
   integrationFeatureItem,
-  link,
   pad,
   pageDoc,
   pageHero,
@@ -35,6 +34,7 @@ import {
   SUPPORT_EMAIL,
   sv,
   text,
+  textLink,
   texts,
 } from "../blocks";
 import { integrationGroups } from "../content/integrations";
@@ -62,13 +62,13 @@ export function pricingPage() {
     slug: "pricing",
     headerName: HERO_HEADER_NAME,
     description:
-      "Every plan includes your own branded booking page. Start free, and move up when you need payments or a team.",
+      "Every plan includes your own branded booking website. Start free, and move up when you need payments or a team.",
     keywords: keywords("pricing", "free", "solo", "studio"),
     children: [
       pageHero({
         eyebrow: "Pricing",
-        title: "Every plan includes your own branded booking page",
-        body: "Start free, move up when you need payments or a team. You can change plans whenever you like.",
+        title: "Simple pricing for every stage of your business.",
+        body: "Every plan includes your own branded website and online booking. Start free and upgrade whenever you're ready.",
         image: "/assets/photos/desk-planner.jpg",
         overlay: true,
       }),
@@ -112,8 +112,8 @@ export function pricingPage() {
         faqJsonLd(pricingFaqs),
       ]),
       ctaBand(
-        "You can cancel at any time",
-        "There's no contract. Card fees go to Stripe, Square or PayPal, and Hacado has no commission.",
+        "Ready to make it yours?",
+        "Build your website, start accepting bookings and grow your business with Hacado.",
       ),
     ],
   });
@@ -324,10 +324,10 @@ export function supportPage() {
                   fontWeight: sv("500"),
                 }),
                 text(c.body, { color: sv(C.mutedFg) }),
-                link(`${c.cta} →`, c.href, {
-                  color: sv(C.foreground),
-                  fontWeight: sv("600"),
-                }),
+                textLink(
+                  c.href.startsWith("mailto:") ? c.cta : `${c.cta} ↗`,
+                  c.href,
+                ),
               ],
               i,
             ),
@@ -594,12 +594,14 @@ export function photoCreditsPage() {
       section([
         container(
           [
-            link(
-              "Unsplash",
+            textLink(
+              "Unsplash ↗",
               "https://unsplash.com/?utm_source=hacado&utm_medium=referral",
             ),
-            link("Pexels", "https://www.pexels.com/license/"),
-            ...photoCredits.map((credit) => link(credit.label, credit.href)),
+            textLink("Pexels ↗", "https://www.pexels.com/license/"),
+            ...photoCredits.map((credit) =>
+              textLink(`${credit.label} ↗`, credit.href),
+            ),
           ],
           { gap: sv({ value: 0.5, unit: "rem" }) },
         ),

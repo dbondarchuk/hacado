@@ -197,7 +197,7 @@ export function ctaButtons(
   opts: { includeLogin?: boolean } = {},
 ) {
   const start = button(
-    "Create your booking page",
+    "Create my website for free",
     SIGNUP_URL,
     "brand",
     undefined,
@@ -382,8 +382,8 @@ export function ctaBand(title: string, body: string) {
         position: sv("relative"),
         gap: gap(0),
         padding: pad(6, 1.5, 6, 1.5),
-        backgroundColor: sv(C.primary),
-        color: sv(C.primaryFg),
+        backgroundColor: sv(C.brand),
+        color: sv(C.brandFg),
         alignItems: sv("center"),
         width: size(100, "%"),
       },

@@ -5696,6 +5696,7 @@ pageBuilder:
       reorder: Reorder
       slideNumber: "Slide {number}"
       slideTabLabel: Tab label
+      slideMobileTabLabel: Mobile tab label
       slideImageUrl: Image URL
       slideAddressBar: Address bar
       showTabs: Show tab bar

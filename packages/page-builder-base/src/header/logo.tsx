@@ -86,7 +86,11 @@ function LogoMark({
             imageClassName,
           )}
           src={logo}
-          alt={name}
+          alt={
+            customLogoText && richTextToString(customLogoText).trim()
+              ? richTextToString(customLogoText).trim()
+              : name
+          }
         />
       )}
       {!hideName && (

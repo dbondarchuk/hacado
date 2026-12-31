@@ -68,7 +68,7 @@ const borderRadiusValues: Record<keyof typeof borderRadiusClasses, string> = {
 };
 
 const initialScrolledShadow =
-  "drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06))";
+  "drop-shadow(0 3px 2px rgb(0 0 0 / 0.045)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.04))";
 
 const useClientLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -433,7 +433,7 @@ export const HeaderInternal = ({
                   ],
                 ]),
           !scrollReady && "transition-none",
-          style.shadow && "shadow-md",
+          style.shadow && "shadow-sm",
           headerId && `header-${headerId}-container`,
           className,
         )}

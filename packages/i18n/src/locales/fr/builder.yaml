@@ -5709,6 +5709,7 @@ pageBuilder:
       reorder: Réorganiser
       slideNumber: Diapositive {number}
       slideTabLabel: Libellé de l'onglet
+      slideMobileTabLabel: Libellé d'onglet mobile
       slideImageUrl: URL de l'image
       slideAddressBar: Barre d'adresse
       showTabs: Afficher la barre d'onglets

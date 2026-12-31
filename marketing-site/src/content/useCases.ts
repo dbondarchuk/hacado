@@ -6,6 +6,10 @@ export type UseCase = {
   persona: string;
   cluster: "beauty" | "other";
   summary: string;
+  headline?: string;
+  exampleHref?: string;
+  exampleLabel?: string;
+  exampleImage?: string;
   problem: string;
   outcome: string;
   image: string;
@@ -21,10 +25,14 @@ export const useCases: UseCase[] = [
   {
     slug: "nail-artists",
     title: "For nail artists",
-    persona: "Solo nail techs",
+    persona: "Booking software for nail artists",
     cluster: "beauty",
+    headline: "More time doing nails. Less time answering DMs.",
     summary:
-      "Booking from Instagram DMs gets old. Your page can take a deposit, book a fill, sell a gift card and book the next set while you're still at the table.",
+      "Give clients a place to explore your work, choose their service, add nail art and book an appointment while you're still with another client.",
+    exampleHref: "https://vividnail.studio/",
+    exampleLabel: "View a nail studio example",
+    exampleImage: "/assets/photos/vivid-home.png",
     problem:
       "DMs, screenshots of your grid, and “are you free Saturday?” eat the time you should spend on sets. No-shows still happen because nothing was paid. Fills drift because nobody got a reminder at week two.",
     outcome:
@@ -36,12 +44,13 @@ export const useCases: UseCase[] = [
       "/assets/photos/admin-calendar.png",
     ],
     bullets: [
-      "Service menu with add-ons (art, paraffin, soak-off)",
-      "Deposits so the chair stays booked",
-      "Gift cards designed and sold on your website",
-      "SMS before fills every 2-3 weeks",
-      "Gallery pages next to the booking button",
-      "Waitlist when Saturdays are gone",
+      "Service menus and nail art add-ons",
+      "Appointment deposits",
+      "Automatic reminders",
+      "Client notes and appointment history",
+      "Waitlists for busy days",
+      "Gift cards",
+      "Galleries and portfolio pages",
     ],
     sections: [
       {
@@ -106,10 +115,14 @@ export const useCases: UseCase[] = [
   {
     slug: "hair-stylists",
     title: "For hair stylists & barbers",
-    persona: "Chair renters and solo stylists",
+    persona: "Booking software for hair stylists",
     cluster: "beauty",
+    headline: "Keep your chair booked and your schedule under control.",
     summary:
       "Color, cut, and add-ons without a front desk answering the phone - even if you rent the chair.",
+    exampleHref: "https://app.hacado.com/template-previews/full/b/salon",
+    exampleLabel: "View a hair salon example",
+    exampleImage: "/assets/templates/salon-b-home-v2.png",
     problem:
       "You are mid-foil when the phone rings. Voicemail fills up. Chair renters cannot share the salon’s booking tool, so clients still text you personally. Color appointments are long; a no-show wrecks the day.",
     outcome:
@@ -191,10 +204,14 @@ export const useCases: UseCase[] = [
   {
     slug: "tattoo-artists",
     title: "For tattoo artists",
-    persona: "Private studios and guest spots",
+    persona: "Booking software for tattoo artists",
     cluster: "beauty",
+    headline: "Show your work. Manage consultations. Collect deposits.",
     summary:
       "Consults, deposits, portfolio, and aftercare - without the inbox chaos.",
+    exampleHref: "https://app.hacado.com/template-previews/full/c/tattoo",
+    exampleLabel: "View a tattoo studio example",
+    exampleImage: "/assets/templates/tattoo-c-home-v3.png",
     problem:
       "Flash interest, consults, and “how much for a sleeve?” live in three apps. Deposits are awkward to chase. Aftercare is a copied paste. Guest spots scramble a second calendar.",
     outcome:
@@ -273,10 +290,14 @@ export const useCases: UseCase[] = [
   {
     slug: "lash-and-brow",
     title: "For lash & brow techs",
-    persona: "Lash and brow specialists",
+    persona: "Booking software for lash and brow artists",
     cluster: "beauty",
+    headline: "Make booking the next fill effortless.",
     summary:
       "Fills on a 2-3 week cadence, waitlist when you are booked out, intake before they lie down.",
+    exampleHref: "https://app.hacado.com/template-previews",
+    exampleLabel: "View live examples",
+    exampleImage: "/assets/templates/lash-b-home-v3.png",
     problem:
       "Classic vs volume, fills vs full sets - clients guess. Your books close and you still get DMs. No-shows wreck a lash day. Patch-test notes live in a camera roll.",
     outcome:
@@ -355,10 +376,14 @@ export const useCases: UseCase[] = [
   {
     slug: "salons-clinics",
     title: "For salons & clinics",
-    persona: "Teams on Studio",
+    persona: "Booking software for salons",
     cluster: "other",
+    headline: "One website for your whole team.",
     summary:
       "Several practitioners, several calendars, one branded site - not a front-desk bottleneck.",
+    exampleHref: "https://app.hacado.com/template-previews/full/b/salon",
+    exampleLabel: "View a salon example",
+    exampleImage: "/assets/templates/salon-b-home-v2.png",
     problem:
       "Front desk is the bottleneck. Each specialist has different hours. Clients want “anyone free” or a favorite. Personal phones become the reminder system. New hires mean another login nobody set up.",
     outcome:
@@ -440,8 +465,9 @@ export const useCases: UseCase[] = [
   {
     slug: "coaches",
     title: "For coaches",
-    persona: "Calendly books meetings. Hacado runs a small business.",
+    persona: "Booking software for coaches",
     cluster: "other",
+    headline: "Make it easy to book your next session.",
     summary:
       "Calendly books meetings. You run a practice, and Hacado adds deposits, packages, text reminders, a website and video links.",
     problem:
@@ -527,6 +553,7 @@ export const useCases: UseCase[] = [
     title: "For tutors",
     persona: "Lessons, not meeting links",
     cluster: "other",
+    headline: "Keep lessons booked without the evening messages.",
     summary:
       "A simple site, calendar sync, and confirmations - without a salon platform or a pile of school-admin tools.",
     problem:
@@ -613,6 +640,7 @@ export const useCases: UseCase[] = [
     title: "For consultants",
     persona: "Client work, not standups",
     cluster: "other",
+    headline: "A website that books paid client time.",
     summary:
       "Calendly books meetings. Consultants sell paid time - discovery deposits, project kickoffs, and a site that looks like the practice.",
     problem:
@@ -684,8 +712,9 @@ export const useCases: UseCase[] = [
   {
     slug: "personal-trainers",
     title: "For personal trainers",
-    persona: "Sessions that get paid",
+    persona: "Booking software for personal trainers",
     cluster: "other",
+    headline: "Keep clients coming back, session after session.",
     summary:
       "Packs of sessions, no-show protection, and a page clients bookmark - not a gym marketplace or a naked Calendly link.",
     problem:
@@ -751,10 +780,14 @@ export const useCases: UseCase[] = [
   {
     slug: "photographers",
     title: "For photographers",
-    persona: "Shoots with deposits",
+    persona: "Booking software for photographers",
     cluster: "other",
+    headline: "Turn your portfolio into a booking experience.",
     summary:
       "Mini-sessions, retainers, and galleries next to a book button - without a meeting link that underprices the shoot.",
+    exampleHref: "https://app.hacado.com/template-previews/full/d/photography",
+    exampleLabel: "View a photography example",
+    exampleImage: "/assets/templates/photography-d-home-v3.png",
     problem:
       "Inquiries flood DMs. Mini-session days become a spreadsheet. Calendly cannot sell a package of looks or take a deposit that protects the kit day.",
     outcome:
@@ -820,8 +853,9 @@ export const useCases: UseCase[] = [
     title: "For therapists & wellness practitioners",
     persona: "Private practice booking",
     cluster: "other",
+    headline: "A private booking page for your practice.",
     summary:
-      "A branded booking page with client reminders and clear policies, and no marketplace showing your practice next to competitors.",
+      "A branded booking website with client reminders and clear policies, and no marketplace showing your practice next to competitors.",
     problem:
       "Phone tag fills the week. No-shows hurt. Directory sites share your clients. A naked scheduler looks unprofessional for clinical or wellness work.",
     outcome:
@@ -887,6 +921,7 @@ export const useCases: UseCase[] = [
     title: "For freelancers",
     persona: "Paid sessions on your brand",
     cluster: "other",
+    headline: "Paid sessions on a page that looks like your work.",
     summary:
       "Consults, critiques, and office hours with a real page and checkout. Calendly books meetings; you sell work.",
     problem:
@@ -951,6 +986,7 @@ export const useCases: UseCase[] = [
     title: "For businesses without a website",
     persona: "Starting from zero",
     cluster: "other",
+    headline: "Open with a website clients can book from.",
     summary:
       "Skip the website builder + scheduler + SMS stack. Open with one product - whatever you sell, as long as it is time.",
     problem:

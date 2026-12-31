@@ -12,19 +12,26 @@ import {
   inlineContainer,
   inlineText,
   link,
+  plainLinkStyle,
   radius,
   size,
   sv,
   text,
 } from "../blocks";
-import { nav, SIGNIN_URL, SIGNUP_URL, site } from "../content/site";
+import {
+  nav,
+  SIGNIN_URL,
+  SIGNUP_URL,
+  site,
+  TEMPLATE_PREVIEWS_URL,
+} from "../content/site";
 import { HERO_HEADER_NAME, MAIN_FOOTER_NAME, MAIN_HEADER_NAME } from "./shared";
 
-const NAV_TEXT = "text-xs";
-const NAV_LINK_CLASS = `rounded-md px-3 py-2 ${NAV_TEXT} font-medium text-muted-foreground hover:text-foreground`;
-/** Light nav over image heroes; scrolled.className reverses back to muted/foreground. */
+const NAV_TEXT = "text-[14px]";
+const NAV_LINK_CLASS = `rounded-md px-3 py-2 ${NAV_TEXT} font-medium text-foreground/80 hover:text-foreground`;
+/** Light nav over image heroes; scrolled.className reverses back to foreground. */
 const HERO_NAV_LINK_CLASS = `rounded-md px-3 py-2 ${NAV_TEXT} font-medium text-primary-foreground hover:text-primary-foreground/80`;
-const HERO_NAV_LINK_SCROLLED_CLASS = `${NAV_TEXT} text-muted-foreground hover:text-foreground`;
+const HERO_NAV_LINK_SCROLLED_CLASS = `${NAV_TEXT} text-foreground/80 hover:text-foreground`;
 
 function brandLogoText() {
   return [
@@ -97,24 +104,6 @@ function buildMenu(opts?: { overlay?: boolean }) {
       };
     }),
     {
-      type: "link" as const,
-      label: "Blog",
-      url: "/blog",
-      variant: "none" as const,
-      size: "none" as const,
-      className: linkClass,
-      ...(linkScrolled ? { scrolled: linkScrolled } : {}),
-    },
-    {
-      type: "link" as const,
-      label: "Docs",
-      url: DOCS_URL,
-      variant: "none" as const,
-      size: "none" as const,
-      className: linkClass,
-      ...(linkScrolled ? { scrolled: linkScrolled } : {}),
-    },
-    {
       type: "spacer" as const,
     },
     {
@@ -128,11 +117,12 @@ function buildMenu(opts?: { overlay?: boolean }) {
     },
     {
       type: "button" as const,
-      label: "Get started",
+      label: "Get started free",
       url: SIGNUP_URL,
       variant: "primary" as const,
       size: "default" as const,
-      className: "rounded-[10px] px-3.5 py-2 text-sm font-medium",
+      className:
+        "!rounded-[10px] rounded-[10px] px-3.5 py-2 text-sm font-medium",
       showOnMobileHeader: true,
     },
   ];
@@ -144,7 +134,7 @@ const overflowMenu = {
   collapsedMenuBehavior: "more" as const,
 };
 
-/** Inset pill chrome: offset, radius, blur, and shadow stay on at rest. */
+/** Inset pill chrome: offset, radius, blur, and a lighter shadow. */
 const floatingChrome = {
   useCustomWidth: true,
   width: {
@@ -218,62 +208,54 @@ const footerColumns = [
     title: "Product",
     links: [
       { label: "Features", href: "/features" },
-      { label: "Appointment management", href: "/features/appointments" },
-      { label: "Activity events", href: "/features/activity" },
-      { label: "Gift cards", href: "/features/gift-cards" },
-      { label: "Staff management", href: "/features/team" },
-      { label: "Client management", href: "/features/clients" },
-      { label: "Booking tracking", href: "/features/booking-tracking" },
+      { label: "Templates", href: TEMPLATE_PREVIEWS_URL },
       { label: "Pricing", href: "/pricing" },
-      { label: "Integrations", href: "/integrations" },
+      { label: "Avo", href: `${DOCS_URL}/docs/avo` },
+      { label: "Payments", href: "/features/payments" },
+      { label: "Gift cards", href: "/features/gift-cards" },
     ],
   },
   {
-    title: "Use cases",
+    title: "Who it's for",
     links: [
       { label: "Nail artists", href: "/use-cases/nail-artists" },
-      { label: "Hair & barbers", href: "/use-cases/hair-stylists" },
-      { label: "Tattoo artists", href: "/use-cases/tattoo-artists" },
+      { label: "Hair stylists", href: "/use-cases/hair-stylists" },
       { label: "Lash & brow", href: "/use-cases/lash-and-brow" },
+      { label: "Tattoo artists", href: "/use-cases/tattoo-artists" },
       { label: "Salons", href: "/use-cases/salons-clinics" },
-      { label: "Coaches", href: "/use-cases/coaches" },
-      { label: "Consultants", href: "/use-cases/consultants" },
-      { label: "Trainers", href: "/use-cases/personal-trainers" },
-      { label: "New businesses", href: "/use-cases/new-businesses" },
+      { label: "All industries", href: "/use-cases" },
     ],
   },
   {
     title: "Compare",
     links: [
-      { label: "All alternatives", href: "/compare" },
-      { label: "Fresha alternative", href: "/compare/fresha" },
-      { label: "Booksy alternative", href: "/compare/booksy" },
-      { label: "GlossGenius alternative", href: "/compare/glossgenius" },
-      { label: "Boulevard alternative", href: "/compare/boulevard" },
-      { label: "StyleSeat alternative", href: "/compare/styleseat" },
-      { label: "Mindbody alternative", href: "/compare/mindbody" },
-      { label: "Calendly alternative", href: "/compare/calendly" },
-      { label: "Square alternative", href: "/compare/square-appointments" },
-      { label: "Migrate from Fresha", href: "/migrate-from-fresha" },
-      {
-        label: "Booking without marketplace",
-        href: "/booking-system-without-marketplace",
-      },
+      { label: "Hacado vs Fresha", href: "/compare/fresha" },
+      { label: "Hacado vs Booksy", href: "/compare/booksy" },
+      { label: "Hacado vs GlossGenius", href: "/compare/glossgenius" },
+      { label: "Hacado vs Square", href: "/compare/square-appointments" },
+      { label: "Hacado vs Vagaro", href: "/compare/vagaro" },
+      { label: "All comparisons", href: "/compare" },
     ],
   },
   {
-    title: "Company",
+    title: "Resources",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Photo credits", href: "/photo-credits" },
+      { label: "Integrations", href: "/integrations" },
+      { label: "Blog", href: "/blog" },
+      { label: "Documentation", href: DOCS_URL },
       { label: "Support", href: "/support" },
+      { label: "Switching platforms", href: "/migrate-from-fresha" },
+      { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Docs", href: DOCS_URL },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-      { label: "SMS Privacy and Policy", href: "/sms-policy" },
+      { label: "Photo credits", href: "/photo-credits" },
     ],
   },
+];
+
+const footerLegal = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "SMS policy", href: "/sms-policy" },
 ];
 
 export function buildFooter() {
@@ -282,7 +264,7 @@ export function buildFooter() {
     [
       inlineContainer(
         [
-          image("/assets/logo.svg", "Hacado", {
+          image("/assets/logo-white.svg", "Hacado", {
             width: size(1.5),
             height: size(1.5),
             minWidth: size(1.5),
@@ -295,14 +277,18 @@ export function buildFooter() {
           heading("h3", "hacado", {
             fontSize: sv({ value: 1.25, unit: "rem" }),
             fontFamily: sv("var(--font-tertiary-value)"),
+            color: sv(C.primaryFg),
           }),
         ],
         { gap: gap(0.5), alignItems: sv("center") },
       ),
-      text(site.tagline, {
-        color: sv(C.mutedFg),
-        fontSize: sv({ value: 0.875, unit: "rem" }),
-      }),
+      text(
+        "Hacado helps independent professionals and studios build their own websites, accept bookings and manage their businesses in one place.",
+        {
+          color: sv(C.primaryFg),
+          fontSize: sv({ value: 0.9375, unit: "rem" }),
+        },
+      ),
     ],
     { gap: sv({ value: 0.75, unit: "rem" }) },
   );
@@ -313,16 +299,23 @@ export function buildFooter() {
         inlineText(col.title, {
           fontSize: size(0.8125),
           fontWeight: sv("600"),
-          color: sv(C.foreground),
+          color: sv(C.primaryFg),
         }),
         ...col.links.map((l) =>
-          link(l.label, l.href, { fontSize: size(0.75) }),
+          link(
+            l.label,
+            l.href,
+            plainLinkStyle({
+              fontSize: size(0.875),
+              color: sv(C.primaryFg),
+            }),
+          ),
         ),
       ],
       { gap: sv({ value: 0.5, unit: "rem" }) },
     ),
   );
-  const band = container(
+  const inner = container(
     [
       grid([brandCol, ...cols], "repeat(5, minmax(0, 1fr))", {
         gridTemplateColumns: [
@@ -331,15 +324,41 @@ export function buildFooter() {
           { value: "repeat(5, minmax(0, 1fr))", breakpoint: ["lg"] },
         ],
         gap: sv({ value: 2, unit: "rem" }),
+        width: size(100, "%"),
       }),
       container(
         [
           text(`© ${year} ${site.name}. All rights reserved.`, {
-            color: sv(C.mutedFg),
+            color: sv(C.primaryFg),
             fontSize: sv({ value: 0.875, unit: "rem" }),
           }),
+          inlineContainer(
+            footerLegal.map((l) =>
+              link(
+                l.label,
+                l.href,
+                plainLinkStyle({
+                  fontSize: size(0.875),
+                  color: sv(C.primaryFg),
+                }),
+              ),
+            ),
+            { gap: gap(1.25), flexWrap: sv("wrap") },
+          ),
         ],
         {
+          display: sv("flex"),
+          flexDirection: [
+            { value: "column" },
+            { value: "row", breakpoint: ["md"] },
+          ],
+          justifyContent: sv("space-between"),
+          alignItems: [
+            { value: "flex-start" },
+            { value: "center", breakpoint: ["md"] },
+          ],
+          gap: gap(0.75),
+          width: size(100, "%"),
           padding: [
             {
               value: {
@@ -361,25 +380,38 @@ export function buildFooter() {
               },
             },
           ],
-          borderColor: sv(C.border),
+          borderColor: sv("var(--value-primary-foreground-color)"),
         },
       ),
     ],
     {
-      padding: [
-        {
-          value: {
-            top: { value: 3.5, unit: "rem" },
-            bottom: { value: 2, unit: "rem" },
-            left: { value: 1.5, unit: "rem" },
-            right: { value: 1.5, unit: "rem" },
-          },
-        },
-      ],
+      maxWidth: size(72, "rem"),
+      width: size(100, "%"),
+      margin: sv({
+        top: { value: 0, unit: "rem" },
+        bottom: { value: 0, unit: "rem" },
+        left: "auto",
+        right: "auto",
+      }),
       gap: sv({ value: 2, unit: "rem" }),
-      backgroundColor: sv(C.background),
     },
   );
+  const band = container([inner], {
+    padding: [
+      {
+        value: {
+          top: { value: 3.5, unit: "rem" },
+          bottom: { value: 2, unit: "rem" },
+          left: { value: 1.5, unit: "rem" },
+          right: { value: 1.5, unit: "rem" },
+        },
+      },
+    ],
+    gap: sv({ value: 0, unit: "rem" }),
+    backgroundColor: sv(C.primary),
+    width: size(100, "%"),
+    alignItems: sv("center"),
+  });
   return {
     name: MAIN_FOOTER_NAME,
     content: {
