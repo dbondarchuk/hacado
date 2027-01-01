@@ -47995,13 +47995,13 @@
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/insights/insight-detectors.test.ts": {
-    "mtime": 1798651314.4530632,
-    "ast_hash": "b2fbd83b56b919fae907b8b5d273b2d9",
+    "mtime": 1798834497.4329586,
+    "ast_hash": "cae29cb5a30b429021839f3aac2cc7b2",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/insights/insight-detectors.ts": {
-    "mtime": 1798651314.4530632,
-    "ast_hash": "4f807339a05ede36782f834c800df255",
+    "mtime": 1798834494.0999854,
+    "ast_hash": "814f0a3c0cffb3fc574e2430d60e3a61",
     "semantic_hash": ""
   },
   "packages/app-store/src/apps/google-business-profile/insights/insight-material.tsx": {

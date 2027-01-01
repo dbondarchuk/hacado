@@ -107,6 +107,39 @@ it("detects a Google performance drop after skipping trailing empty days", () =>
   assert.equal(windows?.recentImpressions, 140);
 });
 
+it("groups rolling performance drops by reporting week", async () => {
+  let daily = Array.from({ length: 16 }, (_, index) =>
+    day(`2026-06-${String(index + 1).padStart(2, "0")}`, index < 7 ? 40 : 10),
+  );
+
+  const detectors = googleBusinessProfileInsightDetectors(
+    app,
+    {
+      services: {
+        connectedAppsService: {
+          getApp: async () => ({ ...app, data: { performance: { daily } } }),
+        },
+      },
+    } as unknown as IConnectedAppProps,
+    { listingDiff: async () => [] },
+  );
+
+  const detector = detectors[3]!;
+  const ctx = { organizationId: "org", services: {} as never, now };
+  assert.equal(detector.cadence, "weekly");
+  daily = daily.slice(0, 14);
+  const first = await detector.detect(ctx);
+  daily = [...daily, day("2026-06-15", 10)];
+  const nextWeek = await detector.detect(ctx);
+  daily = [...daily, day("2026-06-16", 10)];
+  const sameWeek = await detector.detect(ctx);
+  assert.equal(first.length, 1);
+  assert.equal(nextWeek.length, 1);
+  assert.equal(sameWeek.length, 1);
+  assert.notEqual(first[0]!.occurrenceKey, nextWeek[0]!.occurrenceKey);
+  assert.equal(nextWeek[0]!.occurrenceKey, sameWeek[0]!.occurrenceKey);
+});
+
 it("creates unanswered review insights from cached Google reviews", async () => {
   const detectors = googleBusinessProfileInsightDetectors(
     app,

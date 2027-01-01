@@ -379,7 +379,7 @@ export function googleBusinessProfileInsightDetectors(
         "app_google-business-profile_admin.insights.performanceDropDescription",
       ) as never,
       category: "growth",
-      cadence: "daily",
+      cadence: "weekly",
       events: [...events, GBP_PERFORMANCE_UPDATED_EVENT_TYPE],
       async detect(ctx) {
         const logger = getLoggerFactory(
@@ -394,9 +394,12 @@ export function googleBusinessProfileInsightDetectors(
 
         if (!windows) return [];
 
+        const week = new Date(`${windows.recentEnd}T00:00:00Z`);
+        week.setUTCDate(week.getUTCDate() - ((week.getUTCDay() + 6) % 7));
+
         const result: CandidateInput[] = [
           {
-            occurrenceKey: `${app._id}:${windows.recentStart}:${windows.recentEnd}`,
+            occurrenceKey: `${app._id}:${week.toISOString().slice(0, 10)}`,
             facts: {
               previousImpressions: fact(
                 windows.previousImpressions,
